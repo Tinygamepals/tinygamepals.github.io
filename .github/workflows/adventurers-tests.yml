@@ -19,4 +19,24 @@ jobs:
       - run: node tests/legendary-adventurers/engine.test.cjs
       - run: node tests/legendary-adventurers/generator.test.cjs
       - run: node tests/legendary-adventurers/app.test.cjs
+      - run: node tests/legendary-adventurers/bonus.test.cjs
+      - run: node tests/legendary-adventurers/bonus-app.test.cjs
       - run: node scripts/build_adventurers.mjs /tmp/legendary-adventurers-build
+
+  bonus-mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.62.0
+      - run: python -m playwright install --with-deps ${{ matrix.browser }}
+      - run: python -m unittest discover -s tests/legendary-adventurers -p 'test_bonus_mobile.py' -v
+        env:
+          GAME_BROWSER: ${{ matrix.browser }}

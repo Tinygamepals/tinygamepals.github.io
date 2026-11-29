@@ -27,3 +27,9 @@ Run the engine, generator, app, bonus, and bonus-app Node suites plus
 `scripts/build_adventurers.mjs`. Mobile Chromium/WebKit tests run in the
 `Legendary Adventurers tests` GitHub Actions workflow. Report unexecuted checks
 accurately. Keep bonus progress isolated from the adventure storage key.
+
+User preference: hints only. Never expose a solution/reveal/guide/repair shortcut
+or fill a board from a hint. Do not show answer-bearing legacy hint strings.
+Keep validation solvers internal. Keep the import and completed-puzzle review
+controls removed. Only explicitly labeled, confirmed resets clear progress.
+Completed catalog cards must be clearly marked with a text check/badge, not color alone.

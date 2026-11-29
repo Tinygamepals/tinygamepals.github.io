@@ -19,6 +19,7 @@ jobs:
       - run: node tests/legendary-adventurers/engine.test.cjs
       - run: node tests/legendary-adventurers/generator.test.cjs
       - run: node tests/legendary-adventurers/app.test.cjs
+      - run: node tests/legendary-adventurers/hint-policy.test.cjs
       - run: node tests/legendary-adventurers/bonus.test.cjs
       - run: node tests/legendary-adventurers/bonus-app.test.cjs
       - run: node scripts/build_adventurers.mjs /tmp/legendary-adventurers-build

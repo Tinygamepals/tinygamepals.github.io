@@ -1,0 +1,47 @@
+(function(root){
+'use strict';
+// Strategy prompts only. Never interpolate answers, solution paths or filled boards.
+const strategies={
+ tile_placement:['Start with the largest piece and look at the corners it could fit.','Count the uncovered squares. Can the remaining pieces cover them without changing shape?'],
+ partition:['Every garden needs the same L outline and one lantern. Try the outer edges first.','After placing a garden, check that the leftover space can still hold matching shapes. Turning or flipping is allowed.'],
+ reflection:['A side mirror keeps symbols in the same row. Compare the left and right edges.','The middle column stays in the middle. Think about where each outside column lands.'],
+ weighted_path:['Compare the energy of whole routes, not just the next step. The start is free.','Try different first steps. A route with more low-cost tiles may beat one that crosses an expensive tile.'],
+ restricted_navigation:['Track which way the robot faces after every turn. A turn is not a forward step.','Repeated left turns can change its heading without a right-turn button. Compare complete programs, including turns.'],
+ layer_order:['Look at the overlapping edges. A covered rug cannot be the first one lifted.','Imagine one rug removed, then inspect the remaining overlaps again.'],
+ top_view:['A camera directly above sees positions, not a side silhouette.','Imagine each stack pressed down into its own floor square. Empty squares stay empty.'],
+ resource_exchange:['Check what each trade takes away and what it adds. Keep the supplies together.','Try making useful bundles of coins before buying keys. Check whether any remaining supplies could still be traded.'],
+ balance:['Replace a gem with the things that balance it, without changing the weight.','Express each kind of gem using feathers, then combine the groups on the scale.'],
+ ordering:['Place the friend with a fixed position first. Treat an immediately-following pair as a little block.','Try the block in different places, checking the neighbor restriction each time.'],
+ sequential_transform:['Finish one spell on the whole row before starting the next spell.','For a simultaneous swap, use a copy of the old row so a changed rune is not changed twice.'],
+ coordinate_decode:['Find the column letter first, then the row number.','Mark each coordinate as you use it so the collected letters stay in the right order.'],
+ clock:['Split the time jump into an hour part and a remaining-minute part.','Keep track of how many minutes you have moved altogether. The small hand moves between hour marks too.'],
+ fold_unfold:['Imagine undoing the most recent fold before undoing the first one.','A punch passes through several layers. Reflect its position across the creases, without counting a position twice.'],
+ reverse_swaps:['Work backward from the final row, starting with the most recent swap.','Write down the new row after each undo so you do not mix two stages together.'],
+ graph_coloring:['Look for a small group of towers where every tower is connected to every other.','A rune can be reused on towers without a wire between them. Check every wire after painting.'],
+ domino_chain:['Match the next stone to the current bridge tip, while remembering the required finish.','A loop may let you use more stones before you cross to the finish. Test whether the remaining stones can still connect.'],
+ cycle_prediction:['Find a whole loop that returns the robot to its starting station.','Skip complete loops, then trace only the moves left over.'],
+ voxel_reconstruction:['Compare the damaged stack with the builder’s plan. Lower cubes still count.','Count one stack at a time, including cubes hidden behind or beneath another cube.'],
+ constraint_assignment:['Start with the creature that has the fewest allowed gates.','Once a gate is taken, cross it off for the other creatures and reconsider their choices.'],
+ resource_optimization:['Compare useful bundles of trades rather than making one trade at a time.','Try several combinations inside the spark budget. Leftovers are allowed; check whether another egg could still be bought.'],
+ subset_sum:['After choosing one crystal, think about how much energy is still needed.','Look for a pair among the remaining crystals. If no pair fits, change the first crystal.'],
+ latin_grid:['Find a row or column with very few empty panes.','Cross out symbols already used in both that row and that column. Keep the etched clues unchanged.'],
+ set_deduction:['Test one candidate map against every other copy.','A candidate must satisfy every comparison; a single failed comparison rules it out.']
+};
+function hints(p){if(p.mechanic)return [...(strategies[p.mechanic]||['Try a small example before committing to a plan.','Check each rule separately, then combine the rules.'])];
+ switch(p.type){
+ case'number':return /comes next/i.test(p.prompt)?['Compare neighboring terms. Look for a change that repeats.','Use the same change to extend the pattern, then check earlier terms.']:['Draw small groups or make a quick sketch of the situation. Decide which operation the story needs.','Work one step at a time. Check your result by reversing the operation or regrouping your sketch.'];
+ case'expression':return ['Use every number card exactly once. Parentheses can change which part happens first.','Work backward from the target and try different operation choices. A fraction may help in the expert puzzles.'];
+ case'code':return p.clues?['Start with a clue that has no matching digits. Cross out what that clue rules out.','Track a digit’s possible positions separately from whether the digit is present.','Test a tentative code against every clue. If a clue fails, revisit that assumption.']:['Copy one digit for each clue group, in the same order.','Keep every position, including any zero. Compare the code with the clue groups before checking.'];
+ case'sequence':return ['Use the instruction card as a reference and follow one position at a time.','Split a long row into small chunks. For a mirrored melody, compare the two halves.'];
+ case'memory':return ['Connect the objects with a silly story, or rehearse them in little groups.','Recall the groups first, then the order inside each group. Take your time.'];
+ case'logic':return ['Pretend each candidate has the key, one candidate at a time.','For each possibility, count how many statements would be true. Keep only possibilities that satisfy the rule.'];
+ case'choice':return ['Look for a clue that directly matches what the question asks.','Compare every option with all the clues, not just one clue.'];
+ case'grid':return ['Use each digit once. Check a nearly finished row, column, or diagonal.','Think about the center and opposite pairs. After placing a digit, recheck every line that uses it.'];
+ case'jug':return ['Use filling, emptying, and pouring to create a smaller leftover amount.','Watch both the water and the empty space. A leftover measurement may be useful in a later pour.'];
+ case'rotation':return ['Start at an entrance and inspect which tile edges need to meet.','Corners turn a path; straight pieces carry it across. Trace a possible connection and work one tile at a time.'];
+ case'maze':return ['Look for a route around the walls before moving.','Use a landmark or a clear edge to break the route into smaller parts.'];
+ case'physical':return ['Small seated gestures, drawings, or pretend friends count too.','Take turns and make sure everyone gets to participate.'];
+ default:return ['Try a smaller part of the puzzle first.','Check one rule at a time, then combine what you learned.'];
+ }}
+const api={hints};if(typeof module!=='undefined')module.exports=api;root.HintPolicy=api;
+})(typeof window!=='undefined'?window:globalThis);

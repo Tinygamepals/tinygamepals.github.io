@@ -12,7 +12,7 @@ no background audio, cloud AI, account, analytics, camera, or network service.
 ## What is playable
 
 The front page features your current adventure, its rating and progress, plus
-exactly two main actions: Start new journey / Continue your journey, and Choose
+exactly two main actions: Start / Continue your journey, and Choose
 a different adventure. New users start with Survival Island (Explorer). Selecting
 Choose a different adventure opens a separate catalog screen; Home returns to
 the featured journey. Completed adventures yield to the next unfinished one
@@ -220,3 +220,15 @@ The mobile suite checks all 24 interactive adventures: touch, undo/reset,
 hints/guidance, completion/stars, reload, layout at 320/390/768 px and preservation
 of Phoenix progress. The game still has no AI/API account, analytics or runtime
 external dependency.
+
+
+## Challenge completion
+
+Finishing a reasoning adventure opens a dedicated completion screen immediately.
+Original story adventures use the same screen after their final story step.
+The ending and earned stars appear above Next challenge and Choose a different
+challenge. Next follows the mixed catalog order, never the numeric saved ID.
+The last adventure offers selection/replay without an invalid next target.
+Completed adventures reopen on this screen after refresh. Review puzzle permits
+practice without losing stars; Play again confirms before resetting progress.
+The home page's new-game action is simply Start.

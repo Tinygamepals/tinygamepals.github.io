@@ -60,7 +60,7 @@ test('generated puzzle survives refresh, hints/inputs persist, new playthrough r
 
 test('front page has exactly two journey actions and catalog is a separate screen',()=>{
  const a=app({classic:false});assert.equal(a.$('mapScreen').hidden,false);assert.equal(a.$('chooseScreen').hidden,true);assert.equal(a.$('playScreen').hidden,true);assert.equal(a.buttons('continueArea').length,2);assert.match(a.$('featuredTitle').textContent,/Survival Island/);assert.match(a.$('featuredMeta').textContent,/Easy/);assert.equal(a.buttons('continueArea')[0].textContent,'Start new journey');assert.equal(a.$('difficulty'),undefined);
- a.buttons('continueArea')[1].click();assert.equal(a.$('mapScreen').hidden,true);assert.equal(a.$('chooseScreen').hidden,false);assert.equal(a.$('campaignGrid').children.length,8);assert.deepEqual(a.$('campaignGrid').children.map(n=>n.querySelectorAll('.adventure-rating')[0].textContent),['Easy','Medium','Medium','Easy','Medium','Hard','Hard','Very hard']);
+ a.buttons('continueArea')[1].click();assert.equal(a.$('mapScreen').hidden,true);assert.equal(a.$('chooseScreen').hidden,false);assert.equal(a.$('campaignGrid').children.length,8);assert.deepEqual(a.$('campaignGrid').children.map(n=>n.querySelectorAll('.adventure-rating')[0].textContent),['Easy','Medium','Medium','Easy','Medium','Hard 🔥','Hard 🔥','Very hard 🔥🔥']);
  a.$('backHome').click();assert.equal(a.$('mapScreen').hidden,false);assert.equal(a.$('chooseScreen').hidden,true);a.buttons('continueArea')[0].click();assert.equal(a.$('playScreen').hidden,false);assert.equal(a.$('sceneTitle').textContent,'The blue crystal');
 });
 test('featured adventure follows selected progress, refresh, import and completed worlds',()=>{

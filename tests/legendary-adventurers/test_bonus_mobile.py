@@ -34,11 +34,11 @@ class BonusMobileTests(unittest.TestCase):
         finally:self.context.close()
     def test_all_24_rooms_touch_undo_reset_hint_guide_and_refresh(self):
         p=self.page
-        p.goto(self.base+'#bonus')
-        expect(p.locator('#bonusCards a')).to_have_count(24)
-        for room,actions in ACTIONS.items():
+        p.goto(self.base+'#map')
+        expect(p.locator('#campaignGrid button')).to_have_count(42)
+        for index,(room,actions) in enumerate(ACTIONS.items()):
             with self.subTest(room=room):
-                p.goto(self.base+'#bonus/'+room)
+                p.goto(self.base+'#adventure-'+str(19+index))
                 expect(p.locator('#bonusRoom')).to_be_visible()
                 expect(p.locator('#bonusGuide')).to_be_disabled()
                 for action in actions:p.locator(f'[data-action="{action}"]').tap()
@@ -53,11 +53,11 @@ class BonusMobileTests(unittest.TestCase):
                 p.locator('#bonusHint').tap()
                 p.locator('#bonusGuide').tap()
                 p.locator('#bonusCheck').tap()
-                expect(p.locator('#bonusFeedback')).to_contain_text('Room restored!')
+                expect(p.locator('#bonusFeedback')).to_contain_text('Adventure complete!')
                 p.reload()
-                expect(p.locator('#bonusFeedback')).to_contain_text('Room restored!')
+                expect(p.locator('#bonusFeedback')).to_contain_text('Adventure complete!')
                 self.assertFalse(p.evaluate('document.documentElement.scrollWidth > innerWidth + 1'))
-    def test_ratings_stars_phoenix_and_home_remain_separate(self):
+    def test_unified_catalog_awards_stars_and_preserves_phoenix(self):
         p=self.page;p.goto(self.base)
         expect(p.locator('#continueArea button')).to_have_count(2)
         p.locator('#importHistory').evaluate('(el)=>el.closest("details").open=true')
@@ -65,26 +65,26 @@ class BonusMobileTests(unittest.TestCase):
         expect(p.locator('#sceneTitle')).to_have_text('The Phoenix gate')
         expect(p.locator('#totalStars')).to_have_text('88')
         original=p.evaluate('localStorage.getItem("legendary-adventurers-v1")')
-        p.locator('#journal').locator('summary').tap()
-        p.locator('.bonus-inline-link').tap()
-        expect(p.locator('#bonusCatalog')).to_be_visible()
-        for tier in ['Explorer','Adventurer','Expert','Legendary']:
-            p.locator('#bonusFilters button').filter(has_text=tier).tap()
-            expect(p.locator('#bonusCards a').first).to_be_visible()
-        p.goto(self.base+'#bonus/crystal-reactor')
+        p.locator('#backMap').tap()
+        expect(p.locator('#campaignGrid button')).to_have_count(42)
+        p.locator('[data-adventure-id="39"]').tap()
+        expect(p.locator('#reasoningStory')).to_be_visible()
         p.locator('#bonusHint').tap();p.locator('#bonusHint').tap();p.locator('#bonusGuide').tap();p.locator('#bonusCheck').tap()
-        expect(p.locator('#bonusFeedback')).to_contain_text('Room restored!')
-        self.assertEqual(p.evaluate('localStorage.getItem("legendary-adventurers-v1")'),original)
+        expect(p.locator('#bonusFeedback')).to_contain_text('Adventure complete!')
+        before=json.loads(original);after=json.loads(p.evaluate('localStorage.getItem("legendary-adventurers-v1")'))
+        for key,value in before['ledger'].items():self.assertEqual(after['ledger'][key],value)
+        self.assertEqual(after['positions']['8'],6)
+        expect(p.locator('#totalStars')).to_have_text('91')
         p.goto(self.base+'#adventure-8')
         expect(p.locator('#sceneTitle')).to_have_text('The Phoenix gate')
         expect(p.locator('#hintArea p')).to_have_count(2)
-        expect(p.locator('#totalStars')).to_have_text('88')
+        expect(p.locator('#totalStars')).to_have_text('91')
     def test_small_screen_folding_latin_and_trade_targets(self):
         p=self.page
         for width in [320,390,768]:
             p.set_viewport_size({'width':width,'height':844})
             for room in ['frost-fold','rune-security','goblin-market','tower-network','kingdom-split']:
-                p.goto(self.base+'#bonus/'+room)
+                p.goto(self.base+'#adventure-'+str(19+list(ACTIONS).index(room)))
                 expect(p.locator('#bonusWidget button').first).to_be_visible()
                 self.assertFalse(p.evaluate('document.documentElement.scrollWidth > innerWidth + 1'))
                 for dimensions in p.locator('#bonusWidget button').evaluate_all('(nodes)=>nodes.filter(n=>!n.disabled).map(n=>({w:n.getBoundingClientRect().width,h:n.getBoundingClientRect().height}))'):

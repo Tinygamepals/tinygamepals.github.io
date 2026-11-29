@@ -1,10 +1,12 @@
 # Legendary Adventurers maintenance
 
 Preserve the existing 18 campaign definitions, stars, imported Phoenix challenge,
-seeded generator outputs, features and versioned adventure saves. Add optional
-content without replacing existing puzzles or gating story completion.
+seeded generator outputs, features and versioned adventure saves. Keep one interleaved 42-adventure catalog, including 24 reasoning adventures.
+Do not create a separate optional-room section or label content by the source
+competition name in the product. Original IDs 1–18 and reasoning IDs 19–42
+remain stable regardless of display order. Preserve partial and completed boards.
 
-Read these original incremental-pack documents before extending the bonus rooms:
+Read these original incremental-pack documents before extending the reasoning adventures:
 
 - [Integration](reference/kangaroo/INTEGRATION.md)
 - [Younger puzzle inspiration](reference/kangaroo/PUZZLE_INSPIRATION.md)
@@ -17,7 +19,7 @@ art. Create original prompts and interactive diagrams. Keep stable IDs; never
 silently overwrite a different registered definition. New mechanics/instances
 must pass bounded deterministic solving, equivalent-answer checks, reset/undo,
 progressive hints and mobile interaction tests before enabling them. Unknown or
-invalid adapters stay disabled. Use one shared difficulty vocabulary throughout adventures and bonus rooms:
+invalid adapters stay disabled. Use one shared difficulty vocabulary throughout all adventures:
 Explorer, Adventurer, Expert 🔥, Legendary 🔥🔥. Difficulty is independent of stars. No retry penalties; support solo,
 mixed-age cooperation, labeled symbols and tap alternatives to dragging.
 

@@ -27,17 +27,16 @@ patterns, logic, ordered recall, memory, teamwork, magic square, jug pouring,
 circuit rotation, and maze navigation. Older saves keep their existing math
 mode, including the optional fractional make-24 lock, without exposing a level
 selector or changing an unfinished puzzle.
-Hints, retries, answers, and
-a repair/bypass are free. Physical tasks allow seated, drawn, and solo versions.
+Hints and retries are free. No answer reveal, guided filling or repair/bypass
+action is offered. Physical tasks allow seated, drawn, and solo versions.
 There is no real-time timer or loss of health/stars.
 
-Use **Load the supplied story progress** in the home page’s grown-up disclosure
-to import the supplied snapshot. Replacing existing progress requires confirmation.
-It preserves all seven completed outcomes (73 stars) and academy rounds 1–6
-(15 stars), opening round 7 with the Phoenix's first two hints already shown.
-The leading-zero solution remains a string. The snapshot includes 26 students,
-ten spells, five abilities, four classrooms, and the golden feather. Historical
-health/energy/power/time are journal notes, not live penalties or countdowns.
+Existing saved progress, including older academy/Phoenix snapshots, is preserved
+and restored automatically in the same browser. No import, upload, or historical
+snapshot restore action is offered. The source JSON remains documentation/test
+provenance only; it cannot replace progress from the UI. Only Reset adventure or
+Reset this game’s progress clears earned adventure progress, after confirmation.
+Board reset and undo remain practice controls and keep earned stars.
 
 The academy continuation awards 3 + 3 + 2 + 2 = 10 remaining stars. Finishing
 reaches 25 academy / 98 overall stars, 30 students, twelve spells, six abilities,
@@ -68,12 +67,12 @@ These worlds are new original fiction, not recovered chat history. They use
 shared validated puzzle rules with themed story scenes, memory banks, and
 whole-number math templates. Fresh runs vary questions and layouts. The final
 observatory includes an expert fractional make-24 challenge with free hints
-and a repair option. All worlds can be played solo or together. New math
+and free retries. All worlds can be played solo or together. New math
 prompts and their answers are checked independently across 100 run seeds.
 
 ## Fresh puzzles on new playthroughs
 
-New worlds and **New playthrough** generate local puzzle variations: math
+New worlds and **Reset adventure** generate local puzzle variations: math
 operands and targets, patterns, memory items/order, digit codes, Phoenix clues,
 logic names/key holders, sequence orders, magic-square starter cells, circuit
 paths/rotations, and maze walls. Answers and hints are built with each variation.
@@ -86,12 +85,12 @@ an in-session nonce, with a Math.random fallback if crypto is unavailable.
 Version 1 of the generator uses a deterministic PRNG per scene. The run seed
 is saved, so refreshing, revisiting the map, hints, wrong answers, and speech
 do not reroll a puzzle. A new run can occasionally repeat a question by chance;
-it is not seeded from a child's name. New playthrough resets only that world's
+it is not seeded from a child's name. Reset adventure resets only that world's
 stars/progress after confirmation. It is also available before the ending.
 
 Existing started worlds migrate to classic mode. The supplied Phoenix snapshot
 also stays classic, preserving its code and two revealed hints. To get fresh
-puzzles in one of these worlds, use New playthrough. Unstarted worlds generate
+puzzles in one of these worlds, use Reset adventure. Unstarted worlds generate
 new variations automatically. No puzzle-level selector is shown; adventure ratings guide the choice of world.
 
 ## Provenance and assumptions
@@ -145,7 +144,7 @@ The generator suite checks 100 seeds across all scenes at both levels, including
 unique code/logic solutions, numeric prompt/answer consistency, reachable layouts,
 seed diversity, legacy saves, and refresh stability.
 The DOM/event harness runs the actual app through all eighteen classic and generated worlds, the Phoenix
-continuation, wrong answers, reloads, hints, repairs, replay/reset, two-action home, separate adventure catalog, ratings, route changes,
+continuation, wrong answers, reloads, hints, legacy progress, reset, two-action home, separate adventure catalog, ratings, route changes,
 blocked storage, difficulty, memory controls and speech toggling. It does not
 verify browser layout, native dialog behavior or actual speech output.
 
@@ -176,14 +175,14 @@ The home recommendation follows the mixed order, and every card uses the same
 navigation, stars and completion state. All adventures remain selectable.
 Original generated puzzles, stars, saved IDs, and the Phoenix challenge stay
 unchanged. Existing source-inspired layouts remain fixed, with undo/reset,
-two hints, guided reasoning, solo/mixed-age roles and read-aloud narration.
+two strategy hints, solo/mixed-age roles and read-aloud narration.
 
 Completed boards from the former workshop migrate to their corresponding
 adventure completions once, earning 3 stars each. Partially solved boards,
 undo history and hints remain in the existing `legendary-adventurers-bonus-v1`
 key to avoid data loss. Campaign stars/completion use the original campaign
 ledger key. Rechecking cannot award twice. Reset board is practice and keeps
-earned stars; New playthrough confirms before resetting that adventure's stars
+earned stars; Reset adventure confirms before resetting that adventure's stars
 and board. Old `#bonus/<id>` bookmarks redirect to their adventure; `#bonus`
 opens the unified catalog. No separate rooms section is exposed.
 
@@ -229,6 +228,25 @@ Original story adventures use the same screen after their final story step.
 The ending and earned stars appear above Next challenge and Choose a different
 challenge. Next follows the mixed catalog order, never the numeric saved ID.
 The last adventure offers selection/replay without an invalid next target.
-Completed adventures reopen on this screen after refresh. Review puzzle permits
-practice without losing stars; Play again confirms before resetting progress.
+Completed adventures reopen on this screen after refresh. Completed puzzles do not offer a review/practice entry point. Reset adventure
+confirms before resetting progress.
 The home page's new-game action is simply Start.
+
+
+## Hints only and clear completion status
+
+`hint-policy.js` supplies strategy hints for every original and reasoning
+puzzle. It does not use answer/solution fields, legacy hint text or guided
+explanations. No hint fills or changes the board. The UI has no solution,
+guide, reveal, repair/bypass, story-import or puzzle-review control. Old stored
+solution flags are ignored; existing progress remains. Memory objects are
+shown for initial study, then stay hidden during recall. Reference clues and
+study materials remain part of the questions, not answer-reveal actions.
+Solvers still compute answers internally to validate guesses and certify
+instances. Test-only tap plans exercise real controls; no application script
+loads those plans.
+
+The shared adventure catalog marks finished adventures with ✓ COMPLETED,
+a second footer check, a stronger outline and a completed/remaining count.
+Completion is still based on the saved ledger/status. Reset controls are
+explicitly labeled and confirmed before clearing adventure progress.

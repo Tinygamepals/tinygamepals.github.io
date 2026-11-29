@@ -18,7 +18,7 @@ function fixture({hash='#bonus',main,bonus,blocked=false}={}){
  const mainKey='legendary-adventurers-v1',bonusKey='legendary-adventurers-bonus-v1',store=new Map();if(main)store.set(mainKey,JSON.stringify(main));if(bonus)store.set(bonusKey,JSON.stringify(bonus));
  const events={},location={hash},window={document:doc,location,history:{pushState(_a,_b,h){location.hash=h;},replaceState(_a,_b,h){location.hash=h;}},scrollTo(){},addEventListener(type,cb){(events[type]??=[]).push(cb);}},storage={getItem(k){if(blocked)throw Error('blocked');return store.get(k)||null;},setItem(k,v){if(blocked)throw Error('blocked');store.set(k,v);}};
  const context=vm.createContext({window,document:doc,location,history:window.history,localStorage:storage,structuredClone,console});
- for(const name of ['engine.js','campaigns.js','generator.js','bonus-pack.js','bonus-engine.js','bonus-registry.js','adventure-catalog.js','bonus-app.js','app.js'])vm.runInContext(fs.readFileSync(path.join(root,name),'utf8'),context,{filename:name});
+ for(const name of ['engine.js','campaigns.js','generator.js','bonus-pack.js','bonus-engine.js','bonus-registry.js','adventure-catalog.js','hint-policy.js','bonus-app.js','app.js'])vm.runInContext(fs.readFileSync(path.join(root,name),'utf8'),context,{filename:name});
  return{window,store,$:id=>doc.ids[id],route(h){location.hash=h;for(const cb of events.popstate||[])cb();},state:()=>JSON.parse(store.get(bonusKey)),campaignBytes:()=>store.get(mainKey),action(name){const b=doc.ids.bonusWidget.querySelectorAll('button').find(b=>b.getAttribute('data-action')===name);if(!b)throw Error('Missing action '+name);b.click();}};
 }
 module.exports={fixture};

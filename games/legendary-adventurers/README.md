@@ -160,13 +160,32 @@ CSS is implemented, but visual layout, iPad/iPhone touch flow, native speech
 and screen-reader behavior still need a real-device check. Speech availability
 and voices depend on the browser. No unvalidated campaign generation is exposed.
 
-## Optional Math Kangaroo-inspired rooms
+## Unified 42-adventure catalog
 
-The Wonder Workshop adds 24 optional original, interactive rooms. Open
-**Choose a different adventure → Optional puzzle rooms**, or use the link in
-any adventure journal. Direct link: `#bonus`. Nothing gates the main story,
-changes campaign ratings/stars, rerolls a saved puzzle, or replaces Phoenix.
-The front page still has exactly its two main journey buttons.
+All 42 adventures live in one interleaved catalog. The original IDs 1–18 are
+unchanged. Reasoning adventures have stable IDs 19–42 and are mixed among the
+originals, with at most two adjacent reasoning adventures. Display order is
+separate from persisted IDs. One Explorer / Adventurer / Expert 🔥 / Legendary
+🔥🔥 vocabulary is used throughout. No separate optional-room catalog or source
+competition branding is shown in the product.
+
+`adventure-catalog.js` combines the original 18 definitions with 24 certified
+reasoning adventures. Each addition has an original story, title, ending,
+interactive challenge, and 3 stars. The maximum is now 325 (original 253 + 72).
+The home recommendation follows the mixed order, and every card uses the same
+navigation, stars and completion state. All adventures remain selectable.
+Original generated puzzles, stars, saved IDs, and the Phoenix challenge stay
+unchanged. Existing source-inspired layouts remain fixed, with undo/reset,
+two hints, guided reasoning, solo/mixed-age roles and read-aloud narration.
+
+Completed boards from the former workshop migrate to their corresponding
+adventure completions once, earning 3 stars each. Partially solved boards,
+undo history and hints remain in the existing `legendary-adventurers-bonus-v1`
+key to avoid data loss. Campaign stars/completion use the original campaign
+ledger key. Rechecking cannot award twice. Reset board is practice and keeps
+earned stars; New playthrough confirms before resetting that adventure's stars
+and board. Old `#bonus/<id>` bookmarks redirect to their adventure; `#bonus`
+opens the unified catalog. No separate rooms section is exposed.
 
 The uploaded pack is preserved byte for byte in `reference/kangaroo/`:
 [INTEGRATION.md](reference/kangaroo/INTEGRATION.md),
@@ -174,45 +193,19 @@ The uploaded pack is preserved byte for byte in `reference/kangaroo/`:
 [BONUS_PUZZLES.json](reference/kangaroo/BONUS_PUZZLES.json),
 [ADVANCED_DESIGN.md](reference/kangaroo/ADVANCED_DESIGN.md), and
 [ADVANCED_PUZZLES.json](reference/kangaroo/ADVANCED_PUZZLES.json).
-Its question numbers are provenance only. No workbook questions or artwork were
-copied. These rooms are not an official Math Kangaroo product.
+Source question numbers are provenance only; no workbook questions or artwork
+were copied. The later user instruction to use regular adventures supersedes
+the original pack's optional-room placement proposal.
 
-Explorer and Adventurer offer reconstruction, mirrors, views, routes, trades,
-balances and transformations. Expert adds reverse operations, repeating cycles,
-assignment, small resource optimization, subsets, Latin grids and set deduction.
-Legendary adds folded-hole reasoning, minimum graph coloring, longest domino
-trails and constrained garden partitioning. Tier filters are optional thinking
-levels, the same labels used for adventures. Each room suggests
-a hands-on helper role and a reasoning role; solo players can do both.
-
-Controls use taps and keyboard buttons rather than requiring dragging. Symbols
-have text or shape labels. All rooms have Undo, Reset, two progressive hints,
-and a guided board plus reasoning explanation. Reset clears that room's hints
-and board; Undo reverses the last board change. A guide does not automatically
-claim a solve: check the idea to restore the room. Alternative valid solutions
-count, including color renamings, both optimal stone trails, and exact covers.
-The clock requires exactly 90 forward minutes, not an extra full revolution.
-
-The raw specifications live in `bonus-pack.js`. `bonus-registry.js` merges by
-stable ID, adds original UI instructions/roles, and only enables bounded instances
-with a deterministic proof and validated solutions. It adds certified entries to
-`AdventureContent.bonusPuzzles` without changing `campaigns`. Unknown IDs,
-conflicting definitions, unsupported adapters, unsatisfiable and ambiguous
-single-answer instances are rejected or disabled. Future adventures can use
-this registry; new rules require an adapter and tests before release. The
-source crystal-reactor hint suggesting 14 was misleading: no valid triple uses
-14. The playable hint instead suggests looking for a pair totaling 13 with 11.
-Original source files remain unchanged, including their historical hints.
-
-`bonus-engine.js` implements transformations, exact-cover/congruence checks,
-right/down path search, orientation-aware robot BFS, overlap order, reachable
-resource inventories, reversible swaps, minimum coloring search, maximum domino
-trail search, folds, constraint permutations, subset enumeration and Latin-grid
-search. Example answers are not treated as the only accepted solutions.
-`bonus-app.js` renders original DOM/SVG artwork and independent room sessions.
-`legendary-adventurers-bonus-v1` stores board/undo/hints/guidance/room completion
-locally; it never writes the campaign key. Malformed bonus sessions are ignored.
-Blocked storage permits in-memory play with a notice.
+`bonus-pack.js`, `bonus-registry.js`, `bonus-engine.js` and `bonus-app.js` retain
+internal filenames/IDs for compatibility. Certified adapters solve and validate
+exact covers, mirrors, routes, robot programs, overlap orders, tower views,
+resource trades, balances, orders, transformations, coordinates, clocks,
+folds, reverse swaps, minimum coloring, maximum domino trails, cycles, cube
+reconstruction, assignments, subsets, Latin grids and set deduction. Valid
+equivalent arrangements count. Unknown adapters and invalid instances stay
+disabled. The source crystal-reactor hint suggesting 14 was repaired because
+no valid triple uses 14. Its original source file remains unchanged.
 
 Additional checks:
 
@@ -223,9 +216,7 @@ GAME_BROWSER=chromium python -m unittest discover -s tests/legendary-adventurers
 GAME_BROWSER=webkit python -m unittest discover -s tests/legendary-adventurers -p 'test_bonus_mobile.py' -v
 ```
 
-The mobile suite runs all 24 room controls at touch viewport size: action, undo,
-reset, progressive hints, guided solve, reload, tier filters, layout at
-320/390/768 px, and unchanged Phoenix progress. GitHub Actions installs the
-browser test dependencies. The game itself still has no runtime dependency,
-AI/API account, analytics, or external service. The supplied bonus layouts are
-fixed validated instances; existing campaign procedural generation is unchanged.
+The mobile suite checks all 24 interactive adventures: touch, undo/reset,
+hints/guidance, completion/stars, reload, layout at 320/390/768 px and preservation
+of Phoenix progress. The game still has no AI/API account, analytics or runtime
+external dependency.

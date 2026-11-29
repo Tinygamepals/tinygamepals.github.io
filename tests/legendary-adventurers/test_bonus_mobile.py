@@ -78,7 +78,7 @@ class BonusMobileTests(unittest.TestCase):
         original=p.evaluate('localStorage.getItem("legendary-adventurers-v1")')
         p.locator('#backMap').tap()
         expect(p.locator('#campaignGrid button')).to_have_count(42)
-        expect(p.locator('[data-adventure-id="1"] .world-status')).to_have_text('✓ COMPLETED')
+        expect(p.locator('[data-adventure-id="1"] .world-status')).to_have_text('✅')
         expect(p.locator('#adventureSummary')).to_contain_text('7 of 42 completed')
         p.locator('[data-adventure-id="39"]').tap()
         expect(p.locator('#reasoningStory')).to_be_visible()

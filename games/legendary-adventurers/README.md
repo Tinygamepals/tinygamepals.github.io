@@ -246,7 +246,7 @@ Solvers still compute answers internally to validate guesses and certify
 instances. Test-only tap plans exercise real controls; no application script
 loads those plans.
 
-The shared adventure catalog marks finished adventures with ✓ COMPLETED,
+The shared adventure catalog marks finished adventures with a ✅ header icon,
 a second footer check, a stronger outline and a completed/remaining count.
 Completion is still based on the saved ledger/status. Reset controls are
 explicitly labeled and confirmed before clearing adventure progress.

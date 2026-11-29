@@ -16,7 +16,7 @@ test('100 fresh runs: every generated scene solvable at both levels',()=>{
 });
 test('numeric prompts independently reconcile with their answers',()=>{
  for(let seed=0;seed<100;seed++)for(const c of campaigns)c.scenes.forEach((s,i)=>{if(s.puzzle.type!=='number')return;const p=G.make(s.puzzle,c,i,'math-'+seed),n=p.prompt.match(/\d+/g).map(Number);let expected;
- switch(c.id+':'+s.id){
+ if(p.dynamicMath){const kind=p.dynamicMath.kind;expected=kind==='multiply'?n[0]*n[1]:kind==='divide'?n[0]/n[1]:kind==='mix'?n[0]*n[1]+n[2]:n[4]+n[1]-n[0];}else switch(c.id+':'+s.id){
  case'1:pattern':expected=n[4]+n[1]-n[0];break;
  case'1:fruit':expected=n[0]*n[1]+n[2];break;
  case'2:cure':case'4:rescue':case'5:candies':expected=n[0]/n[1];break;
@@ -34,6 +34,6 @@ test('same seed is stable, new seeds offer substantial variety',()=>{
 test('saved run seeds restore, old games and historical import stay classic',()=>{
  let s=E.importHistory();G.migrate(s,campaigns);assert.equal(s.runs[8],'classic');assert.equal(G.puzzle(s,campaigns[7],6,'explorer').answer,'042');
  s=E.fresh();delete s.runs;s.active=1;s.locals['1:0']={text:'42'};G.migrate(s,campaigns);assert.equal(s.runs[1],'classic');assert.equal(G.puzzle(s,campaigns[0],0,'explorer').answer,42);G.ensureRun(s,2);const copy=E.restore(JSON.stringify(s),campaigns);assert.deepEqual(copy,s);assert.deepEqual(G.puzzle(copy,campaigns[1],0,'explorer'),G.puzzle(s,campaigns[1],0,'explorer'));
- for(const bad of [null,[],{1:{version:2,seed:'abc'}},{1:{version:1,seed:42}},{9:'classic'}]){const x=E.fresh();x.runs=bad;assert.equal(E.restore(JSON.stringify(x),campaigns),null);}
+ for(const bad of [null,[],{1:{version:2,seed:'abc'}},{1:{version:1,seed:42}},{19:'classic'}]){const x=E.fresh();x.runs=bad;assert.equal(E.restore(JSON.stringify(x),campaigns),null);}
 });
 module.exports={answer};

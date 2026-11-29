@@ -21,7 +21,7 @@ on home. Existing direct links and saved progress are preserved.
 Every adventure has an overall rating: Survival Island and Atlantis are Easy;
 Seven-Day Rescue, Midnight Castle and Candy Kingdom are Medium; Cursed Carnival
 and Mystery Mansion are Hard; School of Forbidden Magic is Very hard. These
-are whole-adventure labels, not a user-selectable puzzle level. All eight
+are whole-adventure labels, not a user-selectable puzzle level. All eighteen
 worlds remain selectable in any order. New games use whole-number arithmetic,
 patterns, logic, ordered recall, memory, teamwork, magic square, jug pouring,
 circuit rotation, and maze navigation. Older saves keep their existing math
@@ -43,6 +43,33 @@ The academy continuation awards 3 + 3 + 2 + 2 = 10 remaining stars. Finishing
 reaches 25 academy / 98 overall stars, 30 students, twelve spells, six abilities,
 and the rescued headmaster. Completion and rewards are idempotent. Replaying
 one world resets only that world's ledger and challenges after confirmation.
+
+## Ten new original adventures
+
+The original eight worlds and their saved puzzle seeds remain unchanged.
+Ten new five-challenge adventures add 155 available stars, bringing the library
+to 18 adventures and 253 stars. The original imported story still has 88 earned
+stars and can finish its original eight-world collection at 98.
+
+| Adventure | Rating | Stars |
+| --- | --- | --- |
+| The Moonbase Mail Run | Easy | 10 |
+| The Firefly Forest | Easy | 10 |
+| The Penguin Post Office | Easy | 10 |
+| The Pirate Map of Kindness | Medium | 15 |
+| The Dinosaur Valley Rescue | Medium | 15 |
+| The Cloud Bakery | Medium | 15 |
+| The Clockwork City | Hard 🔥 | 20 |
+| The Coral Express | Hard 🔥 | 20 |
+| The Library of Lost Dreams | Hard 🔥 | 20 |
+| The Starlight Observatory | Very hard 🔥🔥 | 20 |
+
+These worlds are new original fiction, not recovered chat history. They use
+shared validated puzzle rules with themed story scenes, memory banks, and
+whole-number math templates. Fresh runs vary questions and layouts. The final
+observatory includes an expert fractional make-24 challenge with free hints
+and a repair option. All worlds can be played solo or together. New math
+prompts and their answers are checked independently across 100 run seeds.
 
 ## Fresh puzzles on new playthroughs
 
@@ -117,7 +144,7 @@ eight-move maze BFS, every scene's solution/hints, totals and saved-state checks
 The generator suite checks 100 seeds across all scenes at both levels, including
 unique code/logic solutions, numeric prompt/answer consistency, reachable layouts,
 seed diversity, legacy saves, and refresh stability.
-The DOM/event harness runs the actual app through all eight classic and generated worlds, the Phoenix
+The DOM/event harness runs the actual app through all eighteen classic and generated worlds, the Phoenix
 continuation, wrong answers, reloads, hints, repairs, replay/reset, two-action home, separate adventure catalog, ratings, route changes,
 blocked storage, difficulty, memory controls and speech toggling. It does not
 verify browser layout, native dialog behavior or actual speech output.

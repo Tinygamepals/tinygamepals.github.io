@@ -1,0 +1,50 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const root=path.resolve(__dirname,'../../games/legendary-adventurers');
+// A small DOM/event harness exercises the real application without a browser.
+// Layout, rendering and browser-specific APIs require a separate device check.
+class Element{
+ constructor(tag,doc){this.tagName=tag.toUpperCase();this.doc=doc;this.children=[];this.listeners={};this.style={setProperty(){}};this.attrs={};this._text='';this.value='';this.hidden=false;this.checked=false;this.disabled=false;this.open=false;this.className='';}
+ set id(value){this._id=value;this.doc.ids[value]=this;}get id(){return this._id;}
+ set textContent(value){this._text=String(value);this.children=[];}get textContent(){return this._text+this.children.map(n=>n.textContent).join('');}
+ append(...nodes){for(const n of nodes){n.parent=this;this.children.push(n);}}replaceChildren(...nodes){this._text='';this.children=[];this.append(...nodes);}
+ addEventListener(type,cb){(this.listeners[type]??=[]).push(cb);}emit(type,event={}){for(const cb of this.listeners[type]||[])cb({preventDefault(){},...event});}
+ click(){let a=this;while(a){if(a.disabled)return;a=a.parent;}this.emit('click');}
+ focus(){this.doc.activeElement=this;}setAttribute(k,v){this.attrs[k]=String(v);}getAttribute(k){return this.attrs[k];}
+ showModal(){this.open=true;this.returnValue='';}close(value='cancel'){this.open=false;this.returnValue=value;this.emit('close');}
+ querySelectorAll(selector){const output=[];const matches=n=>selector.split(',').some(s=>{s=s.trim();if(s==='input')return n.tagName==='INPUT';if(s==='button')return n.tagName==='BUTTON';if(s.startsWith('.'))return n.className.split(' ').includes(s.slice(1));return n.tagName===s.toUpperCase();});function walk(n){for(const child of n.children){if(matches(child))output.push(child);walk(child);}}walk(this);return output;}
+}
+function app({saved,blocked=false,hash='',speech=false}={}){
+ const doc={ids:{},createElement(tag){return new Element(tag,this);},createElementNS(_ns,tag){return new Element(tag,this);},getElementById(id){return this.ids[id];}};doc.activeElement=doc.createElement('body');
+ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');for(const match of html.matchAll(/<([a-z]+)[^>]*\bid="([^"]+)"[^>]*>/gi)){const n=doc.createElement(match[1]);n.id=match[2];if(match[0].includes(' hidden'))n.hidden=true;}
+ const map=new Map(saved?[['legendary-adventurers-v1',JSON.stringify(saved)]]:[]),location={hash},events={},storage={getItem(k){if(blocked)throw Error('blocked');return map.get(k)||null;},setItem(k,v){if(blocked)throw Error('blocked');map.set(k,v);}};
+ const window={document:doc,location,history:{pushState(_a,_b,h){location.hash=h;}},scrollTo(){},addEventListener(t,f){(events[t]??=[]).push(f);}};
+ if(speech)window.speechSynthesis={cancel(){},speak(u){window.lastSpoken=u;}};
+ const context=vm.createContext({window,document:doc,location,history:window.history,localStorage:storage,structuredClone,console,SpeechSynthesisUtterance:function(text){this.text=text;}});
+ for(const file of ['engine.js','campaigns.js','app.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file});
+ return {doc,window,map,$:id=>doc.ids[id],state:()=>JSON.parse(map.get('legendary-adventurers-v1')),route(h){location.hash=h;for(const f of events.popstate||[])f();},buttons(id){return doc.ids[id].querySelectorAll('button');},submit(text){const a=doc.ids.answer;a.value=text;a.emit('input');a.parent.emit('submit');}};
+}
+function clickText(a,area,text){const b=a.buttons(area).find(b=>b.textContent===text);assert(b,`Missing button ${text}`);b.click();}
+const E=require('../../games/legendary-adventurers/engine.js'),{campaigns}=require('../../games/legendary-adventurers/campaigns.js');
+test('imported Phoenix slice: wrong answers, hints, reload, no double reward, ending',()=>{
+ let a=app();assert.equal(a.$('campaignGrid').children.length,8);a.$('importHistory').click();assert.equal(a.$('sceneTitle').textContent,'The Phoenix gate');assert.equal(a.$('totalStars').textContent,'88');assert.equal(a.$('hintArea').children.length,2);
+ a.submit('42');assert.match(a.$('feedback').textContent,/Not quite/);assert.equal(E.stars(a.state()),88);a.$('hint').click();assert.equal(a.state().hints['8:6'],3);a.submit('042');assert.equal(E.stars(a.state()),91);
+ a=app({saved:a.state(),hash:'#adventure-8'});assert.equal(a.$('next').hidden,false);assert.equal(a.$('totalStars').textContent,'91');a.$('next').click();clickText(a,'puzzleControls','Teacher Moss');assert.equal(E.stars(a.state()),91);clickText(a,'puzzleControls','Professor Quill');assert.equal(E.stars(a.state()),94);a.$('next').click();a.submit('5');assert.equal(E.stars(a.state()),96);a.$('next').click();for(const n of a.$('puzzleControls').querySelectorAll('input')){n.checked=true;n.emit('change');}clickText(a,'puzzleControls','We did it together');a.$('next').click();assert.equal(a.$('sceneTitle').textContent,'A legendary team!');assert.equal(E.stars(a.state()),98);assert(a.state().completed.includes(8));assert.match(a.$('journalContent').textContent,/Students safe: 30 \/ 30/);
+});
+test('all eight campaigns playable through actual controls and retain stars after reload',()=>{
+ for(const c of campaigns){let a=app();a.$('campaignGrid').children[c.id-1].click();for(const scene of c.scenes){const p=scene.puzzle;assert.equal(a.$('sceneTitle').textContent,scene.title);if(['number','expression','code','sequence','memory'].includes(p.type)){if(p.type==='memory'){clickText(a,'puzzleControls','Hide and recall');const pad=a.$('puzzleControls').querySelectorAll('.sequence-pad')[0];assert.deepEqual(pad.children.slice(0,-1).map(n=>n.textContent),[...new Set(p.answer)].sort());}a.submit(p.type==='sequence'||p.type==='memory'?p.answer.join(' '):p.type==='expression'?p.solution:String(p.answer));}
+ else if(['choice','logic'].includes(p.type))clickText(a,'puzzleControls',p.answers[0]);
+ else if(p.type==='grid'){a.$('puzzleControls').querySelectorAll('input').forEach((n,i)=>{n.value=String(p.answer[i]);n.emit('input');});clickText(a,'puzzleControls','Check the magic square');}
+ else if(p.type==='jug'){for(const action of E.shortestJug())clickText(a,'puzzleControls',action.replace(' A',' big jug').replace(' B',' small jug'));clickText(a,'puzzleControls','Check our measurement');}
+ else if(p.type==='rotation'){a.$('solution').click();clickText(a,'puzzleControls','Check the connection');}
+ else if(p.type==='maze'){for(const d of E.shortestMaze(p))clickText(a,'puzzleControls',d[0].toUpperCase()+d.slice(1));clickText(a,'puzzleControls','Check our destination');}
+ else if(p.type==='physical'){for(const n of a.$('puzzleControls').querySelectorAll('input')){n.checked=true;n.emit('change');}clickText(a,'puzzleControls','We did it together');}
+ assert.equal(a.$('next').hidden,false,`${c.id}:${scene.id}`);a.$('next').click();}
+ assert.equal(E.stars(a.state(),c.id),c.max);a=app({saved:a.state(),hash:`#adventure-${c.id}`});assert.equal(a.$('sceneTitle').textContent,'A legendary team!');
+ }
+});
+test('repair, map navigation, replay/reset confirmation and imported outcome preservation',()=>{const a=app({saved:E.importHistory(),hash:'#adventure-8'});a.$('bypass').click();a.$('confirmDialog').close('cancel');assert.equal(E.stars(a.state()),88);a.$('bypass').click();a.$('confirmDialog').close('confirm');assert.equal(E.stars(a.state()),91);assert.deepEqual(a.state().defects,['8:6']);a.$('backMap').click();a.$('campaignGrid').children[0].click();assert.equal(a.$('sceneTitle').textContent,'A legendary team!');clickText(a,'puzzleControls','Replay this adventure');a.$('confirmDialog').close('confirm');assert.equal(E.stars(a.state(),1),0);assert.equal(E.stars(a.state(),8),18);a.$('backMap').click();a.$('resetAll').click();a.$('confirmDialog').close('cancel');assert.equal(E.stars(a.state(),8),18);a.$('resetAll').click();a.$('confirmDialog').close('confirm');assert.equal(E.stars(a.state()),0);});
+test('memory must be hidden, partial jugs survive refresh, blocked storage works',()=>{let a=app();a.$('campaignGrid').children[2].click();a.submit('3972');a.$('next').click();a.submit('key moon book bell leaf cup star hat');assert.match(a.$('feedback').textContent,/Hide the objects/);assert.equal(E.stars(a.state()),1);
+ const s=E.fresh();s.active=8;s.positions[8]=2;s.ledger={'8:0':1,'8:1':2};a=app({saved:s,hash:'#adventure-8'});clickText(a,'puzzleControls','fill big jug');a=app({saved:a.state(),hash:'#adventure-8'});assert.match(a.$('puzzleControls').textContent,/5 L/);assert.deepEqual(a.state().locals['8:2'].jugs,[5,0]);
+ a=app({blocked:true});assert.match(a.$('storageNotice').textContent,/cannot be saved/);a.$('campaignGrid').children[0].click();a.submit('42');assert.equal(a.$('next').hidden,false);
+});
+test('challenge level, leading zero, route history, speech is explicit and stoppable',()=>{const a=app({speech:true});assert.equal(a.window.lastSpoken,undefined);a.$('difficulty').value='challenge';a.$('difficulty').emit('change');assert.equal(a.state().difficulty,'challenge');a.route('#adventure-2');a.submit('4');a.$('next').click();clickText(a,'puzzleControls','6');a.$('next').click();assert.match(a.$('puzzlePrompt').textContent,/3, 3, 8, 8/);a.$('readAloud').click();assert(a.window.lastSpoken.text.includes('Expert lock'));assert.equal(a.$('readAloud').textContent,'Stop reading');a.$('readAloud').click();assert.equal(a.$('readAloud').textContent,'Read aloud');a.submit('8/(3-8/3)');assert.equal(a.$('next').hidden,false);a.route('#map');assert.equal(a.$('mapScreen').hidden,false);a.route('#adventure-2');assert.equal(a.$('next').hidden,false);});

@@ -9,6 +9,7 @@ A collection of browser games hosted on GitHub Pages.
 | Game | URL |
 |------|-----|
 | Dot Battle | https://euv921.github.io/EUVDBD/games/dot-battle/ |
+| Legendary Adventurers | https://euv921.github.io/EUVDBD/games/legendary-adventurers/ |
 
 ## Repository Structure
 

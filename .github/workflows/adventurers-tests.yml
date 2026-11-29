@@ -1,0 +1,21 @@
+name: Legendary Adventurers tests
+on:
+  push:
+    branches: [main]
+    paths: ['games/legendary-adventurers/**', 'tests/legendary-adventurers/**', 'scripts/build_adventurers.mjs', '.github/workflows/adventurers-tests.yml']
+  pull_request:
+    paths: ['games/legendary-adventurers/**', 'tests/legendary-adventurers/**', 'scripts/build_adventurers.mjs', '.github/workflows/adventurers-tests.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/legendary-adventurers/engine.test.cjs
+      - run: node tests/legendary-adventurers/app.test.cjs
+      - run: node scripts/build_adventurers.mjs /tmp/legendary-adventurers-build

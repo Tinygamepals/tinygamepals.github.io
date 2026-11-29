@@ -7,6 +7,13 @@
     "url": "games/dot-battle/"
   },
   {
+    "slug": "legendary-adventurers",
+    "title": "Legendary Adventurers",
+    "description": "Eight storybook worlds of math, mystery, and teamwork. Help friendly dragons, collect stars, and solve puzzles together.",
+    "emoji": "🐉",
+    "url": "games/legendary-adventurers/"
+  },
+  {
     "slug": "mafia",
     "title": "Mafia · The Night Host",
     "description": "Close your eyes. A spoken host guides secret roles, Mafia attacks, Doctor saves, and morning reveals.",

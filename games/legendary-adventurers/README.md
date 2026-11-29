@@ -1,0 +1,95 @@
+# Legendary Adventurers
+
+Play: https://euv921.github.io/EUVDBD/games/legendary-adventurers/
+
+A cooperative, buildless browser adventure adapted from the supplied
+`legendary-adventurers-codex.zip`. One child can play alone, or family members
+can share one device. Designed for first/third graders who know multiplication
+and division; reading together is recommended. Optional Read aloud uses the
+device's English speech synthesis, initiated only by a button tap. There is
+no background audio, cloud AI, account, analytics, camera, or network service.
+
+## What is playable
+
+All eight worlds are selectable. New games start on the adventure map.
+Explorer is the default level: whole-number arithmetic, number patterns,
+logic, ordered recall, memory, teamwork, magic square, jug pouring, circuit
+rotation, and maze navigation. Challenge changes the optional 24 lock to the
+preserved 3, 3, 8, 8 fractional puzzle. Most puzzles are shared between levels;
+Explorer is not a strict school-grade curriculum. Hints, retries, answers, and
+a repair/bypass are free. Physical tasks allow seated, drawn, and solo versions.
+There is no real-time timer or loss of health/stars.
+
+Use **Continue your supplied story** or **Load the supplied story progress**
+to import the supplied snapshot. Replacing existing progress requires confirmation.
+It preserves all seven completed outcomes (73 stars) and academy rounds 1–6
+(15 stars), opening round 7 with the Phoenix's first two hints already shown.
+The leading-zero solution remains a string. The snapshot includes 26 students,
+ten spells, five abilities, four classrooms, and the golden feather. Historical
+health/energy/power/time are journal notes, not live penalties or countdowns.
+
+The academy continuation awards 3 + 3 + 2 + 2 = 10 remaining stars. Finishing
+reaches 25 academy / 98 overall stars, 30 students, twelve spells, six abilities,
+and the rescued headmaster. Completion and rewards are idempotent. Replaying
+one world resets only that world's ledger and challenges after confirmation.
+
+## Provenance and assumptions
+
+`reference/` preserves the supplied campaign summary, original specification,
+proposed engine design, puzzle data, and state byte for byte. It contains
+**spoilers** and is not a verbatim chat transcript.
+
+Earlier worlds are condensed adaptations using validated replacement prompts
+where the source lacks them. They preserve their recorded endings and total
+stars, rather than claiming to reconstruct every original round. Newly written
+scenes are labeled in the game. The source describes a repaired circuit; the
+replacement supplied there is used and its reachability is tested. The missing
+maze is newly authored with an eight-step shortest path. Earlier completed
+campaigns remain as historical ledger entries until deliberately replayed.
+
+The Phoenix clues, owl logic, magic square and jugs are preserved. The new
+Phoenix spell names, Professor Quill's identity, signed note, and Togetherlight
+ending are original continuation content, not historical facts. The new
+villain puzzle supplies evidence before asking for an answer. Story and code
+are English. Memory choices use words (with optional reading aloud), so adult
+reading support may help younger children.
+
+## Local progress
+
+`legendary-adventurers-v1` in localStorage holds a versioned reward ledger,
+scene positions, local puzzle inputs, attempts, hints, repairs, difficulty,
+and completed campaign IDs. No personal names are requested. Progress survives
+refresh on the same browser/origin and is separate from other EUVDBD games.
+If storage is blocked, play continues in memory with a notice. Old/damaged
+saves are rejected without crashing. Reset requires confirmation. Local answers
+are inspectable: this is a cooperative game, not an anti-cheat system.
+
+## Development and verification
+
+No install is needed. Open through any static server or GitHub Pages.
+
+```sh
+node tests/legendary-adventurers/engine.test.cjs
+node tests/legendary-adventurers/app.test.cjs
+node scripts/build_adventurers.mjs /tmp/legendary-adventurers-build
+```
+
+The dependency-free rules suite verifies exact rational expression parsing
+(no eval), operand multisets, leading zero, unique Phoenix/owl solutions,
+all magic-square symmetries, six-move jug BFS, circuit connectivity,
+eight-move maze BFS, every scene's solution/hints, totals and saved-state checks.
+The DOM/event harness runs the actual app through all eight worlds, the Phoenix
+continuation, wrong answers, reloads, hints, repairs, replay/reset, route changes,
+blocked storage, difficulty, memory controls and speech toggling. It does not
+verify browser layout, native dialog behavior or actual speech output.
+
+The production build validates local asset references, compiles scripts for
+syntax checks, and copies the static game into a deployable directory. The
+repository workflow runs the suites and build on relevant changes. GitHub
+Pages uses the source files directly; the library's existing generator scans
+`game.json` and lists the new folder automatically.
+
+Browser preview was unavailable in the implementation environment. Responsive
+CSS is implemented, but visual layout, iPad/iPhone touch flow, native speech
+and screen-reader behavior still need a real-device check. Speech availability
+and voices depend on the browser. No unvalidated campaign generation is exposed.

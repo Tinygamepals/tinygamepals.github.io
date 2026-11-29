@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "completedCampaigns": [
+    {
+      "id": 1,
+      "stars": 5
+    },
+    {
+      "id": 2,
+      "stars": 6
+    },
+    {
+      "id": 3,
+      "stars": 7
+    },
+    {
+      "id": 4,
+      "stars": 10
+    },
+    {
+      "id": 5,
+      "stars": 10
+    },
+    {
+      "id": 6,
+      "stars": 15
+    },
+    {
+      "id": 7,
+      "stars": 20
+    }
+  ],
+  "completedStars": 73,
+  "activeCampaign": 8,
+  "round": 7,
+  "stars": 15,
+  "totalEarnedStars": 88,
+  "health": 100,
+  "energy": 95,
+  "magicalPower": 80,
+  "abilities": [
+    "Forest",
+    "Frost",
+    "Thunder",
+    "Moonlight",
+    "Crystal"
+  ],
+  "spells": [
+    "Blooming Blossom",
+    "Healing Harmony",
+    "Frozen Fortress",
+    "Bubble Breaker",
+    "Lightning Strike",
+    "Speed of Thunder",
+    "Moonlight Revelation",
+    "Illusion Breaker",
+    "Crystal Levitation",
+    "Shattering Curse"
+  ],
+  "studentsRescued": 26,
+  "studentsTotal": 30,
+  "forbiddenClassrooms": 4,
+  "headmasterFound": false,
+  "timeRemainingMinutes": 370,
+  "inventory": [
+    "golden feather"
+  ],
+  "completedRounds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "rewardLedger": [
+    1,
+    2,
+    3,
+    3,
+    3,
+    3
+  ],
+  "activePuzzle": {
+    "id": "phoenix-code",
+    "hintsShown": 2,
+    "revealedPositions": {
+      "0": "0",
+      "2": "2"
+    },
+    "submittedCode": null
+  },
+  "circuitRepairUsed": true
+}

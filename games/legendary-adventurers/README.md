@@ -228,6 +228,6 @@ Original story adventures use the same screen after their final story step.
 The ending and earned stars appear above Next challenge and Choose a different
 challenge. Next follows the mixed catalog order, never the numeric saved ID.
 The last adventure offers selection/replay without an invalid next target.
-Completed adventures reopen on this screen after refresh. Review puzzle permits
-practice without losing stars; Reset adventure confirms before resetting progress.
+Completed adventures reopen on this screen after refresh. Completed puzzles do not offer a review/practice entry point. Reset adventure
+confirms before resetting progress.
 The home page's new-game action is simply Start.

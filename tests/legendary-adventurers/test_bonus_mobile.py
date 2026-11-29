@@ -55,9 +55,11 @@ class BonusMobileTests(unittest.TestCase):
                 p.locator('#bonusCheck').tap()
                 expect(p.locator('#completionScreen')).to_be_visible()
                 expect(p.locator('#completionTitle')).to_have_text('Challenge complete!')
+                expect(p.locator('#completionReview')).to_have_count(0)
                 p.reload()
                 expect(p.locator('#completionScreen')).to_be_visible()
                 expect(p.locator('#completionTitle')).to_have_text('Challenge complete!')
+                expect(p.locator('#completionReview')).to_have_count(0)
                 self.assertFalse(p.evaluate('document.documentElement.scrollWidth > innerWidth + 1'))
     def test_unified_catalog_awards_stars_and_preserves_phoenix(self):
         p=self.page

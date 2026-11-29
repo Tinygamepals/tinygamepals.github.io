@@ -60,10 +60,14 @@ class BonusMobileTests(unittest.TestCase):
                 expect(p.locator('#completionTitle')).to_have_text('Challenge complete!')
                 self.assertFalse(p.evaluate('document.documentElement.scrollWidth > innerWidth + 1'))
     def test_unified_catalog_awards_stars_and_preserves_phoenix(self):
-        p=self.page;p.goto(self.base)
-        expect(p.locator('#continueArea button')).to_have_count(2)
-        p.locator('#importHistory').evaluate('(el)=>el.closest("details").open=true')
-        p.locator('#importHistory').tap()
+        p=self.page
+        source=json.loads((ROOT/'games/legendary-adventurers/reference/GAME_STATE.json').read_text())
+        saved={'version':1,'active':8,'difficulty':'explorer','ledger':{str(c['id'])+':history':c['stars'] for c in source['completedCampaigns']},'completed':[c['id'] for c in source['completedCampaigns']],'positions':{'8':6},'runs':{},'locals':{},'hints':{'8:6':2},'attempts':{},'defects':[],'imported':True}
+        saved['ledger'].update({'8:'+str(i):n for i,n in enumerate(source['rewardLedger'])})
+        p.add_init_script('if(!localStorage.getItem("legendary-adventurers-v1"))localStorage.setItem("legendary-adventurers-v1",JSON.stringify('+json.dumps(saved)+'));')
+        p.goto(self.base+'#adventure-8')
+        expect(p.locator('#importHistory')).to_have_count(0)
+        expect(p.locator('#newPlaythrough')).to_have_text('Reset adventure')
         expect(p.locator('#sceneTitle')).to_have_text('The Phoenix gate')
         expect(p.locator('#totalStars')).to_have_text('88')
         original=p.evaluate('localStorage.getItem("legendary-adventurers-v1")')

@@ -13,14 +13,14 @@ no background audio, cloud AI, account, analytics, camera, or network service.
 
 The front page features your current adventure, its rating and progress, plus
 exactly two main actions: Start new journey / Continue your journey, and Choose
-a different adventure. New users start with Survival Island (Easy). Selecting
+a different adventure. New users start with Survival Island (Explorer). Selecting
 Choose a different adventure opens a separate catalog screen; Home returns to
 the featured journey. Completed adventures yield to the next unfinished one
 on home. Existing direct links and saved progress are preserved.
 
-Every adventure has an overall rating: Survival Island and Atlantis are Easy;
-Seven-Day Rescue, Midnight Castle and Candy Kingdom are Medium; Cursed Carnival
-and Mystery Mansion are Hard; School of Forbidden Magic is Very hard. These
+Every adventure has an overall rating: Survival Island and Atlantis are Explorer;
+Seven-Day Rescue, Midnight Castle and Candy Kingdom are Adventurer; Cursed Carnival
+and Mystery Mansion are Hard; School of Forbidden Magic is Legendary. These
 are whole-adventure labels, not a user-selectable puzzle level. All eighteen
 worlds remain selectable in any order. New games use whole-number arithmetic,
 patterns, logic, ordered recall, memory, teamwork, magic square, jug pouring,
@@ -53,16 +53,16 @@ stars and can finish its original eight-world collection at 98.
 
 | Adventure | Rating | Stars |
 | --- | --- | --- |
-| The Moonbase Mail Run | Easy | 10 |
-| The Firefly Forest | Easy | 10 |
-| The Penguin Post Office | Easy | 10 |
-| The Pirate Map of Kindness | Medium | 15 |
-| The Dinosaur Valley Rescue | Medium | 15 |
-| The Cloud Bakery | Medium | 15 |
-| The Clockwork City | Hard 🔥 | 20 |
-| The Coral Express | Hard 🔥 | 20 |
-| The Library of Lost Dreams | Hard 🔥 | 20 |
-| The Starlight Observatory | Very hard 🔥🔥 | 20 |
+| The Moonbase Mail Run | Explorer | 10 |
+| The Firefly Forest | Explorer | 10 |
+| The Penguin Post Office | Explorer | 10 |
+| The Pirate Map of Kindness | Adventurer | 15 |
+| The Dinosaur Valley Rescue | Adventurer | 15 |
+| The Cloud Bakery | Adventurer | 15 |
+| The Clockwork City | Expert 🔥 | 20 |
+| The Coral Express | Expert 🔥 | 20 |
+| The Library of Lost Dreams | Expert 🔥 | 20 |
+| The Starlight Observatory | Legendary 🔥🔥 | 20 |
 
 These worlds are new original fiction, not recovered chat history. They use
 shared validated puzzle rules with themed story scenes, memory banks, and
@@ -159,3 +159,73 @@ Browser preview was unavailable in the implementation environment. Responsive
 CSS is implemented, but visual layout, iPad/iPhone touch flow, native speech
 and screen-reader behavior still need a real-device check. Speech availability
 and voices depend on the browser. No unvalidated campaign generation is exposed.
+
+## Optional Math Kangaroo-inspired rooms
+
+The Wonder Workshop adds 24 optional original, interactive rooms. Open
+**Choose a different adventure → Optional puzzle rooms**, or use the link in
+any adventure journal. Direct link: `#bonus`. Nothing gates the main story,
+changes campaign ratings/stars, rerolls a saved puzzle, or replaces Phoenix.
+The front page still has exactly its two main journey buttons.
+
+The uploaded pack is preserved byte for byte in `reference/kangaroo/`:
+[INTEGRATION.md](reference/kangaroo/INTEGRATION.md),
+[PUZZLE_INSPIRATION.md](reference/kangaroo/PUZZLE_INSPIRATION.md),
+[BONUS_PUZZLES.json](reference/kangaroo/BONUS_PUZZLES.json),
+[ADVANCED_DESIGN.md](reference/kangaroo/ADVANCED_DESIGN.md), and
+[ADVANCED_PUZZLES.json](reference/kangaroo/ADVANCED_PUZZLES.json).
+Its question numbers are provenance only. No workbook questions or artwork were
+copied. These rooms are not an official Math Kangaroo product.
+
+Explorer and Adventurer offer reconstruction, mirrors, views, routes, trades,
+balances and transformations. Expert adds reverse operations, repeating cycles,
+assignment, small resource optimization, subsets, Latin grids and set deduction.
+Legendary adds folded-hole reasoning, minimum graph coloring, longest domino
+trails and constrained garden partitioning. Tier filters are optional thinking
+levels, the same labels used for adventures. Each room suggests
+a hands-on helper role and a reasoning role; solo players can do both.
+
+Controls use taps and keyboard buttons rather than requiring dragging. Symbols
+have text or shape labels. All rooms have Undo, Reset, two progressive hints,
+and a guided board plus reasoning explanation. Reset clears that room's hints
+and board; Undo reverses the last board change. A guide does not automatically
+claim a solve: check the idea to restore the room. Alternative valid solutions
+count, including color renamings, both optimal stone trails, and exact covers.
+The clock requires exactly 90 forward minutes, not an extra full revolution.
+
+The raw specifications live in `bonus-pack.js`. `bonus-registry.js` merges by
+stable ID, adds original UI instructions/roles, and only enables bounded instances
+with a deterministic proof and validated solutions. It adds certified entries to
+`AdventureContent.bonusPuzzles` without changing `campaigns`. Unknown IDs,
+conflicting definitions, unsupported adapters, unsatisfiable and ambiguous
+single-answer instances are rejected or disabled. Future adventures can use
+this registry; new rules require an adapter and tests before release. The
+source crystal-reactor hint suggesting 14 was misleading: no valid triple uses
+14. The playable hint instead suggests looking for a pair totaling 13 with 11.
+Original source files remain unchanged, including their historical hints.
+
+`bonus-engine.js` implements transformations, exact-cover/congruence checks,
+right/down path search, orientation-aware robot BFS, overlap order, reachable
+resource inventories, reversible swaps, minimum coloring search, maximum domino
+trail search, folds, constraint permutations, subset enumeration and Latin-grid
+search. Example answers are not treated as the only accepted solutions.
+`bonus-app.js` renders original DOM/SVG artwork and independent room sessions.
+`legendary-adventurers-bonus-v1` stores board/undo/hints/guidance/room completion
+locally; it never writes the campaign key. Malformed bonus sessions are ignored.
+Blocked storage permits in-memory play with a notice.
+
+Additional checks:
+
+```sh
+node tests/legendary-adventurers/bonus.test.cjs
+node tests/legendary-adventurers/bonus-app.test.cjs
+GAME_BROWSER=chromium python -m unittest discover -s tests/legendary-adventurers -p 'test_bonus_mobile.py' -v
+GAME_BROWSER=webkit python -m unittest discover -s tests/legendary-adventurers -p 'test_bonus_mobile.py' -v
+```
+
+The mobile suite runs all 24 room controls at touch viewport size: action, undo,
+reset, progressive hints, guided solve, reload, tier filters, layout at
+320/390/768 px, and unchanged Phoenix progress. GitHub Actions installs the
+browser test dependencies. The game itself still has no runtime dependency,
+AI/API account, analytics, or external service. The supplied bonus layouts are
+fixed validated instances; existing campaign procedural generation is unchanged.

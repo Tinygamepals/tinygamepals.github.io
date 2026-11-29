@@ -1,0 +1,683 @@
+{
+  "schemaVersion": 1,
+  "puzzles": [
+    {
+      "id": "frost-fold",
+      "theme": "Forbidden Magic",
+      "inspirationLevel": "3-4",
+      "inspirationQuestionNumbers": [
+        21,
+        23,
+        24
+      ],
+      "mechanic": "fold_unfold",
+      "difficulty": "expert",
+      "prompt": "Fold the 6\u00d76 frost sheet along its middle vertical line, right onto left, then bottom onto top. Punch holes at (0,1) and (2,0) in the folded sheet. Tap all holes after unfolding.",
+      "data": {
+        "size": 6,
+        "holes": [
+          [
+            0,
+            1
+          ],
+          [
+            2,
+            0
+          ]
+        ],
+        "coordinates": "zero-based x,y from top left"
+      },
+      "answer": {
+        "cells": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            5,
+            4
+          ]
+        ]
+      },
+      "hints": [
+        "Undo the last fold first.",
+        "Reflect each hole across both middle lines."
+      ],
+      "validation": "Exact set of cells; animate folds only after prediction."
+    },
+    {
+      "id": "ghost-swap",
+      "theme": "Mystery Mansion",
+      "inspirationLevel": "3-4",
+      "inspirationQuestionNumbers": [
+        84,
+        97
+      ],
+      "mechanic": "reverse_swaps",
+      "difficulty": "expert",
+      "prompt": "The ghost swapped seats 1 and 4, then 2 and 3, then 1 and 2. The final row is Owl, Fox, Cat, Bat. Restore the original row.",
+      "data": {
+        "final": [
+          "Owl",
+          "Fox",
+          "Cat",
+          "Bat"
+        ],
+        "swaps": [
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "answer": {
+        "order": [
+          "Bat",
+          "Cat",
+          "Owl",
+          "Fox"
+        ]
+      },
+      "hints": [
+        "Undo the last swap first.",
+        "Reverse the three swaps."
+      ],
+      "validation": "Apply swaps to submitted permutation and compare final row."
+    },
+    {
+      "id": "tower-network",
+      "theme": "Forbidden Magic",
+      "inspirationLevel": "3-4",
+      "inspirationQuestionNumbers": [
+        78
+      ],
+      "mechanic": "graph_coloring",
+      "difficulty": "expert",
+      "prompt": "Power five towers using as few rune colors as possible. Connected towers must have different colors.",
+      "data": {
+        "nodes": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E"
+        ],
+        "edges": [
+          "AB",
+          "BC",
+          "CA",
+          "CD",
+          "DE",
+          "EC"
+        ],
+        "colors": [
+          "sun",
+          "moon",
+          "leaf",
+          "star"
+        ]
+      },
+      "answer": {
+        "minimum": 3,
+        "example": {
+          "A": "sun",
+          "B": "moon",
+          "C": "leaf",
+          "D": "sun",
+          "E": "moon"
+        }
+      },
+      "hints": [
+        "A, B and C form a triangle.",
+        "Reuse colors on towers that are not connected."
+      ],
+      "validation": "Accept any proper coloring using exactly 3 colors."
+    },
+    {
+      "id": "stone-bridge",
+      "theme": "Atlantis",
+      "inspirationLevel": "3-4",
+      "inspirationQuestionNumbers": [
+        60
+      ],
+      "mechanic": "domino_chain",
+      "difficulty": "expert",
+      "prompt": "Build a bridge from rune 1 to rune 4 using as many stones as possible. Rotate stones freely; touching numbers must match.",
+      "data": {
+        "stones": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            4,
+            2
+          ]
+        ],
+        "start": 1,
+        "end": 4
+      },
+      "answer": {
+        "maximum": 4,
+        "example": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            1,
+            4
+          ]
+        ]
+      },
+      "hints": [
+        "Try making a loop before reaching 4.",
+        "You cannot use every stone with these endpoints."
+      ],
+      "validation": "Check unique stone use, matching ends, endpoints and length 4."
+    },
+    {
+      "id": "patrol-clock",
+      "theme": "Zombie Apocalypse",
+      "inspirationLevel": "3-4",
+      "inspirationQuestionNumbers": [
+        8,
+        49
+      ],
+      "mechanic": "cycle_prediction",
+      "difficulty": "expert",
+      "prompt": "A rescue robot repeats its route A\u2192B\u2192C\u2192D\u2192C\u2192B\u2192A. It starts at A before moving. Where is it after 23 moves?",
+      "data": {
+        "cycle": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "C",
+          "B"
+        ],
+        "moves": 23
+      },
+      "answer": {
+        "station": "B"
+      },
+      "hints": [
+        "It returns to A every six moves.",
+        "After 18 moves it is back at A."
+      ],
+      "validation": "Index cycle by moves modulo 6."
+    },
+    {
+      "id": "temple-blocks",
+      "theme": "Atlantis",
+      "inspirationLevel": "3-4",
+      "inspirationQuestionNumbers": [
+        11,
+        18,
+        19
+      ],
+      "mechanic": "voxel_reconstruction",
+      "difficulty": "expert",
+      "prompt": "Restore a temple from its height map. Each number is a stack of cubes. Three cubes have vanished from the marked stack; rebuild it and count all cubes.",
+      "data": {
+        "heights": [
+          [
+            2,
+            0,
+            1
+          ],
+          [
+            1,
+            4,
+            2
+          ],
+          [
+            0,
+            1,
+            3
+          ]
+        ],
+        "damaged": [
+          1,
+          1
+        ],
+        "remaining": 1
+      },
+      "answer": {
+        "added": 3,
+        "total": 14
+      },
+      "hints": [
+        "The center stack should be four cubes high.",
+        "Add the heights of all nine stacks."
+      ],
+      "validation": "Require restored heights and total 14."
+    },
+    {
+      "id": "creature-gates",
+      "theme": "Haunted Castle",
+      "inspirationLevel": "3-4",
+      "inspirationQuestionNumbers": [
+        83,
+        99,
+        100
+      ],
+      "mechanic": "constraint_assignment",
+      "difficulty": "expert",
+      "prompt": "Send four creatures through four gates, one each. Bat cannot use Sun or Leaf. Fox must use Leaf or Moon. Owl must use Sun. Frog cannot use Moon. Bat cannot use Star.",
+      "data": {
+        "creatures": [
+          "Bat",
+          "Fox",
+          "Owl",
+          "Frog"
+        ],
+        "gates": [
+          "Sun",
+          "Leaf",
+          "Moon",
+          "Star"
+        ]
+      },
+      "answer": {
+        "Bat": "Moon",
+        "Fox": "Leaf",
+        "Owl": "Sun",
+        "Frog": "Star"
+      },
+      "hints": [
+        "Place Owl first.",
+        "Bat has only one possible gate."
+      ],
+      "validation": "Check bijection and all constraints."
+    },
+    {
+      "id": "dragon-trade",
+      "theme": "Candy Kingdom",
+      "inspirationLevel": "3-4",
+      "inspirationQuestionNumbers": [
+        98
+      ],
+      "mechanic": "resource_optimization",
+      "difficulty": "expert",
+      "prompt": "Trade 17 sparks for moonstones: 4 sparks buy 3 moons, or 3 sparks buy 2 moons. Two moons buy one dragon egg. Maximize eggs; unused resources are allowed.",
+      "data": {
+        "sparks": 17,
+        "trades": [
+          [
+            4,
+            3
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "moonsPerEgg": 2
+      },
+      "answer": {
+        "eggs": 6,
+        "exampleTrades": [
+          4,
+          0
+        ]
+      },
+      "hints": [
+        "Compare how many moons each trade gives per spark.",
+        "Four trades of the first kind cost 16 sparks."
+      ],
+      "validation": "Check nonnegative integer trades, budget and 6 eggs."
+    },
+    {
+      "id": "crystal-reactor",
+      "theme": "Forbidden Magic",
+      "inspirationLevel": "3-4",
+      "inspirationQuestionNumbers": [
+        35
+      ],
+      "mechanic": "subset_sum",
+      "difficulty": "expert",
+      "prompt": "Activate exactly three different crystals to reach 24 energy.",
+      "data": {
+        "values": [
+          3,
+          5,
+          8,
+          10,
+          11,
+          14
+        ],
+        "target": 24,
+        "count": 3
+      },
+      "answer": {
+        "sets": [
+          [
+            3,
+            10,
+            11
+          ],
+          [
+            5,
+            8,
+            11
+          ]
+        ]
+      },
+      "hints": [
+        "Choose one crystal and find the remaining energy.",
+        "Try starting with 14."
+      ],
+      "validation": "Accept any three distinct listed values summing to 24."
+    },
+    {
+      "id": "rune-security",
+      "theme": "Mystery Mansion",
+      "inspirationLevel": "3-4",
+      "inspirationQuestionNumbers": [
+        34,
+        52
+      ],
+      "mechanic": "latin_grid",
+      "difficulty": "expert",
+      "prompt": "Fill the empty cells so each row and column contains each rune once.",
+      "data": {
+        "grid": [
+          [
+            "sun",
+            null,
+            "leaf",
+            "star"
+          ],
+          [
+            "leaf",
+            "star",
+            null,
+            "moon"
+          ],
+          [
+            null,
+            "sun",
+            "star",
+            "leaf"
+          ],
+          [
+            "star",
+            "leaf",
+            "moon",
+            null
+          ]
+        ],
+        "symbols": [
+          "sun",
+          "moon",
+          "leaf",
+          "star"
+        ]
+      },
+      "answer": {
+        "grid": [
+          [
+            "sun",
+            "moon",
+            "leaf",
+            "star"
+          ],
+          [
+            "leaf",
+            "star",
+            "sun",
+            "moon"
+          ],
+          [
+            "moon",
+            "sun",
+            "star",
+            "leaf"
+          ],
+          [
+            "star",
+            "leaf",
+            "moon",
+            "sun"
+          ]
+        ]
+      },
+      "hints": [
+        "Look for a row with only one empty cell.",
+        "Check columns as well."
+      ],
+      "validation": "Preserve clues; each row and column is a permutation."
+    },
+    {
+      "id": "map-forgery",
+      "theme": "Survival Island",
+      "inspirationLevel": "3-4",
+      "inspirationQuestionNumbers": [
+        15
+      ],
+      "mechanic": "set_deduction",
+      "difficulty": "expert",
+      "prompt": "The real map is one of these four copies. Each of the other copies shares exactly two of its three marked locations with the real map. Choose it.",
+      "data": {
+        "copies": {
+          "A": [
+            1,
+            2,
+            3
+          ],
+          "B": [
+            1,
+            2,
+            4
+          ],
+          "C": [
+            1,
+            3,
+            5
+          ],
+          "D": [
+            2,
+            3,
+            6
+          ]
+        }
+      },
+      "answer": {
+        "copy": "A"
+      },
+      "hints": [
+        "Compare pairs of maps.",
+        "The real map must share two marks with every other map."
+      ],
+      "validation": "Compute intersections with all other candidates."
+    },
+    {
+      "id": "kingdom-split",
+      "theme": "Cursed Carnival",
+      "inspirationLevel": "3-4",
+      "inspirationQuestionNumbers": [
+        5,
+        12,
+        14
+      ],
+      "mechanic": "partition",
+      "difficulty": "expert",
+      "prompt": "Split a 4\u00d74 festival ground into four identical four-square L-shaped gardens. Each garden must include one lantern. Rotate or reflect pieces.",
+      "data": {
+        "width": 4,
+        "height": 4,
+        "lanterns": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "answer": {
+        "rule": "four congruent L tetrominoes, one lantern each",
+        "example": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          [
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              3,
+              0
+            ]
+          ],
+          [
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              3,
+              3
+            ]
+          ]
+        ]
+      },
+      "hints": [
+        "Try placing a long side along the outer edge.",
+        "Rotate pieces to cover the remaining squares."
+      ],
+      "validation": "Check exact cover, congruence and one lantern per piece."
+    }
+  ]
+}

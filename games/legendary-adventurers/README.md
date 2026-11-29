@@ -11,16 +11,27 @@ no background audio, cloud AI, account, analytics, camera, or network service.
 
 ## What is playable
 
-All eight worlds are selectable. New games start on the adventure map.
-Explorer is the default level: whole-number arithmetic, number patterns,
-logic, ordered recall, memory, teamwork, magic square, jug pouring, circuit
-rotation, and maze navigation. Challenge includes an optional make-24 lock with a validated fractional deck.
-Imported or older classic runs retain the preserved 3, 3, 8, 8 puzzle. Most puzzles are shared between levels;
-Explorer is not a strict school-grade curriculum. Hints, retries, answers, and
+The front page features your current adventure, its rating and progress, plus
+exactly two main actions: Start new journey / Continue your journey, and Choose
+a different adventure. New users start with Survival Island (Easy). Selecting
+Choose a different adventure opens a separate catalog screen; Home returns to
+the featured journey. Completed adventures yield to the next unfinished one
+on home. Existing direct links and saved progress are preserved.
+
+Every adventure has an overall rating: Survival Island and Atlantis are Easy;
+Seven-Day Rescue, Midnight Castle and Candy Kingdom are Medium; Cursed Carnival
+and Mystery Mansion are Hard; School of Forbidden Magic is Very hard. These
+are whole-adventure labels, not a user-selectable puzzle level. All eight
+worlds remain selectable in any order. New games use whole-number arithmetic,
+patterns, logic, ordered recall, memory, teamwork, magic square, jug pouring,
+circuit rotation, and maze navigation. Older saves keep their existing math
+mode, including the optional fractional make-24 lock, without exposing a level
+selector or changing an unfinished puzzle.
+Hints, retries, answers, and
 a repair/bypass are free. Physical tasks allow seated, drawn, and solo versions.
 There is no real-time timer or loss of health/stars.
 
-Use **Continue your supplied story** or **Load the supplied story progress**
+Use **Load the supplied story progress** in the home page’s grown-up disclosure
 to import the supplied snapshot. Replacing existing progress requires confirmation.
 It preserves all seven completed outcomes (73 stars) and academy rounds 1–6
 (15 stars), opening round 7 with the Phoenix's first two hints already shown.
@@ -54,9 +65,7 @@ stars/progress after confirmation. It is also available before the ending.
 Existing started worlds migrate to classic mode. The supplied Phoenix snapshot
 also stays classic, preserving its code and two revealed hints. To get fresh
 puzzles in one of these worlds, use New playthrough. Unstarted worlds generate
-new variations automatically. Changing puzzle level clears unfinished inputs
-for the optional expert lock, whose answer changes with the level; earned
-stars are preserved.
+new variations automatically. No puzzle-level selector is shown; adventure ratings guide the choice of world.
 
 ## Provenance and assumptions
 
@@ -83,7 +92,7 @@ reading support may help younger children.
 ## Local progress
 
 `legendary-adventurers-v1` in localStorage holds a versioned reward ledger,
-scene positions, local puzzle inputs, attempts, hints, repairs, difficulty,
+scene positions, local puzzle inputs, attempts, hints, repairs, legacy math mode,
 completed campaign IDs, and versioned per-world run seeds. No personal names are requested. Progress survives
 refresh on the same browser/origin and is separate from other EUVDBD games.
 If storage is blocked, play continues in memory with a notice. Old/damaged
@@ -109,7 +118,7 @@ The generator suite checks 100 seeds across all scenes at both levels, including
 unique code/logic solutions, numeric prompt/answer consistency, reachable layouts,
 seed diversity, legacy saves, and refresh stability.
 The DOM/event harness runs the actual app through all eight classic and generated worlds, the Phoenix
-continuation, wrong answers, reloads, hints, repairs, replay/reset, route changes,
+continuation, wrong answers, reloads, hints, repairs, replay/reset, two-action home, separate adventure catalog, ratings, route changes,
 blocked storage, difficulty, memory controls and speech toggling. It does not
 verify browser layout, native dialog behavior or actual speech output.
 

@@ -11,7 +11,7 @@ for(const match of html.matchAll(/(?:src|href)="([^"]+)"/g)){
  const ref=match[1].split('?')[0];if(ref.startsWith('#')||ref==='../../')continue;
  if(ref.includes('://')||ref.startsWith('/')||ref.includes('..')||!existsSync(join(source,ref)))throw Error('Invalid asset: '+ref);
 }
-for(const name of ['engine.js','campaigns.js','app.js'])new vm.Script(readFileSync(join(source,name),'utf8'),{filename:name});
+for(const name of ['engine.js','campaigns.js','generator.js','app.js'])new vm.Script(readFileSync(join(source,name),'utf8'),{filename:name});
 JSON.parse(readFileSync(join(source,'game.json'),'utf8'));
 function copy(dir,target){mkdirSync(target,{recursive:true});for(const ent of readdirSync(dir,{withFileTypes:true})){const src=join(dir,ent.name),dst=join(target,ent.name);if(ent.isDirectory())copy(src,dst);else copyFileSync(src,dst);}}
 copy(source,out);console.log('Static production build verified: '+out);

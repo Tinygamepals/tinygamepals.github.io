@@ -17,5 +17,6 @@ jobs:
         with:
           node-version: '22'
       - run: node tests/legendary-adventurers/engine.test.cjs
+      - run: node tests/legendary-adventurers/generator.test.cjs
       - run: node tests/legendary-adventurers/app.test.cjs
       - run: node scripts/build_adventurers.mjs /tmp/legendary-adventurers-build

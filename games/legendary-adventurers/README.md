@@ -14,8 +14,8 @@ no background audio, cloud AI, account, analytics, camera, or network service.
 All eight worlds are selectable. New games start on the adventure map.
 Explorer is the default level: whole-number arithmetic, number patterns,
 logic, ordered recall, memory, teamwork, magic square, jug pouring, circuit
-rotation, and maze navigation. Challenge changes the optional 24 lock to the
-preserved 3, 3, 8, 8 fractional puzzle. Most puzzles are shared between levels;
+rotation, and maze navigation. Challenge includes an optional make-24 lock with a validated fractional deck.
+Imported or older classic runs retain the preserved 3, 3, 8, 8 puzzle. Most puzzles are shared between levels;
 Explorer is not a strict school-grade curriculum. Hints, retries, answers, and
 a repair/bypass are free. Physical tasks allow seated, drawn, and solo versions.
 There is no real-time timer or loss of health/stars.
@@ -33,6 +33,31 @@ reaches 25 academy / 98 overall stars, 30 students, twelve spells, six abilities
 and the rescued headmaster. Completion and rewards are idempotent. Replaying
 one world resets only that world's ledger and challenges after confirmation.
 
+## Fresh puzzles on new playthroughs
+
+New worlds and **New playthrough** generate local puzzle variations: math
+operands and targets, patterns, memory items/order, digit codes, Phoenix clues,
+logic names/key holders, sequence orders, magic-square starter cells, circuit
+paths/rotations, and maze walls. Answers and hints are built with each variation.
+The story, milestones, and star rewards remain curated. Teamwork tasks, the
+5 L / 3 L jug challenge, and evidence-based story decisions retain their rules.
+This is procedural generation in the browser, not an AI service.
+
+Each world gets a fresh seed from crypto.getRandomValues plus timestamp and
+an in-session nonce, with a Math.random fallback if crypto is unavailable.
+Version 1 of the generator uses a deterministic PRNG per scene. The run seed
+is saved, so refreshing, revisiting the map, hints, wrong answers, and speech
+do not reroll a puzzle. A new run can occasionally repeat a question by chance;
+it is not seeded from a child's name. New playthrough resets only that world's
+stars/progress after confirmation. It is also available before the ending.
+
+Existing started worlds migrate to classic mode. The supplied Phoenix snapshot
+also stays classic, preserving its code and two revealed hints. To get fresh
+puzzles in one of these worlds, use New playthrough. Unstarted worlds generate
+new variations automatically. Changing puzzle level clears unfinished inputs
+for the optional expert lock, whose answer changes with the level; earned
+stars are preserved.
+
 ## Provenance and assumptions
 
 `reference/` preserves the supplied campaign summary, original specification,
@@ -47,7 +72,8 @@ replacement supplied there is used and its reachability is tested. The missing
 maze is newly authored with an eight-step shortest path. Earlier completed
 campaigns remain as historical ledger entries until deliberately replayed.
 
-The Phoenix clues, owl logic, magic square and jugs are preserved. The new
+The classic Phoenix clues, owl logic, magic square and jugs are preserved;
+new runs vary the puzzles as described above. The new
 Phoenix spell names, Professor Quill's identity, signed note, and Togetherlight
 ending are original continuation content, not historical facts. The new
 villain puzzle supplies evidence before asking for an answer. Story and code
@@ -58,7 +84,7 @@ reading support may help younger children.
 
 `legendary-adventurers-v1` in localStorage holds a versioned reward ledger,
 scene positions, local puzzle inputs, attempts, hints, repairs, difficulty,
-and completed campaign IDs. No personal names are requested. Progress survives
+completed campaign IDs, and versioned per-world run seeds. No personal names are requested. Progress survives
 refresh on the same browser/origin and is separate from other EUVDBD games.
 If storage is blocked, play continues in memory with a notice. Old/damaged
 saves are rejected without crashing. Reset requires confirmation. Local answers
@@ -70,6 +96,7 @@ No install is needed. Open through any static server or GitHub Pages.
 
 ```sh
 node tests/legendary-adventurers/engine.test.cjs
+node tests/legendary-adventurers/generator.test.cjs
 node tests/legendary-adventurers/app.test.cjs
 node scripts/build_adventurers.mjs /tmp/legendary-adventurers-build
 ```
@@ -78,7 +105,10 @@ The dependency-free rules suite verifies exact rational expression parsing
 (no eval), operand multisets, leading zero, unique Phoenix/owl solutions,
 all magic-square symmetries, six-move jug BFS, circuit connectivity,
 eight-move maze BFS, every scene's solution/hints, totals and saved-state checks.
-The DOM/event harness runs the actual app through all eight worlds, the Phoenix
+The generator suite checks 100 seeds across all scenes at both levels, including
+unique code/logic solutions, numeric prompt/answer consistency, reachable layouts,
+seed diversity, legacy saves, and refresh stability.
+The DOM/event harness runs the actual app through all eight classic and generated worlds, the Phoenix
 continuation, wrong answers, reloads, hints, repairs, replay/reset, route changes,
 blocked storage, difficulty, memory controls and speech toggling. It does not
 verify browser layout, native dialog behavior or actual speech output.

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#102e3a"><title>Legendary Adventurers · EUVDBD</title>
-<link rel="stylesheet" href="style.css?v=8">
-<script defer src="engine.js?v=8"></script><script defer src="campaigns.js?v=8"></script><script defer src="generator.js?v=8"></script><script defer src="bonus-pack.js?v=8"></script><script defer src="bonus-engine.js?v=8"></script><script defer src="bonus-registry.js?v=8"></script><script defer src="adventure-catalog.js?v=8"></script><script defer src="bonus-app.js?v=8"></script><script defer src="app.js?v=8"></script>
+<link rel="stylesheet" href="style.css?v=9">
+<script defer src="engine.js?v=8"></script><script defer src="campaigns.js?v=8"></script><script defer src="generator.js?v=8"></script><script defer src="bonus-pack.js?v=8"></script><script defer src="bonus-engine.js?v=8"></script><script defer src="bonus-registry.js?v=8"></script><script defer src="adventure-catalog.js?v=8"></script><script defer src="bonus-app.js?v=9"></script><script defer src="app.js?v=9"></script>
 </head>
 <body>
 <header class="topbar"><a class="library" href="../../">All games</a><a class="brand" href="#home"><span aria-hidden="true">✦</span> LEGENDARY ADVENTURERS</a><div class="star-total" aria-label="Total stars"><span aria-hidden="true">★</span> <span id="totalStars">0</span><span class="outof"> / <span id="maxStars">325</span></span></div></header>
@@ -38,6 +38,7 @@
  <button id="reasoningReplay" class="secondary">Start a new playthrough</button>
  <p id="bonusStorage" class="storage-notice" role="status"></p>
 </section>
+<section id="completionScreen" hidden aria-labelledby="completionTitle"><div class="completion-card"><p class="eyebrow">YOU DID IT TOGETHER</p><h1 id="completionTitle" tabindex="-1">Challenge complete!</h1><h2 id="completionAdventure"></h2><div id="completionStars" class="ending-stars"></div><p id="completionStory" class="story-text"></p><p id="completionNextTitle" class="map-note"></p><div class="completion-actions"><button id="completionNext" class="primary">Next challenge</button><button id="completionChoose" class="secondary">Choose a different challenge</button></div><div class="completion-tools"><button id="completionReview" class="text-button">Review puzzle</button><button id="completionReplay" class="text-button">Play again</button><button id="completionRead" class="text-button">Read aloud</button></div></div></section>
 <p id="storageNotice" class="storage-notice" role="status"></p>
 <noscript>This adventure needs JavaScript enabled. It runs entirely on your device.</noscript>
 </main>

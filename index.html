@@ -7,7 +7,7 @@
   <meta name="description" content="Play games, solve puzzles, and practice Chinese characters at Tiny Game Pals.">
   <title>Tiny Game Pals | Games for Kids</title>
   <link rel="stylesheet" href="./home.css?v=2">
-  <script src="./home.js?v=2" defer></script>
+  <script src="./home.js?v=3" defer></script>
 </head>
 <body>
   <div class="page">
@@ -27,10 +27,11 @@
       <section class="library" id="games" aria-labelledby="games-title">
         <div class="library-heading">
           <h2 id="games-title">Game shelf</h2>
-          <div class="filters" role="group" aria-label="Filter by player mode" hidden>
+          <div class="filters" role="group" aria-label="Filter activities" hidden>
             <button type="button" data-category="all" aria-pressed="true">All</button>
             <button type="button" data-category="social" aria-pressed="false">Social games</button>
             <button type="button" data-category="solo" aria-pressed="false">Solo games</button>
+            <button type="button" data-category="learning" aria-pressed="false">Learning</button>
           </div>
         </div>
         <p id="catalog-status" role="status" hidden></p>

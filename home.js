@@ -2,10 +2,10 @@ const grid = document.querySelector('#game-grid');
 const status = document.querySelector('#catalog-status');
 const filters = document.querySelector('.filters');
 const template = document.querySelector('#game-card');
-const supportedModes = {
+const activityCategories = {
   'dot-battle': ['social'],
-  'hanzi-practice': ['solo'],
-  'legendary-adventurers': ['social', 'solo'],
+  'hanzi-practice': ['learning'],
+  'legendary-adventurers': ['solo'],
   mafia: ['social'],
   'number-detective': ['social', 'solo']
 };
@@ -37,10 +37,10 @@ function filterGames(event) {
   for (const option of filters.querySelectorAll('button')) {
     option.setAttribute('aria-pressed', String(option === button));
   }
-  const selectedMode = button.dataset.category;
+  const selectedCategory = button.dataset.category;
   for (const card of grid.children) {
-    const modes = Object.hasOwn(supportedModes, card.dataset.game) ? supportedModes[card.dataset.game] : [];
-    card.hidden = selectedMode !== 'all' && !modes.includes(selectedMode);
+    const categories = Object.hasOwn(activityCategories, card.dataset.game) ? activityCategories[card.dataset.game] : [];
+    card.hidden = selectedCategory !== 'all' && !categories.includes(selectedCategory);
   }
 }
 

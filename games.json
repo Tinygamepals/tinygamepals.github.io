@@ -8,8 +8,8 @@
   },
   {
     "slug": "hanzi-practice",
-    "title": "汉字练习",
-    "description": "输入要练的汉字，查看笔顺，打印带描红和空白田字格的字帖。",
+    "title": "Chinese Character Practice",
+    "description": "Enter Chinese characters to see their stroke order and print worksheets with tracing and blank grids.",
     "emoji": "✏️",
     "url": "games/hanzi-practice/"
   },

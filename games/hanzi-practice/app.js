@@ -20,17 +20,17 @@ function cell(strokes, { step, trace = false } = {}) {
 }
 
 function worksheet(character, strokes) {
-  return `<section class="sheet" aria-label="${character}字练习">
-    <header>${cell(strokes)}<div><h2>${character}字练习</h2>
-    <p>共 ${strokes.length} 画${character === '走' ? ' ｜ zǒu' : ''}</p></div></header>
-    <h3>笔顺</h3>
-    <p class="hint">${character === '走' ? '横 → 竖 → 横 → 竖 → 横 → 撇 → 捺' : '跟着每格的深色笔画写。'}</p>
+  return `<section class="sheet" aria-label="Practice writing ${character}">
+    <header>${cell(strokes)}<div><h2>Practice writing <span lang="zh-CN">${character}</span></h2>
+    <p>${strokes.length} ${strokes.length === 1 ? "stroke" : "strokes"}${character === '走' ? ' · zǒu' : ''}</p></div></header>
+    <h3>Stroke order</h3>
+    <p class="hint">${character === '走' ? 'Horizontal → Vertical → Horizontal → Vertical → Horizontal → Left-falling → Right-falling' : 'Follow the dark stroke in each grid.'}</p>
     <div class="strokes" style="--stroke-count:${Math.min(7, strokes.length)}">
       ${strokes.map((_, index) => cell(strokes, { step: index + 1 })).join('')}
     </div>
-    <h3>描一描</h3>
+    <h3>Trace the character</h3>
     <div class="practice">${cell(strokes, { trace: true }).repeat(4)}</div>
-    <h3>自己写</h3>
+    <h3>Write it yourself</h3>
     <div class="practice">${cell([]).repeat(12)}</div>
   </section>`;
 }
@@ -66,11 +66,11 @@ async function generate() {
   worksheets.replaceChildren();
 
   if (!characters.length) {
-    status.textContent = '请输入至少一个汉字。';
+    status.textContent = 'Enter at least one Chinese character.';
     return;
   }
 
-  status.textContent = '正在生成字帖…';
+  status.textContent = 'Generating worksheets…';
   const results = await Promise.allSettled(characters.map(character => loadStrokes(character, request.signal)));
   if (request.signal.aborted) return;
 
@@ -87,9 +87,9 @@ async function generate() {
   worksheets.innerHTML = pages.join('');
   printButton.disabled = pages.length === 0;
   status.textContent = [
-    pages.length ? `已生成 ${pages.length} 页字帖。` : '',
-    missing.length ? `字库暂无这些字的笔顺：${missing.join('、')}。` : '',
-    failed.length ? `暂时无法加载：${failed.join('、')}。请重试。` : ''
+    pages.length ? `Generated ${pages.length} ${pages.length === 1 ? "worksheet" : "worksheets"}.` : '',
+    missing.length ? `Stroke data is unavailable for ${missing.join(', ')}.` : '',
+    failed.length ? `Could not load ${failed.join(', ')}. Please try again.` : ''
   ].join(' ');
 }
 

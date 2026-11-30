@@ -121,16 +121,6 @@ async function generate() {
   });
 
   const entries = items.map(item => Array.from(item));
-  const widestRow = Math.max(
-    ...entries.map(characters => characters.length * practiceCount),
-    ...characters.map(character => Math.min(strokeData.get(character)?.length ?? 0, maxStrokeBoxes) + practiceCount)
-  );
-  // A4 landscape with 10 mm margins leaves 277 mm across the page.
-  // Reserve 38 mm for the label and 4 mm for the gaps between groups.
-  const boxGap = Math.min(0.4, 40 / widestRow);
-  const printCellSize = Math.min(16, (235 - boxGap * (widestRow - 1)) / widestRow);
-  worksheets.style.setProperty('--print-box-gap', `${boxGap}mm`);
-  worksheets.style.setProperty('--print-cell-size', `${printCellSize}mm`);
   const definitions = vocabulary ?? new Map();
   worksheets.innerHTML = entries.map(entry => worksheet(entry, strokeData, definitions)).join('');
   const unknown = [...new Set([...items, ...characters])].filter(term => !practiceVocabulary.has(term) && !vocabulary?.has(term));

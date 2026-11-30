@@ -57,14 +57,14 @@ button:disabled { opacity: .55; cursor: default; }
 }
 
 /* Reserve the worksheet margin inside the page so browser headers and footers have no margin area. */
-@page { size: A4 landscape; margin: 0; }
+@page { size: A4 portrait; margin: 0; }
 
 @media print {
   body { background: white; color: black; font-size: 10pt; line-height: 1.2; }
   main { max-width: none; padding: 0; }
   .controls, .dictionary-credit { display: none; }
   #worksheets:not(:empty) {
-    --cell-size: var(--print-cell-size, 16mm);
+    --cell-size: 16mm;
     padding: 8mm 10mm;
     box-decoration-break: clone;
     border-radius: 0;
@@ -75,7 +75,18 @@ button:disabled { opacity: .55; cursor: default; }
     gap: 2mm;
     margin-bottom: .75mm;
   }
-  .practice-row { gap: 2mm; overflow: visible; }
-  .box-group { gap: var(--print-box-gap, .4mm); }
+  .practice-row { gap: 1.5mm 1mm; overflow: visible; }
+  .character-practice .practice-row {
+    display: grid;
+    grid-template-columns: repeat(7, var(--cell-size));
+  }
+
+  .character-practice .box-group { display: contents; }
+  .word-practice .practice-row {
+    flex-wrap: wrap;
+    max-width: calc(7 * var(--cell-size) + 6mm);
+  }
+
+  .word-practice .box-group { flex-wrap: wrap; max-width: 100%; gap: 1mm; }
   .step { font-size: 9pt; }
 }

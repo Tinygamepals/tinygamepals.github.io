@@ -155,7 +155,7 @@ function updateActivity() {
   const isWorksheet = activity.value === 'worksheets';
   worksheets.hidden = !isWorksheet;
   worksheetControls.hidden = !isWorksheet;
-  dictionaryCredit.hidden = !isWorksheet;
+  dictionaryCredit.hidden = activity.value === 'dictation';
   status.textContent = '';
   pronunciation.show(activity.value);
   if (isWorksheet) generate();

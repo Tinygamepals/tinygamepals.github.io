@@ -29,6 +29,7 @@ textarea { display: block; width: 100%; min-width: 0; border: 1px solid #798a80;
 }
 #audio-controls .actions { margin-block: .55rem; }
 #word-buttons button { min-width: 3rem; font-size: 1.25rem; }
+.word-pinyin { display: block; min-height: 1.2em; font-size: .85rem; line-height: 1.2; }
 #audio-status:not(:empty) { color: #7a3528; margin-top: .5rem; }
 button { background: #315746; color: white; border: 1px solid #315746; cursor: pointer; }
 #print { color: #315746; background: white; }

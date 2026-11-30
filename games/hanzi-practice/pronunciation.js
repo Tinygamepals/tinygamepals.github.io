@@ -86,14 +86,29 @@ function createPronunciationPractice(readEntries) {
     playAll.disabled = !words.length;
     wordButtons.replaceChildren();
     if (recognition.hidden) return;
+    const missingPinyin = [];
     wordButtons.replaceChildren(...words.map(word => {
       const button = document.createElement('button');
       button.type = 'button';
       button.lang = 'zh-CN';
-      button.textContent = word;
+      const pinyin = document.createElement('span');
+      pinyin.className = 'word-pinyin';
+      pinyin.lang = 'zh-Latn';
+      pinyin.setAttribute('aria-hidden', 'true');
+      const reading = practiceVocabulary.get(word)?.[0];
+      if (reading) pinyin.textContent = reading;
+      else missingPinyin.push([word, pinyin]);
+      button.append(pinyin, document.createTextNode(word));
       button.addEventListener('click', () => speak([word]));
       return button;
     }));
+    if (missingPinyin.length) {
+      loadVocabulary(missingPinyin.map(([word]) => word)).then(vocabulary => {
+        for (const [word, label] of missingPinyin) {
+          label.textContent = vocabulary.get(word)?.[0] ?? '';
+        }
+      }).catch(() => {});
+    }
   }
 
   function show(activity) {

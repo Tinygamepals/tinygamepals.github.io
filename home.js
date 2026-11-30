@@ -1,6 +1,8 @@
 const grid = document.querySelector('#game-grid');
 const status = document.querySelector('#catalog-status');
 const filters = document.querySelector('.filters');
+const filterButtons = [...filters.querySelectorAll('button[data-category]')];
+const categoryLabels = new Map(filterButtons.map(button => [button.dataset.category, button.textContent.trim()]));
 const template = document.querySelector('#game-card');
 const activityCategories = {
   'dot-battle': ['social'],
@@ -11,9 +13,12 @@ const activityCategories = {
 };
 const featuredOrder = ['legendary-adventurers', 'number-detective', 'dot-battle', 'hanzi-practice', 'mafia'];
 
+function categoriesFor(slug) {
+  return Object.hasOwn(activityCategories, slug) ? activityCategories[slug] : [];
+}
+
 function buildCard(game) {
   const card = template.content.firstElementChild.cloneNode(true);
-  const isPractice = game.slug === 'hanzi-practice';
   card.dataset.game = game.slug;
   card.querySelector('a').href = `./games/${game.slug}/`;
   card.querySelector('.card-icon').textContent = game.emoji || '🎮';
@@ -22,7 +27,18 @@ function buildCard(game) {
   title.id = `game-${game.slug}`;
   card.querySelector('a').setAttribute('aria-labelledby', title.id);
   card.querySelector('.card-description').textContent = game.description || '';
-  card.querySelector('.card-action').textContent = isPractice ? 'Open practice' : 'Play game';
+  const tags = card.querySelector('.card-tags');
+  const categories = categoriesFor(game.slug);
+  for (const category of categories) {
+    const tag = document.createElement('span');
+    tag.className = 'card-tag';
+    tag.textContent = categoryLabels.get(category);
+    tags.append(tag);
+  }
+  if (categories.length) {
+    tags.id = `tags-${game.slug}`;
+    card.querySelector('a').setAttribute('aria-describedby', tags.id);
+  }
   return card;
 }
 
@@ -34,12 +50,12 @@ function showStatus(message) {
 function filterGames(event) {
   const button = event.target.closest('button[data-category]');
   if (!button) return;
-  for (const option of filters.querySelectorAll('button')) {
+  for (const option of filterButtons) {
     option.setAttribute('aria-pressed', String(option === button));
   }
   const selectedCategory = button.dataset.category;
   for (const card of grid.children) {
-    const categories = Object.hasOwn(activityCategories, card.dataset.game) ? activityCategories[card.dataset.game] : [];
+    const categories = categoriesFor(card.dataset.game);
     card.hidden = selectedCategory !== 'all' && !categories.includes(selectedCategory);
   }
 }

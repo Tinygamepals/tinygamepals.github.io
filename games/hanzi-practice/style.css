@@ -63,7 +63,7 @@ button:disabled { opacity: .55; cursor: default; }
 .border { fill: none; stroke: #69727b; }
 .guides { fill: none; stroke: #aeb6be; stroke-dasharray: 3 3; }
 .current { fill: #b2b2b2; }
-.previous { fill: #e4e4e4; }
+.previous { fill: #ccc; }
 
 @media screen {
   .word-practice .practice-row { container-type: inline-size; }

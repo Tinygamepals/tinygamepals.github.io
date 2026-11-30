@@ -49,18 +49,20 @@ h3 { font-size: 1rem; margin: .85rem 0 .3rem; }
 @page { size: A4; margin: 15mm; }
 
 @media print {
-  body { background: white; color: black; font-size: 11pt; }
+  body { background: white; color: black; font-size: 10pt; line-height: 1.2; }
   main { max-width: none; padding: 0; }
   .controls { display: none; }
-  .sheet { --cell-size: 16mm; padding: 0; margin: 0; break-after: page; }
-  .sheet:last-child { break-after: auto; }
-  .sheet header { padding-bottom: 2mm; }
-  .sheet h2 { font-size: 22pt; }
-  h3 { margin: 3mm 0 1mm; break-after: avoid; }
-  .hint { margin-bottom: 1mm; }
+  .sheet { --cell-size: 16mm; padding: 0; margin: 0; break-inside: avoid; }
+  .sheet:nth-child(odd):not(:last-child) { margin-bottom: 4mm; }
+  .sheet:nth-child(even):not(:last-child) { break-after: page; }
+  .sheet header { padding-bottom: 1mm; }
+  .sheet h2 { font-size: 18pt; }
+  h3 { font-size: 10pt; margin: 2mm 0 1mm; break-after: avoid; }
+  .hint { margin-bottom: .5mm; }
+  .stroke-guide { margin-bottom: 1mm; }
   .strokes { gap: 1mm; }
   .step { font-size: 9pt; }
-  .practice { display: grid; grid-template-columns: repeat(var(--print-columns), minmax(0, 1fr)); gap: 3mm 5mm; }
+  .practice { display: grid; grid-template-columns: repeat(var(--print-columns), minmax(0, 1fr)); gap: 2mm 4mm; }
   .repetition { gap: .5mm; }
   .example { break-inside: avoid; }
 }

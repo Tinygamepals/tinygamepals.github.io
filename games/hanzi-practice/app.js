@@ -35,6 +35,7 @@ function worksheet(item, strokeData) {
   const guides = [...new Set(characters)]
     .filter(character => strokeData.has(character))
     .map(character => strokeGuide(character, strokeData.get(character)));
+  const printColumns = Math.max(1, Math.min(practiceCount, Math.floor(10 / characters.length)));
   const boxes = cell([]).repeat(characters.length);
   const lines = `<div class="repetition" role="listitem">${boxes}</div>`.repeat(practiceCount);
 
@@ -44,7 +45,7 @@ function worksheet(item, strokeData) {
     <p class="hint">Trace the darker gray stroke in each numbered box.</p>
     ${guides.join('')}` : ''}
     <h3>Write it ${practiceCount} times</h3>
-    <div class="practice" style="--print-columns:${characters.length <= 5 ? 2 : 1}" role="list" aria-label="${practiceCount} blank writing spaces">${lines}</div>
+    <div class="practice" style="--print-columns:${printColumns}" role="list" aria-label="${practiceCount} blank writing spaces">${lines}</div>
   </section>`;
 }
 

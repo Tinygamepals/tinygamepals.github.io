@@ -9,9 +9,10 @@ function whiteEgretReading(word) {
   };
 }
 
-function createPronunciationPractice(readEntries) {
+function createPronunciationPractice(readEntries, saveRun) {
   const listEditor = document.querySelector('#word-list');
   const input = listEditor.querySelector('textarea');
+  const historyPanel = document.querySelector('#practice-history');
   const controls = document.querySelector('#audio-controls');
   const dictation = document.querySelector('#dictation');
   const recognition = document.querySelector('#recognition');
@@ -21,7 +22,13 @@ function createPronunciationPractice(readEntries) {
   const repeat = document.querySelector('#dictation-repeat');
   const edit = document.querySelector('#dictation-edit');
   const checkAnswers = document.querySelector('#check-answers');
+  const review = document.querySelector('#dictation-review');
   const answers = document.querySelector('#dictation-answers');
+  const copyMissed = document.querySelector('#copy-missed');
+  const copyStatus = document.querySelector('#copy-status');
+  const missedWords = document.querySelector('#missed-words');
+  const missed = new Set();
+  let copyVersion = 0;
   const dictatedWords = [];
   const playAll = document.querySelector('#read-all');
   const stop = document.querySelector('#stop-reading');
@@ -98,10 +105,20 @@ function createPronunciationPractice(readEntries) {
     return syllables.every(Boolean) ? syllables.join(' ') : '';
   }
 
+  function resetCopy() {
+    copyVersion += 1;
+    copyStatus.textContent = '';
+    missedWords.value = '';
+    missedWords.hidden = true;
+    copyMissed.disabled = !missed.size;
+  }
+
   function resetAnswers() {
     dictatedWords.length = 0;
     answers.replaceChildren();
-    answers.hidden = true;
+    review.hidden = true;
+    missed.clear();
+    resetCopy();
     checkAnswers.hidden = true;
     checkAnswers.setAttribute('aria-expanded', 'false');
     checkAnswers.textContent = 'Check answers';
@@ -114,6 +131,7 @@ function createPronunciationPractice(readEntries) {
     dictationTotal = 0;
     resetAnswers();
     listEditor.hidden = false;
+    historyPanel.hidden = false;
     progress.textContent = '';
     message.textContent = '';
     next.textContent = 'Start dictation';
@@ -143,7 +161,10 @@ function createPronunciationPractice(readEntries) {
       pinyin.textContent = contextReading?.pinyin ?? phraseReading(word, parts);
       if (!contextReading && !practiceVocabulary.has(word)) missingPinyin.push({ word, parts, label: pinyin });
       button.append(pinyin, document.createTextNode(word));
-      button.addEventListener('click', () => speak([word]));
+      button.addEventListener('click', () => {
+        saveRun('recognition', words);
+        speak([word]);
+      });
       return button;
     }));
     if (missingPinyin.length) {
@@ -165,11 +186,14 @@ function createPronunciationPractice(readEntries) {
 
   next.addEventListener('click', () => {
     if (!currentWord) {
-      remaining = [...new Set(readEntries())];
+      const words = readEntries();
+      remaining = [...new Set(words)];
       dictationTotal = remaining.length;
       if (!dictationTotal) return;
+      saveRun('dictation', words);
       resetAnswers();
       listEditor.hidden = true;
+      historyPanel.hidden = true;
       edit.hidden = false;
     } else if (!remaining.length) {
       stopSpeaking();
@@ -179,6 +203,7 @@ function createPronunciationPractice(readEntries) {
       repeat.disabled = true;
       next.textContent = 'Start again';
       checkAnswers.hidden = false;
+      historyPanel.hidden = false;
       return;
     }
 
@@ -192,24 +217,55 @@ function createPronunciationPractice(readEntries) {
   });
 
   checkAnswers.addEventListener('click', () => {
-    const show = answers.hidden;
+    const show = review.hidden;
     if (show && !answers.childElementCount) {
       answers.replaceChildren(...dictatedWords.map(word => {
         const item = document.createElement('li');
-        item.textContent = word;
+        const mark = document.createElement('button');
+        mark.type = 'button';
+        mark.textContent = word;
+        mark.setAttribute('aria-pressed', 'false');
+        mark.addEventListener('click', () => {
+          if (missed.has(word)) missed.delete(word);
+          else missed.add(word);
+          mark.setAttribute('aria-pressed', String(missed.has(word)));
+          resetCopy();
+        });
+        item.append(mark);
         return item;
       }));
     }
-    answers.hidden = !show;
+    review.hidden = !show;
     checkAnswers.setAttribute('aria-expanded', String(show));
     checkAnswers.textContent = show ? 'Hide answers' : 'Check answers';
+  });
+  copyMissed.addEventListener('click', async () => {
+    const text = dictatedWords.filter(word => missed.has(word)).join(' ');
+    if (!text) return;
+    const version = ++copyVersion;
+    try {
+      if (!navigator.clipboard) throw new Error('Clipboard unavailable');
+      await navigator.clipboard.writeText(text);
+      if (version === copyVersion) copyStatus.textContent = 'Missed words copied.';
+    } catch {
+      if (version !== copyVersion || review.hidden) return;
+      missedWords.value = text;
+      missedWords.hidden = false;
+      missedWords.focus();
+      missedWords.select();
+      copyStatus.textContent = 'Select and copy these missed words.';
+    }
   });
   repeat.addEventListener('click', () => speak([currentWord]));
   edit.addEventListener('click', () => {
     update();
     input.focus();
   });
-  playAll.addEventListener('click', () => speak(readEntries()));
+  playAll.addEventListener('click', () => {
+    const words = readEntries();
+    saveRun('recognition', words);
+    speak(words);
+  });
   stop.addEventListener('click', stopSpeaking);
   window.addEventListener('pagehide', stopSpeaking);
   return { show, update };

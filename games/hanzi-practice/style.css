@@ -22,6 +22,24 @@ textarea { display: block; width: 100%; min-width: 0; border: 1px solid #798a80;
 #activity { max-width: 100%; margin-bottom: .75rem; color: inherit; background: white; border: 1px solid #798a80; }
 #list-help { margin-top: .4rem; }
 #worksheet-controls { margin-top: .6rem; }
+#practice-history { margin-block: .65rem; }
+#practice-history summary { cursor: pointer; color: #315746; font-weight: 700; }
+#history-lists, #dictation-answers { padding-inline-start: 1.5rem; }
+#history-lists li, #dictation-answers li { margin-bottom: .3rem; }
+#history-lists button, #dictation-answers button {
+  background: white;
+  color: #315746;
+  text-align: left;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+#dictation-review { margin-top: .65rem; }
+#dictation-answers button[aria-pressed="true"] {
+  background: #f9d9d7;
+  border-color: #9b302a;
+  color: #8b241e;
+}
+#copy-status:not(:empty) { margin-top: .35rem; }
 #audio-controls {
   background: white;
   border-radius: .6rem;

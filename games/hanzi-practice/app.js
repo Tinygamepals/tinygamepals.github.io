@@ -102,7 +102,7 @@ async function loadStrokes(character, signal) {
 
 let activeRequest;
 
-async function generate() {
+async function generate(saveRun = false) {
   const items = readEntries();
   if (!input.reportValidity()) return;
   activeRequest?.abort();
@@ -138,6 +138,7 @@ async function generate() {
   const entries = items.map(item => Array.from(item));
   const definitions = vocabulary ?? new Map();
   worksheets.innerHTML = entries.map(entry => worksheet(entry, strokeData, definitions)).join('');
+  if (saveRun) practiceHistory.save('worksheets', items);
   const unknown = [...new Set([...items, ...characters])].filter(term => !practiceVocabulary.has(term) && !vocabulary?.has(term));
   printButton.disabled = false;
   status.textContent = [
@@ -148,7 +149,13 @@ async function generate() {
   ].join(' ');
 }
 
-const pronunciation = createPronunciationPractice(readEntries);
+const practiceHistory = createPracticeHistory(words => {
+  input.value = words;
+  input.focus();
+  if (activity.value === 'worksheets') generate(true);
+  else pronunciation.update();
+});
+const pronunciation = createPronunciationPractice(readEntries, practiceHistory.save);
 
 function updateActivity() {
   activeRequest?.abort();
@@ -157,13 +164,14 @@ function updateActivity() {
   worksheetControls.hidden = !isWorksheet;
   dictionaryCredit.hidden = activity.value === 'dictation';
   status.textContent = '';
+  practiceHistory.show(activity.value);
   pronunciation.show(activity.value);
   if (isWorksheet) generate();
 }
 
 form.addEventListener('submit', event => {
   event.preventDefault();
-  if (activity.value === 'worksheets') generate();
+  if (activity.value === 'worksheets') generate(true);
 });
 input.addEventListener('input', () => {
   if (activity.value === 'worksheets') readEntries();

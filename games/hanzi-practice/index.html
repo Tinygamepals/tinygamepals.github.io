@@ -4,10 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Chinese Character Practice · Tiny Game Pals</title>
-  <link rel="stylesheet" href="./style.css?v=18">
+  <link rel="stylesheet" href="./style.css?v=19">
   <script src="./vocabulary.js?v=3" defer></script>
-  <script src="./pronunciation.js?v=8" defer></script>
-  <script src="./app.js?v=15" defer></script>
+  <script src="./pronunciation.js?v=9" defer></script>
+  <script src="./history.js" defer></script>
+  <script src="./app.js?v=16" defer></script>
 </head>
 <body>
   <main>
@@ -26,6 +27,11 @@
           <textarea id="characters" rows="2" placeholder="e.g., 走, 山水" aria-describedby="list-help">走</textarea>
           <p class="hint" id="list-help">Enter up to 30 characters or words, separated by spaces, commas, or new lines.</p>
         </div>
+        <details id="practice-history">
+          <summary>Recent lists</summary>
+          <p id="history-empty">No recent lists for this mode.</p>
+          <ol id="history-lists"></ol>
+        </details>
         <div class="actions" id="worksheet-controls">
           <div class="worksheet-mode">
             <label for="worksheet-mode">Show</label>
@@ -48,10 +54,16 @@
           <button type="button" id="dictation-next">Start dictation</button>
           <button type="button" id="dictation-repeat" disabled>Repeat word</button>
           <button type="button" id="dictation-edit" hidden>Edit list</button>
-          <button type="button" id="check-answers" aria-controls="dictation-answers" aria-expanded="false" hidden>Check answers</button>
+          <button type="button" id="check-answers" aria-controls="dictation-review" aria-expanded="false" hidden>Check answers</button>
         </div>
         <p id="dictation-progress" role="status"></p>
-        <ol id="dictation-answers" aria-label="Answers in listening order" lang="zh-CN" hidden></ol>
+        <div id="dictation-review" hidden>
+          <p>Tap the words you missed.</p>
+          <ol id="dictation-answers" aria-label="Answers in listening order" lang="zh-CN"></ol>
+          <button type="button" id="copy-missed" disabled>Copy missed words</button>
+          <p id="copy-status" role="status"></p>
+          <textarea id="missed-words" aria-label="Missed words to copy" rows="2" readonly hidden></textarea>
+        </div>
       </div>
       <div id="recognition" hidden>
         <div class="actions">

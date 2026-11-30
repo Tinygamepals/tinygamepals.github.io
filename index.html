@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#fffdf7">
   <meta name="description" content="Play games, solve puzzles, and practice Chinese characters at Tiny Game Pals.">
   <title>Tiny Game Pals | Games for Kids</title>
-  <link rel="stylesheet" href="./home.css">
-  <script src="./home.js" defer></script>
+  <link rel="stylesheet" href="./home.css?v=2">
+  <script src="./home.js?v=2" defer></script>
 </head>
 <body>
   <div class="page">
@@ -21,32 +21,16 @@
 
     <main>
       <section class="hero" aria-labelledby="hero-title">
-        <div class="hero-copy">
-          <h1 id="hero-title">What will you<br class="wide-break"> play today?</h1>
-          <p>Go on an adventure, solve a puzzle, or try something new.</p>
-          <a class="hero-action" href="#games">Pick a game</a>
-        </div>
-        <div class="hero-art" aria-hidden="true">
-          <div class="orbit"></div>
-          <span class="spark spark-top">✦</span>
-          <span class="spark spark-bottom">✦</span>
-          <span class="spark spark-right">✧</span>
-          <div class="controller">
-            <span class="controller-cross"></span>
-            <span class="controller-face"><i></i><i></i><b></b></span>
-            <span class="controller-button"></span>
-            <span class="controller-button second"></span>
-          </div>
-        </div>
+        <h1 id="hero-title">What will you play today?</h1>
       </section>
 
       <section class="library" id="games" aria-labelledby="games-title">
         <div class="library-heading">
           <h2 id="games-title">Game shelf</h2>
-          <div class="filters" role="group" aria-label="Filter activities" hidden>
+          <div class="filters" role="group" aria-label="Filter by player mode" hidden>
             <button type="button" data-category="all" aria-pressed="true">All</button>
-            <button type="button" data-category="games" aria-pressed="false">Games</button>
-            <button type="button" data-category="practice" aria-pressed="false">Practice</button>
+            <button type="button" data-category="social" aria-pressed="false">Social games</button>
+            <button type="button" data-category="solo" aria-pressed="false">Solo games</button>
           </div>
         </div>
         <p id="catalog-status" role="status" hidden></p>

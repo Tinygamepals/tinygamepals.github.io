@@ -2,13 +2,19 @@ const grid = document.querySelector('#game-grid');
 const status = document.querySelector('#catalog-status');
 const filters = document.querySelector('.filters');
 const template = document.querySelector('#game-card');
+const supportedModes = {
+  'dot-battle': ['social'],
+  'hanzi-practice': ['solo'],
+  'legendary-adventurers': ['social', 'solo'],
+  mafia: ['social'],
+  'number-detective': ['social', 'solo']
+};
 const featuredOrder = ['legendary-adventurers', 'number-detective', 'dot-battle', 'hanzi-practice', 'mafia'];
 
 function buildCard(game) {
   const card = template.content.firstElementChild.cloneNode(true);
   const isPractice = game.slug === 'hanzi-practice';
   card.dataset.game = game.slug;
-  card.dataset.category = isPractice ? 'practice' : 'games';
   card.querySelector('a').href = `./games/${game.slug}/`;
   card.querySelector('.card-icon').textContent = game.emoji || '🎮';
   const title = card.querySelector('.card-title');
@@ -31,8 +37,10 @@ function filterGames(event) {
   for (const option of filters.querySelectorAll('button')) {
     option.setAttribute('aria-pressed', String(option === button));
   }
+  const selectedMode = button.dataset.category;
   for (const card of grid.children) {
-    card.hidden = button.dataset.category !== 'all' && card.dataset.category !== button.dataset.category;
+    const modes = Object.hasOwn(supportedModes, card.dataset.game) ? supportedModes[card.dataset.game] : [];
+    card.hidden = selectedMode !== 'all' && !modes.includes(selectedMode);
   }
 }
 

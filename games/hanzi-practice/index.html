@@ -6,7 +6,7 @@
   <title>Chinese Character Practice · Tiny Game Pals</title>
   <link rel="stylesheet" href="./style.css?v=18">
   <script src="./vocabulary.js?v=3" defer></script>
-  <script src="./pronunciation.js?v=7" defer></script>
+  <script src="./pronunciation.js?v=8" defer></script>
   <script src="./app.js?v=15" defer></script>
 </head>
 <body>
@@ -48,8 +48,10 @@
           <button type="button" id="dictation-next">Start dictation</button>
           <button type="button" id="dictation-repeat" disabled>Repeat word</button>
           <button type="button" id="dictation-edit" hidden>Edit list</button>
+          <button type="button" id="check-answers" aria-controls="dictation-answers" aria-expanded="false" hidden>Check answers</button>
         </div>
         <p id="dictation-progress" role="status"></p>
+        <ol id="dictation-answers" aria-label="Answers in listening order" lang="zh-CN" hidden></ol>
       </div>
       <div id="recognition" hidden>
         <div class="actions">

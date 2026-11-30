@@ -20,6 +20,9 @@ function createPronunciationPractice(readEntries) {
   const next = document.querySelector('#dictation-next');
   const repeat = document.querySelector('#dictation-repeat');
   const edit = document.querySelector('#dictation-edit');
+  const checkAnswers = document.querySelector('#check-answers');
+  const answers = document.querySelector('#dictation-answers');
+  const dictatedWords = [];
   const playAll = document.querySelector('#read-all');
   const stop = document.querySelector('#stop-reading');
   const wordButtons = document.querySelector('#word-buttons');
@@ -95,11 +98,21 @@ function createPronunciationPractice(readEntries) {
     return syllables.every(Boolean) ? syllables.join(' ') : '';
   }
 
+  function resetAnswers() {
+    dictatedWords.length = 0;
+    answers.replaceChildren();
+    answers.hidden = true;
+    checkAnswers.hidden = true;
+    checkAnswers.setAttribute('aria-expanded', 'false');
+    checkAnswers.textContent = 'Check answers';
+  }
+
   function update() {
     stopSpeaking();
     remaining = [];
     currentWord = undefined;
     dictationTotal = 0;
+    resetAnswers();
     listEditor.hidden = false;
     progress.textContent = '';
     message.textContent = '';
@@ -155,6 +168,7 @@ function createPronunciationPractice(readEntries) {
       remaining = [...new Set(readEntries())];
       dictationTotal = remaining.length;
       if (!dictationTotal) return;
+      resetAnswers();
       listEditor.hidden = true;
       edit.hidden = false;
     } else if (!remaining.length) {
@@ -164,17 +178,32 @@ function createPronunciationPractice(readEntries) {
       currentWord = undefined;
       repeat.disabled = true;
       next.textContent = 'Start again';
+      checkAnswers.hidden = false;
       return;
     }
 
     const index = Math.floor(Math.random() * remaining.length);
     [currentWord] = remaining.splice(index, 1);
-    progress.textContent = `Word ${dictationTotal - remaining.length} of ${dictationTotal}`;
+    dictatedWords.push(currentWord);
+    progress.textContent = `Word ${dictatedWords.length} of ${dictationTotal}`;
     next.textContent = remaining.length ? 'Next word' : 'Finish';
     repeat.disabled = false;
     speak([currentWord]);
   });
 
+  checkAnswers.addEventListener('click', () => {
+    const show = answers.hidden;
+    if (show && !answers.childElementCount) {
+      answers.replaceChildren(...dictatedWords.map(word => {
+        const item = document.createElement('li');
+        item.textContent = word;
+        return item;
+      }));
+    }
+    answers.hidden = !show;
+    checkAnswers.setAttribute('aria-expanded', String(show));
+    checkAnswers.textContent = show ? 'Hide answers' : 'Check answers';
+  });
   repeat.addEventListener('click', () => speak([currentWord]));
   edit.addEventListener('click', () => {
     update();

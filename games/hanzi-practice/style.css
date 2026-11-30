@@ -49,13 +49,14 @@ button:disabled { opacity: .55; cursor: default; }
 .current { fill: #b2b2b2; }
 .previous { fill: #e4e4e4; }
 
-@page { size: A4 landscape; margin: 10mm; }
+/* Reserve the worksheet margin inside the page so browser headers and footers have no margin area. */
+@page { size: A4 landscape; margin: 0; }
 
 @media print {
   body { background: white; color: black; font-size: 10pt; line-height: 1.2; }
   main { max-width: none; padding: 0; }
   .controls, #pagination, .dictionary-credit { display: none; }
-  .worksheet-page { --cell-size: var(--print-cell-size, 16mm); padding: 0; }
+  .worksheet-page { --cell-size: var(--print-cell-size, 16mm); padding: 10mm; }
   .worksheet-page:not(:last-child) { break-after: page; }
   .sheet + .sheet { margin-top: 2mm; padding-top: 1.5mm; }
   .character-practice, .word-practice { margin-bottom: .75mm; }

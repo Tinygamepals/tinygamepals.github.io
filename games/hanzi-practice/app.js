@@ -5,7 +5,7 @@ const status = document.querySelector('#status');
 const worksheets = document.querySelector('#worksheets');
 const bundled = new Set(['走', '山', '水']);
 const dataCache = new Map();
-const practiceCount = 5;
+const practiceCount = 3;
 
 function cell(strokes, { step } = {}) {
   const shapes = strokes.slice(0, step ?? strokes.length).map((path, index) => {
@@ -20,32 +20,32 @@ function cell(strokes, { step } = {}) {
   </svg>${step ? `<div class="step">${step}</div>` : ''}</div>`;
 }
 
-function strokeGuide(character, strokes) {
-  return `<div class="stroke-guide">
-    <p><strong lang="zh-CN">${character}</strong> · ${strokes.length} ${strokes.length === 1 ? 'stroke' : 'strokes'}${character === '走' ? ' · zǒu' : ''}</p>
-    ${character === '走' ? '<p class="hint">Horizontal → Vertical → Horizontal → Vertical → Horizontal → Left-falling → Right-falling</p>' : ''}
-    <div class="strokes">
-      ${strokes.map((_, index) => cell(strokes, { step: index + 1 })).join('')}
+function characterPractice(character, strokes) {
+  const tracing = strokes.map((_, index) => cell(strokes, { step: index + 1 })).join('');
+  return `<div class="character-practice">
+    <p><strong lang="zh-CN">${character}</strong>${character === '走' ? ' · zǒu' : ''}</p>
+    <div class="practice-row">
+      ${tracing ? `<div class="strokes box-group">${tracing}</div>` : ''}
+      <div class="character-blanks box-group">${cell([]).repeat(practiceCount)}</div>
     </div>
   </div>`;
 }
 
-function worksheet(item, strokeData) {
-  const characters = Array.from(item);
-  const guides = [...new Set(characters)]
-    .filter(character => strokeData.has(character))
-    .map(character => strokeGuide(character, strokeData.get(character)));
-  const printColumns = Math.max(1, Math.min(practiceCount, Math.floor(10 / characters.length)));
-  const boxes = cell([]).repeat(characters.length);
-  const lines = `<div class="repetition" role="listitem">${boxes}</div>`.repeat(practiceCount);
+function worksheet(characters, strokeData) {
+  const word = characters.join('');
+  const lines = characters.map(character => characterPractice(character, strokeData.get(character) ?? []));
+  const wordBoxes = cell([]).repeat(characters.length);
+  if (characters.length > 1) {
+    lines.push(`<div class="word-practice">
+      <p>Write the whole word three times</p>
+      <div class="practice-row">${`<div class="repetition box-group">${wordBoxes}</div>`.repeat(practiceCount)}</div>
+    </div>`);
+  }
 
-  return `<section class="sheet" aria-label="Practice writing ${item}">
-    <header><h2 lang="zh-CN">${item}</h2></header>
-    ${guides.length ? `<h3>Trace the stroke order</h3>
-    <p class="hint">Trace the darker gray stroke in each numbered box.</p>
-    ${guides.join('')}` : ''}
-    <h3>Write it ${practiceCount} times</h3>
-    <div class="practice" style="--print-columns:${printColumns}" role="list" aria-label="${practiceCount} blank writing spaces">${lines}</div>
+  return `<section class="sheet" aria-label="Practice writing ${word}">
+    <header><h2 lang="zh-CN">${word}</h2></header>
+    <p class="worksheet-instructions">Trace the darker stroke in each numbered box, then write the character three times.</p>
+    ${lines.join('')}
   </section>`;
 }
 
@@ -103,7 +103,18 @@ async function generate() {
     else strokeData.set(character, result.value);
   });
 
-  worksheets.innerHTML = items.map(item => worksheet(item, strokeData)).join('');
+  const entries = items.map(item => Array.from(item));
+  const widestRow = Math.max(
+    ...entries.map(characters => characters.length * practiceCount),
+    ...characters.map(character => (strokeData.get(character)?.length ?? 0) + practiceCount)
+  );
+  // A4 landscape with 10 mm margins leaves 277 mm across the page.
+  // Reserve 4 mm for group spacing and up to 0.4 mm between adjoining boxes.
+  const boxGap = Math.min(0.4, 40 / widestRow);
+  const printCellSize = Math.min(16, (273 - boxGap * (widestRow - 1)) / widestRow);
+  worksheets.style.setProperty('--print-box-gap', `${boxGap}mm`);
+  worksheets.style.setProperty('--print-cell-size', `${printCellSize}mm`);
+  worksheets.innerHTML = entries.map(entry => worksheet(entry, strokeData)).join('');
   printButton.disabled = false;
   status.textContent = [
     `Generated ${items.length} ${items.length === 1 ? "worksheet" : "worksheets"}.`,

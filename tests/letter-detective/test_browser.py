@@ -62,7 +62,8 @@ class LetterDetectiveTests(DetectiveBrowserCase):
             p.locator('#backToDetectives').click();p.locator('.menu-back').click()
             p.get_by_role('button',name='Chinese pinyin' if variant=='pinyin' else 'English words',exact=True).click()
             expect(p.locator('#setupScreen')).to_be_visible();expect(p.locator('#resumeGame,#savedGamePanel')).to_have_count(0)
-            p.locator('#startCompetition').click();self.assertEqual(self.balances(),[5,5])
+            expect(p.locator('#playerCount')).to_have_value('1')
+            p.locator('#startCompetition').click();expect(p.locator('#pointsBoard')).to_be_hidden()
             expect(p.locator('#history tr')).to_have_count(0)
 
     def test_best_records_are_retained_and_separate(self):

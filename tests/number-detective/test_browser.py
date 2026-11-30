@@ -75,6 +75,8 @@ class NumberDetectiveTests(DetectiveBrowserCase):
         self.assertIsNone(p.evaluate("localStorage.getItem('number-detective-v1')"))
         p.reload();expect(p.locator('#setupScreen')).to_be_visible()
         expect(p.locator('#resumeGame, #savedGamePanel')).to_have_count(0)
+        expect(p.locator('#playerCount')).to_have_value('1')
+        p.locator('#playerCount').select_option('2')
         p.locator('#startCompetition').click();self.assertEqual(self.balances(),[5,5])
         self.guess('123');expect(p.locator('#bestRecordCount')).to_have_text('1 total guess')
         p.locator('#backToDetectives').click()

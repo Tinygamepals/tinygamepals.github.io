@@ -65,8 +65,12 @@ async function loadStrokes(character, signal) {
       !strokes.every(path => typeof path === 'string' && /^[a-z0-9.,+\s-]+$/i.test(path))) {
     throw new Error('Invalid stroke data');
   }
-  dataCache.set(character, strokes);
-  return strokes;
+  // Practice 快 with the vertical stroke between the two dots.
+  const orderedStrokes = character === '快'
+    ? [strokes[0], strokes[2], strokes[1], ...strokes.slice(3)]
+    : strokes;
+  dataCache.set(character, orderedStrokes);
+  return orderedStrokes;
 }
 
 let activeRequest;

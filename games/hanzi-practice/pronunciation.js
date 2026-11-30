@@ -45,7 +45,7 @@ function createPronunciationPractice(readEntries) {
     const speech = new SpeechSynthesisUtterance(words[index]);
     speech.lang = voice?.lang ?? 'zh-CN';
     if (voice) speech.voice = voice;
-    speech.rate = 0.85;
+    speech.rate = 0.7;
     utterance = speech;
     speech.onend = () => {
       if (utterance !== speech) return;

@@ -3,14 +3,11 @@ const input = document.querySelector('#characters');
 const printButton = document.querySelector('#print');
 const status = document.querySelector('#status');
 const worksheets = document.querySelector('#worksheets');
-const pagination = document.querySelector('#pagination');
-const previousPage = document.querySelector('#previous-page');
-const nextPage = document.querySelector('#next-page');
-const pageNumber = document.querySelector('#page-number');
-let currentPage = 0;
 const bundled = new Set(['走', '山', '水']);
 const dataCache = new Map();
 const practiceCount = 3;
+const maxEntries = 20;
+const maxStrokeBoxes = 14;
 
 function cell(strokes, { step } = {}) {
   const shapes = strokes.slice(0, step ?? strokes.length).map((path, index) => {
@@ -32,7 +29,9 @@ function practiceLabel(term, vocabulary, word = term) {
 }
 
 function characterPractice(character, strokes, vocabulary, word) {
-  const tracing = strokes.map((_, index) => cell(strokes, { step: index + 1 })).join('');
+  const steps = Array.from({ length: Math.min(strokes.length, maxStrokeBoxes) }, (_, index) => index + 1);
+  if (strokes.length > maxStrokeBoxes) steps[maxStrokeBoxes - 1] = strokes.length;
+  const tracing = steps.map(step => cell(strokes, { step })).join('');
   return `<div class="character-practice">
     ${practiceLabel(character, vocabulary, word)}
     <div class="practice-row">
@@ -56,15 +55,10 @@ function worksheet(characters, strokeData, vocabulary) {
   return `<section class="sheet" aria-label="Practice writing ${word}">${lines.join('')}</section>`;
 }
 
-function showPage(index) {
-  const pages = Array.from(worksheets.children);
-  pagination.hidden = pages.length < 2;
-  if (!pages.length) return;
-  currentPage = Math.min(Math.max(index, 0), pages.length - 1);
-  pages.forEach((page, i) => page.classList.toggle('current-page', i === currentPage));
-  previousPage.disabled = currentPage === 0;
-  nextPage.disabled = currentPage === pages.length - 1;
-  pageNumber.textContent = `Page ${currentPage + 1} of ${pages.length}`;
+function readEntries() {
+  const entries = input.value.match(/[\p{Unified_Ideograph}〇]+/gu) ?? [];
+  input.setCustomValidity(entries.length > maxEntries ? `Enter no more than ${maxEntries} characters or words.` : '');
+  return entries;
 }
 
 async function loadStrokes(character, signal) {
@@ -94,14 +88,14 @@ async function loadStrokes(character, signal) {
 let activeRequest;
 
 async function generate() {
+  const items = readEntries();
+  if (!input.reportValidity()) return;
   activeRequest?.abort();
   const request = new AbortController();
   activeRequest = request;
-  const items = input.value.match(/[\p{Unified_Ideograph}〇]+/gu) ?? [];
   const characters = [...new Set(items.flatMap(item => Array.from(item)))];
   printButton.disabled = true;
   worksheets.replaceChildren();
-  showPage(0);
 
   if (!characters.length) {
     status.textContent = 'Enter at least one Chinese character.';
@@ -129,21 +123,16 @@ async function generate() {
   const entries = items.map(item => Array.from(item));
   const widestRow = Math.max(
     ...entries.map(characters => characters.length * practiceCount),
-    ...characters.map(character => (strokeData.get(character)?.length ?? 0) + practiceCount)
+    ...characters.map(character => Math.min(strokeData.get(character)?.length ?? 0, maxStrokeBoxes) + practiceCount)
   );
   // A4 landscape with 10 mm margins leaves 277 mm across the page.
-  // Reserve 4 mm for group spacing and up to 0.4 mm between adjoining boxes.
+  // Reserve 38 mm for the label and 4 mm for the gaps between groups.
   const boxGap = Math.min(0.4, 40 / widestRow);
-  const printCellSize = Math.min(16, (273 - boxGap * (widestRow - 1)) / widestRow);
+  const printCellSize = Math.min(16, (235 - boxGap * (widestRow - 1)) / widestRow);
   worksheets.style.setProperty('--print-box-gap', `${boxGap}mm`);
   worksheets.style.setProperty('--print-cell-size', `${printCellSize}mm`);
-  const pages = [];
-  for (let index = 0; index < entries.length; index += 2) {
-    const sections = entries.slice(index, index + 2).map(entry => worksheet(entry, strokeData, vocabulary ?? new Map()));
-    pages.push(`<div class="worksheet-page">${sections.join('')}</div>`);
-  }
-  worksheets.innerHTML = pages.join('');
-  showPage(0);
+  const definitions = vocabulary ?? new Map();
+  worksheets.innerHTML = entries.map(entry => worksheet(entry, strokeData, definitions)).join('');
   const unknown = [...new Set([...items, ...characters])].filter(term => !practiceVocabulary.has(term) && !vocabulary?.has(term));
   printButton.disabled = false;
   status.textContent = [
@@ -158,7 +147,6 @@ form.addEventListener('submit', event => {
   event.preventDefault();
   generate();
 });
-previousPage.addEventListener('click', () => showPage(currentPage - 1));
-nextPage.addEventListener('click', () => showPage(currentPage + 1));
+input.addEventListener('input', readEntries);
 printButton.addEventListener('click', () => window.print());
 generate();

@@ -21,22 +21,24 @@ button { background: #315746; color: white; border: 1px solid #315746; cursor: p
 button:disabled { opacity: .55; cursor: default; }
 #status { min-height: 1.5em; margin: .5rem 0; }
 
-.worksheet-page {
+#worksheets:not(:empty) {
   --cell-size: min(3.5rem, 18vw);
   background: white;
   padding: clamp(.75rem, 4vw, 1.75rem);
   border-radius: .6rem;
 }
 
-#pagination:not([hidden]) { display: flex; align-items: center; gap: .75rem; margin: .5rem 0; }
 .dictionary-credit { margin-top: .75rem; font-size: .8rem; }
 .sheet + .sheet { padding-top: .55rem; margin-top: .65rem; border-top: 1px solid #aeb6be; }
-.character-practice, .word-practice { margin-bottom: .35rem; break-inside: avoid; }
-.row-label { margin: 0; overflow-wrap: anywhere; }
-
-@media screen {
-  .worksheet-page:not(.current-page) { display: none; }
+.character-practice, .word-practice {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  align-items: start;
+  gap: .5rem;
+  margin-bottom: .35rem;
+  break-inside: avoid;
 }
+.row-label { margin: 0; overflow-wrap: anywhere; }
 
 .practice-row, .box-group { display: flex; }
 .practice-row { align-items: flex-start; gap: .65rem; overflow-x: auto; }
@@ -55,11 +57,19 @@ button:disabled { opacity: .55; cursor: default; }
 @media print {
   body { background: white; color: black; font-size: 10pt; line-height: 1.2; }
   main { max-width: none; padding: 0; }
-  .controls, #pagination, .dictionary-credit { display: none; }
-  .worksheet-page { --cell-size: var(--print-cell-size, 16mm); padding: 10mm; }
-  .worksheet-page:not(:last-child) { break-after: page; }
-  .sheet + .sheet { margin-top: 2mm; padding-top: 1.5mm; }
-  .character-practice, .word-practice { margin-bottom: .75mm; }
+  .controls, .dictionary-credit { display: none; }
+  #worksheets:not(:empty) {
+    --cell-size: var(--print-cell-size, 16mm);
+    padding: 8mm 10mm;
+    box-decoration-break: clone;
+    border-radius: 0;
+  }
+  .sheet + .sheet { margin-top: 1mm; padding-top: 1mm; }
+  .character-practice, .word-practice {
+    grid-template-columns: 36mm minmax(0, 1fr);
+    gap: 2mm;
+    margin-bottom: .75mm;
+  }
   .practice-row { gap: 2mm; overflow: visible; }
   .box-group { gap: var(--print-box-gap, .4mm); }
   .step { font-size: 9pt; }

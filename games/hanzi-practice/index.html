@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Chinese Character Practice · EUVDBD</title>
-  <link rel="stylesheet" href="./style.css?v=7">
+  <link rel="stylesheet" href="./style.css?v=8">
   <script src="./vocabulary.js" defer></script>
-  <script src="./app.js?v=7" defer></script>
+  <script src="./app.js?v=8" defer></script>
 </head>
 <body>
   <main>
@@ -20,15 +20,10 @@
           <button type="submit">Generate worksheets</button>
           <button type="button" id="print" disabled>Print worksheets</button>
         </div>
-        <p class="hint" id="list-help">Separate entries with spaces, commas, or new lines. Keep each word together.</p>
+        <p class="hint" id="list-help">Enter up to 20 characters or words, separated by spaces, commas, or new lines. Keep each word together.</p>
       </form>
       <p id="status" role="status"></p>
     </div>
-    <nav id="pagination" aria-label="Worksheet pages" hidden>
-      <button type="button" id="previous-page">Previous</button>
-      <span id="page-number" role="status"></span>
-      <button type="button" id="next-page">Next</button>
-    </nav>
     <div id="worksheets"></div>
     <p class="dictionary-credit">Additional dictionary entries from <a href="https://www.mdbg.net/chinese/dictionary?page=cc-cedict">CC-CEDICT</a>, licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Tone marks and gloss selection are adapted for these worksheets.</p>
   </main>

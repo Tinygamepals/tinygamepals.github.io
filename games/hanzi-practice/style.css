@@ -33,6 +33,7 @@ button:disabled { opacity: .55; cursor: default; }
   border-radius: .6rem;
 }
 
+#worksheets[data-mode="strokes"] .character-traces,
 #worksheets[data-mode="strokes"] .character-blanks,
 #worksheets[data-mode="strokes"] .word-practice,
 #worksheets[data-mode="writing"] .strokes { display: none; }

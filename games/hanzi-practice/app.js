@@ -7,7 +7,7 @@ const worksheetMode = document.querySelector('#worksheet-mode');
 const bundled = new Set(['走', '山', '水']);
 const dataCache = new Map();
 const entryBlankCount = 10;
-const wordCharacterBlankCount = 5;
+const traceCopyCount = 5;
 const maxEntries = 20;
 const maxStrokeBoxes = 14;
 
@@ -15,7 +15,7 @@ function updateWorksheetMode() {
   worksheets.dataset.mode = worksheetMode.value;
 }
 
-function cell(strokes, { step } = {}) {
+function cell(strokes, { step, fallbackCharacter } = {}) {
   const shapes = strokes.slice(0, step ?? strokes.length).map((path, index) => {
     const tone = step && index !== step - 1 ? 'previous' : 'current';
     return `<path class="${tone}" d="${path}"/>`;
@@ -25,6 +25,9 @@ function cell(strokes, { step } = {}) {
     <rect class="border" x=".5" y=".5" width="99" height="99"/>
     <path class="guides" d="M50 1V99 M1 50H99"/>
     <g transform="translate(8 85) scale(.082 -.082)">${shapes}</g>
+    ${fallbackCharacter && !shapes
+      ? `<text class="current" lang="zh-CN" x="50" y="50" font-size="72" text-anchor="middle" dominant-baseline="central">${fallbackCharacter}</text>`
+      : ''}
   </svg>${step ? `<div class="step">${step}</div>` : ''}</div>`;
 }
 
@@ -38,12 +41,14 @@ function characterPractice(character, strokes, vocabulary, word) {
   const steps = Array.from({ length: Math.min(strokes.length, maxStrokeBoxes) }, (_, index) => index + 1);
   if (strokes.length > maxStrokeBoxes) steps[maxStrokeBoxes - 1] = strokes.length;
   const tracing = steps.map(step => cell(strokes, { step })).join('');
-  const blankCount = character === word ? entryBlankCount : wordCharacterBlankCount;
+  const copies = cell(strokes, { fallbackCharacter: character }).repeat(traceCopyCount);
+  const blankBoxes = character === word ? cell([]).repeat(entryBlankCount - traceCopyCount) : '';
   return `<div class="character-practice">
     ${practiceLabel(character, vocabulary, word)}
     <div class="practice-row">
       ${tracing ? `<div class="strokes box-group">${tracing}</div>` : ''}
-      <div class="character-blanks box-group">${cell([]).repeat(blankCount)}</div>
+      <div class="character-traces box-group">${copies}</div>
+      ${blankBoxes ? `<div class="character-blanks box-group">${blankBoxes}</div>` : ''}
     </div>
   </div>`;
 }

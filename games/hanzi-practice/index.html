@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>汉字练习 · EUVDBD</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <main>
+    <div class="controls">
+      <a href="../../">← 返回游戏库</a>
+      <h1>汉字练习</h1>
+      <form>
+        <label for="characters">想练哪些字？</label>
+        <div class="actions">
+          <input id="characters" value="走" placeholder="例如：走 山 水" autocomplete="off">
+          <button type="submit">生成字帖</button>
+          <button type="button" id="print" disabled>打印字帖</button>
+        </div>
+      </form>
+      <p id="status" role="status"></p>
+    </div>
+    <div id="worksheets"></div>
+  </main>
+</body>
+</html>

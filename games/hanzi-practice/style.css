@@ -91,6 +91,15 @@ button:disabled { opacity: .55; cursor: default; }
   .sheet + .sheet { margin-top: 1mm; padding-top: 1mm; }
   .character-practice, .word-practice { margin-bottom: 1mm; }
   .row-label { margin-bottom: .5mm; font-size: 9pt; }
-  .practice-row { row-gap: 1.5mm; }
+  .sheet .practice-row {
+    display: grid;
+    grid-template-columns: repeat(var(--columns), var(--cell-size));
+    row-gap: 1.5mm;
+  }
+  .sheet .box-group { display: contents; }
+  .sheet .example svg {
+    width: var(--cell-size);
+    height: var(--cell-size);
+  }
   .step { font-size: 9pt; }
 }

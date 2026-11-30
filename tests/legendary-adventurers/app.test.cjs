@@ -21,8 +21,9 @@ function app({saved,blocked=false,hash='',speech=false,classic=true}={}){
  const map=new Map(saved?[['legendary-adventurers-v1',JSON.stringify(saved)]]:[]),location={hash},events={},storage={getItem(k){if(blocked)throw Error('blocked');return map.get(k)||null;},setItem(k,v){if(blocked)throw Error('blocked');map.set(k,v);}};
  const window={document:doc,location,history:{pushState(_a,_b,h){location.hash=h;},replaceState(_a,_b,h){location.hash=h;}},scrollTo(){},addEventListener(t,f){(events[t]??=[]).push(f);}};
  if(speech)window.speechSynthesis={cancel(){},speak(u){window.lastSpoken=u;}};
+ window.localStorage=storage;
  const context=vm.createContext({window,document:doc,location,history:window.history,localStorage:storage,structuredClone,console,SpeechSynthesisUtterance:function(text){this.text=text;}});
- for(const file of ['engine.js','campaigns.js','generator.js','bonus-pack.js','bonus-engine.js','bonus-registry.js','adventure-catalog.js','hint-policy.js','bonus-app.js','app.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file});
+ for(const file of ['profiles.js','engine.js','campaigns.js','generator.js','bonus-pack.js','bonus-engine.js','bonus-registry.js','adventure-catalog.js','hint-policy.js','bonus-app.js','app.js','profile-ui.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file});
  return {doc,window,map,$:id=>doc.ids[id],state:()=>JSON.parse(map.get('legendary-adventurers-v1')),route(h){location.hash=h;for(const f of events.popstate||[])f();},buttons(id){return doc.ids[id].querySelectorAll('button');},submit(text){const a=doc.ids.answer;a.value=text;a.emit('input');a.parent.emit('submit');}};
 }
 function card(a,id){return a.$('campaignGrid').children.find(n=>n.getAttribute('data-adventure-id')===String(id));}

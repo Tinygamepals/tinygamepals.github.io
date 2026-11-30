@@ -110,6 +110,41 @@ class BonusMobileTests(unittest.TestCase):
         expect(p.locator('#completionNext')).to_be_hidden()
         p.locator('#completionChoose').tap()
         expect(p.locator('#chooseScreen')).to_be_visible()
+    def add_profile(self,name):
+        p=self.page;p.locator('#profileButton').tap();p.locator('#profileAdd').tap()
+        p.locator('#profileName').fill(name);p.locator('#profileForm button[type="submit"]').tap()
+        expect(p.locator('#profileButton')).to_contain_text(name)
+    def switch_profile(self,ident):
+        p=self.page;p.locator('#profileButton').tap();p.locator(f'[data-profile-id="{ident}"]').tap()
+        expect(p.locator('#profilesDialog')).not_to_be_visible()
+        p.wait_for_load_state('load')
+    def test_three_profiles_keep_separate_boards_stars_and_reset_only_the_selected_profile(self):
+        p=self.page;p.goto(self.base+'#home')
+        p.evaluate('localStorage.setItem("legendary-adventurers-v1",JSON.stringify(AdventureEngine.importHistory()))')
+        p.reload();expect(p.locator('#totalStars')).to_have_text('88')
+        p.locator('#profileButton').tap();p.locator('#profileRename').tap();p.locator('#profileName').fill('Avery');p.locator('#profileForm button[type="submit"]').tap()
+        expect(p.locator('#profileButton')).to_contain_text('Avery');p.locator('#profileClose').tap()
+        self.add_profile('Mia');expect(p.locator('#totalStars')).to_have_text('0')
+        p.evaluate("location.hash='#adventure-19'");p.locator('[data-action="cell-0"]').tap();p.locator('#bonusHint').tap()
+        self.switch_profile('p1');expect(p.locator('#profileButton')).to_contain_text('Avery');expect(p.locator('#totalStars')).to_have_text('88')
+        self.switch_profile('p2');expect(p.locator('#profileButton')).to_contain_text('Mia');p.evaluate("location.hash='#adventure-19'")
+        expect(p.locator('[data-action="cell-0"]')).to_have_attribute('aria-pressed','true');expect(p.locator('#bonusHints p')).to_have_count(1)
+        p.locator('#bonusReset').tap();self.solve('rune-floor');p.locator('#bonusCheck').tap();expect(p.locator('#totalStars')).to_have_text('3')
+        self.add_profile('Leo');expect(p.locator('#totalStars')).to_have_text('0')
+        p.locator('#profileButton').tap();expect(p.locator('#profileList button')).to_have_count(3);expect(p.locator('#profileAdd')).to_be_disabled();p.locator('#profileClose').tap()
+        self.switch_profile('p2');expect(p.locator('#totalStars')).to_have_text('3')
+        p.locator('#resetAll').evaluate('(el)=>el.closest("details").open=true');p.locator('#resetAll').tap()
+        expect(p.locator('#confirmText')).to_contain_text('Mia');p.locator('#confirmAction').tap();expect(p.locator('#totalStars')).to_have_text('0')
+        self.switch_profile('p1');expect(p.locator('#totalStars')).to_have_text('88')
+    def test_another_tab_switching_profiles_does_not_mix_current_tab_progress(self):
+        p=self.page;p.goto(self.base+'#home');self.add_profile('Mia')
+        other=self.context.new_page();other.on('pageerror',lambda error:self.errors.append(str(error)))
+        other.goto(self.base+'#home');other.locator('#profileButton').tap();other.locator('[data-profile-id="p1"]').tap()
+        expect(other.locator('#profileButton')).to_contain_text('Player 1');expect(p.locator('#profileButton')).to_contain_text('Mia')
+        p.evaluate("location.hash='#adventure-19'");self.solve('rune-floor');p.locator('#bonusCheck').tap();expect(p.locator('#totalStars')).to_have_text('3')
+        other.reload();expect(other.locator('#totalStars')).to_have_text('0')
+        other.locator('#profileButton').tap();other.locator('[data-profile-id="p2"]').tap()
+        expect(other.locator('#profileButton')).to_contain_text('Mia');expect(other.locator('#totalStars')).to_have_text('3')
     def test_small_screen_folding_latin_and_trade_targets(self):
         p=self.page
         for width in [320,390,768]:

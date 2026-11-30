@@ -12,13 +12,14 @@ class Element{
 }
 
 const root=path.resolve(__dirname,'../../games/legendary-adventurers');
-function fixture({hash='#bonus',main,bonus,blocked=false}={}){
+function fixture({hash='#bonus',main,bonus,blocked=false,extraStorage={}}={}){
  const doc={ids:{},createElement(tag){return new Element(tag,this);},createElementNS(_ns,tag){return new Element(tag,this);},getElementById(id){return this.ids[id];}};doc.activeElement=doc.createElement('body');
  for(const match of fs.readFileSync(path.join(root,'index.html'),'utf8').matchAll(/<([a-z]+)[^>]*\bid="([^"]+)"[^>]*>/gi)){const n=doc.createElement(match[1]);n.id=match[2];if(match[0].includes(' hidden'))n.hidden=true;}
- const mainKey='legendary-adventurers-v1',bonusKey='legendary-adventurers-bonus-v1',store=new Map();if(main)store.set(mainKey,JSON.stringify(main));if(bonus)store.set(bonusKey,JSON.stringify(bonus));
- const events={},location={hash},window={document:doc,location,history:{pushState(_a,_b,h){location.hash=h;},replaceState(_a,_b,h){location.hash=h;}},scrollTo(){},addEventListener(type,cb){(events[type]??=[]).push(cb);}},storage={getItem(k){if(blocked)throw Error('blocked');return store.get(k)||null;},setItem(k,v){if(blocked)throw Error('blocked');store.set(k,v);}};
+ const mainKey='legendary-adventurers-v1',bonusKey='legendary-adventurers-bonus-v1',store=new Map();if(main)store.set(mainKey,JSON.stringify(main));if(bonus)store.set(bonusKey,JSON.stringify(bonus));for(const [k,v]of Object.entries(extraStorage))store.set(k,v);
+ let reloadRequested=false;const events={},location={hash,reload(){reloadRequested=true;}},window={document:doc,location,history:{pushState(_a,_b,h){location.hash=h;},replaceState(_a,_b,h){location.hash=h;}},scrollTo(){},addEventListener(type,cb){(events[type]??=[]).push(cb);}},storage={getItem(k){if(blocked)throw Error('blocked');return store.get(k)||null;},setItem(k,v){if(blocked)throw Error('blocked');store.set(k,v);}};
+ window.localStorage=storage;
  const context=vm.createContext({window,document:doc,location,history:window.history,localStorage:storage,structuredClone,console});
- for(const name of ['engine.js','campaigns.js','generator.js','bonus-pack.js','bonus-engine.js','bonus-registry.js','adventure-catalog.js','hint-policy.js','bonus-app.js','app.js'])vm.runInContext(fs.readFileSync(path.join(root,name),'utf8'),context,{filename:name});
- return{window,store,$:id=>doc.ids[id],route(h){location.hash=h;for(const cb of events.popstate||[])cb();},state:()=>JSON.parse(store.get(bonusKey)),campaignBytes:()=>store.get(mainKey),action(name){const b=doc.ids.bonusWidget.querySelectorAll('button').find(b=>b.getAttribute('data-action')===name);if(!b)throw Error('Missing action '+name);b.click();}};
+ for(const name of ['profiles.js','engine.js','campaigns.js','generator.js','bonus-pack.js','bonus-engine.js','bonus-registry.js','adventure-catalog.js','hint-policy.js','bonus-app.js','app.js','profile-ui.js'])vm.runInContext(fs.readFileSync(path.join(root,name),'utf8'),context,{filename:name});
+ return{window,store,reloadRequested:()=>reloadRequested,$:id=>doc.ids[id],route(h){location.hash=h;for(const cb of events.popstate||[])cb();},state:()=>JSON.parse(store.get(window.AdventureProfiles.keyFor(bonusKey,window.AdventureProfiles.current().id))),campaignBytes:()=>store.get(window.AdventureProfiles.keyFor(mainKey,window.AdventureProfiles.current().id)),action(name){const b=doc.ids.bonusWidget.querySelectorAll('button').find(b=>b.getAttribute('data-action')===name);if(!b)throw Error('Missing action '+name);b.click();}};
 }
 module.exports={fixture};

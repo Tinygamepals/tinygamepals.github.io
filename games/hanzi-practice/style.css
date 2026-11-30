@@ -23,6 +23,7 @@ button:disabled { opacity: .55; cursor: default; }
 
 #worksheets:not(:empty) {
   --cell-size: 3.5rem;
+  --columns: 7;
   --box-gap: .15rem;
   background: white;
   padding: clamp(.75rem, 4vw, 1.75rem);
@@ -44,14 +45,14 @@ button:disabled { opacity: .55; cursor: default; }
 
 .practice-row {
   width: 100%;
-  max-width: calc(7 * var(--cell-size) + 6 * var(--box-gap));
+  max-width: calc(var(--columns) * var(--cell-size) + (var(--columns) - 1) * var(--box-gap));
   align-items: start;
   gap: .35rem var(--box-gap);
 }
 
 .character-practice .practice-row {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
 }
 
 .character-practice .box-group { display: contents; }
@@ -80,9 +81,10 @@ button:disabled { opacity: .55; cursor: default; }
   main { max-width: none; padding: 0; }
   .controls, .dictionary-credit { display: none; }
   #worksheets:not(:empty) {
-    --cell-size: 16mm;
+    --cell-size: 18.5mm;
+    --columns: 10;
     --box-gap: 1mm;
-    padding: 8mm 10mm;
+    padding: 8mm 6mm;
     box-decoration-break: clone;
     border-radius: 0;
   }

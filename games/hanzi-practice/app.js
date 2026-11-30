@@ -5,7 +5,8 @@ const status = document.querySelector('#status');
 const worksheets = document.querySelector('#worksheets');
 const bundled = new Set(['走', '山', '水']);
 const dataCache = new Map();
-const practiceCount = 3;
+const entryBlankCount = 10;
+const wordCharacterBlankCount = 5;
 const maxEntries = 20;
 const maxStrokeBoxes = 14;
 
@@ -32,11 +33,12 @@ function characterPractice(character, strokes, vocabulary, word) {
   const steps = Array.from({ length: Math.min(strokes.length, maxStrokeBoxes) }, (_, index) => index + 1);
   if (strokes.length > maxStrokeBoxes) steps[maxStrokeBoxes - 1] = strokes.length;
   const tracing = steps.map(step => cell(strokes, { step })).join('');
+  const blankCount = character === word ? entryBlankCount : wordCharacterBlankCount;
   return `<div class="character-practice">
     ${practiceLabel(character, vocabulary, word)}
     <div class="practice-row">
       ${tracing ? `<div class="strokes box-group">${tracing}</div>` : ''}
-      <div class="character-blanks box-group">${cell([]).repeat(practiceCount)}</div>
+      <div class="character-blanks box-group">${cell([]).repeat(blankCount)}</div>
     </div>
   </div>`;
 }
@@ -45,10 +47,14 @@ function worksheet(characters, strokeData, vocabulary) {
   const word = characters.join('');
   const lines = characters.map(character => characterPractice(character, strokeData.get(character) ?? [], vocabulary, word));
   if (characters.length > 1) {
-    const wordBoxes = cell([]).repeat(characters.length);
+    const repetitions = [];
+    for (let remaining = entryBlankCount; remaining > 0; remaining -= characters.length) {
+      const count = Math.min(remaining, characters.length);
+      repetitions.push(`<div class="repetition box-group">${cell([]).repeat(count)}</div>`);
+    }
     lines.push(`<div class="word-practice">
       ${practiceLabel(word, vocabulary)}
-      <div class="practice-row">${`<div class="repetition box-group">${wordBoxes}</div>`.repeat(practiceCount)}</div>
+      <div class="practice-row">${repetitions.join('')}</div>
     </div>`);
   }
 

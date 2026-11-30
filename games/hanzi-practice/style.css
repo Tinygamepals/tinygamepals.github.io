@@ -51,6 +51,11 @@ button:disabled { opacity: .55; cursor: default; }
 .current { fill: #b2b2b2; }
 .previous { fill: #e4e4e4; }
 
+@media screen and (max-width: 600px) {
+  .practice-row { container-type: inline-size; }
+  .practice-row .example { --cell-size: calc((100cqw - 1.65rem) / 6.5); }
+}
+
 /* Reserve the worksheet margin inside the page so browser headers and footers have no margin area. */
 @page { size: A4 landscape; margin: 0; }
 

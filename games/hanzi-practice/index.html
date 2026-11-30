@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Chinese Character Practice · EUVDBD</title>
-  <link rel="stylesheet" href="./style.css">
-  <script src="./app.js" defer></script>
+  <link rel="stylesheet" href="./style.css?v=2">
+  <script src="./app.js?v=2" defer></script>
 </head>
 <body>
   <main>
@@ -13,12 +13,13 @@
       <a href="../../">← All games</a>
       <h1>Chinese Character Practice</h1>
       <form>
-        <label for="characters">Which characters would you like to practice?</label>
+        <label for="characters">Which characters or words would you like to practice?</label>
         <div class="actions">
-          <input id="characters" value="走" placeholder="e.g., 走 山 水" autocomplete="off">
+          <textarea id="characters" rows="2" placeholder="e.g., 走, 山水" aria-describedby="list-help">走</textarea>
           <button type="submit">Generate worksheets</button>
           <button type="button" id="print" disabled>Print worksheets</button>
         </div>
+        <p class="hint" id="list-help">Separate entries with spaces, commas, or new lines. Keep each word together.</p>
       </form>
       <p id="status" role="status"></p>
     </div>

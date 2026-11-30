@@ -9,7 +9,7 @@
   {
     "slug": "hanzi-practice",
     "title": "Chinese Character Practice",
-    "description": "Enter Chinese characters to see their stroke order and print worksheets with tracing and blank grids.",
+    "description": "Print worksheets with stroke order and ten blank writing spaces for each Chinese character or word.",
     "emoji": "✏️",
     "url": "games/hanzi-practice/"
   },

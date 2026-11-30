@@ -6,9 +6,9 @@ const worksheets = document.querySelector('#worksheets');
 const bundled = new Set(['走', '山', '水']);
 const dataCache = new Map();
 
-function cell(strokes, { step, trace = false } = {}) {
+function cell(strokes, { step } = {}) {
   const shapes = strokes.slice(0, step ?? strokes.length).map((path, index) => {
-    const tone = trace ? 'trace' : step && index !== step - 1 ? 'previous' : 'current';
+    const tone = step && index !== step - 1 ? 'previous' : 'current';
     return `<path class="${tone}" d="${path}"/>`;
   }).join('');
 
@@ -19,19 +19,31 @@ function cell(strokes, { step, trace = false } = {}) {
   </svg>${step ? `<div class="step">${step}</div>` : ''}</div>`;
 }
 
-function worksheet(character, strokes) {
-  return `<section class="sheet" aria-label="Practice writing ${character}">
-    <header>${cell(strokes)}<div><h2>Practice writing <span lang="zh-CN">${character}</span></h2>
-    <p>${strokes.length} ${strokes.length === 1 ? "stroke" : "strokes"}${character === '走' ? ' · zǒu' : ''}</p></div></header>
-    <h3>Stroke order</h3>
-    <p class="hint">${character === '走' ? 'Horizontal → Vertical → Horizontal → Vertical → Horizontal → Left-falling → Right-falling' : 'Follow the dark stroke in each grid.'}</p>
+function strokeGuide(character, strokes) {
+  return `<div class="stroke-guide">
+    <p><strong lang="zh-CN">${character}</strong> · ${strokes.length} ${strokes.length === 1 ? 'stroke' : 'strokes'}${character === '走' ? ' · zǒu' : ''}</p>
+    ${character === '走' ? '<p class="hint">Horizontal → Vertical → Horizontal → Vertical → Horizontal → Left-falling → Right-falling</p>' : ''}
     <div class="strokes" style="--stroke-count:${Math.min(7, strokes.length)}">
       ${strokes.map((_, index) => cell(strokes, { step: index + 1 })).join('')}
     </div>
-    <h3>Trace the character</h3>
-    <div class="practice">${cell(strokes, { trace: true }).repeat(4)}</div>
-    <h3>Write it yourself</h3>
-    <div class="practice">${cell([]).repeat(12)}</div>
+  </div>`;
+}
+
+function worksheet(item, strokeData) {
+  const characters = Array.from(item);
+  const guides = [...new Set(characters)]
+    .filter(character => strokeData.has(character))
+    .map(character => strokeGuide(character, strokeData.get(character)));
+  const boxes = cell([]).repeat(characters.length);
+  const lines = `<div class="repetition" role="listitem">${boxes}</div>`.repeat(10);
+
+  return `<section class="sheet" aria-label="Practice writing ${item}">
+    <header><h2 lang="zh-CN">${item}</h2></header>
+    ${guides.length ? `<h3>Stroke order</h3>
+    <p class="hint">Follow the dark stroke in each grid.</p>
+    ${guides.join('')}` : ''}
+    <h3>Write it 10 times</h3>
+    <div class="practice" style="--print-columns:${characters.length <= 5 ? 2 : 1}" role="list" aria-label="10 blank writing spaces">${lines}</div>
   </section>`;
 }
 
@@ -61,7 +73,8 @@ async function generate() {
   activeRequest?.abort();
   const request = new AbortController();
   activeRequest = request;
-  const characters = [...new Set(Array.from(input.value).filter(char => /\p{Unified_Ideograph}|〇/u.test(char)))];
+  const items = input.value.match(/[\p{Unified_Ideograph}〇]+/gu) ?? [];
+  const characters = [...new Set(items.flatMap(item => Array.from(item)))];
   printButton.disabled = true;
   worksheets.replaceChildren();
 
@@ -76,18 +89,18 @@ async function generate() {
 
   const missing = [];
   const failed = [];
-  const pages = [];
+  const strokeData = new Map();
   results.forEach((result, index) => {
     const character = characters[index];
     if (result.status === 'rejected') failed.push(character);
     else if (!result.value) missing.push(character);
-    else pages.push(worksheet(character, result.value));
+    else strokeData.set(character, result.value);
   });
 
-  worksheets.innerHTML = pages.join('');
-  printButton.disabled = pages.length === 0;
+  worksheets.innerHTML = items.map(item => worksheet(item, strokeData)).join('');
+  printButton.disabled = false;
   status.textContent = [
-    pages.length ? `Generated ${pages.length} ${pages.length === 1 ? "worksheet" : "worksheets"}.` : '',
+    `Generated ${items.length} ${items.length === 1 ? "worksheet" : "worksheets"}.`,
     missing.length ? `Stroke data is unavailable for ${missing.join(', ')}.` : '',
     failed.length ? `Could not load ${failed.join(', ')}. Please try again.` : ''
   ].join(' ');

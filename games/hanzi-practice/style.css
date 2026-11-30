@@ -13,8 +13,9 @@ h1, h2, h3, p { margin: 0; }
 h1 { margin: 1rem 0 .5rem; }
 label { display: block; margin-bottom: .35rem; }
 .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
-input, button { min-height: 2.75rem; padding: .45rem .75rem; font: inherit; border-radius: .4rem; }
-input { flex: 1 1 14rem; min-width: 0; border: 1px solid #798a80; }
+textarea, button { min-height: 2.75rem; padding: .45rem .75rem; font: inherit; border-radius: .4rem; }
+textarea { flex: 1 1 100%; min-width: 0; border: 1px solid #798a80; resize: vertical; }
+#list-help { margin-top: .4rem; }
 button { background: #315746; color: white; border: 1px solid #315746; cursor: pointer; }
 #print { color: #315746; background: white; }
 button:disabled { opacity: .55; cursor: default; }
@@ -27,20 +28,23 @@ button:disabled { opacity: .55; cursor: default; }
   border-radius: .6rem;
 }
 
-.sheet header { display: flex; align-items: center; gap: 1rem; padding-bottom: .75rem; border-bottom: 1px solid #aeb6be; }
-.sheet header .example { width: 5rem; flex: none; }
+.sheet header { padding-bottom: .5rem; border-bottom: 1px solid #aeb6be; }
+.sheet h2 { font-size: 2rem; overflow-wrap: anywhere; }
+.stroke-guide { margin-bottom: .35rem; break-inside: avoid; }
 h3 { font-size: 1rem; margin: .85rem 0 .3rem; }
 .hint { margin-bottom: .4rem; }
-.strokes, .practice { display: grid; gap: .4rem; }
+.strokes { display: grid; gap: .4rem; }
 .strokes { grid-template-columns: repeat(var(--stroke-count), minmax(0, 4.75rem)); }
-.practice { grid-template-columns: repeat(4, minmax(0, 6rem)); }
+.practice, .repetition { display: flex; flex-wrap: wrap; }
+.practice { gap: .65rem 1rem; }
+.repetition { max-width: 100%; gap: .1rem; break-inside: avoid; }
+.repetition .example { width: min(3.5rem, 18vw); }
 .example svg { display: block; width: 100%; height: auto; }
 .step { text-align: center; }
 .border { fill: none; stroke: #69727b; }
 .guides { fill: none; stroke: #aeb6be; stroke-dasharray: 3 3; }
 .current { fill: #171b20; }
 .previous { fill: #969ca2; }
-.trace { fill: #c3c7cb; }
 
 @media screen and (max-width: 480px) {
   .strokes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -54,11 +58,14 @@ h3 { font-size: 1rem; margin: .85rem 0 .3rem; }
   .controls { display: none; }
   .sheet { padding: 0; margin: 0; break-after: page; }
   .sheet:last-child { break-after: auto; }
-  .sheet header { gap: 5mm; padding-bottom: 3mm; }
-  .sheet header .example { width: 20mm; }
+  .sheet header { padding-bottom: 2mm; }
+  .sheet h2 { font-size: 22pt; }
   h3 { margin: 3mm 0 1mm; break-after: avoid; }
   .hint { margin-bottom: 1mm; }
-  .strokes { grid-template-columns: repeat(var(--stroke-count), 16mm); gap: 1.5mm; }
-  .practice { grid-template-columns: repeat(4, 24mm); gap: 1.5mm; }
+  .strokes { grid-template-columns: repeat(var(--stroke-count), 13mm); gap: 1mm; }
+  .step { font-size: 9pt; }
+  .practice { display: grid; grid-template-columns: repeat(var(--print-columns), minmax(0, 1fr)); gap: 3mm 5mm; }
+  .repetition { gap: .5mm; }
+  .repetition .example { width: 16mm; }
   .example { break-inside: avoid; }
 }

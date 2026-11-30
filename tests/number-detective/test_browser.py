@@ -75,6 +75,8 @@ class NumberDetectiveTests(DetectiveBrowserCase):
         self.assertIsNone(p.evaluate("localStorage.getItem('number-detective-v1')"))
         p.reload();expect(p.locator('#setupScreen')).to_be_visible()
         expect(p.locator('#resumeGame, #savedGamePanel')).to_have_count(0)
+        expect(p.locator('#playerCount')).to_have_value('1')
+        p.locator('#playerCount').select_option('2')
         p.locator('#startCompetition').click();self.assertEqual(self.balances(),[5,5])
         self.guess('123');expect(p.locator('#bestRecordCount')).to_have_text('1 total guess')
         p.locator('#backToDetectives').click()
@@ -84,12 +86,32 @@ class NumberDetectiveTests(DetectiveBrowserCase):
         p.locator('#startCompetition').click();self.assertEqual(self.balances(),[5,5])
         expect(p.locator('#bestRecordCount')).to_have_text('1 total guess')
 
+    def test_every_variant_opens_solo_despite_old_multiplayer_preference(self):
+        p=self.page
+        for variant in ['number','pinyin','english']:
+            with self.subTest(variant=variant):
+                p.goto(self.url+'play.html?variant='+variant)
+                expect(p.locator('#playerCount')).to_have_value('1')
+                p.evaluate("localStorage.setItem('number-detective-players',JSON.stringify({count:5,names:['Alice','Bob','Chris','Dana','Eli']}))")
+                p.reload()
+                expect(p.locator('#playerCount')).to_have_value('1')
+                expect(p.locator('#playerNames input')).to_have_count(1)
+                expect(p.locator('#playerNames input').first).to_have_value('Alice')
+                p.locator('#startCompetition').click()
+                expect(p.locator('#gameScreen')).to_be_visible()
+                expect(p.locator('#pointsList')).to_be_hidden()
+                p.goto(self.url+'play.html?variant='+variant)
+                p.locator('#playerCount').select_option('3')
+                expect(p.locator('#playerNames input').nth(1)).to_have_value('Bob')
+                p.locator('#startCompetition').click()
+                self.assertEqual(self.balances(),[5,5,5])
+
     def test_old_saved_round_is_removed_without_touching_preferences_or_record(self):
         p=self.page;p.goto(self.url)
         p.evaluate("localStorage.setItem('number-detective-v1',JSON.stringify({answer:'123',guesses:['456'],players:['Old player'],revealed:false}));localStorage.setItem('number-detective-best-v1',JSON.stringify({guesses:4,name:'Yuwei',playerCount:2}));localStorage.setItem('number-detective-players',JSON.stringify({count:3,names:['A','B','C']}))")
         p.goto(self.url+'play.html?variant=number&screen=game')
         expect(p.locator('#setupScreen')).to_be_visible()
-        expect(p.locator('#playerCount')).to_have_value('3')
+        expect(p.locator('#playerCount')).to_have_value('1')
         expect(p.locator('#playerNames input').first).to_have_value('A')
         self.assertIsNone(p.evaluate("localStorage.getItem('number-detective-v1')"))
         p.locator('#startCompetition').click();expect(p.locator('#bestRecordCount')).to_have_text('4 total guesses')
@@ -113,11 +135,14 @@ class NumberDetectiveTests(DetectiveBrowserCase):
         for i,name in enumerate(['Alice','Bob','Chris','Dana','Eli']):p.locator('#playerNames input').nth(i).fill(name)
         p.locator('#playerCount').select_option('2');p.locator('#playerCount').select_option('5')
         expect(p.locator('#playerNames input').nth(4)).to_have_value('Eli')
-        p.reload();expect(p.locator('#playerCount')).to_have_value('5')
+        p.reload();expect(p.locator('#playerCount')).to_have_value('1')
+        expect(p.locator('#playerNames input').first).to_have_value('Alice')
+        p.locator('#playerCount').select_option('5')
+        expect(p.locator('#playerNames input').nth(4)).to_have_value('Eli')
         p.locator('#startCompetition').click()
         for width in [320,390,768,1280]:
             p.set_viewport_size({'width':width,'height':900});self.assertTrue(p.evaluate('document.documentElement.scrollWidth<=innerWidth'))
         p.locator('.library').click()
-        expect(p.get_by_role('heading',name='🎪 EUVDBD Game Library',exact=True)).to_be_visible()
+        expect(p.get_by_role('heading',name='What will you play today?',exact=True)).to_be_visible()
 
 if __name__=='__main__':unittest.main()

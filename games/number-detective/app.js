@@ -263,7 +263,8 @@
   $('puzzleLength').addEventListener('change', rememberNames);
   try {
     const preferences = JSON.parse(localStorage.getItem(preferencesKey) || 'null');
-    if (preferences && Number.isInteger(preferences.count) && preferences.count >= 1 && preferences.count <= 5) $('playerCount').value = String(preferences.count);
+    // Each variant opens in solo; keep names/records without restoring an old player count.
+    $('playerCount').value = '1';
     if (preferences?.lengths && typeof preferences.lengths === 'object') savedLengths = preferences.lengths;
     if (Array.isArray(preferences?.names)) preferences.names.slice(0, 5).forEach((name, i) => { if (typeof name === 'string') names[i] = name.slice(0, 20); });
   } catch (_) {}

@@ -1,6 +1,6 @@
 # Number & Word Detective
 
-One browser game at https://euv921.github.io/EUVDBD/games/number-detective/.
+One browser game at https://tinygamepals.github.io/games/number-detective/.
 The first screen has an All games link back to the EUVDBD library and a
 Number & Word Detective title above three variant buttons:
 Numbers, Chinese pinyin, and English words. Each opens a separate Set up your game screen at
@@ -35,7 +35,10 @@ using crypto.getRandomValues with rejection sampling. Banks are bundled in
 
 ## Players and points
 
-Choose solo or 2–5 players sharing one device. Names are optional. Each valid
+Each variant opens in solo by default, including when an older multiplayer
+count is stored. You can choose 2–5 players sharing one device. Player names
+and best records remain remembered; a count chosen during the current visit
+is kept until you leave/reload the page. Names are optional. Each valid
 new guess advances to the next eligible player, and everyone sees all clues.
 In multiplayer a new competition starts at 5 points each. Every accepted guess
 costs 1, including a winning guess. Solving earns +5 immediately. Zero-point

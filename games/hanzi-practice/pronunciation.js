@@ -13,6 +13,9 @@ function createPronunciationPractice(readEntries) {
   const stop = document.querySelector('#stop-reading');
   const wordButtons = document.querySelector('#word-buttons');
   const synthesis = window.speechSynthesis;
+  const segmenter = typeof Intl.Segmenter === 'function'
+    ? new Intl.Segmenter('zh-CN', { granularity: 'word' })
+    : null;
   let remaining = [];
   let currentWord;
   let dictationTotal = 0;
@@ -67,6 +70,18 @@ function createPronunciationPractice(readEntries) {
     }
   }
 
+  function phraseReading(word, parts, vocabulary) {
+    const lookup = term => (practiceVocabulary.get(term) ?? vocabulary?.get(term))?.[0];
+    const whole = lookup(word);
+    if (whole) return whole;
+
+    const syllables = parts.flatMap(part => {
+      const reading = lookup(part);
+      return reading ? [reading] : Array.from(part, lookup);
+    });
+    return syllables.every(Boolean) ? syllables.join(' ') : '';
+  }
+
   function update() {
     stopSpeaking();
     remaining = [];
@@ -95,17 +110,20 @@ function createPronunciationPractice(readEntries) {
       pinyin.className = 'word-pinyin';
       pinyin.lang = 'zh-Latn';
       pinyin.setAttribute('aria-hidden', 'true');
-      const reading = practiceVocabulary.get(word)?.[0];
-      if (reading) pinyin.textContent = reading;
-      else missingPinyin.push([word, pinyin]);
+      const parts = segmenter
+        ? Array.from(segmenter.segment(word), item => item.segment)
+        : Array.from(word);
+      pinyin.textContent = phraseReading(word, parts);
+      if (!practiceVocabulary.has(word)) missingPinyin.push({ word, parts, label: pinyin });
       button.append(pinyin, document.createTextNode(word));
       button.addEventListener('click', () => speak([word]));
       return button;
     }));
     if (missingPinyin.length) {
-      loadVocabulary(missingPinyin.map(([word]) => word)).then(vocabulary => {
-        for (const [word, label] of missingPinyin) {
-          label.textContent = vocabulary.get(word)?.[0] ?? '';
+      const terms = missingPinyin.flatMap(({ word, parts }) => [word, ...parts]);
+      loadVocabulary(terms).then(vocabulary => {
+        for (const { word, parts, label } of missingPinyin) {
+          label.textContent = phraseReading(word, parts, vocabulary);
         }
       }).catch(() => {});
     }

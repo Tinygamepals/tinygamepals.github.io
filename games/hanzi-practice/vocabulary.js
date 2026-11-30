@@ -1,5 +1,6 @@
 const practiceVocabulary = new Map([
   ['走', ['zǒu', 'to walk']], ['山', ['shān', 'mountain']], ['水', ['shuǐ', 'water']],
+  ['上山', ['shàng shān', 'to go up a mountain']], ['打', ['dǎ', 'to hit']], ['老虎', ['lǎo hǔ', 'tiger']],
   ['山水', ['shān shuǐ', 'mountains and rivers']],
   ['力', ['lì', 'strength']], ['气', ['qì', 'air']], ['力气', ['lì qi', 'strength']],
   ['父', ['fù', 'father']], ['亲', ['qīn', 'close; dear']], ['父亲', ['fù qīn', 'father']],

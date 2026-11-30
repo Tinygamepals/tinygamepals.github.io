@@ -3,12 +3,15 @@ const input = document.querySelector('#characters');
 const printButton = document.querySelector('#print');
 const status = document.querySelector('#status');
 const worksheets = document.querySelector('#worksheets');
+const activity = document.querySelector('#activity');
+const worksheetControls = document.querySelector('#worksheet-controls');
+const dictionaryCredit = document.querySelector('.dictionary-credit');
 const worksheetMode = document.querySelector('#worksheet-mode');
 const bundled = new Set(['走', '山', '水']);
 const dataCache = new Map();
 const entryBlankCount = 10;
 const traceCopyCount = 5;
-const maxEntries = 20;
+const maxEntries = 30;
 const maxStrokeBoxes = 14;
 
 function updateWorksheetMode() {
@@ -74,7 +77,7 @@ function worksheet(characters, strokeData, vocabulary) {
 function readEntries() {
   const entries = input.value.match(/[\p{Unified_Ideograph}〇]+/gu) ?? [];
   input.setCustomValidity(entries.length > maxEntries ? `Enter no more than ${maxEntries} characters or words.` : '');
-  return entries;
+  return entries.length <= maxEntries ? entries : [];
 }
 
 async function loadStrokes(character, signal) {
@@ -145,12 +148,29 @@ async function generate() {
   ].join(' ');
 }
 
+const pronunciation = createPronunciationPractice(readEntries);
+
+function updateActivity() {
+  activeRequest?.abort();
+  const isWorksheet = activity.value === 'worksheets';
+  worksheets.hidden = !isWorksheet;
+  worksheetControls.hidden = !isWorksheet;
+  dictionaryCredit.hidden = !isWorksheet;
+  status.textContent = '';
+  pronunciation.show(activity.value);
+  if (isWorksheet) generate();
+}
+
 form.addEventListener('submit', event => {
   event.preventDefault();
-  generate();
+  if (activity.value === 'worksheets') generate();
 });
-input.addEventListener('input', readEntries);
+input.addEventListener('input', () => {
+  if (activity.value === 'worksheets') readEntries();
+  else pronunciation.update();
+});
+activity.addEventListener('change', updateActivity);
 worksheetMode.addEventListener('change', updateWorksheetMode);
 printButton.addEventListener('click', () => window.print());
 updateWorksheetMode();
-generate();
+updateActivity();

@@ -3,20 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Chinese Character Practice · EUVDBD</title>
-  <link rel="stylesheet" href="./style.css?v=16">
+  <title>Chinese Character Practice · Tiny Game Pals</title>
+  <link rel="stylesheet" href="./style.css?v=17">
   <script src="./vocabulary.js" defer></script>
-  <script src="./app.js?v=13" defer></script>
+  <script src="./pronunciation.js" defer></script>
+  <script src="./app.js?v=14" defer></script>
 </head>
 <body>
   <main>
     <div class="controls">
       <a href="../../">← All games</a>
       <h1>Chinese Character Practice</h1>
+      <label for="activity">Mode</label>
+      <select id="activity">
+        <option value="worksheets">Writing worksheets</option>
+        <option value="dictation">Dictation (听写)</option>
+        <option value="recognition">Listen &amp; Learn (识字学发音)</option>
+      </select>
       <form>
-        <label for="characters">Which characters or words would you like to practice?</label>
-        <div class="actions">
+        <div id="word-list">
+          <label for="characters">Which characters or words would you like to practice?</label>
           <textarea id="characters" rows="2" placeholder="e.g., 走, 山水" aria-describedby="list-help">走</textarea>
+          <p class="hint" id="list-help">Enter up to 30 characters or words, separated by spaces, commas, or new lines.</p>
+        </div>
+        <div class="actions" id="worksheet-controls">
           <div class="worksheet-mode">
             <label for="worksheet-mode">Show</label>
             <select id="worksheet-mode">
@@ -28,10 +38,28 @@
           <button type="submit">Generate worksheets</button>
           <button type="button" id="print" disabled>Print worksheets</button>
         </div>
-        <p class="hint" id="list-help">Enter up to 20 characters or words, separated by spaces, commas, or new lines. Keep each word together.</p>
       </form>
       <p id="status" role="status"></p>
     </div>
+    <section id="audio-controls" aria-label="Pronunciation practice" hidden>
+      <div id="dictation" hidden>
+        <p>Listen and write the word. Select Next word when you’re ready.</p>
+        <div class="actions">
+          <button type="button" id="dictation-next">Start dictation</button>
+          <button type="button" id="dictation-repeat" disabled>Repeat word</button>
+          <button type="button" id="dictation-edit" hidden>Edit list</button>
+        </div>
+        <p id="dictation-progress" role="status"></p>
+      </div>
+      <div id="recognition" hidden>
+        <div class="actions">
+          <button type="button" id="read-all">Read all from beginning</button>
+          <button type="button" id="stop-reading" disabled>Stop</button>
+        </div>
+        <div id="word-buttons" class="actions" aria-label="Words to listen to"></div>
+      </div>
+      <p id="audio-status" role="status"></p>
+    </section>
     <div id="worksheets" data-mode="both"></div>
     <p class="dictionary-credit">Additional dictionary entries from <a href="https://www.mdbg.net/chinese/dictionary?page=cc-cedict">CC-CEDICT</a>, licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Tone marks and gloss selection are adapted for these worksheets.</p>
   </main>

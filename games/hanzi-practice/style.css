@@ -1,4 +1,5 @@
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 body {
   margin: 0;
@@ -14,11 +15,21 @@ h1 { margin: 1rem 0 .5rem; }
 label { display: block; margin-bottom: .35rem; }
 .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 textarea, select, button { min-height: 2.75rem; padding: .45rem .75rem; font: inherit; border-radius: .4rem; }
-textarea { flex: 1 1 100%; min-width: 0; border: 1px solid #798a80; resize: vertical; }
+textarea { display: block; width: 100%; min-width: 0; border: 1px solid #798a80; resize: vertical; }
 .worksheet-mode { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
 .worksheet-mode label { margin: 0; }
 .worksheet-mode select { max-width: 100%; color: inherit; background: white; border: 1px solid #798a80; }
+#activity { max-width: 100%; margin-bottom: .75rem; color: inherit; background: white; border: 1px solid #798a80; }
 #list-help { margin-top: .4rem; }
+#worksheet-controls { margin-top: .6rem; }
+#audio-controls {
+  background: white;
+  border-radius: .6rem;
+  padding: clamp(.75rem, 4vw, 1.75rem);
+}
+#audio-controls .actions { margin-block: .55rem; }
+#word-buttons button { min-width: 3rem; font-size: 1.25rem; }
+#audio-status:not(:empty) { color: #7a3528; margin-top: .5rem; }
 button { background: #315746; color: white; border: 1px solid #315746; cursor: pointer; }
 #print { color: #315746; background: white; }
 button:disabled { opacity: .55; cursor: default; }
@@ -87,7 +98,7 @@ button:disabled { opacity: .55; cursor: default; }
 @media print {
   body { background: white; color: black; font-size: 10pt; line-height: 1.2; }
   main { max-width: none; padding: 0; }
-  .controls, .dictionary-credit { display: none; }
+  .controls, .dictionary-credit, #audio-controls { display: none; }
   #worksheets:not(:empty) {
     --cell-size: 18.5mm;
     --columns: 10;

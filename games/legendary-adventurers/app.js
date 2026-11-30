@@ -2,9 +2,9 @@
 'use strict';
 const E=window.AdventureEngine,G=window.AdventureGenerator,{campaigns}=window.AdventureCatalog,$=id=>document.getElementById(id),KEY='legendary-adventurers-v1';
 let state=E.fresh(),storageOK=true,pending=null,speaking=false;
-try{const raw=localStorage.getItem(KEY);if(raw){const restored=E.restore(raw,campaigns);if(restored)state=restored;else $('storageNotice').textContent='An older or damaged save could not be loaded. Use Reset this game’s progress to start fresh.';}}catch(_){storageOK=false;}
+try{const raw=window.AdventureProfiles.storage.getItem(KEY);if(raw){const restored=E.restore(raw,campaigns);if(restored)state=restored;else $('storageNotice').textContent='An older or damaged save could not be loaded. Use Reset this profile’s progress to start fresh.';}}catch(_){storageOK=false;}
 G.migrate(state,campaigns);
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(_){storageOK=false;}$('storageNotice').textContent=storageOK?'':'Progress cannot be saved in this browser right now. You can still play until you leave the page.';}
+function save(){try{window.AdventureProfiles.storage.setItem(KEY,JSON.stringify(state));}catch(_){storageOK=false;}$('storageNotice').textContent=storageOK?'':'Progress cannot be saved in this browser right now. You can still play until you leave the page.';}
 function node(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
 function button(text,action,cls='secondary'){const b=node('button',text,cls);b.type='button';b.addEventListener('click',action);return b;}
 function focusControl(text){const b=[...$('puzzleControls').querySelectorAll('button')].find(n=>n.textContent===text);if(b)b.focus({preventScroll:true});}
@@ -33,7 +33,7 @@ function renderMap(){refreshStars();const selected=state.completed.includes(stat
  const cover=node('span',undefined,'world-cover'),status=node('span',done?'✅':started?'In progress':'Not started','world-status');if(done){status.setAttribute('role','img');status.setAttribute('aria-label','Completed');}cover.append(node('span',c.icon,'world-emoji'),status);
  const copy=node('span',undefined,'world-content'),foot=node('span',undefined,'world-footer');copy.append(node('span',c.title,'world-title'),node('span',c.rating,'adventure-rating'),node('span',c.subtitle,'world-description'));foot.append(node('span',`${earned} / ${c.max} stars`),node('span',done?'✓ Completed':started?'Continue':'Begin',done?'world-completion':''));copy.append(foot);card.append(cover,copy);grid.append(card);}}
 function importReasoningCompletions(){let changed=false;for(const id of window.ReasoningAdventures.completedIDs()){const c=window.AdventureCatalog.byRoom(id);if(c&&!(E.sceneKey(c.id,0)in state.ledger)){state=E.complete(state,c.id,0,3);state.positions[c.id]=1;if(!state.completed.includes(c.id))state.completed.push(c.id);changed=true;}}return changed;}
-$('resetAll').addEventListener('click',()=>ask('Reset this game?','This clears all Legendary Adventurers stars and puzzles on this browser. Other games are unaffected.',()=>{window.ReasoningAdventures.resetAll();state=E.fresh();save();showHome();}));
+$('resetAll').addEventListener('click',()=>ask('Reset this profile?',`This clears ${window.AdventureProfiles.current().name}’s adventure stars and puzzles. Other profiles and games are unaffected.`,()=>{window.ReasoningAdventures.resetAll();state=E.fresh();save();showHome();}));
 $('backMap').addEventListener('click',()=>showMap());
 $('backHome').addEventListener('click',()=>showHome());
 function academyStats(){const scenes=campaigns.find(c=>c.id===8).scenes,done=scenes.filter((_,i)=>`8:${i}`in state.ledger);return{students:done.reduce((n,s)=>n+(s.students||0),0),spells:done.flatMap(s=>s.spells||[]),abilities:[...new Set(done.flatMap(s=>s.ability?[s.ability]:s.wand?['Forest']:[]))],rooms:done.filter(s=>s.room).length,headmaster:done.some(s=>s.headmaster)};}

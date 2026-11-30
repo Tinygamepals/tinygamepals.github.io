@@ -4,8 +4,8 @@ const E=window.BonusEngine,rooms=window.AdventureCatalog.rooms,byID=new Map(room
 window.AdventureContent.bonusPuzzles=rooms;
 const tierLabel=t=>t==='Expert'?'Expert 🔥':t==='Legendary'?'Legendary 🔥🔥':t;
 let data={version:1,entries:{}},current=null,adventure=null,callbacks=null,tool='',notice='',storageOK=true;
-try{const stored=JSON.parse(localStorage.getItem(KEY)||'null');if(stored?.version===1&&stored.entries&&typeof stored.entries==='object'&&!Array.isArray(stored.entries)){for(const p of rooms){const s=E.restore(p,JSON.stringify(stored.entries[p.id]));if(s)data.entries[p.id]=s;}}}catch(_){storageOK=false;}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(data));}catch(_){storageOK=false;}$('bonusStorage').textContent=storageOK?'':'Adventure board progress is kept only until you leave this page because storage is unavailable.';}
+try{const stored=JSON.parse(window.AdventureProfiles.storage.getItem(KEY)||'null');if(stored?.version===1&&stored.entries&&typeof stored.entries==='object'&&!Array.isArray(stored.entries)){for(const p of rooms){const s=E.restore(p,JSON.stringify(stored.entries[p.id]));if(s)data.entries[p.id]=s;}}}catch(_){storageOK=false;}
+function save(){try{window.AdventureProfiles.storage.setItem(KEY,JSON.stringify(data));}catch(_){storageOK=false;}$('bonusStorage').textContent=storageOK?'':'Adventure board progress is kept only until you leave this page because storage is unavailable.';}
 function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
 function btn(text,action,cls='secondary'){const b=el('button',text,cls);b.type='button';b.addEventListener('click',action);return b;}
 function link(text,href,cls='secondary'){const a=el('a',text,cls);a.setAttribute('href',href);return a;}

@@ -33,3 +33,8 @@ or fill a board from a hint. Do not show answer-bearing legacy hint strings.
 Keep validation solvers internal. Keep the import and completed-puzzle review
 controls removed. Only explicitly labeled, confirmed resets clear progress.
 Completed catalog cards must be clearly marked with a text check/badge, not color alone.
+
+Profiles: support at most three browser-local profiles. Preserve legacy keys for
+profile p1; namespace p2/p3 progress. Bind storage to the page's selected profile
+so another tab cannot redirect writes. Resets must affect only the selected
+profile. Never overwrite an occupied slot when creating/recovering profiles.

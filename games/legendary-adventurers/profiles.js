@@ -1,0 +1,34 @@
+(function(root){
+'use strict';
+const META='legendary-adventurers-profiles-v1',BASES=['legendary-adventurers-v1','legendary-adventurers-bonus-v1'],IDS=['p1','p2','p3'];
+const keyFor=(key,id)=>BASES.includes(key)&&id!=='p1'?`${key}:profile:${id}`:key;
+const clean=name=>Array.from(String(name||'').trim()).slice(0,24).join('');
+function create(raw){
+ let available=true,error='',meta;
+ function recover(){const profiles=[{id:'p1',name:'Player 1'}];for(const id of IDS.slice(1)){if(BASES.some(key=>raw.getItem(keyFor(key,id))!==null))profiles.push({id,name:'Player '+(IDS.indexOf(id)+1)});}return{version:1,active:'p1',profiles};}
+ function read(){let parsed;try{parsed=JSON.parse(raw.getItem(META)||'null');}catch(_){parsed=null;}
+  if(!parsed||parsed.version!==1||!Array.isArray(parsed.profiles)||parsed.profiles.length<1||parsed.profiles.length>3||new Set(parsed.profiles.map(p=>p?.id)).size!==parsed.profiles.length||parsed.profiles.some(p=>!p||!IDS.includes(p.id)||typeof p.name!=='string'||!clean(p.name))||!parsed.profiles.some(p=>p.id==='p1')||!parsed.profiles.some(p=>p.id===parsed.active))return recover();
+  const out={version:1,active:parsed.active,profiles:parsed.profiles.map(p=>({id:p.id,name:clean(p.name)}))};
+  // Recover an orphaned slot instead of ever treating its progress as a blank profile.
+  for(const id of IDS)if(!out.profiles.some(p=>p.id===id)&&BASES.some(key=>raw.getItem(keyFor(key,id))!==null))out.profiles.push({id,name:'Player '+(IDS.indexOf(id)+1)});
+  return out;
+ }
+ let loaded=false;try{meta=read();loaded=true;const text=JSON.stringify(meta);if(raw.getItem(META)!==text)raw.setItem(META,text);}catch(_){available=false;error='Browser storage is unavailable. Profiles cannot be changed or saved here.';if(!loaded)meta={version:1,active:'p1',profiles:[{id:'p1',name:'Player 1'}]};}
+
+ // A page stays bound to its original profile, even if another tab switches profiles.
+ const bound=meta.active;
+ function commit(next){try{raw.setItem(META,JSON.stringify(next));meta=next;return{ok:true};}catch(_){available=false;error='This browser could not save the profile change. Your current profile is unchanged.';return{ok:false,error};}}
+ function latest(){if(!available)return null;try{return read();}catch(_){available=false;error='Browser storage is unavailable. Your current profile is unchanged.';return null;}}
+ const storage={getItem(key){if(!BASES.includes(key))throw Error('Unknown adventure progress key');return raw.getItem(keyFor(key,bound));},setItem(key,value){if(!BASES.includes(key))throw Error('Unknown adventure progress key');raw.setItem(keyFor(key,bound),value);}};
+ return{
+  storage,keyFor,metadataKey:META,
+  current(){return {...meta.profiles.find(p=>p.id===bound)};},
+  list(){return meta.profiles.map(p=>({...p}));},
+  status(){return{available,error};},
+  add(name){const next=latest(),value=clean(name);if(!next)return{ok:false,error};if(!value)return{ok:false,error:'Enter a profile name.'};if(next.profiles.length>=3)return{ok:false,error:'This browser already has three profiles.'};if(next.profiles.some(p=>p.name.toLocaleLowerCase()===value.toLocaleLowerCase()))return{ok:false,error:'Choose a different profile name.'};const id=IDS.find(id=>!next.profiles.some(p=>p.id===id));next.profiles.push({id,name:value});next.active=id;const result=commit(next);return result.ok?{ok:true,id}:result;},
+  rename(name){const next=latest(),value=clean(name);if(!next)return{ok:false,error};if(!value)return{ok:false,error:'Enter a profile name.'};if(next.profiles.some(p=>p.id!==bound&&p.name.toLocaleLowerCase()===value.toLocaleLowerCase()))return{ok:false,error:'Choose a different profile name.'};const p=next.profiles.find(p=>p.id===bound);if(!p)return{ok:false,error:'This profile is unavailable.'};p.name=value;return commit(next);},
+  select(id){const next=latest();if(!next)return{ok:false,error};if(!next.profiles.some(p=>p.id===id))return{ok:false,error:'Choose an existing profile.'};next.active=id;return commit(next);}
+ };
+}
+if(typeof module!=='undefined')module.exports={create,keyFor,META,BASES,IDS};else{let storage;try{storage=root.localStorage;}catch(_){storage={getItem(){throw Error('blocked');},setItem(){throw Error('blocked');}};}root.AdventureProfiles=create(storage);}
+})(typeof window!=='undefined'?window:globalThis);

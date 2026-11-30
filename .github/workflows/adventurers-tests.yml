@@ -18,6 +18,8 @@ jobs:
           node-version: '22'
       - run: node tests/legendary-adventurers/engine.test.cjs
       - run: node tests/legendary-adventurers/generator.test.cjs
+      - run: node tests/legendary-adventurers/profiles.test.cjs
+      - run: node tests/legendary-adventurers/profile-app.test.cjs
       - run: node tests/legendary-adventurers/app.test.cjs
       - run: node tests/legendary-adventurers/hint-policy.test.cjs
       - run: node tests/legendary-adventurers/bonus.test.cjs

@@ -250,3 +250,30 @@ The shared adventure catalog marks finished adventures with a ✅ header icon,
 a second footer check, a stronger outline and a completed/remaining count.
 Completion is still based on the saved ledger/status. Reset controls are
 explicitly labeled and confirmed before clearing adventure progress.
+
+
+## Up to three browser-local profiles
+
+The profile control above the game switches between up to three named profiles.
+The first profile (Player 1, renameable) keeps the browser's existing adventure
+and board saves byte for byte. Creating another profile starts fresh. Profile
+switches return to Home and reload the game using the selected profile's stars,
+completion ledger, current adventure, seeded puzzles, hints and saved boards.
+No account, sign-in, external storage or personal information beyond a display
+name is required. Names render as text. Names can change without changing progress.
+There is no delete/import/replace control; confirmed resets are profile-scoped.
+
+`legendary-adventurers-profiles-v1` stores up to three names/IDs and the last
+selected ID. Player 1 uses the original progress keys. Players 2 and 3 use the
+same base keys with `:profile:p2` / `:profile:p3` suffixes. Each page binds to its
+profile at startup, so another tab's profile switch cannot redirect its writes.
+Malformed metadata recovers occupied slots rather than overwriting their data.
+Storage failures keep the current game playable and disable profile changes.
+Reset this profile's progress clears only the selected profile; Reset adventure
+clears only that adventure in the selected profile. Other profiles and games
+are unaffected. Clearing site/browser data removes browser-local profiles.
+
+Additional tests: `profiles.test.cjs` checks legacy preservation, slot limits,
+renames, tab isolation, recovery and storage failures; `profile-app.test.cjs`
+checks independent actual game progress, boards, switches and resets. The mobile
+Chromium/WebKit suite also covers the three-profile limit and multi-tab isolation.

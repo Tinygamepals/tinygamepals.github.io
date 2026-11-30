@@ -24,8 +24,17 @@ textarea { display: block; width: 100%; min-width: 0; border: 1px solid #798a80;
 #worksheet-controls { margin-top: .6rem; }
 #practice-history { margin-block: .65rem; }
 #practice-history summary { cursor: pointer; color: #315746; font-weight: 700; }
-#history-lists, #dictation-answers { padding-inline-start: 1.5rem; }
-#history-lists li, #dictation-answers li { margin-bottom: .3rem; }
+#history-lists { padding-inline-start: 1.5rem; }
+#history-lists li { margin-bottom: .3rem; }
+#dictation-answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  padding: 0;
+  margin-block: .5rem;
+  list-style: none;
+}
+#dictation-answers li { min-width: 0; max-width: 100%; }
 #history-lists button, #dictation-answers button {
   background: white;
   color: #315746;

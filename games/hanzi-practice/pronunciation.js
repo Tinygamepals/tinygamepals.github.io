@@ -203,7 +203,6 @@ function createPronunciationPractice(readEntries, saveRun) {
       repeat.disabled = true;
       next.textContent = 'Start again';
       checkAnswers.hidden = false;
-      historyPanel.hidden = false;
       return;
     }
 

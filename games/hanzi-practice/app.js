@@ -5,6 +5,7 @@ const status = document.querySelector('#status');
 const worksheets = document.querySelector('#worksheets');
 const bundled = new Set(['走', '山', '水']);
 const dataCache = new Map();
+const practiceCount = 5;
 
 function cell(strokes, { step } = {}) {
   const shapes = strokes.slice(0, step ?? strokes.length).map((path, index) => {
@@ -23,7 +24,7 @@ function strokeGuide(character, strokes) {
   return `<div class="stroke-guide">
     <p><strong lang="zh-CN">${character}</strong> · ${strokes.length} ${strokes.length === 1 ? 'stroke' : 'strokes'}${character === '走' ? ' · zǒu' : ''}</p>
     ${character === '走' ? '<p class="hint">Horizontal → Vertical → Horizontal → Vertical → Horizontal → Left-falling → Right-falling</p>' : ''}
-    <div class="strokes" style="--stroke-count:${Math.min(7, strokes.length)}">
+    <div class="strokes">
       ${strokes.map((_, index) => cell(strokes, { step: index + 1 })).join('')}
     </div>
   </div>`;
@@ -35,15 +36,15 @@ function worksheet(item, strokeData) {
     .filter(character => strokeData.has(character))
     .map(character => strokeGuide(character, strokeData.get(character)));
   const boxes = cell([]).repeat(characters.length);
-  const lines = `<div class="repetition" role="listitem">${boxes}</div>`.repeat(10);
+  const lines = `<div class="repetition" role="listitem">${boxes}</div>`.repeat(practiceCount);
 
   return `<section class="sheet" aria-label="Practice writing ${item}">
     <header><h2 lang="zh-CN">${item}</h2></header>
-    ${guides.length ? `<h3>Stroke order</h3>
-    <p class="hint">Follow the dark stroke in each grid.</p>
+    ${guides.length ? `<h3>Trace the stroke order</h3>
+    <p class="hint">Trace the darker gray stroke in each numbered box.</p>
     ${guides.join('')}` : ''}
-    <h3>Write it 10 times</h3>
-    <div class="practice" style="--print-columns:${characters.length <= 5 ? 2 : 1}" role="list" aria-label="10 blank writing spaces">${lines}</div>
+    <h3>Write it ${practiceCount} times</h3>
+    <div class="practice" style="--print-columns:${characters.length <= 5 ? 2 : 1}" role="list" aria-label="${practiceCount} blank writing spaces">${lines}</div>
   </section>`;
 }
 

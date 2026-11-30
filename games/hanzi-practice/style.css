@@ -22,6 +22,7 @@ button:disabled { opacity: .55; cursor: default; }
 #status { min-height: 1.5em; margin: .5rem 0; }
 
 .sheet {
+  --cell-size: min(3.5rem, 18vw);
   background: white;
   margin: 0 0 1rem;
   padding: clamp(.75rem, 4vw, 1.75rem);
@@ -33,22 +34,17 @@ button:disabled { opacity: .55; cursor: default; }
 .stroke-guide { margin-bottom: .35rem; break-inside: avoid; }
 h3 { font-size: 1rem; margin: .85rem 0 .3rem; }
 .hint { margin-bottom: .4rem; }
-.strokes { display: grid; gap: .4rem; }
-.strokes { grid-template-columns: repeat(var(--stroke-count), minmax(0, 4.75rem)); }
-.practice, .repetition { display: flex; flex-wrap: wrap; }
+.strokes, .practice, .repetition { display: flex; flex-wrap: wrap; }
+.strokes { gap: .4rem; }
 .practice { gap: .65rem 1rem; }
 .repetition { max-width: 100%; gap: .1rem; break-inside: avoid; }
-.repetition .example { width: min(3.5rem, 18vw); }
+.example { flex: 0 0 var(--cell-size); width: var(--cell-size); }
 .example svg { display: block; width: 100%; height: auto; }
 .step { text-align: center; }
 .border { fill: none; stroke: #69727b; }
 .guides { fill: none; stroke: #aeb6be; stroke-dasharray: 3 3; }
-.current { fill: #171b20; }
-.previous { fill: #969ca2; }
-
-@media screen and (max-width: 480px) {
-  .strokes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
+.current { fill: #b2b2b2; }
+.previous { fill: #e4e4e4; }
 
 @page { size: A4; margin: 15mm; }
 
@@ -56,16 +52,15 @@ h3 { font-size: 1rem; margin: .85rem 0 .3rem; }
   body { background: white; color: black; font-size: 11pt; }
   main { max-width: none; padding: 0; }
   .controls { display: none; }
-  .sheet { padding: 0; margin: 0; break-after: page; }
+  .sheet { --cell-size: 16mm; padding: 0; margin: 0; break-after: page; }
   .sheet:last-child { break-after: auto; }
   .sheet header { padding-bottom: 2mm; }
   .sheet h2 { font-size: 22pt; }
   h3 { margin: 3mm 0 1mm; break-after: avoid; }
   .hint { margin-bottom: 1mm; }
-  .strokes { grid-template-columns: repeat(var(--stroke-count), 13mm); gap: 1mm; }
+  .strokes { gap: 1mm; }
   .step { font-size: 9pt; }
   .practice { display: grid; grid-template-columns: repeat(var(--print-columns), minmax(0, 1fr)); gap: 3mm 5mm; }
   .repetition { gap: .5mm; }
-  .repetition .example { width: 16mm; }
   .example { break-inside: avoid; }
 }

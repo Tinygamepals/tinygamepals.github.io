@@ -22,7 +22,8 @@ button:disabled { opacity: .55; cursor: default; }
 #status { min-height: 1.5em; margin: .5rem 0; }
 
 #worksheets:not(:empty) {
-  --cell-size: min(3.5rem, 18vw);
+  --cell-size: 3.5rem;
+  --box-gap: .15rem;
   background: white;
   padding: clamp(.75rem, 4vw, 1.75rem);
   border-radius: .6rem;
@@ -31,19 +32,32 @@ button:disabled { opacity: .55; cursor: default; }
 .dictionary-credit { margin-top: .75rem; font-size: .8rem; }
 .sheet + .sheet { padding-top: .55rem; margin-top: .65rem; border-top: 1px solid #aeb6be; }
 .character-practice, .word-practice {
-  display: grid;
-  grid-template-columns: 6rem minmax(0, 1fr);
-  align-items: start;
-  gap: .5rem;
-  margin-bottom: .35rem;
+  margin-bottom: .55rem;
   break-inside: avoid;
 }
-.row-label { margin: 0; overflow-wrap: anywhere; }
 
-.practice-row, .box-group { display: flex; }
-.practice-row { align-items: flex-start; gap: .65rem; overflow-x: auto; }
-.box-group { flex: none; gap: .15rem; }
-.example { flex: 0 0 var(--cell-size); width: var(--cell-size); }
+.row-label {
+  margin: 0 0 .2rem;
+  font-size: .85rem;
+  overflow-wrap: anywhere;
+}
+
+.practice-row {
+  width: 100%;
+  max-width: calc(7 * var(--cell-size) + 6 * var(--box-gap));
+  align-items: start;
+  gap: .35rem var(--box-gap);
+}
+
+.character-practice .practice-row {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.character-practice .box-group { display: contents; }
+.word-practice .practice-row, .word-practice .box-group { display: flex; flex-wrap: wrap; }
+.word-practice .box-group { flex: none; max-width: 100%; gap: var(--box-gap); }
+.word-practice .example { flex: 0 0 var(--cell-size); width: var(--cell-size); }
 .example svg { display: block; width: 100%; height: auto; }
 .step { text-align: center; }
 .border { fill: none; stroke: #69727b; }
@@ -51,9 +65,11 @@ button:disabled { opacity: .55; cursor: default; }
 .current { fill: #b2b2b2; }
 .previous { fill: #e4e4e4; }
 
-@media screen and (max-width: 600px) {
-  .practice-row { container-type: inline-size; }
-  .practice-row .example { --cell-size: calc((100cqw - 1.65rem) / 6.5); }
+@media screen {
+  .word-practice .practice-row { container-type: inline-size; }
+  .word-practice .example {
+    --cell-size: calc((100cqw - 6 * var(--box-gap)) / 7);
+  }
 }
 
 /* Reserve the worksheet margin inside the page so browser headers and footers have no margin area. */
@@ -65,28 +81,14 @@ button:disabled { opacity: .55; cursor: default; }
   .controls, .dictionary-credit { display: none; }
   #worksheets:not(:empty) {
     --cell-size: 16mm;
+    --box-gap: 1mm;
     padding: 8mm 10mm;
     box-decoration-break: clone;
     border-radius: 0;
   }
   .sheet + .sheet { margin-top: 1mm; padding-top: 1mm; }
-  .character-practice, .word-practice {
-    grid-template-columns: 36mm minmax(0, 1fr);
-    gap: 2mm;
-    margin-bottom: .75mm;
-  }
-  .practice-row { gap: 1.5mm 1mm; overflow: visible; }
-  .character-practice .practice-row {
-    display: grid;
-    grid-template-columns: repeat(7, var(--cell-size));
-  }
-
-  .character-practice .box-group { display: contents; }
-  .word-practice .practice-row {
-    flex-wrap: wrap;
-    max-width: calc(7 * var(--cell-size) + 6mm);
-  }
-
-  .word-practice .box-group { flex-wrap: wrap; max-width: 100%; gap: 1mm; }
+  .character-practice, .word-practice { margin-bottom: 1mm; }
+  .row-label { margin-bottom: .5mm; font-size: 9pt; }
+  .practice-row { row-gap: 1.5mm; }
   .step { font-size: 9pt; }
 }

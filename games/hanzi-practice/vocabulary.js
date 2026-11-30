@@ -40,12 +40,11 @@ const contextVocabulary = new Map([
 
 function toneMarks(pinyin) {
   const marks = ['\u0304', '\u0301', '\u030c', '\u0300'];
-  return pinyin.replace(/([a-zü:]+)([1-5])/gi, (_, letters, tone) => {
-    const syllable = letters.replace(/u:|v/gi, match => match[0] === match[0].toUpperCase() ? 'Ü' : 'ü');
-    const lower = syllable.toLowerCase();
-    let index = lower.search(/[ae]/);
-    if (index === -1) index = lower.indexOf('ou');
-    if (index === -1) index = Math.max(...Array.from(lower.matchAll(/[iouü]/g), match => match.index));
+  return pinyin.toLowerCase().replace(/([a-zü:]+)([1-5])/g, (_, letters, tone) => {
+    const syllable = letters.replace(/u:|v/g, 'ü');
+    let index = syllable.search(/[ae]/);
+    if (index === -1) index = syllable.indexOf('ou');
+    if (index === -1) index = Math.max(...Array.from(syllable.matchAll(/[iouü]/g), match => match.index));
     if (tone === '5' || index < 0) return syllable;
     return (syllable.slice(0, index + 1) + marks[Number(tone) - 1] + syllable.slice(index + 1)).normalize();
   });

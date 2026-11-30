@@ -21,18 +21,23 @@ button { background: #315746; color: white; border: 1px solid #315746; cursor: p
 button:disabled { opacity: .55; cursor: default; }
 #status { min-height: 1.5em; margin: .5rem 0; }
 
-.sheet {
+.worksheet-page {
   --cell-size: min(3.5rem, 18vw);
   background: white;
-  margin: 0 0 1rem;
   padding: clamp(.75rem, 4vw, 1.75rem);
   border-radius: .6rem;
 }
 
-.sheet header { padding-bottom: .5rem; border-bottom: 1px solid #aeb6be; }
-.sheet h2 { font-size: 2rem; overflow-wrap: anywhere; }
-.worksheet-instructions { margin: .45rem 0; }
-.character-practice, .word-practice { margin-bottom: .45rem; break-inside: avoid; }
+#pagination:not([hidden]) { display: flex; align-items: center; gap: .75rem; margin: .5rem 0; }
+.dictionary-credit { margin-top: .75rem; font-size: .8rem; }
+.sheet + .sheet { padding-top: .55rem; margin-top: .65rem; border-top: 1px solid #aeb6be; }
+.character-practice, .word-practice { margin-bottom: .35rem; break-inside: avoid; }
+.row-label { margin: 0; overflow-wrap: anywhere; }
+
+@media screen {
+  .worksheet-page:not(.current-page) { display: none; }
+}
+
 .practice-row, .box-group { display: flex; }
 .practice-row { align-items: flex-start; gap: .65rem; overflow-x: auto; }
 .box-group { flex: none; gap: .15rem; }
@@ -49,14 +54,11 @@ button:disabled { opacity: .55; cursor: default; }
 @media print {
   body { background: white; color: black; font-size: 10pt; line-height: 1.2; }
   main { max-width: none; padding: 0; }
-  .controls { display: none; }
-  .sheet { --cell-size: var(--print-cell-size, 16mm); padding: 0; margin: 0; break-inside: avoid; }
-  .sheet:nth-child(odd):not(:last-child) { margin-bottom: 4mm; }
-  .sheet:nth-child(even):not(:last-child) { break-after: page; }
-  .sheet header { padding-bottom: 1mm; }
-  .sheet h2 { font-size: 18pt; }
-  .worksheet-instructions { margin: 1mm 0; }
-  .character-practice, .word-practice { margin-bottom: 1.5mm; }
+  .controls, #pagination, .dictionary-credit { display: none; }
+  .worksheet-page { --cell-size: var(--print-cell-size, 16mm); padding: 0; }
+  .worksheet-page:not(:last-child) { break-after: page; }
+  .sheet + .sheet { margin-top: 2mm; padding-top: 1.5mm; }
+  .character-practice, .word-practice { margin-bottom: .75mm; }
   .practice-row { gap: 2mm; overflow: visible; }
   .box-group { gap: var(--print-box-gap, .4mm); }
   .step { font-size: 9pt; }

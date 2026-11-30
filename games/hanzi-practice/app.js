@@ -3,6 +3,11 @@ const input = document.querySelector('#characters');
 const printButton = document.querySelector('#print');
 const status = document.querySelector('#status');
 const worksheets = document.querySelector('#worksheets');
+const pagination = document.querySelector('#pagination');
+const previousPage = document.querySelector('#previous-page');
+const nextPage = document.querySelector('#next-page');
+const pageNumber = document.querySelector('#page-number');
+let currentPage = 0;
 const bundled = new Set(['走', '山', '水']);
 const dataCache = new Map();
 const practiceCount = 3;
@@ -20,10 +25,16 @@ function cell(strokes, { step } = {}) {
   </svg>${step ? `<div class="step">${step}</div>` : ''}</div>`;
 }
 
-function characterPractice(character, strokes) {
+function practiceLabel(term, vocabulary, word = term) {
+  const entry = contextVocabulary.get(`${word}:${term}`) ?? practiceVocabulary.get(term) ?? vocabulary.get(term);
+  const details = entry?.join(' · ').replace(/[&<>]/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[char]);
+  return `<p class="row-label"><strong lang="zh-CN">${term}</strong>${details ? ` (${details})` : ''}</p>`;
+}
+
+function characterPractice(character, strokes, vocabulary, word) {
   const tracing = strokes.map((_, index) => cell(strokes, { step: index + 1 })).join('');
   return `<div class="character-practice">
-    <p><strong lang="zh-CN">${character}</strong>${character === '走' ? ' · zǒu' : ''}</p>
+    ${practiceLabel(character, vocabulary, word)}
     <div class="practice-row">
       ${tracing ? `<div class="strokes box-group">${tracing}</div>` : ''}
       <div class="character-blanks box-group">${cell([]).repeat(practiceCount)}</div>
@@ -31,22 +42,29 @@ function characterPractice(character, strokes) {
   </div>`;
 }
 
-function worksheet(characters, strokeData) {
+function worksheet(characters, strokeData, vocabulary) {
   const word = characters.join('');
-  const lines = characters.map(character => characterPractice(character, strokeData.get(character) ?? []));
-  const wordBoxes = cell([]).repeat(characters.length);
+  const lines = characters.map(character => characterPractice(character, strokeData.get(character) ?? [], vocabulary, word));
   if (characters.length > 1) {
+    const wordBoxes = cell([]).repeat(characters.length);
     lines.push(`<div class="word-practice">
-      <p>Write the whole word three times</p>
+      ${practiceLabel(word, vocabulary)}
       <div class="practice-row">${`<div class="repetition box-group">${wordBoxes}</div>`.repeat(practiceCount)}</div>
     </div>`);
   }
 
-  return `<section class="sheet" aria-label="Practice writing ${word}">
-    <header><h2 lang="zh-CN">${word}</h2></header>
-    <p class="worksheet-instructions">Trace the darker stroke in each numbered box, then write the character three times.</p>
-    ${lines.join('')}
-  </section>`;
+  return `<section class="sheet" aria-label="Practice writing ${word}">${lines.join('')}</section>`;
+}
+
+function showPage(index) {
+  const pages = Array.from(worksheets.children);
+  pagination.hidden = pages.length < 2;
+  if (!pages.length) return;
+  currentPage = Math.min(Math.max(index, 0), pages.length - 1);
+  pages.forEach((page, i) => page.classList.toggle('current-page', i === currentPage));
+  previousPage.disabled = currentPage === 0;
+  nextPage.disabled = currentPage === pages.length - 1;
+  pageNumber.textContent = `Page ${currentPage + 1} of ${pages.length}`;
 }
 
 async function loadStrokes(character, signal) {
@@ -83,6 +101,7 @@ async function generate() {
   const characters = [...new Set(items.flatMap(item => Array.from(item)))];
   printButton.disabled = true;
   worksheets.replaceChildren();
+  showPage(0);
 
   if (!characters.length) {
     status.textContent = 'Enter at least one Chinese character.';
@@ -90,7 +109,11 @@ async function generate() {
   }
 
   status.textContent = 'Generating worksheets…';
-  const results = await Promise.allSettled(characters.map(character => loadStrokes(character, request.signal)));
+  const vocabularyResult = loadVocabulary(items).catch(() => null);
+  const [results, vocabulary] = await Promise.all([
+    Promise.allSettled(characters.map(character => loadStrokes(character, request.signal))),
+    vocabularyResult
+  ]);
   if (request.signal.aborted) return;
 
   const missing = [];
@@ -114,12 +137,20 @@ async function generate() {
   const printCellSize = Math.min(16, (273 - boxGap * (widestRow - 1)) / widestRow);
   worksheets.style.setProperty('--print-box-gap', `${boxGap}mm`);
   worksheets.style.setProperty('--print-cell-size', `${printCellSize}mm`);
-  worksheets.innerHTML = entries.map(entry => worksheet(entry, strokeData)).join('');
+  const pages = [];
+  for (let index = 0; index < entries.length; index += 2) {
+    const sections = entries.slice(index, index + 2).map(entry => worksheet(entry, strokeData, vocabulary ?? new Map()));
+    pages.push(`<div class="worksheet-page">${sections.join('')}</div>`);
+  }
+  worksheets.innerHTML = pages.join('');
+  showPage(0);
+  const unknown = [...new Set([...items, ...characters])].filter(term => !practiceVocabulary.has(term) && !vocabulary?.has(term));
   printButton.disabled = false;
   status.textContent = [
     `Generated ${items.length} ${items.length === 1 ? "worksheet" : "worksheets"}.`,
     missing.length ? `Stroke data is unavailable for ${missing.join(', ')}.` : '',
-    failed.length ? `Could not load ${failed.join(', ')}. Please try again.` : ''
+    failed.length ? `Could not load ${failed.join(', ')}. Please try again.` : '',
+    unknown.length ? `Pinyin or English meanings unavailable for ${unknown.join(', ')}.` : ''
   ].join(' ');
 }
 
@@ -127,5 +158,7 @@ form.addEventListener('submit', event => {
   event.preventDefault();
   generate();
 });
+previousPage.addEventListener('click', () => showPage(currentPage - 1));
+nextPage.addEventListener('click', () => showPage(currentPage + 1));
 printButton.addEventListener('click', () => window.print());
 generate();

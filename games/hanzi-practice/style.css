@@ -13,8 +13,11 @@ h1, h2, p { margin: 0; }
 h1 { margin: 1rem 0 .5rem; }
 label { display: block; margin-bottom: .35rem; }
 .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
-textarea, button { min-height: 2.75rem; padding: .45rem .75rem; font: inherit; border-radius: .4rem; }
+textarea, select, button { min-height: 2.75rem; padding: .45rem .75rem; font: inherit; border-radius: .4rem; }
 textarea { flex: 1 1 100%; min-width: 0; border: 1px solid #798a80; resize: vertical; }
+.worksheet-mode { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.worksheet-mode label { margin: 0; }
+.worksheet-mode select { max-width: 100%; color: inherit; background: white; border: 1px solid #798a80; }
 #list-help { margin-top: .4rem; }
 button { background: #315746; color: white; border: 1px solid #315746; cursor: pointer; }
 #print { color: #315746; background: white; }
@@ -29,6 +32,10 @@ button:disabled { opacity: .55; cursor: default; }
   padding: clamp(.75rem, 4vw, 1.75rem);
   border-radius: .6rem;
 }
+
+#worksheets[data-mode="strokes"] .character-blanks,
+#worksheets[data-mode="strokes"] .word-practice,
+#worksheets[data-mode="writing"] .strokes { display: none; }
 
 .dictionary-credit { margin-top: .75rem; font-size: .8rem; }
 .sheet + .sheet { padding-top: .55rem; margin-top: .65rem; border-top: 1px solid #aeb6be; }

@@ -3,12 +3,17 @@ const input = document.querySelector('#characters');
 const printButton = document.querySelector('#print');
 const status = document.querySelector('#status');
 const worksheets = document.querySelector('#worksheets');
+const worksheetMode = document.querySelector('#worksheet-mode');
 const bundled = new Set(['走', '山', '水']);
 const dataCache = new Map();
 const entryBlankCount = 10;
 const wordCharacterBlankCount = 5;
 const maxEntries = 20;
 const maxStrokeBoxes = 14;
+
+function updateWorksheetMode() {
+  worksheets.dataset.mode = worksheetMode.value;
+}
 
 function cell(strokes, { step } = {}) {
   const shapes = strokes.slice(0, step ?? strokes.length).map((path, index) => {
@@ -140,5 +145,7 @@ form.addEventListener('submit', event => {
   generate();
 });
 input.addEventListener('input', readEntries);
+worksheetMode.addEventListener('change', updateWorksheetMode);
 printButton.addEventListener('click', () => window.print());
+updateWorksheetMode();
 generate();

@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Chinese Character Practice · EUVDBD</title>
-  <link rel="stylesheet" href="./style.css?v=14">
+  <link rel="stylesheet" href="./style.css?v=15">
   <script src="./vocabulary.js" defer></script>
-  <script src="./app.js?v=11" defer></script>
+  <script src="./app.js?v=12" defer></script>
 </head>
 <body>
   <main>
@@ -17,6 +17,14 @@
         <label for="characters">Which characters or words would you like to practice?</label>
         <div class="actions">
           <textarea id="characters" rows="2" placeholder="e.g., 走, 山水" aria-describedby="list-help">走</textarea>
+          <div class="worksheet-mode">
+            <label for="worksheet-mode">Show</label>
+            <select id="worksheet-mode">
+              <option value="both" selected>Stroke order and writing practice</option>
+              <option value="strokes">Stroke order only</option>
+              <option value="writing">Writing practice only</option>
+            </select>
+          </div>
           <button type="submit">Generate worksheets</button>
           <button type="button" id="print" disabled>Print worksheets</button>
         </div>
@@ -24,7 +32,7 @@
       </form>
       <p id="status" role="status"></p>
     </div>
-    <div id="worksheets"></div>
+    <div id="worksheets" data-mode="both"></div>
     <p class="dictionary-credit">Additional dictionary entries from <a href="https://www.mdbg.net/chinese/dictionary?page=cc-cedict">CC-CEDICT</a>, licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Tone marks and gloss selection are adapted for these worksheets.</p>
   </main>
 </body>

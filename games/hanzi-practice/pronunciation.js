@@ -1,3 +1,14 @@
+function whiteEgretReading(word) {
+  const phrase = word.match(/^一行白[鹭鷺](上青天)?$/u);
+  if (!phrase) return null;
+
+  // Web Speech has no portable phoneme override. 航 fixes the reading of 行 in this line.
+  return {
+    pinyin: phrase[1] ? 'yì háng bái lù shàng qīng tiān' : 'yì háng bái lù',
+    spoken: word.replace('行', '航')
+  };
+}
+
 function createPronunciationPractice(readEntries) {
   const listEditor = document.querySelector('#word-list');
   const input = listEditor.querySelector('textarea');
@@ -45,7 +56,9 @@ function createPronunciationPractice(readEntries) {
     }
 
     message.textContent = '';
-    const speech = new SpeechSynthesisUtterance(`${words[index]}。`);
+    const word = words[index];
+    const spoken = whiteEgretReading(word)?.spoken ?? word;
+    const speech = new SpeechSynthesisUtterance(`${spoken}。`);
     speech.lang = voice?.lang ?? 'zh-CN';
     if (voice) speech.voice = voice;
     speech.rate = 0.34;
@@ -113,8 +126,9 @@ function createPronunciationPractice(readEntries) {
       const parts = segmenter
         ? Array.from(segmenter.segment(word), item => item.segment)
         : Array.from(word);
-      pinyin.textContent = phraseReading(word, parts);
-      if (!practiceVocabulary.has(word)) missingPinyin.push({ word, parts, label: pinyin });
+      const contextReading = whiteEgretReading(word);
+      pinyin.textContent = contextReading?.pinyin ?? phraseReading(word, parts);
+      if (!contextReading && !practiceVocabulary.has(word)) missingPinyin.push({ word, parts, label: pinyin });
       button.append(pinyin, document.createTextNode(word));
       button.addEventListener('click', () => speak([word]));
       return button;

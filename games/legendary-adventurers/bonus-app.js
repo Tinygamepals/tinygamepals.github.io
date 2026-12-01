@@ -59,6 +59,8 @@ $('bonusCheck').addEventListener('click',()=>{data.entries[current.id]=E.reduce(
 $('bonusUndo').addEventListener('click',()=>{data.entries[current.id]=E.reduce(current,session(),{kind:'undo'});notice='Undid the last board change.';save();renderRoom();});
 $('bonusReset').addEventListener('click',()=>{data.entries[current.id]=E.reduce(current,session(),{kind:'reset'});notice='Fresh board. Your earned stars are kept.';save();renderRoom();});
 window.ReasoningAdventures={
+ snapshot(){return structuredClone(data);},
+ replace(next){data=structuredClone(next);storageOK=true;current=null;adventure=null;callbacks=null;tool='';notice='';},
  open(c,options){adventure=c;callbacks=options;current=byID.get(c.reasoningID);tool='';notice='';renderRoom();$('bonusStorage').textContent=storageOK?'':'Board progress is kept only until you leave this page because storage is unavailable.';},
  reset(id){const p=byID.get(id);if(p){data.entries[id]=E.session(p);save();}},
  resetAll(){data.entries={};save();},

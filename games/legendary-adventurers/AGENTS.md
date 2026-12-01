@@ -30,8 +30,9 @@ accurately. Keep bonus progress isolated from the adventure storage key.
 
 User preference: hints only. Never expose a solution/reveal/guide/repair shortcut
 or fill a board from a hint. Do not show answer-bearing legacy hint strings.
-Keep validation solvers internal. Keep the import and completed-puzzle review
-controls removed. Only explicitly labeled, confirmed resets clear progress.
+Keep validation solvers internal. Keep completed-puzzle review controls removed. The user now explicitly authorizes
+file import/export and manual challenge completion edits inside collapsed Help.
+Replacing progress or applying completion edits requires a clear confirmation.
 Completed catalog cards must be clearly marked with a text check/badge, not color alone.
 
 Profiles: support at most three browser-local profiles. Preserve legacy keys for
@@ -47,5 +48,13 @@ Never silently overwrite an unreadable profile save with fresh progress.
 
 One-time domain recovery is authorized: `old-domain-recovery.html` reads original
 Player 1 keys only on euv921.github.io without writing; `recover.html` validates,
-previews and copies them only into an empty new-site Player 1 save. Do not add a
-general import/override menu. Preserve other profiles and keep source data intact.
+previews and copies them only into an empty new-site Player 1 save. The later authorized Help tools support selected-profile import/export and manual
+completion edits. Preserve other profiles and keep source data intact.
+
+Progress file format: legendary-adventurers-progress, version 1, main adventure
+state and board state. Validate both before replacing either record. Bind writes
+and a previous-save backup to the page profile; preserve seeds, hints, names and
+other profiles. Manual completion edits never fill puzzle answers. Marking a
+reasoning challenge not done must clear its board solved flag so it stays undone
+after reload. Historical completions expand into original weighted checkpoints
+when edited; display remains one star per challenge.

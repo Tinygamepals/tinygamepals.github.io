@@ -283,3 +283,14 @@ Additional tests: `profiles.test.cjs` checks legacy preservation, slot limits,
 renames, tab isolation, recovery and storage failures; `profile-app.test.cjs`
 checks independent actual game progress, boards, switches and resets. The mobile
 Chromium/WebKit suite also covers the three-profile limit and multi-tab isolation.
+
+
+## Read-only save diagnostics
+
+`save-check.html` is a support page for missing browser-local progress. It reads
+all three fixed profile save keys and reports whether each save is missing,
+empty, unreadable, or contains progress. It also checks surviving reasoning boards
+and lists other adventure storage key names. It never initializes profiles,
+loads either game app, writes storage, or transmits the report. Copy report lets
+the player share status/counts/IDs without names, answers, or board contents.
+This is a diagnosis tool, not a claim of recovery or a progress import control.

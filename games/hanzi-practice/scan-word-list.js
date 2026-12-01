@@ -36,7 +36,7 @@ function initializeWordScan(input, maxEntries) {
   const fileInput = document.querySelector('#word-list-image');
   const message = document.querySelector('#scan-status');
   const results = document.querySelector('#scan-results');
-  const options = document.querySelector('#scan-options');
+  const review = document.querySelector('#scan-words');
   const rawText = document.querySelector('#scanned-text');
   const useButton = document.querySelector('#use-scanned-words');
   const count = document.querySelector('#scan-count');
@@ -60,13 +60,11 @@ function initializeWordScan(input, maxEntries) {
   }
 
   function updateSelection() {
-    const selected = Array.from(options.querySelectorAll('input:checked'));
-    useButton.disabled = !selected.length;
-    count.textContent = `${selected.length} of ${maxEntries} selected`;
-    for (const option of options.querySelectorAll('input:not(:checked)')) {
-      option.disabled = selected.length >= maxEntries;
-    }
-    return selected.map(option => option.value);
+    const highlighted = review.value.slice(review.selectionStart, review.selectionEnd);
+    const words = (highlighted || review.value).match(/[\p{Unified_Ideograph}〇]+/gu) ?? [];
+    useButton.disabled = !words.length || words.length > maxEntries;
+    count.textContent = `${words.length} of ${maxEntries} words`;
+    return words;
   }
 
   async function scan(file) {
@@ -87,21 +85,12 @@ function initializeWordScan(input, maxEntries) {
       const { data } = await worker.recognize(file, {}, { text: true, blocks: true });
       const candidates = scannedChineseEntries(data);
       rawText.textContent = data.text.trim();
-      options.replaceChildren(...candidates.map(word => {
-        const label = document.createElement('label');
-        const checkbox = document.createElement('input');
-        checkbox.type = 'checkbox';
-        checkbox.value = word;
-        const caption = document.createElement('span');
-        caption.lang = 'zh-CN';
-        caption.textContent = word;
-        label.append(checkbox, caption);
-        return label;
-      }));
+      review.value = candidates.join(' ');
+      review.setSelectionRange(0, 0);
       updateSelection();
       results.hidden = !candidates.length && !rawText.textContent;
       message.textContent = candidates.length
-        ? 'Select the words you want to practice.'
+        ? 'Edit the list, or highlight just the words you want to use.'
         : 'No Chinese words found. Try another photo or enter the words yourself.';
     } catch {
       message.textContent = 'Could not scan this photo. Try a clear JPG or PNG and check your connection.';
@@ -117,12 +106,16 @@ function initializeWordScan(input, maxEntries) {
     if (file) scan(file);
     fileInput.value = '';
   });
-  options.addEventListener('change', updateSelection);
+  review.addEventListener('input', updateSelection);
+  review.addEventListener('select', updateSelection);
+  review.addEventListener('selectionchange', updateSelection);
   useButton.addEventListener('click', () => {
-    input.value = updateSelection().join(' ');
+    const words = updateSelection();
+    if (!words.length || words.length > maxEntries) return;
+    input.value = words.join(' ');
     input.dispatchEvent(new Event('input', { bubbles: true }));
     results.hidden = true;
-    message.textContent = 'Selected words are in the practice box.';
+    message.textContent = 'The words are in the practice box.';
     input.focus();
   });
 }

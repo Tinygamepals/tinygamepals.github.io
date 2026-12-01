@@ -25,22 +25,6 @@ textarea { display: block; width: 100%; min-width: 0; border: 1px solid #798a80;
 #scan-word-list { display: grid; place-items: center; width: 2.75rem; padding: 0; color: #315746; background: white; }
 #scan-status:not(:empty) { margin-block: .45rem; }
 #scan-results { background: white; border: 1px solid #798a80; border-radius: .6rem; padding: .75rem; }
-#scan-options { display: flex; flex-wrap: wrap; gap: .4rem; }
-#scan-options label {
-  display: inline-flex;
-  align-items: center;
-  gap: .35rem;
-  max-width: 100%;
-  min-height: 2.65rem;
-  margin: 0;
-  padding: .25rem .55rem;
-  border: 1px solid #798a80;
-  border-radius: .4rem;
-  overflow-wrap: anywhere;
-  cursor: pointer;
-}
-#scan-options label:has(input:checked) { background: #e4f1e9; border-color: #315746; }
-#scan-options input { accent-color: #315746; }
 .scan-actions { align-items: center; margin-block: .6rem; }
 #scanned-text { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
 

@@ -267,7 +267,7 @@ class BonusMobileTests(unittest.TestCase):
         expect(p.locator('#puzzleHeading')).to_have_text('YOUR CHALLENGE')
         p.locator('#birthdayMonth').select_option('9');p.locator('#birthdayNumber').fill('8');p.locator('#birthdayOrder').fill('2, 3, 9')
         p.get_by_role('button',name='Check birthday line',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
-        p.locator('.month-number-choices').get_by_role('button',name='9',exact=True).tap()
+        expect(p.locator('.month-number-choices')).to_have_count(0);p.locator('#birthdayNumber').fill('9')
         p.locator('#birthdayOrder').fill('9, 3, 2');p.get_by_role('button',name='Check birthday line',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
         p.get_by_role('button',name='Clear line',exact=True).tap()
         for ident in ['mia','leo','you']:p.locator(f'[data-person="{ident}"]').tap()

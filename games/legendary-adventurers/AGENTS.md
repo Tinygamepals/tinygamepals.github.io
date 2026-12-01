@@ -78,3 +78,6 @@ distinguishes new first-puzzle saves from legacy whole-adventure completions.
 Number/math questions, including Blue Crystal patterns, must require typed answers
 without multiple-choice answer suggestions. Keep selection for months, poses and
 questions whose actual mechanic is a choice; a code digit keypad is still allowed.
+
+Birthday month numbers must also be typed, with no month-number choice buttons.
+The month itself may be selected and the ordering task may use person cards.

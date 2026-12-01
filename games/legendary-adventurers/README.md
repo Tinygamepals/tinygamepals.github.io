@@ -348,9 +348,9 @@ controls supersede the earlier preference against import/manual override.
 
 `solo-challenges.js` adapts the existing activity definitions at play time without
 changing adventure IDs, scene IDs, checkpoint weights or saved completions.
-The Red Crystal asks for a chosen birthday month, its numeric month number, and
+The Red Crystal asks for a chosen birthday month, its typed numeric month number, and
 a calendar-ordered line with two pretend teammates born in February and March.
-The month number can be typed or tapped; the line accepts month names/numbers or
+The month number must be typed, with no answer buttons; the line accepts month names/numbers or
 person-card taps, including ties when the player shares a teammate's month.
 Only the month is requested, never a day/year, and it stays in profile-local progress.
 
@@ -362,8 +362,8 @@ preserve the choices and resetting can create a fresh set. No camera or automati
 physical assessment is used. Team play remains optional.
 
 Math questions require typed answers without multiple-choice suggestions; codes add digit
-buttons; decision questions accept their existing choice buttons or a typed name
-(case-insensitive). Existing sequence/memory pads, grid inputs and interactive
+buttons; word-based decision questions accept their existing choice buttons or a typed name
+(case-insensitive). Numeric decisions and missing-number sequences require typing. Existing word-sequence/memory pads, grid inputs and interactive
 reasoning boards remain available. Hints stay strategy-only. Original generated
 math/clue seeds and existing progress files remain compatible.
 

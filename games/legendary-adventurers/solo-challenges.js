@@ -37,7 +37,7 @@ function adapt(base,c,index,seed){
  if(base.type!=='physical')return base;
  const p={...base},tag=c.id+':'+c.scenes[index].id;delete p.tasks;
  if(tag==='1:birthday')return{...p,type:'birthday',prompt:'Choose your birthday month and enter its month number. Then arrange your month and two pretend teammates’ months in calendar order.',friends:[{id:'mia',name:'Mia',month:2},{id:'leo',name:'Leo',month:3}]};
- if(tag==='2:count')return{...p,type:'sequence',counting:true,prompt:'Count with Beta from 1 to 20. Fill the four gaps in order: 1, 2, __, 4, 5, 6, 7, __, 9, 10, 11, 12, 13, __, 15, 16, 17, 18, 19, __. Type the missing numbers or tap them below.',answer:['3','8','14','20'],options:['3','5','8','12','14','18','20'],solution:'3, 8, 14, 20'};
+ if(tag==='2:count')return{...p,type:'sequence',counting:true,prompt:'Count with Beta from 1 to 20. Fill the four gaps in order: 1, 2, __, 4, 5, 6, 7, __, 9, 10, 11, 12, 13, __, 15, 16, 17, 18, 19, __. Type the four missing numbers in order.',answer:['3','8','14','20'],options:['3','5','8','12','14','18','20'],solution:'3, 8, 14, 20'};
  if(reflections[tag])return{...p,type:'reflection',prompt:reflections[tag][0],options:[...reflections[tag][1]]};
  const pool=c.id===7?['cat','owl','crab','butterfly']:c.id===13?['rex','tail','hatchling','dino-wings']:c.id===15?['robot','robot-wave','robot-freeze','robot-button']:['star','heart','mountain','butterfly','magician','robot'];
  return{...p,type:'poses',prompt:'Choose one pose card. Try its movement, then tap “I tried this pose.” You can do every pose while seated. Playing with friends? Each person can choose a card.',poseChoices:shuffled(poses.filter(p=>pool.includes(p.id)),String(seed)+'|'+tag+'|poses-v1').slice(0,3)};

@@ -1,37 +1,72 @@
-function scannedChineseEntries({ blocks, text }) {
+function scanReadingOrder(lines, imageWidth) {
+  const slopes = lines.flatMap(({ box }) => {
+    if (!box) return [];
+    const [left, right] = box;
+    const width = right[0] - left[0];
+    return width > imageWidth / 4 ? [(right[1] - left[1]) / width] : [];
+  }).sort((a, b) => a - b);
+  const slope = slopes[Math.floor(slopes.length / 2)] ?? 0;
+  const positioned = lines.filter(line => line.box).map(({ box, text }) => {
+    const [left, , , bottom] = box;
+    const y = box.reduce((sum, [x, y]) => sum + y - slope * x, 0) / box.length;
+    return { text, x: left[0], y, height: bottom[1] - left[1] };
+  }).sort((a, b) => a.y - b.y);
+  const heights = positioned.map(line => line.height).sort((a, b) => a - b);
+  const tolerance = (heights[Math.floor(heights.length / 2)] ?? 0) * 0.6;
+  const rows = [];
+  for (const line of positioned) {
+    const row = rows.at(-1);
+    if (!row || line.y - row[0].y > tolerance) rows.push([line]);
+    else row.push(line);
+  }
+  return [
+    ...rows.map(row => row.sort((a, b) => a.x - b.x).map(line => line.text).join(' ')),
+    ...lines.filter(line => !line.box).map(line => line.text),
+  ];
+}
+
+function scannedChineseEntries(lines) {
   const segmenter = typeof Intl.Segmenter === 'function'
     ? new Intl.Segmenter('zh-CN', { granularity: 'word' })
     : null;
-  const hanRuns = /[\p{Unified_Ideograph}〇]+/gu;
-  const lines = (blocks ?? []).flatMap(block => block.paragraphs.flatMap(paragraph => paragraph.lines));
-  const candidates = lines.length ? lines.flatMap(line => {
-    const symbols = line.words.flatMap(word => word.symbols);
-    if (!symbols.length) return line.text.match(hanRuns) ?? [];
-
-    const heights = symbols.filter(symbol => symbol.text.match(hanRuns))
-      .map(({ bbox }) => bbox.y1 - bbox.y0).sort((a, b) => a - b);
-    if (!heights.length) return [];
-
-    // Chinese OCR often drops spaces. Use the gaps between printed glyphs to recover list entries.
-    const gap = Math.max(2, heights[Math.floor(heights.length / 2)] * 0.5);
-    let previousRight = -Infinity;
-    let spacedText = '';
-    for (const { text: glyph, bbox } of symbols) {
-      if (bbox.x0 - previousRight > gap) spacedText += ' ';
-      spacedText += glyph;
-      previousRight = bbox.x1;
-    }
-    return spacedText.match(hanRuns) ?? [];
-  }) : text.match(hanRuns) ?? [];
-
+  const candidates = lines.flatMap(line => line.match(/[\p{Unified_Ideograph}〇]+/gu) ?? []);
   return [...new Set(candidates.flatMap(entry => {
-    if (!segmenter || Array.from(entry).length <= 3) return [entry];
-    return Array.from(segmenter.segment(entry), ({ segment }) => segment);
+    if (!segmenter || Array.from(entry).length <= 3 || practiceVocabulary.has(entry)) return [entry];
+    const segments = Array.from(segmenter.segment(entry), ({ segment }) => segment);
+    const words = [];
+    for (let start = 0; start < segments.length;) {
+      // Prefer a known vocabulary word where the segmenter split it, such as 带着.
+      let end = Math.min(start + 4, segments.length);
+      while (end > start + 1 && !practiceVocabulary.has(segments.slice(start, end).join(''))) end -= 1;
+      words.push(segments.slice(start, end).join(''));
+      start = end;
+    }
+    return words;
   }))];
 }
 
+async function scanImagePixels(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    const scale = Math.min(1, 1800 / Math.max(image.naturalWidth, image.naturalHeight));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+    const context = canvas.getContext('2d');
+    context.fillStyle = 'white';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    return context.getImageData(0, 0, canvas.width, canvas.height);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
 function initializeWordScan(input, maxEntries) {
-  const source = 'https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/';
+  const modelAssets = 'https://cdn.jsdelivr.net/npm/@gutenye/ocr-models@1.4.2/assets/';
   const scanButton = document.querySelector('#scan-word-list');
   const fileInput = document.querySelector('#word-list-image');
   const message = document.querySelector('#scan-status');
@@ -40,23 +75,27 @@ function initializeWordScan(input, maxEntries) {
   const rawText = document.querySelector('#scanned-text');
   const useButton = document.querySelector('#use-scanned-words');
   const count = document.querySelector('#scan-count');
-  let libraryPromise;
+  let scannerPromise;
 
-  function loadLibrary() {
-    libraryPromise ??= new Promise((resolve, reject) => {
-      const script = document.createElement('script');
-      script.src = source + 'tesseract.min.js';
-      script.onload = () => resolve(window.Tesseract);
-      script.onerror = () => {
-        script.remove();
-        reject(new Error('OCR library unavailable'));
-      };
-      document.head.append(script);
-    }).catch(error => {
-      libraryPromise = undefined;
+  function loadScanner() {
+    scannerPromise ??= (async () => {
+      const ort = await import('onnxruntime-web');
+      ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.3/dist/';
+      ort.env.wasm.numThreads = 1;
+      const { default: Ocr } = await import('https://esm.sh/@gutenye/ocr-browser@1.4.9?bundle&external=onnxruntime-web&deps=js-clipper@1.0.1');
+      return Ocr.create({
+        models: {
+          detectionPath: modelAssets + 'ch_PP-OCRv4_det_infer.onnx',
+          recognitionPath: modelAssets + 'ch_PP-OCRv4_rec_infer.onnx',
+          dictionaryPath: modelAssets + 'ppocr_keys_v1.txt',
+        },
+        onnxOptions: { executionProviders: ['wasm'] },
+      });
+    })().catch(error => {
+      scannerPromise = undefined;
       throw error;
     });
-    return libraryPromise;
+    return scannerPromise;
   }
 
   function updateSelection() {
@@ -71,20 +110,14 @@ function initializeWordScan(input, maxEntries) {
     scanButton.disabled = true;
     results.hidden = true;
     message.textContent = 'Loading the scanner…';
-    let worker;
     try {
-      const ocr = await loadLibrary();
-      worker = await new Promise((resolve, reject) => {
-        ocr.createWorker('chi_sim', 1, {
-          workerPath: source + 'worker.min.js',
-          corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@6.0.0',
-          errorHandler: reject
-        }).then(resolve, reject);
-      });
+      const scanner = await loadScanner();
       message.textContent = 'Reading the photo…';
-      const { data } = await worker.recognize(file, {}, { text: true, blocks: true });
-      const candidates = scannedChineseEntries(data);
-      rawText.textContent = data.text.trim();
+      const pixels = await scanImagePixels(file);
+      const { texts, resizedImageWidth } = await scanner.detect(pixels);
+      const lines = scanReadingOrder(texts, resizedImageWidth);
+      const candidates = scannedChineseEntries(lines);
+      rawText.textContent = lines.join('\n');
       review.value = candidates.join(' ');
       review.setSelectionRange(0, 0);
       updateSelection();
@@ -96,7 +129,6 @@ function initializeWordScan(input, maxEntries) {
       message.textContent = 'Could not scan this photo. Try a clear JPG or PNG and check your connection.';
     } finally {
       scanButton.disabled = false;
-      if (worker) await worker.terminate();
     }
   }
 

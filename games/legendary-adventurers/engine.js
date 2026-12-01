@@ -27,15 +27,17 @@ function validate(p,value){switch(p.type){case'number':return /^\d+$/.test(Strin
 function fresh(){return{version:1,active:1,difficulty:'explorer',ledger:{},completed:[],positions:{},runs:{},locals:{},hints:{},attempts:{},defects:[],imported:false};}
 const sceneKey=(c,i)=>`${c}:${i}`;
 function ledgerTotal(s,c){return Object.entries(s.ledger).filter(([k])=>!c||k.startsWith(c+':')).reduce((n,[,v])=>n+v,0);}
-// Stars count completed adventures; weighted checkpoints remain compatible with existing saves.
-function stars(s,c){return new Set(s.completed.filter(id=>!c||id===c)).size;}
-function progress(s,c){return s.completed.includes(c.id)?1:c.scenes.filter((_,i)=>sceneKey(c.id,i) in s.ledger).length/c.scenes.length;}
+// Keep old weighted checkpoints intact; every solved challenge is one visible star.
+function stars(s,c,definitions){
+ const campaigns=definitions||(typeof module!=='undefined'?require('./campaigns.js').campaigns:root.AdventureContent.campaigns);
+ return Object.keys(s.ledger).filter(k=>!c||k.startsWith(c+':')).reduce((n,k)=>n+(k.endsWith(':history')?(campaigns.find(a=>a.id===Number(k.split(':')[0]))?.scenes.length||0):1),0);
+}
 function complete(state,c,index,reward,bypass=false){const s=structuredClone(state),k=sceneKey(c,index);if(!(k in s.ledger)){s.ledger[k]=reward;if(bypass)s.defects.push(k);}return s;}
 function importHistory(){const s=fresh();s.active=8;s.imported=true;[5,6,7,10,10,15,20].forEach((n,i)=>{s.ledger[`${i+1}:history`]=n;s.completed.push(i+1);});[1,2,3,3,3,3].forEach((n,i)=>s.ledger[`8:${i}`]=n);s.positions[8]=6;s.hints['8:6']=2;return s;}
 function restore(raw,campaigns){try{const s=JSON.parse(raw);if(!s||['ledger','positions','locals','hints','attempts'].some(k=>!s[k]||typeof s[k]!=='object'||Array.isArray(s[k])))return null;if(s.version!==1||!['explorer','challenge'].includes(s.difficulty)||!campaigns.some(c=>c.id===s.active)||!s.ledger||!s.positions||!s.locals||!s.hints||!s.attempts||!Array.isArray(s.completed)||!Array.isArray(s.defects)||typeof s.imported!=='boolean')return null;
  if(s.runs!==undefined&&(!s.runs||typeof s.runs!=='object'||Array.isArray(s.runs)||Object.entries(s.runs).some(([id,r])=>!campaigns.some(c=>String(c.id)===id)||(r!=='classic'&&(!r||r.version!==1||typeof r.seed!=='string'||r.seed.length<1||r.seed.length>200)))))return null;
  const allowed={};for(const c of campaigns){allowed[`${c.id}:history`]=c.max;c.scenes.forEach((scene,i)=>allowed[sceneKey(c.id,i)]=scene.reward);const pos=s.positions[c.id]??0;if(!Number.isInteger(pos)||pos<0||pos>c.scenes.length)return null;const historical=`${c.id}:history` in s.ledger;if(historical&&(!s.imported||c.id===8||Object.keys(s.ledger).some(k=>k.startsWith(c.id+':')&&k!==`${c.id}:history`)))return null;for(let i=0;i<pos;i++)if(!historical&&!(sceneKey(c.id,i) in s.ledger))return null;}
  if(Object.entries(s.ledger).some(([k,v])=>allowed[k]!==v)||s.completed.some(id=>!campaigns.some(c=>c.id===id)||ledgerTotal(s,id)!==campaigns.find(c=>c.id===id).max)||Object.values(s.hints).some(n=>!Number.isInteger(n)||n<0||n>20))return null;return s;}catch(_){return null;}}
-const api={expression,score,codes,magic,jug,jugActions,shortestJug,circuit,mazeMove,shortestMaze,validate,fresh,complete,importHistory,restore,stars,ledgerTotal,progress,sceneKey};
+const api={expression,score,codes,magic,jug,jugActions,shortestJug,circuit,mazeMove,shortestMaze,validate,fresh,complete,importHistory,restore,stars,ledgerTotal,sceneKey};
 if(typeof module!=='undefined')module.exports=api;root.AdventureEngine=api;
 })(typeof window!=='undefined'?window:globalThis);

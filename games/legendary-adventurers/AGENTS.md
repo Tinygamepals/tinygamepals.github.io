@@ -39,6 +39,8 @@ profile p1; namespace p2/p3 progress. Bind storage to the page's selected profil
 so another tab cannot redirect writes. Resets must affect only the selected
 profile. Never overwrite an occupied slot when creating/recovering profiles.
 
-Scoring: each completed adventure earns exactly one star (42 total). Preserve legacy
-weighted checkpoint ledgers for save compatibility; they track puzzle steps, not
-displayed stars. Never reset profiles or partial progress when adjusting scoring.
+Scoring: each solved puzzle challenge earns exactly one star (117 total across
+42 adventures). Keep the existing challenge/adventure terminology. Preserve legacy
+weighted checkpoint ledgers without rewriting saves. Validation uses their original
+weights, while displayed stars count solved challenges, including partial adventures.
+Never silently overwrite an unreadable profile save with fresh progress.

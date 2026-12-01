@@ -74,7 +74,7 @@ class BonusMobileTests(unittest.TestCase):
         expect(p.locator('#importHistory,#solution,#bypass,#bonusGuide')).to_have_count(0)
         expect(p.locator('#newPlaythrough')).to_have_text('Reset adventure')
         expect(p.locator('#sceneTitle')).to_have_text('The Phoenix gate')
-        expect(p.locator('#totalStars')).to_have_text('7')
+        expect(p.locator('#totalStars')).to_have_text('39')
         original=p.evaluate('localStorage.getItem("legendary-adventurers-v1")')
         p.locator('#backMap').tap()
         expect(p.locator('#campaignGrid button')).to_have_count(42)
@@ -87,11 +87,11 @@ class BonusMobileTests(unittest.TestCase):
         before=json.loads(original);after=json.loads(p.evaluate('localStorage.getItem("legendary-adventurers-v1")'))
         for key,value in before['ledger'].items():self.assertEqual(after['ledger'][key],value)
         self.assertEqual(after['positions']['8'],6)
-        expect(p.locator('#totalStars')).to_have_text('8')
+        expect(p.locator('#totalStars')).to_have_text('40')
         p.goto(self.base+'#adventure-8')
         expect(p.locator('#sceneTitle')).to_have_text('The Phoenix gate')
         expect(p.locator('#hintArea p')).to_have_count(2)
-        expect(p.locator('#totalStars')).to_have_text('8')
+        expect(p.locator('#totalStars')).to_have_text('40')
     def test_completion_next_and_choose_follow_the_mixed_catalog(self):
         p=self.page;p.goto(self.base+'#adventure-19')
         p.locator('#bonusHint').tap();p.locator('#bonusHint').tap();self.solve('rune-floor');p.locator('#bonusCheck').tap()
@@ -121,12 +121,12 @@ class BonusMobileTests(unittest.TestCase):
     def test_three_profiles_keep_separate_boards_stars_and_reset_only_the_selected_profile(self):
         p=self.page;p.goto(self.base+'#home')
         p.evaluate('localStorage.setItem("legendary-adventurers-v1",JSON.stringify(AdventureEngine.importHistory()))')
-        p.reload();expect(p.locator('#totalStars')).to_have_text('7')
+        p.reload();expect(p.locator('#totalStars')).to_have_text('39')
         p.locator('#profileButton').tap();p.locator('#profileRename').tap();p.locator('#profileName').fill('Avery');p.locator('#profileForm button[type="submit"]').tap()
         expect(p.locator('#profileButton')).to_contain_text('Avery');p.locator('#profileClose').tap()
         self.add_profile('Mia');expect(p.locator('#totalStars')).to_have_text('0')
         p.evaluate("location.hash='#adventure-19'");p.locator('[data-action="cell-0"]').tap();p.locator('#bonusHint').tap()
-        self.switch_profile('p1');expect(p.locator('#profileButton')).to_contain_text('Avery');expect(p.locator('#totalStars')).to_have_text('7')
+        self.switch_profile('p1');expect(p.locator('#profileButton')).to_contain_text('Avery');expect(p.locator('#totalStars')).to_have_text('39')
         self.switch_profile('p2');expect(p.locator('#profileButton')).to_contain_text('Mia');p.evaluate("location.hash='#adventure-19'")
         expect(p.locator('[data-action="cell-0"]')).to_have_attribute('aria-pressed','true');expect(p.locator('#bonusHints p')).to_have_count(1)
         p.locator('#bonusReset').tap();self.solve('rune-floor');p.locator('#bonusCheck').tap();expect(p.locator('#totalStars')).to_have_text('1')
@@ -135,7 +135,7 @@ class BonusMobileTests(unittest.TestCase):
         self.switch_profile('p2');expect(p.locator('#totalStars')).to_have_text('1')
         p.locator('#resetAll').evaluate('(el)=>el.closest("details").open=true');p.locator('#resetAll').tap()
         expect(p.locator('#confirmText')).to_contain_text('Mia');p.locator('#confirmAction').tap();expect(p.locator('#totalStars')).to_have_text('0')
-        self.switch_profile('p1');expect(p.locator('#totalStars')).to_have_text('7')
+        self.switch_profile('p1');expect(p.locator('#totalStars')).to_have_text('39')
     def test_another_tab_switching_profiles_does_not_mix_current_tab_progress(self):
         p=self.page;p.goto(self.base+'#home');self.add_profile('Mia')
         other=self.context.new_page();other.on('pageerror',lambda error:self.errors.append(str(error)))
@@ -145,6 +145,16 @@ class BonusMobileTests(unittest.TestCase):
         other.reload();expect(other.locator('#totalStars')).to_have_text('0')
         other.locator('#profileButton').tap();other.locator('[data-profile-id="p2"]').tap()
         expect(other.locator('#profileButton')).to_contain_text('Mia');expect(other.locator('#totalStars')).to_have_text('1')
+    def test_unreadable_saved_progress_is_not_overwritten_by_navigation_or_a_new_completion(self):
+        p=self.page;p.goto(self.base+'#home')
+        raw='{unreadable original save'
+        p.evaluate('(raw)=>localStorage.setItem("legendary-adventurers-v1",raw)',raw)
+        p.reload();expect(p.locator('#storageNotice')).to_contain_text('kept unchanged')
+        p.evaluate("location.hash='#adventure-19'");self.solve('rune-floor');p.locator('#bonusCheck').tap()
+        expect(p.locator('#completionScreen')).to_be_visible()
+        self.assertEqual(p.evaluate('localStorage.getItem("legendary-adventurers-v1")'),raw)
+        p.reload();self.assertEqual(p.evaluate('localStorage.getItem("legendary-adventurers-v1")'),raw)
+
     def test_small_screen_folding_latin_and_trade_targets(self):
         p=self.page
         for width in [320,390,768]:

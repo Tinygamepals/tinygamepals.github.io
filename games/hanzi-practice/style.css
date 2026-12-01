@@ -26,7 +26,6 @@ textarea { display: block; width: 100%; min-width: 0; border: 1px solid #798a80;
 #scan-status:not(:empty) { margin-block: .45rem; }
 #scan-results { background: white; border: 1px solid #798a80; border-radius: .6rem; padding: .75rem; }
 .scan-actions { align-items: center; margin-block: .6rem; }
-#scanned-text { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
 
 #worksheet-controls { margin-top: .6rem; }
 #practice-history { margin-block: .65rem; }

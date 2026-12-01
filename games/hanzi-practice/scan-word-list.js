@@ -25,13 +25,12 @@ function scanReadingOrder(lines, imageWidth) {
   ];
 }
 
-function scannedChineseEntries(lines) {
+function formatScannedText(lines) {
   const segmenter = typeof Intl.Segmenter === 'function'
     ? new Intl.Segmenter('zh-CN', { granularity: 'word' })
     : null;
-  const candidates = lines.flatMap(line => line.match(/[\p{Unified_Ideograph}〇]+/gu) ?? []);
-  return [...new Set(candidates.flatMap(entry => {
-    if (!segmenter || Array.from(entry).length <= 3 || practiceVocabulary.has(entry)) return [entry];
+  function spaceWords(entry) {
+    if (!segmenter || Array.from(entry).length <= 3 || practiceVocabulary.has(entry)) return entry;
     const segments = Array.from(segmenter.segment(entry), ({ segment }) => segment);
     const words = [];
     for (let start = 0; start < segments.length;) {
@@ -41,8 +40,21 @@ function scannedChineseEntries(lines) {
       words.push(segments.slice(start, end).join(''));
       start = end;
     }
-    return words;
-  }))];
+    return words.join(' ');
+  }
+
+  return lines.map(line => {
+    // Keep mixed-language headings intact. Space only the vocabulary lines.
+    if (/[a-z0-9]/i.test(line)) return line.trim();
+    const openCount = line.split('（').length;
+    const closeCount = line.split('）').length;
+    if (openCount > closeCount) {
+      // Pencil circles can be recognized as extra opening parentheses.
+      line = line.replace(/（([^（）]*)（([^（）]*)）/gu, '（$1$2）')
+        .replace(/（(?=[^）]*$)/gu, '');
+    }
+    return line.trim().replace(/[\p{Unified_Ideograph}〇]+/gu, spaceWords);
+  }).filter(Boolean).join('\n');
 }
 
 async function scanImagePixels(file) {
@@ -72,7 +84,6 @@ function initializeWordScan(input, maxEntries) {
   const message = document.querySelector('#scan-status');
   const results = document.querySelector('#scan-results');
   const review = document.querySelector('#scan-words');
-  const rawText = document.querySelector('#scanned-text');
   const useButton = document.querySelector('#use-scanned-words');
   const count = document.querySelector('#scan-count');
   let scannerPromise;
@@ -116,13 +127,11 @@ function initializeWordScan(input, maxEntries) {
       const pixels = await scanImagePixels(file);
       const { texts, resizedImageWidth } = await scanner.detect(pixels);
       const lines = scanReadingOrder(texts, resizedImageWidth);
-      const candidates = scannedChineseEntries(lines);
-      rawText.textContent = lines.join('\n');
-      review.value = candidates.join(' ');
+      review.value = formatScannedText(lines);
       review.setSelectionRange(0, 0);
-      updateSelection();
-      results.hidden = !candidates.length && !rawText.textContent;
-      message.textContent = candidates.length
+      const words = updateSelection();
+      results.hidden = !review.value;
+      message.textContent = words.length
         ? 'Edit the list, or highlight just the words you want to use.'
         : 'No Chinese words found. Try another photo or enter the words yourself.';
     } catch {

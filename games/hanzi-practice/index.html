@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Chinese Character Practice · Tiny Game Pals</title>
-  <link rel="stylesheet" href="./style.css?v=23">
+  <link rel="stylesheet" href="./style.css?v=24">
   <script src="./vocabulary.js?v=3" defer></script>
   <script src="./pronunciation.js?v=12" defer></script>
   <script src="./history.js" defer></script>
   <script type="importmap">
     {"imports":{"onnxruntime-web":"https://esm.sh/onnxruntime-web@1.17.3"}}
   </script>
-  <script src="./scan-word-list.js?v=3" defer></script>
+  <script src="./scan-word-list.js?v=4" defer></script>
   <script src="./app.js?v=17" defer></script>
 </head>
 <body>
@@ -42,15 +42,11 @@
           <p id="scan-status" role="status"></p>
           <div id="scan-results" hidden>
             <label for="scan-words">Detected Chinese words</label>
-            <textarea id="scan-words" rows="4" lang="zh-CN" aria-describedby="scan-status scan-count"></textarea>
+            <textarea id="scan-words" rows="5" lang="zh-CN" aria-describedby="scan-status scan-count"></textarea>
             <div class="actions scan-actions">
               <button type="button" id="use-scanned-words" disabled>Use words</button>
               <span id="scan-count" role="status"></span>
             </div>
-            <details>
-              <summary>All detected text</summary>
-              <pre id="scanned-text"></pre>
-            </details>
           </div>
         </div>
         <details id="practice-history">

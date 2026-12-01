@@ -214,10 +214,10 @@ function initializeWordScan(input, maxEntries) {
   async function scan(file) {
     scanButton.disabled = true;
     results.hidden = true;
-    message.textContent = 'Loading the scanner…';
+    message.classList.add('is-scanning');
+    message.textContent = 'Reading the photo…';
     try {
       const scanner = await loadScanner();
-      message.textContent = 'Reading the photo…';
       const pixels = await scanImagePixels(file);
       const result = await scanner.detect(pixels);
       let rows = analyzeScannedRows(result, pixels);
@@ -237,6 +237,7 @@ function initializeWordScan(input, maxEntries) {
     } catch {
       message.textContent = 'Could not scan this photo. Try a clear JPG or PNG and check your connection.';
     } finally {
+      message.classList.remove('is-scanning');
       scanButton.disabled = false;
     }
   }

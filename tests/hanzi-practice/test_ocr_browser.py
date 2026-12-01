@@ -49,8 +49,12 @@ class WorksheetOcrTest(unittest.TestCase):
             self.page.get_by_role("button", name="Scan word list", exact=True).click()
         self.assertFalse(chooser.value.is_multiple())
         chooser.value.set_files(str(photo))
+        status = self.page.locator('#scan-status')
+        expect(status).to_have_text('Reading the photo…')
+        expect(status).to_have_css('background-color', 'rgb(49, 87, 70)')
         review = self.page.get_by_role("textbox", name="Detected Chinese words")
         expect(review).to_be_visible(timeout=90_000)
+        expect(status).not_to_have_text('Reading the photo…')
         expect(self.page.get_by_text("All detected text", exact=True)).to_have_count(0)
         return review
 

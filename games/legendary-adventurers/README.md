@@ -38,30 +38,30 @@ provenance only; it cannot replace progress from the UI. Only Reset adventure or
 Reset this game’s progress clears earned adventure progress, after confirmation.
 Board reset and undo remain practice controls and keep earned stars.
 
-The academy continuation awards 3 + 3 + 2 + 2 = 10 remaining stars. Finishing
-reaches 25 academy / 98 overall stars, 30 students, twelve spells, six abilities,
-and the rescued headmaster. Completion and rewards are idempotent. Replaying
-one world resets only that world's ledger and challenges after confirmation.
+Each completed adventure earns one star, for 42 stars across the mixed catalog.
+The academy continuation still restores 30 students, twelve spells, six abilities,
+and the rescued headmaster. Legacy weighted checkpoint values are retained only
+for save compatibility and puzzle-step tracking. Each profile's completed and
+partial adventures remain intact; rechecking cannot award extra stars.
 
 ## Ten new original adventures
 
 The original eight worlds and their saved puzzle seeds remain unchanged.
-Ten new five-challenge adventures add 155 available stars, bringing the library
-to 18 adventures and 253 stars. The original imported story still has 88 earned
-stars and can finish its original eight-world collection at 98.
+Ten new five-step adventures expanded the original collection to 18 adventures.
+Each earns one star, just like the 24 reasoning adventures added later.
 
 | Adventure | Rating | Stars |
 | --- | --- | --- |
-| The Moonbase Mail Run | Explorer | 10 |
-| The Firefly Forest | Explorer | 10 |
-| The Penguin Post Office | Explorer | 10 |
-| The Pirate Map of Kindness | Adventurer | 15 |
-| The Dinosaur Valley Rescue | Adventurer | 15 |
-| The Cloud Bakery | Adventurer | 15 |
-| The Clockwork City | Expert 🔥 | 20 |
-| The Coral Express | Expert 🔥 | 20 |
-| The Library of Lost Dreams | Expert 🔥 | 20 |
-| The Starlight Observatory | Legendary 🔥🔥 | 20 |
+| The Moonbase Mail Run | Explorer | 1 |
+| The Firefly Forest | Explorer | 1 |
+| The Penguin Post Office | Explorer | 1 |
+| The Pirate Map of Kindness | Adventurer | 1 |
+| The Dinosaur Valley Rescue | Adventurer | 1 |
+| The Cloud Bakery | Adventurer | 1 |
+| The Clockwork City | Expert 🔥 | 1 |
+| The Coral Express | Expert 🔥 | 1 |
+| The Library of Lost Dreams | Expert 🔥 | 1 |
+| The Starlight Observatory | Legendary 🔥🔥 | 1 |
 
 These worlds are new original fiction, not recovered chat history. They use
 shared validated puzzle rules with themed story scenes, memory banks, and
@@ -170,15 +170,15 @@ competition branding is shown in the product.
 
 `adventure-catalog.js` combines the original 18 definitions with 24 certified
 reasoning adventures. Each addition has an original story, title, ending,
-interactive challenge, and 3 stars. The maximum is now 325 (original 253 + 72).
+interactive challenge, and one completion star. The maximum is 42.
 The home recommendation follows the mixed order, and every card uses the same
 navigation, stars and completion state. All adventures remain selectable.
-Original generated puzzles, stars, saved IDs, and the Phoenix challenge stay
+Original generated puzzles, saved IDs, and the Phoenix challenge stay
 unchanged. Existing source-inspired layouts remain fixed, with undo/reset,
 two strategy hints, solo/mixed-age roles and read-aloud narration.
 
 Completed boards from the former workshop migrate to their corresponding
-adventure completions once, earning 3 stars each. Partially solved boards,
+adventure completions once, earning one star each. Partially solved boards,
 undo history and hints remain in the existing `legendary-adventurers-bonus-v1`
 key to avoid data loss. Campaign stars/completion use the original campaign
 ledger key. Rechecking cannot award twice. Reset board is practice and keeps

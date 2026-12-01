@@ -169,6 +169,32 @@ class BonusMobileTests(unittest.TestCase):
         self.assertEqual(p.evaluate('localStorage.getItem("legendary-adventurers-v1")'),raw)
         self.assertIsNone(p.evaluate('localStorage.getItem("legendary-adventurers-profiles-v1")'))
 
+    def test_old_domain_recovery_copies_only_player_one_after_a_preview(self):
+        from urllib.parse import urlparse
+        game=ROOT/'games/legendary-adventurers'
+        self.context.route('https://euv921.github.io/**',lambda route:route.fulfill(path=game/'old-domain-recovery.html',content_type='text/html'))
+        def destination(route):
+            target=ROOT/urlparse(route.request.url).path.lstrip('/')
+            route.fulfill(path=target)
+        self.context.route('https://tinygamepals.github.io/**',destination)
+        p=self.page;p.goto('https://tinygamepals.github.io/games/legendary-adventurers/recover.html')
+        raw=p.evaluate('JSON.stringify(AdventureEngine.importHistory())')
+        p.evaluate("localStorage.setItem('legendary-adventurers-v1:profile:p2','OTHER PROFILE')")
+        p.goto('https://euv921.github.io/EUVDBD/recovery.html')
+        p.evaluate('(raw)=>localStorage.setItem("legendary-adventurers-v1",raw)',raw)
+        self.context.add_init_script("if(location.origin==='https://euv921.github.io')for(const method of ['setItem','removeItem','clear'])Storage.prototype[method]=function(){throw Error('Old-domain recovery must never write')}")
+        p.reload()
+        expect(p.locator('#oldSummary')).to_contain_text('7 recorded completed adventures')
+        p.locator('#transferProgress').tap();expect(p.locator('#recoverySummary')).to_contain_text('39 stars and 7 completed adventures')
+        self.assertEqual(p.evaluate('location.hash'),'')
+        self.assertIsNone(p.evaluate('localStorage.getItem("legendary-adventurers-v1")'))
+        p.locator('#restoreProgress').tap();expect(p.locator('#openRecoveredGame')).to_be_visible()
+        self.assertEqual(p.evaluate('localStorage.getItem("legendary-adventurers-v1")'),raw)
+        self.assertEqual(p.evaluate('localStorage.getItem("legendary-adventurers-v1:profile:p2")'),'OTHER PROFILE')
+        p.goto('https://euv921.github.io/EUVDBD/recovery.html')
+        self.assertEqual(p.evaluate('localStorage.getItem("legendary-adventurers-v1")'),raw)
+        p.locator('#transferProgress').tap();expect(p.locator('#recoveryStatus')).to_contain_text('already saved here')
+
     def test_small_screen_folding_latin_and_trade_targets(self):
         p=self.page
         for width in [320,390,768]:

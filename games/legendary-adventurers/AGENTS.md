@@ -44,3 +44,8 @@ Scoring: each solved puzzle challenge earns exactly one star (117 total across
 weighted checkpoint ledgers without rewriting saves. Validation uses their original
 weights, while displayed stars count solved challenges, including partial adventures.
 Never silently overwrite an unreadable profile save with fresh progress.
+
+One-time domain recovery is authorized: `old-domain-recovery.html` reads original
+Player 1 keys only on euv921.github.io without writing; `recover.html` validates,
+previews and copies them only into an empty new-site Player 1 save. Do not add a
+general import/override menu. Preserve other profiles and keep source data intact.

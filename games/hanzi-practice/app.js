@@ -180,5 +180,6 @@ input.addEventListener('input', () => {
 activity.addEventListener('change', updateActivity);
 worksheetMode.addEventListener('change', updateWorksheetMode);
 printButton.addEventListener('click', () => window.print());
+initializeWordScan(input, maxEntries);
 updateWorksheetMode();
 updateActivity();

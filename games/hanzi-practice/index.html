@@ -4,11 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Chinese Character Practice · Tiny Game Pals</title>
-  <link rel="stylesheet" href="./style.css?v=20">
+  <link rel="stylesheet" href="./style.css?v=21">
   <script src="./vocabulary.js?v=3" defer></script>
   <script src="./pronunciation.js?v=12" defer></script>
   <script src="./history.js" defer></script>
-  <script src="./app.js?v=16" defer></script>
+  <script src="./scan-word-list.js" defer></script>
+  <script src="./app.js?v=17" defer></script>
 </head>
 <body>
   <main>
@@ -26,6 +27,22 @@
           <label for="characters">Which characters or words would you like to practice?</label>
           <textarea id="characters" rows="2" placeholder="e.g., 走, 山水" aria-describedby="list-help">走</textarea>
           <p class="hint" id="list-help">Enter up to 30 characters or words, separated by spaces, commas, or new lines.</p>
+          <div class="scan-tools">
+            <button type="button" id="scan-word-list">Scan word list</button>
+            <input type="file" id="word-list-image" accept="image/*" hidden>
+            <p id="scan-status" role="status"></p>
+          </div>
+          <div id="scan-results" hidden>
+            <div id="scan-options" role="group" aria-label="Detected Chinese words"></div>
+            <div class="actions scan-actions">
+              <button type="button" id="use-scanned-words" disabled>Use selected words</button>
+              <span id="scan-count" role="status"></span>
+            </div>
+            <details>
+              <summary>All detected text</summary>
+              <pre id="scanned-text"></pre>
+            </details>
+          </div>
         </div>
         <details id="practice-history">
           <summary>Recent lists</summary>

@@ -21,6 +21,28 @@ textarea { display: block; width: 100%; min-width: 0; border: 1px solid #798a80;
 .worksheet-mode select { max-width: 100%; color: inherit; background: white; border: 1px solid #798a80; }
 #activity { max-width: 100%; margin-bottom: .75rem; color: inherit; background: white; border: 1px solid #798a80; }
 #list-help { margin-top: .4rem; }
+.scan-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-block: .55rem; }
+#scan-word-list { color: #315746; background: white; }
+#scan-results { background: white; border: 1px solid #798a80; border-radius: .6rem; padding: .75rem; }
+#scan-options { display: flex; flex-wrap: wrap; gap: .4rem; }
+#scan-options label {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  max-width: 100%;
+  min-height: 2.65rem;
+  margin: 0;
+  padding: .25rem .55rem;
+  border: 1px solid #798a80;
+  border-radius: .4rem;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+#scan-options label:has(input:checked) { background: #e4f1e9; border-color: #315746; }
+#scan-options input { accent-color: #315746; }
+.scan-actions { align-items: center; margin-block: .6rem; }
+#scanned-text { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
+
 #worksheet-controls { margin-top: .6rem; }
 #practice-history { margin-block: .65rem; }
 #practice-history summary { cursor: pointer; color: #315746; font-weight: 700; }

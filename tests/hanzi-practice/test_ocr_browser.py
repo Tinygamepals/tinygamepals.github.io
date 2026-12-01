@@ -70,6 +70,40 @@ class WorksheetOcrTest(unittest.TestCase):
         expect(review).to_have_value(EXPECTED_TEXT)
         self.use_words(review, "力气", EXPECTED_WORDS)
 
+    def test_spacing_follows_photo_geometry_regardless_of_heading(self):
+        result = self.page.evaluate("""() => {
+            const canvas = document.createElement('canvas');
+            canvas.width = 160;
+            canvas.height = 80;
+            const context = canvas.getContext('2d');
+            context.fillStyle = 'white';
+            context.fillRect(0, 0, canvas.width, canvas.height);
+            context.fillStyle = 'black';
+            const rows = [
+                [4, [4, 16, 28, 40, 52, 64]],
+                [28, [4, 16, 38, 50, 72, 84, 106, 118]],
+                [52, [4, 26, 48, 70, 92, 114, 136]],
+            ];
+            for (const [y, columns] of rows) {
+                for (const x of columns) context.fillRect(x, y, 10, 12);
+            }
+            const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+            return ['下面字和笔画', '请看这些例子'].map(heading => {
+                const texts = [heading, '甲乙丙丁戊己庚辛', '春夏秋冬东南北'].map((text, index) => {
+                    const [y, columns] = rows[index];
+                    const end = columns.at(-1) + 10;
+                    return { text, box: [[4, y], [end, y], [end, y + 12], [4, y + 12]] };
+                });
+                return formatScannedText(analyzeScannedRows({
+                    texts, resizedImageWidth: canvas.width, resizedImageHeight: canvas.height,
+                }, pixels));
+            });
+        }""")
+        self.assertEqual(result, [
+            "下面字和笔画\n甲乙 丙丁 戊己 庚辛\n春 夏 秋 冬 东 南 北",
+            "请看这些例子\n甲乙 丙丁 戊己 庚辛\n春 夏 秋 冬 东 南 北",
+        ])
+
     @unittest.skipUnless(HEIC_PHOTO, "Set OCR_HEIC_PHOTO to the handwritten-markup sample.")
     def test_scan_heic_standalone_character_list(self):
         review = self.scan(HEIC_PHOTO)

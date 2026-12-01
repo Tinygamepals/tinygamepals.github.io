@@ -6,10 +6,10 @@ function scanReadingOrder(lines, imageWidth) {
     return width > imageWidth / 4 ? [(right[1] - left[1]) / width] : [];
   }).sort((a, b) => a - b);
   const slope = slopes[Math.floor(slopes.length / 2)] ?? 0;
-  const positioned = lines.filter(line => line.box).map(({ box, text }) => {
+  const positioned = lines.filter(line => line.box).map(({ box, text, mean }) => {
     const [left, , , bottom] = box;
     const y = box.reduce((sum, [x, y]) => sum + y - slope * x, 0) / box.length;
-    return { text, x: left[0], y, height: bottom[1] - left[1] };
+    return { box, text, mean, x: left[0], y, height: bottom[1] - left[1] };
   }).sort((a, b) => a.y - b.y);
   const heights = positioned.map(line => line.height).sort((a, b) => a - b);
   const tolerance = (heights[Math.floor(heights.length / 2)] ?? 0) * 0.6;
@@ -20,46 +20,108 @@ function scanReadingOrder(lines, imageWidth) {
     else row.push(line);
   }
   return [
-    ...rows.map(row => row.sort((a, b) => a.x - b.x).map(line => line.text).join(' ')),
-    ...lines.filter(line => !line.box).map(line => line.text),
+    ...rows.map(row => row.sort((a, b) => a.x - b.x)),
+    ...lines.filter(line => !line.box).map(line => [line]),
   ];
 }
 
-const characterListHeading = /字(?:和|与|及)笔画|单字.*[:：0-9]/u;
+const hanRun = /[\p{Unified_Ideograph}〇]+/gu;
+const hanCharacter = /^[\p{Unified_Ideograph}〇]$/u;
 
-function formatScannedText(lines, singleCharacters = false) {
-  const segmenter = typeof Intl.Segmenter === 'function'
-    ? new Intl.Segmenter('zh-CN', { granularity: 'word' })
-    : null;
-  function spaceWords(entry) {
-    if (!segmenter || Array.from(entry).length <= 3 || practiceVocabulary.has(entry)) return entry;
-    const segments = Array.from(segmenter.segment(entry), ({ segment }) => segment);
-    const words = [];
-    for (let start = 0; start < segments.length;) {
-      // Prefer a known vocabulary word where the segmenter split it, such as 带着.
-      let end = Math.min(start + 4, segments.length);
-      while (end > start + 1 && !practiceVocabulary.has(segments.slice(start, end).join(''))) end -= 1;
-      words.push(segments.slice(start, end).join(''));
-      start = end;
+function scannedGaps(box, pixels, imageWidth, imageHeight) {
+  if (!box) return [];
+  const [topLeft, topRight, bottomRight, bottomLeft] = box;
+  const width = Math.max(1, Math.round(topRight[0] - topLeft[0]));
+  const height = (bottomLeft[1] - topLeft[1] + bottomRight[1] - topRight[1]) / 2;
+  const gaps = [];
+  let firstInk = -1;
+  let lastInk = -1;
+
+  // Project dark ink onto the horizontal axis of the OCR box, following the slant of the text.
+  for (let column = 0; column < width; column += 1) {
+    const fraction = column / width;
+    const x = Math.floor((topLeft[0] + column) * pixels.width / imageWidth);
+    const top = topLeft[1] + (topRight[1] - topLeft[1]) * fraction;
+    const bottom = bottomLeft[1] + (bottomRight[1] - bottomLeft[1]) * fraction;
+    let ink = 0;
+    for (let y = Math.max(0, Math.ceil((top + 2) * pixels.height / imageHeight));
+      y < Math.min(pixels.height, (bottom - 2) * pixels.height / imageHeight); y += 1) {
+      const offset = (y * pixels.width + x) * 4;
+      if (Math.max(pixels.data[offset], pixels.data[offset + 1], pixels.data[offset + 2]) < 100) ink += 1;
+      if (ink >= 2) break;
     }
-    return words.join(' ');
+    if (ink < 2) continue;
+    if (firstInk < 0) firstInk = column;
+    if (lastInk >= 0 && column - lastInk - 1 >= height * 0.55) {
+      gaps.push((lastInk + column) / 2);
+    }
+    lastInk = column;
   }
 
-  return lines.map(line => {
-    // Keep mixed-language headings intact. Space only the vocabulary lines.
-    if (characterListHeading.test(line) || (!singleCharacters && /[a-z0-9]/i.test(line))) return line.trim();
-    if (singleCharacters) {
-      return (line.match(/[\p{Unified_Ideograph}〇]+/gu) ?? []).flatMap(word => Array.from(word)).join(' ');
+  return gaps.map(center => (center - firstInk) / (lastInk - firstInk + 1));
+}
+
+function analyzeScannedRows(result, pixels) {
+  return scanReadingOrder(result.texts, result.resizedImageWidth).map(row => row.map(fragment => {
+    const length = Array.from(fragment.text).length;
+    const gaps = scannedGaps(fragment.box, pixels, result.resizedImageWidth, result.resizedImageHeight);
+    const ratio = gaps.length / Math.max(1, length - 1);
+    const layout = gaps.length >= 3 && ratio >= 0.7 ? 'characters'
+      : gaps.length >= 3 && ratio >= 0.25 ? 'groups' : 'text';
+    return { ...fragment, length, gaps, layout };
+  }));
+}
+
+function regularGroupSize({ text, length, gaps, layout }) {
+  if (layout !== 'groups' || !Array.from(text).every(character => hanCharacter.test(character))) return null;
+  const breaks = [...new Set(gaps.map(gap => Math.round(gap * length)))].filter(point => point > 0 && point < length);
+  const size = breaks[0];
+  if (!size || breaks.length < 4 || size < 2 || size > 4) return null;
+  const aligned = breaks.filter(point => point % size === 0).length;
+  return aligned >= breaks.length * 0.85 ? size : null;
+}
+
+function cleanScannedPunctuation(text) {
+  // An unclosed opening mark inside an OCR line can come from a pencil circle.
+  if (text.split(/[（(]/u).length <= text.split(/[）)]/u).length) return text;
+  return text.replace(/（([^（）]*)（([^（）]*)）/gu, '（$1$2）')
+    .replace(/（(?=[^）]*$)/gu, '');
+}
+
+function formatScannedText(rows) {
+  const fragments = rows.flat();
+  const groupSizes = fragments.map(regularGroupSize).filter(Boolean);
+  const regularSize = groupSizes.length >= 2 && groupSizes.every(size => size === groupSizes[0])
+    ? groupSizes[0] : null;
+
+  function formatFragment(fragment) {
+    const text = cleanScannedPunctuation(fragment.text.trim());
+    if (fragment.layout === 'text') return text;
+    if (fragment.layout === 'characters') {
+      return text.replace(hanRun, run => Array.from(run).join(' '));
     }
-    const openCount = line.split('（').length;
-    const closeCount = line.split('）').length;
-    if (openCount > closeCount) {
-      // Pencil circles can be recognized as extra opening parentheses.
-      line = line.replace(/（([^（）]*)（([^（）]*)）/gu, '（$1$2）')
-        .replace(/（(?=[^）]*$)/gu, '');
+
+    const size = regularGroupSize(fragment) ?? (/[（）]/u.test(text) ? regularSize : null);
+    if (size) {
+      return text.replace(hanRun, run => {
+        const characters = Array.from(run);
+        const groups = [];
+        for (let index = 0; index < characters.length; index += size) {
+          groups.push(characters.slice(index, index + size).join(''));
+        }
+        return groups.join(' ');
+      });
     }
-    return line.trim().replace(/[\p{Unified_Ideograph}〇]+/gu, spaceWords);
-  }).filter(Boolean).join('\n');
+
+    const characters = Array.from(text);
+    const boundaries = new Set(fragment.gaps.map(gap => Math.round(gap * characters.length)));
+    return characters.map((character, index) => {
+      const betweenHan = hanCharacter.test(character) && hanCharacter.test(characters[index - 1] ?? '');
+      return boundaries.has(index) && betweenHan ? ' ' + character : character;
+    }).join('');
+  }
+
+  return rows.map(row => row.map(formatFragment).join(' ')).filter(Boolean).join('\n');
 }
 
 async function scanImagePixels(file) {
@@ -104,7 +166,6 @@ function contrastForPrintedCharacters(pixels) {
 
 function characterRecognitionScore(texts) {
   return texts.reduce((score, line) => {
-    if (characterListHeading.test(line.text)) return score;
     const count = (line.text.match(/[\p{Unified_Ideograph}〇]/gu) ?? []).length;
     return score + count * line.mean;
   }, 0);
@@ -159,15 +220,14 @@ function initializeWordScan(input, maxEntries) {
       message.textContent = 'Reading the photo…';
       const pixels = await scanImagePixels(file);
       const result = await scanner.detect(pixels);
-      let lines = scanReadingOrder(result.texts, result.resizedImageWidth);
-      const singleCharacters = lines.some(line => characterListHeading.test(line));
-      if (singleCharacters) {
+      let rows = analyzeScannedRows(result, pixels);
+      if (rows.flat().some(line => line.layout === 'characters' && line.mean < 0.95)) {
         const enhanced = await scanner.detect(contrastForPrintedCharacters(pixels));
         if (characterRecognitionScore(enhanced.texts) > characterRecognitionScore(result.texts)) {
-          lines = scanReadingOrder(enhanced.texts, enhanced.resizedImageWidth);
+          rows = analyzeScannedRows(enhanced, pixels);
         }
       }
-      review.value = formatScannedText(lines, singleCharacters);
+      review.value = formatScannedText(rows);
       review.setSelectionRange(0, 0);
       const words = updateSelection();
       results.hidden = !review.value;

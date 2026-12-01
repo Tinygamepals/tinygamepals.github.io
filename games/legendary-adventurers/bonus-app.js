@@ -3,9 +3,9 @@
 const E=window.BonusEngine,rooms=window.AdventureCatalog.rooms,byID=new Map(rooms.map(p=>[p.id,p])),$=id=>document.getElementById(id),KEY='legendary-adventurers-bonus-v1';
 window.AdventureContent.bonusPuzzles=rooms;
 const tierLabel=t=>t==='Expert'?'Expert 🔥':t==='Legendary'?'Legendary 🔥🔥':t;
-let data={version:1,entries:{}},current=null,adventure=null,callbacks=null,tool='',notice='',storageOK=true;
-try{const stored=JSON.parse(window.AdventureProfiles.storage.getItem(KEY)||'null');if(stored?.version===1&&stored.entries&&typeof stored.entries==='object'&&!Array.isArray(stored.entries)){for(const p of rooms){const s=E.restore(p,JSON.stringify(stored.entries[p.id]));if(s)data.entries[p.id]=s;}}}catch(_){storageOK=false;}
-function save(){try{window.AdventureProfiles.storage.setItem(KEY,JSON.stringify(data));}catch(_){storageOK=false;}$('bonusStorage').textContent=storageOK?'':'Adventure board progress is kept only until you leave this page because storage is unavailable.';}
+let data={version:1,catalogVersion:2,entries:{}},legacyCompleted=[],current=null,adventure=null,callbacks=null,tool='',notice='',storageOK=true;
+try{const stored=JSON.parse(window.AdventureProfiles.storage.getItem(KEY)||'null');if(stored?.version===1&&stored.entries&&typeof stored.entries==='object'&&!Array.isArray(stored.entries)){for(const p of rooms){const s=E.restore(p,JSON.stringify(stored.entries[p.id]));if(s){data.entries[p.id]=s;if(s.solved&&stored.catalogVersion!==2)legacyCompleted.push(p.id);}}}}catch(_){storageOK=false;}
+function save(){data.catalogVersion=2;try{window.AdventureProfiles.storage.setItem(KEY,JSON.stringify(data));}catch(_){storageOK=false;}$('bonusStorage').textContent=storageOK?'':'Adventure board progress is kept only until you leave this page because storage is unavailable.';}
 function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
 function btn(text,action,cls='secondary'){const b=el('button',text,cls);b.type='button';b.addEventListener('click',action);return b;}
 function link(text,href,cls='secondary'){const a=el('a',text,cls);a.setAttribute('href',href);return a;}
@@ -50,7 +50,7 @@ function renderWidget(p,s,box){const d=p.data,m=p.mechanic;palette(p,box);
 }
 function eqCell(a,b){return a[0]===b[0]&&a[1]===b[1];}
 function pickOrder(box,names,order){const controls=el('div',undefined,'bonus-actions');for(const name of names){const b=control(name,{kind:'pick',value:name},'pick-'+name);b.disabled=order.includes(name);controls.append(b);}box.append(controls);}
-function renderRoom(){const p=current;let s=session();$('bonusRoom').hidden=false;$('bonusTitle').textContent=adventure.icon+' '+adventure.title;$('reasoningStory').textContent=adventure.history;$('reasoningProgress').textContent=`Adventure ${callbacks.position} of ${callbacks.total}`;$('reasoningStars').textContent=`★ ${callbacks.isComplete()?1:0} / 1`;$('bonusTier').textContent=tierLabel(p.tier);$('bonusInstruction').textContent=p.instruction;$('bonusRoles').replaceChildren(el('p','Try with your hands: '+p.roles[0]),el('p','Think it through: '+p.roles[1]),el('p','You can do both tasks yourself. With friends, you can share the tasks.'));
+function renderRoom(){const p=current;let s=session();$('bonusRoom').hidden=false;$('bonusTitle').textContent=adventure.icon+' '+adventure.title;$('reasoningStory').textContent=adventure.history;$('reasoningProgress').textContent=`Adventure ${callbacks.position} of ${callbacks.total} · Challenge ${callbacks.step||1} / ${callbacks.steps||1}`;$('reasoningStars').textContent=callbacks.stars?callbacks.stars():`★ ${callbacks.isComplete()?1:0} / 1`;$('bonusTier').textContent=tierLabel(p.tier);$('bonusInstruction').textContent=p.instruction;$('bonusRoles').replaceChildren(el('p','Try with your hands: '+p.roles[0]),el('p','Think it through: '+p.roles[1]),el('p','You can do both tasks yourself. With friends, you can share the tasks.'));
  const box=$('bonusWidget');box.replaceChildren();try{renderWidget(p,s.state,box);}catch(_){data.entries[p.id]=E.session(p);notice='This adventure’s damaged saved board was reset. Your adventures are unchanged.';s=session();box.replaceChildren();renderWidget(p,session().state,box);save();}
  const hints=$('bonusHints');hints.replaceChildren();const tips=window.HintPolicy.hints(p);for(let i=0;i<Math.min(s.hints,tips.length);i++)hints.append(el('p',`Hint ${i+1}: ${tips[i]}`));
  $('bonusHint').disabled=s.hints>=2;$('bonusUndo').disabled=!s.undo.length;$('bonusFeedback').textContent=s.solved?'Adventure complete! '+adventure.ending+(s.guided?' You explored it with a guide.':''):notice;$('bonusFeedback').className=s.solved?'success':'';}
@@ -60,10 +60,11 @@ $('bonusUndo').addEventListener('click',()=>{data.entries[current.id]=E.reduce(c
 $('bonusReset').addEventListener('click',()=>{data.entries[current.id]=E.reduce(current,session(),{kind:'reset'});notice='Fresh board. Your earned stars are kept.';save();renderRoom();});
 window.ReasoningAdventures={
  snapshot(){return structuredClone(data);},
- replace(next){data=structuredClone(next);storageOK=true;current=null;adventure=null;callbacks=null;tool='';notice='';},
+ replace(next){data={...structuredClone(next),catalogVersion:2};storageOK=true;current=null;adventure=null;callbacks=null;tool='';notice='';},
  open(c,options){adventure=c;callbacks=options;current=byID.get(c.reasoningID);tool='';notice='';renderRoom();$('bonusStorage').textContent=storageOK?'':'Board progress is kept only until you leave this page because storage is unavailable.';},
  reset(id){const p=byID.get(id);if(p){data.entries[id]=E.session(p);save();}},
  resetAll(){data.entries={};save();},
+ legacyCompletedIDs(){return [...legacyCompleted];},
  completedIDs(){return rooms.filter(p=>data.entries[p.id]?.solved).map(p=>p.id);}
 };
 })();

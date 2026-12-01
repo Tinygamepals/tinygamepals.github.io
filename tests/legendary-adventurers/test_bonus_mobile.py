@@ -35,6 +35,19 @@ class BonusMobileTests(unittest.TestCase):
         finally:self.context.close()
     def solve(self,room):
         for action in PLANS[room]:self.page.locator(f'[data-action="{action}"]').tap()
+    def solve_followup(self):
+        p=self.page
+        data=p.evaluate("""()=>{const s=JSON.parse(localStorage.getItem(AdventureProfiles.keyFor('legendary-adventurers-v1',AdventureProfiles.current().id))),c=AdventureCatalog.campaigns.find(c=>c.id===s.active);return AdventureGenerator.puzzle(s,c,s.positions[c.id]||0,s.difficulty);}""")
+        if data['type'] in ['sequence','memory','expression','code','number']:
+            if data['type']=='memory':p.get_by_role('button',name='Hide and recall',exact=True).tap()
+            answer=data['solution'] if data['type']=='expression' else ' '.join(data['answer']) if data['type'] in ['sequence','memory'] else str(data['answer'])
+            p.locator('#answer').fill(answer);p.get_by_role('button',name='Check answer',exact=True).tap()
+        elif data['type']=='maze':
+            moves=p.evaluate('(data)=>AdventureEngine.shortestMaze(data)',data)
+            for move in moves:p.locator('#puzzleControls').get_by_role('button',name=move.capitalize(),exact=True).tap()
+            p.get_by_role('button',name='Check our destination',exact=True).tap()
+        else:raise AssertionError('Unsupported follow-up '+data['type'])
+        expect(p.locator('#next')).to_be_visible();p.locator('#next').tap()
     def test_all_24_rooms_touch_undo_reset_hint_guide_and_refresh(self):
         p=self.page
         p.goto(self.base+'#map')
@@ -97,9 +110,11 @@ class BonusMobileTests(unittest.TestCase):
         p.locator('#bonusHint').tap();p.locator('#bonusHint').tap();self.solve('rune-floor');p.locator('#bonusCheck').tap()
         expect(p.locator('#completionTitle')).to_have_text('Challenge complete!')
         expect(p.locator('#completionScreen')).to_be_visible()
-        expect(p.locator('#completionNextTitle')).to_contain_text('The Ghost Post Office')
+        expect(p.locator('#completionNextTitle')).to_contain_text('The fountain’s labels')
         p.reload()
         expect(p.locator('#completionScreen')).to_be_visible()
+        p.locator('#completionNext').tap();self.solve_followup();self.solve_followup()
+        expect(p.locator('#completionNextTitle')).to_contain_text('The Ghost Post Office')
         p.locator('#completionNext').tap()
         expect(p.locator('#bonusTitle')).to_contain_text('The Ghost Post Office')
         expect(p.locator('#bonusRoom')).to_be_visible()
@@ -107,6 +122,7 @@ class BonusMobileTests(unittest.TestCase):
         expect(p.locator('#campaignGrid button')).to_have_count(42)
         p.goto(self.base+'#adventure-42')
         p.locator('#bonusHint').tap();p.locator('#bonusHint').tap();self.solve('kingdom-split');p.locator('#bonusCheck').tap()
+        p.locator('#completionNext').tap();self.solve_followup();self.solve_followup()
         expect(p.locator('#completionNext')).to_be_hidden()
         p.locator('#completionChoose').tap()
         expect(p.locator('#chooseScreen')).to_be_visible()
@@ -222,9 +238,9 @@ class BonusMobileTests(unittest.TestCase):
         p.locator('#editProgress').tap();p.locator('#editAdventure').select_option('19')
         p.locator('#markAllDone').tap();p.locator('#saveCompletion').tap()
         p.locator('#confirmDialog button[value="cancel"]').tap();expect(p.locator('#totalStars')).to_have_text('39')
-        p.locator('#saveCompletion').tap();p.locator('#confirmAction').tap();expect(p.locator('#totalStars')).to_have_text('40')
+        p.locator('#saveCompletion').tap();p.locator('#confirmAction').tap();expect(p.locator('#totalStars')).to_have_text('42')
         select_file(saved);expect(p.locator('#confirmDialog')).to_be_visible();p.keyboard.press('Escape')
-        expect(p.locator('#confirmDialog')).not_to_be_visible();expect(p.locator('#totalStars')).to_have_text('40')
+        expect(p.locator('#confirmDialog')).not_to_be_visible();expect(p.locator('#totalStars')).to_have_text('42')
         p.locator('#editProgress').tap();p.locator('#editAdventure').select_option('19')
         p.locator('#markAllNotDone').tap();p.locator('#saveCompletion').tap();p.locator('#confirmAction').tap()
         expect(p.locator('#totalStars')).to_have_text('39')
@@ -237,6 +253,13 @@ class BonusMobileTests(unittest.TestCase):
         self.assertEqual(p.evaluate('JSON.parse(localStorage.getItem("legendary-adventurers-v1:profile:p2")).positions[3]'),1)
         self.assertEqual(p.evaluate('localStorage.getItem("legendary-adventurers-v1")'),original)
 
+    def test_blue_crystal_requires_a_typed_number_without_multiple_choice_answers(self):
+        p=self.page;p.goto(self.base+'#adventure-1')
+        expect(p.locator('#answer')).to_be_visible();expect(p.locator('.number-choices')).to_have_count(0)
+        expect(p.locator('#puzzleControls button')).to_have_count(1)
+        answer=p.evaluate("""()=>{const s=JSON.parse(localStorage.getItem('legendary-adventurers-v1')),c=AdventureCatalog.campaigns.find(c=>c.id===1);return AdventureGenerator.puzzle(s,c,0,s.difficulty).answer;}""")
+        p.locator('#answer').fill(str(answer));p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).to_be_visible()
+
     def test_solo_birthday_typed_and_card_answers_and_seeded_pose_choices(self):
         p=self.page;p.goto(self.base+'#home')
         p.evaluate("""()=>{let s=AdventureEngine.fresh();const c=AdventureCatalog.campaigns.find(c=>c.id===1);s.active=1;s.runs[1]='classic';for(let i=0;i<2;i++)s=AdventureEngine.complete(s,1,i,c.scenes[i].reward);s.positions[1]=2;localStorage.setItem('legendary-adventurers-v1',JSON.stringify(s));}""")
@@ -244,7 +267,7 @@ class BonusMobileTests(unittest.TestCase):
         expect(p.locator('#puzzleHeading')).to_have_text('YOUR CHALLENGE')
         p.locator('#birthdayMonth').select_option('9');p.locator('#birthdayNumber').fill('8');p.locator('#birthdayOrder').fill('2, 3, 9')
         p.get_by_role('button',name='Check birthday line',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
-        p.locator('.month-number-choices').get_by_role('button',name='9',exact=True).tap()
+        expect(p.locator('.month-number-choices')).to_have_count(0);p.locator('#birthdayNumber').fill('9')
         p.locator('#birthdayOrder').fill('9, 3, 2');p.get_by_role('button',name='Check birthday line',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
         p.get_by_role('button',name='Clear line',exact=True).tap()
         for ident in ['mia','leo','you']:p.locator(f'[data-person="{ident}"]').tap()

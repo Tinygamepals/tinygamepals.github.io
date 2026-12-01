@@ -40,7 +40,7 @@ profile p1; namespace p2/p3 progress. Bind storage to the page's selected profil
 so another tab cannot redirect writes. Resets must affect only the selected
 profile. Never overwrite an occupied slot when creating/recovering profiles.
 
-Scoring: each solved puzzle challenge earns exactly one star (117 total across
+Scoring: each solved puzzle challenge earns exactly one star (149 total across
 42 adventures). Keep the existing challenge/adventure terminology. Preserve legacy
 weighted checkpoint ledgers without rewriting saves. Validation uses their original
 weights, while displayed stars count solved challenges, including partial adventures.
@@ -65,3 +65,19 @@ its number, and two pretend teammates (February/March), accepting tied months.
 Non-physical activities support typed or tapped responses where practical; pose
 activities offer three seeded, specific, seated-friendly pose cards. Never fill
 answers from hints, reset existing completions, or reroll pose choices on reload.
+
+Adventure lengths: preserve the original 18 longer adventures. Keep 8 of the added
+24 as one-challenge adventures; the other 16 have three challenges. Stable IDs and
+original first puzzles stay intact. New follow-ups append scene indices 1/2; their
+internal checkpoint weights are zero to preserve historical validation totals,
+while each still earns one visible star. Old completed versions stay completed
+and gain the appended checkpoints on restore. A newly completed first puzzle
+must remain partial until both follow-ups are finished. Board catalogVersion 2
+distinguishes new first-puzzle saves from legacy whole-adventure completions.
+
+Number/math questions, including Blue Crystal patterns, must require typed answers
+without multiple-choice answer suggestions. Keep selection for months, poses and
+questions whose actual mechanic is a choice; a code digit keypad is still allowed.
+
+Birthday month numbers must also be typed, with no month-number choice buttons.
+The month itself may be selected and the ordering task may use person cards.

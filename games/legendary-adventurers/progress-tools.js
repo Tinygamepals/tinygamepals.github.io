@@ -7,7 +7,7 @@ function validate(text,E,C,B){
  if(!file||file.format!==FORMAT||file.version!==1)throw Error('Choose a Legendary Adventurers progress export.');
  const main=E.restore(JSON.stringify(file.main),C.campaigns);if(!main)throw Error('The adventure save in this file could not be validated. Your progress has not changed.');
  const boards=file.boards;if(!boards||boards.version!==1||!boards.entries||typeof boards.entries!=='object'||Array.isArray(boards.entries))throw Error('The puzzle-board save in this file could not be validated.');
- const clean={version:1,entries:{}};
+ const clean={version:1,entries:{}};if(boards.catalogVersion!==undefined){if(![1,2].includes(boards.catalogVersion))throw Error('Unsupported adventure catalog version.');clean.catalogVersion=boards.catalogVersion;}
  for(const [id,value]of Object.entries(boards.entries)){const p=C.rooms.find(p=>p.id===id),s=p&&B.restore(p,JSON.stringify(value));if(!s)throw Error('A saved puzzle board in this file could not be validated. Your progress has not changed.');clean.entries[id]=s;}
  return{main,boards:clean,profileName:Array.from(String(file.profileName||'Unnamed profile')).slice(0,48).join('')};
 }

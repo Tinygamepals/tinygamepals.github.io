@@ -3,6 +3,7 @@
 const original=typeof module!=='undefined'?require('./campaigns.js'):root.AdventureContent;
 const raw=typeof module!=='undefined'?require('./bonus-pack.js'):root.BonusPack;
 const registry=typeof module!=='undefined'?require('./bonus-registry.js'):root.BonusRegistry;
+const expansion=typeof module!=='undefined'?require('./adventure-expansion.js'):root.AdventureExpansion;
 const rooms=registry.create(raw),tierLabel=t=>t==='Expert'?'Expert 🔥':t==='Legendary'?'Legendary 🔥🔥':t;
 const stories={
 'rune-floor':['The Crooked Fountain','Professor Pickles lands beside a fountain whose floor has fallen apart. “My toothbrush cannot swim!” Help him rebuild the path before his floating toothbrush drifts away.','The rune fountain flows again. Pickles retrieves his toothbrush and crowns your team Keepers of the Crooked Fountain.'],
@@ -31,6 +32,7 @@ const stories={
 'kingdom-split':['The Lantern Garden Promise','Four families want matching gardens for the lantern festival. Each garden needs one lantern, and no square can be left out. Turn and flip the L shapes to make a fair plan.','Every family plants a matching lantern garden. At dusk, the four gardens glow together like one enormous welcome sign.']
 };
 const added=rooms.map((p,i)=>({id:19+i,title:stories[p.id][0],subtitle:p.title,icon:p.icon,color:['#497c78','#75609d','#a0753c','#477c9d'][i%4],rating:tierLabel(p.tier),tier:p.tier,max:3,guide:['Professor Pickles','Oliver the ghost','Mango the monkey','Detective Whiskers'][i%4],history:stories[p.id][1],ending:stories[p.id][2],reasoningID:p.id,scenes:[{id:p.id,title:stories[p.id][0],story:stories[p.id][1],after:stories[p.id][2],reward:3,puzzle:{type:'reasoning',roomID:p.id}}]})).filter(c=>rooms.find(p=>p.id===c.reasoningID).enabled);
+expansion.extend(added,original);
 // Keep persisted IDs stable; the array is a mixed display/recommendation order.
 const campaigns=[];let next=0;original.campaigns.forEach((c,i)=>{campaigns.push(c);if(added[next])campaigns.push(added[next++]);if(i%3===0&&added[next])campaigns.push(added[next++]);});while(next<added.length)campaigns.push(added[next++]);
 const api={campaigns,rooms,originalIDs:original.campaigns.map(c=>c.id),byRoom:id=>added.find(c=>c.reasoningID===id)};if(typeof module!=='undefined')module.exports=api;root.AdventureCatalog=api;

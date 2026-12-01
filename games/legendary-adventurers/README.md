@@ -39,7 +39,7 @@ story JSON remains documentation/test provenance, not a replacement progress fil
 Board reset and undo remain practice controls and keep earned stars.
 
 Each solved puzzle challenge earns one star, including challenges within an
-unfinished adventure. There are 117 challenges across the 42 adventures. Adventure
+unfinished adventure. There are 149 challenges across the 42 adventures. Adventure
 completion still requires finishing its story. Completing the academy continuation
 rescues 30 students, twelve spells, six abilities, and the headmaster.
 
@@ -176,7 +176,7 @@ competition branding is shown in the product.
 
 `adventure-catalog.js` combines the original 18 definitions with 24 certified
 reasoning adventures. Each addition has an original story, title, ending,
-interactive challenge worth one star. The maximum is 117 (93 original challenges + 24).
+interactive challenge worth one star. The maximum is 149 (93 original challenges + 56 across the added adventures).
 The home recommendation follows the mixed order, and every card uses the same
 navigation, stars and completion state. All adventures remain selectable.
 Original generated puzzles, saved IDs, and the Phoenix challenge stay
@@ -348,9 +348,9 @@ controls supersede the earlier preference against import/manual override.
 
 `solo-challenges.js` adapts the existing activity definitions at play time without
 changing adventure IDs, scene IDs, checkpoint weights or saved completions.
-The Red Crystal asks for a chosen birthday month, its numeric month number, and
+The Red Crystal asks for a chosen birthday month, its typed numeric month number, and
 a calendar-ordered line with two pretend teammates born in February and March.
-The month number can be typed or tapped; the line accepts month names/numbers or
+The month number must be typed, with no answer buttons; the line accepts month names/numbers or
 person-card taps, including ties when the player shares a teammate's month.
 Only the month is requested, never a day/year, and it stays in profile-local progress.
 
@@ -361,8 +361,29 @@ Menus are deterministically selected from the adventure's existing seed so reloa
 preserve the choices and resetting can create a fresh set. No camera or automatic
 physical assessment is used. Team play remains optional.
 
-Math questions offer typed answers and four numeric choices; codes add digit
-buttons; decision questions accept their existing choice buttons or a typed name
-(case-insensitive). Existing sequence/memory pads, grid inputs and interactive
+Math questions require typed answers without multiple-choice suggestions; codes add digit
+buttons; word-based decision questions accept their existing choice buttons or a typed name
+(case-insensitive). Numeric decisions and missing-number sequences require typing. Existing word-sequence/memory pads, grid inputs and interactive
 reasoning boards remain available. Hints stay strategy-only. Original generated
 math/clue seeds and existing progress files remain compatible.
+
+
+## Adventure length balance
+
+Eight of the 42 adventures remain short one-challenge journeys (about 19%).
+Sixteen formerly short adventures now have three challenges each. The original
+18 adventures retain all their existing questions and lengths. The catalog has
+149 possible stars, one per completed challenge. Each expanded journey starts
+with its original interactive reasoning board, followed by two themed challenges
+selected from navigation, memory, ordering, circuits, number grids, jug puzzles,
+number-card expressions, clue locks and direction/swap deduction.
+
+`adventure-expansion.js` appends stable follow-up scene IDs without replacing
+original questions. Existing completed versions remain completed. Their original
+checkpoint weights stay intact; appended internal checkpoints use weight zero
+for old save-total compatibility, and count as one visible star like every other
+checkpoint. On loading an old completion, the appended checkpoints and completed
+position are carried forward. New play saves board catalogVersion 2, so completing
+only the first board earns one star and does not incorrectly complete the whole
+three-challenge adventure. New and partial follow-ups keep progress through
+reload, profile switches, file import/export and manual completion edits.

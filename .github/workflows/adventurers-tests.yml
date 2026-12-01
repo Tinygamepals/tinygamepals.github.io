@@ -19,6 +19,7 @@ jobs:
       - run: node tests/legendary-adventurers/engine.test.cjs
       - run: node tests/legendary-adventurers/generator.test.cjs
       - run: node tests/legendary-adventurers/solo-challenges.test.cjs
+      - run: node tests/legendary-adventurers/adventure-expansion.test.cjs
       - run: node tests/legendary-adventurers/domain-recovery.test.cjs
       - run: node tests/legendary-adventurers/save-check.test.cjs
       - run: node tests/legendary-adventurers/progress-tools.test.cjs

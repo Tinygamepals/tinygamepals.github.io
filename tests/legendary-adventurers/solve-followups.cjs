@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict'),E=require('../../games/legendary-adventurers/engine.js'),G=require('../../games/legendary-adventurers/generator.js');
+function click(a,text){const b=a.$('puzzleControls').querySelectorAll('button').find(b=>b.textContent===text);assert(b,'Missing '+text);b.click();}
+function solve(a,c,i){const p=G.puzzle(JSON.parse(a.campaignBytes()),c,i,'explorer');if(['number','expression','code','sequence','memory'].includes(p.type)){if(p.type==='memory')click(a,'Hide and recall');const input=a.$('answer');input.value=p.type==='expression'?p.solution:['sequence','memory'].includes(p.type)?p.answer.join(' '):String(p.answer);input.emit('input');a.$('puzzleControls').querySelectorAll('form')[0].emit('submit');}
+ else if(['choice','logic'].includes(p.type))click(a,p.answers[0]);
+ else if(p.type==='maze'){for(const d of E.shortestMaze(p))click(a,d[0].toUpperCase()+d.slice(1));click(a,'Check our destination');}
+ else if(p.type==='jug'){for(const x of E.shortestJug())click(a,x.replace(' A',' big jug').replace(' B',' small jug'));click(a,'Check our measurement');}
+ else if(p.type==='grid'){a.$('puzzleControls').querySelectorAll('input').forEach((input,j)=>{if(!input.readOnly){input.value=String(p.answer[j]);input.emit('input');}});click(a,'Check the magic square');}
+ else if(p.type==='rotation'){p.initial.forEach((r,j)=>{for(let n=0;n<(p.answer[j]-r+4)%4;n++)a.$('puzzleControls').querySelectorAll('.tile')[j].click();});click(a,'Check the connection');}
+ else throw Error('Unsupported follow-up '+p.type);
+ assert.equal(a.$('next').hidden,false,c.id+':'+i);a.$('next').click();}
+function finish(a,c){if(c.scenes.length===1)return;a.$('completionNext').click();for(let i=1;i<c.scenes.length;i++)solve(a,c,i);}
+module.exports={solve,finish};

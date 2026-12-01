@@ -5,13 +5,12 @@ const status = document.querySelector('#status');
 const worksheets = document.querySelector('#worksheets');
 const activity = document.querySelector('#activity');
 const worksheetControls = document.querySelector('#worksheet-controls');
-const dictionaryCredit = document.querySelector('.dictionary-credit');
 const worksheetMode = document.querySelector('#worksheet-mode');
 const bundled = new Set(['走', '山', '水']);
 const dataCache = new Map();
 const entryBlankCount = 10;
 const traceCopyCount = 5;
-const maxEntries = 30;
+const maxEntries = 50;
 const maxStrokeBoxes = 14;
 
 function updateWorksheetMode() {
@@ -162,7 +161,6 @@ function updateActivity() {
   const isWorksheet = activity.value === 'worksheets';
   worksheets.hidden = !isWorksheet;
   worksheetControls.hidden = !isWorksheet;
-  dictionaryCredit.hidden = activity.value === 'dictation';
   status.textContent = '';
   practiceHistory.show(activity.value);
   pronunciation.show(activity.value);

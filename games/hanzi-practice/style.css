@@ -48,6 +48,9 @@ textarea { display: block; width: 100%; min-width: 0; border: 1px solid #798a80;
   overflow-wrap: anywhere;
   max-width: 100%;
 }
+#dictation-clue { margin-top: .55rem; padding: .55rem .75rem; border-left: .2rem solid #798a80; background: #f3f7f3; }
+#dictation-clue p + p { margin-top: .2rem; }
+#dictation-clue strong { margin-inline-end: .4rem; }
 #dictation-review { margin-top: .65rem; }
 #dictation-answers button[aria-pressed="true"] {
   background: #f9d9d7;

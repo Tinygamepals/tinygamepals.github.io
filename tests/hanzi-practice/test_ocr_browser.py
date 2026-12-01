@@ -60,7 +60,7 @@ class WorksheetOcrTest(unittest.TestCase):
             first_word,
         )
         expect(self.page.locator("#scan-count")).to_have_text(
-            f"{len(expected_words.split())} of 30 words"
+            f"{len(expected_words.split())} of 50 words"
         )
         self.page.get_by_role("button", name="Use words", exact=True).click()
         expect(self.page.locator("#characters")).to_have_value(expected_words)
@@ -76,7 +76,7 @@ class WorksheetOcrTest(unittest.TestCase):
         lines = review.input_value().splitlines()
         self.assertIn("字和笔画", lines[0])
         self.assertEqual(lines[1:], [" ".join(row) for row in HEIC_ROWS])
-        expect(self.page.get_by_role("button", name="Use words", exact=True)).to_be_disabled()
+        expect(self.page.get_by_role("button", name="Use words", exact=True)).to_be_enabled()
         self.use_words(review, "巴 头", " ".join(HEIC_ROWS[1]))
 
 

@@ -1,5 +1,5 @@
 const practiceVocabulary = new Map([
-  ['走', ['zǒu', 'to walk']], ['山', ['shān', 'mountain']], ['水', ['shuǐ', 'water']],
+  ['卜', ['bǔ', 'to tell the future']], ['走', ['zǒu', 'to walk']], ['山', ['shān', 'mountain']], ['水', ['shuǐ', 'water']],
   ['上山', ['shàng shān', 'to go up a mountain']], ['打', ['dǎ', 'to hit']], ['老虎', ['lǎo hǔ', 'tiger']],
   ['山水', ['shān shuǐ', 'mountains and rivers']],
   ['力', ['lì', 'strength']], ['气', ['qì', 'air']], ['力气', ['lì qi', 'strength']],
@@ -52,11 +52,11 @@ function toneMarks(pinyin) {
 
 let dictionaryRequest;
 
-async function loadVocabulary(items) {
-  const needed = new Set(items.flatMap(item => [item, ...Array.from(item)]));
-  for (const item of needed) if (practiceVocabulary.has(item)) needed.delete(item);
-  if (!needed.size) return new Map();
+function dictionaryMeaning(entry) {
+  return entry.english.find(gloss => !/^(?:variant of |old variant|surname |see |used in |CL:)/i.test(gloss));
+}
 
+function loadDictionary() {
   // CC-CEDICT, licensed CC BY-SA 4.0; see the dictionary attribution on the practice page.
   dictionaryRequest ??= fetch('https://cdn.jsdelivr.net/npm/cedict-json@1.3.20251213/cedict.json', {
     signal: AbortSignal.timeout(15000)
@@ -68,9 +68,17 @@ async function loadVocabulary(items) {
     throw error;
   });
 
+  return dictionaryRequest;
+}
+
+async function loadVocabulary(items) {
+  const needed = new Set(items.flatMap(item => [item, ...Array.from(item)]));
+  for (const item of needed) if (practiceVocabulary.has(item)) needed.delete(item);
+  if (!needed.size) return new Map();
+
   const vocabulary = new Map();
-  for (const entry of await dictionaryRequest) {
-    const meaning = entry.english.find(gloss => !/^(?:variant of |old variant|surname |see |used in |CL:)/i.test(gloss));
+  for (const entry of await loadDictionary()) {
+    const meaning = dictionaryMeaning(entry);
     if (!meaning) continue;
     for (const term of [entry.simplified, entry.traditional]) {
       if (needed.has(term) && !vocabulary.has(term)) {

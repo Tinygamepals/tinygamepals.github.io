@@ -19,6 +19,11 @@ function createPronunciationPractice(readEntries, saveRun) {
   const message = document.querySelector('#audio-status');
   const instructions = document.querySelector('#dictation-instructions');
   const progress = document.querySelector('#dictation-progress');
+  const clue = document.querySelector('#dictation-clue');
+  const cluePinyin = document.querySelector('#clue-pinyin');
+  const clueMeaning = document.querySelector('#clue-meaning');
+  const clueExample = document.querySelector('#clue-example');
+  const previous = document.querySelector('#dictation-previous');
   const next = document.querySelector('#dictation-next');
   const repeat = document.querySelector('#dictation-repeat');
   const edit = document.querySelector('#dictation-edit');
@@ -39,7 +44,10 @@ function createPronunciationPractice(readEntries, saveRun) {
     ? new Intl.Segmenter('zh-CN', { granularity: 'word' })
     : null;
   let remaining = [];
-  let currentWord;
+  let position = -1;
+  let clueRun = 0;
+  let clueVocabulary;
+  let clueCompounds;
   let dictationTotal = 0;
   let utterance;
 
@@ -106,6 +114,60 @@ function createPronunciationPractice(readEntries, saveRun) {
     return syllables.every(Boolean) ? syllables.join(' ') : '';
   }
 
+  function partsOf(word) {
+    return segmenter ? Array.from(segmenter.segment(word), item => item.segment) : Array.from(word);
+  }
+
+  function setClueText(element, text) {
+    element.textContent = text;
+    element.parentElement.hidden = !text;
+  }
+
+  function updateClue() {
+    const word = dictatedWords[position];
+    if (!word) {
+      clue.hidden = true;
+      return;
+    }
+    const definition = practiceVocabulary.get(word) ?? clueVocabulary?.get(word);
+    const pinyin = whiteEgretReading(word)?.pinyin ?? phraseReading(word, partsOf(word), clueVocabulary);
+    const meaning = definition?.[1] ?? '';
+    const sentence = dictationSentences.get(word);
+    const examples = dictationCompounds.get(word) ?? clueCompounds?.get(word);
+    const example = sentence ? maskDictationAnswer(sentence, word)
+      : Array.from(examples ?? [], item => maskDictationAnswer(item, word)).join('、');
+    setClueText(cluePinyin, pinyin);
+    setClueText(clueMeaning, maskDictationAnswer(meaning, word));
+    setClueText(clueExample, example);
+    clue.hidden = !pinyin && !meaning && !example;
+  }
+
+  function prepareClues(words) {
+    const run = ++clueRun;
+    clueVocabulary = undefined;
+    clueCompounds = undefined;
+    const terms = words.flatMap(word => practiceVocabulary.has(word) ? [word] : [word, ...partsOf(word)]);
+    loadVocabulary(terms).then(vocabulary => {
+      if (run !== clueRun) return;
+      clueVocabulary = vocabulary;
+      updateClue();
+    }).catch(() => {});
+    loadDictationCompounds(words).then(compounds => {
+      if (run !== clueRun) return;
+      clueCompounds = compounds;
+      updateClue();
+    }).catch(() => {});
+  }
+
+  function playDictationWord() {
+    progress.textContent = `Word ${position + 1} of ${dictationTotal}`;
+    previous.disabled = position === 0;
+    next.textContent = position + 1 < dictationTotal ? 'Next word' : 'Finish';
+    repeat.disabled = false;
+    updateClue();
+    speak([dictatedWords[position]]);
+  }
+
   function resetCopy() {
     copyVersion += 1;
     copyStatus.textContent = '';
@@ -128,7 +190,11 @@ function createPronunciationPractice(readEntries, saveRun) {
   function update() {
     stopSpeaking();
     remaining = [];
-    currentWord = undefined;
+    position = -1;
+    clueRun += 1;
+    clue.hidden = true;
+    previous.hidden = true;
+    previous.disabled = true;
     dictationTotal = 0;
     resetAnswers();
     listEditor.hidden = false;
@@ -156,9 +222,7 @@ function createPronunciationPractice(readEntries, saveRun) {
       pinyin.className = 'word-pinyin';
       pinyin.lang = 'zh-Latn';
       pinyin.setAttribute('aria-hidden', 'true');
-      const parts = segmenter
-        ? Array.from(segmenter.segment(word), item => item.segment)
-        : Array.from(word);
+      const parts = partsOf(word);
       const contextReading = whiteEgretReading(word);
       pinyin.textContent = contextReading?.pinyin ?? phraseReading(word, parts);
       if (!contextReading && !practiceVocabulary.has(word)) missingPinyin.push({ word, parts, label: pinyin });
@@ -186,8 +250,14 @@ function createPronunciationPractice(readEntries, saveRun) {
     update();
   }
 
+  previous.addEventListener('click', () => {
+    if (position <= 0) return;
+    position -= 1;
+    playDictationWord();
+  });
+
   next.addEventListener('click', () => {
-    if (!currentWord) {
+    if (position < 0) {
       const words = readEntries();
       remaining = [...new Set(words)];
       dictationTotal = remaining.length;
@@ -197,26 +267,31 @@ function createPronunciationPractice(readEntries, saveRun) {
       listEditor.hidden = true;
       historyPanel.hidden = true;
       instructions.hidden = false;
+      previous.hidden = false;
       edit.hidden = false;
-    } else if (!remaining.length) {
+      prepareClues(remaining);
+    } else if (position + 1 === dictationTotal) {
       stopSpeaking();
       instructions.hidden = true;
       progress.textContent = '🎉 Congrats! You finished the dictation!';
       message.textContent = '';
-      currentWord = undefined;
+      position = -1;
+      clueRun += 1;
+      clue.hidden = true;
+      previous.hidden = true;
       repeat.disabled = true;
       next.textContent = 'Start again';
       checkAnswers.hidden = false;
       return;
     }
 
-    const index = Math.floor(Math.random() * remaining.length);
-    [currentWord] = remaining.splice(index, 1);
-    dictatedWords.push(currentWord);
-    progress.textContent = `Word ${dictatedWords.length} of ${dictationTotal}`;
-    next.textContent = remaining.length ? 'Next word' : 'Finish';
-    repeat.disabled = false;
-    speak([currentWord]);
+    position += 1;
+    if (position === dictatedWords.length) {
+      const index = Math.floor(Math.random() * remaining.length);
+      const [word] = remaining.splice(index, 1);
+      dictatedWords.push(word);
+    }
+    playDictationWord();
   });
 
   checkAnswers.addEventListener('click', () => {
@@ -259,7 +334,7 @@ function createPronunciationPractice(readEntries, saveRun) {
       copyStatus.textContent = 'Select and copy these missed words.';
     }
   });
-  repeat.addEventListener('click', () => speak([currentWord]));
+  repeat.addEventListener('click', () => speak([dictatedWords[position]]));
   edit.addEventListener('click', () => {
     update();
     input.focus();

@@ -4,15 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Chinese Character Practice · Tiny Game Pals</title>
-  <link rel="stylesheet" href="./style.css?v=24">
-  <script src="./vocabulary.js?v=3" defer></script>
-  <script src="./pronunciation.js?v=12" defer></script>
+  <link rel="stylesheet" href="./style.css?v=25">
+  <script src="./vocabulary.js?v=4" defer></script>
+  <script src="./dictation-clues.js" defer></script>
+  <script src="./pronunciation.js?v=13" defer></script>
   <script src="./history.js" defer></script>
   <script type="importmap">
     {"imports":{"onnxruntime-web":"https://esm.sh/onnxruntime-web@1.17.3"}}
   </script>
   <script src="./scan-word-list.js?v=5" defer></script>
-  <script src="./app.js?v=17" defer></script>
+  <script src="./app.js?v=18" defer></script>
 </head>
 <body>
   <main>
@@ -38,7 +39,7 @@
             </button>
             <input type="file" id="word-list-image" accept="image/*" hidden>
           </div>
-          <p class="hint" id="list-help">Enter up to 30 characters or words, separated by spaces, commas, or new lines.</p>
+          <p class="hint" id="list-help">Enter up to 50 characters or words, separated by spaces, commas, or new lines.</p>
           <p id="scan-status" role="status"></p>
           <div id="scan-results" hidden>
             <label for="scan-words">Detected Chinese words</label>
@@ -73,9 +74,15 @@
       <div id="dictation" hidden>
         <p id="dictation-progress" role="status"></p>
         <p id="dictation-instructions">Listen and write the word. Select Next word when you’re ready.</p>
+        <div id="dictation-clue" hidden aria-label="Dictation clues">
+          <p hidden><strong>Pinyin</strong> <span id="clue-pinyin" lang="zh-Latn"></span></p>
+          <p hidden><strong>Meaning</strong> <span id="clue-meaning"></span></p>
+          <p hidden><strong>Example</strong> <span id="clue-example" lang="zh-CN"></span></p>
+        </div>
         <div class="actions">
-          <button type="button" id="dictation-next">Start dictation</button>
+          <button type="button" id="dictation-previous" hidden disabled>Previous</button>
           <button type="button" id="dictation-repeat" disabled>Repeat word</button>
+          <button type="button" id="dictation-next">Start dictation</button>
           <button type="button" id="dictation-edit" hidden>Back to word list</button>
           <button type="button" id="check-answers" aria-controls="dictation-review" aria-expanded="false" hidden>Check answers</button>
         </div>

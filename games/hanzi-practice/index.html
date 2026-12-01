@@ -50,13 +50,13 @@
     <section id="audio-controls" aria-label="Pronunciation practice" hidden>
       <div id="dictation" hidden>
         <p id="dictation-instructions">Listen and write the word. Select Next word when you’re ready.</p>
+        <p id="dictation-progress" role="status"></p>
         <div class="actions">
           <button type="button" id="dictation-next">Start dictation</button>
           <button type="button" id="dictation-repeat" disabled>Repeat word</button>
           <button type="button" id="dictation-edit" hidden>Back to word list</button>
           <button type="button" id="check-answers" aria-controls="dictation-review" aria-expanded="false" hidden>Check answers</button>
         </div>
-        <p id="dictation-progress" role="status"></p>
         <div id="dictation-review" hidden>
           <p>Tap the words you missed to copy to clipboard.</p>
           <ol id="dictation-answers" role="list" aria-label="Answers in listening order" lang="zh-CN"></ol>

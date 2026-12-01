@@ -21,6 +21,7 @@ textarea { display: block; width: 100%; min-width: 0; border: 1px solid #798a80;
 .worksheet-mode select { max-width: 100%; color: inherit; background: white; border: 1px solid #798a80; }
 #activity { max-width: 100%; margin-bottom: .75rem; color: inherit; background: white; border: 1px solid #798a80; }
 #list-help { margin-top: .4rem; }
+#scan-results:not([hidden]) + #list-help { display: none; }
 .word-entry { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .4rem; align-items: start; }
 #scan-word-list { display: grid; place-items: center; width: 2.75rem; padding: 0; color: #315746; background: white; }
 #scan-status:not(:empty) { margin-block: .45rem; }

@@ -232,7 +232,7 @@ function initializeWordScan(input, maxEntries) {
       const words = updateSelection();
       results.hidden = !review.value;
       message.textContent = words.length
-        ? 'Edit the list, or highlight just the words you want to use.'
+        ? 'Edit the list, or select just the words you want to use, then click the Use words button.'
         : 'No Chinese words found. Try another photo or enter the words yourself.';
     } catch {
       message.textContent = 'Could not scan this photo. Try a clear JPG or PNG and check your connection.';

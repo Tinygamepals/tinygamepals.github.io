@@ -70,8 +70,8 @@ Adventure lengths: preserve the original 18 longer adventures. Keep 8 of the add
 24 as one-challenge adventures; the other 16 have three challenges. Stable IDs and
 original first puzzles stay intact. New follow-ups append scene indices 1/2; their
 internal checkpoint weights are zero to preserve historical validation totals,
-while each still earns one visible star. Old completed versions stay completed
-and gain the appended checkpoints on restore. A newly completed first puzzle
+while each still earns one visible star. Old one-question versions retain only their first star and become in progress
+at the first new challenge. Never grant appended completion credit automatically. A newly completed first puzzle
 must remain partial until both follow-ups are finished. Board catalogVersion 2
 distinguishes new first-puzzle saves from legacy whole-adventure completions.
 
@@ -81,3 +81,9 @@ questions whose actual mechanic is a choice; a code digit keypad is still allowe
 
 Birthday month numbers must also be typed, with no month-number choice buttons.
 The month itself may be selected and the ordering task may use person cards.
+
+Expanded progress correction version 1 removes earlier auto-granted follow-up
+checkpoints without attempt evidence and removes stale whole-adventure completion
+flags. Keep earned follow-up checkpoints, seeds, hints and original first stars.
+Back up the selected profile before persisting a correction. New manual edits
+record explicit per-challenge completion markers; do not undo those on reload.

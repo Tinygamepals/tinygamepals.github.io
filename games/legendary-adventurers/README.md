@@ -46,8 +46,8 @@ rescues 30 students, twelve spells, six abilities, and the headmaster.
 Old weighted checkpoint values are retained unchanged for save compatibility.
 They no longer determine displayed stars; historic completed adventures count all
 their challenges. Saves from both the original scoring and the reverted
-one-star-per-adventure release load without changing completed IDs, positions,
-seeds, hints, boards, or profile keys. Unreadable saves are protected from automatic
+one-star-per-adventure release retain earned checkpoints, seeds, hints, boards and
+profile keys. Expanded adventures are in progress until all their questions are done. Unreadable saves are protected from automatic
 overwriting; only a confirmed profile reset permits replacing them.
 
 ## Ten new original adventures
@@ -379,11 +379,28 @@ selected from navigation, memory, ordering, circuits, number grids, jug puzzles,
 number-card expressions, clue locks and direction/swap deduction.
 
 `adventure-expansion.js` appends stable follow-up scene IDs without replacing
-original questions. Existing completed versions remain completed. Their original
+original questions. Previously finished one-question versions now keep one star and become in progress. Their original
 checkpoint weights stay intact; appended internal checkpoints use weight zero
 for old save-total compatibility, and count as one visible star like every other
-checkpoint. On loading an old completion, the appended checkpoints and completed
-position are carried forward. New play saves board catalogVersion 2, so completing
+checkpoint. On loading an old one-question completion, no appended checkpoints are granted;
+the adventure resumes at the first new question. New play saves board catalogVersion 2, so completing
 only the first board earns one star and does not incorrectly complete the whole
 three-challenge adventure. New and partial follow-ups keep progress through
 reload, profile switches, file import/export and manual completion edits.
+
+
+## Correcting expansion credit
+
+`expandedProgressVersion: 1` distinguishes corrected saves from the earlier release
+that automatically credited both new questions. Original one-question completions
+now retain their first checkpoint/star and resume at question two. Old automatic
+follow-up checkpoints are removed when they have no recorded attempt or explicit
+manual completion marker; follow-ups with attempt evidence are preserved. A stale
+whole-adventure completion flag is cleared if any question remains unfinished.
+New manual edits record `manualCompletions` so deliberate done/not-done choices
+remain stable. Save-file import and old-domain recovery apply the same rule.
+
+Before the game persists an automatic correction, it keeps the previous main and
+board records at `legendary-adventurers-expanded-progress-backup-v1:profile:<id>`.
+The correction is bound to the selected profile and verifies the written copy.
+Other profiles, original story checkpoints, seeds, hints and saved boards are kept.

@@ -1,9 +1,11 @@
 (function(){
 'use strict';
 const E=window.AdventureEngine,G=window.AdventureGenerator,{campaigns}=window.AdventureCatalog,$=id=>document.getElementById(id),KEY='legendary-adventurers-v1';
-let state=E.fresh(),storageOK=true,saveBlocked=false,pending=null,speaking=false,completionStep=false;
-try{const raw=window.AdventureProfiles.storage.getItem(KEY);if(raw){const restored=E.restore(raw,campaigns);if(restored)state=restored;else{saveBlocked=true;$('storageNotice').textContent='Your saved progress could not be loaded. It has been kept unchanged; saving is paused to protect it.';}}}catch(_){storageOK=false;}
+let state=E.fresh(),storageOK=true,saveBlocked=false,pending=null,speaking=false,completionStep=false,expansionRaw=null,expansionError='';
+try{const raw=window.AdventureProfiles.storage.getItem(KEY);if(raw){const restored=E.restore(raw,campaigns);if(restored){state=restored;const old=JSON.parse(raw);if(old.completed.some(id=>!restored.completed.includes(id))||Object.keys(old.ledger).some(k=>!(k in restored.ledger)))expansionRaw=raw;}else{saveBlocked=true;$('storageNotice').textContent='Your saved progress could not be loaded. It has been kept unchanged; saving is paused to protect it.';}}}catch(_){storageOK=false;}
 G.migrate(state,campaigns);
+if(expansionRaw!==null){try{window.AdventureProfiles.storage.repairExpansion(JSON.stringify(state),expansionRaw);$('storageNotice').textContent='Expanded adventures updated: your first challenge keeps its star, and the new challenges are ready to play.';}catch(e){saveBlocked=true;storageOK=false;expansionError=e.message;$('storageNotice').textContent=expansionError;}}
+
 function save(){if(saveBlocked)return;try{window.AdventureProfiles.storage.setItem(KEY,JSON.stringify(state));}catch(_){storageOK=false;}$('storageNotice').textContent=storageOK?'':'Progress cannot be saved in this browser right now. You can still play until you leave the page.';}
 function node(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
 function button(text,action,cls='secondary'){const b=node('button',text,cls);b.type='button';b.addEventListener('click',action);return b;}
@@ -32,7 +34,7 @@ function renderMap(){refreshStars();const selected=state.completed.includes(stat
  $('adventureSummary').textContent=`${campaigns.filter(c=>state.completed.includes(c.id)).length} of ${campaigns.length} completed · ${campaigns.filter(c=>!state.completed.includes(c.id)).length} remaining`;const grid=$('campaignGrid');grid.replaceChildren();for(const c of campaigns){const earned=E.stars(state,c.id),done=state.completed.includes(c.id),started=earned>0||!!state.positions[c.id];const card=button('',()=>openCampaign(c.id),'world-card');card.setAttribute('data-adventure-id',String(c.id));card.style.setProperty('--accent',c.color);if(done)card.classList.add('is-complete');card.setAttribute('aria-label',`${c.title}, ${c.rating}, ${earned} of ${c.scenes.length} stars. ${done?'Completed — view ending':started?'Continue':'Begin adventure'}`);
  const cover=node('span',undefined,'world-cover'),status=node('span',done?'✅':started?'In progress':'Not started','world-status');if(done){status.setAttribute('role','img');status.setAttribute('aria-label','Completed');}cover.append(node('span',c.icon,'world-emoji'),status);
  const copy=node('span',undefined,'world-content'),foot=node('span',undefined,'world-footer');copy.append(node('span',c.title,'world-title'),node('span',c.rating,'adventure-rating'),node('span',c.subtitle,'world-description'));foot.append(node('span',`${earned} / ${c.scenes.length} stars`),node('span',done?'✓ Completed':started?'Continue':'Begin',done?'world-completion':''));copy.append(foot);card.append(cover,copy);grid.append(card);}}
-function importReasoningCompletions(){let changed=false;const legacy=new Set((window.ReasoningAdventures.legacyCompletedIDs?.()||[]));for(const id of window.ReasoningAdventures.completedIDs()){const c=window.AdventureCatalog.byRoom(id);if(c&&!(E.sceneKey(c.id,0)in state.ledger)){state=E.complete(state,c.id,0,3);if(c.scenes.length===1||legacy.has(id)){c.scenes.slice(1).forEach((scene,i)=>state=E.complete(state,c.id,i+1,scene.reward));state.positions[c.id]=c.scenes.length;if(!state.completed.includes(c.id))state.completed.push(c.id);}else state.positions[c.id]=0;changed=true;}}return changed;}
+function importReasoningCompletions(){let changed=false;for(const id of window.ReasoningAdventures.completedIDs()){const c=window.AdventureCatalog.byRoom(id);if(c&&!(E.sceneKey(c.id,0)in state.ledger)){state=E.complete(state,c.id,0,c.scenes[0].reward);state.positions[c.id]=1;if(c.scenes.length===1&&!state.completed.includes(c.id))state.completed.push(c.id);changed=true;}}return changed;}
 $('resetAll').addEventListener('click',()=>ask('Reset this profile?',`This clears ${window.AdventureProfiles.current().name}’s adventure stars and puzzles. Other profiles and games are unaffected.`,()=>{window.ReasoningAdventures.resetAll();state=E.fresh();saveBlocked=false;save();showHome();}));
 $('backMap').addEventListener('click',()=>showMap());
 $('backHome').addEventListener('click',()=>showHome());
@@ -110,7 +112,7 @@ window.AdventureProgress={
  snapshot(){if(saveBlocked)throw Error('The current save could not be loaded. Export is paused to protect that save.');return window.ProgressTools.pack(state,window.ReasoningAdventures.snapshot(),window.AdventureProfiles.current().name);},
  replace(file){const next=window.ProgressTools.validate(JSON.stringify(file),E,window.AdventureCatalog,window.BonusEngine);G.migrate(next.main,campaigns);window.AdventureProfiles.storage.replace(JSON.stringify(next.main),JSON.stringify(next.boards));state=next.main;window.ReasoningAdventures.replace(next.boards);saveBlocked=false;storageOK=true;$('storageNotice').textContent='';showHome();}
 };
-if(!storageOK)$('storageNotice').textContent='Progress cannot be saved in this browser right now. You can still play until you leave the page.';
+if(!storageOK&&!expansionError)$('storageNotice').textContent='Progress cannot be saved in this browser right now. You can still play until you leave the page.';
 if(importReasoningCompletions())save();
 route();
 })();

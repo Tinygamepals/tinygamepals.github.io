@@ -27,7 +27,7 @@ const strategies={
  latin_grid:['Find a row or column with very few empty panes.','Cross out symbols already used in both that row and that column. Keep the etched clues unchanged.'],
  set_deduction:['Test one candidate map against every other copy.','A candidate must satisfy every comparison; a single failed comparison rules it out.']
 };
-function hints(p){if(p.mechanic)return [...(strategies[p.mechanic]||['Try a small example before committing to a plan.','Check each rule separately, then combine the rules.'])];
+function hints(p){if(p.audit?.kind==='order')return ['Place any fixed first or last item, then keep the immediately-following pair together.','Try the remaining positions and check every clue, especially restrictions about neighbors.'];if(p.audit?.kind==='turns')return ['Point a finger in the starting direction. Rotate it once for each turn without moving forward.','Left and right are relative to the direction you are facing after the previous turn.'];if(p.audit?.kind==='swaps')return ['Track the same two seats through every swap.','Compare a pair of swaps with a single swap before counting the full set.'];if(p.mechanic)return [...(strategies[p.mechanic]||['Try a small example before committing to a plan.','Check each rule separately, then combine the rules.'])];
  switch(p.type){
  case'birthday':return ['Count the months from January to find your month’s number.','Compare the three months from the start of the year. Matching months may stand next to one another.'];
  case'poses':return ['Read one pose card and copy its small movements. Seated movements count.','Choose a different card if you prefer, then try its exact instructions.'];

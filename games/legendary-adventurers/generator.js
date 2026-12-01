@@ -7,6 +7,7 @@ function random(seed){let h=2166136261;for(const c of seed)h=Math.imul(h^c.charC
 function migrate(state,campaigns){if(!state.runs||typeof state.runs!=='object'||Array.isArray(state.runs))state.runs={};for(const c of campaigns){if(!state.runs[c.id]&&(state.positions[c.id]>0||[state.ledger,state.locals,state.hints].some(obj=>Object.keys(obj).some(k=>k.startsWith(c.id+':')))))state.runs[c.id]='classic';}return state;}
 function ensureRun(state,c){if(!state.runs)state.runs={};if(!state.runs[c])state.runs[c]={version:1,seed:newSeed()};}
 function make(base,c,index,seed){
+ if(base.fixed)return {...structuredClone(base),generated:false};
  const p=structuredClone(base),rng=random(`${seed}|${c.id}:${index}|${base.type}|v1`),int=(a,b)=>a+Math.floor(rng()*(b-a+1)),pick=a=>a[int(0,a.length-1)],shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=int(0,i);[a[i],a[j]]=[a[j],a[i]];}return a;};
  const id=c.scenes[index].id,tag=`${c.id}:${id}`;
  const number=(prompt,answer,hints)=>Object.assign(p,{prompt,answer,hints,solution:String(answer)});

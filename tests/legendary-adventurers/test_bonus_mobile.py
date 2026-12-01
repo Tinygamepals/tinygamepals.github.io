@@ -287,6 +287,29 @@ class BonusMobileTests(unittest.TestCase):
         expect(p.locator(f'[data-pose="{chosen}"]')).to_have_attribute('aria-pressed','true')
         p.get_by_role('button',name='I tried this pose',exact=True).tap();expect(p.locator('#next')).to_be_visible()
 
+    def test_expansion_credit_correction_preserves_one_star_and_resumes_question_two(self):
+        p=self.page;p.goto(self.base+'#home')
+        saved=p.evaluate("""()=>{let s=AdventureEngine.fresh();delete s.expandedProgressVersion;s.active=19;s.ledger={'19:0':3,'19:1':0,'19:2':0};s.completed=[19];s.positions[19]=3;s.runs[19]={version:1,seed:'existing-seed'};s.hints['19:0']=2;const source=JSON.stringify(s),other=JSON.stringify(AdventureEngine.importHistory());localStorage.setItem('legendary-adventurers-v1',source);localStorage.setItem('legendary-adventurers-v1:profile:p2',other);localStorage.setItem('legendary-adventurers-profiles-v1',JSON.stringify({version:1,active:'p1',profiles:[{id:'p1',name:'Player 1'},{id:'p2',name:'Mia'}]}));return {source,other};}""")
+        p.reload();expect(p.locator('#totalStars')).to_have_text('1')
+        backup=p.evaluate('localStorage.getItem("legendary-adventurers-expanded-progress-backup-v1:profile:p1")')
+        self.assertEqual(json.loads(backup)['main'],saved['source'])
+        p.evaluate("location.hash='#map'")
+        card=p.locator('[data-adventure-id="19"]')
+        expect(card.locator('.world-status')).to_have_text('In progress')
+        expect(card.locator('.world-footer')).to_contain_text('1 / 3 stars')
+        expect(card).not_to_have_class('world-card is-complete')
+        card.tap();expect(p.locator('#sceneTitle')).to_have_text('The fountain’s labels')
+        expect(p.locator('#completionScreen')).not_to_be_visible()
+        p.reload();expect(p.locator('#sceneTitle')).to_have_text('The fountain’s labels')
+        self.assertEqual(p.evaluate('localStorage.getItem("legendary-adventurers-expanded-progress-backup-v1:profile:p1")'),backup)
+        self.solve_followup();expect(p.locator('#totalStars')).to_have_text('2')
+        p.reload();expect(p.locator('#totalStars')).to_have_text('2')
+        self.solve_followup();expect(p.locator('#totalStars')).to_have_text('3')
+        expect(p.locator('#completionScreen')).to_be_visible()
+        p.reload();expect(p.locator('#totalStars')).to_have_text('3')
+        expect(p.locator('#completionScreen')).to_be_visible()
+        self.assertEqual(p.evaluate('localStorage.getItem("legendary-adventurers-v1:profile:p2")'),saved['other'])
+
     def test_small_screen_folding_latin_and_trade_targets(self):
         p=self.page
         for width in [320,390,768]:

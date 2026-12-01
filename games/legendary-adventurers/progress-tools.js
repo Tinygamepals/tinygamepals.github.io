@@ -16,9 +16,10 @@ function completion(main,c){return c.scenes.map((_,i)=>`${c.id}:history`in main.
 function edit(main,boards,c,flags){
  if(!Array.isArray(flags)||flags.length!==c.scenes.length||flags.some(v=>typeof v!=='boolean'))throw Error('Choose a completion status for each challenge.');
  const next=structuredClone(main),nextBoards=structuredClone(boards),prefix=c.id+':';
+ next.expandedProgressVersion=1;next.manualCompletions={...(next.manualCompletions||{})};
  // Expand historical completions into the same original checkpoints used by normal play.
  delete next.ledger[prefix+'history'];
- c.scenes.forEach((scene,i)=>{const key=prefix+i;if(flags[i])next.ledger[key]=scene.reward;else delete next.ledger[key];});
+ c.scenes.forEach((scene,i)=>{const key=prefix+i;if(flags[i]){next.ledger[key]=scene.reward;next.manualCompletions[key]=true;}else{delete next.ledger[key];delete next.manualCompletions[key];}});
  next.defects=next.defects.filter(key=>!c.scenes.some((_,i)=>!flags[i]&&key===prefix+i));
  next.completed=next.completed.filter(id=>id!==c.id);const first=flags.indexOf(false);
  if(first===-1){next.completed.push(c.id);next.positions[c.id]=c.scenes.length;}else next.positions[c.id]=first;

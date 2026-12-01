@@ -27,6 +27,13 @@ function create(raw){
   try{raw.setItem(keys[1],boards);raw.setItem(keys[0],main);if(raw.getItem(keys[0])!==main||raw.getItem(keys[1])!==boards)throw Error('Save verification failed');}
   catch(_){let restored=true;keys.forEach((key,i)=>{try{if(before[i]===null)raw.removeItem(key);else raw.setItem(key,before[i]);}catch(_){restored=false;}});throw Error(restored?'The change could not be saved. Your previous progress was restored.':'The change could not finish. Your previous progress is kept in this profile’s backup.');}
  };
+ storage.repairExpansion=function(main,expected){
+  const key=keyFor(BASES[0],bound),before=raw.getItem(key),backup=`legendary-adventurers-expanded-progress-backup-v1:profile:${bound}`;
+  if(before!==expected)throw Error('Your save changed in another tab. Reload before updating expanded progress.');
+  if(raw.getItem(backup)===null)raw.setItem(backup,JSON.stringify({version:1,main:before,boards:raw.getItem(keyFor(BASES[1],bound))}));
+  try{raw.setItem(key,main);if(raw.getItem(key)!==main)throw Error('Save verification failed');}
+  catch(_){try{if(before===null)raw.removeItem(key);else raw.setItem(key,before);}catch(_){}throw Error('The corrected progress could not be saved. Your previous save is kept in this profile’s expansion backup.');}
+ };
  return{
   storage,keyFor,metadataKey:META,
   current(){return {...meta.profiles.find(p=>p.id===bound)};},

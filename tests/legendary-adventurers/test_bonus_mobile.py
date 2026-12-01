@@ -155,6 +155,20 @@ class BonusMobileTests(unittest.TestCase):
         self.assertEqual(p.evaluate('localStorage.getItem("legendary-adventurers-v1")'),raw)
         p.reload();self.assertEqual(p.evaluate('localStorage.getItem("legendary-adventurers-v1")'),raw)
 
+    def test_save_check_reads_existing_progress_without_any_storage_writes(self):
+        p=self.page;p.goto(self.base+'save-check.html')
+        expect(p.locator('#saveSummary')).to_contain_text('No Player 1 save')
+        raw=p.evaluate('JSON.stringify(AdventureEngine.importHistory())')
+        p.evaluate('(raw)=>localStorage.setItem("legendary-adventurers-v1",raw)',raw)
+        self.context.add_init_script("for(const method of ['setItem','removeItem','clear'])Storage.prototype[method]=function(){throw Error('Save check attempted a storage write')}")
+        p.reload();expect(p.locator('#saveSummary')).to_contain_text('39 stars and 7 completed adventures')
+        report=json.loads(p.locator('#saveReport').input_value())
+        self.assertEqual(report['profiles'][0]['main']['positions']['8'],6)
+        p.locator('#refreshReport').tap();p.locator('#copyReport').tap()
+        expect(p.locator('#copyStatus')).to_contain_text('report',ignore_case=True)
+        self.assertEqual(p.evaluate('localStorage.getItem("legendary-adventurers-v1")'),raw)
+        self.assertIsNone(p.evaluate('localStorage.getItem("legendary-adventurers-profiles-v1")'))
+
     def test_small_screen_folding_latin_and_trade_targets(self):
         p=self.page
         for width in [320,390,768]:

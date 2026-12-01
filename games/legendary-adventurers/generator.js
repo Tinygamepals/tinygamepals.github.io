@@ -1,6 +1,6 @@
 (function(root){
 'use strict';
-const E=typeof module!=='undefined'?require('./engine.js'):root.AdventureEngine;
+const E=typeof module!=='undefined'?require('./engine.js'):root.AdventureEngine,S=typeof module!=='undefined'?require('./solo-challenges.js'):root.SoloChallenges;
 let nonce=0;
 function newSeed(){const bytes=new Uint32Array(4);if(root.crypto?.getRandomValues)root.crypto.getRandomValues(bytes);else for(let i=0;i<4;i++)bytes[i]=Math.floor(Math.random()*4294967296);return `${Date.now().toString(36)}-${++nonce}-${Array.from(bytes,n=>n.toString(36)).join('-')}`;}
 function random(seed){let h=2166136261;for(const c of seed)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h+=0x6D2B79F5;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296;};}
@@ -62,6 +62,6 @@ function make(base,c,index,seed){
  if(p.type==='choice'&&p.options)p.options=shuffle(p.options);
  p.generated=JSON.stringify(p)!==JSON.stringify(base);return p;
 }
-function puzzle(state,c,index,mode){const base=mode==='challenge'&&c.scenes[index].challenge?c.scenes[index].challenge:c.scenes[index].puzzle;const run=state.runs?.[c.id];return !run||run==='classic'?base:make(base,c,index,run.seed);}
+function puzzle(state,c,index,mode){const base=mode==='challenge'&&c.scenes[index].challenge?c.scenes[index].challenge:c.scenes[index].puzzle;const run=state.runs?.[c.id];const p=!run||run==='classic'?base:make(base,c,index,run.seed);return S?S.adapt(p,c,index,run&&run!=='classic'?run.seed:'classic'):p;}
 const api={newSeed,random,migrate,ensureRun,make,puzzle};if(typeof module!=='undefined')module.exports=api;root.AdventureGenerator=api;
 })(typeof window!=='undefined'?window:globalThis);

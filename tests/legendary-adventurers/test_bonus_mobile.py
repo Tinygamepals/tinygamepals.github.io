@@ -237,6 +237,33 @@ class BonusMobileTests(unittest.TestCase):
         self.assertEqual(p.evaluate('JSON.parse(localStorage.getItem("legendary-adventurers-v1:profile:p2")).positions[3]'),1)
         self.assertEqual(p.evaluate('localStorage.getItem("legendary-adventurers-v1")'),original)
 
+    def test_solo_birthday_typed_and_card_answers_and_seeded_pose_choices(self):
+        p=self.page;p.goto(self.base+'#home')
+        p.evaluate("""()=>{let s=AdventureEngine.fresh();const c=AdventureCatalog.campaigns.find(c=>c.id===1);s.active=1;s.runs[1]='classic';for(let i=0;i<2;i++)s=AdventureEngine.complete(s,1,i,c.scenes[i].reward);s.positions[1]=2;localStorage.setItem('legendary-adventurers-v1',JSON.stringify(s));}""")
+        p.reload();p.evaluate("location.hash='#adventure-1'")
+        expect(p.locator('#puzzleHeading')).to_have_text('YOUR CHALLENGE')
+        p.locator('#birthdayMonth').select_option('9');p.locator('#birthdayNumber').fill('8');p.locator('#birthdayOrder').fill('2, 3, 9')
+        p.get_by_role('button',name='Check birthday line',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
+        p.locator('.month-number-choices').get_by_role('button',name='9',exact=True).tap()
+        p.locator('#birthdayOrder').fill('9, 3, 2');p.get_by_role('button',name='Check birthday line',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
+        p.get_by_role('button',name='Clear line',exact=True).tap()
+        for ident in ['mia','leo','you']:p.locator(f'[data-person="{ident}"]').tap()
+        expect(p.locator('#birthdayOrder')).to_have_value('2, 3, 9')
+        p.reload();expect(p.locator('#birthdayMonth')).to_have_value('9');expect(p.locator('#birthdayNumber')).to_have_value('9');expect(p.locator('#birthdayOrder')).to_have_value('2, 3, 9')
+        for width in [320,390,768]:
+            p.set_viewport_size({'width':width,'height':844})
+            self.assertTrue(p.evaluate('document.documentElement.scrollWidth <= innerWidth+1'))
+        p.get_by_role('button',name='Check birthday line',exact=True).tap();expect(p.locator('#campaignStars')).to_have_text('★ 3 / 3');expect(p.locator('#next')).to_be_visible()
+        p.evaluate("""()=>{let s=AdventureEngine.fresh();const c=AdventureCatalog.campaigns.find(c=>c.id===3),index=c.scenes.findIndex(s=>s.id==='unity');s.active=3;s.runs[3]={version:1,seed:'mobile-pose-seed'};for(let i=0;i<index;i++)s=AdventureEngine.complete(s,3,i,c.scenes[i].reward);s.positions[3]=index;localStorage.setItem('legendary-adventurers-v1',JSON.stringify(s));}""")
+        p.goto(self.base+'#home');p.reload();p.evaluate("location.hash='#adventure-3'")
+        expect(p.locator('.pose-card')).to_have_count(3)
+        cards=p.locator('.pose-card').evaluate_all('(cards)=>cards.map(c=>c.dataset.pose)')
+        p.locator('.pose-card').first.tap();chosen=p.locator('.pose-card').first.get_attribute('data-pose')
+        expect(p.locator('.selected-pose')).to_contain_text('Your pose:')
+        p.reload();self.assertEqual(p.locator('.pose-card').evaluate_all('(cards)=>cards.map(c=>c.dataset.pose)'),cards)
+        expect(p.locator(f'[data-pose="{chosen}"]')).to_have_attribute('aria-pressed','true')
+        p.get_by_role('button',name='I tried this pose',exact=True).tap();expect(p.locator('#next')).to_be_visible()
+
     def test_small_screen_folding_latin_and_trade_targets(self):
         p=self.page
         for width in [320,390,768]:

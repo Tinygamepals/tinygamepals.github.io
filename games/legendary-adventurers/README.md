@@ -342,3 +342,27 @@ Both import and manual edits back up the prior selected-profile records in
 writes, and roll back if saving fails. Writes remain bound to the page's profile
 when another tab switches profiles. These explicit user-requested replacement
 controls supersede the earlier preference against import/manual override.
+
+
+## Solo-friendly challenge controls
+
+`solo-challenges.js` adapts the existing activity definitions at play time without
+changing adventure IDs, scene IDs, checkpoint weights or saved completions.
+The Red Crystal asks for a chosen birthday month, its numeric month number, and
+a calendar-ordered line with two pretend teammates born in February and March.
+The month number can be typed or tapped; the line accepts month names/numbers or
+person-card taps, including ties when the player shares a teammate's month.
+Only the month is requested, never a day/year, and it stays in profile-local progress.
+
+The counting activity becomes a checked missing-number puzzle. Creative story
+endings offer suggested responses or a typed idea. Pose activities offer three
+specific, seated-friendly pose cards; the child picks one, tries it and confirms.
+Menus are deterministically selected from the adventure's existing seed so reloads
+preserve the choices and resetting can create a fresh set. No camera or automatic
+physical assessment is used. Team play remains optional.
+
+Math questions offer typed answers and four numeric choices; codes add digit
+buttons; decision questions accept their existing choice buttons or a typed name
+(case-insensitive). Existing sequence/memory pads, grid inputs and interactive
+reasoning boards remain available. Hints stay strategy-only. Original generated
+math/clue seeds and existing progress files remain compatible.

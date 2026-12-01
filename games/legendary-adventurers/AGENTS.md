@@ -58,3 +58,10 @@ other profiles. Manual completion edits never fill puzzle answers. Marking a
 reasoning challenge not done must clear its board solved flag so it stays undone
 after reload. Historical completions expand into original weighted checkpoints
 when edited; display remains one star per challenge.
+
+Solo activity adapters are explicitly authorized: preserve original story IDs,
+checkpoint weights, seeds and progress. Red Crystal birthdays use a selected month,
+its number, and two pretend teammates (February/March), accepting tied months.
+Non-physical activities support typed or tapped responses where practical; pose
+activities offer three seeded, specific, seated-friendly pose cards. Never fill
+answers from hints, reset existing completions, or reroll pose choices on reload.

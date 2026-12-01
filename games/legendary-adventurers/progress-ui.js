@@ -2,7 +2,7 @@
 'use strict';
 const T=window.ProgressTools,P=window.AdventureProfiles,A=window.AdventureProgress,C=window.AdventureCatalog,E=window.AdventureEngine,B=window.BonusEngine,$=id=>document.getElementById(id);let selected,draft=[],inputs=[];
 function message(text){$('progressStatus').textContent=text;}
-function confirm(title,text,action){$('confirmTitle').textContent=title;$('confirmText').textContent=text;const done=()=>{$('confirmDialog').removeEventListener('close',done);if($('confirmDialog').returnValue==='confirm')action();};$('confirmDialog').addEventListener('close',done);$('confirmDialog').showModal();}
+function confirm(title,text,action){$('confirmTitle').textContent=title;$('confirmText').textContent=text;$('confirmDialog').returnValue='';const done=()=>{$('confirmDialog').removeEventListener('close',done);if($('confirmDialog').returnValue==='confirm')action();};$('confirmDialog').addEventListener('close',done);$('confirmDialog').showModal();}
 $('progressProfile').textContent='These tools apply to '+P.current().name+' only. Other profiles stay unchanged.';
 $('exportProgress').addEventListener('click',()=>{try{const file=A.snapshot(),blob=new Blob([JSON.stringify(file,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='legendary-adventurers-'+P.current().id+'-'+new Date().toISOString().slice(0,10)+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),30000);message('Progress file prepared for '+P.current().name+'. Save it to your device.');}catch(e){message(e.message);}});
 $('importProgress').addEventListener('click',()=>{$('progressFile').value='';$('progressFile').click();});

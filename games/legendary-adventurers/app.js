@@ -18,7 +18,7 @@ function local(){const k=key();if(!state.locals[k]||typeof state.locals[k]!=='ob
 function setLocal(name,value){local()[name]=value;save();}
 function arrayValue(name,fallback){const v=local()[name];return Array.isArray(v)&&v.length===fallback.length&&v.every(Number.isInteger)?v:[...fallback];}
 function stopVoice(){if('speechSynthesis'in window)window.speechSynthesis.cancel();speaking=false;$('readAloud').textContent='Read aloud';$('readReasoning').textContent='Read aloud';$('completionRead').textContent='Read aloud';}
-function ask(title,text,action){pending=action;$('confirmTitle').textContent=title;$('confirmText').textContent=text;$('confirmDialog').showModal();}
+function ask(title,text,action){$('confirmDialog').returnValue='';pending=action;$('confirmTitle').textContent=title;$('confirmText').textContent=text;$('confirmDialog').showModal();}
 $('confirmDialog').addEventListener('close',()=>{const action=pending;pending=null;if($('confirmDialog').returnValue==='confirm'&&action)action();});
 function showHome(push=true){stopVoice();$('completionScreen').hidden=true;$('bonusScreen').hidden=true;$('mapScreen').hidden=false;$('chooseScreen').hidden=true;$('playScreen').hidden=true;if(push&&location.hash!=='#home')history.pushState(null,'','#home');renderMap();window.scrollTo({top:0});}
 function showMap(push=true){stopVoice();$('completionScreen').hidden=true;$('bonusScreen').hidden=true;$('mapScreen').hidden=true;$('chooseScreen').hidden=false;$('playScreen').hidden=true;if(push&&location.hash!=='#map')history.pushState(null,'','#map');renderMap();$('worldsTitle').focus({preventScroll:true});window.scrollTo({top:0});}

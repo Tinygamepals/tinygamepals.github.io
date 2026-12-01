@@ -223,6 +223,8 @@ class BonusMobileTests(unittest.TestCase):
         p.locator('#markAllDone').tap();p.locator('#saveCompletion').tap()
         p.locator('#confirmDialog button[value="cancel"]').tap();expect(p.locator('#totalStars')).to_have_text('39')
         p.locator('#saveCompletion').tap();p.locator('#confirmAction').tap();expect(p.locator('#totalStars')).to_have_text('40')
+        select_file(saved);expect(p.locator('#confirmDialog')).to_be_visible();p.keyboard.press('Escape')
+        expect(p.locator('#confirmDialog')).not_to_be_visible();expect(p.locator('#totalStars')).to_have_text('40')
         p.locator('#editProgress').tap();p.locator('#editAdventure').select_option('19')
         p.locator('#markAllNotDone').tap();p.locator('#saveCompletion').tap();p.locator('#confirmAction').tap()
         expect(p.locator('#totalStars')).to_have_text('39')

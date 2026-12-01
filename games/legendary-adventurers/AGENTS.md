@@ -1,6 +1,6 @@
 # Legendary Adventurers maintenance
 
-Preserve the existing 18 campaign definitions, stars, imported Phoenix challenge,
+Preserve the existing 18 campaign definitions, imported Phoenix challenge,
 seeded generator outputs, features and versioned adventure saves. Keep one interleaved 42-adventure catalog, including 24 reasoning adventures.
 Do not create a separate optional-room section or label content by the source
 competition name in the product. Original IDs 1–18 and reasoning IDs 19–42
@@ -38,3 +38,7 @@ Profiles: support at most three browser-local profiles. Preserve legacy keys for
 profile p1; namespace p2/p3 progress. Bind storage to the page's selected profile
 so another tab cannot redirect writes. Resets must affect only the selected
 profile. Never overwrite an occupied slot when creating/recovering profiles.
+
+Scoring: each completed adventure earns exactly one star (42 total). Preserve legacy
+weighted checkpoint ledgers for save compatibility; they track puzzle steps, not
+displayed stars. Never reset profiles or partial progress when adjusting scoring.

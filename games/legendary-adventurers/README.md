@@ -32,10 +32,10 @@ action is offered. Physical tasks allow seated, drawn, and solo versions.
 There is no real-time timer or loss of health/stars.
 
 Existing saved progress, including older academy/Phoenix snapshots, is preserved
-and restored automatically in the same browser. No import, upload, or historical
-snapshot restore action is offered. The source JSON remains documentation/test
-provenance only; it cannot replace progress from the UI. Only Reset adventure or
-Reset this game’s progress clears earned adventure progress, after confirmation.
+and restored automatically in the same browser. Help now contains the explicitly
+requested progress export/import and manual completion editor. Imports and edits
+require confirmation and affect only the selected profile. The supplied historical
+story JSON remains documentation/test provenance, not a replacement progress file.
 Board reset and undo remain practice controls and keep earned stars.
 
 Each solved puzzle challenge earns one star, including challenges within an
@@ -267,7 +267,8 @@ switches return to Home and reload the game using the selected profile's stars,
 completion ledger, current adventure, seeded puzzles, hints and saved boards.
 No account, sign-in, external storage or personal information beyond a display
 name is required. Names render as text. Names can change without changing progress.
-There is no delete/import/replace control; confirmed resets are profile-scoped.
+There is no profile-delete control. Import, export, completion editing and
+confirmed resets are profile-scoped.
 
 `legendary-adventurers-profiles-v1` stores up to three names/IDs and the last
 selected ID. Player 1 uses the original progress keys. Players 2 and 3 use the
@@ -312,6 +313,32 @@ removes the fragment, validates old saves and boards, previews the recovered
 counts, and requires a deliberate Recover Player 1 click. It only fills missing
 or empty Player 1 saves, refuses to overwrite progress, backs up prior destination
 values, and never changes the old origin or other profiles. This one-time domain
-recovery is explicitly requested; it does not restore a general import/override
-control to the game menu. Recovery cannot reconstruct data no longer present in
+recovery remains separate from the later explicitly requested progress tools in Help. Recovery cannot reconstruct data no longer present in
 the original browser.
+
+
+## Help: progress files and completion editing
+
+The collapsed Help section on Home contains Export progress, Import progress,
+and Edit completion. Export downloads a JSON file for the page's selected profile:
+format `legendary-adventurers-progress`, version 1, profile display name, export
+time, main state and all saved reasoning boards. It includes puzzle positions,
+seeds, hints, attempts, inputs and completion checkpoints. It never exports other
+profiles. Import validates both parts and previews the source name, stars and
+completed adventures before a confirmation that names the destination profile.
+The destination display name and other profiles are preserved.
+
+Edit completion lets a grown-up select an adventure and mark individual challenges
+or all its challenges done/not done. Changes stay in a draft until Save changes
+and confirmation. Each checked challenge earns one star. All checked marks the
+adventure complete; otherwise it resumes at the first unchecked challenge.
+Historical completion records expand into original weighted checkpoints as needed.
+Puzzle answers are never filled in, and existing inputs/hints/seeds are kept.
+Unchecking a reasoning challenge clears its board's solved flag to prevent an
+automatic re-completion on reload while preserving the board and undo history.
+
+Both import and manual edits back up the prior selected-profile records in
+`legendary-adventurers-progress-backup-v1:profile:<id>`, verify both replacement
+writes, and roll back if saving fails. Writes remain bound to the page's profile
+when another tab switches profiles. These explicit user-requested replacement
+controls supersede the earlier preference against import/manual override.

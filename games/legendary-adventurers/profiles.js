@@ -20,6 +20,13 @@ function create(raw){
  function commit(next){try{raw.setItem(META,JSON.stringify(next));meta=next;return{ok:true};}catch(_){available=false;error='This browser could not save the profile change. Your current profile is unchanged.';return{ok:false,error};}}
  function latest(){if(!available)return null;try{return read();}catch(_){available=false;error='Browser storage is unavailable. Your current profile is unchanged.';return null;}}
  const storage={getItem(key){if(!BASES.includes(key))throw Error('Unknown adventure progress key');return raw.getItem(keyFor(key,bound));},setItem(key,value){if(!BASES.includes(key))throw Error('Unknown adventure progress key');raw.setItem(keyFor(key,bound),value);}};
+ // Imports and manual edits replace both save records together, bound to this page's profile.
+ storage.replace=function(main,boards){
+  const keys=BASES.map(key=>keyFor(key,bound)),before=keys.map(key=>raw.getItem(key)),backup=`legendary-adventurers-progress-backup-v1:profile:${bound}`;
+  raw.setItem(backup,JSON.stringify({version:1,main:before[0],boards:before[1]}));
+  try{raw.setItem(keys[1],boards);raw.setItem(keys[0],main);if(raw.getItem(keys[0])!==main||raw.getItem(keys[1])!==boards)throw Error('Save verification failed');}
+  catch(_){let restored=true;keys.forEach((key,i)=>{try{if(before[i]===null)raw.removeItem(key);else raw.setItem(key,before[i]);}catch(_){restored=false;}});throw Error(restored?'The change could not be saved. Your previous progress was restored.':'The change could not finish. Your previous progress is kept in this profile’s backup.');}
+ };
  return{
   storage,keyFor,metadataKey:META,
   current(){return {...meta.profiles.find(p=>p.id===bound)};},

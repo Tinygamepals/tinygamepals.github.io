@@ -18,7 +18,7 @@ function local(){const k=key();if(!state.locals[k]||typeof state.locals[k]!=='ob
 function setLocal(name,value){local()[name]=value;save();}
 function arrayValue(name,fallback){const v=local()[name];return Array.isArray(v)&&v.length===fallback.length&&v.every(Number.isInteger)?v:[...fallback];}
 function stopVoice(){if('speechSynthesis'in window)window.speechSynthesis.cancel();speaking=false;$('readAloud').textContent='Read aloud';$('readReasoning').textContent='Read aloud';$('completionRead').textContent='Read aloud';}
-function ask(title,text,action){pending=action;$('confirmTitle').textContent=title;$('confirmText').textContent=text;$('confirmDialog').showModal();}
+function ask(title,text,action){$('confirmDialog').returnValue='';pending=action;$('confirmTitle').textContent=title;$('confirmText').textContent=text;$('confirmDialog').showModal();}
 $('confirmDialog').addEventListener('close',()=>{const action=pending;pending=null;if($('confirmDialog').returnValue==='confirm'&&action)action();});
 function showHome(push=true){stopVoice();$('completionScreen').hidden=true;$('bonusScreen').hidden=true;$('mapScreen').hidden=false;$('chooseScreen').hidden=true;$('playScreen').hidden=true;if(push&&location.hash!=='#home')history.pushState(null,'','#home');renderMap();window.scrollTo({top:0});}
 function showMap(push=true){stopVoice();$('completionScreen').hidden=true;$('bonusScreen').hidden=true;$('mapScreen').hidden=true;$('chooseScreen').hidden=false;$('playScreen').hidden=true;if(push&&location.hash!=='#map')history.pushState(null,'','#map');renderMap();$('worldsTitle').focus({preventScroll:true});window.scrollTo({top:0});}
@@ -85,6 +85,10 @@ $('readReasoning').addEventListener('click',()=>{if(speaking){stopVoice();return
 window.addEventListener('pagehide',stopVoice);
 window.addEventListener('popstate',route);window.addEventListener('hashchange',route);
 function route(){if(location.hash.startsWith('#bonus')){const old=location.hash.match(/^#bonus\/([a-z0-9-]+)$/),c=old&&window.AdventureCatalog.byRoom(old[1]);history.replaceState(null,'',c?'#adventure-'+c.id:'#map');if(c)openCampaign(c.id,false);else showMap(false);return;}const match=location.hash.match(/^#adventure-(\d+)$/);if(match&&campaigns.some(c=>c.id===Number(match[1])))openCampaign(Number(match[1]),false);else if(location.hash==='#map')showMap(false);else showHome(false);}
+window.AdventureProgress={
+ snapshot(){if(saveBlocked)throw Error('The current save could not be loaded. Export is paused to protect that save.');return window.ProgressTools.pack(state,window.ReasoningAdventures.snapshot(),window.AdventureProfiles.current().name);},
+ replace(file){const next=window.ProgressTools.validate(JSON.stringify(file),E,window.AdventureCatalog,window.BonusEngine);G.migrate(next.main,campaigns);window.AdventureProfiles.storage.replace(JSON.stringify(next.main),JSON.stringify(next.boards));state=next.main;window.ReasoningAdventures.replace(next.boards);saveBlocked=false;storageOK=true;$('storageNotice').textContent='';showHome();}
+};
 if(!storageOK)$('storageNotice').textContent='Progress cannot be saved in this browser right now. You can still play until you leave the page.';
 if(importReasoningCompletions())save();
 route();

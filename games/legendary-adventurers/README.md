@@ -294,3 +294,24 @@ and lists other adventure storage key names. It never initializes profiles,
 loads either game app, writes storage, or transmits the report. Copy report lets
 the player share status/counts/IDs without names, answers, or board contents.
 This is a diagnosis tool, not a claim of recovery or a progress import control.
+
+
+## Recover Player 1 after the domain move
+
+Saves belong to the browser origin, so `euv921.github.io` storage cannot be read
+from `tinygamepals.github.io`. The old Pages URL now returns 404. To access an old
+save, host `old-domain-recovery.html` as `index.html` in the root of a public
+`euv921/euv921.github.io` repository and enable GitHub Pages from main / (root).
+No game files or save data belong in that repository; the recovery page is a
+standalone file and reads only the visiting player's browser-local save.
+
+Open `https://euv921.github.io/` in the original browser. Copy progress to the new
+site opens `recover.html` with data in the URL fragment (never sent to the server).
+A recovery file download is also available for larger saves. The receiving page
+removes the fragment, validates old saves and boards, previews the recovered
+counts, and requires a deliberate Recover Player 1 click. It only fills missing
+or empty Player 1 saves, refuses to overwrite progress, backs up prior destination
+values, and never changes the old origin or other profiles. This one-time domain
+recovery is explicitly requested; it does not restore a general import/override
+control to the game menu. Recovery cannot reconstruct data no longer present in
+the original browser.

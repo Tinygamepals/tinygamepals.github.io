@@ -201,7 +201,7 @@ function createPronunciationPractice(readEntries, saveRun) {
     } else if (!remaining.length) {
       stopSpeaking();
       instructions.hidden = true;
-      progress.textContent = 'Congrats! You finished the dictation.';
+      progress.textContent = '🎉 Congrats! You finished the dictation!';
       message.textContent = '';
       currentWord = undefined;
       repeat.disabled = true;

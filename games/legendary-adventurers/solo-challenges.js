@@ -53,6 +53,5 @@ function validate(p,value){
  if(p.type==='reflection')return typeof value==='string'&&value.trim().length<=240&&/[\p{L}\p{N}]/u.test(value);
  return false;
 }
-function numberChoices(p){if(!Number.isInteger(p.answer))return[];const values=new Set([p.answer]);for(const d of shuffled([-2,-1,1,2,3,-3,4],p.prompt+'|distractors')){const n=p.answer+d;if(n>=0)values.add(n);if(values.size===4)break;}return shuffled([...values],p.prompt+'|choices');}
-const api={months,poses,adapt,validate,monthNumber,numberChoices};if(typeof module!=='undefined')module.exports=api;else root.SoloChallenges=api;
+const api={months,poses,adapt,validate,monthNumber};if(typeof module!=='undefined')module.exports=api;else root.SoloChallenges=api;
 })(typeof window!=='undefined'?window:globalThis);

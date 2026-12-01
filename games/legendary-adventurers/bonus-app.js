@@ -5,7 +5,7 @@ window.AdventureContent.bonusPuzzles=rooms;
 const tierLabel=t=>t==='Expert'?'Expert 🔥':t==='Legendary'?'Legendary 🔥🔥':t;
 let data={version:1,catalogVersion:2,entries:{}},legacyCompleted=[],current=null,adventure=null,callbacks=null,tool='',notice='',storageOK=true;
 try{const stored=JSON.parse(window.AdventureProfiles.storage.getItem(KEY)||'null');if(stored?.version===1&&stored.entries&&typeof stored.entries==='object'&&!Array.isArray(stored.entries)){for(const p of rooms){const s=E.restore(p,JSON.stringify(stored.entries[p.id]));if(s){data.entries[p.id]=s;if(s.solved&&stored.catalogVersion!==2)legacyCompleted.push(p.id);}}}}catch(_){storageOK=false;}
-function save(){try{window.AdventureProfiles.storage.setItem(KEY,JSON.stringify(data));}catch(_){storageOK=false;}$('bonusStorage').textContent=storageOK?'':'Adventure board progress is kept only until you leave this page because storage is unavailable.';}
+function save(){data.catalogVersion=2;try{window.AdventureProfiles.storage.setItem(KEY,JSON.stringify(data));}catch(_){storageOK=false;}$('bonusStorage').textContent=storageOK?'':'Adventure board progress is kept only until you leave this page because storage is unavailable.';}
 function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
 function btn(text,action,cls='secondary'){const b=el('button',text,cls);b.type='button';b.addEventListener('click',action);return b;}
 function link(text,href,cls='secondary'){const a=el('a',text,cls);a.setAttribute('href',href);return a;}
@@ -60,7 +60,7 @@ $('bonusUndo').addEventListener('click',()=>{data.entries[current.id]=E.reduce(c
 $('bonusReset').addEventListener('click',()=>{data.entries[current.id]=E.reduce(current,session(),{kind:'reset'});notice='Fresh board. Your earned stars are kept.';save();renderRoom();});
 window.ReasoningAdventures={
  snapshot(){return structuredClone(data);},
- replace(next){data=structuredClone(next);storageOK=true;current=null;adventure=null;callbacks=null;tool='';notice='';},
+ replace(next){data={...structuredClone(next),catalogVersion:2};storageOK=true;current=null;adventure=null;callbacks=null;tool='';notice='';},
  open(c,options){adventure=c;callbacks=options;current=byID.get(c.reasoningID);tool='';notice='';renderRoom();$('bonusStorage').textContent=storageOK?'':'Board progress is kept only until you leave this page because storage is unavailable.';},
  reset(id){const p=byID.get(id);if(p){data.entries[id]=E.session(p);save();}},
  resetAll(){data.entries={};save();},

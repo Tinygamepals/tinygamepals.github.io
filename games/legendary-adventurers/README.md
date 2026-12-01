@@ -361,7 +361,7 @@ Menus are deterministically selected from the adventure's existing seed so reloa
 preserve the choices and resetting can create a fresh set. No camera or automatic
 physical assessment is used. Team play remains optional.
 
-Math questions offer typed answers and four numeric choices; codes add digit
+Math questions require typed answers without multiple-choice suggestions; codes add digit
 buttons; decision questions accept their existing choice buttons or a typed name
 (case-insensitive). Existing sequence/memory pads, grid inputs and interactive
 reasoning boards remain available. Hints stay strategy-only. Original generated

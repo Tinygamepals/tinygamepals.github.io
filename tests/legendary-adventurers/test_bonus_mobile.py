@@ -253,6 +253,13 @@ class BonusMobileTests(unittest.TestCase):
         self.assertEqual(p.evaluate('JSON.parse(localStorage.getItem("legendary-adventurers-v1:profile:p2")).positions[3]'),1)
         self.assertEqual(p.evaluate('localStorage.getItem("legendary-adventurers-v1")'),original)
 
+    def test_blue_crystal_requires_a_typed_number_without_multiple_choice_answers(self):
+        p=self.page;p.goto(self.base+'#adventure-1')
+        expect(p.locator('#answer')).to_be_visible();expect(p.locator('.number-choices')).to_have_count(0)
+        expect(p.locator('#puzzleControls button')).to_have_count(1)
+        answer=p.evaluate("""()=>{const s=JSON.parse(localStorage.getItem('legendary-adventurers-v1')),c=AdventureCatalog.campaigns.find(c=>c.id===1);return AdventureGenerator.puzzle(s,c,0,s.difficulty).answer;}""")
+        p.locator('#answer').fill(str(answer));p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).to_be_visible()
+
     def test_solo_birthday_typed_and_card_answers_and_seeded_pose_choices(self):
         p=self.page;p.goto(self.base+'#home')
         p.evaluate("""()=>{let s=AdventureEngine.fresh();const c=AdventureCatalog.campaigns.find(c=>c.id===1);s.active=1;s.runs[1]='classic';for(let i=0;i<2;i++)s=AdventureEngine.complete(s,1,i,c.scenes[i].reward);s.positions[1]=2;localStorage.setItem('legendary-adventurers-v1',JSON.stringify(s));}""")

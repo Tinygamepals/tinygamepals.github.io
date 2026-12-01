@@ -74,3 +74,7 @@ while each still earns one visible star. Old completed versions stay completed
 and gain the appended checkpoints on restore. A newly completed first puzzle
 must remain partial until both follow-ups are finished. Board catalogVersion 2
 distinguishes new first-puzzle saves from legacy whole-adventure completions.
+
+Number/math questions, including Blue Crystal patterns, must require typed answers
+without multiple-choice answer suggestions. Keep selection for months, poses and
+questions whose actual mechanic is a choice; a code digit keypad is still allowed.

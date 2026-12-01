@@ -17,6 +17,7 @@ function createPronunciationPractice(readEntries, saveRun) {
   const dictation = document.querySelector('#dictation');
   const recognition = document.querySelector('#recognition');
   const message = document.querySelector('#audio-status');
+  const instructions = document.querySelector('#dictation-instructions');
   const progress = document.querySelector('#dictation-progress');
   const next = document.querySelector('#dictation-next');
   const repeat = document.querySelector('#dictation-repeat');
@@ -132,6 +133,7 @@ function createPronunciationPractice(readEntries, saveRun) {
     resetAnswers();
     listEditor.hidden = false;
     historyPanel.hidden = false;
+    instructions.hidden = false;
     progress.textContent = '';
     message.textContent = '';
     next.textContent = 'Start dictation';
@@ -194,10 +196,12 @@ function createPronunciationPractice(readEntries, saveRun) {
       resetAnswers();
       listEditor.hidden = true;
       historyPanel.hidden = true;
+      instructions.hidden = false;
       edit.hidden = false;
     } else if (!remaining.length) {
       stopSpeaking();
-      progress.textContent = 'Dictation complete.';
+      instructions.hidden = true;
+      progress.textContent = 'Congrats! You finished the dictation.';
       message.textContent = '';
       currentWord = undefined;
       repeat.disabled = true;

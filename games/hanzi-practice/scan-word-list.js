@@ -25,7 +25,9 @@ function scanReadingOrder(lines, imageWidth) {
   ];
 }
 
-function formatScannedText(lines) {
+const characterListHeading = /字(?:和|与|及)笔画|单字.*[:：0-9]/u;
+
+function formatScannedText(lines, singleCharacters = false) {
   const segmenter = typeof Intl.Segmenter === 'function'
     ? new Intl.Segmenter('zh-CN', { granularity: 'word' })
     : null;
@@ -45,7 +47,10 @@ function formatScannedText(lines) {
 
   return lines.map(line => {
     // Keep mixed-language headings intact. Space only the vocabulary lines.
-    if (/[a-z0-9]/i.test(line)) return line.trim();
+    if (characterListHeading.test(line) || (!singleCharacters && /[a-z0-9]/i.test(line))) return line.trim();
+    if (singleCharacters) {
+      return (line.match(/[\p{Unified_Ideograph}〇]+/gu) ?? []).flatMap(word => Array.from(word)).join(' ');
+    }
     const openCount = line.split('（').length;
     const closeCount = line.split('）').length;
     if (openCount > closeCount) {
@@ -58,11 +63,21 @@ function formatScannedText(lines) {
 }
 
 async function scanImagePixels(file) {
-  const url = URL.createObjectURL(file);
+  let url = URL.createObjectURL(file);
   try {
     const image = new Image();
     image.src = url;
-    await image.decode();
+    try {
+      await image.decode();
+    } catch (error) {
+      if (!/\.(heic|heif)$/i.test(file.name) && !/^image\/hei[cf](?:-sequence)?$/i.test(file.type)) throw error;
+      const { heicTo } = await import('https://cdn.jsdelivr.net/npm/heic-to@1.6.7/dist/heic-to.js');
+      const decoded = await heicTo({ blob: file, type: 'image/png' });
+      URL.revokeObjectURL(url);
+      url = URL.createObjectURL(decoded);
+      image.src = url;
+      await image.decode();
+    }
     const scale = Math.min(1, 1800 / Math.max(image.naturalWidth, image.naturalHeight));
     const canvas = document.createElement('canvas');
     canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
@@ -75,6 +90,24 @@ async function scanImagePixels(file) {
   } finally {
     URL.revokeObjectURL(url);
   }
+}
+
+function contrastForPrintedCharacters(pixels) {
+  const data = new Uint8ClampedArray(pixels.data);
+  for (let index = 0; index < data.length; index += 4) {
+    const gray = 0.299 * data[index] + 0.587 * data[index + 1] + 0.114 * data[index + 2];
+    const contrast = (gray - 90) * 4 + 128;
+    data[index] = data[index + 1] = data[index + 2] = contrast;
+  }
+  return new ImageData(data, pixels.width, pixels.height);
+}
+
+function characterRecognitionScore(texts) {
+  return texts.reduce((score, line) => {
+    if (characterListHeading.test(line.text)) return score;
+    const count = (line.text.match(/[\p{Unified_Ideograph}〇]/gu) ?? []).length;
+    return score + count * line.mean;
+  }, 0);
 }
 
 function initializeWordScan(input, maxEntries) {
@@ -125,9 +158,16 @@ function initializeWordScan(input, maxEntries) {
       const scanner = await loadScanner();
       message.textContent = 'Reading the photo…';
       const pixels = await scanImagePixels(file);
-      const { texts, resizedImageWidth } = await scanner.detect(pixels);
-      const lines = scanReadingOrder(texts, resizedImageWidth);
-      review.value = formatScannedText(lines);
+      const result = await scanner.detect(pixels);
+      let lines = scanReadingOrder(result.texts, result.resizedImageWidth);
+      const singleCharacters = lines.some(line => characterListHeading.test(line));
+      if (singleCharacters) {
+        const enhanced = await scanner.detect(contrastForPrintedCharacters(pixels));
+        if (characterRecognitionScore(enhanced.texts) > characterRecognitionScore(result.texts)) {
+          lines = scanReadingOrder(enhanced.texts, enhanced.resizedImageWidth);
+        }
+      }
+      review.value = formatScannedText(lines, singleCharacters);
       review.setSelectionRange(0, 0);
       const words = updateSelection();
       results.hidden = !review.value;

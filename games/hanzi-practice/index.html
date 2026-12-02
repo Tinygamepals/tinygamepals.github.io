@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Chinese Character Practice · Tiny Game Pals</title>
-  <link rel="stylesheet" href="./style.css?v=33">
+  <link rel="stylesheet" href="./style.css?v=34">
   <script src="./vocabulary.js?v=4" defer></script>
   <script src="./dictation-clues.js?v=2" defer></script>
   <script src="./pronunciation.js?v=19" defer></script>
@@ -18,8 +18,17 @@
 <body>
   <main>
     <div class="controls">
-      <a class="games-link" href="../../"><span aria-hidden="true">▦</span> All games</a>
-      <h1>Chinese Character Practice</h1>
+      <header class="practice-heading">
+        <h1>Chinese Character Practice</h1>
+        <details class="exit-menu">
+          <summary aria-label="Exit options">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 4H4v16h6m3-8h8m-4-4 4 4-4 4"/>
+            </svg>
+          </summary>
+          <a href="../../">All games</a>
+        </details>
+      </header>
       <label for="activity">Mode</label>
       <select id="activity">
         <option value="worksheets">Worksheet (字帖)</option>

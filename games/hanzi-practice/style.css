@@ -11,21 +11,32 @@ body {
 main { max-width: 52rem; margin: auto; padding: 1.25rem; }
 a { color: #315746; }
 h1, h2, p { margin: 0; }
-h1 { margin: 1rem 0 .5rem; }
-.games-link {
-  display: inline-flex;
-  align-items: center;
-  gap: .4rem;
+.practice-heading { display: flex; align-items: center; gap: .6rem; margin-bottom: .5rem; }
+.practice-heading h1 { font-size: clamp(1.45rem, 5vw, 2rem); line-height: 1.2; }
+.exit-menu { position: relative; flex: none; color: #315746; }
+.exit-menu summary, .exit-menu a {
   min-height: 44px;
-  padding-inline: .65rem;
   border: 1px solid #a2b1a7;
   border-radius: .5rem;
   background: #fff;
+}
+.exit-menu summary { display: grid; place-items: center; width: 44px; cursor: pointer; list-style: none; }
+.exit-menu summary::-webkit-details-marker { display: none; }
+.exit-menu a {
+  position: absolute;
+  z-index: 1;
+  inset-inline-end: 0;
+  top: calc(100% + .35rem);
+  display: flex;
+  align-items: center;
+  padding-inline: .85rem;
   font-weight: 650;
   text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 3px 10px #18251f24;
 }
-.games-link:hover { background: #e5ede6; }
-.games-link:focus-visible { outline: 2px solid #315746; outline-offset: 3px; }
+.exit-menu :is(summary, a):hover { background: #e5ede6; }
+.exit-menu :is(summary, a):focus-visible { outline: 2px solid #315746; outline-offset: 3px; }
 label { display: block; margin-bottom: .35rem; }
 .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 textarea, select, button { min-height: 2.75rem; padding: .45rem .75rem; font: inherit; border-radius: .4rem; }

@@ -101,6 +101,7 @@ function renderTokenCards(p,box){
  if(p.type==='memory'){
   const list=node('div',undefined,'memory-items');for(const item of p.items)list.append(node('span',item));list.hidden=!!local().hidden;
   box.append(list);if(!local().hidden){box.append(button('Hide and recall',()=>{setLocal('hidden',true);renderPlay();}));return;}
+  box.append(button('Show words again',()=>{setLocal('hidden',false);renderPlay();},'secondary'));
  }
  const options=[...new Set(p.options||p.answer)].sort((a,b)=>String(a).localeCompare(String(b))),tokens=Array.isArray(local().cardTokens)?local().cardTokens.filter(x=>options.includes(x)):[],pad=node('div',undefined,'sequence-pad');
  for(const x of options){const card=button(String(x),()=>{if(tokens.length<p.answer.length){setLocal('cardTokens',[...tokens,x]);renderPlay();}},'secondary');pad.append(card);}

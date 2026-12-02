@@ -101,3 +101,7 @@ Difficulty badges use one shared palette everywhere: Explorer green, Adventurer
 yellow, Expert red, Legendary red. Keep full names and existing fire emojis
 so difficulty remains distinguishable without color. Use dark text on light
 colored backgrounds for readable labels. Do not change difficulty definitions.
+
+Puzzle navigation uses “Back” to return to adventure selection. Keep difficulty
+badges but omit adventure ordinal counts, source/provenance notes and the
+Adventure journal. Preserve saved progress and story milestones.

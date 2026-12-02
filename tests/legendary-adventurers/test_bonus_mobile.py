@@ -211,6 +211,11 @@ class BonusMobileTests(unittest.TestCase):
         self.assertEqual(p.evaluate('localStorage.getItem("legendary-adventurers-v1")'),raw)
         p.locator('#transferProgress').tap();expect(p.locator('#recoveryStatus')).to_contain_text('already saved here')
 
+    def confirm_profile_import(self):
+        # The native confirmation dialog fires close asynchronously; import reloads afterward.
+        with self.page.expect_navigation(wait_until='load'):
+            self.page.locator('#confirmAction').tap()
+
     def test_help_exports_imports_and_edits_only_the_selected_profile(self):
         p=self.page;p.goto(self.base+'#home')
         p.evaluate('localStorage.setItem("legendary-adventurers-v1",JSON.stringify(AdventureEngine.importHistory()))')
@@ -228,7 +233,7 @@ class BonusMobileTests(unittest.TestCase):
                 expect(p.locator('#profileFileDialog')).to_be_visible();p.locator('#file-target-0').select_option('p2');p.locator('#profileFileConfirm').tap()
         select_file(saved);expect(p.locator('#confirmText')).to_contain_text('Mia → Player 1')
         p.locator('#confirmDialog button[value="cancel"]').tap();p.locator('#profileFileCancel').tap();expect(p.locator('#totalStars')).to_have_text('0')
-        select_file(saved);p.locator('#confirmAction').tap();expect(p.locator('#profileButton')).to_contain_text('Player 1');expect(p.locator('#totalStars')).to_have_text('39')
+        select_file(saved);self.confirm_profile_import();expect(p.locator('#profileButton')).to_contain_text('Player 1');expect(p.locator('#totalStars')).to_have_text('39')
         self.assertEqual(p.evaluate('localStorage.getItem("legendary-adventurers-v1")'),original)
         p.get_by_text('Help',exact=True).tap();before=p.evaluate('localStorage.getItem("legendary-adventurers-v1:profile:p2")')
         select_file({'not':'a save'},False);expect(p.locator('#progressStatus')).to_contain_text('Choose a Legendary Adventurers progress export')
@@ -264,13 +269,13 @@ class BonusMobileTests(unittest.TestCase):
             expect(p.locator('#profileFileDialog')).to_be_visible()
         open_file();p.locator('[data-file-profile="p2"]').uncheck();p.locator('#profileFileConfirm').tap()
         expect(p.locator('#confirmText')).to_contain_text('Old Alice → Alice');p.locator('#confirmDialog button[value="cancel"]').tap();p.locator('#profileFileCancel').tap();expect(p.locator('#profileButton')).to_contain_text('Old Alice')
-        open_file();p.locator('[data-file-profile="p2"]').uncheck();p.locator('#profileFileConfirm').tap();p.locator('#confirmAction').tap();expect(p.locator('#profileButton')).to_contain_text('Alice');expect(p.locator('#totalStars')).to_have_text('39')
+        open_file();p.locator('[data-file-profile="p2"]').uncheck();p.locator('#profileFileConfirm').tap();self.confirm_profile_import();expect(p.locator('#profileButton')).to_contain_text('Alice');expect(p.locator('#totalStars')).to_have_text('39')
         self.assertEqual(p.evaluate('localStorage.getItem("legendary-adventurers-v1:profile:p2")'),two_before)
         self.assertEqual(p.evaluate('localStorage.getItem("legendary-adventurers-v1:profile:p3")'),source['threeRaw'])
         other=self.context.new_page();other.on('pageerror',lambda error:self.errors.append(str(error)));other.goto(self.base+'#home');other.locator('#profileButton').tap();other.locator('[data-profile-id="p2"]').tap();expect(other.locator('#profileButton')).to_contain_text('Old Bob');other.evaluate("location.hash='#adventure-1'")
         old_answer=other.evaluate("""()=>{const s=JSON.parse(localStorage.getItem('legendary-adventurers-v1:profile:p2')),c=AdventureCatalog.campaigns.find(c=>c.id===1);return AdventureGenerator.puzzle(s,c,0,s.difficulty).answer;}""")
         p.get_by_text('Help',exact=True).tap();open_file();p.locator('#file-target-1').select_option('p1');p.locator('#profileFileConfirm').tap();expect(p.locator('#profileFileError')).to_contain_text('different destination')
-        p.locator('#file-target-1').select_option('p2');p.locator('#profileFileConfirm').tap();expect(p.locator('#confirmText')).to_contain_text('Old Bob → Bob');p.locator('#confirmAction').tap();expect(p.locator('#profileButton')).to_contain_text('Alice')
+        p.locator('#file-target-1').select_option('p2');p.locator('#profileFileConfirm').tap();expect(p.locator('#confirmText')).to_contain_text('Old Bob → Bob');self.confirm_profile_import();expect(p.locator('#profileButton')).to_contain_text('Alice')
         self.assertEqual(p.evaluate('AdventureProfiles.list().map(p=>p.name)'),['Alice','Bob','Keep Cara'])
         self.assertEqual(p.evaluate('localStorage.getItem("legendary-adventurers-v1:profile:p3")'),source['threeRaw'])
         self.assertEqual(p.evaluate('JSON.parse(localStorage.getItem("legendary-adventurers-bonus-v1:profile:p2")).entries["rune-floor"].hints'),1)

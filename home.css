@@ -42,13 +42,13 @@ button { font: inherit; }
   gap: .14rem;
   padding: .44rem;
   border-radius: .62rem;
-  background: #dce6ff;
+  background: #fbd47b;
   transform: rotate(-8deg);
 }
-.brand-mark i { aspect-ratio: 1; border-radius: 35%; background: #3e4c8a; }
-.brand-mark i:nth-child(2) { background: #5b4098; }
-.brand-mark i:nth-child(3) { background: #e3dbf9; }
-.brand-mark i:nth-child(4) { background: #fffdf7; }
+.brand-mark i { aspect-ratio: 1; border-radius: 35%; background: var(--green); }
+.brand-mark i:nth-child(2) { background: #d76545; }
+.brand-mark i:nth-child(3) { background: #7562bd; }
+.brand-mark i:nth-child(4) { background: #fffaf0; }
 .nav-link { padding: .6rem .1rem; font-weight: 800; text-decoration: none; }
 .nav-link:hover { text-decoration: underline; text-underline-offset: .2em; }
 

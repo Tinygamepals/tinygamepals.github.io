@@ -11,8 +11,29 @@ body {
 main { max-width: 52rem; margin: auto; padding: 1.25rem; }
 a { color: #315746; }
 h1, h2, p { margin: 0; }
-.practice-heading { display: flex; align-items: center; gap: .6rem; margin-bottom: .5rem; }
-.practice-heading h1 { font-size: clamp(1.45rem, 5vw, 2rem); line-height: 1.2; }
+.practice-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .55rem;
+  margin-bottom: 1rem;
+  padding: clamp(.7rem, 3vw, 1.25rem);
+  border: 1px solid #b7ccbc;
+  border-radius: 1rem;
+  background: linear-gradient(120deg, #f7fbf5, #e0efe4);
+}
+.practice-heading h1 {
+  color: #17362b;
+  font-size: clamp(1.6rem, 7vw, 2.75rem);
+  font-weight: 800;
+  letter-spacing: -.035em;
+  line-height: 1.08;
+}
+.practice-heading h1 span { color: #27654d; }
+@media (max-width: 350px) {
+  .practice-heading { padding: .6rem; }
+  .practice-heading h1 { font-size: 1.5rem; }
+}
 .exit-menu { position: relative; flex: none; color: #315746; }
 .exit-menu summary, .exit-menu a {
   min-height: 44px;

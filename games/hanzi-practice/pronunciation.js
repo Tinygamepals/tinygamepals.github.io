@@ -274,16 +274,11 @@ function createPronunciationPractice(readEntries, saveRun) {
       examplesByWord = result;
       if (run === recognitionRun) showDetails();
     }).catch(() => {});
-    const buttons = entries.map(({ word, parts }) => {
+    const buttons = entries.map(({ word }) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.lang = 'zh-CN';
-      const pinyin = document.createElement('span');
-      pinyin.className = 'word-pinyin';
-      pinyin.lang = 'zh-Latn';
-      pinyin.setAttribute('aria-hidden', 'true');
-      pinyin.textContent = pinyinFor(word, parts);
-      button.append(pinyin, document.createTextNode(word));
+      button.textContent = word;
       button.addEventListener('click', () => {
         saveRun('recognition', words);
         selectedWord = word;
@@ -312,9 +307,6 @@ function createPronunciationPractice(readEntries, saveRun) {
     if (terms.length) loadVocabulary(terms).then(result => {
       if (run !== recognitionRun) return;
       vocabulary = result;
-      entries.forEach(({ word, parts }, index) => {
-        buttons[index].firstElementChild.textContent = pinyinFor(word, parts);
-      });
       showDetails();
     }).catch(() => {});
   }

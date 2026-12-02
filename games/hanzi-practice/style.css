@@ -95,6 +95,10 @@ textarea { display: block; width: 100%; min-width: 0; border: 1px solid #798a80;
 }
 #audio-controls .actions { margin-block: .55rem; }
 #word-buttons button { min-width: 3rem; font-size: 1.25rem; }
+#pronunciation-details { margin-bottom: .65rem; padding: .65rem .8rem; border: 1px solid #798a80; border-radius: .6rem; overflow-wrap: anywhere; }
+#pronunciation-word { font-size: 1.25rem; }
+#pronunciation-pinyin { margin-inline-start: .3rem; color: #315746; }
+#pronunciation-details p:empty { display: none; }
 .word-pinyin { display: block; min-height: 1.2em; font-size: .85rem; line-height: 1.2; }
 #audio-status:not(:empty) { color: #7a3528; margin-top: .5rem; }
 button { background: #315746; color: white; border: 1px solid #315746; cursor: pointer; }

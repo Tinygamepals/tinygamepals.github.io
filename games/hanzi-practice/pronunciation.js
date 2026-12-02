@@ -9,6 +9,11 @@ function whiteEgretReading(word) {
   };
 }
 
+function pronunciationExamples(word, compounds) {
+  const sentence = dictationSentences.get(word);
+  return sentence ? [sentence] : Array.from(dictationCompounds.get(word) ?? compounds?.get(word) ?? []);
+}
+
 function createPronunciationPractice(readEntries, saveRun) {
   const listEditor = document.querySelector('#word-list');
   const input = listEditor.querySelector('textarea');
@@ -39,6 +44,11 @@ function createPronunciationPractice(readEntries, saveRun) {
   const playAll = document.querySelector('#read-all');
   const stop = document.querySelector('#stop-reading');
   const wordButtons = document.querySelector('#word-buttons');
+  const wordDetails = document.querySelector('#pronunciation-details');
+  const detailWord = document.querySelector('#pronunciation-word');
+  const detailPinyin = document.querySelector('#pronunciation-pinyin');
+  const detailMeaning = document.querySelector('#pronunciation-meaning');
+  const detailExamples = document.querySelector('#pronunciation-examples');
   const synthesis = window.speechSynthesis;
   const segmenter = typeof Intl.Segmenter === 'function'
     ? new Intl.Segmenter('zh-CN', { granularity: 'word' })
@@ -52,6 +62,8 @@ function createPronunciationPractice(readEntries, saveRun) {
   let speechRun = 0;
   let dictationTotal = 0;
   let utterance;
+  let selectedWord;
+  let recognitionRun = 0;
 
   function stopSpeaking() {
     speechRun += 1;
@@ -171,12 +183,10 @@ function createPronunciationPractice(readEntries, saveRun) {
   function speakDictationWord() {
     const word = dictatedWords[position];
     speak([word], 0, async () => {
-      const sentence = dictationSentences.get(word);
-      if (sentence) return [sentence];
-      const curated = dictationCompounds.get(word);
-      if (curated) return curated;
+      const examples = pronunciationExamples(word, clueCompounds);
+      if (examples.length) return examples;
       await pendingCompounds;
-      return Array.from(clueCompounds?.get(word) ?? []);
+      return pronunciationExamples(word, clueCompounds);
     });
   }
 
@@ -241,8 +251,35 @@ function createPronunciationPractice(readEntries, saveRun) {
     playAll.disabled = !words.length;
     wordButtons.replaceChildren();
     if (recognition.hidden) return;
-    const missingPinyin = [];
-    wordButtons.replaceChildren(...words.map(word => {
+    renderRecognition(words);
+  }
+
+  function renderRecognition(words) {
+    const run = ++recognitionRun;
+    if (!words.includes(selectedWord) && words.length) selectedWord = words[0];
+    wordDetails.hidden = !words.length;
+    if (!words.length) return;
+
+    let vocabulary;
+    let compounds;
+    const entries = words.map(word => ({ word, parts: partsOf(word) }));
+    const pinyinFor = (word, parts) => whiteEgretReading(word)?.pinyin ?? phraseReading(word, parts, vocabulary);
+    function showDetails() {
+      const { word, parts } = entries.find(entry => entry.word === selectedWord);
+      const definition = practiceVocabulary.get(word) ?? vocabulary?.get(word);
+      const examples = pronunciationExamples(word, compounds);
+      detailWord.textContent = word;
+      detailPinyin.textContent = pinyinFor(word, parts);
+      detailMeaning.textContent = definition?.[1] ?? '';
+      detailExamples.textContent = examples.join('、');
+    }
+
+    showDetails();
+    const pending = loadDictationCompounds(words).then(result => {
+      compounds = result;
+      if (run === recognitionRun) showDetails();
+    }).catch(() => {});
+    const buttons = entries.map(({ word, parts }) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.lang = 'zh-CN';
@@ -250,25 +287,31 @@ function createPronunciationPractice(readEntries, saveRun) {
       pinyin.className = 'word-pinyin';
       pinyin.lang = 'zh-Latn';
       pinyin.setAttribute('aria-hidden', 'true');
-      const parts = partsOf(word);
-      const contextReading = whiteEgretReading(word);
-      pinyin.textContent = contextReading?.pinyin ?? phraseReading(word, parts);
-      if (!contextReading && !practiceVocabulary.has(word)) missingPinyin.push({ word, parts, label: pinyin });
+      pinyin.textContent = pinyinFor(word, parts);
       button.append(pinyin, document.createTextNode(word));
       button.addEventListener('click', () => {
         saveRun('recognition', words);
-        speak([word]);
+        selectedWord = word;
+        showDetails();
+        speak([word], 0, async () => {
+          const examples = pronunciationExamples(word, compounds);
+          if (examples.length) return examples;
+          await pending;
+          return pronunciationExamples(word, compounds);
+        });
       });
       return button;
-    }));
-    if (missingPinyin.length) {
-      const terms = missingPinyin.flatMap(({ word, parts }) => [word, ...parts]);
-      loadVocabulary(terms).then(vocabulary => {
-        for (const { word, parts, label } of missingPinyin) {
-          label.textContent = phraseReading(word, parts, vocabulary);
-        }
-      }).catch(() => {});
-    }
+    });
+    wordButtons.replaceChildren(...buttons);
+    const terms = entries.filter(({ word }) => !practiceVocabulary.has(word)).flatMap(({ word, parts }) => [word, ...parts]);
+    if (terms.length) loadVocabulary(terms).then(result => {
+      if (run !== recognitionRun) return;
+      vocabulary = result;
+      entries.forEach(({ word, parts }, index) => {
+        buttons[index].firstElementChild.textContent = pinyinFor(word, parts);
+      });
+      showDetails();
+    }).catch(() => {});
   }
 
   function show(activity) {

@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Chinese Character Practice · Tiny Game Pals</title>
-  <link rel="stylesheet" href="./style.css?v=30">
+  <link rel="stylesheet" href="./style.css?v=31">
   <script src="./vocabulary.js?v=4" defer></script>
   <script src="./dictation-clues.js?v=2" defer></script>
-  <script src="./pronunciation.js?v=15" defer></script>
+  <script src="./pronunciation.js?v=16" defer></script>
   <script src="./history.js" defer></script>
   <script type="importmap">
     {"imports":{"onnxruntime-web":"https://esm.sh/onnxruntime-web@1.17.3"}}
@@ -106,6 +106,11 @@
         <div class="actions">
           <button type="button" id="read-all">Read all from beginning</button>
           <button type="button" id="stop-reading" disabled>Stop</button>
+        </div>
+        <div id="pronunciation-details" aria-label="Word details" aria-live="polite" hidden>
+          <p><strong id="pronunciation-word" lang="zh-CN"></strong> <span id="pronunciation-pinyin" lang="zh-Latn"></span></p>
+          <p id="pronunciation-meaning"></p>
+          <p id="pronunciation-examples" lang="zh-CN"></p>
         </div>
         <div id="word-buttons" class="actions" aria-label="Words to listen to"></div>
       </div>

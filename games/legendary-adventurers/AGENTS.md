@@ -107,3 +107,7 @@ Do not change difficulty definitions.
 Puzzle navigation uses “Back” to return to adventure selection. Keep difficulty
 badges but omit adventure ordinal counts, source/provenance notes and the
 Adventure journal. Preserve saved progress and story milestones.
+
+Inside adventures, put the difficulty pill immediately to the left of the
+adventure title. All adventures, including one-challenge reasoning adventures,
+show an earned-challenges progress bar. Do not show adventure ordinal counts.

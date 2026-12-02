@@ -352,7 +352,10 @@ class BonusMobileTests(unittest.TestCase):
         for width in [320,390,768]:
             p.set_viewport_size({'width':width,'height':844})
             for room in ['frost-fold','rune-security','goblin-market','tower-network','kingdom-split']:
-                p.goto(self.base+'#adventure-'+str(19+list(ACTIONS).index(room)))
+                ident=19+list(ACTIONS).index(room)
+                p.goto(self.base+'#adventure-'+str(ident))
+                title=p.evaluate('(id)=>AdventureCatalog.campaigns.find(c=>c.id===id).title',ident)
+                expect(p.locator('#bonusTitle')).to_have_text(title)
                 expect(p.locator('#bonusWidget button').first).to_be_visible()
                 self.assertFalse(p.evaluate('document.documentElement.scrollWidth > innerWidth + 1'))
                 for dimensions in p.locator('#bonusWidget button').evaluate_all('(nodes)=>nodes.filter(n=>!n.disabled).map(n=>({w:n.getBoundingClientRect().width,h:n.getBoundingClientRect().height}))'):

@@ -52,24 +52,69 @@ function scannedGaps(box, pixels, imageWidth, imageHeight) {
     }
     if (ink < 2) continue;
     if (firstInk < 0) firstInk = column;
-    if (lastInk >= 0 && column - lastInk - 1 >= height * 0.55) {
-      gaps.push((lastInk + column) / 2);
+    const gapWidth = column - lastInk - 1;
+    if (lastInk >= 0 && gapWidth >= height * 0.27) {
+      gaps.push({ center: (lastInk + column) / 2, width: gapWidth / height });
     }
     lastInk = column;
   }
 
-  return gaps.map(center => (center - firstInk) / (lastInk - firstInk + 1));
+  return gaps.map(({ center, width }) => ({ position: (center - firstInk) / (lastInk - firstInk + 1), width }));
 }
 
 function analyzeScannedRows(result, pixels) {
   return scanReadingOrder(result.texts, result.resizedImageWidth).map(row => row.map(fragment => {
     const length = Array.from(fragment.text).length;
-    const gaps = scannedGaps(fragment.box, pixels, result.resizedImageWidth, result.resizedImageHeight);
+    const measured = scannedGaps(fragment.box, pixels, result.resizedImageWidth, result.resizedImageHeight);
+    const gaps = measured.filter(gap => gap.width >= 0.55).map(gap => gap.position);
     const ratio = gaps.length / Math.max(1, length - 1);
     const layout = gaps.length >= 3 && ratio >= 0.7 ? 'characters'
       : gaps.length >= 3 && ratio >= 0.25 ? 'groups' : 'text';
-    return { ...fragment, length, gaps, layout };
+    return { ...fragment, length, gaps, layout, measured };
   }));
+}
+
+function compactWordList({ text, measured, layout }) {
+  if (layout === 'characters') return null;
+  const match = /^(?:(\d+[.)、])\s*)?([\p{Unified_Ideograph}〇\s]+)$/u.exec(text.trim());
+  if (!match) return null;
+  const [, number, body] = match;
+  if (!number && layout !== 'text') return null;
+  const characters = Array.from(body.replace(/\s/gu, ''));
+  const length = characters.length;
+  if (length < 6) return null;
+
+  // A Latin list marker takes less room than the same number of Han characters.
+  const markerWidth = number ? number.length / 2 : 0;
+  const expectedStart = markerWidth / (length + markerWidth);
+  const positions = measured.filter(gap => !number || gap.width >= 0.42).map(gap => gap.position);
+  const start = number ? positions.filter(position => Math.abs(position - expectedStart) < 0.4 / length)
+    .sort((a, b) => Math.abs(a - expectedStart) - Math.abs(b - expectedStart))[0] : 0;
+  if (start === undefined) return null;
+  const breaks = [...new Set(positions.map(position => Math.round((position - start) * length / (1 - start))))]
+    .filter(point => point > 0 && point < length);
+  const aligned = breaks.filter(point => point % 2 === 0).length;
+  // Only use narrower gaps when their repeated placement supports a word list.
+  if (!number && (aligned < Math.floor((length - 1) / 2) * 0.75 || aligned < breaks.length * 0.85)) {
+    const broadGaps = measured.filter(gap => gap.width >= 0.5).map(gap => gap.position * length);
+    // Ink beyond the last recognized character can stretch the detected box.
+    if (broadGaps.length < 6) return null;
+    const steps = broadGaps.slice(1).map((gap, index) => gap - broadGaps[index])
+      .filter(step => step >= 1.65 && step <= 2.25).sort((a, b) => a - b);
+    if (steps.length < 4) return null;
+    const period = steps[Math.floor(steps.length / 2)];
+    if (Math.abs(broadGaps[0] - period) > 0.35) return null;
+    const periodic = broadGaps.filter(position => {
+      const stepsFromFirst = (position - broadGaps[0]) / period;
+      return Math.abs(stepsFromFirst - Math.round(stepsFromFirst)) < 0.2;
+    });
+    if (periodic.length < broadGaps.length * 0.85) return null;
+  }
+  if (number && breaks.length < length * 0.35) return null;
+
+  const boundaries = new Set(number ? breaks : Array.from({ length: Math.floor((length - 1) / 2) }, (_, i) => 2 * (i + 1)));
+  return (number ? number + ' ' : '') + characters.map((character, index) =>
+    boundaries.has(index) ? ' ' + character : character).join('');
 }
 
 function regularGroupSize({ text, length, gaps, layout }) {
@@ -96,7 +141,8 @@ function formatScannedText(rows) {
 
   function formatFragment(fragment) {
     const text = cleanScannedPunctuation(fragment.text.trim());
-    if (fragment.layout === 'text') return text;
+    const compact = compactWordList(fragment);
+    if (compact || fragment.layout === 'text') return compact ?? text;
     if (fragment.layout === 'characters') {
       return text.replace(hanRun, run => Array.from(run).join(' '));
     }

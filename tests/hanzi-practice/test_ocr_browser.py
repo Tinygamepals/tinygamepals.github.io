@@ -108,6 +108,26 @@ class WorksheetOcrTest(unittest.TestCase):
             "请看这些例子\n甲乙 丙丁 戊己 庚辛\n春 夏 秋 冬 东 南 北",
         ])
 
+    def test_compact_visual_gaps_separate_words(self):
+        result = self.page.evaluate("""() => {
+            const canvas = document.createElement('canvas');
+            canvas.width = 140;
+            canvas.height = 24;
+            const context = canvas.getContext('2d');
+            context.fillStyle = 'white';
+            context.fillRect(0, 0, 140, 24);
+            context.fillStyle = 'black';
+            for (const x of [4, 18, 37, 51, 70, 84, 103, 117]) {
+                context.fillRect(x, 2, 12, 20);
+            }
+            const pixels = context.getImageData(0, 0, 140, 24);
+            return formatScannedText(analyzeScannedRows({
+                texts: [{ text: '甲乙丙丁 戊己庚辛', box: [[4, 2], [129, 2], [129, 22], [4, 22]] }],
+                resizedImageWidth: 140, resizedImageHeight: 24,
+            }, pixels));
+        }""")
+        self.assertEqual(result, "甲乙 丙丁 戊己 庚辛")
+
     @unittest.skipUnless(HEIC_PHOTO, "Set OCR_HEIC_PHOTO to the handwritten-markup sample.")
     def test_scan_heic_standalone_character_list(self):
         review = self.scan(HEIC_PHOTO)

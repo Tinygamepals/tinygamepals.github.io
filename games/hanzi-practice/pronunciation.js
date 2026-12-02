@@ -40,6 +40,8 @@ function createPronunciationPractice(readEntries, saveRun) {
   const stop = document.querySelector('#stop-reading');
   const wordButtons = document.querySelector('#word-buttons');
   const readExamples = document.querySelector('#read-examples');
+  const readWord = document.querySelector('#read-word');
+  const recognitionOptions = document.querySelector('#recognition-options');
   const wordDetails = document.querySelector('#pronunciation-details');
   const detailWord = document.querySelector('#pronunciation-word');
   const detailPinyin = document.querySelector('#pronunciation-pinyin');
@@ -286,13 +288,22 @@ function createPronunciationPractice(readEntries, saveRun) {
         saveRun('recognition', words);
         selectedWord = word;
         showDetails();
-        speak([word], 0, async () => {
+        const selectedExamples = async () => {
           if (!readExamples.checked) return [];
           const examples = examplesByWord?.get(word) ?? [];
           if (examples.length) return examples;
           await pending;
           return readExamples.checked ? (examplesByWord?.get(word) ?? []) : [];
-        });
+        };
+        if (readWord.checked) {
+          speak([word], 0, selectedExamples);
+        } else {
+          stopSpeaking();
+          const run = speechRun;
+          selectedExamples().then(examples => {
+            if (run === speechRun && examples.length) speak(examples);
+          });
+        }
       });
       return button;
     });
@@ -312,7 +323,7 @@ function createPronunciationPractice(readEntries, saveRun) {
     controls.hidden = activity === 'worksheets';
     dictation.hidden = activity !== 'dictation';
     recognition.hidden = activity !== 'recognition';
-    readExamples.closest('label').hidden = recognition.hidden;
+    recognitionOptions.hidden = recognition.hidden;
     update();
   }
 

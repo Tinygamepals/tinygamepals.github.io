@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="apple-touch-icon" sizes="180x180" href="../../apple-touch-icon.png">
   <title>Chinese Character Practice · Tiny Game Pals</title>
-  <link rel="stylesheet" href="./style.css?v=43">
+  <link rel="stylesheet" href="./style.css?v=44">
   <script src="./vocabulary.js?v=4" defer></script>
   <script src="./dictation-clues.js?v=3" defer></script>
-  <script src="./pronunciation.js?v=20" defer></script>
+  <script src="./pronunciation.js?v=21" defer></script>
   <script src="./history.js" defer></script>
   <script type="importmap">
     {"imports":{"onnxruntime-web":"https://esm.sh/onnxruntime-web@1.17.3"}}
@@ -34,7 +34,7 @@
       <select id="activity">
         <option value="worksheets">Worksheet (字帖)</option>
         <option value="dictation">Dictation (听写)</option>
-        <option value="recognition">Pronunciation (发音)</option>
+        <option value="recognition">Word Recognition (识词)</option>
       </select>
       <form>
         <div id="word-list">
@@ -72,7 +72,10 @@
           <p id="history-empty">No recent lists for this mode.</p>
           <ol id="history-lists"></ol>
         </details>
-        <label hidden><input type="checkbox" id="read-examples" checked> Read examples</label>
+        <div id="recognition-options" hidden>
+          <label><input type="checkbox" id="read-word" checked> Read word</label>
+          <label><input type="checkbox" id="read-examples" checked> Read examples</label>
+        </div>
         <div class="actions" id="worksheet-controls">
           <div class="worksheet-mode">
             <label for="worksheet-mode">Show</label>

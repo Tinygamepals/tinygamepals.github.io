@@ -1,0 +1,59 @@
+name: Gemini Repo Auto-Updater
+
+on:
+  # Triggers the workflow manually or when an issue is opened
+  workflow_dispatch:
+  issues:
+    types: [opened]
+
+jobs:
+  update-repo:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-python-version: '3.10'
+
+      - name: Install Google GenAI SDK
+        run: |
+          pip install google-genai
+
+      - name: Run Gemini Script
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python - << 'EOF'
+          import os
+          from google import genai
+
+          # Initialize the standard GenAI client
+          client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+
+          # Prompt Gemini to modify or generate content for your repo
+          response = client.models.generate_content(
+              model='gemini-2.5-flash',
+              contents='Write a concise, professional updates.md log entry summarizing that automation is live.',
+          )
+
+          # Write Gemini's output to a file in your repository
+          with open("updates.md", "a") as f:
+              f.write("\n\n## Automated Update\n")
+              f.write(response.text)
+          
+          print("Successfully wrote Gemini output to updates.md")
+          EOF
+
+      - name: Commit and Push Changes
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@://github.com"
+          git add updates.md
+          git commit -m "docs: automated update via Gemini API" || echo "No changes to commit"
+          git push

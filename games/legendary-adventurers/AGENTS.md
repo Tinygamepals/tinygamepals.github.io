@@ -96,3 +96,8 @@ profiles, max-three slots, p1 legacy keys, earned expansion credit and manual fl
 Back up destination records and metadata, verify the entire batch, and roll back
 on failure. Invalidate stale tabs for imported slots so they cannot overwrite
 newly imported progress. Remove the profile-strip explanatory sentence.
+
+Difficulty badges use one shared palette everywhere: Explorer green, Adventurer
+yellow, Expert red, Legendary purple. Keep full names and existing fire emojis
+so difficulty remains distinguishable without color. Use dark text on light
+colored backgrounds for readable labels. Do not change difficulty definitions.

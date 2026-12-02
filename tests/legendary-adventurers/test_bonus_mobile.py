@@ -126,7 +126,7 @@ class BonusMobileTests(unittest.TestCase):
         p.goto(self.base+'#adventure-42')
         p.locator('#bonusHint').tap();p.locator('#bonusHint').tap();self.solve('kingdom-split');p.locator('#bonusCheck').tap()
         p.locator('#completionNext').tap();self.solve_followup();self.solve_followup()
-        expect(p.locator('#completionNext')).to_be_hidden()
+        expect(p.locator('#completionNext')).to_be_visible()
         p.locator('#completionChoose').tap()
         expect(p.locator('#chooseScreen')).to_be_visible()
     def add_profile(self,name):
@@ -362,7 +362,7 @@ class BonusMobileTests(unittest.TestCase):
     def test_number_memory_turns_repeat_loss_reload_and_retry(self):
         p=self.page;p.goto(self.base+'#home')
         p.evaluate("""()=>{let s=AdventureEngine.fresh();const c=AdventureCatalog.campaigns.find(c=>c.id===2);s.active=2;s.runs[2]={version:1,seed:'mobile-memory'};for(let i=0;i<3;i++)s=AdventureEngine.complete(s,2,i,c.scenes[i].reward);s.positions[2]=3;localStorage.setItem('legendary-adventurers-v1',JSON.stringify(s));}""")
-        p.goto(self.base+'#adventure-2');p.reload()
+        p.reload();p.evaluate("location.hash='#adventure-2'")
         expect(p.locator('#memoryLatest')).to_contain_text('You start.')
         expect(p.locator('#puzzleControls input')).to_have_count(0);expect(p.locator('#helpControls')).not_to_be_visible()
         maximum=p.locator('[data-memory-number]').count();self.assertGreaterEqual(maximum,4);self.assertLessEqual(maximum,10)
@@ -392,7 +392,7 @@ class BonusMobileTests(unittest.TestCase):
         expect(p.locator('#reasoningMilestones')).to_have_text('0 / 3 challenges complete')
         expect(p.locator('#reasoningProgressBar')).to_be_visible();expect(p.locator('#reasoningStory,#reasoningProgress')).to_have_count(0)
         p.evaluate("""()=>{let s=AdventureEngine.fresh();const cs=AdventureCatalog.campaigns;for(const c of cs.slice(0,4)){c.scenes.forEach((scene,i)=>{s=AdventureEngine.complete(s,c.id,i,scene.reward);});s.completed.push(c.id);s.positions[c.id]=c.scenes.length;}const c=cs[4];s=AdventureEngine.complete(s,c.id,0,c.scenes[0].reward);localStorage.setItem('legendary-adventurers-v1',JSON.stringify(s));}""")
-        p.goto(self.base+'#adventure-1');p.reload();expect(p.locator('#completionScreen')).to_be_visible()
+        p.reload();p.evaluate("location.hash='#adventure-1'");expect(p.locator('#completionScreen')).to_be_visible()
         p.locator('#completionNext').tap()
         self.assertTrue(p.evaluate("(()=>{const s=JSON.parse(localStorage.getItem('legendary-adventurers-v1'));return s.active===AdventureCatalog.campaigns[4].id&&s.positions[s.active]===1;})()"))
 

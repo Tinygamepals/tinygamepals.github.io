@@ -1,6 +1,8 @@
 const form = document.querySelector('form');
 const input = document.querySelector('#characters');
 const printButton = document.querySelector('#print');
+const pdfLink = document.querySelector('#worksheet-pdf');
+const standaloneWorksheet = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 const status = document.querySelector('#status');
 const worksheets = document.querySelector('#worksheets');
 const activity = document.querySelector('#activity');
@@ -100,6 +102,16 @@ async function loadStrokes(character, signal) {
 }
 
 let activeRequest;
+let pdfVersion = 0;
+let pdfFile;
+
+function resetWorksheetPdf() {
+  pdfVersion += 1;
+  pdfFile = undefined;
+  if (pdfLink.hasAttribute('href')) URL.revokeObjectURL(pdfLink.href);
+  pdfLink.removeAttribute('href');
+  pdfLink.hidden = true;
+}
 
 async function generate(saveRun = false) {
   const items = readEntries();
@@ -109,6 +121,7 @@ async function generate(saveRun = false) {
   activeRequest = request;
   const characters = [...new Set(items.flatMap(item => Array.from(item)))];
   printButton.disabled = true;
+  resetWorksheetPdf();
   worksheets.replaceChildren();
 
   if (!characters.length) {
@@ -158,6 +171,7 @@ const pronunciation = createPronunciationPractice(readEntries, practiceHistory.s
 
 function updateActivity() {
   activeRequest?.abort();
+  resetWorksheetPdf();
   const isWorksheet = activity.value === 'worksheets';
   worksheets.hidden = !isWorksheet;
   worksheetControls.hidden = !isWorksheet;
@@ -176,8 +190,47 @@ input.addEventListener('input', () => {
   else pronunciation.update();
 });
 activity.addEventListener('change', updateActivity);
-worksheetMode.addEventListener('change', updateWorksheetMode);
-printButton.addEventListener('click', () => window.print());
+worksheetMode.addEventListener('change', () => {
+  updateWorksheetMode();
+  resetWorksheetPdf();
+  if (worksheets.childElementCount) printButton.disabled = false;
+});
+printButton.addEventListener('click', async () => {
+  if (!standaloneWorksheet) {
+    window.print();
+    return;
+  }
+  resetWorksheetPdf();
+  const version = pdfVersion;
+  printButton.disabled = true;
+  status.textContent = 'Preparing printable PDF…';
+  try {
+    const { makeWorksheetPdf } = await import('./worksheet-pdf.js');
+    if (version !== pdfVersion) return;
+    const blob = await makeWorksheetPdf(worksheets);
+    if (version !== pdfVersion) return;
+    pdfFile = new File([blob], pdfLink.download, { type: 'application/pdf' });
+    pdfLink.href = URL.createObjectURL(blob);
+    pdfLink.hidden = false;
+    pdfLink.focus();
+    status.textContent = 'Open the worksheet PDF and choose Print from the Share menu.';
+  } catch {
+    if (version === pdfVersion) status.textContent = 'Could not prepare the worksheet PDF. Try again or open this page in Safari to print.';
+  } finally {
+    if (version === pdfVersion) printButton.disabled = false;
+  }
+});
+pdfLink.addEventListener('click', async event => {
+  if (!pdfFile || !navigator.canShare?.({ files: [pdfFile] })) return;
+  event.preventDefault();
+  try {
+    await navigator.share({ files: [pdfFile] });
+  } catch (error) {
+    if (error.name === 'AbortError') return;
+    pdfFile = undefined;
+    status.textContent = 'Tap Open worksheet PDF again to download the file.';
+  }
+});
 initializeWordScan(input, maxEntries);
 updateWorksheetMode();
 updateActivity();

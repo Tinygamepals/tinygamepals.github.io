@@ -217,6 +217,27 @@ function characterRecognitionScore(texts) {
   }, 0);
 }
 
+async function detectChineseWords(rawText) {
+  const characters = Array.from(rawText.match(hanRun)?.join('') ?? '');
+  const candidates = new Set(characters.slice(1).map((character, index) => characters[index] + character));
+  const known = new Set([...candidates].filter(pair => practiceVocabulary.has(pair)));
+  if (known.size < candidates.size) {
+    for (const entry of await loadDictionary().catch(() => [])) {
+      if (!dictionaryMeaning(entry)) continue;
+      for (const term of [entry.simplified, entry.traditional]) {
+        if (candidates.has(term)) known.add(term);
+      }
+    }
+  }
+  const words = [];
+  for (let index = 0; index < characters.length; index += 1) {
+    const pair = characters[index] + (characters[index + 1] ?? '');
+    words.push(known.has(pair) ? pair : characters[index]);
+    if (known.has(pair)) index += 1;
+  }
+  return words.join(' ');
+}
+
 function initializeWordScan(input, maxEntries) {
   const modelAssets = 'https://cdn.jsdelivr.net/npm/@gutenye/ocr-models@1.4.2/assets/';
   const scanButton = document.querySelector('#scan-word-list');
@@ -224,9 +245,11 @@ function initializeWordScan(input, maxEntries) {
   const message = document.querySelector('#scan-status');
   const results = document.querySelector('#scan-results');
   const review = document.querySelector('#scan-words');
+  const detectWords = document.querySelector('#detect-scan-words');
   const useButton = document.querySelector('#use-scanned-words');
   const count = document.querySelector('#scan-count');
   let scannerPromise;
+  let reviewVersions;
 
   function loadScanner() {
     scannerPromise ??= (async () => {
@@ -257,6 +280,12 @@ function initializeWordScan(input, maxEntries) {
     return words;
   }
 
+  function showReview(text) {
+    review.value = text;
+    review.setSelectionRange(0, 0);
+    return updateSelection();
+  }
+
   async function scan(file) {
     scanButton.disabled = true;
     results.hidden = true;
@@ -273,9 +302,9 @@ function initializeWordScan(input, maxEntries) {
           rows = analyzeScannedRows(enhanced, pixels);
         }
       }
-      review.value = formatScannedText(rows);
-      review.setSelectionRange(0, 0);
-      const words = updateSelection();
+      const layoutText = formatScannedText(rows);
+      reviewVersions = [layoutText, await detectChineseWords(layoutText)];
+      const words = showReview(reviewVersions[Number(detectWords.checked)]);
       results.hidden = !review.value;
       message.textContent = words.length
         ? 'Edit the list, or select just the words you want to use, then click the Use words button.'
@@ -297,6 +326,11 @@ function initializeWordScan(input, maxEntries) {
   review.addEventListener('input', updateSelection);
   review.addEventListener('select', updateSelection);
   review.addEventListener('selectionchange', updateSelection);
+  detectWords.addEventListener('change', () => {
+    const mode = Number(detectWords.checked);
+    reviewVersions[1 - mode] = review.value;
+    showReview(reviewVersions[mode]);
+  });
   document.querySelector('#dismiss-scan').addEventListener('click', () => {
     results.hidden = true;
     message.textContent = '';

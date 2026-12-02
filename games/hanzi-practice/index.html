@@ -6,14 +6,14 @@
   <title>Chinese Character Practice · Tiny Game Pals</title>
   <link rel="stylesheet" href="./style.css?v=29">
   <script src="./vocabulary.js?v=4" defer></script>
-  <script src="./dictation-clues.js" defer></script>
-  <script src="./pronunciation.js?v=13" defer></script>
+  <script src="./dictation-clues.js?v=2" defer></script>
+  <script src="./pronunciation.js?v=14" defer></script>
   <script src="./history.js" defer></script>
   <script type="importmap">
     {"imports":{"onnxruntime-web":"https://esm.sh/onnxruntime-web@1.17.3"}}
   </script>
-  <script src="./scan-word-list.js?v=10" defer></script>
-  <script src="./app.js?v=18" defer></script>
+  <script src="./scan-word-list.js?v=11" defer></script>
+  <script src="./app.js?v=19" defer></script>
 </head>
 <body>
   <main>
@@ -47,6 +47,7 @@
               <label for="scan-words">Detected Chinese words</label>
               <button type="button" id="dismiss-scan" aria-label="Dismiss photo text">×</button>
             </div>
+            <label><input type="checkbox" id="detect-scan-words" checked> Detect Chinese words using the dictionary</label>
             <textarea id="scan-words" rows="5" lang="zh-CN" aria-describedby="scan-status scan-count"></textarea>
             <div class="actions scan-actions">
               <button type="button" id="use-scanned-words" disabled>Use words</button>
@@ -70,6 +71,7 @@
           </div>
           <button type="submit">Generate worksheets</button>
           <button type="button" id="print" disabled>Print worksheets</button>
+          <a id="worksheet-pdf" download="Chinese practice worksheets.pdf" hidden>Open worksheet PDF</a>
         </div>
       </form>
       <p id="status" role="status"></p>

@@ -19,7 +19,7 @@ const dictationCompounds = new Map([
 const dictationSentences = new Map([
   ['喜欢', '我喜欢看书。'], ['快乐', '祝你生日快乐！'], ['关心', '我关心我的朋友。'],
   ['带着', '她带着书包去学校。'], ['力气', '我有力气搬这本书。'], ['父亲', '我的父亲在做饭。'],
-  ['那些', '那些花真漂亮。'], ['重量', '我们来量一量这个盒子的重量。'],
+  ['那些', '那些花真漂亮。'], ['重量', '这个盒子的重量是多少？'],
   ['怎样', '你知道怎样走到学校吗？'], ['不够', '这些纸不够用。'], ['中国', '我住在中国。'],
   ['时候', '我有空的时候会画画。'], ['需要', '小花需要阳光。'], ['着急', '别着急，慢慢来。'],
   ['疼痛', '他腿上的疼痛减轻了。'], ['停下', '看到红灯要停下。'], ['工具', '锤子是一种工具。'],
@@ -55,5 +55,6 @@ async function loadDictationCompounds(words) {
 }
 
 function maskDictationAnswer(text, word) {
-  return text.replaceAll(word, '[　]'.repeat(Array.from(word).length));
+  const answer = new Set(word);
+  return Array.from(text, character => answer.has(character) ? '[　]' : character).join('');
 }

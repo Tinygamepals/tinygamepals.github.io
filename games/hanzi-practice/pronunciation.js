@@ -48,18 +48,22 @@ function createPronunciationPractice(readEntries, saveRun) {
   let clueRun = 0;
   let clueVocabulary;
   let clueCompounds;
+  let pendingCompounds;
+  let speechRun = 0;
   let dictationTotal = 0;
   let utterance;
 
   function stopSpeaking() {
+    speechRun += 1;
     if (!utterance) return;
     utterance = undefined;
     synthesis.cancel();
     stop.disabled = true;
   }
 
-  function speak(words, index = 0) {
+  function speak(words, index = 0, afterWord) {
     stopSpeaking();
+    const run = speechRun;
     if (!words[index]) return;
     if (!synthesis || !window.SpeechSynthesisUtterance) {
       message.textContent = 'This browser does not support spoken pronunciation.';
@@ -77,7 +81,7 @@ function createPronunciationPractice(readEntries, saveRun) {
     message.textContent = '';
     const word = words[index];
     const spoken = whiteEgretReading(word)?.spoken ?? word;
-    const speech = new SpeechSynthesisUtterance(`${spoken}。`);
+    const speech = new SpeechSynthesisUtterance(/[。！？]$/u.test(spoken) ? spoken : `${spoken}。`);
     speech.lang = voice?.lang ?? 'zh-CN';
     if (voice) speech.voice = voice;
     speech.rate = 0.34;
@@ -86,7 +90,12 @@ function createPronunciationPractice(readEntries, saveRun) {
       if (utterance !== speech) return;
       utterance = undefined;
       if (index + 1 < words.length) speak(words, index + 1);
-      else stop.disabled = true;
+      else {
+        stop.disabled = true;
+        if (afterWord) afterWord().then(examples => {
+          if (run === speechRun && examples.length) speak(examples);
+        });
+      }
     };
     speech.onerror = () => {
       if (utterance !== speech) return;
@@ -152,11 +161,23 @@ function createPronunciationPractice(readEntries, saveRun) {
       clueVocabulary = vocabulary;
       updateClue();
     }).catch(() => {});
-    loadDictationCompounds(words).then(compounds => {
+    pendingCompounds = loadDictationCompounds(words).then(compounds => {
       if (run !== clueRun) return;
       clueCompounds = compounds;
       updateClue();
     }).catch(() => {});
+  }
+
+  function speakDictationWord() {
+    const word = dictatedWords[position];
+    speak([word], 0, async () => {
+      const sentence = dictationSentences.get(word);
+      if (sentence) return [sentence];
+      const curated = dictationCompounds.get(word);
+      if (curated) return curated;
+      await pendingCompounds;
+      return Array.from(clueCompounds?.get(word) ?? []);
+    });
   }
 
   function playDictationWord() {
@@ -165,7 +186,7 @@ function createPronunciationPractice(readEntries, saveRun) {
     next.textContent = position + 1 < dictationTotal ? 'Next word' : 'Finish';
     repeat.disabled = false;
     updateClue();
-    speak([dictatedWords[position]]);
+    speakDictationWord();
   }
 
   function resetCopy() {
@@ -334,7 +355,7 @@ function createPronunciationPractice(readEntries, saveRun) {
       copyStatus.textContent = 'Select and copy these missed words.';
     }
   });
-  repeat.addEventListener('click', () => speak([dictatedWords[position]]));
+  repeat.addEventListener('click', speakDictationWord);
   edit.addEventListener('click', () => {
     update();
     input.focus();

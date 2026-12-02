@@ -23,8 +23,9 @@ h1, h2, p { margin: 0; }
   font: normal clamp(1.95rem, 7.5vw, 3.75rem)/1.05 Georgia, "Times New Roman", serif;
   letter-spacing: -.05em;
 }
-.practice-heading h1 span { position: relative; display: inline-block; color: #2a6d54; font-style: italic; }
-.practice-heading h1 span::after {
+.heading-topic { font-size: 1.06em; }
+.heading-accent { position: relative; display: inline-block; color: #2a6d54; font-style: italic; }
+.heading-accent::after {
   content: '';
   position: absolute;
   inset-inline: .02em .12em;

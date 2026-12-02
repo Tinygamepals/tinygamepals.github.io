@@ -44,6 +44,7 @@ function createPronunciationPractice(readEntries, saveRun) {
   const playAll = document.querySelector('#read-all');
   const stop = document.querySelector('#stop-reading');
   const wordButtons = document.querySelector('#word-buttons');
+  const readExamples = document.querySelector('#read-examples');
   const wordDetails = document.querySelector('#pronunciation-details');
   const detailWord = document.querySelector('#pronunciation-word');
   const detailPinyin = document.querySelector('#pronunciation-pinyin');
@@ -294,10 +295,11 @@ function createPronunciationPractice(readEntries, saveRun) {
         selectedWord = word;
         showDetails();
         speak([word], 0, async () => {
+          if (!readExamples.checked) return [];
           const examples = pronunciationExamples(word, compounds);
           if (examples.length) return examples;
           await pending;
-          return pronunciationExamples(word, compounds);
+          return readExamples.checked ? pronunciationExamples(word, compounds) : [];
         });
       });
       return button;

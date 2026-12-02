@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="./style.css?v=32">
   <script src="./vocabulary.js?v=4" defer></script>
   <script src="./dictation-clues.js?v=2" defer></script>
-  <script src="./pronunciation.js?v=17" defer></script>
+  <script src="./pronunciation.js?v=18" defer></script>
   <script src="./history.js" defer></script>
   <script type="importmap">
     {"imports":{"onnxruntime-web":"https://esm.sh/onnxruntime-web@1.17.3"}}
@@ -109,6 +109,7 @@
           <button type="button" id="read-all">Read all from beginning</button>
           <button type="button" id="stop-reading" disabled>Stop</button>
         </div>
+        <label><input type="checkbox" id="read-examples" checked> Read examples when I tap a word</label>
         <div id="pronunciation-details" aria-label="Word details" aria-live="polite" hidden>
           <p><strong id="pronunciation-word" lang="zh-CN"></strong> <span id="pronunciation-pinyin" lang="zh-Latn"></span></p>
           <p id="pronunciation-meaning"></p>

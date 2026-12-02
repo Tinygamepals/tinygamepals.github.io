@@ -34,16 +34,23 @@ const reflections={
  '18:signal':['Choose or write a message to welcome the lost star.',['You belong in our sky.','Follow our friendly constellation home.','We saved a bright place for you.']]
 };
 function adapt(base,c,index,seed){
- if(base.type!=='physical')return base;
+ if(base.type!=='physical')return base.type==='sequence'&&!base.answer.every(x=>/^\d+$/.test(String(x)))?{...base,prompt:base.prompt.replace(/type or tap/gi,'Tap').replace(/\btype\b/gi,'Tap cards for')}:base;
  const p={...base},tag=c.id+':'+c.scenes[index].id;delete p.tasks;
  if(tag==='1:birthday')return{...p,type:'birthday',prompt:'Choose your birthday month and enter its month number. Then arrange your month and two pretend teammates’ months in calendar order.',friends:[{id:'mia',name:'Mia',month:2},{id:'leo',name:'Leo',month:3}]};
- if(tag==='2:count')return{...p,type:'sequence',counting:true,prompt:'Count with Beta from 1 to 20. Fill the four gaps in order: 1, 2, __, 4, 5, 6, 7, __, 9, 10, 11, 12, 13, __, 15, 16, 17, 18, 19, __. Type the four missing numbers in order.',answer:['3','8','14','20'],options:['3','5','8','12','14','18','20'],solution:'3, 8, 14, 20'};
- if(reflections[tag])return{...p,type:'reflection',prompt:reflections[tag][0],options:[...reflections[tag][1]]};
+ if(tag==='2:count'){const memorySeed=String(seed)+'|count-memory-v1';const max=4+Math.floor(random(memorySeed)()*7);return{...p,type:'number-memory',max,memorySeed,prompt:`Take turns with Bella choosing numbers from 1 to ${max}, in any order. Remember every number you both choose. Only the latest number stays on screen. Repeat a number and you lose this attempt; use every number once to win.`};}
+ if(reflections[tag])return{...p,type:'reflection',prompt:reflections[tag][0].replace(/Choose or write/g,'Choose').replace('Choose an idea or write your own.','Choose an idea.'),options:[...reflections[tag][1]]};
  const pool=c.id===7?['cat','owl','crab','butterfly']:c.id===13?['rex','tail','hatchling','dino-wings']:c.id===15?['robot','robot-wave','robot-freeze','robot-button']:['star','heart','mountain','butterfly','magician','robot'];
  return{...p,type:'poses',prompt:'Choose one pose card. Try its movement, then tap “I tried this pose.” You can do every pose while seated. Playing with friends? Each person can choose a card.',poseChoices:shuffled(poses.filter(p=>pool.includes(p.id)),String(seed)+'|'+tag+'|poses-v1').slice(0,3)};
 }
+function memoryRound(p,values=[]){
+ const numbers=Array.isArray(values)&&values.length<=p.max+1&&values.every(n=>Number.isInteger(n)&&n>=1&&n<=p.max)?[...values]:[];
+ const failed=new Set(numbers).size!==numbers.length,won=!failed&&numbers.length===p.max;
+ return{numbers,failed,won,last:numbers.at(-1),turn:numbers.length%2?'bella':'you'};
+}
+function bellaNumber(p,values){const round=memoryRound(p,values);if(round.failed||round.won||round.turn!=='bella')return null;const available=Array.from({length:p.max},(_,i)=>i+1).filter(n=>!round.numbers.includes(n));return available[Math.floor(random(p.memorySeed+'|'+round.numbers.join(','))()*available.length)];}
 function monthNumber(value){const s=String(value).trim().toLowerCase();if(/^\d{1,2}$/.test(s)){const n=Number(s);return n>=1&&n<=12?n:NaN;}const i=s.length>=3?months.findIndex(m=>m.toLowerCase().startsWith(s)):-1;return i<0?NaN:i+1;}
 function validate(p,value){
+ if(p.type==='number-memory')return Array.isArray(value)&&value.length===p.max&&memoryRound(p,value).won;
  if(p.type==='birthday'){
   if(!value||!Number.isInteger(value.month)||value.month<1||value.month>12||!/^\d{1,2}$/.test(String(value.number).trim())||Number(value.number)!==value.month)return false;
   const order=Array.isArray(value.order)?value.order.map(monthNumber):String(value.order||'').trim().split(/[\s,]+/).map(monthNumber),expected=[value.month,...p.friends.map(f=>f.month)].sort((a,b)=>a-b);
@@ -53,5 +60,5 @@ function validate(p,value){
  if(p.type==='reflection')return typeof value==='string'&&value.trim().length<=240&&/[\p{L}\p{N}]/u.test(value);
  return false;
 }
-const api={months,poses,adapt,validate,monthNumber};if(typeof module!=='undefined')module.exports=api;else root.SoloChallenges=api;
+const api={months,poses,adapt,validate,monthNumber,memoryRound,bellaNumber};if(typeof module!=='undefined')module.exports=api;else root.SoloChallenges=api;
 })(typeof window!=='undefined'?window:globalThis);

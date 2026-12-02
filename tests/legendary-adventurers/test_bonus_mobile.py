@@ -41,7 +41,10 @@ class BonusMobileTests(unittest.TestCase):
         if data['type'] in ['sequence','memory','expression','code','number']:
             if data['type']=='memory':p.get_by_role('button',name='Hide and recall',exact=True).tap()
             answer=data['solution'] if data['type']=='expression' else ' '.join(data['answer']) if data['type'] in ['sequence','memory'] else str(data['answer'])
-            p.locator('#answer').fill(answer);p.get_by_role('button',name='Check answer',exact=True).tap()
+            if data['type']=='memory' or (data['type']=='sequence' and not all(str(x).isdigit() for x in data['answer'])):
+                for x in data['answer']:p.locator('.sequence-pad').get_by_role('button',name=str(x),exact=True).tap()
+            else:p.locator('#answer').fill(answer)
+            p.get_by_role('button',name='Check answer',exact=True).tap()
         elif data['type']=='maze':
             moves=p.evaluate('(data)=>AdventureEngine.shortestMaze(data)',data)
             for move in moves:p.locator('#puzzleControls').get_by_role('button',name=move.capitalize(),exact=True).tap()
@@ -94,7 +97,7 @@ class BonusMobileTests(unittest.TestCase):
         expect(p.locator('[data-adventure-id="1"] .world-status')).to_have_text('✅')
         expect(p.locator('#adventureSummary')).to_contain_text('7 of 42 completed')
         p.locator('[data-adventure-id="39"]').tap()
-        expect(p.locator('#reasoningStory')).to_be_visible()
+        expect(p.locator('#reasoningStory,#reasoningProgress')).to_have_count(0);expect(p.locator('#reasoningMilestones')).to_contain_text('challenges complete')
         p.locator('#bonusHint').tap();p.locator('#bonusHint').tap();self.solve('crystal-reactor');p.locator('#bonusCheck').tap()
         expect(p.locator('#completionScreen')).to_be_visible()
         before=json.loads(original);after=json.loads(p.evaluate('localStorage.getItem("legendary-adventurers-v1")'))
@@ -296,14 +299,17 @@ class BonusMobileTests(unittest.TestCase):
         p.evaluate("""()=>{let s=AdventureEngine.fresh();const c=AdventureCatalog.campaigns.find(c=>c.id===1);s.active=1;s.runs[1]='classic';for(let i=0;i<2;i++)s=AdventureEngine.complete(s,1,i,c.scenes[i].reward);s.positions[1]=2;localStorage.setItem('legendary-adventurers-v1',JSON.stringify(s));}""")
         p.reload();p.evaluate("location.hash='#adventure-1'")
         expect(p.locator('#puzzleHeading')).to_have_text('YOUR CHALLENGE')
-        p.locator('#birthdayMonth').select_option('9');p.locator('#birthdayNumber').fill('8');p.locator('#birthdayOrder').fill('2, 3, 9')
+        p.locator('#birthdayMonth').select_option('9');p.locator('#birthdayNumber').fill('8')
+        for ident in ['mia','leo','you']:p.locator(f'[data-person="{ident}"]').tap()
         p.get_by_role('button',name='Check birthday line',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
         expect(p.locator('.month-number-choices')).to_have_count(0);p.locator('#birthdayNumber').fill('9')
-        p.locator('#birthdayOrder').fill('9, 3, 2');p.get_by_role('button',name='Check birthday line',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
+        p.get_by_role('button',name='Clear line',exact=True).tap()
+        for ident in ['you','leo','mia']:p.locator(f'[data-person="{ident}"]').tap()
+        p.get_by_role('button',name='Check birthday line',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
         p.get_by_role('button',name='Clear line',exact=True).tap()
         for ident in ['mia','leo','you']:p.locator(f'[data-person="{ident}"]').tap()
-        expect(p.locator('#birthdayOrder')).to_have_value('2, 3, 9')
-        p.reload();expect(p.locator('#birthdayMonth')).to_have_value('9');expect(p.locator('#birthdayNumber')).to_have_value('9');expect(p.locator('#birthdayOrder')).to_have_value('2, 3, 9')
+        expect(p.locator('#birthdayOrder')).to_have_count(0);expect(p.locator('.birthday-line')).to_contain_text('Mia — February → Leo — March → You — September')
+        p.reload();expect(p.locator('#birthdayMonth')).to_have_value('9');expect(p.locator('#birthdayNumber')).to_have_value('9');expect(p.locator('#birthdayOrder')).to_have_count(0);expect(p.locator('.birthday-line')).to_contain_text('Mia — February → Leo — March → You — September')
         for width in [320,390,768]:
             p.set_viewport_size({'width':width,'height':844})
             self.assertTrue(p.evaluate('document.documentElement.scrollWidth <= innerWidth+1'))
@@ -352,5 +358,42 @@ class BonusMobileTests(unittest.TestCase):
                 for dimensions in p.locator('#bonusWidget button').evaluate_all('(nodes)=>nodes.filter(n=>!n.disabled).map(n=>({w:n.getBoundingClientRect().width,h:n.getBoundingClientRect().height}))'):
                     self.assertGreaterEqual(dimensions['w'],43)
                     self.assertGreaterEqual(dimensions['h'],43)
+
+    def test_number_memory_turns_repeat_loss_reload_and_retry(self):
+        p=self.page;p.goto(self.base+'#home')
+        p.evaluate("""()=>{let s=AdventureEngine.fresh();const c=AdventureCatalog.campaigns.find(c=>c.id===2);s.active=2;s.runs[2]={version:1,seed:'mobile-memory'};for(let i=0;i<3;i++)s=AdventureEngine.complete(s,2,i,c.scenes[i].reward);s.positions[2]=3;localStorage.setItem('legendary-adventurers-v1',JSON.stringify(s));}""")
+        p.goto(self.base+'#adventure-2');p.reload()
+        expect(p.locator('#memoryLatest')).to_contain_text('You start.')
+        expect(p.locator('#puzzleControls input')).to_have_count(0);expect(p.locator('#helpControls')).not_to_be_visible()
+        maximum=p.locator('[data-memory-number]').count();self.assertGreaterEqual(maximum,4);self.assertLessEqual(maximum,10)
+        p.locator('[data-memory-number="1"]').tap();expect(p.locator('#memoryLatest')).to_have_text('You chose1')
+        expect(p.locator('[data-memory-number="1"]')).to_be_disabled()
+        p.reload();expect(p.locator('.memory-speaker')).to_have_text('Bella chose')
+        expect(p.locator('[data-memory-number="1"]')).to_be_enabled();expect(p.locator('.memory-number')).to_have_count(1)
+        p.locator('[data-memory-number="1"]').tap();expect(p.locator('.memory-status')).to_contain_text('You lost this attempt')
+        expect(p.locator('#campaignStars')).to_have_text('★ 3 / 4');expect(p.locator('#next')).not_to_be_visible()
+        p.get_by_role('button',name='Try again',exact=True).tap()
+        for _ in range(10):
+            if p.locator('#next').is_visible():break
+            expect(p.locator('[data-memory-number="1"]')).to_be_enabled()
+            used=p.evaluate("JSON.parse(localStorage.getItem('legendary-adventurers-v1')).locals['2:3'].memoryNumbers")
+            number=next(n for n in range(1,maximum+1) if n not in used)
+            p.locator(f'[data-memory-number="{number}"]').tap()
+            if not p.locator('#next').is_visible():expect(p.locator('[data-memory-number="1"]')).to_be_enabled()
+        expect(p.locator('#next')).to_be_visible();expect(p.locator('#campaignStars')).to_have_text('★ 4 / 4')
+        for width in [320,390,768]:
+            p.set_viewport_size({'width':width,'height':844});self.assertFalse(p.evaluate('document.documentElement.scrollWidth > innerWidth + 1'))
+
+    def test_unified_reasoning_header_and_next_skips_completed_adventures(self):
+        p=self.page;p.goto(self.base+'#adventure-21')
+        expect(p.locator('.journey-title #bonusTier')).to_have_text('Adventurer')
+        expect(p.locator('.journey-title #bonusTitle')).to_have_text('The Volcano’s Lost Picnic')
+        expect(p.locator('#reasoningStars')).to_have_text('★ 0 / 3')
+        expect(p.locator('#reasoningMilestones')).to_have_text('0 / 3 challenges complete')
+        expect(p.locator('#reasoningProgressBar')).to_be_visible();expect(p.locator('#reasoningStory,#reasoningProgress')).to_have_count(0)
+        p.evaluate("""()=>{let s=AdventureEngine.fresh();const cs=AdventureCatalog.campaigns;for(const c of cs.slice(0,4)){c.scenes.forEach((scene,i)=>{s=AdventureEngine.complete(s,c.id,i,scene.reward);});s.completed.push(c.id);s.positions[c.id]=c.scenes.length;}const c=cs[4];s=AdventureEngine.complete(s,c.id,0,c.scenes[0].reward);localStorage.setItem('legendary-adventurers-v1',JSON.stringify(s));}""")
+        p.goto(self.base+'#adventure-1');p.reload();expect(p.locator('#completionScreen')).to_be_visible()
+        p.locator('#completionNext').tap()
+        self.assertTrue(p.evaluate("(()=>{const s=JSON.parse(localStorage.getItem('legendary-adventurers-v1'));return s.active===AdventureCatalog.campaigns[4].id&&s.positions[s.active]===1;})()"))
 
 if __name__=='__main__':unittest.main()

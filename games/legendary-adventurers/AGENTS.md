@@ -111,3 +111,20 @@ Adventure journal. Preserve saved progress and story milestones.
 Inside adventures, put the difficulty pill immediately to the left of the
 adventure title. All adventures, including one-challenge reasoning adventures,
 show an earned-challenges progress bar. Do not show adventure ordinal counts.
+
+Card-based choices, reflections and ordering answers are tap-only; keep typed
+inputs for numeric answers and ordinary keypad/expression entry. Birthday month
+numbers remain typed but birthday lines use only person cards. Preserve stars.
+
+Beta’s former counting activity is a memory game with Bella: seed a maximum
+from 4–10, alternate human/Bella turns, display only the latest number and keep
+all number buttons visually identical. A repeat loses only the current attempt;
+retry is free. Bella automatically picks an unused number after a brief turn
+delay. Persist the round, cancel pending turns on navigation, and provide no
+hints. Finishing every distinct number grants the existing checkpoint once.
+
+Next-challenge navigation skips earned checkpoints and completed adventures,
+including partial adventures, and wraps to remaining unfinished work. All-done
+profiles have no next button. Reasoning progress headers match story headers:
+pill, adventure title, stars, progress bar and completed-challenge count, with
+no story paragraph or “Challenge 1 / 3” text in the progress area.

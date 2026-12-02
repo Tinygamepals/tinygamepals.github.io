@@ -9,11 +9,6 @@ function whiteEgretReading(word) {
   };
 }
 
-function pronunciationExamples(word, compounds) {
-  const sentence = dictationSentences.get(word);
-  return sentence ? [sentence] : Array.from(dictationCompounds.get(word) ?? compounds?.get(word) ?? []);
-}
-
 function createPronunciationPractice(readEntries, saveRun) {
   const listEditor = document.querySelector('#word-list');
   const input = listEditor.querySelector('textarea');
@@ -58,8 +53,8 @@ function createPronunciationPractice(readEntries, saveRun) {
   let position = -1;
   let clueRun = 0;
   let clueVocabulary;
-  let clueCompounds;
-  let pendingCompounds;
+  let clueExamples;
+  let pendingExamples;
   let speechRun = 0;
   let dictationTotal = 0;
   let utterance;
@@ -154,10 +149,7 @@ function createPronunciationPractice(readEntries, saveRun) {
     const definition = practiceVocabulary.get(word) ?? clueVocabulary?.get(word);
     const pinyin = whiteEgretReading(word)?.pinyin ?? phraseReading(word, partsOf(word), clueVocabulary);
     const meaning = definition?.[1] ?? '';
-    const sentence = dictationSentences.get(word);
-    const examples = dictationCompounds.get(word) ?? clueCompounds?.get(word);
-    const example = sentence ? maskDictationAnswer(sentence, word)
-      : Array.from(examples ?? [], item => maskDictationAnswer(item, word)).join('、');
+    const example = (clueExamples?.get(word) ?? []).map(item => maskDictationAnswer(item, word)).join('、');
     setClueText(cluePinyin, pinyin);
     setClueText(clueMeaning, maskDictationAnswer(meaning, word));
     setClueText(clueExample, example);
@@ -167,16 +159,16 @@ function createPronunciationPractice(readEntries, saveRun) {
   function prepareClues(words) {
     const run = ++clueRun;
     clueVocabulary = undefined;
-    clueCompounds = undefined;
+    clueExamples = undefined;
     const terms = words.flatMap(word => practiceVocabulary.has(word) ? [word] : [word, ...partsOf(word)]);
     loadVocabulary(terms).then(vocabulary => {
       if (run !== clueRun) return;
       clueVocabulary = vocabulary;
       updateClue();
     }).catch(() => {});
-    pendingCompounds = loadDictationCompounds(words).then(compounds => {
+    pendingExamples = loadPracticeExamples(words).then(examples => {
       if (run !== clueRun) return;
-      clueCompounds = compounds;
+      clueExamples = examples;
       updateClue();
     }).catch(() => {});
   }
@@ -184,10 +176,10 @@ function createPronunciationPractice(readEntries, saveRun) {
   function speakDictationWord() {
     const word = dictatedWords[position];
     speak([word], 0, async () => {
-      const examples = pronunciationExamples(word, clueCompounds);
+      const examples = clueExamples?.get(word) ?? [];
       if (examples.length) return examples;
-      await pendingCompounds;
-      return pronunciationExamples(word, clueCompounds);
+      await pendingExamples;
+      return clueExamples?.get(word) ?? [];
     });
   }
 
@@ -262,13 +254,13 @@ function createPronunciationPractice(readEntries, saveRun) {
     if (!words.length) return;
 
     let vocabulary;
-    let compounds;
+    let examplesByWord;
     const entries = words.map(word => ({ word, parts: partsOf(word) }));
     const pinyinFor = (word, parts) => whiteEgretReading(word)?.pinyin ?? phraseReading(word, parts, vocabulary);
     function showDetails() {
       const { word, parts } = entries.find(entry => entry.word === selectedWord);
       const definition = practiceVocabulary.get(word) ?? vocabulary?.get(word);
-      const examples = pronunciationExamples(word, compounds);
+      const examples = examplesByWord?.get(word) ?? [];
       detailWord.textContent = word;
       detailPinyin.textContent = pinyinFor(word, parts);
       detailMeaning.textContent = definition?.[1] ?? '';
@@ -276,8 +268,8 @@ function createPronunciationPractice(readEntries, saveRun) {
     }
 
     showDetails();
-    const pending = loadDictationCompounds(words).then(result => {
-      compounds = result;
+    const pending = loadPracticeExamples(words).then(result => {
+      examplesByWord = result;
       if (run === recognitionRun) showDetails();
     }).catch(() => {});
     const buttons = entries.map(({ word, parts }) => {
@@ -296,10 +288,10 @@ function createPronunciationPractice(readEntries, saveRun) {
         showDetails();
         speak([word], 0, async () => {
           if (!readExamples.checked) return [];
-          const examples = pronunciationExamples(word, compounds);
+          const examples = examplesByWord?.get(word) ?? [];
           if (examples.length) return examples;
           await pending;
-          return readExamples.checked ? pronunciationExamples(word, compounds) : [];
+          return readExamples.checked ? (examplesByWord?.get(word) ?? []) : [];
         });
       });
       return button;

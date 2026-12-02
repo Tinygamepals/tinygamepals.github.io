@@ -1,55 +1,77 @@
-const dictationCompounds = new Map([
-  ['卜', ['萝卜', '占卜']], ['上', ['上学', '上山']], ['下', ['下雨', '下山']],
-  ['口', ['门口', '开口']], ['目', ['目光', '目标']], ['中', ['中国', '中间']],
-  ['山', ['上山', '高山']], ['左', ['左手', '左边']], ['右', ['右手', '右边']],
-  ['十', ['十个', '十分']], ['个', ['一个', '几个']], ['小', ['小河', '小鸟']],
-  ['大', ['大人', '大树']], ['手', ['小手', '手心']], ['五', ['五个', '五月']],
-  ['在', ['现在', '正在']], ['不', ['不是', '不够']], ['只', ['一只', '只有']],
-  ['女', ['女孩', '女生']], ['公', ['公园', '公共']], ['巴', ['尾巴', '下巴']],
-  ['头', ['头发', '点头']], ['子', ['孩子', '本子']], ['生', ['生日', '学生']],
-  ['白', ['白云', '白天']], ['立', ['立正', '站立']], ['二', ['二月', '第二']],
-  ['三', ['三角', '三天']], ['四', ['四月', '四季']], ['六', ['六月', '六个']],
-  ['七', ['七月', '七天']], ['八', ['八月', '八个']], ['九', ['九月', '九个']],
-  ['去', ['过去', '回去']], ['门', ['开门', '门口']], ['共', ['一共', '共同']],
-  ['加', ['加法', '加油']], ['比', ['比赛', '比较']], ['走', ['走路', '走开']],
-  ['水', ['喝水', '水果']], ['力', ['力气', '用力']], ['气', ['天气', '空气']],
-  ['浅', ['深浅', '浅水']], ['深', ['深夜', '深浅']],
-]);
+let exampleCorpusRequest;
 
-const dictationSentences = new Map([
-  ['喜欢', '我喜欢看书。'], ['快乐', '祝你生日快乐！'], ['关心', '我关心我的朋友。'],
-  ['带着', '她带着书包去学校。'], ['力气', '我有力气搬这本书。'], ['父亲', '我的父亲在做饭。'],
-  ['那些', '那些花真漂亮。'], ['重量', '这个盒子的重量是多少？'],
-  ['怎样', '你知道怎样走到学校吗？'], ['不够', '这些纸不够用。'], ['中国', '我住在中国。'],
-  ['时候', '我有空的时候会画画。'], ['需要', '小花需要阳光。'], ['着急', '别着急，慢慢来。'],
-  ['疼痛', '他腿上的疼痛减轻了。'], ['停下', '看到红灯要停下。'], ['工具', '锤子是一种工具。'],
-  ['森林', '小鸟住在森林里。'], ['肚子', '我的肚子饿了。'], ['食物', '我们给小狗准备了食物。'],
-  ['奇怪', '我听到一个奇怪的声音。'], ['受骗', '他差点儿受骗了。'], ['愿意', '我愿意帮你。'],
-  ['做事', '做事要认真。'], ['小河', '村子旁边有一条小河。'], ['突然', '天空突然下起雨来。'],
-  ['危险', '在马路上玩很危险。'], ['走路', '我走路去学校。'], ['银行', '妈妈去银行取钱。'],
-  ['上山', '我们一起上山看日出。'], ['老虎', '那只老虎正在睡觉。'],
-]);
+function loadExampleCorpus() {
+  exampleCorpusRequest ??= fetch('./data/examples.json', { signal: AbortSignal.timeout(15000) })
+    .then(response => {
+      if (!response.ok) throw new Error('Could not load the example sentence corpus');
+      return response.json();
+    }).catch(error => {
+      exampleCorpusRequest = undefined;
+      throw error;
+    });
+  return exampleCorpusRequest;
+}
 
-async function loadDictationCompounds(words) {
-  const wanted = new Set(words.filter(word => Array.from(word).length === 1 && !dictationCompounds.has(word)));
+function containsExampleWord(sentence, word, segmenter) {
+  const start = sentence.indexOf(word);
+  if (start < 0 || (sentence.replaceAll(word, '').match(/[\p{Unified_Ideograph}]/gu) ?? []).length < 2) {
+    return false;
+  }
+  if (!segmenter) return true;
+
+  const boundaries = new Set(Array.from(segmenter.segment(sentence), part => part.index));
+  boundaries.add(sentence.length);
+  for (let index = start; index >= 0; index = sentence.indexOf(word, index + 1)) {
+    if (boundaries.has(index) && boundaries.has(index + word.length)) return true;
+  }
+  return false;
+}
+
+async function loadPracticeExamples(words) {
+  const singles = new Set(words.filter(word => Array.from(word).length === 1));
+  const phrases = [...new Set(words)].filter(word => !singles.has(word));
   const examples = new Map();
-  if (!wanted.size) return examples;
+  if (!phrases.length && !singles.size) return examples;
 
-  // Favor short compounds made of familiar characters. A clue can be omitted if none are found.
-  for (const entry of await loadDictionary()) {
-    const term = entry.simplified;
-    const parts = Array.from(term);
-    if (parts.length !== 2) continue;
-    for (const character of parts) {
-      if (!wanted.has(character) || parts[0] === parts[1]) continue;
-      const other = parts.find(part => part !== character);
-      if (!practiceVocabulary.has(other) || !dictionaryMeaning(entry)) continue;
-      const matches = examples.get(character) ?? new Set();
-      matches.add(term);
-      examples.set(character, matches);
-      if (matches.size === 2) wanted.delete(character);
+  const [corpus, dictionary] = await Promise.all([
+    loadExampleCorpus().catch(() => []),
+    singles.size ? loadDictionary().catch(() => []) : [],
+  ]);
+  const segmenter = typeof Intl.Segmenter === 'function'
+    ? new Intl.Segmenter('zh-CN', { granularity: 'word' })
+    : null;
+  for (const phrase of phrases) {
+    const match = corpus.find(([, sentence]) => containsExampleWord(sentence, phrase, segmenter));
+    if (match) examples.set(phrase, [match[1]]);
+  }
+
+  if (!singles.size) return examples;
+  const occurrences = new Map();
+  for (const [, sentence] of corpus) {
+    const characters = Array.from(sentence);
+    for (let i = 1; i < characters.length; i += 1) {
+      const left = characters[i - 1];
+      const right = characters[i];
+      if (left === right || (!singles.has(left) && !singles.has(right))) continue;
+      const term = left + right;
+      occurrences.set(term, (occurrences.get(term) ?? 0) + 1);
     }
-    if (!wanted.size) break;
+  }
+
+  const candidates = new Map();
+  for (const entry of dictionary) {
+    const term = entry.simplified;
+    const count = occurrences.get(term);
+    if (!count || !dictionaryMeaning(entry)) continue;
+    for (const character of term) {
+      if (!singles.has(character)) continue;
+      const terms = candidates.get(character) ?? new Map();
+      terms.set(term, count);
+      candidates.set(character, terms);
+    }
+  }
+  for (const [character, terms] of candidates) {
+    examples.set(character, [...terms.keys()].sort((a, b) => terms.get(b) - terms.get(a)).slice(0, 2));
   }
   return examples;
 }

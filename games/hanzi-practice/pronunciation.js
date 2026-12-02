@@ -320,6 +320,7 @@ function createPronunciationPractice(readEntries, saveRun) {
     controls.hidden = activity === 'worksheets';
     dictation.hidden = activity !== 'dictation';
     recognition.hidden = activity !== 'recognition';
+    readExamples.closest('label').hidden = recognition.hidden;
     update();
   }
 

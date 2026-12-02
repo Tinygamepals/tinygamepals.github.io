@@ -379,7 +379,7 @@ class BonusMobileTests(unittest.TestCase):
             used=p.evaluate("JSON.parse(localStorage.getItem('legendary-adventurers-v1')).locals['2:3'].memoryNumbers")
             number=next(n for n in range(1,maximum+1) if n not in used)
             p.locator(f'[data-memory-number="{number}"]').tap()
-            if not p.locator('#next').is_visible():expect(p.locator('[data-memory-number="1"]')).to_be_enabled()
+            p.wait_for_function("()=>!document.getElementById('next').hidden || !document.querySelector('[data-memory-number=\"1\"]').disabled")
         expect(p.locator('#next')).to_be_visible();expect(p.locator('#campaignStars')).to_have_text('★ 4 / 4')
         for width in [320,390,768]:
             p.set_viewport_size({'width':width,'height':844});self.assertFalse(p.evaluate('document.documentElement.scrollWidth > innerWidth + 1'))

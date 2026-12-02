@@ -236,18 +236,18 @@ function createPronunciationPractice(readEntries, saveRun) {
 
   function update({ reset = false } = {}) {
     stopSpeaking();
-    if (reset || checkAnswers.hidden) resetDictation();
-    const finished = !checkAnswers.hidden;
-    const showFinished = finished && !dictation.hidden;
-    listEditor.hidden = showFinished;
-    historyPanel.hidden = showFinished;
+    if (reset || !dictationTotal) resetDictation();
+    const hasDictation = dictationTotal > 0;
+    const showDictation = hasDictation && !dictation.hidden;
+    listEditor.hidden = showDictation;
+    historyPanel.hidden = showDictation;
     message.textContent = '';
     stop.disabled = true;
-    if (showFinished) return;
+    if (showDictation) return;
 
     const words = readEntries();
     message.textContent = input.validationMessage;
-    if (!finished) next.disabled = !words.length;
+    if (!hasDictation) next.disabled = !words.length;
     playAll.disabled = !words.length;
     wordButtons.replaceChildren();
     if (recognition.hidden) return;
@@ -330,9 +330,9 @@ function createPronunciationPractice(readEntries, saveRun) {
   next.addEventListener('click', () => {
     if (position < 0) {
       const words = readEntries();
+      if (!words.length) return;
       remaining = [...new Set(words)];
       dictationTotal = remaining.length;
-      if (!dictationTotal) return;
       saveRun('dictation', words);
       resetAnswers();
       listEditor.hidden = true;

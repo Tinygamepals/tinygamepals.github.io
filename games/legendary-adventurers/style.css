@@ -33,3 +33,7 @@
 .difficulty-badge{display:inline-block;max-width:100%;font-size:.8rem;font-weight:900;line-height:1.4;padding:.28rem .65rem;border:0;border-radius:.5rem;vertical-align:middle;letter-spacing:normal;text-transform:none;white-space:normal}.difficulty-badge[data-tier="explorer"]{color:#245a78;background:#cce9fa}.difficulty-badge[data-tier="adventurer"]{color:#5b4098;background:#e3dbf9}.difficulty-badge[data-tier="expert"],.difficulty-badge[data-tier="legendary"]{color:#8c4430;background:#ffd9cb}
 
 .journey-title,.reasoning-title{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem}.journey-title{min-width:0}.journey-title .difficulty-badge,.reasoning-title .difficulty-badge{flex:none}.journey-top>span:last-child{flex-shrink:0}.reasoning-title{margin-bottom:1rem}.reasoning-title h1{margin:0;min-width:0}
+
+.number-memory-display{text-align:center;background:#edf5f0;border-radius:16px;padding:1rem;margin:1rem 0}.memory-speaker{margin:0;font-weight:750}.memory-number{display:block;font-size:4rem;line-height:1.2}.memory-status{text-align:center;font-weight:750}.number-memory-pad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.5rem;margin:1rem 0}.number-memory-pad button{padding:.6rem .3rem}.card-answer{padding:1rem;background:#edf5f0;border-radius:12px;min-height:3rem}
+
+.journey-title h1{font:inherit;letter-spacing:normal;margin:0}

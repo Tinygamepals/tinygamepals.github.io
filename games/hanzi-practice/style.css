@@ -24,7 +24,7 @@ h1, h2, p { margin: 0; }
   letter-spacing: -.05em;
 }
 .practice-heading h1 span { color: #2a6d54; font-style: italic; }
-.exit-menu { position: relative; flex: none; color: #315746; }
+.exit-menu { position: relative; align-self: start; color: #315746; }
 .exit-menu summary, #scan-word-list {
   display: grid;
   place-items: center;

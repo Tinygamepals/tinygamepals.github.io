@@ -51,6 +51,9 @@ textarea { display: block; width: 100%; min-width: 0; border: 1px solid #798a80;
 }
 @keyframes scan-spin { to { transform: rotate(1turn); } }
 #scan-results { background: white; border: 1px solid #798a80; border-radius: .6rem; padding: .75rem; }
+.scan-results-header { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .35rem; }
+.scan-results-header label { margin: 0; }
+#dismiss-scan { min-width: 2.75rem; padding: 0; background: white; color: #315746; font-size: 1.5rem; line-height: 1; }
 .scan-actions { align-items: center; margin-block: .6rem; }
 
 #worksheet-controls { margin-top: .6rem; }

@@ -251,6 +251,11 @@ function initializeWordScan(input, maxEntries) {
   review.addEventListener('input', updateSelection);
   review.addEventListener('select', updateSelection);
   review.addEventListener('selectionchange', updateSelection);
+  document.querySelector('#dismiss-scan').addEventListener('click', () => {
+    results.hidden = true;
+    message.textContent = '';
+    scanButton.focus();
+  });
   useButton.addEventListener('click', () => {
     const words = updateSelection();
     if (!words.length || words.length > maxEntries) return;

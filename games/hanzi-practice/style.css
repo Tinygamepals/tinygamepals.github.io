@@ -159,7 +159,10 @@ textarea { display: block; width: 100%; min-width: 0; border: 1px solid #798a80;
 button { background: #315746; color: white; border: 1px solid #315746; cursor: pointer; }
 #print { color: #315746; background: white; }
 button:disabled { opacity: .55; cursor: default; }
-#status { min-height: 1.5em; margin: .5rem 0; }
+#status:not(:empty) { min-height: 1.5em; margin: .5rem 0; }
+.controls:has(+ #audio-controls:not([hidden])) :is(#practice-history:has(+ label[hidden]), label:has(#read-examples)) {
+  margin-bottom: .5rem;
+}
 
 #worksheets:not(:empty) {
   --cell-size: 3.5rem;

@@ -52,7 +52,7 @@ class WorksheetOcrTest(unittest.TestCase):
         status = self.page.locator('#scan-status')
         expect(status).to_have_text('Reading the photo…')
         expect(status).to_have_css('background-color', 'rgb(49, 87, 70)')
-        review = self.page.get_by_role("textbox", name="Detected Chinese words")
+        review = self.page.get_by_role("textbox", name="Photo text")
         expect(review).to_be_visible(timeout=90_000)
         expect(status).not_to_have_text('Reading the photo…')
         expect(self.page.get_by_text("All detected text", exact=True)).to_have_count(0)
@@ -71,10 +71,10 @@ class WorksheetOcrTest(unittest.TestCase):
 
     def test_scan_simplified_chinese_worksheet(self):
         review = self.scan(PHOTO)
-        detect_words = self.page.get_by_role("checkbox", name="Detect Chinese words using the dictionary")
-        expect(detect_words).to_be_checked()
+        detect_words = self.page.get_by_role("combobox", name="How to separate scanned words")
+        expect(detect_words).to_have_value("1")
         self.assertRegex(review.input_value(), r"^[\u3400-\u9fff ]+$")
-        detect_words.uncheck()
+        detect_words.select_option("0")
         expect(review).to_have_value(EXPECTED_TEXT)
         self.use_words(review, "力气", EXPECTED_WORDS)
 
@@ -135,7 +135,7 @@ class WorksheetOcrTest(unittest.TestCase):
     @unittest.skipUnless(HEIC_PHOTO, "Set OCR_HEIC_PHOTO to the handwritten-markup sample.")
     def test_scan_heic_standalone_character_list(self):
         review = self.scan(HEIC_PHOTO)
-        self.page.locator("#detect-scan-words").uncheck()
+        self.page.locator("#scan-text-mode").select_option("0")
         lines = review.input_value().splitlines()
         self.assertIn("字和笔画", lines[0])
         self.assertEqual(lines[1:], [" ".join(row) for row in HEIC_ROWS])

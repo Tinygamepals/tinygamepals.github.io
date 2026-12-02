@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Chinese Character Practice · Tiny Game Pals</title>
-  <link rel="stylesheet" href="./style.css?v=29">
+  <link rel="stylesheet" href="./style.css?v=30">
   <script src="./vocabulary.js?v=4" defer></script>
   <script src="./dictation-clues.js?v=2" defer></script>
   <script src="./pronunciation.js?v=14" defer></script>
@@ -12,7 +12,7 @@
   <script type="importmap">
     {"imports":{"onnxruntime-web":"https://esm.sh/onnxruntime-web@1.17.3"}}
   </script>
-  <script src="./scan-word-list.js?v=11" defer></script>
+  <script src="./scan-word-list.js?v=12" defer></script>
   <script src="./app.js?v=19" defer></script>
 </head>
 <body>
@@ -41,14 +41,16 @@
           </div>
           <p class="hint" id="list-help">Enter up to 50 characters or words, separated by spaces, commas, or new lines.</p>
           <hr id="scan-divider">
-          <p id="scan-status" role="status"></p>
+          <div id="scan-status-row">
+            <p id="scan-status" role="status"></p>
+            <button type="button" id="dismiss-scan" aria-label="Dismiss photo text">×</button>
+          </div>
           <div id="scan-results" hidden>
-            <div class="scan-results-header">
-              <label for="scan-words">Detected Chinese words</label>
-              <button type="button" id="dismiss-scan" aria-label="Dismiss photo text">×</button>
-            </div>
-            <label><input type="checkbox" id="detect-scan-words" checked> Detect Chinese words using the dictionary</label>
-            <textarea id="scan-words" rows="5" lang="zh-CN" aria-describedby="scan-status scan-count"></textarea>
+            <select id="scan-text-mode" aria-label="How to separate scanned words">
+              <option value="1" selected>Use dictionary to separate words</option>
+              <option value="0">Use original text</option>
+            </select>
+            <textarea id="scan-words" rows="5" lang="zh-CN" aria-label="Photo text" aria-describedby="scan-status scan-count"></textarea>
             <div class="actions scan-actions">
               <button type="button" id="use-scanned-words" disabled>Use words</button>
               <span id="scan-count" role="status"></span>

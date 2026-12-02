@@ -97,10 +97,12 @@ Back up destination records and metadata, verify the entire batch, and roll back
 on failure. Invalidate stale tabs for imported slots so they cannot overwrite
 newly imported progress. Remove the profile-strip explanatory sentence.
 
-Difficulty badges use one shared palette everywhere: Explorer green, Adventurer
-yellow, Expert red, Legendary red. Keep full names and existing fire emojis
-so difficulty remains distinguishable without color. Use dark text on light
-colored backgrounds for readable labels. Do not change difficulty definitions.
+Difficulty labels match the games-list category pills: soft pastel backgrounds,
+dark text, rounded .5rem corners, no outlines. Explorer uses sky blue
+(#cce9fa/#245a78), Adventurer lavender (#e3dbf9/#5b4098), and Expert/Legendary
+peach (#ffd9cb/#8c4430), matching the home game-card palettes. Keep full names
+and existing fire emojis so difficulty remains distinguishable without color.
+Do not change difficulty definitions.
 
 Puzzle navigation uses “Back” to return to adventure selection. Keep difficulty
 badges but omit adventure ordinal counts, source/provenance notes and the

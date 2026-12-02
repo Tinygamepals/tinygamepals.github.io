@@ -51,8 +51,8 @@ Player 1 keys only on euv921.github.io without writing; `recover.html` validates
 previews and copies them only into an empty new-site Player 1 save. The later authorized Help tools support selected-profile import/export and manual
 completion edits. Preserve other profiles and keep source data intact.
 
-Progress file format: legendary-adventurers-progress, version 1, main adventure
-state and board state. Validate both before replacing either record. Bind writes
+Progress files now export legendary-adventurers-progress version 2 with selected
+profile records, names and main/board state; keep v1 single-profile import support. Validate both before replacing either record. Bind writes
 and a previous-save backup to the page profile; preserve seeds, hints, names and
 other profiles. Manual completion edits never fill puzzle answers. Marking a
 reasoning challenge not done must clear its board solved flag so it stays undone
@@ -87,3 +87,12 @@ checkpoints without attempt evidence and removes stale whole-adventure completio
 flags. Keep earned follow-up checkpoints, seeds, hints and original first stars.
 Back up the selected profile before persisting a correction. New manual edits
 record explicit per-challenge completion markers; do not undo those on reload.
+
+Multi-profile files are explicitly authorized. Export lets the user select one to
+three profiles into a version-2 progress file. Import supports v1 and v2 files,
+selected source profiles and explicit destination slots, replacing both names and
+progress only in selected slots after a preview/confirmation. Preserve unselected
+profiles, max-three slots, p1 legacy keys, earned expansion credit and manual flags.
+Back up destination records and metadata, verify the entire batch, and roll back
+on failure. Invalidate stale tabs for imported slots so they cannot overwrite
+newly imported progress. Remove the profile-strip explanatory sentence.

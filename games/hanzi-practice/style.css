@@ -11,7 +11,35 @@ body {
 main { max-width: 52rem; margin: auto; padding: 1.25rem; }
 a { color: #315746; }
 h1, h2, p { margin: 0; }
-h1 { margin: 1rem 0 .5rem; }
+.practice-topbar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: .7rem;
+  padding: .65rem max(1rem, calc((100% - 1240px) / 2));
+  background: #102e3a;
+  color: #edf7f1;
+}
+.practice-topbar a {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: .35rem .65rem;
+  border: 1px solid #6c8589;
+  border-radius: .5rem;
+  color: inherit;
+  font-size: .88rem;
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.practice-topbar a:hover { background: #254652; }
+.practice-topbar a:focus-visible { outline: 2px solid #ffe09a; outline-offset: 3px; }
+.practice-topbar h1 { font-size: 1rem; line-height: 1.25; text-align: center; }
+@media (max-width: 480px) {
+  .practice-topbar { grid-template-columns: auto minmax(0, 1fr); }
+}
 label { display: block; margin-bottom: .35rem; }
 .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 textarea, select, button { min-height: 2.75rem; padding: .45rem .75rem; font: inherit; border-radius: .4rem; }
@@ -169,7 +197,7 @@ button:disabled { opacity: .55; cursor: default; }
 @media print {
   body { background: white; color: black; font-size: 10pt; line-height: 1.2; }
   main { max-width: none; padding: 0; }
-  .controls, .dictionary-credit, #audio-controls { display: none; }
+  .practice-topbar, .controls, .dictionary-credit, #audio-controls { display: none; }
   #worksheets:not(:empty) {
     --cell-size: 18.5mm;
     --columns: 10;

@@ -38,7 +38,7 @@ jobs:
 
           # Prompt Gemini to modify or generate content for your repo
           response = client.models.generate_content(
-              model='gemini-2.5-flash',
+              model='gemini-3.5-flash-lite',
               contents='Write a concise, professional updates.md log entry summarizing that automation is live.',
           )
 

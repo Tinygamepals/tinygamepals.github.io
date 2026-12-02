@@ -114,6 +114,7 @@ textarea { display: block; width: 100%; min-width: 0; border: 1px solid #798a80;
 
 #worksheet-controls { margin-top: .6rem; }
 #practice-history { margin-block: .65rem; }
+label:has(#read-examples) { margin-bottom: .65rem; }
 #practice-history summary { cursor: pointer; color: #315746; font-weight: 700; }
 #history-lists { padding-inline-start: 1.5rem; }
 #history-lists li { margin-bottom: .3rem; }
@@ -160,9 +161,6 @@ button { background: #315746; color: white; border: 1px solid #315746; cursor: p
 #print { color: #315746; background: white; }
 button:disabled { opacity: .55; cursor: default; }
 #status:not(:empty) { min-height: 1.5em; margin: .5rem 0; }
-label:has(#read-examples) {
-  margin-bottom: .5rem;
-}
 
 #worksheets:not(:empty) {
   --cell-size: 3.5rem;

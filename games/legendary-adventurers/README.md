@@ -268,7 +268,7 @@ completion ledger, current adventure, seeded puzzles, hints and saved boards.
 No account, sign-in, external storage or personal information beyond a display
 name is required. Names render as text. Names can change without changing progress.
 There is no profile-delete control. Import, export, completion editing and
-confirmed resets are profile-scoped.
+confirmed resets are profile-scoped; file transfers can select multiple profiles.
 
 `legendary-adventurers-profiles-v1` stores up to three names/IDs and the last
 selected ID. Player 1 uses the original progress keys. Players 2 and 3 use the
@@ -320,13 +320,18 @@ the original browser.
 ## Help: progress files and completion editing
 
 The collapsed Help section on Home contains Export progress, Import progress,
-and Edit completion. Export downloads a JSON file for the page's selected profile:
-format `legendary-adventurers-progress`, version 1, profile display name, export
-time, main state and all saved reasoning boards. It includes puzzle positions,
-seeds, hints, attempts, inputs and completion checkpoints. It never exports other
-profiles. Import validates both parts and previews the source name, stars and
-completed adventures before a confirmation that names the destination profile.
-The destination display name and other profiles are preserved.
+and Edit completion. Export opens a checklist of existing profiles and saves the
+selected profiles together as JSON: format `legendary-adventurers-progress`,
+version 2, export time, and a profiles array containing stable slot ID, name, main
+state and saved boards. Version-1 single-profile files remain readable. Export
+includes puzzle positions, seeds, hints, attempts, inputs and completion markers.
+
+Import opens a checklist of saved profiles with an editable destination slot for
+each one. Slots must be different. Confirmation previews old and incoming names;
+only selected slots have their names, progress and saved boards replaced. Empty
+slots can be created up to the three-profile limit. Unselected slots remain intact.
+Single-profile v1 files default to the active slot; v2 files default to their saved
+slots. Names render as text and use the existing 24-character profile limit.
 
 Edit completion lets a grown-up select an adventure and mark individual challenges
 or all its challenges done/not done. Changes stay in a draft until Save changes
@@ -404,3 +409,15 @@ Before the game persists an automatic correction, it keeps the previous main and
 board records at `legendary-adventurers-expanded-progress-backup-v1:profile:<id>`.
 The correction is bound to the selected profile and verifies the written copy.
 Other profiles, original story checkpoints, seeds, hints and saved boards are kept.
+
+
+## Multi-profile import transactions
+
+`AdventureProfiles.planImport` captures destination names/records/revisions and
+metadata without writing. `applyImport` rejects a stale preview, saves the prior
+values under `legendary-adventurers-multi-profile-backup-v1`, applies all selected
+records and names, verifies them, and restores the previous values on failure.
+The active page's profile remains selected; import reloads Home to use its current
+name/data. Imported slots receive a revision token so older open tabs cannot save
+stale progress over the replacement; those tabs are asked to reload. Unselected
+slots retain their revision and remain writable.

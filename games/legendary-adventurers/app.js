@@ -6,7 +6,7 @@ try{const raw=window.AdventureProfiles.storage.getItem(KEY);if(raw){const restor
 G.migrate(state,campaigns);
 if(expansionRaw!==null){try{window.AdventureProfiles.storage.repairExpansion(JSON.stringify(state),expansionRaw);$('storageNotice').textContent='Expanded adventures updated: your first challenge keeps its star, and the new challenges are ready to play.';}catch(e){saveBlocked=true;storageOK=false;expansionError=e.message;$('storageNotice').textContent=expansionError;}}
 
-function save(){if(saveBlocked)return;try{window.AdventureProfiles.storage.setItem(KEY,JSON.stringify(state));}catch(_){storageOK=false;}$('storageNotice').textContent=storageOK?'':'Progress cannot be saved in this browser right now. You can still play until you leave the page.';}
+function save(){if(saveBlocked)return;try{window.AdventureProfiles.storage.setItem(KEY,JSON.stringify(state));}catch(_){storageOK=false;}$('storageNotice').textContent=storageOK?'':window.AdventureProfiles.status().error||'Progress cannot be saved in this browser right now. You can still play until you leave the page.';}
 function node(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
 function button(text,action,cls='secondary'){const b=node('button',text,cls);b.type='button';b.addEventListener('click',action);return b;}
 function focusControl(text){const b=[...$('puzzleControls').querySelectorAll('button')].find(n=>n.textContent===text);if(b)b.focus({preventScroll:true});}

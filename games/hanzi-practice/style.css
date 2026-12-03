@@ -72,6 +72,7 @@ label { display: block; margin-bottom: .35rem; }
 .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 textarea, select, button { min-height: 2.75rem; padding: .45rem .75rem; font: inherit; border-radius: .4rem; }
 textarea { display: block; width: 100%; min-width: 0; border: 1px solid #798a80; resize: vertical; }
+#characters, #scan-words { word-break: keep-all; overflow-wrap: anywhere; }
 .worksheet-mode { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
 .worksheet-mode label { margin: 0; }
 .worksheet-mode select { max-width: 100%; color: inherit; background: white; border: 1px solid #798a80; }

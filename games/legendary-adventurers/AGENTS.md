@@ -199,3 +199,9 @@ top-view puzzles. Runtime replacements keep IDs, weights and existing credit.
 - Rainbow bridge: use the actual seeded color mapping to present relation clues,
   never a second sentence listing the complete answer order.
 Run spatial-word-math.test.cjs as well as existing Node/build/mobile checks.
+
+Reasoning puzzles use the same simple hint controls as story puzzles: requested
+hints in .hint-area followed by one “Give us a hint” button (disabled with
+“All hints shown” after exhaustion). Do not restore the “Try it your way” /
+“A little help” sidebar, role-sharing paragraphs or repeated help disclaimers.
+Keep board controls, stored hints, stars and saved board state unchanged.

@@ -495,7 +495,8 @@ are retained; an obsolete unfinished copying answer is cleared on first opening.
 Four existing checkpoints now use new room clues: The Shell Lock has a mirrored
 seven-segment display; The Whispering Book Lock is upside down; The Garden’s
 Music Cards use a picture-to-Greek-letter key followed by a letter-to-digit key;
-The Lantern Crew has shoe sizes and toe directions to enter in size order.
+The Lantern Crew has 6–10 numbered shoes and a numbered direction lock,
+entered using only Up/Down. Children infer how the clues connect.
 The alphabet is this room’s invented cipher, not a claim about historical
 Greek numbering. Seeds, checkpoint IDs, earned stars and profiles are preserved.
 
@@ -509,3 +510,8 @@ balance scale at most three times, with equal numbers on each pan. A guessed
 box earns credit only when the recorded results uniquely prove it. Candidate
 sets are internal; the UI shows only chosen boxes, actual weighing results and
 history. Clearing pans keeps the trial budget; retry begins a new plan.
+
+Puzzle copy uses one place for each rule: the top instruction states the goal,
+while rule lists, equation keys and clue cards carry the details. New adventure
+reviews should compare both areas and avoid repeating the same clue in prose.
+Dynamic status, results and accessible control labels remain visible.

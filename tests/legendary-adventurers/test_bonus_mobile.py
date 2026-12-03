@@ -49,7 +49,7 @@ class BonusMobileTests(unittest.TestCase):
             p.locator('#escapeAnswer').fill(answer);p.get_by_role('button',name='Check code',exact=True).tap()
         elif data['type']=='escape-shoes':
             for shoe in sorted(data['shoes'],key=lambda s:s['size']):
-                p.locator('#shoeSize').fill(str(shoe['size']));p.get_by_role('button',name='↑ Up' if shoe['direction']=='up' else '↓ Down',exact=True).tap()
+                p.get_by_role('button',name='↑ Up' if shoe['direction']=='up' else '↓ Down',exact=True).tap()
             p.get_by_role('button',name='Check shoe code',exact=True).tap()
         elif data['type']=='tile-fit':
             cells=p.evaluate('(p)=>TilingPuzzles.solve(p,{limit:1}).solutions[0]',data)
@@ -661,10 +661,15 @@ class BonusMobileTests(unittest.TestCase):
             if kind=='escape-digital':self.assertEqual(p.locator('.escape-display').evaluate('(el)=>el.outerHTML'),picture)
             self.solve_followup(advance=False);expect(p.locator('#next')).to_be_visible()
         data=self.open_checkpoint(27,1);shelf=p.locator('.escape-shoe-shelf').evaluate('(el)=>el.outerHTML')
-        p.locator('#shoeSize').fill('99');p.get_by_role('button',name='↑ Up',exact=True).tap();p.reload()
-        expect(p.locator('.escape-shoe-order')).to_contain_text('99 ↑');self.assertEqual(p.locator('.escape-shoe-shelf').evaluate('(el)=>el.outerHTML'),shelf)
-        p.get_by_role('button',name='Undo step',exact=True).tap();expect(p.locator('.escape-shoe-order')).not_to_contain_text('99')
-        p.locator('#shoeSize').fill('0');p.get_by_role('button',name='↓ Down',exact=True).tap();p.get_by_role('button',name='Clear code',exact=True).tap()
+        expect(p.locator('#puzzleControls input')).to_have_count(0);expect(p.locator('.escape-shoe-card')).to_have_count(len(data['shoes']))
+        expect(p.locator('.shoe-lock-slot')).to_have_count(len(data['shoes']))
+        expect(p.locator('#puzzlePrompt')).not_to_contain_text('smallest');p.get_by_role('button',name='↑ Up',exact=True).tap();p.reload()
+        expect(p.locator('.shoe-lock-slot').first).to_have_attribute('aria-label','Lock position 1: up')
+        self.assertEqual(p.locator('.escape-shoe-shelf').evaluate('(el)=>el.outerHTML'),shelf)
+        p.get_by_role('button',name='Undo step',exact=True).tap();expect(p.locator('.shoe-lock-slot').first).to_have_attribute('aria-label','Lock position 1: empty')
+        for _ in data['shoes']:p.get_by_role('button',name='↑ Up',exact=True).tap()
+        p.get_by_role('button',name='Check shoe code',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
+        p.get_by_role('button',name='Clear code',exact=True).tap()
         for width in [320,390,768]:
             p.set_viewport_size({'width':width,'height':844});self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
         self.solve_followup(advance=False);expect(p.locator('#next')).to_be_visible()

@@ -236,7 +236,9 @@ Use existing typed code/keypad controls and strategy-only hints.
 Escape-room replacements keep existing checkpoints and earned credit:
 12:code mirrored four-digit seven-segment display; 17:lock upside-down display;
 40:rune-security-followup-1 picture → Greek letter → digit decoder, with numbered
-cards; 27:carnival-parade-followup-1 shoe sizes ascending plus toe up/down.
+cards; 27:carnival-parade-followup-1 has 6–10 numbered shoes and a matching numbered
+lock. Children infer the connection and enter only Up/Down; do not explain
+sorting in the prompt or provide a size input.
 Use deterministic seeds, uniquely decodable glyphs, bijective cipher keys and
 distinct shoe sizes. Illustrations never change or reveal correctness while
 entering a code. Validate on submission only. Persist entry/order, offer
@@ -249,3 +251,15 @@ weighings only. Completion requires both the correct box and exactly one box
 consistent with a valid history of at most three trials; lucky guesses do not
 count. Clear pans must not erase used weighings. Retry starts a new plan with
 the same seeded hidden box. Persist trials/selections/guess and preserve credit.
+
+Instruction editing: show each clue/rule once. When a widget supplies a rule
+list, equation key, coordinate strip, swap history or patrol loop, the top
+instruction should state the goal and refer to that display rather than repeat
+its contents in prose. Keep dynamic progress/result labels and accessible
+control labels. Review both the story/prompt and rendered widget when adding
+future adventures; remove duplicated paraphrases as well as verbatim repeats.
+Never remove a clue needed to solve the puzzle.
+
+Shoe-lock version escape-v2 preserves old completion credit while clearing only
+the obsolete unfinished four-shoe input. Keep the shoe picture fixed and
+persist direction steps; number the lock slots so the code is deducible.

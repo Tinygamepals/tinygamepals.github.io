@@ -136,3 +136,14 @@ checkpoint weights, completed progress and all other memory challenges.
 Mixed-up diary clues appear in A, B, C, D label order, never chronological
 answer order. Preserve the existing seeded label-to-event mapping and answers;
 children sort by tapping the letter cards. Apply to classic saves too.
+
+Seven designated word-memory/order checkpoints now use seeded number recall:
+9:cargo, 22:robot-rescue-followup-2, 13:nests, 32:ghost-swap-followup-1,
+16:luggage, 17:pages and 42:kingdom-split-followup-1. Use the existing adventure
+tier: Explorer = 3 distinct numbers 1–9; Adventurer = 4 from 1–9; Expert = 6
+from 10–49; Legendary = 8 from 10–99. Keep other memory/ordering mechanics.
+Preserve original definitions, seeds, checkpoint rewards, profiles and earned
+completions. On first opening a converted checkpoint, show its new numbers and
+clear only that checkpoint’s obsolete word answer. Persist study/recall state;
+“Show numbers again” clears the answer just like “Show words again.” Card-only
+recall, strategy-only number hints, and one star per completed challenge remain.

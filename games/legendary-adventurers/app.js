@@ -98,10 +98,11 @@ function renderBirthday(p,box){
  const submit=node('button','Check birthday line','primary');submit.type='submit';form.append(submit);form.addEventListener('submit',event=>{event.preventDefault();check({month:Number(select.value),number:number.value,order:picked.length===people.length?picked.map(id=>people.find(f=>f.id===id).month):[]});});box.append(form);
 }
 function renderTokenCards(p,box){
+ if(p.recallKind==='numbers'&&local().recallVersion!==p.recallVersion){local().recallVersion=p.recallVersion;local().hidden=false;local().cardTokens=[];save();}
  if(p.type==='memory'){
   const list=node('div',undefined,'memory-items');for(const item of p.items)list.append(node('span',item));list.hidden=!!local().hidden;
   box.append(list);if(!local().hidden){box.append(button('Hide and recall',()=>{setLocal('hidden',true);renderPlay();}));return;}
-  box.append(button('Show words again',()=>{setLocal('cardTokens',[]);setLocal('hidden',false);renderPlay();},'secondary'));
+  box.append(button(p.recallKind==='numbers'?'Show numbers again':'Show words again',()=>{setLocal('cardTokens',[]);setLocal('hidden',false);renderPlay();},'secondary'));
  }
  const options=[...new Set(p.options||p.answer)].sort((a,b)=>String(a).localeCompare(String(b))),tokens=Array.isArray(local().cardTokens)?local().cardTokens.filter(x=>options.includes(x)).slice(0,p.answer.length):[],pad=node('div',undefined,'sequence-pad');
  for(const x of options){const card=button(String(x),()=>{if(tokens.length<p.answer.length){setLocal('cardTokens',[...tokens,x]);renderPlay();}},'secondary');pad.append(card);}

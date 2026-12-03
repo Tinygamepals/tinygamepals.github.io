@@ -33,7 +33,23 @@ const reflections={
  '17:ending':['Choose or write a hopeful ending for a lost dream character.',['A friendly dragon helps them find home.','They discover a cozy library full of friends.','They follow a lantern trail to a happy picnic.']],
  '18:signal':['Choose or write a message to welcome the lost star.',['You belong in our sky.','Follow our friendly constellation home.','We saved a bright place for you.']]
 };
+const numberRecallScenes={
+ '9:cargo':'Nia’s cargo scanner flashes the crate numbers. Memorize their order before hiding the scanner display.',
+ '22:robot-rescue-followup-2':'Beta’s delivery scanner shows the package numbers. Remember their order so every package reaches the right stop.',
+ '13:nests':'The dinosaur nests have numbered tags. Remember their order to guide the hatchlings back to their nests.',
+ '32:ghost-swap-followup-1':'The puppet-show props have numbered tickets. Remember their order before the ghost mixes up the ticket tray.',
+ '16:luggage':'Pearl’s suitcases carry number tags. Remember their order so the luggage reaches the right carriage.',
+ '17:pages':'The dream pages flash their page numbers before floating away. Remember their order to rebuild the story.',
+ '42:kingdom-split-followup-1':'The welcome lanterns flash a line of numbers. Remember their order to light the path for every guest.'
+};
+const numberRecallLevels={Explorer:{count:3,min:1,max:9},Adventurer:{count:4,min:1,max:9},Expert:{count:6,min:10,max:49},Legendary:{count:8,min:10,max:99}};
 function adapt(base,c,index,seed){
+ const recallID=c.id+':'+c.scenes[index].id;
+ if(numberRecallScenes[recallID]&&['memory','sequence'].includes(base.type)){
+  const level=numberRecallLevels[c.rating.split(' ')[0]],items=shuffled(Array.from({length:level.max-level.min+1},(_,i)=>i+level.min),String(seed)+'|'+recallID+'|number-recall-v1').slice(0,level.count).map(String),{audit,memoryBank,...p}=base;
+  return{...p,type:'memory',recallKind:'numbers',recallVersion:'number-recall-v1|'+recallID,story:numberRecallScenes[recallID],items,answer:[...items],options:[...items],solution:items.join(', '),prompt:`Remember these ${level.count} numbers in order. Hide them, then tap the number cards in the same order. Showing the numbers again restarts your answer.`};
+ }
+
  if(c.id===6&&c.scenes[index].id==='diary'&&base.type==='sequence'){const events=['wake up','eat breakfast','visit the carnival','go to sleep'];const pages=base.answer.map((label,i)=>({label,event:events[i]})).sort((a,b)=>a.label.localeCompare(b.label));return{...base,story:pages.map(page=>page.label+': '+page.event+'.').join(' '),prompt:'Put the diary pages in the order of a normal day. Tap the letter cards in that order.'};}
  if(c.id===5&&c.scenes[index].id==='memory'&&base.type==='memory'){const items=base.items.slice(0,6);return{...base,items,answer:[...items],solution:items.join(', '),prompt:'Remember these 6 pantry labels in order. Hide them, then tap the words in the same order. You can show the words again to restart your answer.'};}
  if(base.type!=='physical')return base.type==='sequence'&&!base.answer.every(x=>/^\d+$/.test(String(x)))?{...base,prompt:base.prompt.replace(/type or tap/gi,'Tap').replace(/\btype\b/gi,'Tap cards for')}:base;

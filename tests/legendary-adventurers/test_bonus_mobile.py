@@ -450,4 +450,28 @@ class BonusMobileTests(unittest.TestCase):
         for letter in ['B','D','C','A']:p.locator('.sequence-pad').get_by_role('button',name=letter,exact=True).tap()
         p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).to_be_visible()
 
+    def test_number_recall_varies_by_tier_and_supports_review_reload_and_tap_answers(self):
+        p=self.page;p.goto(self.base+'#home')
+        for ident,index,count,minimum,maximum in [(9,1,3,1,9),(22,2,4,1,9),(13,1,4,1,9),(32,1,6,10,49),(16,3,6,10,49),(17,1,6,10,49),(42,1,8,10,99)]:
+            p.evaluate("""({id,index})=>{let s=AdventureEngine.fresh();const c=AdventureCatalog.campaigns.find(c=>c.id===id);s.active=id;s.runs[id]={version:1,seed:'mobile-number-'+id};for(let i=0;i<index;i++)s=AdventureEngine.complete(s,id,i,c.scenes[i].reward);s.positions[id]=index;s.locals[id+':'+index]={hidden:true,cardTokens:['old','word']};localStorage.setItem('legendary-adventurers-v1',JSON.stringify(s));}""",{'id':ident,'index':index})
+            p.reload();p.evaluate('(id)=>{location.hash="#adventure-"+id}',ident)
+            expect(p.locator('.memory-items')).to_be_visible();expect(p.locator('.memory-items span')).to_have_count(count)
+            numbers=p.locator('.memory-items span').all_text_contents();self.assertEqual(len(set(numbers)),count)
+            self.assertTrue(all(minimum<=int(n)<=maximum for n in numbers))
+            for width in [320,390,768]:
+                p.set_viewport_size({'width':width,'height':844});self.assertFalse(p.evaluate('document.documentElement.scrollWidth > innerWidth + 1'))
+            p.get_by_role('button',name='Hide and recall',exact=True).tap();expect(p.locator('.memory-items')).not_to_be_visible()
+            expect(p.locator('#puzzleControls input')).to_have_count(0)
+            p.locator('.sequence-pad').get_by_role('button',name=numbers[0],exact=True).tap()
+            p.reload();expect(p.locator('.memory-items')).not_to_be_visible();expect(p.locator('.card-answer')).to_have_text(numbers[0])
+            p.get_by_role('button',name='Show numbers again',exact=True).tap();expect(p.locator('.memory-items')).to_be_visible()
+            self.assertEqual(p.locator('.memory-items span').all_text_contents(),numbers)
+            p.get_by_role('button',name='Hide and recall',exact=True).tap();expect(p.locator('.card-answer')).to_have_text('Your answer will appear here.')
+            for number in reversed(numbers):p.locator('.sequence-pad').get_by_role('button',name=number,exact=True).tap()
+            p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
+            p.get_by_role('button',name='Show numbers again',exact=True).tap();p.get_by_role('button',name='Hide and recall',exact=True).tap()
+            for number in numbers:p.locator('.sequence-pad').get_by_role('button',name=number,exact=True).tap()
+            p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).to_be_visible()
+            before=p.locator('#campaignStars').text_content();p.reload();expect(p.locator('#campaignStars')).to_have_text(before)
+
 if __name__=='__main__':unittest.main()

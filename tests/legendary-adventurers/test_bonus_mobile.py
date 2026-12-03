@@ -44,8 +44,8 @@ class BonusMobileTests(unittest.TestCase):
     def solve_followup(self,advance=True):
         p=self.page
         data=p.evaluate("""()=>{const s=JSON.parse(localStorage.getItem(AdventureProfiles.keyFor('legendary-adventurers-v1',AdventureProfiles.current().id))),c=AdventureCatalog.campaigns.find(c=>c.id===s.active);return AdventureGenerator.puzzle(s,c,s.positions[c.id]||0,s.difficulty);}""")
-        if data['type'] in ['escape-digital','escape-cipher']:
-            answer=data['answer'] if data['type']=='escape-digital' else p.evaluate('(p)=>EscapePuzzles.cipherAnswer(p)',data)
+        if data['type'] in ['escape-digital','escape-cipher','escape-punch']:
+            answer=data['answer'] if data['type']=='escape-digital' else p.evaluate('(p)=>p.type==="escape-punch"?EscapePuzzles.punchAnswer(p):EscapePuzzles.cipherAnswer(p)',data)
             p.locator('#escapeAnswer').fill(answer);p.get_by_role('button',name='Check code',exact=True).tap()
         elif data['type']=='escape-shoes':
             for shoe in sorted(data['shoes'],key=lambda s:s['size']):
@@ -694,5 +694,19 @@ class BonusMobileTests(unittest.TestCase):
         expect(p.locator('.scale-count')).to_have_text('Weighings used: 3 / 3');expect(p.get_by_role('button',name='Weigh boxes',exact=True)).to_be_disabled()
         p.locator('#heavyBoxAnswer').fill(str(possible[0]));p.get_by_role('button',name='Check heavier box',exact=True).tap();expect(p.locator('#next')).to_be_visible()
         before=p.locator('#campaignStars').text_content();p.reload();expect(p.locator('#campaignStars')).to_have_text(before)
+
+    def test_costume_basket_is_a_visible_punched_tag_decoder_not_recall(self):
+        p=self.page;data=self.open_checkpoint(27,2)
+        self.assertEqual(data['type'],'escape-punch');expect(p.locator('#sceneTitle')).to_have_text('The costume basket')
+        expect(p.locator('.memory-items,.sequence-pad')).to_have_count(0);expect(p.get_by_role('button',name='Hide and recall',exact=True)).to_have_count(0)
+        expect(p.locator('.punch-tag')).to_have_count(4);expect(p.locator('.punch-values strong')).to_have_count(3)
+        picture=p.locator('.punch-tags').evaluate('(el)=>el.outerHTML')
+        p.locator('#escapeAnswer').fill('9999');p.get_by_role('button',name='Check code',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
+        p.reload();expect(p.locator('#escapeAnswer')).to_have_value('9999');self.assertEqual(p.locator('.punch-tags').evaluate('(el)=>el.outerHTML'),picture)
+        p.locator('#hint').tap();expect(p.locator('#escapeAnswer')).to_have_value('9999')
+        for width in [320,390,768]:
+            p.set_viewport_size({'width':width,'height':844});self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
+        answer=p.evaluate('(p)=>EscapePuzzles.punchAnswer(p)',data);p.locator('#escapeAnswer').fill(answer);p.get_by_role('button',name='Check code',exact=True).tap()
+        expect(p.locator('#next')).to_be_visible();before=p.locator('#campaignStars').text_content();p.reload();expect(p.locator('#campaignStars')).to_have_text(before)
 
 if __name__=='__main__':unittest.main()

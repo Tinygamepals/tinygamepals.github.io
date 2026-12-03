@@ -263,3 +263,10 @@ Never remove a clue needed to solve the puzzle.
 Shoe-lock version escape-v2 preserves old completion credit while clearing only
 the obsolete unfinished four-shoe input. Keep the shoe picture fixed and
 persist direction steps; number the lock slots so the code is deducible.
+
+The costume basket (27:carnival-parade-followup-2) now uses punched costume tags,
+not word memory. A visible three-position key has weights 1, 2, 4 in seeded
+order; each tag decodes to the sum of its dark holes. Four distinct tags include
+one blank (0) and one multi-hole tag. Show all clues continuously, type four
+digits, preserve leading zeros and use strategy-only hints. Keep stable IDs,
+weights, seeds, profiles and earned completion credit.

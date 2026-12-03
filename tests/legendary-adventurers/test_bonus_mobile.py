@@ -399,7 +399,7 @@ class BonusMobileTests(unittest.TestCase):
         p.locator('#completionNext').tap()
         self.assertTrue(p.evaluate("(()=>{const s=JSON.parse(localStorage.getItem('legendary-adventurers-v1'));return s.active===AdventureCatalog.campaigns[4].id&&s.positions[s.active]===1;})()"))
 
-    def test_keepsakes_can_show_words_again_and_keep_partial_answer(self):
+    def test_keepsakes_showing_words_again_clears_the_partial_answer(self):
         p=self.page;p.goto(self.base+'#home')
         p.evaluate("""()=>{let s=AdventureEngine.fresh();const c=AdventureCatalog.campaigns.find(c=>c.id===3);s.active=3;s.runs[3]='classic';s=AdventureEngine.complete(s,3,0,c.scenes[0].reward);s.positions[3]=1;localStorage.setItem('legendary-adventurers-v1',JSON.stringify(s));}""")
         p.reload();p.evaluate("location.hash='#adventure-3'")
@@ -411,8 +411,8 @@ class BonusMobileTests(unittest.TestCase):
         expect(p.get_by_role('button',name='Check answer',exact=True)).to_have_count(0)
         expect(p.locator('#campaignStars')).to_have_text('★ 1 / 6')
         p.reload();expect(p.locator('.memory-items')).to_be_visible()
-        p.get_by_role('button',name='Hide and recall',exact=True).tap();expect(p.locator('.card-answer')).to_have_text('key')
-        for word in ['moon','book','bell','leaf','cup','star','hat']:p.locator('.sequence-pad').get_by_role('button',name=word,exact=True).tap()
+        p.get_by_role('button',name='Hide and recall',exact=True).tap();expect(p.locator('.card-answer')).to_have_text('Your answer will appear here.')
+        for word in ['key','moon','book','bell','leaf','cup','star','hat']:p.locator('.sequence-pad').get_by_role('button',name=word,exact=True).tap()
         p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).to_be_visible();expect(p.locator('#campaignStars')).to_have_text('★ 2 / 6')
 
 if __name__=='__main__':unittest.main()

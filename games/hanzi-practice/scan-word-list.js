@@ -392,14 +392,20 @@ function initializeWordScan(input, maxEntries) {
     if ((append ? appendButton : useButton).disabled) return;
     const previous = append ? input.value.trimEnd() : '';
     setInput([previous, words.join(' ')].filter(Boolean).join(' '));
-    message.textContent = append ? 'Words appended to the practice box.' : 'The words are in the practice box.';
+    if (append) {
+      message.textContent = 'Words appended to the practice box.';
+    } else {
+      finishReview();
+    }
   }
 
   useButton.addEventListener('click', () => transferWords(false));
   appendButton.addEventListener('click', () => transferWords(true));
-  document.querySelector('#finish-scan').addEventListener('click', () => {
+  function finishReview() {
     results.hidden = true;
     message.textContent = '';
     input.focus();
-  });
+  }
+
+  document.querySelector('#finish-scan').addEventListener('click', finishReview);
 }

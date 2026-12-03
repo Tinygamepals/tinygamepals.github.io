@@ -515,3 +515,8 @@ Puzzle copy uses one place for each rule: the top instruction states the goal,
 while rule lists, equation keys and clue cards carry the details. New adventure
 reviews should compare both areas and avoid repeating the same clue in prose.
 Dynamic status, results and accessible control labels remain visible.
+
+The Costume Basket replaces another recall task with a punched-tag decoder. A
+visible key maps three hole positions to values 1, 2 and 4. Add each tag’s dark
+holes to obtain one digit; an unpunched tag is zero. The four-tag lock stays
+seeded and visible throughout, with no hiding step. Old completion credit stays.

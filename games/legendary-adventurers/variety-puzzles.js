@@ -58,9 +58,15 @@ function makePath(seed,tier){
 }
 const letterInstructions={T:'Stand tall with feet together and stretch both arms straight out to the sides.',Y:'Stand tall with feet together and reach both arms up and out like a fork.',X:'Stand with feet apart and stretch both arms up and out to make four wide points.',M:'Bend both elbows up and out. Point your hands toward the middle to make the zigzag of an M.',K:'Stand tall. Reach one arm up diagonally and stretch one leg gently out to the same side.'};
 const balanceInstructions={flamingo:{name:'Flamingo balance',instruction:'Stand on one foot and bend the other knee gently. Stretch your arms out. Hold for 10 seconds.',seated:'Sit tall on a steady chair, stretch your arms out and gently lift one foot. Hold for 10 seconds.'},airplane:{name:'Airplane balance',instruction:'Lean forward a little, stretch both arms out and lift one leg gently behind you. Hold for 10 seconds.',seated:'Sit tall on a steady chair, stretch both arms like wings and lift one foot slightly. Hold for 10 seconds.'},star:{name:'Star balance',instruction:'Stand on one foot, lift the other foot gently to the side and spread your arms into a star. Hold for 10 seconds.',seated:'Sit tall on a steady chair, spread your arms and stretch one leg gently to the side. Hold for 10 seconds.'}};
+function makeBooks(seed){
+ const rng=random(String(seed)+'|bookshelf-v1'),digits=shuffle('0123456789'.split(''),rng),map=code=>[...code].map(n=>digits[Number(n)]).join('');
+ const clues=shuffle([{guess:'2346',exact:0,misplaced:0},{guess:'8201',exact:0,misplaced:3},{guess:'2465',exact:1,misplaced:0},{guess:'7512',exact:1,misplaced:1},{guess:'4130',exact:0,misplaced:2}],rng).map(c=>({...c,guess:map(c.guess)}));
+ return{type:'code',answer:map('0815'),clues,codeVersion:'bookshelf-deduction-v1',story:'Whiskers has found five failed attempts at the bookshelf lock. Each note records exactly what matched.',prompt:'Deduce the four-digit bookshelf code. Digits do not repeat, and zero can come first. Each clue gives the exact number in the right spot and the exact number of other matching digits in a wrong spot. All other digits in that attempt are absent. Use all five clues.'};
+}
 function adapt(base,c,index,seed){
  const id=c.id+':'+c.scenes[index].id,tier=tiers[c.rating.split(' ')[0]]||0,key=String(seed)+'|'+id+'|variety-v1';let p;
- if(tileTargets.has(id))p={...T.make(key,tier===3),story:'Fit the patterned floor plates to unlock the next part of the adventure.'};
+ if(id==='7:books')return makeBooks(key);
+ else if(tileTargets.has(id))p={...T.make(key,tier===3),story:'Fit the patterned floor plates to unlock the next part of the adventure.'};
  else if(layerTargets[id])p=L.make(key,...layerTargets[id]);
  else if(viewTargets[id])p=B.make(key,viewTargets[id],tier===3);
  else if(id==='5:memory')p=W.make(key);
@@ -85,6 +91,6 @@ function validate(p,value){
  if(p.type==='balance-pose')return !!value&&value.tried===true&&Number.isFinite(value.heldSeconds)&&value.heldSeconds>=10;
  return false;
 }
-const api={adapt,validate,makeDates,dateKey,makeLiar,liarSolutions,predicateTrue,makePath,pathOptimum,scorePath};
+const api={adapt,validate,makeBooks,makeDates,dateKey,makeLiar,liarSolutions,predicateTrue,makePath,pathOptimum,scorePath};
 if(typeof module!=='undefined')module.exports=api;else root.VarietyPuzzles=api;
 })(typeof window!=='undefined'?window:globalThis);

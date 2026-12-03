@@ -483,3 +483,9 @@ Pickles and the Feather Shield is Adventurer difficulty. Children type the
 number of feathers for the right-hand pan; the illustration stays unchanged
 and never signals equality before checking. Old board counts and earned stars
 remain valid, with Undo, Reset and hints preserved.
+
+The secret bookshelf in The Mystery Mansion now uses a four-digit deduction
+lock with five exact/misplaced-digit clues. A seeded digit permutation and clue
+shuffle preserve a unique solution across all 5,040 distinct-digit candidates.
+Leading zero is allowed. The Expert label, stable checkpoint and earned stars
+are retained; an obsolete unfinished copying answer is cleared on first opening.

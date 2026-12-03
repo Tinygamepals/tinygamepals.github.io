@@ -69,6 +69,7 @@ function answerForm(p,box){const form=node('form',undefined,'answer-form'),label
 
  const submit=node('button','Check answer','primary');submit.type='submit';form.append(submit);form.addEventListener('submit',event=>{event.preventDefault();if(p.type==='memory'&&!local().hidden){say('Hide the objects first, then try to recall them. Looking again is always allowed.');return;}check(input.value);});box.append(form);}
 function renderPuzzle(p,box){
+ if(p.codeVersion&&local().codeVersion!==p.codeVersion){local().codeVersion=p.codeVersion;local().text='';save();}
  if(p.mathVersion&&local().mathVersion!==p.mathVersion){local().mathVersion=p.mathVersion;local().text='';save();}
  if(window.VarietyUI.supports(p.type)){const activityKey=key();window.VarietyUI.render(p,box,{local,save,render:renderPlay,check,schedule:(fn,delay)=>{varietyTimer=setTimeout(fn,delay);},active:()=>!$('playScreen').hidden&&key()===activityKey});return;}
  if(p.type==='number-memory'){renderNumberMemory(p,box);return;}

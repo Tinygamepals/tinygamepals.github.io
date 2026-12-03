@@ -219,8 +219,9 @@ function characterRecognitionScore(texts) {
 }
 
 async function detectChineseWords(rawText) {
-  const characters = Array.from(rawText.match(hanRun)?.join('') ?? '');
-  const candidates = new Set(characters.slice(1).map((character, index) => characters[index] + character));
+  const lines = rawText.split('\n').map(line => Array.from(line.match(hanRun)?.join('') ?? ''));
+  const candidates = new Set(lines.flatMap(characters =>
+    characters.slice(1).map((character, index) => characters[index] + character)));
   const known = new Set([...candidates].filter(pair => practiceVocabulary.has(pair)));
   if (known.size < candidates.size) {
     for (const entry of await loadDictionary().catch(() => [])) {
@@ -230,13 +231,16 @@ async function detectChineseWords(rawText) {
       }
     }
   }
-  const words = [];
-  for (let index = 0; index < characters.length; index += 1) {
-    const pair = characters[index] + (characters[index + 1] ?? '');
-    words.push(known.has(pair) ? pair : characters[index]);
-    if (known.has(pair)) index += 1;
-  }
-  return words.join(' ');
+  return lines.map(characters => {
+    const words = [];
+    for (let index = 0; index < characters.length; index += 1) {
+      const pair = characters[index] + (characters[index + 1] ?? '');
+      const isWord = known.has(pair);
+      words.push(isWord ? pair : characters[index]);
+      if (isWord) index += 1;
+    }
+    return words.join(' ');
+  }).join('\n');
 }
 
 function initializeWordScan(input, maxEntries) {

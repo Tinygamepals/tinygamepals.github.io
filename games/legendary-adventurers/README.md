@@ -478,3 +478,8 @@ Adventurer number-recall checkpoints, including The Delivery Checklist, use six
 distinct numbers: two single-digit and four double-digit values from 1–49. The
 order stays seeded. An unfinished older four-number attempt restarts in study
 mode; completed checkpoints retain credit. Other tiers retain their sequences.
+
+Pickles and the Feather Shield is Adventurer difficulty. Children type the
+number of feathers for the right-hand pan; the illustration stays unchanged
+and never signals equality before checking. Old board counts and earned stars
+remain valid, with Undo, Reset and hints preserved.

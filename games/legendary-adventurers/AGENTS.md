@@ -219,3 +219,9 @@ Layer planning keeps the complete pencil/covering diagram unchanged after every
 tap. Accept any unused letter into the planned order without revealing whether
 it can lift. Validate only the complete order on Check order. Undo/Reset edit
 the plan; retain existing saved prefixes and earned checkpoint credit.
+
+Pickles and the Feather Shield (dragon-scale, adventure 26) is Adventurer. Use
+a typed numeric feather answer and a static scale with an unknown right-hand
+quantity. Never tilt/level the scale based on input or show add/remove buttons.
+Keep the original count-state schema, Undo/Reset, hints and earned credit; accept
+saved counts from the old interactive scale. Check only when submitted.

@@ -33,7 +33,13 @@ class BonusMobileTests(unittest.TestCase):
     def tearDown(self):
         try:self.assertEqual(self.errors,[])
         finally:self.context.close()
+    def perform_action(self,action):
+        if action=='plus' and self.page.locator('#featherAnswer').count():
+            field=self.page.locator('#featherAnswer');field.fill(str(int(field.input_value() or 0)+1))
+        else:self.page.locator(f'[data-action="{action}"]').tap()
     def solve(self,room):
+        if room=='dragon-scale':
+            self.page.locator('#featherAnswer').fill('8');return
         for action in PLANS[room]:self.page.locator(f'[data-action="{action}"]').tap()
     def solve_followup(self,advance=True):
         p=self.page
@@ -90,11 +96,11 @@ class BonusMobileTests(unittest.TestCase):
                 expect(p.locator('.bonus-help,#bonusRoles')).to_have_count(0)
                 expect(p.locator('#bonusHint')).to_have_text('Give us a hint')
                 expect(p.locator('#bonusGuide')).to_have_count(0)
-                for action in actions:p.locator(f'[data-action="{action}"]').tap()
+                for action in actions:self.perform_action(action)
                 expect(p.locator('#bonusUndo')).to_be_enabled()
                 p.locator('#bonusUndo').tap()
                 expect(p.locator('#bonusUndo')).to_be_disabled()
-                for action in actions:p.locator(f'[data-action="{action}"]').tap()
+                for action in actions:self.perform_action(action)
                 p.locator('#bonusReset').tap()
                 expect(p.locator('#bonusUndo')).to_be_disabled()
                 p.locator('#bonusHint').tap()
@@ -607,5 +613,23 @@ class BonusMobileTests(unittest.TestCase):
         data=self.open_checkpoint(5,2);expect(p.locator('#puzzlePrompt')).not_to_contain_text('The bridge recipe says:')
         expect(p.locator('#puzzlePrompt')).to_contain_text('A recipe card says:');expect(p.locator('#puzzleControls input')).to_have_count(0)
         self.solve_followup(advance=False);expect(p.locator('#next')).to_be_visible()
+
+    def test_feather_balance_uses_a_typed_answer_and_never_moves_before_checking(self):
+        p=self.page;p.goto(self.base+'#adventure-26')
+        expect(p.locator('#bonusTier')).to_have_text('Adventurer')
+        expect(p.get_by_role('button',name='Add feather',exact=True)).to_have_count(0)
+        expect(p.get_by_role('button',name='Remove feather',exact=True)).to_have_count(0)
+        picture=p.locator('#bonusWidget svg').evaluate('(el)=>el.outerHTML')
+        for answer in ['7','8','9','99']:
+            p.locator('#featherAnswer').fill(answer)
+            self.assertEqual(p.locator('#bonusWidget svg').evaluate('(el)=>el.outerHTML'),picture)
+            expect(p.locator('#completionScreen')).not_to_be_visible()
+        p.reload();expect(p.locator('#featherAnswer')).to_have_value('99')
+        self.assertEqual(p.locator('#bonusWidget svg').evaluate('(el)=>el.outerHTML'),picture)
+        p.locator('#bonusCheck').tap();expect(p.locator('#completionScreen')).not_to_be_visible()
+        p.locator('#featherAnswer').fill('8');p.locator('#bonusUndo').tap();expect(p.locator('#featherAnswer')).to_have_value('99')
+        p.locator('#bonusReset').tap();expect(p.locator('#featherAnswer')).to_have_value('')
+        p.locator('#featherAnswer').fill('8');expect(p.locator('#totalStars')).to_have_text('0')
+        p.locator('#featherAnswer').press('Enter');expect(p.locator('#completionScreen')).to_be_visible();expect(p.locator('#totalStars')).to_have_text('1')
 
 if __name__=='__main__':unittest.main()

@@ -83,7 +83,7 @@ class WorksheetOcrTest(unittest.TestCase):
         undo.click()
         expect(review).to_have_value(EXPECTED_TEXT)
         expect(undo).to_be_disabled()
-        self.page.get_by_role("button", name="Split by dictionary").click()
+        self.page.get_by_role("button", name="Auto-split").click()
         expect(undo).to_be_enabled(timeout=20000)
         self.assertRegex(review.input_value(), r"^[\u3400-\u9fff ]+$")
         undo.click()

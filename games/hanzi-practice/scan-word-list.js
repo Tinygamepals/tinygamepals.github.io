@@ -343,7 +343,6 @@ function initializeWordScan(input, maxEntries) {
       }
       undoStack.length = 0;
       const words = showReview(formatScannedText(rows));
-      if (words.length) setInput('');
       if (review.value) preview.src = canvas.toDataURL('image/jpeg', .8);
       results.hidden = !review.value;
       message.textContent = words.length

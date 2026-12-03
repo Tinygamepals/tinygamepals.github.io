@@ -31,6 +31,7 @@ function apply(p,state,action){const s=copy(state),d=p.data,{kind,index,value}=a
  case'command':if(['F','L'].includes(value)&&robot(p,s.commands+value))s.commands+=value;break;
  case'pick':if(!s.order.includes(value))s.order.push(value);break;
  case'trade':return trade(p,s,index)||s;
+ case'feather-answer':if(p.mechanic==='balance'&&Number.isInteger(value)&&value>=0&&value<=9999)s.count=value;break;
  case'feather':s.count=Math.max(0,Math.min(20,s.count+value));break;
  case'coordinate':if(s.taps.length<d.coordinates.length)s.taps.push(index);break;
  case'tick':if([15,30,60].includes(value))s.elapsed=Math.min(720,s.elapsed+value);break;
@@ -78,7 +79,7 @@ function safeState(p,s){
  if(m==='restricted_navigation')return typeof s.commands==='string'&&s.commands.length<=100&&!!robot(p,s.commands);
  if('order'in base){const names=m==='layer_order'?d.bottomToTop:m==='ordering'?d.characters:d.final;return Array.isArray(s.order)&&s.order.length<=names.length&&unique(s.order)&&s.order.every(v=>names.includes(v));}
  if(m==='resource_exchange'||m==='resource_optimization')return reachableTrades(p).some(v=>eq(v,s));
- if(m==='balance')return integer(s.count,0,20);
+ if(m==='balance')return integer(s.count,0,9999);
  if(m==='sequential_transform')return array(s.row,d.initial.length,v=>['red','green','blue','yellow'].includes(v));
  if(m==='coordinate_decode')return Array.isArray(s.taps)&&s.taps.length<=d.coordinates.length&&s.taps.every(i=>integer(i,0,d.grid.length*d.columns.length-1));
  if(m==='clock')return integer(s.elapsed,0,720);

@@ -70,7 +70,10 @@ class WorksheetOcrTest(unittest.TestCase):
         expect(self.page.locator("#characters")).to_have_value(expected_words)
 
     def test_scan_simplified_chinese_worksheet(self):
+        main_input = self.page.locator("#characters")
+        main_input.fill("你好")
         review = self.scan(PHOTO)
+        expect(main_input).to_have_value("")
         expect(review).to_have_value(EXPECTED_TEXT)
         undo = self.page.get_by_role("button", name="Undo", exact=True)
         expect(undo).to_be_disabled()
@@ -89,6 +92,17 @@ class WorksheetOcrTest(unittest.TestCase):
         expect(review).to_have_value(EXPECTED_TEXT)
         expect(undo).to_be_disabled()
         self.use_words(review, "力气", EXPECTED_WORDS)
+        expect(review).to_be_visible()
+        append = self.page.get_by_role("button", name="Append words", exact=True)
+        review.fill("你好")
+        append.click()
+        expect(main_input).to_have_value(EXPECTED_WORDS + " 你好")
+        main_input.fill("")
+        append.click()
+        expect(main_input).to_have_value("你好")
+        self.page.get_by_role("button", name="Done", exact=True).click()
+        expect(review).to_be_hidden()
+        expect(main_input).to_have_value("你好")
 
     def test_spacing_follows_photo_geometry_regardless_of_heading(self):
         result = self.page.evaluate("""() => {

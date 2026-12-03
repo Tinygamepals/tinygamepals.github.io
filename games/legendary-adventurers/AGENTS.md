@@ -63,7 +63,8 @@ Solo activity adapters are explicitly authorized: preserve original story IDs,
 checkpoint weights, seeds and progress. Red Crystal birthdays use a selected month,
 its number, and two pretend teammates (February/March), accepting tied months.
 Non-physical activities support typed or tapped responses where practical; pose
-activities offer three seeded, specific, seated-friendly pose cards. Never fill
+activities now use illustrated letter charades or timed balance tasks, with solo
+and seated options. Never fill
 answers from hints, reset existing completions, or reroll pose choices on reload.
 
 Adventure lengths: preserve the original 18 longer adventures. Keep 8 of the added
@@ -147,3 +148,28 @@ completions. On first opening a converted checkpoint, show its new numbers and
 clear only that checkpoint’s obsolete word answer. Persist study/recall state;
 “Show numbers again” clears the answer just like “Show words again.” Card-only
 recall, strategy-only number hints, and one star per completed challenge remain.
+
+Puzzle-variety replacements are authorized at existing stable checkpoints:
+- Date sorting: 10:bridge, 23:carpet-clues-followup-2, 37:creature-gates-followup-2.
+  Display month/day/year explicitly; compare years, months, then days. Tap cards.
+- Exactly one liar: 13:keeper, 15:keeper, 16:signal, 17:key. Show 3–5 statements,
+  exactly one false and a uniquely deducible liar; validate every instance.
+- Scored paths: 21:lava-crossing-followup-1, 7:laser, 16:route,
+  31:frost-fold-followup-1, 34:stone-bridge-followup-1. Right/down moves only;
+  apple +1, pear +3, wall −6, impassable water. Accept every optimal-score path.
+  Keep 19:the toothbrush canal and 12:the island trail as simple mazes.
+- Existing physical-pose checkpoints use letter charades (3,7,10) or illustrated
+  10-second balance poses (13,15,8). Hide the performer’s letter and illustration
+  during guessing; include solo charades and seated balance. Cancel timers on
+  navigation. Do not expose solutions through hints.
+All replacements preserve scene IDs, weights, stars and completion flags: an
+already completed old checkpoint still counts as completed. New state stays
+inside the current profile and checkpoint. Keep 42 adventures / 149 stars.
+
+Profile deletion is explicitly authorized inside the profile screen. Preview
+the current profile name and what will be removed; require confirmation. Delete
+only that profile’s records/backups, preserve others and invalidate stale tabs
+before a deleted slot can be reused. Player 1 may be deleted; retain its legacy
+key mapping when that slot exists. If deleting the last profile, clearly explain
+that one new blank Player 1 will be created. Verify writes and roll back failed
+deletions. Never silently recreate a deleted slot from stale-tab saves.

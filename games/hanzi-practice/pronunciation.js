@@ -37,6 +37,7 @@ function createPronunciationPractice(readEntries, saveRun) {
   let copyVersion = 0;
   const dictatedWords = [];
   const playAll = document.querySelector('#read-all');
+  const shuffle = document.querySelector('#shuffle-words');
   const stop = document.querySelector('#stop-reading');
   const wordButtons = document.querySelector('#word-buttons');
   const readExamples = document.querySelector('#read-examples');
@@ -246,6 +247,7 @@ function createPronunciationPractice(readEntries, saveRun) {
     message.textContent = input.validationMessage;
     if (!hasDictation) next.disabled = !words.length;
     playAll.disabled = !words.length;
+    shuffle.disabled = new Set(words).size < 2;
     wordButtons.replaceChildren();
     if (recognition.hidden) return;
     renderRecognition(words);
@@ -276,14 +278,17 @@ function createPronunciationPractice(readEntries, saveRun) {
       examplesByWord = result;
       if (run === recognitionRun) showDetails();
     }).catch(() => {});
-    const buttons = entries.map(({ word }) => {
+    const buttons = entries.map(({ word }, index) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.lang = 'zh-CN';
       button.textContent = word;
+      button.setAttribute('aria-pressed', String(index === words.indexOf(selectedWord)));
       button.addEventListener('click', () => {
         saveRun('recognition', words);
         selectedWord = word;
+        wordButtons.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false');
+        button.setAttribute('aria-pressed', 'true');
         showDetails();
         const selectedExamples = async () => {
           if (!readExamples.checked) return [];
@@ -430,9 +435,22 @@ function createPronunciationPractice(readEntries, saveRun) {
     input.focus();
   });
   playAll.addEventListener('click', () => {
-    const words = readEntries();
-    saveRun('recognition', words);
-    speak(words);
+    saveRun('recognition', readEntries());
+    speak(Array.from(wordButtons.children, button => button.textContent));
+  });
+  shuffle.addEventListener('click', () => {
+    stopSpeaking();
+    const original = Array.from(wordButtons.children);
+    const shuffled = [...original];
+    for (let i = shuffled.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    if (shuffled.every((button, index) => button.textContent === original[index].textContent)) {
+      const other = shuffled.findIndex(button => button.textContent !== shuffled[0].textContent);
+      [shuffled[0], shuffled[other]] = [shuffled[other], shuffled[0]];
+    }
+    wordButtons.replaceChildren(...shuffled);
   });
   stop.addEventListener('click', stopSpeaking);
   window.addEventListener('pagehide', stopSpeaking);

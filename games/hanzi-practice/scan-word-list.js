@@ -259,6 +259,7 @@ function initializeWordScan(input, maxEntries) {
   const selectionCount = document.querySelector('#scan-selected-count');
   const undoButton = document.querySelector('#undo-scan');
   const useButton = document.querySelector('#use-scanned-words');
+  const appendButton = document.querySelector('#append-scanned-words');
   const count = document.querySelector('#scan-count');
   let scannerPromise;
   const undoStack = [];
@@ -298,11 +299,18 @@ function initializeWordScan(input, maxEntries) {
     const highlighted = selectedText();
     const words = (highlighted || review.value).match(/[\p{Unified_Ideograph}〇]+/gu) ?? [];
     useButton.disabled = !words.length || words.length > maxEntries;
+    const existingCount = (input.value.match(hanRun) ?? []).length;
+    appendButton.disabled = !words.length || existingCount + words.length > maxEntries;
     count.textContent = `${words.length} of ${maxEntries} words`;
     selectButton.disabled = splitting || !(review.value.match(hanRun) ?? []).length;
     splitButton.disabled = splitting || !review.value.trim();
     undoButton.disabled = !undoStack.length;
     return words;
+  }
+
+  function setInput(text) {
+    input.value = text;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
   }
 
   function showReview(text) {
@@ -342,7 +350,7 @@ function initializeWordScan(input, maxEntries) {
       if (review.value) preview.src = canvas.toDataURL('image/jpeg', .8);
       results.hidden = !review.value;
       message.textContent = words.length
-        ? 'Edit or select the words you want to use.'
+        ? 'Edit or select the words you want to use or append.'
         : 'No Chinese words found. Try another photo or enter the words yourself.';
     } catch {
       message.textContent = 'Could not scan this photo. Try a clear JPG or PNG and check your connection.';
@@ -364,6 +372,7 @@ function initializeWordScan(input, maxEntries) {
   });
   review.addEventListener('select', updateSelection);
   review.addEventListener('selectionchange', updateSelection);
+  input.addEventListener('input', updateSelection);
   splitButton.addEventListener('click', async () => {
     const start = revision;
     splitting = true;
@@ -481,19 +490,31 @@ function initializeWordScan(input, maxEntries) {
     message.textContent = '';
     scanButton.focus();
   });
+  function transferWords(append) {
+    const words = updateSelection();
+    if ((append ? appendButton : useButton).disabled) return;
+    const previous = append ? input.value.trimEnd() : '';
+    setInput([previous, words.join(' ')].filter(Boolean).join(' '));
+    if (append) {
+      message.textContent = 'Words appended to the practice box.';
+    } else {
+      finishReview();
+    }
+  }
+
+  useButton.addEventListener('click', () => transferWords(false));
+  appendButton.addEventListener('click', () => transferWords(true));
   function hideReview() {
     closePicker();
     results.hidden = true;
     preview.removeAttribute('src');
   }
 
-  useButton.addEventListener('click', () => {
-    const words = updateSelection();
-    if (useButton.disabled) return;
-    input.value = words.join(' ');
-    input.dispatchEvent(new Event('input', { bubbles: true }));
+  function finishReview() {
     hideReview();
     message.textContent = '';
     input.focus();
-  });
+  }
+
+  document.querySelector('#finish-scan').addEventListener('click', finishReview);
 }

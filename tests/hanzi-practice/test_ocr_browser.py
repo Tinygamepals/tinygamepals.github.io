@@ -116,11 +116,17 @@ class WorksheetOcrTest(unittest.TestCase):
         expect(review).to_be_hidden()
         review = self.scan(PHOTO, check_loading=False)
         expect(main_input).to_have_value(EXPECTED_WORDS)
-        expect(self.page.get_by_role("button", name="Append words", exact=True)).to_have_count(0)
-        expect(self.page.get_by_role("button", name="Done", exact=True)).to_have_count(0)
-        self.page.get_by_role("button", name="Dismiss photo text").click()
+        append = self.page.get_by_role("button", name="Append words", exact=True)
+        review.fill("你好")
+        append.click()
+        expect(main_input).to_have_value(EXPECTED_WORDS + " 你好")
+        expect(review).to_be_visible()
+        main_input.fill("")
+        append.click()
+        expect(main_input).to_have_value("你好")
+        self.page.get_by_role("button", name="Done", exact=True).click()
         expect(review).to_be_hidden()
-        expect(main_input).to_have_value(EXPECTED_WORDS)
+        expect(main_input).to_have_value("你好")
 
     def test_spacing_follows_photo_geometry_regardless_of_heading(self):
         result = self.page.evaluate("""() => {

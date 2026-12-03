@@ -270,3 +270,18 @@ order; each tag decodes to the sum of its dark holes. Four distinct tags include
 one blank (0) and one multi-hole tag. Show all clues continuously, type four
 digits, preserve leading zeros and use strategy-only hints. Keep stable IDs,
 weights, seeds, profiles and earned completion credit.
+
+Layer label version 2 uses a seeded Fisher–Yates shuffle independent of stacking
+depth, not a cyclic alphabet offset. Reject every alphabetic rotation and its
+reverse as a legal solution. Keep labels fixed on reload, geometry unchanged,
+all legal geometric orders accepted and the picture static while planning.
+Clear only obsolete unfinished label plans through the layer-labels-v2 marker;
+preserve earned checkpoints, seeds, hints and other profiles.
+
+Typed exchange variants retain the interactive Goblin Key Shop and Dragon Egg
+Exchange. At 15:parts (Expert), trade iron → brass → cogs using whole bundles
+and initial brass; at 42:kingdom-split-followup-2 (Legendary), maximize copper →
+silver → gold using two competing offers. Keep numbers modest and use leftovers
+for reasoning. The Legendary templates must defeat blindly taking the best-rate
+offer first. Render only the normal numeric answer input, with strategy hints
+and no trade buttons. Preserve stable checkpoints and earned completion credit.

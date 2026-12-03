@@ -709,4 +709,15 @@ class BonusMobileTests(unittest.TestCase):
         answer=p.evaluate('(p)=>EscapePuzzles.punchAnswer(p)',data);p.locator('#escapeAnswer').fill(answer);p.get_by_role('button',name='Check code',exact=True).tap()
         expect(p.locator('#next')).to_be_visible();before=p.locator('#campaignStars').text_content();p.reload();expect(p.locator('#campaignStars')).to_have_text(before)
 
+    def test_later_exchange_questions_use_only_a_typed_numeric_answer(self):
+        p=self.page
+        for ident,index in [(15,0),(42,2)]:
+            data=self.open_checkpoint(ident,index);self.assertEqual(data['type'],'number');self.assertIn('exchange',data)
+            expect(p.locator('#answer')).to_have_attribute('inputmode','numeric');expect(p.locator('.bonus-trades')).to_have_count(0)
+            p.locator('#answer').fill(str(data['answer']+1));p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
+            p.reload();expect(p.locator('#answer')).to_have_value(str(data['answer']+1))
+            p.locator('#hint').tap();expect(p.locator('#answer')).to_have_value(str(data['answer']+1))
+            p.locator('#answer').fill(str(data['answer']));p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).to_be_visible()
+            before=p.locator('#campaignStars').text_content();p.reload();expect(p.locator('#campaignStars')).to_have_text(before)
+
 if __name__=='__main__':unittest.main()

@@ -104,7 +104,7 @@ peach (#ffd9cb/#8c4430), matching the home game-card palettes. Keep full names
 and existing fire emojis so difficulty remains distinguishable without color.
 Do not change difficulty definitions.
 
-Puzzle navigation uses “Back” to return to adventure selection. Keep difficulty
+Puzzle navigation uses “Home” to return directly to the game home screen. Keep difficulty
 badges but omit adventure ordinal counts, source/provenance notes and the
 Adventure journal. Preserve saved progress and story milestones.
 

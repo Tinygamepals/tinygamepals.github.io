@@ -520,3 +520,14 @@ The Costume Basket replaces another recall task with a punched-tag decoder. A
 visible key maps three hole positions to values 1, 2 and 4. Add each tag’s dark
 holes to obtain one digit; an unpunched tag is zero. The four-tag lock stays
 seeded and visible throughout, with no hiding step. Old completion credit stays.
+
+Pencil/covering letters are fully shuffled independently of depth. Alphabetical
+and reverse-alphabetical cycles are excluded as valid answers. A checkpoint’s
+labels remain stable after reload; earned credit is kept. Existing unfinished
+plans restart once when their old labels are replaced.
+
+Typed exchange puzzles appear later in The Clockwork City (iron → brass → cogs)
+and The Lantern Garden Promise (copper → silver → gold with competing offers).
+Children submit the maximum final amount as a number. Whole-bundle leftovers
+matter, and the harder puzzle requires comparing combinations instead of always
+choosing the best rate first. Existing interactive exchange shops remain.

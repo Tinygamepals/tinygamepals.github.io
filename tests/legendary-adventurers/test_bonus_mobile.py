@@ -437,4 +437,17 @@ class BonusMobileTests(unittest.TestCase):
         for word in ['cake','pear','mint','plum','bun']:p.locator('.sequence-pad').get_by_role('button',name=word,exact=True).tap()
         p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).to_be_visible();expect(p.locator('#campaignStars')).to_have_text('★ 2 / 4')
 
+    def test_mixed_up_diary_clues_are_alphabetical_and_child_sorts_cards(self):
+        p=self.page;p.goto(self.base+'#home')
+        p.evaluate("""()=>{let s=AdventureEngine.fresh();const c=AdventureCatalog.campaigns.find(c=>c.id===6);s.active=6;s.runs[6]='classic';for(let i=0;i<2;i++)s=AdventureEngine.complete(s,6,i,c.scenes[i].reward);s.positions[6]=2;localStorage.setItem('legendary-adventurers-v1',JSON.stringify(s));}""")
+        p.reload();p.evaluate("location.hash='#adventure-6'")
+        expect(p.locator('#sceneTitle')).to_have_text('The mixed-up diary')
+        expect(p.locator('#storyText')).to_have_text('A: go to sleep. B: wake up. C: visit the carnival. D: eat breakfast.')
+        expect(p.locator('#puzzleControls input')).to_have_count(0)
+        for letter in ['A','B','C','D']:p.locator('.sequence-pad').get_by_role('button',name=letter,exact=True).tap()
+        p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
+        for _ in range(4):p.get_by_role('button',name='Undo',exact=True).tap()
+        for letter in ['B','D','C','A']:p.locator('.sequence-pad').get_by_role('button',name=letter,exact=True).tap()
+        p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).to_be_visible()
+
 if __name__=='__main__':unittest.main()

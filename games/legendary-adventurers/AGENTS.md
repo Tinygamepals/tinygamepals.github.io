@@ -132,3 +132,7 @@ no story paragraph or “Challenge 1 / 3” text in the progress area.
 Royal Pantry in Candy Kingdom stays Adventurer: recall only six ordered words.
 Adapt the original/seeded list to its first six at runtime, preserving the seed,
 checkpoint weights, completed progress and all other memory challenges.
+
+Mixed-up diary clues appear in A, B, C, D label order, never chronological
+answer order. Preserve the existing seeded label-to-event mapping and answers;
+children sort by tapping the letter cards. Apply to classic saves too.

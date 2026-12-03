@@ -74,7 +74,7 @@ class WorksheetOcrTest(unittest.TestCase):
         original = self.page.get_by_role("radio", name="Original layout")
         expect(original).to_be_checked()
         expect(review).to_have_value(EXPECTED_TEXT)
-        self.page.get_by_role("radio", name="Use dictionary").check()
+        self.page.get_by_role("radio", name="Split by dictionary").check()
         self.assertRegex(review.input_value(), r"^[\u3400-\u9fff ]+$")
         original.check()
         expect(review).to_have_value(EXPECTED_TEXT)

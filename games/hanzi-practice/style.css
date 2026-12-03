@@ -80,6 +80,20 @@ textarea { display: block; width: 100%; min-width: 0; border: 1px solid #798a80;
 #scan-divider { border: 0; border-top: 1px solid #798a80; margin: .75rem 0 .5rem; }
 #scan-divider:has(+ #scan-status-row > #scan-status:empty) { display: none; }
 .word-entry { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .4rem; align-items: start; }
+.word-input { position: relative; min-width: 0; }
+.word-input textarea { padding-inline-end: 3rem; }
+#clear-characters {
+  position: absolute;
+  inset-block-start: 1px;
+  inset-inline-end: 1px;
+  width: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #315746;
+  font-size: 1.4rem;
+}
+#characters:placeholder-shown + #clear-characters { visibility: hidden; }
 #scan-status:not(:empty) { margin-block: .45rem; }
 #scan-status.is-scanning {
   display: flex;
@@ -109,7 +123,8 @@ textarea { display: block; width: 100%; min-width: 0; border: 1px solid #798a80;
 #scan-status { flex: 1; }
 #dismiss-scan { display: none; min-width: 2.75rem; padding: 0; background: white; color: #315746; font-size: 1.5rem; line-height: 1; }
 #scan-status-row:has(+ #scan-results:not([hidden])) #dismiss-scan { display: block; }
-#scan-text-mode { max-width: 100%; margin-bottom: .5rem; background: white; color: inherit; border: 1px solid #798a80; }
+#scan-text-mode { display: flex; flex-wrap: wrap; gap: .25rem .7rem; margin-bottom: .5rem; }
+#scan-text-mode label { margin: 0; }
 .scan-actions { align-items: center; margin-block: .6rem; }
 
 #worksheet-controls { margin-top: .6rem; }

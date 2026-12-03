@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="apple-touch-icon" sizes="180x180" href="../../apple-touch-icon.png">
   <title>Chinese Character Practice · Tiny Game Pals</title>
-  <link rel="stylesheet" href="./style.css?v=45">
+  <link rel="stylesheet" href="./style.css?v=46">
   <script src="./vocabulary.js?v=4" defer></script>
   <script src="./dictation-clues.js?v=3" defer></script>
   <script src="./pronunciation.js?v=23" defer></script>
@@ -13,8 +13,8 @@
   <script type="importmap">
     {"imports":{"onnxruntime-web":"https://esm.sh/onnxruntime-web@1.17.3"}}
   </script>
-  <script src="./scan-word-list.js?v=12" defer></script>
-  <script src="./app.js?v=20" defer></script>
+  <script src="./scan-word-list.js?v=13" defer></script>
+  <script src="./app.js?v=21" defer></script>
 </head>
 <body>
   <main>
@@ -40,7 +40,10 @@
         <div id="word-list">
           <label for="characters">Which characters or words would you like to practice?</label>
           <div class="word-entry">
-            <textarea id="characters" rows="2" placeholder="e.g., 走, 山水" aria-describedby="list-help">走</textarea>
+            <div class="word-input">
+              <textarea id="characters" rows="2" placeholder="e.g., 走, 山水" aria-describedby="list-help">走</textarea>
+              <button type="button" id="clear-characters" aria-label="Clear word list">×</button>
+            </div>
             <button type="button" id="scan-word-list" aria-label="Scan word list" title="Scan word list">
               <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
                 <path d="M3 7h4l2-3h6l2 3h4v13H3z"/>
@@ -56,10 +59,10 @@
             <button type="button" id="dismiss-scan" aria-label="Dismiss photo text">×</button>
           </div>
           <div id="scan-results" hidden>
-            <select id="scan-text-mode" aria-label="How to separate scanned words">
-              <option value="1" selected>Use dictionary to separate words</option>
-              <option value="0">Use original text</option>
-            </select>
+            <div id="scan-text-mode" role="radiogroup" aria-label="Photo text layout">
+              <label><input type="radio" name="scan-layout" value="0" checked> Original layout</label>
+              <label><input type="radio" name="scan-layout" value="1"> Use dictionary</label>
+            </div>
             <textarea id="scan-words" rows="5" lang="zh-CN" aria-label="Photo text" aria-describedby="scan-status scan-count"></textarea>
             <div class="actions scan-actions">
               <button type="button" id="use-scanned-words" disabled>Use words</button>

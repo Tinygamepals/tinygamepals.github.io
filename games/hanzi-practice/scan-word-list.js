@@ -304,7 +304,7 @@ function initializeWordScan(input, maxEntries) {
       }
       const layoutText = formatScannedText(rows);
       reviewVersions = [layoutText, await detectChineseWords(layoutText)];
-      const words = showReview(reviewVersions[Number(textMode.value)]);
+      const words = showReview(reviewVersions[Number(textMode.querySelector('input:checked').value)]);
       results.hidden = !review.value;
       message.textContent = words.length
         ? 'Edit the list, or select just the words you want to use, then click the Use words button.'
@@ -326,8 +326,8 @@ function initializeWordScan(input, maxEntries) {
   review.addEventListener('input', updateSelection);
   review.addEventListener('select', updateSelection);
   review.addEventListener('selectionchange', updateSelection);
-  textMode.addEventListener('change', () => {
-    const mode = Number(textMode.value);
+  textMode.addEventListener('change', event => {
+    const mode = Number(event.target.value);
     reviewVersions[1 - mode] = review.value;
     showReview(reviewVersions[mode]);
   });

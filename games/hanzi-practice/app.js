@@ -188,6 +188,11 @@ form.addEventListener('submit', event => {
   event.preventDefault();
   if (activity.value === 'worksheets') generate(true);
 });
+document.querySelector('#clear-characters').addEventListener('click', () => {
+  input.value = '';
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  input.focus();
+});
 input.addEventListener('input', () => {
   if (activity.value === 'worksheets') readEntries();
   else pronunciation.update();

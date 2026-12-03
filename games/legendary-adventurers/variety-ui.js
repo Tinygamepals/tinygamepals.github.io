@@ -1,6 +1,6 @@
 (function(root){
 'use strict';
-const V=root.VarietyPuzzles,types=['tile-fit','layer-lift','tower-view','word-detective','date-sort','one-liar','score-path','letter-charades','balance-pose'];
+const V=root.VarietyPuzzles,types=[...root.EscapePuzzles.types,'tile-fit','layer-lift','tower-view','word-detective','date-sort','one-liar','score-path','letter-charades','balance-pose'];
 function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
 function button(text,action,cls='secondary'){const b=el('button',text,cls);b.type='button';b.addEventListener('click',action);return b;}
 function art(p,seated=false){
@@ -28,6 +28,7 @@ function svgNode(tag,attrs,parent){const n=document.createElementNS('http://www.
 const colors=['#cce9fa','#e3dbf9','#ffd9cb','#cfebd6','#f7dfb7','#e7d9ed','#d5e8e6'];
 function picture(label,viewBox='0 0 360 320'){const s=svgNode('svg',{'viewBox':viewBox,role:'img','aria-label':label});s.classList.add('reasoning-picture');return s;}
 function renderNew(p,box,api,state,refresh){
+ if(root.EscapeUI.render(p,box,api,state,refresh))return true;
  if(p.type==='tile-fit'){
   const T=root.TilingPuzzles;state.fit=T.restore(p,state.fit);const fit=state.fit,act=a=>{state.fit=T.act(p,fit,a);refresh();},palette=el('div',undefined,'fit-palette');
   p.pieces.forEach((piece,i)=>{const b=button('',()=>act({kind:'tool',id:piece.id}),'fit-tool');b.setAttribute('data-fit-piece',piece.id);b.setAttribute('aria-pressed',String(fit.tool===piece.id));const shape=T.turn(piece.shape,fit.turns[piece.id]||0),w=Math.max(...shape.map(q=>q[0]))+1,h=Math.max(...shape.map(q=>q[1]))+1,s=picture('Piece '+piece.id,'0 0 '+w*24+' '+h*24);for(const[x,y]of shape)svgNode('rect',{x:x*24+1,y:y*24+1,width:22,height:22,fill:colors[i],stroke:'#355567'},s);b.append(el('strong',piece.id),s,el('small',fit.cells.filter(x=>x===piece.id).length+' / '+piece.shape.length));palette.append(b);});

@@ -489,3 +489,23 @@ lock with five exact/misplaced-digit clues. A seeded digit permutation and clue
 shuffle preserve a unique solution across all 5,040 distinct-digit candidates.
 Leading zero is allowed. The Expert label, stable checkpoint and earned stars
 are retained; an obsolete unfinished copying answer is cleared on first opening.
+
+## Escape-room clues
+
+Four existing checkpoints now use new room clues: The Shell Lock has a mirrored
+seven-segment display; The Whispering Book Lock is upside down; The Garden’s
+Music Cards use a picture-to-Greek-letter key followed by a letter-to-digit key;
+The Lantern Crew has shoe sizes and toe directions to enter in size order.
+The alphabet is this room’s invented cipher, not a claim about historical
+Greek numbering. Seeds, checkpoint IDs, earned stars and profiles are preserved.
+
+Displays and shoes stay fixed while children plan. Only submission checks an
+answer. Shoe code steps support Undo/Clear and survive reload, as do typed
+digital/cipher codes. Each generator has a bounded construction and a unique
+decoding; hints provide strategies without flipping displays or filling codes.
+
+Seven Cupcake Clues now hides one heavier box among twelve. Children can use a
+balance scale at most three times, with equal numbers on each pan. A guessed
+box earns credit only when the recorded results uniquely prove it. Candidate
+sets are internal; the UI shows only chosen boxes, actual weighing results and
+history. Clearing pans keeps the trial budget; retry begins a new plan.

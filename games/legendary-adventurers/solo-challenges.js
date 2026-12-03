@@ -34,6 +34,7 @@ const reflections={
  '18:signal':['Choose or write a message to welcome the lost star.',['You belong in our sky.','Follow our friendly constellation home.','We saved a bright place for you.']]
 };
 function adapt(base,c,index,seed){
+ if(c.id===5&&c.scenes[index].id==='memory'&&base.type==='memory'){const items=base.items.slice(0,6);return{...base,items,answer:[...items],solution:items.join(', '),prompt:'Remember these 6 pantry labels in order. Hide them, then tap the words in the same order. You can show the words again to restart your answer.'};}
  if(base.type!=='physical')return base.type==='sequence'&&!base.answer.every(x=>/^\d+$/.test(String(x)))?{...base,prompt:base.prompt.replace(/type or tap/gi,'Tap').replace(/\btype\b/gi,'Tap cards for')}:base;
  const p={...base},tag=c.id+':'+c.scenes[index].id;delete p.tasks;
  if(tag==='1:birthday')return{...p,type:'birthday',prompt:'Choose your birthday month and enter its month number. Then arrange your month and two pretend teammates’ months in calendar order.',friends:[{id:'mia',name:'Mia',month:2},{id:'leo',name:'Leo',month:3}]};

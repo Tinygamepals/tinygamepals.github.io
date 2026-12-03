@@ -128,3 +128,7 @@ including partial adventures, and wraps to remaining unfinished work. All-done
 profiles have no next button. Reasoning progress headers match story headers:
 pill, adventure title, stars, progress bar and completed-challenge count, with
 no story paragraph or “Challenge 1 / 3” text in the progress area.
+
+Royal Pantry in Candy Kingdom stays Adventurer: recall only six ordered words.
+Adapt the original/seeded list to its first six at runtime, preserving the seed,
+checkpoint weights, completed progress and all other memory challenges.

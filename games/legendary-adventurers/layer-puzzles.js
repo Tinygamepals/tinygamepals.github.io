@@ -10,7 +10,7 @@ function make(seed,count=5,rugs=false){
  // Reverse the stack for some seeds. Geometry, not color, defines every dependency.
  if(h%2)objects.reverse();
  for(let i=0;i<objects.length;i++){const o=objects[i],a=o.line;let best=null;for(const t of [.06,.94,.16,.84,.27,.73,.4,.6,.5]){const q=[a[0]+(a[2]-a[0])*t,a[1]+(a[3]-a[1])*t];if(!objects.slice(i+1).some(v=>inside(q,v.points))){best=q;break;}}o.label=best||[a[0],a[1]];}
- return{type:'layer-lift',objects,kind:rugs?'rugs':'pencils',story:rugs?'Overlapping patterned coverings hide a small panel. Lift them without tugging anything underneath.':'Lettered pencils have fallen across one another. The lost keepsake is underneath.',prompt:'Tap a letter to lift that '+(rugs?'covering':'pencil')+'. It must be uncovered first. Clear every layer to reach the keepsake.'};
+ return{type:'layer-lift',objects,kind:rugs?'rugs':'pencils',story:rugs?'Overlapping patterned coverings hide a small panel. Lift them without tugging anything underneath.':'Lettered pencils have fallen across one another. The lost keepsake is underneath.',prompt:'Tap the letters in the order you would lift the '+(rugs?'coverings':'pencils')+', starting at the top. Each must be uncovered before it can lift. The picture stays in place while you plan. Check your complete order to reach the keepsake.'};
 }
 function canLift(p,removed,id){const i=p.objects.findIndex(o=>o.id===id);return i>=0&&!removed.includes(id)&&!p.objects.slice(i+1).some(o=>!removed.includes(o.id)&&overlaps(p.objects[i].points,o.points));}
 function validate(p,value){if(!Array.isArray(value)||value.length!==p.objects.length)return false;const removed=[];for(const id of value){if(!canLift(p,removed,id))return false;removed.push(id);}return true;}

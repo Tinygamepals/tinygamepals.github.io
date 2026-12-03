@@ -47,7 +47,7 @@ class BonusMobileTests(unittest.TestCase):
             p.get_by_role('button',name='Check fit',exact=True).tap()
         elif data['type']=='layer-lift':
             for ident in p.evaluate('(p)=>LayerPuzzles.solve(p)',data):p.locator('[data-layer-id="'+ident+'"]').tap()
-            p.get_by_role('button',name='Check layers',exact=True).tap()
+            p.get_by_role('button',name='Check order',exact=True).tap()
         elif data['type']=='tower-view':
             cells=p.evaluate('(p)=>TowerPuzzles.photo(p)',data)
             for i,on in enumerate(cells):
@@ -458,6 +458,9 @@ class BonusMobileTests(unittest.TestCase):
         p=self.page;data=self.open_checkpoint(5,1)
         expect(p.locator('#sceneTitle')).to_have_text('The royal pantry');expect(p.locator('#chapterLabel')).to_have_text('Adventurer')
         expect(p.locator('.memory-items')).to_have_count(0);expect(p.locator('.word-clues article')).to_have_count(len(data['clues']))
+        expect(p.locator('.word-clues article').first.locator('p')).to_have_count(2)
+        expect(p.locator('.word-clues article').first.locator('p').nth(0)).to_contain_text('in the right spot')
+        expect(p.locator('.word-clues article').first.locator('p').nth(1)).to_contain_text('in a different spot')
         p.locator('#wordAnswer').fill('xxx');p.get_by_role('button',name='Check word',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
         p.reload();expect(p.locator('#wordAnswer')).to_have_value('xxx')
         p.locator('#wordAnswer').fill(data['answer'].upper());p.get_by_role('button',name='Check word',exact=True).tap();expect(p.locator('#next')).to_be_visible();expect(p.locator('#campaignStars')).to_have_text('★ 2 / 4')
@@ -477,12 +480,14 @@ class BonusMobileTests(unittest.TestCase):
 
     def test_number_recall_varies_by_tier_and_supports_review_reload_and_tap_answers(self):
         p=self.page;p.goto(self.base+'#home')
-        for ident,index,count,minimum,maximum in [(9,1,3,1,9),(22,2,4,1,9),(13,1,4,1,9),(32,1,6,10,49),(16,3,6,10,49),(17,1,6,10,49),(42,1,8,10,99)]:
+        for ident,index,count,minimum,maximum in [(9,1,3,1,9),(22,2,6,1,49),(13,1,6,1,49),(32,1,6,10,49),(16,3,6,10,49),(17,1,6,10,49),(42,1,8,10,99)]:
             p.evaluate("""({id,index})=>{let s=AdventureEngine.fresh();const c=AdventureCatalog.campaigns.find(c=>c.id===id);s.active=id;s.runs[id]={version:1,seed:'mobile-number-'+id};for(let i=0;i<index;i++)s=AdventureEngine.complete(s,id,i,c.scenes[i].reward);s.positions[id]=index;s.locals[id+':'+index]={hidden:true,cardTokens:['old','word']};localStorage.setItem('legendary-adventurers-v1',JSON.stringify(s));}""",{'id':ident,'index':index})
             p.reload();p.evaluate('(id)=>{location.hash="#adventure-"+id}',ident)
             expect(p.locator('.memory-items')).to_be_visible();expect(p.locator('.memory-items span')).to_have_count(count)
             numbers=p.locator('.memory-items span').all_text_contents();self.assertEqual(len(set(numbers)),count)
             self.assertTrue(all(minimum<=int(n)<=maximum for n in numbers))
+            if ident in [22,13]:
+                self.assertEqual(sum(int(n)<10 for n in numbers),2);self.assertEqual(sum(int(n)>=10 for n in numbers),4)
             for width in [320,390,768]:
                 p.set_viewport_size({'width':width,'height':844});self.assertFalse(p.evaluate('document.documentElement.scrollWidth > innerWidth + 1'))
             p.get_by_role('button',name='Hide and recall',exact=True).tap();expect(p.locator('.memory-items')).not_to_be_visible()
@@ -579,9 +584,15 @@ class BonusMobileTests(unittest.TestCase):
         for ident,index in [(23,1),(15,1),(32,2),(34,2)]:
             data=self.open_checkpoint(ident,index);expect(p.locator('.memory-items')).to_have_count(0)
             order=p.evaluate('(p)=>LayerPuzzles.solve(p)',data)
-            p.locator('[data-layer-id="'+order[-1]+'"]').tap();expect(p.locator('#puzzleControls')).to_contain_text('still covered')
+            picture=p.locator('.reasoning-picture').evaluate('(el)=>el.outerHTML')
+            for letter in reversed(order):p.locator('[data-layer-id="'+letter+'"]').tap()
+            self.assertEqual(p.locator('.reasoning-picture').evaluate('(el)=>el.outerHTML'),picture)
+            p.get_by_role('button',name='Check order',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
+            p.reload();self.assertEqual(p.locator('.reasoning-picture').evaluate('(el)=>el.outerHTML'),picture)
+            p.get_by_role('button',name='Reset order',exact=True).tap()
             p.locator('[data-layer-id="'+order[0]+'"]').tap();p.reload();expect(p.locator('[data-layer-id="'+order[0]+'"]').first).to_be_disabled()
-            p.get_by_role('button',name='Undo lift',exact=True).tap();p.get_by_role('button',name='Reset layers',exact=True).tap()
+            self.assertEqual(p.locator('.reasoning-picture').evaluate('(el)=>el.outerHTML'),picture)
+            p.get_by_role('button',name='Undo choice',exact=True).tap();p.get_by_role('button',name='Reset order',exact=True).tap()
             self.solve_followup(advance=False);expect(p.locator('#next')).to_be_visible()
 
     def test_tower_side_photos_cover_all_four_directions_and_recipe_does_not_reveal_answer(self):

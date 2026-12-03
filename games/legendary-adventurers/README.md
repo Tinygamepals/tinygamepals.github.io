@@ -467,3 +467,7 @@ answer-order instruction. Strategy hints never disclose a solution.
 These changes keep all 42 adventures, 149 checkpoints, stable IDs, saved seeds
 and previously earned completions. They replace obsolete local work only for
 the changed unfinished checkpoint. Profile storage and recovery are unchanged.
+
+All puzzle screens use compact hint controls: a single button below the puzzle,
+with strategy hints displayed only when requested. Reasoning puzzles no longer
+show a separate roles/help sidebar. Saved hints and board progress are preserved.

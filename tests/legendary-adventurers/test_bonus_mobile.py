@@ -87,6 +87,8 @@ class BonusMobileTests(unittest.TestCase):
             with self.subTest(room=room):
                 p.goto(self.base+'#adventure-'+str(19+index))
                 expect(p.locator('#bonusRoom')).to_be_visible()
+                expect(p.locator('.bonus-help,#bonusRoles')).to_have_count(0)
+                expect(p.locator('#bonusHint')).to_have_text('Give us a hint')
                 expect(p.locator('#bonusGuide')).to_have_count(0)
                 for action in actions:p.locator(f'[data-action="{action}"]').tap()
                 expect(p.locator('#bonusUndo')).to_be_enabled()

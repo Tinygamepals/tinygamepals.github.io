@@ -42,12 +42,14 @@ const numberRecallScenes={
  '17:pages':'The dream pages flash their page numbers before floating away. Remember their order to rebuild the story.',
  '42:kingdom-split-followup-1':'The welcome lanterns flash a line of numbers. Remember their order to light the path for every guest.'
 };
-const numberRecallLevels={Explorer:{count:3,min:1,max:9},Adventurer:{count:4,min:1,max:9},Expert:{count:6,min:10,max:49},Legendary:{count:8,min:10,max:99}};
+const numberRecallLevels={Explorer:{count:3,min:1,max:9},Adventurer:{count:6,min:1,max:49,mixed:true},Expert:{count:6,min:10,max:49},Legendary:{count:8,min:10,max:99}};
 function adapt(base,c,index,seed){
  const recallID=c.id+':'+c.scenes[index].id;
  if(numberRecallScenes[recallID]&&['memory','sequence'].includes(base.type)){
-  const level=numberRecallLevels[c.rating.split(' ')[0]],items=shuffled(Array.from({length:level.max-level.min+1},(_,i)=>i+level.min),String(seed)+'|'+recallID+'|number-recall-v1').slice(0,level.count).map(String),{audit,memoryBank,...p}=base;
-  return{...p,type:'memory',recallKind:'numbers',recallVersion:'number-recall-v1|'+recallID,story:numberRecallScenes[recallID],items,answer:[...items],options:[...items],solution:items.join(', '),prompt:`Remember these ${level.count} numbers in order. Hide them, then tap the number cards in the same order. Showing the numbers again restarts your answer.`};
+  const level=numberRecallLevels[c.rating.split(' ')[0]],version=level.mixed?'number-recall-v2':'number-recall-v1',recallSeed=String(seed)+'|'+recallID+'|'+version;
+  const values=level.mixed?shuffled([...shuffled(Array.from({length:9},(_,i)=>i+1),recallSeed+'|single').slice(0,2),...shuffled(Array.from({length:40},(_,i)=>i+10),recallSeed+'|double').slice(0,4)],recallSeed):shuffled(Array.from({length:level.max-level.min+1},(_,i)=>i+level.min),recallSeed).slice(0,level.count);
+  const items=values.map(String),{audit,memoryBank,...p}=base;
+  return{...p,type:'memory',recallKind:'numbers',recallVersion:version+'|'+recallID,story:numberRecallScenes[recallID],items,answer:[...items],options:[...items],solution:items.join(', '),prompt:`Remember these ${level.count} numbers in order. Hide them, then tap the number cards in the same order. Showing the numbers again restarts your answer.`};
  }
 
  if(c.id===6&&c.scenes[index].id==='diary'&&base.type==='sequence'){const events=['wake up','eat breakfast','visit the carnival','go to sleep'];const pages=base.answer.map((label,i)=>({label,event:events[i]})).sort((a,b)=>a.label.localeCompare(b.label));return{...base,story:pages.map(page=>page.label+': '+page.event+'.').join(' '),prompt:'Put the diary pages in the order of a normal day. Tap the letter cards in that order.'};}

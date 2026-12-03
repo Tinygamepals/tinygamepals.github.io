@@ -451,7 +451,8 @@ instances in tests; no solution-filling UI is provided.
 
 The lost-property shelf now uses lettered overlapping pencils. Other later
 checkpoints add six/seven objects. Actual polygon intersections define which
-objects cover which; every legal top-to-bottom order is accepted. The original
+objects cover which; every legal top-to-bottom order is accepted. The picture stays unchanged while
+the child taps a complete planned order; correctness is checked only on submit. The original
 easy rugs remain. Tower photos now include front, back, left and right views in
 later adventures, while Coral’s original overhead puzzle remains.
 
@@ -472,3 +473,8 @@ the changed unfinished checkpoint. Profile storage and recovery are unchanged.
 All puzzle screens use compact hint controls: a single button below the puzzle,
 with strategy hints displayed only when requested. Reasoning puzzles no longer
 show a separate roles/help sidebar. Saved hints and board progress are preserved.
+
+Adventurer number-recall checkpoints, including The Delivery Checklist, use six
+distinct numbers: two single-digit and four double-digit values from 1–49. The
+order stays seeded. An unfinished older four-number attempt restarts in study
+mode; completed checkpoints retain credit. Other tiers retain their sequences.

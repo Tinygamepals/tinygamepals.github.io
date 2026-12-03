@@ -142,7 +142,7 @@ children sort by tapping the letter cards. Apply to classic saves too.
 Seven designated word-memory/order checkpoints now use seeded number recall:
 9:cargo, 22:robot-rescue-followup-2, 13:nests, 32:ghost-swap-followup-1,
 16:luggage, 17:pages and 42:kingdom-split-followup-1. Use the existing adventure
-tier: Explorer = 3 distinct numbers 1–9; Adventurer = 4 from 1–9; Expert = 6
+tier: Explorer = 3 distinct numbers 1–9; Adventurer = 6 from 1–49 (two single-digit and four double-digit numbers); Expert = 6
 from 10–49; Legendary = 8 from 10–99. Keep other memory/ordering mechanics.
 Preserve original definitions, seeds, checkpoint rewards, profiles and earned
 completions. On first opening a converted checkpoint, show its new numbers and
@@ -209,3 +209,13 @@ Keep board controls, stored hints, stars and saved board state unchanged.
 Letter poses: ask the child to perform the letter while a friend guesses without
 looking at the screen. Check off only after the friend guesses correctly. Keep
 the letter/illustration visible; no hidden-card, typed guessing or solo selector.
+
+Adventurer number recall uses version number-recall-v2. On first opening an
+unfinished converted checkpoint, restart only its study/answer state. Keep all
+earned checkpoints, hints, adventure seeds and other profiles. Explorer, Expert
+and Legendary retain number-recall-v1 and their original generated sequences.
+
+Layer planning keeps the complete pencil/covering diagram unchanged after every
+tap. Accept any unused letter into the planned order without revealing whether
+it can lift. Validate only the complete order on Check order. Undo/Reset edit
+the plan; retain existing saved prefixes and earned checkpoint credit.

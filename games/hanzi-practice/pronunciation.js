@@ -59,6 +59,7 @@ function createPronunciationPractice(readEntries, saveRun) {
   let pendingExamples;
   let speechRun = 0;
   let dictationTotal = 0;
+  let dictationList = [];
   let utterance;
   let selectedWord;
   let recognitionRun = 0;
@@ -221,6 +222,7 @@ function createPronunciationPractice(readEntries, saveRun) {
     previous.hidden = true;
     previous.disabled = true;
     dictationTotal = 0;
+    dictationList = [];
     resetAnswers();
     instructions.hidden = false;
     progress.textContent = '';
@@ -325,10 +327,37 @@ function createPronunciationPractice(readEntries, saveRun) {
     playDictationWord();
   });
 
+  function finishDictation() {
+    stopSpeaking();
+    instructions.hidden = true;
+    progress.textContent = '🎉 Congrats! You finished the dictation!';
+    message.textContent = '';
+    position = -1;
+    clueRun += 1;
+    clue.hidden = true;
+    previous.hidden = true;
+    repeat.disabled = true;
+    next.textContent = 'Start again';
+    checkAnswers.hidden = false;
+  }
+
+  function restoreReview(order) {
+    resetDictation();
+    dictatedWords.push(...order);
+    dictationTotal = order.length;
+    next.disabled = false;
+    edit.hidden = false;
+    finishDictation();
+    update();
+    toggleAnswers();
+    checkAnswers.focus();
+  }
+
   next.addEventListener('click', () => {
     if (position < 0) {
       const words = readEntries();
       if (!words.length) return;
+      dictationList = words;
       remaining = [...new Set(words)];
       dictationTotal = remaining.length;
       saveRun('dictation', words);
@@ -340,17 +369,8 @@ function createPronunciationPractice(readEntries, saveRun) {
       edit.hidden = false;
       prepareClues(remaining);
     } else if (position + 1 === dictationTotal) {
-      stopSpeaking();
-      instructions.hidden = true;
-      progress.textContent = '🎉 Congrats! You finished the dictation!';
-      message.textContent = '';
-      position = -1;
-      clueRun += 1;
-      clue.hidden = true;
-      previous.hidden = true;
-      repeat.disabled = true;
-      next.textContent = 'Start again';
-      checkAnswers.hidden = false;
+      saveRun('dictation', dictationList, dictatedWords);
+      finishDictation();
       return;
     }
 
@@ -363,7 +383,7 @@ function createPronunciationPractice(readEntries, saveRun) {
     playDictationWord();
   });
 
-  checkAnswers.addEventListener('click', () => {
+  function toggleAnswers() {
     const show = review.hidden;
     if (show && !answers.childElementCount) {
       answers.replaceChildren(...dictatedWords.map(word => {
@@ -385,7 +405,8 @@ function createPronunciationPractice(readEntries, saveRun) {
     review.hidden = !show;
     checkAnswers.setAttribute('aria-expanded', String(show));
     checkAnswers.textContent = show ? 'Hide answers' : 'Check answers';
-  });
+  }
+  checkAnswers.addEventListener('click', toggleAnswers);
   copyMissed.addEventListener('click', async () => {
     const text = dictatedWords.filter(word => missed.has(word)).join(' ');
     if (!text) return;
@@ -415,5 +436,5 @@ function createPronunciationPractice(readEntries, saveRun) {
   });
   stop.addEventListener('click', stopSpeaking);
   window.addEventListener('pagehide', stopSpeaking);
-  return { show, update };
+  return { show, update, restoreReview };
 }

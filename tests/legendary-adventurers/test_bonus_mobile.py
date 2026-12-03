@@ -92,7 +92,9 @@ class BonusMobileTests(unittest.TestCase):
         expect(p.locator('#sceneTitle')).to_have_text('The Phoenix gate')
         expect(p.locator('#totalStars')).to_have_text('39')
         original=p.evaluate('localStorage.getItem("legendary-adventurers-v1")')
-        p.locator('#backMap').tap()
+        expect(p.locator('#backMap')).to_have_text('Home');p.locator('#backMap').tap()
+        expect(p.locator('#mapScreen')).to_be_visible();expect(p.locator('#chooseScreen')).not_to_be_visible()
+        p.get_by_role('button',name='Choose a different adventure',exact=True).tap()
         expect(p.locator('#campaignGrid button')).to_have_count(42)
         expect(p.locator('[data-adventure-id="1"] .world-status')).to_have_text('✅')
         expect(p.locator('#adventureSummary')).to_contain_text('7 of 42 completed')
@@ -414,5 +416,14 @@ class BonusMobileTests(unittest.TestCase):
         p.get_by_role('button',name='Hide and recall',exact=True).tap();expect(p.locator('.card-answer')).to_have_text('Your answer will appear here.')
         for word in ['key','moon','book','bell','leaf','cup','star','hat']:p.locator('.sequence-pad').get_by_role('button',name=word,exact=True).tap()
         p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).to_be_visible();expect(p.locator('#campaignStars')).to_have_text('★ 2 / 6')
+
+    def test_adventure_home_navigation_for_story_and_reasoning(self):
+        p=self.page
+        for adventure,nav in [(1,'.play-nav'),(21,'.bonus-nav')]:
+            p.goto(self.base+'#adventure-'+str(adventure))
+            control=p.locator(nav).get_by_role('button' if adventure==1 else 'link',name='Home',exact=True)
+            expect(control).to_be_visible();expect(p.locator(nav).get_by_text('Back',exact=True)).to_have_count(0)
+            control.tap();expect(p.locator('#mapScreen')).to_be_visible();expect(p.locator('#chooseScreen')).not_to_be_visible()
+            expect(p).to_have_url(self.base+'#home');expect(p.locator('#continueArea')).to_be_visible()
 
 if __name__=='__main__':unittest.main()

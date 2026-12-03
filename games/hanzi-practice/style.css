@@ -123,8 +123,9 @@ textarea { display: block; width: 100%; min-width: 0; border: 1px solid #798a80;
 #scan-status { flex: 1; }
 #dismiss-scan { display: none; min-width: 2.75rem; padding: 0; background: white; color: #315746; font-size: 1.5rem; line-height: 1; }
 #scan-status-row:has(+ #scan-results:not([hidden])) #dismiss-scan { display: block; }
-.scan-edit-actions { gap: .25rem; margin-bottom: .5rem; }
-#scan-edit-label { margin-bottom: .25rem; color: #315746; font-size: .8125rem; font-weight: 700; }
+#scan-preview { display: block; max-width: 100%; max-height: 180px; margin-bottom: .5rem; border-radius: .4rem; }
+.scan-edit-actions { align-items: center; gap: .25rem; margin-bottom: .5rem; }
+#scan-edit-label { color: #315746; font-size: .8125rem; font-weight: 700; }
 .scan-edit-actions button {
   padding-inline: .35rem;
   border-color: #a2b1a7;

@@ -170,7 +170,7 @@ function formatScannedText(rows) {
   return rows.map(row => row.map(formatFragment).join(' ')).filter(Boolean).join('\n');
 }
 
-async function scanImagePixels(file) {
+async function scanImageCanvas(file) {
   let url = URL.createObjectURL(file);
   try {
     const image = new Image();
@@ -194,7 +194,7 @@ async function scanImagePixels(file) {
     context.fillStyle = 'white';
     context.fillRect(0, 0, canvas.width, canvas.height);
     context.drawImage(image, 0, 0, canvas.width, canvas.height);
-    return context.getImageData(0, 0, canvas.width, canvas.height);
+    return canvas;
   } finally {
     URL.revokeObjectURL(url);
   }
@@ -244,6 +244,7 @@ function initializeWordScan(input, maxEntries) {
   const fileInput = document.querySelector('#word-list-image');
   const message = document.querySelector('#scan-status');
   const results = document.querySelector('#scan-results');
+  const preview = document.querySelector('#scan-preview');
   const review = document.querySelector('#scan-words');
   const splitButton = document.querySelector('#split-scan');
   const cropButton = document.querySelector('#crop-scan');
@@ -317,12 +318,13 @@ function initializeWordScan(input, maxEntries) {
 
   async function scan(file) {
     scanButton.disabled = true;
-    results.hidden = true;
+    hideReview();
     message.classList.add('is-scanning');
     message.textContent = 'Reading the photo…';
     try {
       const scanner = await loadScanner();
-      const pixels = await scanImagePixels(file);
+      const canvas = await scanImageCanvas(file);
+      const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
       const result = await scanner.detect(pixels);
       let rows = analyzeScannedRows(result, pixels);
       if (rows.flat().some(line => line.layout === 'characters' && line.mean < 0.95)) {
@@ -334,6 +336,7 @@ function initializeWordScan(input, maxEntries) {
       undoStack.length = 0;
       const words = showReview(formatScannedText(rows));
       if (words.length) setInput('');
+      if (review.value) preview.src = canvas.toDataURL('image/jpeg', .8);
       results.hidden = !review.value;
       message.textContent = words.length
         ? 'Edit or select the words you want to use or append.'
@@ -383,7 +386,7 @@ function initializeWordScan(input, maxEntries) {
     if (undoStack.length) showReview(undoStack.pop());
   });
   document.querySelector('#dismiss-scan').addEventListener('click', () => {
-    results.hidden = true;
+    hideReview();
     message.textContent = '';
     scanButton.focus();
   });
@@ -401,8 +404,13 @@ function initializeWordScan(input, maxEntries) {
 
   useButton.addEventListener('click', () => transferWords(false));
   appendButton.addEventListener('click', () => transferWords(true));
-  function finishReview() {
+  function hideReview() {
     results.hidden = true;
+    preview.removeAttribute('src');
+  }
+
+  function finishReview() {
+    hideReview();
     message.textContent = '';
     input.focus();
   }

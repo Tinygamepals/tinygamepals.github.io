@@ -245,11 +245,16 @@ function initializeWordScan(input, maxEntries) {
   const message = document.querySelector('#scan-status');
   const results = document.querySelector('#scan-results');
   const review = document.querySelector('#scan-words');
-  const textMode = document.querySelector('#scan-text-mode');
+  const splitButton = document.querySelector('#split-scan');
+  const cropButton = document.querySelector('#crop-scan');
+  const undoButton = document.querySelector('#undo-scan');
   const useButton = document.querySelector('#use-scanned-words');
   const count = document.querySelector('#scan-count');
   let scannerPromise;
-  let reviewVersions;
+  const undoStack = [];
+  let lastText = '';
+  let revision = 0;
+  let splitting = false;
 
   function loadScanner() {
     scannerPromise ??= (async () => {
@@ -272,18 +277,34 @@ function initializeWordScan(input, maxEntries) {
     return scannerPromise;
   }
 
+  function selectedText() {
+    return review.value.slice(review.selectionStart, review.selectionEnd);
+  }
+
   function updateSelection() {
-    const highlighted = review.value.slice(review.selectionStart, review.selectionEnd);
+    const highlighted = selectedText();
     const words = (highlighted || review.value).match(/[\p{Unified_Ideograph}〇]+/gu) ?? [];
     useButton.disabled = !words.length || words.length > maxEntries;
     count.textContent = `${words.length} of ${maxEntries} words`;
+    cropButton.disabled = !highlighted || highlighted === review.value;
+    splitButton.disabled = splitting || !review.value.trim();
+    undoButton.disabled = !undoStack.length;
     return words;
   }
 
   function showReview(text) {
-    review.value = text;
+    review.value = lastText = text;
+    revision += 1;
     review.setSelectionRange(0, 0);
     return updateSelection();
+  }
+
+  function recordEdit(text) {
+    if (text === lastText) return;
+    undoStack.push(lastText);
+    if (undoStack.length > 100) undoStack.shift();
+    lastText = text;
+    revision += 1;
   }
 
   async function scan(file) {
@@ -302,9 +323,8 @@ function initializeWordScan(input, maxEntries) {
           rows = analyzeScannedRows(enhanced, pixels);
         }
       }
-      const layoutText = formatScannedText(rows);
-      reviewVersions = [layoutText, await detectChineseWords(layoutText)];
-      const words = showReview(reviewVersions[Number(textMode.querySelector('input:checked').value)]);
+      undoStack.length = 0;
+      const words = showReview(formatScannedText(rows));
       results.hidden = !review.value;
       message.textContent = words.length
         ? 'Edit the list, or select just the words you want to use, then click the Use words button.'
@@ -323,13 +343,34 @@ function initializeWordScan(input, maxEntries) {
     if (file) scan(file);
     fileInput.value = '';
   });
-  review.addEventListener('input', updateSelection);
+  review.addEventListener('input', () => {
+    recordEdit(review.value);
+    updateSelection();
+  });
   review.addEventListener('select', updateSelection);
   review.addEventListener('selectionchange', updateSelection);
-  textMode.addEventListener('change', event => {
-    const mode = Number(event.target.value);
-    reviewVersions[1 - mode] = review.value;
-    showReview(reviewVersions[mode]);
+  splitButton.addEventListener('click', async () => {
+    const start = revision;
+    splitting = true;
+    updateSelection();
+    try {
+      const text = await detectChineseWords(review.value);
+      if (start !== revision || results.hidden || !text) return;
+      recordEdit(text);
+      showReview(text);
+    } finally {
+      splitting = false;
+      updateSelection();
+    }
+  });
+  cropButton.addEventListener('click', () => {
+    const text = selectedText();
+    if (!text) return;
+    recordEdit(text);
+    showReview(text);
+  });
+  undoButton.addEventListener('click', () => {
+    if (undoStack.length) showReview(undoStack.pop());
   });
   document.querySelector('#dismiss-scan').addEventListener('click', () => {
     results.hidden = true;

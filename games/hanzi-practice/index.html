@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="apple-touch-icon" sizes="180x180" href="../../apple-touch-icon.png">
   <title>Chinese Character Practice · Tiny Game Pals</title>
-  <link rel="stylesheet" href="./style.css?v=46">
+  <link rel="stylesheet" href="./style.css?v=47">
   <script src="./vocabulary.js?v=4" defer></script>
   <script src="./dictation-clues.js?v=3" defer></script>
   <script src="./pronunciation.js?v=23" defer></script>
@@ -13,7 +13,7 @@
   <script type="importmap">
     {"imports":{"onnxruntime-web":"https://esm.sh/onnxruntime-web@1.17.3"}}
   </script>
-  <script src="./scan-word-list.js?v=13" defer></script>
+  <script src="./scan-word-list.js?v=14" defer></script>
   <script src="./app.js?v=21" defer></script>
 </head>
 <body>
@@ -59,9 +59,10 @@
             <button type="button" id="dismiss-scan" aria-label="Dismiss photo text">×</button>
           </div>
           <div id="scan-results" hidden>
-            <div id="scan-text-mode" role="radiogroup" aria-label="Photo text layout">
-              <label><input type="radio" name="scan-layout" value="0" checked> Original layout</label>
-              <label><input type="radio" name="scan-layout" value="1"> Split by dictionary</label>
+            <div class="actions scan-edit-actions" role="group" aria-label="Edit photo text">
+              <button type="button" id="split-scan">Split by dictionary</button>
+              <button type="button" id="crop-scan" disabled>Crop selected</button>
+              <button type="button" id="undo-scan" disabled>Undo</button>
             </div>
             <textarea id="scan-words" rows="5" lang="zh-CN" aria-label="Photo text" aria-describedby="scan-status scan-count"></textarea>
             <div class="actions scan-actions">

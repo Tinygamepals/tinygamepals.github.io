@@ -71,13 +71,23 @@ class WorksheetOcrTest(unittest.TestCase):
 
     def test_scan_simplified_chinese_worksheet(self):
         review = self.scan(PHOTO)
-        original = self.page.get_by_role("radio", name="Original layout")
-        expect(original).to_be_checked()
         expect(review).to_have_value(EXPECTED_TEXT)
-        self.page.get_by_role("radio", name="Split by dictionary").check()
+        undo = self.page.get_by_role("button", name="Undo", exact=True)
+        expect(undo).to_be_disabled()
+        self.page.get_by_role("button", name="Split by dictionary").click()
+        expect(undo).to_be_enabled(timeout=20000)
         self.assertRegex(review.input_value(), r"^[\u3400-\u9fff ]+$")
-        original.check()
+        undo.click()
         expect(review).to_have_value(EXPECTED_TEXT)
+        review.evaluate("(box) => box.setSelectionRange(box.value.indexOf('力气'), box.value.indexOf('力气') + 5)")
+        self.page.get_by_role("button", name="Crop selected").click()
+        expect(review).to_have_value("力气 父亲")
+        review.fill("中国")
+        undo.click()
+        expect(review).to_have_value("力气 父亲")
+        undo.click()
+        expect(review).to_have_value(EXPECTED_TEXT)
+        expect(undo).to_be_disabled()
         self.use_words(review, "力气", EXPECTED_WORDS)
 
     def test_spacing_follows_photo_geometry_regardless_of_heading(self):
@@ -137,7 +147,6 @@ class WorksheetOcrTest(unittest.TestCase):
     @unittest.skipUnless(HEIC_PHOTO, "Set OCR_HEIC_PHOTO to the handwritten-markup sample.")
     def test_scan_heic_standalone_character_list(self):
         review = self.scan(HEIC_PHOTO)
-        expect(self.page.get_by_role("radio", name="Original layout")).to_be_checked()
         lines = review.input_value().splitlines()
         self.assertIn("字和笔画", lines[0])
         self.assertEqual(lines[1:], [" ".join(row) for row in HEIC_ROWS])

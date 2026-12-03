@@ -124,8 +124,15 @@ textarea { display: block; width: 100%; min-width: 0; border: 1px solid #798a80;
 #dismiss-scan { display: none; min-width: 2.75rem; padding: 0; background: white; color: #315746; font-size: 1.5rem; line-height: 1; }
 #scan-status-row:has(+ #scan-results:not([hidden])) #dismiss-scan { display: block; }
 .scan-edit-actions { gap: .25rem; margin-bottom: .5rem; }
-.scan-edit-actions button { padding-inline: .45rem; font-size: .8125rem; }
-#undo-scan { margin-inline-start: auto; }
+#scan-edit-label { margin-bottom: .25rem; color: #315746; font-size: .8125rem; font-weight: 700; }
+.scan-edit-actions button {
+  padding-inline: .35rem;
+  border-color: #a2b1a7;
+  background: #fff;
+  color: #315746;
+  font-size: .8125rem;
+}
+.scan-edit-actions button:enabled:hover { background: #e5ede6; }
 .scan-actions { align-items: center; margin-block: .6rem; }
 
 #worksheet-controls { margin-top: .6rem; }

@@ -232,3 +232,20 @@ one solution among all 5,040 distinct-digit codes, including leading zeros.
 Seed by permuting a verified base instance and shuffling clues. Clear only an
 obsolete unfinished bookshelf answer; keep checkpoint credit, seeds and profiles.
 Use existing typed code/keypad controls and strategy-only hints.
+
+Escape-room replacements keep existing checkpoints and earned credit:
+12:code mirrored four-digit seven-segment display; 17:lock upside-down display;
+40:rune-security-followup-1 picture → Greek letter → digit decoder, with numbered
+cards; 27:carnival-parade-followup-1 shoe sizes ascending plus toe up/down.
+Use deterministic seeds, uniquely decodable glyphs, bijective cipher keys and
+distinct shoe sizes. Illustrations never change or reveal correctness while
+entering a code. Validate on submission only. Persist entry/order, offer
+Undo/Clear for shoe codes, keep strategy-only hints and 42 adventures/149 stars.
+
+7:cupcakes now hides one heavier box among 12 in a three-weighing balance task.
+Require equal nonempty pan counts with no overlap. Do not reveal the heavier
+box, candidate set or correctness before Check. Results follow submitted
+weighings only. Completion requires both the correct box and exactly one box
+consistent with a valid history of at most three trials; lucky guesses do not
+count. Clear pans must not erase used weighings. Retry starts a new plan with
+the same seeded hidden box. Persist trials/selections/guess and preserve credit.

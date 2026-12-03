@@ -1,6 +1,7 @@
 (function(root){
 'use strict';
 const load=(name,global)=>typeof module!=='undefined'?require('./'+name+'.js'):root[global];
+const X=load('escape-puzzles','EscapePuzzles');
 const T=load('tiling-puzzles','TilingPuzzles'),A=load('arithmetic-puzzles','ArithmeticPuzzles'),L=load('layer-puzzles','LayerPuzzles'),W=load('word-puzzles','WordPuzzles'),B=load('tower-puzzles','TowerPuzzles');
 const tileTargets=new Set(['7:piano','38:dragon-trade-followup-2','40:rune-security-followup-2','33:tower-network-followup-2','18:circuit']);
 const layerTargets={'23:carpet-clues-followup-1':[5,false],'15:power':[6,true],'32:ghost-swap-followup-2':[6,false],'34:stone-bridge-followup-2':[7,false]};
@@ -64,6 +65,7 @@ function makeBooks(seed){
  return{type:'code',answer:map('0815'),clues,codeVersion:'bookshelf-deduction-v1',story:'Whiskers has found five failed attempts at the bookshelf lock. Each note records exactly what matched.',prompt:'Deduce the four-digit bookshelf code. Digits do not repeat, and zero can come first. Each clue gives the exact number in the right spot and the exact number of other matching digits in a wrong spot. All other digits in that attempt are absent. Use all five clues.'};
 }
 function adapt(base,c,index,seed){
+ const escape=X.adapt(base,c,index,seed);if(escape!==base)return escape;
  const id=c.id+':'+c.scenes[index].id,tier=tiers[c.rating.split(' ')[0]]||0,key=String(seed)+'|'+id+'|variety-v1';let p;
  if(id==='7:books')return makeBooks(key);
  else if(tileTargets.has(id))p={...T.make(key,tier===3),story:'Fit the patterned floor plates to unlock the next part of the adventure.'};
@@ -80,6 +82,7 @@ function adapt(base,c,index,seed){
  return{...p,varietyVersion:'variety-v1|'+id};
 }
 function validate(p,value){
+ if(X.types.includes(p.type))return X.validate(p,value);
  if(p.type==='tile-fit')return T.validate(p,value);
  if(p.type==='layer-lift')return L.validate(p,value);
  if(p.type==='tower-view')return B.validate(p,value);

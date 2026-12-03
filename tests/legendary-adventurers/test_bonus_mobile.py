@@ -44,7 +44,14 @@ class BonusMobileTests(unittest.TestCase):
     def solve_followup(self,advance=True):
         p=self.page
         data=p.evaluate("""()=>{const s=JSON.parse(localStorage.getItem(AdventureProfiles.keyFor('legendary-adventurers-v1',AdventureProfiles.current().id))),c=AdventureCatalog.campaigns.find(c=>c.id===s.active);return AdventureGenerator.puzzle(s,c,s.positions[c.id]||0,s.difficulty);}""")
-        if data['type']=='tile-fit':
+        if data['type'] in ['escape-digital','escape-cipher']:
+            answer=data['answer'] if data['type']=='escape-digital' else p.evaluate('(p)=>EscapePuzzles.cipherAnswer(p)',data)
+            p.locator('#escapeAnswer').fill(answer);p.get_by_role('button',name='Check code',exact=True).tap()
+        elif data['type']=='escape-shoes':
+            for shoe in sorted(data['shoes'],key=lambda s:s['size']):
+                p.locator('#shoeSize').fill(str(shoe['size']));p.get_by_role('button',name='↑ Up' if shoe['direction']=='up' else '↓ Down',exact=True).tap()
+            p.get_by_role('button',name='Check shoe code',exact=True).tap()
+        elif data['type']=='tile-fit':
             cells=p.evaluate('(p)=>TilingPuzzles.solve(p,{limit:1}).solutions[0]',data)
             for piece in data['pieces']:
                 p.locator('[data-fit-piece="'+piece['id']+'"]').tap()
@@ -641,5 +648,46 @@ class BonusMobileTests(unittest.TestCase):
         p.locator('#hint').tap();expect(p.locator('#answer')).to_have_value('0000')
         p.locator('#answer').fill(data['answer']);p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).to_be_visible()
         expect(p.locator('#campaignStars')).to_have_text('★ 1 / 7');p.reload();expect(p.locator('#campaignStars')).to_have_text('★ 1 / 7')
+
+    def test_escape_room_clues_keep_pictures_fixed_and_entries_after_reload(self):
+        p=self.page
+        for ident,index,kind in [(12,1,'escape-digital'),(17,0,'escape-digital'),(40,1,'escape-cipher')]:
+            data=self.open_checkpoint(ident,index);self.assertEqual(data['type'],kind)
+            if kind=='escape-digital':
+                picture=p.locator('.escape-display').evaluate('(el)=>el.outerHTML')
+            else:expect(p.locator('.escape-card')).to_have_count(4)
+            p.locator('#escapeAnswer').fill('1111');p.get_by_role('button',name='Check code',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
+            p.reload();expect(p.locator('#escapeAnswer')).to_have_value('1111')
+            if kind=='escape-digital':self.assertEqual(p.locator('.escape-display').evaluate('(el)=>el.outerHTML'),picture)
+            self.solve_followup(advance=False);expect(p.locator('#next')).to_be_visible()
+        data=self.open_checkpoint(27,1);shelf=p.locator('.escape-shoe-shelf').evaluate('(el)=>el.outerHTML')
+        p.locator('#shoeSize').fill('99');p.get_by_role('button',name='↑ Up',exact=True).tap();p.reload()
+        expect(p.locator('.escape-shoe-order')).to_contain_text('99 ↑');self.assertEqual(p.locator('.escape-shoe-shelf').evaluate('(el)=>el.outerHTML'),shelf)
+        p.get_by_role('button',name='Undo step',exact=True).tap();expect(p.locator('.escape-shoe-order')).not_to_contain_text('99')
+        p.locator('#shoeSize').fill('0');p.get_by_role('button',name='↓ Down',exact=True).tap();p.get_by_role('button',name='Clear code',exact=True).tap()
+        for width in [320,390,768]:
+            p.set_viewport_size({'width':width,'height':844});self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
+        self.solve_followup(advance=False);expect(p.locator('#next')).to_be_visible()
+        self.assertEqual(p.locator('.escape-shoe-shelf').evaluate('(el)=>el.outerHTML'),shelf)
+
+    def test_cupcake_scale_requires_legal_weighings_and_a_proven_answer(self):
+        p=self.page;data=self.open_checkpoint(7,1)
+        expect(p.locator('[data-scale-box]')).to_have_count(12)
+        p.locator('#heavyBoxAnswer').fill(str(data['heavy']));p.get_by_role('button',name='Check heavier box',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
+        p.locator('[data-scale-box="1"]').tap();expect(p.get_by_role('button',name='Weigh boxes',exact=True)).to_be_disabled()
+        p.get_by_role('button',name='Clear pans',exact=True).tap();possible=list(range(1,13))
+        while len(possible)>1:
+            count=(len(possible)+2)//3;left=possible[:count];right=possible[count:2*count]
+            p.get_by_role('button',name='Clear pans',exact=True).tap();p.get_by_role('button',name='Left pan',exact=True).tap()
+            for number in left:p.locator(f'[data-scale-box="{number}"]').tap()
+            p.get_by_role('button',name='Right pan',exact=True).tap()
+            for number in right:p.locator(f'[data-scale-box="{number}"]').tap()
+            p.get_by_role('button',name='Weigh boxes',exact=True).tap()
+            result='left' if data['heavy'] in left else 'right' if data['heavy'] in right else 'even'
+            possible=left if result=='left' else right if result=='right' else [n for n in possible if n not in left+right]
+            p.reload();expect(p.locator('.scale-history li')).to_have_count(1 if len(possible)==4 else 2 if len(possible)==2 else 3)
+        expect(p.locator('.scale-count')).to_have_text('Weighings used: 3 / 3');expect(p.get_by_role('button',name='Weigh boxes',exact=True)).to_be_disabled()
+        p.locator('#heavyBoxAnswer').fill(str(possible[0]));p.get_by_role('button',name='Check heavier box',exact=True).tap();expect(p.locator('#next')).to_be_visible()
+        before=p.locator('#campaignStars').text_content();p.reload();expect(p.locator('#campaignStars')).to_have_text(before)
 
 if __name__=='__main__':unittest.main()

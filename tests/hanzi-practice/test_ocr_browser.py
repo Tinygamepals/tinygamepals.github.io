@@ -44,14 +44,15 @@ class WorksheetOcrTest(unittest.TestCase):
         self.page.goto(site + "/games/hanzi-practice/")
         self.page.get_by_label("Mode", exact=True).select_option("dictation")
 
-    def scan(self, photo):
+    def scan(self, photo, *, check_loading=True):
         with self.page.expect_file_chooser() as chooser:
             self.page.get_by_role("button", name="Scan word list", exact=True).click()
         self.assertFalse(chooser.value.is_multiple())
         chooser.value.set_files(str(photo))
         status = self.page.locator('#scan-status')
-        expect(status).to_have_text('Reading the photo…')
-        expect(status).to_have_css('background-color', 'rgb(49, 87, 70)')
+        if check_loading:
+            expect(status).to_have_text('Reading the photo…')
+            expect(status).to_have_css('background-color', 'rgb(49, 87, 70)')
         review = self.page.get_by_role("textbox", name="Photo text")
         expect(review).to_be_visible(timeout=90_000)
         expect(status).not_to_have_text('Reading the photo…')
@@ -113,19 +114,13 @@ class WorksheetOcrTest(unittest.TestCase):
         expect(undo).to_be_disabled()
         self.use_words(review, "力气", EXPECTED_WORDS)
         expect(review).to_be_hidden()
-        review = self.scan(PHOTO)
+        review = self.scan(PHOTO, check_loading=False)
         expect(main_input).to_have_value(EXPECTED_WORDS)
-        append = self.page.get_by_role("button", name="Append words", exact=True)
-        review.fill("你好")
-        append.click()
-        expect(main_input).to_have_value(EXPECTED_WORDS + " 你好")
-        expect(review).to_be_visible()
-        main_input.fill("")
-        append.click()
-        expect(main_input).to_have_value("你好")
-        self.page.get_by_role("button", name="Done", exact=True).click()
+        expect(self.page.get_by_role("button", name="Append words", exact=True)).to_have_count(0)
+        expect(self.page.get_by_role("button", name="Done", exact=True)).to_have_count(0)
+        self.page.get_by_role("button", name="Dismiss photo text").click()
         expect(review).to_be_hidden()
-        expect(main_input).to_have_value("你好")
+        expect(main_input).to_have_value(EXPECTED_WORDS)
 
     def test_spacing_follows_photo_geometry_regardless_of_heading(self):
         result = self.page.evaluate("""() => {

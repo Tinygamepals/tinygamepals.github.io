@@ -352,7 +352,7 @@ class BonusMobileTests(unittest.TestCase):
         letter=p.locator('#puzzleControls h3').text_content().split(': ')[-1]
         p.reload();expect(p.locator('#puzzleControls h3')).to_contain_text(letter)
         expect(p.get_by_role('button',name='Hide my letter',exact=True)).to_have_count(0)
-        p.get_by_role('button',name='I did the pose',exact=True).tap();expect(p.locator('#next')).to_be_visible()
+        p.get_by_role('button',name='My friend guessed the letter',exact=True).tap();expect(p.locator('#next')).to_be_visible()
 
     def test_expansion_credit_correction_preserves_one_star_and_resumes_question_two(self):
         p=self.page;p.goto(self.base+'#home')
@@ -535,8 +535,8 @@ class BonusMobileTests(unittest.TestCase):
         p=self.page;data=self.open_checkpoint(3,4)
         expect(p.locator('.pose-illustration')).to_be_visible();expect(p.locator('#puzzleControls h3')).to_have_text('Your letter: '+data['letter'])
         expect(p.get_by_role('button',name='Play solo',exact=True)).to_have_count(0);expect(p.locator('#charadeGuess')).to_have_count(0)
-        p.get_by_role('button',name='I did the pose',exact=True).tap();expect(p.locator('#next')).to_be_visible()
-        self.open_checkpoint(7,6);p.get_by_role('button',name='I did the pose',exact=True).tap();expect(p.locator('#next')).to_be_visible()
+        p.get_by_role('button',name='My friend guessed the letter',exact=True).tap();expect(p.locator('#next')).to_be_visible()
+        self.open_checkpoint(7,6);p.get_by_role('button',name='My friend guessed the letter',exact=True).tap();expect(p.locator('#next')).to_be_visible()
         p.clock.install()
         for ident,index in [(13,4),(15,4),(8,5)]:
             self.open_checkpoint(ident,index);expect(p.locator('.pose-illustration')).to_be_visible();expect(p.get_by_role('button',name='I held the pose',exact=True)).to_be_disabled()

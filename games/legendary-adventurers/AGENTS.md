@@ -63,7 +63,7 @@ Solo activity adapters are explicitly authorized: preserve original story IDs,
 checkpoint weights, seeds and progress. Red Crystal birthdays use a selected month,
 its number, and two pretend teammates (February/March), accepting tied months.
 Non-physical activities support typed or tapped responses where practical; pose
-activities now use visible illustrated letters with a simple completion check, or
+activities now use visible illustrated letters for a friend to guess, with a completion check, or
 timed balance tasks with seated options. Never fill
 answers from hints, reset existing completions, or reroll pose choices on reload.
 
@@ -161,7 +161,7 @@ Puzzle-variety replacements are authorized at existing stable checkpoints:
   Keep 19:the toothbrush canal and 12:the island trail as simple mazes.
 - Existing physical-pose checkpoints use letter charades (3,7,10) or illustrated
   10-second balance poses (13,15,8). Keep the performer’s letter and illustration
-  visible; offer only “I did the pose” for letters, and seated balance. Cancel timers on
+  visible; offer only “My friend guessed the letter” for letters, and seated balance. Cancel timers on
   navigation. Do not expose solutions through hints.
 All replacements preserve scene IDs, weights, stars and completion flags: an
 already completed old checkpoint still counts as completed. New state stays
@@ -205,3 +205,7 @@ hints in .hint-area followed by one “Give us a hint” button (disabled with
 “All hints shown” after exhaustion). Do not restore the “Try it your way” /
 “A little help” sidebar, role-sharing paragraphs or repeated help disclaimers.
 Keep board controls, stored hints, stars and saved board state unchanged.
+
+Letter poses: ask the child to perform the letter while a friend guesses without
+looking at the screen. Check off only after the friend guesses correctly. Keep
+the letter/illustration visible; no hidden-card, typed guessing or solo selector.

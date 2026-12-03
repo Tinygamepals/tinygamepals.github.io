@@ -8,7 +8,7 @@ function solve(a,p){
  else if(p.type==='date-sort'){for(const card of [...p.cards].sort((a,b)=>V.dateKey(a)-V.dateKey(b)))a.$('puzzleControls').querySelectorAll('button').find(b=>b.getAttribute('data-date-id')===card.id).click();click('Check timeline');}
  else if(p.type==='one-liar')click(V.liarSolutions(p)[0].liar);
  else if(p.type==='score-path'){for(const cell of V.pathOptimum(p).route.slice(1))a.$('puzzleControls').querySelectorAll('button').find(b=>b.getAttribute('data-path-cell')===String(cell)).click();click('Check route');}
- else if(p.type==='letter-charades')click('I did the pose');
+ else if(p.type==='letter-charades')click('My friend guessed the letter');
  else if(p.type==='balance-pose'){click('Start 10 seconds');a.tick(10000);click('I held the pose');}
  else return false;
  return true;

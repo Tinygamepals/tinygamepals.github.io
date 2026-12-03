@@ -68,7 +68,7 @@ function adapt(base,c,index,seed){
  else if(dateTargets.has(id))p=makeDates(key,tier);
  else if(liarTargets[id])p=makeLiar(key,liarTargets[id]);
  else if(pathTargets.has(id)){try{p=makePath(key,tier);}catch(_){return base;}}
- else if(base.type==='poses'&&letters[c.id]){const rng=random(key),letter=letters[c.id][Math.floor(rng()*letters[c.id].length)];p={type:'letter-charades',letter,instruction:letterInstructions[letter],story:'Use your arms and legs to make the letter in the picture.',prompt:'Look at your letter and illustration. Make the shape with your body, then check when you are done.'};}
+ else if(base.type==='poses'&&letters[c.id]){const rng=random(key),letter=letters[c.id][Math.floor(rng()*letters[c.id].length)];p={type:'letter-charades',letter,instruction:letterInstructions[letter],story:'Your body is a secret letter for a friend to guess.',prompt:'Make the letter with your body. Ask a friend to guess it without looking at the screen. When your friend guesses correctly, check it off.'};}
  else if(base.type==='poses'&&balances[c.id]){const pose=balances[c.id];p={type:'balance-pose',pose,...balanceInstructions[pose],story:'A steady pose helps the team focus. Choose a standing or seated version and take your time.',prompt:'Copy the illustrated pose for 10 seconds. You may use one hand on a steady chair for support. If you wobble, restart and try again.'};}
  else return A.adapt(base,c,index,seed);
  return{...p,varietyVersion:'variety-v1|'+id};

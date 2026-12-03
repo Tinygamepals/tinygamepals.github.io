@@ -190,7 +190,7 @@ top-view puzzles. Runtime replacements keep IDs, weights and existing credit.
 - Tower side photos: 28:color-cauldron-followup-1 front,
   39:crystal-reactor-followup-1 right, 37:creature-gates-followup-1 left,
   31:frost-fold-followup-2 back. Rows run back to front, columns left to right.
-  Front uses column maxima; back reverses them. Right uses row maxima; left
+  Front uses column maxima; back reverses them. Left uses row maxima; right
   reverses them. Show labelled towers and floor heights; tap occupied photo cells.
 - Ordinary Adventurer/Expert/Legendary supply arithmetic becomes two-step math;
   patterns, expression locks, evidence-based choices and Explorer stay intact.

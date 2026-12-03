@@ -2,7 +2,7 @@
 'use strict';
 function random(seed){let h=2166136261;for(const c of String(seed))h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h+=0x6D2B79F5;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
 function shuffle(a,r){a=[...a];for(let i=a.length-1;i;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-function profile(p,d=p.direction){const columns=Array.from({length:p.width},(_,x)=>Math.max(...p.heights.map(row=>row[x]))),rows=p.heights.map(row=>Math.max(...row));return d==='front'?columns:d==='back'?[...columns].reverse():d==='right'?rows:[...rows].reverse();}
+function profile(p,d=p.direction){const columns=Array.from({length:p.width},(_,x)=>Math.max(...p.heights.map(row=>row[x]))),rows=p.heights.map(row=>Math.max(...row));return d==='front'?columns:d==='back'?[...columns].reverse():d==='left'?rows:[...rows].reverse();}
 function photo(p){const a=profile(p);return Array.from({length:p.maxHeight*a.length},(_,i)=>Math.floor(i/a.length)>=p.maxHeight-a[i%a.length]);}
 function make(seed,direction,legendary=false){
  const r=random(seed),n=legendary?4:3,peaks=legendary?[1,2,3,4]:[1,2,4];let heights;

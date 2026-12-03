@@ -632,4 +632,14 @@ class BonusMobileTests(unittest.TestCase):
         p.locator('#featherAnswer').fill('8');expect(p.locator('#totalStars')).to_have_text('0')
         p.locator('#featherAnswer').press('Enter');expect(p.locator('#completionScreen')).to_be_visible();expect(p.locator('#totalStars')).to_have_text('1')
 
+    def test_expert_bookshelf_uses_deduction_clues_and_preserves_typed_work(self):
+        p=self.page;data=self.open_checkpoint(7,0)
+        expect(p.locator('#chapterLabel')).to_have_text('Expert 🔥');expect(p.locator('.clues li')).to_have_count(5)
+        expect(p.locator('#puzzlePrompt')).not_to_contain_text('Read the digits in order')
+        p.locator('#answer').fill('0000');p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
+        p.reload();expect(p.locator('#answer')).to_have_value('0000')
+        p.locator('#hint').tap();expect(p.locator('#answer')).to_have_value('0000')
+        p.locator('#answer').fill(data['answer']);p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).to_be_visible()
+        expect(p.locator('#campaignStars')).to_have_text('★ 1 / 7');p.reload();expect(p.locator('#campaignStars')).to_have_text('★ 1 / 7')
+
 if __name__=='__main__':unittest.main()

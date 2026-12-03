@@ -225,3 +225,10 @@ a typed numeric feather answer and a static scale with an unknown right-hand
 quantity. Never tilt/level the scale based on input or show add/remove buttons.
 Keep the original count-state schema, Undo/Reset, hints and earned credit; accept
 saved counts from the old interactive scale. Check only when submitted.
+
+The Mystery Mansion’s secret bookshelf (7:books) is an Expert four-digit
+code deduction, not digit copying. Five exact/misplaced clues must yield exactly
+one solution among all 5,040 distinct-digit codes, including leading zeros.
+Seed by permuting a verified base instance and shuffling clues. Clear only an
+obsolete unfinished bookshelf answer; keep checkpoint credit, seeds and profiles.
+Use existing typed code/keypad controls and strategy-only hints.

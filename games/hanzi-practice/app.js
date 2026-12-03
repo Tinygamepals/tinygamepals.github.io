@@ -166,11 +166,11 @@ const practiceHistory = createPracticeHistory(words => {
   input.focus();
   if (activity.value === 'worksheets') generate(true);
   else pronunciation.update();
-}, (words, order, wrong) => {
+}, (words, order, missed, wrongCount) => {
   input.value = words;
-  pronunciation.restoreReview(order, wrong);
+  pronunciation.restoreReview(words, order, missed, wrongCount);
 });
-const pronunciation = createPronunciationPractice(readEntries, practiceHistory.save, practiceHistory.saveResult);
+const pronunciation = createPronunciationPractice(readEntries, practiceHistory.save);
 
 function updateActivity() {
   activeRequest?.abort();

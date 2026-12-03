@@ -31,6 +31,8 @@ function createPronunciationPractice(readEntries, saveRun) {
   const review = document.querySelector('#dictation-review');
   const answers = document.querySelector('#dictation-answers');
   const copyMissed = document.querySelector('#copy-missed');
+  const submitResult = document.querySelector('#submit-dictation-result');
+  const resultStatus = document.querySelector('#dictation-result-status');
   const copyStatus = document.querySelector('#copy-status');
   const missedWords = document.querySelector('#missed-words');
   const missed = new Set();
@@ -209,6 +211,7 @@ function createPronunciationPractice(readEntries, saveRun) {
     answers.replaceChildren();
     review.hidden = true;
     missed.clear();
+    resultStatus.textContent = '';
     resetCopy();
     checkAnswers.hidden = true;
     checkAnswers.setAttribute('aria-expanded', 'false');
@@ -346,9 +349,13 @@ function createPronunciationPractice(readEntries, saveRun) {
     checkAnswers.hidden = false;
   }
 
-  function restoreReview(order) {
+  function restoreReview(words, order, wrong, wrongCount) {
     resetDictation();
+    dictationList = words.split(' ');
     dictatedWords.push(...order);
+    for (const word of wrong ?? []) missed.add(word);
+    resetCopy();
+    if (wrongCount !== undefined) showResult(wrongCount);
     dictationTotal = order.length;
     next.disabled = false;
     edit.hidden = false;
@@ -396,11 +403,12 @@ function createPronunciationPractice(readEntries, saveRun) {
         const mark = document.createElement('button');
         mark.type = 'button';
         mark.textContent = word;
-        mark.setAttribute('aria-pressed', 'false');
+        mark.setAttribute('aria-pressed', String(missed.has(word)));
         mark.addEventListener('click', () => {
           if (missed.has(word)) missed.delete(word);
           else missed.add(word);
           mark.setAttribute('aria-pressed', String(missed.has(word)));
+          resultStatus.textContent = '';
           resetCopy();
         });
         item.append(mark);
@@ -412,6 +420,13 @@ function createPronunciationPractice(readEntries, saveRun) {
     checkAnswers.textContent = show ? 'Hide answers' : 'Check answers';
   }
   checkAnswers.addEventListener('click', toggleAnswers);
+  function showResult(count) {
+    resultStatus.textContent = count ? `Result saved. ${count} of ${dictationTotal} missed.` : 'Result saved. All correct!';
+  }
+  submitResult.addEventListener('click', () => {
+    saveRun('dictation', dictationList, dictatedWords, dictatedWords.filter(word => missed.has(word)));
+    showResult(missed.size);
+  });
   copyMissed.addEventListener('click', async () => {
     const text = dictatedWords.filter(word => missed.has(word)).join(' ');
     if (!text) return;

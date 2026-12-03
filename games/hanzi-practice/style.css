@@ -170,6 +170,23 @@ textarea { display: block; width: 100%; min-width: 0; border: 1px solid #798a80;
 #practice-history summary { cursor: pointer; color: #315746; font-weight: 700; }
 #history-lists { padding-inline-start: 1.5rem; }
 #history-lists li { margin-bottom: .3rem; }
+.dictation-result {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding-inline: .2rem;
+  margin-inline-end: .2rem;
+  vertical-align: middle;
+  border-radius: 999px;
+  background: #e6e9e6;
+  color: #3e5046;
+  font-size: .8rem;
+  font-weight: 750;
+}
+.dictation-result[data-result="correct"] { background: #247348; color: white; }
+.dictation-result[data-result="missed"] { background: #a34526; color: white; }
+#dictation-result-status:not(:empty) { margin-top: .35rem; }
 #dictation-answers {
   display: flex;
   flex-wrap: wrap;

@@ -35,10 +35,20 @@ class BonusMobileTests(unittest.TestCase):
         finally:self.context.close()
     def solve(self,room):
         for action in PLANS[room]:self.page.locator(f'[data-action="{action}"]').tap()
-    def solve_followup(self):
+    def solve_followup(self,advance=True):
         p=self.page
         data=p.evaluate("""()=>{const s=JSON.parse(localStorage.getItem(AdventureProfiles.keyFor('legendary-adventurers-v1',AdventureProfiles.current().id))),c=AdventureCatalog.campaigns.find(c=>c.id===s.active);return AdventureGenerator.puzzle(s,c,s.positions[c.id]||0,s.difficulty);}""")
-        if data['type'] in ['sequence','memory','expression','code','number']:
+        if data['type']=='date-sort':
+            for card in sorted(data['cards'],key=lambda c:(c['year'],c['month'],c['day'])):p.locator('[data-date-id="'+card['id']+'"]').tap()
+            p.get_by_role('button',name='Check timeline',exact=True).tap()
+        elif data['type']=='score-path':
+            route=p.evaluate('(p)=>VarietyPuzzles.pathOptimum(p).route',data)
+            for cell in route[1:]:p.locator(f'[data-path-cell="{cell}"]').tap()
+            p.get_by_role('button',name='Check route',exact=True).tap()
+        elif data['type']=='one-liar':
+            liar=p.evaluate('(p)=>VarietyPuzzles.liarSolutions(p)[0].liar',data)
+            p.locator('[data-liar="'+liar+'"]').tap()
+        elif data['type'] in ['sequence','memory','expression','code','number']:
             if data['type']=='memory':p.get_by_role('button',name='Hide and recall',exact=True).tap()
             answer=data['solution'] if data['type']=='expression' else ' '.join(data['answer']) if data['type'] in ['sequence','memory'] else str(data['answer'])
             if data['type']=='memory' or (data['type']=='sequence' and not all(str(x).isdigit() for x in data['answer'])):
@@ -50,7 +60,8 @@ class BonusMobileTests(unittest.TestCase):
             for move in moves:p.locator('#puzzleControls').get_by_role('button',name=move.capitalize(),exact=True).tap()
             p.get_by_role('button',name='Check our destination',exact=True).tap()
         else:raise AssertionError('Unsupported follow-up '+data['type'])
-        expect(p.locator('#next')).to_be_visible();p.locator('#next').tap()
+        expect(p.locator('#next')).to_be_visible()
+        if advance:p.locator('#next').tap()
     def test_all_24_rooms_touch_undo_reset_hint_guide_and_refresh(self):
         p=self.page
         p.goto(self.base+'#map')
@@ -317,14 +328,13 @@ class BonusMobileTests(unittest.TestCase):
             self.assertTrue(p.evaluate('document.documentElement.scrollWidth <= innerWidth+1'))
         p.get_by_role('button',name='Check birthday line',exact=True).tap();expect(p.locator('#campaignStars')).to_have_text('★ 3 / 3');expect(p.locator('#next')).to_be_visible()
         p.evaluate("""()=>{let s=AdventureEngine.fresh();const c=AdventureCatalog.campaigns.find(c=>c.id===3),index=c.scenes.findIndex(s=>s.id==='unity');s.active=3;s.runs[3]={version:1,seed:'mobile-pose-seed'};for(let i=0;i<index;i++)s=AdventureEngine.complete(s,3,i,c.scenes[i].reward);s.positions[3]=index;localStorage.setItem('legendary-adventurers-v1',JSON.stringify(s));}""")
-        p.goto(self.base+'#home');p.reload();p.evaluate("location.hash='#adventure-3'")
-        expect(p.locator('.pose-card')).to_have_count(3)
-        cards=p.locator('.pose-card').evaluate_all('(cards)=>cards.map(c=>c.dataset.pose)')
-        p.locator('.pose-card').first.tap();chosen=p.locator('.pose-card').first.get_attribute('data-pose')
-        expect(p.locator('.selected-pose')).to_contain_text('Your pose:')
-        p.reload();self.assertEqual(p.locator('.pose-card').evaluate_all('(cards)=>cards.map(c=>c.dataset.pose)'),cards)
-        expect(p.locator(f'[data-pose="{chosen}"]')).to_have_attribute('aria-pressed','true')
-        p.get_by_role('button',name='I tried this pose',exact=True).tap();expect(p.locator('#next')).to_be_visible()
+        p.reload();p.evaluate("location.hash='#adventure-3'")
+        expect(p.locator('.pose-illustration')).to_have_count(1)
+        letter=p.locator('#puzzleControls h3').text_content().split(': ')[-1]
+        p.reload();expect(p.locator('#puzzleControls h3')).to_contain_text(letter)
+        p.get_by_role('button',name='Hide my letter',exact=True).tap();expect(p.locator('.pose-illustration')).to_have_count(0)
+        p.locator('#charadeGuess').fill('Q');p.get_by_role('button',name='Check letter',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
+        p.locator('#charadeGuess').fill(letter);p.get_by_role('button',name='Check letter',exact=True).tap();expect(p.locator('#next')).to_be_visible()
 
     def test_expansion_credit_correction_preserves_one_star_and_resumes_question_two(self):
         p=self.page;p.goto(self.base+'#home')
@@ -473,5 +483,71 @@ class BonusMobileTests(unittest.TestCase):
             for number in numbers:p.locator('.sequence-pad').get_by_role('button',name=number,exact=True).tap()
             p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).to_be_visible()
             before=p.locator('#campaignStars').text_content();p.reload();expect(p.locator('#campaignStars')).to_have_text(before)
+
+    def open_checkpoint(self,ident,index):
+        p=self.page;p.goto(self.base+'#home')
+        p.evaluate("""({id,index})=>{let s=AdventureEngine.fresh();const c=AdventureCatalog.campaigns.find(c=>c.id===id);s.active=id;s.runs[id]={version:1,seed:'browser-variety-'+id};for(let i=0;i<index;i++)s=AdventureEngine.complete(s,id,i,c.scenes[i].reward);s.positions[id]=index;localStorage.setItem('legendary-adventurers-v1',JSON.stringify(s));}""",{'id':ident,'index':index})
+        p.reload();p.evaluate('(id)=>{location.hash="#adventure-"+id}',ident)
+        title=p.evaluate('({id,index})=>AdventureCatalog.campaigns.find(c=>c.id===id).scenes[index].title',{'id':ident,'index':index})
+        expect(p.locator('#sceneTitle')).to_have_text(title)
+        return p.evaluate("""()=>{const s=JSON.parse(localStorage.getItem('legendary-adventurers-v1')),c=AdventureCatalog.campaigns.find(c=>c.id===s.active);return AdventureGenerator.puzzle(s,c,s.positions[c.id]||0,s.difficulty);}""")
+
+    def test_date_sort_and_one_liar_replace_repeated_ordering_and_key_questions(self):
+        p=self.page
+        for ident,index in [(10,2),(23,2),(37,2)]:
+            data=self.open_checkpoint(ident,index)
+            expect(p.locator('.date-format')).to_have_text('Month / Day / Year');expect(p.locator('[data-date-id]')).to_have_count(len(data['cards']))
+            card=data['cards'][0];p.locator('[data-date-id="'+card['id']+'"]').tap();p.reload();expect(p.locator('.date-line')).to_contain_text(card['label'])
+            p.get_by_role('button',name='Clear timeline',exact=True).tap();self.solve_followup(advance=False);expect(p.locator('#next')).to_be_visible()
+        for ident,index in [(13,3),(15,3),(16,2),(17,2)]:
+            data=self.open_checkpoint(ident,index);expect(p.locator('.liar-claim')).to_have_count(len(data['people']))
+            liar=p.evaluate('(p)=>VarietyPuzzles.liarSolutions(p)[0].liar',data);wrong=next(name for name in data['people'] if name!=liar)
+            p.locator('[data-liar="'+wrong+'"]').tap();expect(p.locator('#next')).not_to_be_visible()
+            p.locator('[data-liar="'+liar+'"]').tap();expect(p.locator('#next')).to_be_visible()
+
+    def test_scored_paths_have_blockers_undo_persistent_points_and_accept_an_optimal_route(self):
+        p=self.page
+        for ident,index in [(21,1),(7,2),(16,1),(31,1),(34,1)]:
+            data=self.open_checkpoint(ident,index);expect(p.locator('.path-water').first).to_be_disabled()
+            best=p.evaluate('(p)=>VarietyPuzzles.pathOptimum(p).route',data)
+            p.locator(f'[data-path-cell="{best[1]}"]').tap();points=p.locator('.path-points').text_content();p.reload();expect(p.locator('.path-points')).to_have_text(points)
+            p.get_by_role('button',name='Undo move',exact=True).tap();expect(p.locator('.path-points')).to_have_text('Points: 0')
+            for width in [320,390,768]:
+                p.set_viewport_size({'width':width,'height':844});self.assertFalse(p.evaluate('document.documentElement.scrollWidth > innerWidth + 1'))
+            self.solve_followup(advance=False);expect(p.locator('#next')).to_be_visible()
+
+    def test_letter_charades_hide_the_picture_and_balance_poses_have_a_ten_second_timer(self):
+        p=self.page;data=self.open_checkpoint(3,4)
+        expect(p.locator('.pose-illustration')).to_be_visible();p.get_by_role('button',name='Hide my letter',exact=True).tap()
+        expect(p.locator('.pose-illustration')).to_have_count(0);expect(p.locator('#puzzleControls h3')).not_to_contain_text('Your secret letter')
+        p.locator('#charadeGuess').fill(data['letter']);p.get_by_role('button',name='Check letter',exact=True).tap();expect(p.locator('#next')).to_be_visible()
+        self.open_checkpoint(7,6);p.get_by_role('button',name='Play solo',exact=True).tap();p.get_by_role('button',name='I made the letter pose',exact=True).tap();expect(p.locator('#next')).to_be_visible()
+        p.clock.install()
+        for ident,index in [(13,4),(15,4),(8,5)]:
+            self.open_checkpoint(ident,index);expect(p.locator('.pose-illustration')).to_be_visible();expect(p.get_by_role('button',name='I held the pose',exact=True)).to_be_disabled()
+            p.get_by_role('button',name='Seated pose',exact=True).tap();expect(p.locator('.pose-illustration')).to_have_attribute('aria-label',__import__('re').compile('Seated'))
+            p.get_by_role('button',name='Start 10 seconds',exact=True).tap();p.clock.fast_forward(9000);expect(p.get_by_role('button',name='I held the pose',exact=True)).to_be_disabled()
+            p.clock.fast_forward(1000);expect(p.get_by_role('button',name='I held the pose',exact=True)).to_be_enabled()
+            p.get_by_role('button',name='I held the pose',exact=True).tap();expect(p.locator('#next')).to_be_visible()
+
+    def test_profile_delete_confirms_name_preserves_others_and_reuses_the_slot(self):
+        p=self.page;p.goto(self.base+'#home');self.add_profile('Keep Mia');self.add_profile('Keep Leo');self.switch_profile('p1')
+        before=p.evaluate("[localStorage.getItem('legendary-adventurers-v1:profile:p2'),localStorage.getItem('legendary-adventurers-v1:profile:p3')]")
+        p.locator('#profileButton').tap();p.locator('#profileDelete').tap();expect(p.locator('#profileDeleteTitle')).to_have_text('Delete Player 1?')
+        p.locator('#profileDeleteCancel').tap();expect(p.locator('#profilePicker')).to_be_visible();p.locator('#profileDelete').tap()
+        with p.expect_navigation(wait_until='load'):p.locator('#profileDeleteConfirmButton').tap()
+        expect(p.locator('#profileButton')).to_contain_text('Keep Mia');self.assertEqual(p.evaluate("[localStorage.getItem('legendary-adventurers-v1:profile:p2'),localStorage.getItem('legendary-adventurers-v1:profile:p3')]"),before)
+        p.locator('#profileButton').tap();expect(p.locator('#profileList button')).to_have_count(2);expect(p.locator('#profileAdd')).to_be_enabled();p.locator('#profileClose').tap()
+        self.add_profile('Fresh dragon');expect(p.locator('#totalStars')).to_have_text('0');expect(p.locator('#profileButton')).to_contain_text('Fresh dragon')
+
+    def test_profile_delete_blocks_an_old_tab_and_last_profile_starts_blank(self):
+        p=self.page;p.goto(self.base+'#home');old=self.context.new_page();old.goto(self.base+'#adventure-1')
+        answer=old.evaluate("""()=>{const s=JSON.parse(localStorage.getItem('legendary-adventurers-v1')),c=AdventureCatalog.campaigns.find(c=>c.id===1);return AdventureGenerator.puzzle(s,c,0,s.difficulty).answer;}""")
+        p.locator('#profileButton').tap();p.locator('#profileDelete').tap();expect(p.locator('#profileDeleteText')).to_contain_text('A new blank Player 1 profile will be created.')
+        with p.expect_navigation(wait_until='load'):p.locator('#profileDeleteConfirmButton').tap()
+        expect(p.locator('#totalStars')).to_have_text('0');before=p.evaluate("localStorage.getItem('legendary-adventurers-v1')")
+        old.locator('#answer').fill(str(answer));old.get_by_role('button',name='Check answer',exact=True).tap();expect(old.locator('#storageNotice')).to_contain_text('Reload')
+        self.assertEqual(p.evaluate("localStorage.getItem('legendary-adventurers-v1')"),before);old.close()
+        p.locator('#profileButton').tap();expect(p.locator('#profileList button')).to_have_count(1)
 
 if __name__=='__main__':unittest.main()

@@ -1,6 +1,6 @@
 # Legendary Adventurers
 
-Play: https://euv921.github.io/EUVDBD/games/legendary-adventurers/
+Play: https://tinygamepals.github.io/games/legendary-adventurers/
 
 A cooperative, buildless browser adventure adapted from the supplied
 `legendary-adventurers-codex.zip`. One child can play alone, or family members
@@ -421,3 +421,22 @@ The active page's profile remains selected; import reloads Home to use its curre
 name/data. Imported slots receive a revision token so older open tabs cannot save
 stale progress over the replacement; those tabs are asked to reload. Unselected
 slots retain their revision and remain writable.
+
+## Puzzle variety and profile deletion
+
+Selected repeated checkpoints now feature date sorting in explicit month/day/year
+format, uniquely solved one-liar deductions with 3–5 speakers, and scored picnic
+paths. The harder paths use apples (+1), pears (+3), walls (−6) and impassable
+water; every route tied for the optimal score is accepted. Two simple mazes stay
+available. These replace checkpoints inside the existing 42 adventures, keeping
+149 possible stars. Old earned completions remain complete.
+
+Pose checkpoints now use original SVG illustrations for letter charades or timed
+balance poses. A performer can hide their letter and picture for another person
+to guess, or use solo mode. Balance activities include a 10-second timer and
+standing/seated versions. No camera or physical-motion detection is used.
+
+The profile dialog offers Delete current profile with a name-specific
+confirmation. Other profiles remain unchanged; the slot can be reused. If the
+last profile is deleted, the confirmation explains that a blank Player 1 will be
+created. Deleted-slot revisions prevent older tabs from restoring removed saves.

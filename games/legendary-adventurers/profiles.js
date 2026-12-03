@@ -5,9 +5,9 @@ const keyFor=(key,id)=>BASES.includes(key)&&id!=='p1'?`${key}:profile:${id}`:key
 const clean=name=>Array.from(String(name||'').trim()).slice(0,24).join('');
 function create(raw){
  let available=true,error='',meta;
- function recover(){const profiles=[{id:'p1',name:'Player 1'}];for(const id of IDS.slice(1)){if(BASES.some(key=>raw.getItem(keyFor(key,id))!==null))profiles.push({id,name:'Player '+(IDS.indexOf(id)+1)});}return{version:1,active:'p1',profiles};}
+ function recover(){const profiles=IDS.filter(id=>BASES.some(key=>raw.getItem(keyFor(key,id))!==null)).map(id=>({id,name:'Player '+(IDS.indexOf(id)+1)}));if(!profiles.length)profiles.push({id:'p1',name:'Player 1'});return{version:1,active:profiles[0].id,profiles};}
  function read(){let parsed;try{parsed=JSON.parse(raw.getItem(META)||'null');}catch(_){parsed=null;}
-  if(!parsed||parsed.version!==1||!Array.isArray(parsed.profiles)||parsed.profiles.length<1||parsed.profiles.length>3||new Set(parsed.profiles.map(p=>p?.id)).size!==parsed.profiles.length||parsed.profiles.some(p=>!p||!IDS.includes(p.id)||typeof p.name!=='string'||!clean(p.name))||!parsed.profiles.some(p=>p.id==='p1')||!parsed.profiles.some(p=>p.id===parsed.active))return recover();
+  if(!parsed||parsed.version!==1||!Array.isArray(parsed.profiles)||parsed.profiles.length<1||parsed.profiles.length>3||new Set(parsed.profiles.map(p=>p?.id)).size!==parsed.profiles.length||parsed.profiles.some(p=>!p||!IDS.includes(p.id)||typeof p.name!=='string'||!clean(p.name))||!parsed.profiles.some(p=>p.id===parsed.active))return recover();
   const out={version:1,active:parsed.active,profiles:parsed.profiles.map(p=>({id:p.id,name:clean(p.name)}))};
   // Recover an orphaned slot instead of ever treating its progress as a blank profile.
   for(const id of IDS)if(!out.profiles.some(p=>p.id===id)&&BASES.some(key=>raw.getItem(keyFor(key,id))!==null))out.profiles.push({id,name:'Player '+(IDS.indexOf(id)+1)});
@@ -18,7 +18,7 @@ function create(raw){
  // A page stays bound to its original profile, even if another tab switches profiles.
  const bound=meta.active,revisionKey=id=>'legendary-adventurers-import-revision-v1:profile:'+id;
  let boundRevision=null;try{boundRevision=raw.getItem(revisionKey(bound));}catch(_){}
- function writable(){if(raw.getItem(revisionKey(bound))!==boundRevision){available=false;error='This profile was imported in another tab. Reload before saving more progress.';throw Error(error);}}
+ function writable(){if(raw.getItem(revisionKey(bound))!==boundRevision){available=false;error='This profile was imported or deleted in another tab. Reload before saving more progress.';throw Error(error);}}
 
  function commit(next){try{raw.setItem(META,JSON.stringify(next));meta=next;return{ok:true};}catch(_){available=false;error='This browser could not save the profile change. Your current profile is unchanged.';return{ok:false,error};}}
  function latest(){if(!available)return null;try{return read();}catch(_){available=false;error='Browser storage is unavailable. Your current profile is unchanged.';return null;}}
@@ -40,6 +40,7 @@ function create(raw){
  function storedProfiles(){const next=latest();if(!next)throw Error(error);return next.profiles.map(p=>({...p}));}
  function readRecords(ids){const profiles=storedProfiles();if(!Array.isArray(ids)||!ids.length||new Set(ids).size!==ids.length)throw Error('Select one or more profiles.');if(ids.includes(bound))writable();return ids.map(id=>{const p=profiles.find(p=>p.id===id);if(!p)throw Error('That profile is unavailable.');return{...p,main:raw.getItem(keyFor(BASES[0],id)),boards:raw.getItem(keyFor(BASES[1],id))};});}
  function planImport(records){
+  writable();
   const next=latest();if(!next)throw Error(error);
   if(!Array.isArray(records)||!records.length||records.length>3||new Set(records.map(p=>p.id)).size!==records.length)throw Error('Choose a different destination slot for each selected profile.');
   const before=new Map([[META,raw.getItem(META)]]),changes=new Map(),names=[];
@@ -57,8 +58,22 @@ function create(raw){
   catch(_){let restored=true;for(const [key,value]of plan.before)try{if(value===null)raw.removeItem(key);else raw.setItem(key,value);}catch(_){restored=false;}throw Error(restored?'Import could not be saved. Previous profile names and progress were restored.':'Import could not finish. Previous names and progress are kept in the multi-profile backup.');}
   meta=plan.next;return{ok:true,profiles:plan.names.map(p=>({id:p.id,name:p.after}))};
  }
+ function planDelete(id=bound){
+  writable();const next=latest();if(!next)throw Error(error);if(id!==bound)throw Error('Switch to that profile before deleting it.');const profile=next.profiles.find(p=>p.id===id);if(!profile)throw Error('This profile is unavailable. Reload first.');
+  const keys=[...BASES.map(key=>keyFor(key,id)),'legendary-adventurers-progress-backup-v1:profile:'+id,'legendary-adventurers-expanded-progress-backup-v1:profile:'+id];if(id==='p1')keys.push('legendary-adventurers-domain-recovery-backup-v1');
+  const before=[[META,raw.getItem(META)],[revisionKey(id),raw.getItem(revisionKey(id))],...keys.map(key=>[key,raw.getItem(key)])];next.profiles=next.profiles.filter(p=>p.id!==id);const last=!next.profiles.length;if(last)next.profiles=[{id:'p1',name:'Player 1'}];if(next.active===id||last)next.active=next.profiles[0].id;
+  return{id,name:profile.name,last,before,keys,next};
+ }
+ function applyDelete(plan){
+  if(!plan||plan.id!==bound)throw Error('Review this profile before deleting it.');writable();if(plan.before.some(([key,value])=>raw.getItem(key)!==value))throw Error('The profile changed after this confirmation. Cancel and review it again.');
+  const backup='legendary-adventurers-delete-backup-v1:profile:'+bound;raw.setItem(backup,JSON.stringify({version:1,records:plan.before}));
+  try{raw.setItem(revisionKey(bound),'deleted-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));for(const key of plan.keys)raw.removeItem(key);raw.setItem(META,JSON.stringify(plan.next));if(plan.keys.some(key=>raw.getItem(key)!==null)||raw.getItem(META)!==JSON.stringify(plan.next))throw Error('Deletion verification failed');raw.removeItem(backup);}
+  catch(_){let restored=true;for(const [key,value]of plan.before)try{if(value===null)raw.removeItem(key);else raw.setItem(key,value);}catch(_){restored=false;}throw Error(restored?'The profile could not be deleted. Its name and progress were restored.':'Deletion could not finish. The previous profile is kept in its deletion backup.');}
+  meta=plan.next;return{ok:true};
+ }
+
  return{
-  storage,keyFor,metadataKey:META,storedProfiles,readRecords,planImport,applyImport,
+  storage,keyFor,metadataKey:META,storedProfiles,readRecords,planImport,applyImport,planDelete,applyDelete,
   current(){return {...meta.profiles.find(p=>p.id===bound)};},
   list(){return meta.profiles.map(p=>({...p}));},
   status(){return{available,error};},

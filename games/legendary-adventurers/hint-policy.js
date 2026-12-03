@@ -29,6 +29,11 @@ const strategies={
 };
 function hints(p){if(p.audit?.kind==='order')return ['Place any fixed first or last item, then keep the immediately-following pair together.','Try the remaining positions and check every clue, especially restrictions about neighbors.'];if(p.audit?.kind==='turns')return ['Point a finger in the starting direction. Rotate it once for each turn without moving forward.','Left and right are relative to the direction you are facing after the previous turn.'];if(p.audit?.kind==='swaps')return ['Track the same two seats through every swap.','Compare a pair of swaps with a single swap before counting the full set.'];if(p.mechanic)return [...(strategies[p.mechanic]||['Try a small example before committing to a plan.','Check each rule separately, then combine the rules.'])];
  switch(p.type){
+ case'date-sort':return ['Compare the years first. Only compare months when the years match.','When the year and month are the same, compare the day numbers.'];
+ case'one-liar':return ['Try assuming one friend is lying and every other statement is true.','Check whether exactly one possible key-holder fits that assumption. Two false statements would break the rule.'];
+ case'score-path':return ['Compare the points earned by different routes, not just the number of steps.','A pear adds three points, but a wall takes away six. Undo a move to compare another branch while avoiding the water.'];
+ case'letter-charades':return ['Think about the straight or slanted lines in the letter.','Try changing the angle of your arms or legs. Guessers should look at the whole shape.'];
+ case'balance-pose':return ['Look at one still spot and move into the pose slowly.','Try the seated version or a hand on a steady chair. Restart the timer whenever you need another try.'];
  case'number-memory':return [];
  case'birthday':return ['Count the months from January to find your month’s number.','Compare the three months from the start of the year. Matching months may stand next to one another.'];
  case'poses':return ['Read one pose card and copy its small movements. Seated movements count.','Choose a different card if you prefer, then try its exact instructions.'];

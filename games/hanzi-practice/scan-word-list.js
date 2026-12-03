@@ -382,6 +382,17 @@ function initializeWordScan(input, maxEntries) {
     recordEdit(text);
     showReview(text);
   });
+  document.querySelector('#dedupe-scan').addEventListener('click', () => {
+    const seen = new Set();
+    const text = review.value.replace(/[ \t]*([\p{Unified_Ideograph}〇]+)/gu, (match, word) => {
+      if (seen.has(word)) return '';
+      seen.add(word);
+      return match;
+    });
+    if (text === review.value) return;
+    recordEdit(text);
+    showReview(text);
+  });
   undoButton.addEventListener('click', () => {
     if (undoStack.length) showReview(undoStack.pop());
   });

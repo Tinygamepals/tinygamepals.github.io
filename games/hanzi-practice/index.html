@@ -13,7 +13,7 @@
   <script type="importmap">
     {"imports":{"onnxruntime-web":"https://esm.sh/onnxruntime-web@1.17.3"}}
   </script>
-  <script src="./scan-word-list.js?v=17" defer></script>
+  <script src="./scan-word-list.js?v=18" defer></script>
   <script src="./app.js?v=21" defer></script>
 </head>
 <body>
@@ -64,6 +64,7 @@
               <span id="scan-edit-label">Edit:</span>
               <button type="button" id="split-scan">Split by dictionary</button>
               <button type="button" id="crop-scan" disabled>Crop selected</button>
+              <button type="button" id="dedupe-scan">Dedupe</button>
               <button type="button" id="undo-scan" disabled>Undo</button>
             </div>
             <textarea id="scan-words" rows="5" lang="zh-CN" aria-label="Photo text" aria-describedby="scan-status scan-count"></textarea>

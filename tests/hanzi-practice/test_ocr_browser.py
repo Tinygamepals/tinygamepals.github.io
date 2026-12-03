@@ -10,10 +10,10 @@ ROOT = Path(__file__).resolve().parents[2]
 PHOTO = Path(__file__).with_name("fixtures") / "dictation-sheet.jpg"
 HEIC_PHOTO = os.environ.get("OCR_HEIC_PHOTO")
 EXPECTED_TEXT = (
-    "附表2：要准备听写的字词（共29个，括号内为 extra credits)\n"
+    "附表 要准备听写的字词 共 个 括号内为\n"
     "力气 父亲 那些 重量 怎样 不够 中国 时候 需要 着急 疼痛 停下\n"
     "工具 森林 肚子 食物 奇怪 受骗 愿意 做事 小河 突然 危险 浅\n"
-    "深（喜欢 快乐 关心 带着）"
+    "深 喜欢 快乐 关心 带着"
 )
 EXPECTED_WORDS = (
     "力气 父亲 那些 重量 怎样 不够 中国 时候 需要 着急 疼痛 停下 "

@@ -167,7 +167,8 @@ function formatScannedText(rows) {
     }).join('');
   }
 
-  return rows.map(row => row.map(formatFragment).join(' ')).filter(Boolean).join('\n');
+  return rows.map(row => (row.map(formatFragment).join(' ').match(hanRun) ?? []).join(' '))
+    .filter(Boolean).join('\n');
 }
 
 async function scanImageCanvas(file) {

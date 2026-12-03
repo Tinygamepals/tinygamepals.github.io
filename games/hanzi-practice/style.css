@@ -135,6 +135,18 @@ textarea { display: block; width: 100%; min-width: 0; border: 1px solid #798a80;
   font-size: .8125rem;
 }
 .scan-edit-actions button:enabled:hover { background: #e5ede6; }
+.scan-chip-row, .scan-picker-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin-top: .5rem; }
+.scan-chip-row button {
+  touch-action: none;
+  user-select: none;
+  padding-inline: .6rem;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  background: white;
+  color: #315746;
+}
+.scan-chip-row button[aria-pressed="true"] { background: #315746; color: white; }
+#scan-results:has(#scan-picker:not([hidden])) :is(.scan-edit-actions, .scan-actions) { display: none; }
 .scan-actions { align-items: center; margin-block: .6rem; }
 
 #worksheet-controls { margin-top: .6rem; }

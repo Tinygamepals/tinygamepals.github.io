@@ -248,7 +248,11 @@ function initializeWordScan(input, maxEntries) {
   const preview = document.querySelector('#scan-preview');
   const review = document.querySelector('#scan-words');
   const splitButton = document.querySelector('#split-scan');
-  const cropButton = document.querySelector('#crop-scan');
+  const selectButton = document.querySelector('#select-scan');
+  const picker = document.querySelector('#scan-picker');
+  const chips = document.querySelector('#scan-chips');
+  const keepButton = document.querySelector('#keep-scan-selection');
+  const selectionCount = document.querySelector('#scan-selected-count');
   const undoButton = document.querySelector('#undo-scan');
   const useButton = document.querySelector('#use-scanned-words');
   const appendButton = document.querySelector('#append-scanned-words');
@@ -258,6 +262,9 @@ function initializeWordScan(input, maxEntries) {
   let lastText = '';
   let revision = 0;
   let splitting = false;
+  let chipRows = [];
+  let selected = new Set();
+  let drag;
 
   function loadScanner() {
     scannerPromise ??= (async () => {
@@ -291,7 +298,7 @@ function initializeWordScan(input, maxEntries) {
     const existingCount = (input.value.match(hanRun) ?? []).length;
     appendButton.disabled = !words.length || existingCount + words.length > maxEntries;
     count.textContent = `${words.length} of ${maxEntries} words`;
-    cropButton.disabled = !highlighted || highlighted === review.value;
+    selectButton.disabled = splitting || !(review.value.match(hanRun) ?? []).length;
     splitButton.disabled = splitting || !review.value.trim();
     undoButton.disabled = !undoStack.length;
     return words;
@@ -377,11 +384,80 @@ function initializeWordScan(input, maxEntries) {
       updateSelection();
     }
   });
-  cropButton.addEventListener('click', () => {
-    const text = selectedText();
-    if (!text) return;
+  function updateChips() {
+    for (const chip of chips.querySelectorAll('button')) {
+      chip.setAttribute('aria-pressed', String(selected.has(Number(chip.dataset.index))));
+    }
+    selectionCount.textContent = `${selected.size} selected`;
+    keepButton.disabled = !selected.size;
+  }
+
+  function closePicker() {
+    picker.hidden = true;
+    review.hidden = false;
+    drag = undefined;
+  }
+
+  selectButton.addEventListener('click', () => {
+    let index = 0;
+    selected = new Set();
+    chipRows = review.value.split('\n').map(line => (line.match(hanRun) ?? []).map(word => ({ word, index: index++ })))
+      .filter(row => row.length);
+    chips.replaceChildren(...chipRows.map(row => {
+      const container = document.createElement('div');
+      container.className = 'scan-chip-row';
+      container.append(...row.map(({ word, index }) => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.dataset.index = index;
+        chip.textContent = word;
+        return chip;
+      }));
+      return container;
+    }));
+    updateChips();
+    review.hidden = true;
+    picker.hidden = false;
+    chips.querySelector('button')?.focus();
+  });
+
+  chips.addEventListener('pointerdown', event => {
+    const chip = event.target.closest('button');
+    if (!chip || !event.isPrimary || event.button !== 0) return;
+    chip.setPointerCapture(event.pointerId);
+    drag = { id: event.pointerId, start: Number(chip.dataset.index), before: new Set(selected), moved: false };
+  });
+  chips.addEventListener('pointermove', event => {
+    if (drag?.id !== event.pointerId || !event.buttons) return;
+    const chip = document.elementFromPoint(event.clientX, event.clientY)?.closest('button');
+    if (!chip || !chips.contains(chip)) return;
+    const end = Number(chip.dataset.index);
+    if (end === drag.start && !drag.moved) return;
+    drag.moved = true;
+    selected = new Set(drag.before);
+    for (let i = Math.min(end, drag.start); i <= Math.max(end, drag.start); i += 1) selected.add(i);
+    updateChips();
+  });
+  chips.addEventListener('pointercancel', () => { drag = undefined; });
+  chips.addEventListener('click', event => {
+    const chip = event.target.closest('button');
+    if (!chip || (event.detail && drag?.moved)) return;
+    const index = Number(chip.dataset.index);
+    if (!selected.delete(index)) selected.add(index);
+    updateChips();
+  });
+
+  keepButton.addEventListener('click', () => {
+    const text = chipRows.map(row => row.filter(item => selected.has(item.index)).map(item => item.word).join(' '))
+      .filter(Boolean).join('\n');
     recordEdit(text);
     showReview(text);
+    closePicker();
+    selectButton.focus();
+  });
+  document.querySelector('#cancel-scan-selection').addEventListener('click', () => {
+    closePicker();
+    selectButton.focus();
   });
   document.querySelector('#dedupe-scan').addEventListener('click', () => {
     const seen = new Set();
@@ -417,6 +493,7 @@ function initializeWordScan(input, maxEntries) {
   useButton.addEventListener('click', () => transferWords(false));
   appendButton.addEventListener('click', () => transferWords(true));
   function hideReview() {
+    closePicker();
     results.hidden = true;
     preview.removeAttribute('src');
   }

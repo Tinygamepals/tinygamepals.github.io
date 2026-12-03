@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="apple-touch-icon" sizes="180x180" href="../../apple-touch-icon.png">
   <title>Chinese Character Practice · Tiny Game Pals</title>
-  <link rel="stylesheet" href="./style.css?v=51">
+  <link rel="stylesheet" href="./style.css?v=52">
   <script src="./vocabulary.js?v=4" defer></script>
   <script src="./dictation-clues.js?v=3" defer></script>
   <script src="./pronunciation.js?v=23" defer></script>
@@ -13,7 +13,7 @@
   <script type="importmap">
     {"imports":{"onnxruntime-web":"https://esm.sh/onnxruntime-web@1.17.3"}}
   </script>
-  <script src="./scan-word-list.js?v=19" defer></script>
+  <script src="./scan-word-list.js?v=20" defer></script>
   <script src="./app.js?v=21" defer></script>
 </head>
 <body>
@@ -63,11 +63,20 @@
             <div class="actions scan-edit-actions" role="group" aria-labelledby="scan-edit-label">
               <span id="scan-edit-label">Edit:</span>
               <button type="button" id="split-scan">Auto-split</button>
-              <button type="button" id="crop-scan" disabled>Crop selected</button>
+              <button type="button" id="select-scan">Select words</button>
               <button type="button" id="dedupe-scan">Dedupe</button>
               <button type="button" id="undo-scan" disabled>Undo</button>
             </div>
             <textarea id="scan-words" rows="5" lang="zh-CN" aria-label="Photo text" aria-describedby="scan-status scan-count"></textarea>
+            <div id="scan-picker" hidden>
+              <p>Tap words or drag across a range.</p>
+              <div id="scan-chips" lang="zh-CN" role="group" aria-label="Scanned words"></div>
+              <div class="actions scan-picker-actions">
+                <button type="button" id="keep-scan-selection" disabled>Keep selected</button>
+                <button type="button" id="cancel-scan-selection">Back to text</button>
+                <span id="scan-selected-count" role="status"></span>
+              </div>
+            </div>
             <div class="actions scan-actions">
               <button type="button" id="use-scanned-words" disabled>Use words</button>
               <button type="button" id="append-scanned-words" disabled>Append words</button>

@@ -72,7 +72,7 @@ label { display: block; margin-bottom: .35rem; }
 .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 textarea, select, button { min-height: 2.75rem; padding: .45rem .75rem; font: inherit; border-radius: .4rem; }
 textarea { display: block; width: 100%; min-width: 0; border: 1px solid #798a80; resize: vertical; }
-#characters, #scan-words { word-break: keep-all; overflow-wrap: anywhere; }
+#characters, #scan-words, #scan-chips { word-break: keep-all; overflow-wrap: anywhere; }
 .worksheet-mode { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
 .worksheet-mode label { margin: 0; }
 .worksheet-mode select { max-width: 100%; color: inherit; background: white; border: 1px solid #798a80; }
@@ -135,17 +135,31 @@ textarea { display: block; width: 100%; min-width: 0; border: 1px solid #798a80;
   font-size: .8125rem;
 }
 .scan-edit-actions button:enabled:hover { background: #e5ede6; }
-.scan-chip-row, .scan-picker-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin-top: .5rem; }
-.scan-chip-row button {
+.scan-picker-actions { align-items: center; gap: .35rem; margin-top: .5rem; }
+#scan-chips {
+  margin-top: .5rem;
+  padding: .45rem calc(.75rem + var(--scan-scrollbar, 0px)) .45rem .75rem;
+  border: 1px solid #798a80;
+  border-radius: .4rem;
+  background: white;
+  white-space: pre-wrap;
+}
+#scan-chips button {
+  display: inline-block;
   touch-action: none;
   user-select: none;
-  padding-inline: .6rem;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: .2rem;
   max-width: 100%;
+  font: inherit;
+  word-break: keep-all;
   overflow-wrap: anywhere;
-  background: white;
+  background: #edf4ef;
   color: #315746;
 }
-.scan-chip-row button[aria-pressed="true"] { background: #315746; color: white; }
+#scan-chips button[aria-pressed="true"] { background: #315746; color: white; }
 #scan-results:has(#scan-picker:not([hidden])) :is(.scan-edit-actions, .scan-actions) { display: none; }
 .scan-actions { align-items: center; margin-block: .6rem; }
 

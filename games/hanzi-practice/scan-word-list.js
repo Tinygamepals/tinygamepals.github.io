@@ -401,20 +401,29 @@ function initializeWordScan(input, maxEntries) {
   selectButton.addEventListener('click', () => {
     let index = 0;
     selected = new Set();
-    chipRows = review.value.split('\n').map(line => (line.match(hanRun) ?? []).map(word => ({ word, index: index++ })))
-      .filter(row => row.length);
-    chips.replaceChildren(...chipRows.map(row => {
-      const container = document.createElement('div');
-      container.className = 'scan-chip-row';
-      container.append(...row.map(({ word, index }) => {
+    chipRows = [];
+    const content = document.createDocumentFragment();
+    const lines = review.value.split('\n');
+    lines.forEach((line, lineIndex) => {
+      if (lineIndex) content.append('\n');
+      const row = [];
+      let offset = 0;
+      for (const match of line.matchAll(hanRun)) {
+        const [word] = match;
         const chip = document.createElement('button');
         chip.type = 'button';
         chip.dataset.index = index;
         chip.textContent = word;
-        return chip;
-      }));
-      return container;
-    }));
+        content.append(line.slice(offset, match.index), chip);
+        row.push({ word, index: index++ });
+        offset = match.index + word.length;
+      }
+      content.append(line.slice(offset));
+      chipRows.push(row);
+    });
+    const scrollbarWidth = Math.max(0, review.offsetWidth - review.clientWidth - 2);
+    chips.style.setProperty('--scan-scrollbar', `${scrollbarWidth}px`);
+    chips.replaceChildren(content);
     updateChips();
     review.hidden = true;
     picker.hidden = false;

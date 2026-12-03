@@ -426,4 +426,15 @@ class BonusMobileTests(unittest.TestCase):
             control.tap();expect(p.locator('#mapScreen')).to_be_visible();expect(p.locator('#chooseScreen')).not_to_be_visible()
             expect(p).to_have_url(self.base+'#home');expect(p.locator('#continueArea')).to_be_visible()
 
+    def test_royal_pantry_uses_six_words_at_adventurer_difficulty(self):
+        p=self.page;p.goto(self.base+'#home')
+        p.evaluate("""()=>{let s=AdventureEngine.fresh();const c=AdventureCatalog.campaigns.find(c=>c.id===5);s.active=5;s.runs[5]='classic';s=AdventureEngine.complete(s,5,0,c.scenes[0].reward);s.positions[5]=1;localStorage.setItem('legendary-adventurers-v1',JSON.stringify(s));}""")
+        p.reload();p.evaluate("location.hash='#adventure-5'")
+        expect(p.locator('#sceneTitle')).to_have_text('The royal pantry');expect(p.locator('#chapterLabel')).to_have_text('Adventurer')
+        expect(p.locator('.memory-items span')).to_have_count(6);expect(p.locator('#puzzlePrompt')).to_contain_text('6 pantry labels')
+        p.get_by_role('button',name='Hide and recall',exact=True).tap();p.locator('.sequence-pad').get_by_role('button',name='apple',exact=True).tap()
+        p.reload();expect(p.locator('.card-answer')).to_have_text('apple')
+        for word in ['cake','pear','mint','plum','bun']:p.locator('.sequence-pad').get_by_role('button',name=word,exact=True).tap()
+        p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).to_be_visible();expect(p.locator('#campaignStars')).to_have_text('★ 2 / 4')
+
 if __name__=='__main__':unittest.main()

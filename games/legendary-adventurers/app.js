@@ -103,7 +103,7 @@ function renderTokenCards(p,box){
   box.append(list);if(!local().hidden){box.append(button('Hide and recall',()=>{setLocal('hidden',true);renderPlay();}));return;}
   box.append(button('Show words again',()=>{setLocal('cardTokens',[]);setLocal('hidden',false);renderPlay();},'secondary'));
  }
- const options=[...new Set(p.options||p.answer)].sort((a,b)=>String(a).localeCompare(String(b))),tokens=Array.isArray(local().cardTokens)?local().cardTokens.filter(x=>options.includes(x)):[],pad=node('div',undefined,'sequence-pad');
+ const options=[...new Set(p.options||p.answer)].sort((a,b)=>String(a).localeCompare(String(b))),tokens=Array.isArray(local().cardTokens)?local().cardTokens.filter(x=>options.includes(x)).slice(0,p.answer.length):[],pad=node('div',undefined,'sequence-pad');
  for(const x of options){const card=button(String(x),()=>{if(tokens.length<p.answer.length){setLocal('cardTokens',[...tokens,x]);renderPlay();}},'secondary');pad.append(card);}
  pad.append(button('Undo',()=>{setLocal('cardTokens',tokens.slice(0,-1));renderPlay();}));
  box.append(node('p','Tap the cards to build your answer.','map-note'),pad,node('p',tokens.length?tokens.join(' → '):'Your answer will appear here.','card-answer'),button('Check answer',()=>check(tokens.join(' ')),'primary'));

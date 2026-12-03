@@ -433,7 +433,8 @@ available. These replace checkpoints inside the existing 42 adventures, keeping
 
 Pose checkpoints now use original SVG illustrations for letter charades or timed
 balance poses. Letters stay visible with their illustration; the child taps
-“I did the pose” after trying it. Balance activities include a 10-second timer and
+“My friend guessed the letter” after a friend identifies the body pose without
+looking at the screen. Balance activities include a 10-second timer and
 standing/seated versions. No camera or physical-motion detection is used.
 
 The profile dialog offers Delete current profile with a name-specific

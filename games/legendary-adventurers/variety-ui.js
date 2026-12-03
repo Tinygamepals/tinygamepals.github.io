@@ -86,7 +86,7 @@ function render(p,box,api){
   box.children[box.children.length-1].append(right,down);box.append(undo,button('Start path again',()=>{state.path=[0];refresh();}),check);return;
  }
  if(p.type==='letter-charades'){
-  box.append(el('h3','Your letter: '+p.letter),art(p),el('p',p.instruction,'pose-instruction'),button('I did the pose',()=>api.check({tried:true}),'primary'));return;
+  box.append(el('h3','Your letter: '+p.letter),art(p),el('p',p.instruction,'pose-instruction'),button('My friend guessed the letter',()=>api.check({tried:true}),'primary'));return;
  }
  if(p.type==='balance-pose'){
   const seated=state.posture==='seated',choose=posture=>{state.posture=posture;state.startedAt=null;refresh();};

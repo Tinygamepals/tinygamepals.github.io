@@ -432,11 +432,38 @@ available. These replace checkpoints inside the existing 42 adventures, keeping
 149 possible stars. Old earned completions remain complete.
 
 Pose checkpoints now use original SVG illustrations for letter charades or timed
-balance poses. A performer can hide their letter and picture for another person
-to guess, or use solo mode. Balance activities include a 10-second timer and
+balance poses. Letters stay visible with their illustration; the child taps
+“I did the pose” after trying it. Balance activities include a 10-second timer and
 standing/seated versions. No camera or physical-motion detection is used.
 
 The profile dialog offers Delete current profile with a name-specific
 confirmation. Other profiles remain unchanged; the slot can be reused. If the
 last profile is deleted, the confirmation explains that a blank Player 1 will be
 created. Deleted-slot revisions prevent older tabs from restoring removed saves.
+
+## Spatial puzzles, word clues and two-step supplies
+
+Later adventures include five-piece 4×5 tilings and six-piece 5×6 tilings. Children
+select a labelled piece, tap its squares, rotate the preview, erase, undo or reset.
+Shape checks allow turns but not flips. A bounded exact-cover solver validates
+instances in tests; no solution-filling UI is provided.
+
+The lost-property shelf now uses lettered overlapping pencils. Other later
+checkpoints add six/seven objects. Actual polygon intersections define which
+objects cover which; every legal top-to-bottom order is accepted. The original
+easy rugs remain. Tower photos now include front, back, left and right views in
+later adventures, while Coral’s original overhead puzzle remains.
+
+Royal Pantry uses a seeded three-letter word deduction with four clue words.
+Exact-position matches and misplaced matches are disjoint, with duplicate-letter
+counts capped. All twelve clue sets are verified to have exactly one solution
+among all 17,576 possible letter strings, not just a small word list.
+
+Adventurer and harder supply word problems require two operations; numeric
+answers stay typed. Six Candy Lanterns uses subtraction then equal sharing
+among six. Rainbow Bridge displays relation clues without printing a second
+answer-order instruction. Strategy hints never disclose a solution.
+
+These changes keep all 42 adventures, 149 checkpoints, stable IDs, saved seeds
+and previously earned completions. They replace obsolete local work only for
+the changed unfinished checkpoint. Profile storage and recovery are unchanged.

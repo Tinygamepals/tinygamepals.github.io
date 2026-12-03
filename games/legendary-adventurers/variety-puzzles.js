@@ -1,5 +1,10 @@
 (function(root){
 'use strict';
+const load=(name,global)=>typeof module!=='undefined'?require('./'+name+'.js'):root[global];
+const T=load('tiling-puzzles','TilingPuzzles'),A=load('arithmetic-puzzles','ArithmeticPuzzles'),L=load('layer-puzzles','LayerPuzzles'),W=load('word-puzzles','WordPuzzles'),B=load('tower-puzzles','TowerPuzzles');
+const tileTargets=new Set(['7:piano','38:dragon-trade-followup-2','40:rune-security-followup-2','33:tower-network-followup-2','18:circuit']);
+const layerTargets={'23:carpet-clues-followup-1':[5,false],'15:power':[6,true],'32:ghost-swap-followup-2':[6,false],'34:stone-bridge-followup-2':[7,false]};
+const viewTargets={'28:color-cauldron-followup-1':'front','39:crystal-reactor-followup-1':'right','37:creature-gates-followup-1':'left','31:frost-fold-followup-2':'back'};
 const dateTargets=new Set(['10:bridge','23:carpet-clues-followup-2','37:creature-gates-followup-2']);
 const liarTargets={'13:keeper':3,'15:keeper':4,'16:signal':4,'17:key':5};
 const pathTargets=new Set(['21:lava-crossing-followup-1','7:laser','16:route','31:frost-fold-followup-1','34:stone-bridge-followup-1']);
@@ -55,19 +60,28 @@ const letterInstructions={T:'Stand tall with feet together and stretch both arms
 const balanceInstructions={flamingo:{name:'Flamingo balance',instruction:'Stand on one foot and bend the other knee gently. Stretch your arms out. Hold for 10 seconds.',seated:'Sit tall on a steady chair, stretch your arms out and gently lift one foot. Hold for 10 seconds.'},airplane:{name:'Airplane balance',instruction:'Lean forward a little, stretch both arms out and lift one leg gently behind you. Hold for 10 seconds.',seated:'Sit tall on a steady chair, stretch both arms like wings and lift one foot slightly. Hold for 10 seconds.'},star:{name:'Star balance',instruction:'Stand on one foot, lift the other foot gently to the side and spread your arms into a star. Hold for 10 seconds.',seated:'Sit tall on a steady chair, spread your arms and stretch one leg gently to the side. Hold for 10 seconds.'}};
 function adapt(base,c,index,seed){
  const id=c.id+':'+c.scenes[index].id,tier=tiers[c.rating.split(' ')[0]]||0,key=String(seed)+'|'+id+'|variety-v1';let p;
- if(dateTargets.has(id))p=makeDates(key,tier);
+ if(tileTargets.has(id))p={...T.make(key,tier===3),story:'Fit the patterned floor plates to unlock the next part of the adventure.'};
+ else if(layerTargets[id])p=L.make(key,...layerTargets[id]);
+ else if(viewTargets[id])p=B.make(key,viewTargets[id],tier===3);
+ else if(id==='5:memory')p=W.make(key);
+ else if(id==='5:rainbow'){const a=[...base.answer];return{...base,story:'A recipe card holds the bridge clues.',prompt:'A recipe card says: '+a[0]+' before '+a[1]+', then '+a[2]+'. '+a[3]+' follows '+a[2]+', then '+a[4]+', then '+a[5]+'. Tap the cards to build the recipe.'};}
+ else if(dateTargets.has(id))p=makeDates(key,tier);
  else if(liarTargets[id])p=makeLiar(key,liarTargets[id]);
  else if(pathTargets.has(id)){try{p=makePath(key,tier);}catch(_){return base;}}
- else if(base.type==='poses'&&letters[c.id]){const rng=random(key),letter=letters[c.id][Math.floor(rng()*letters[c.id].length)];p={type:'letter-charades',letter,instruction:letterInstructions[letter],story:'Your body is the secret message. Let a friend guess the letter you make, or copy the shape yourself when playing solo.',prompt:'Performer: study the letter and picture. Hide the card before your friends guess.'};}
+ else if(base.type==='poses'&&letters[c.id]){const rng=random(key),letter=letters[c.id][Math.floor(rng()*letters[c.id].length)];p={type:'letter-charades',letter,instruction:letterInstructions[letter],story:'Use your arms and legs to make the letter in the picture.',prompt:'Look at your letter and illustration. Make the shape with your body, then check when you are done.'};}
  else if(base.type==='poses'&&balances[c.id]){const pose=balances[c.id];p={type:'balance-pose',pose,...balanceInstructions[pose],story:'A steady pose helps the team focus. Choose a standing or seated version and take your time.',prompt:'Copy the illustrated pose for 10 seconds. You may use one hand on a steady chair for support. If you wobble, restart and try again.'};}
- else return base;
+ else return A.adapt(base,c,index,seed);
  return{...p,varietyVersion:'variety-v1|'+id};
 }
 function validate(p,value){
+ if(p.type==='tile-fit')return T.validate(p,value);
+ if(p.type==='layer-lift')return L.validate(p,value);
+ if(p.type==='tower-view')return B.validate(p,value);
+ if(p.type==='word-detective')return W.validate(p,value);
  if(p.type==='date-sort'){if(!Array.isArray(value)||value.length!==p.cards.length||new Set(value).size!==value.length)return false;const cards=value.map(id=>p.cards.find(card=>card.id===id));return cards.every(Boolean)&&cards.every((card,i)=>!i||dateKey(cards[i-1])<dateKey(card));}
  if(p.type==='one-liar'){const solutions=liarSolutions(p);return solutions.length===1&&String(value)===solutions[0].liar;}
  if(p.type==='score-path'){const result=scorePath(p,value);return result.valid&&result.finished&&result.score===pathOptimum(p).score;}
- if(p.type==='letter-charades')return !!value&&(value.mode==='solo'&&value.tried===true||value.mode==='group'&&String(value.guess||'').trim().toUpperCase()===p.letter);
+ if(p.type==='letter-charades')return !!value&&value.tried===true;
  if(p.type==='balance-pose')return !!value&&value.tried===true&&Number.isFinite(value.heldSeconds)&&value.heldSeconds>=10;
  return false;
 }

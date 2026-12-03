@@ -1,6 +1,6 @@
 (function(root){
 'use strict';
-const V=root.VarietyPuzzles,types=['date-sort','one-liar','score-path','letter-charades','balance-pose'];
+const V=root.VarietyPuzzles,types=['tile-fit','layer-lift','tower-view','word-detective','date-sort','one-liar','score-path','letter-charades','balance-pose'];
 function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
 function button(text,action,cls='secondary'){const b=el('button',text,cls);b.type='button';b.addEventListener('click',action);return b;}
 function art(p,seated=false){
@@ -24,11 +24,44 @@ function art(p,seated=false){
  else{line('110,139 95,215');line('110,139 171,168');line('110,83 51,104');line('110,83 166,53');}
  return svg;
 }
+function svgNode(tag,attrs,parent){const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const[k,v]of Object.entries(attrs))n.setAttribute(k,String(v));if(parent)parent.append(n);return n;}
+const colors=['#cce9fa','#e3dbf9','#ffd9cb','#cfebd6','#f7dfb7','#e7d9ed','#d5e8e6'];
+function picture(label,viewBox='0 0 360 320'){const s=svgNode('svg',{'viewBox':viewBox,role:'img','aria-label':label});s.classList.add('reasoning-picture');return s;}
+function renderNew(p,box,api,state,refresh){
+ if(p.type==='tile-fit'){
+  const T=root.TilingPuzzles;state.fit=T.restore(p,state.fit);const fit=state.fit,act=a=>{state.fit=T.act(p,fit,a);refresh();},palette=el('div',undefined,'fit-palette');
+  p.pieces.forEach((piece,i)=>{const b=button('',()=>act({kind:'tool',id:piece.id}),'fit-tool');b.setAttribute('data-fit-piece',piece.id);b.setAttribute('aria-pressed',String(fit.tool===piece.id));const shape=T.turn(piece.shape,fit.turns[piece.id]||0),w=Math.max(...shape.map(q=>q[0]))+1,h=Math.max(...shape.map(q=>q[1]))+1,s=picture('Piece '+piece.id,'0 0 '+w*24+' '+h*24);for(const[x,y]of shape)svgNode('rect',{x:x*24+1,y:y*24+1,width:22,height:22,fill:colors[i],stroke:'#355567'},s);b.append(el('strong',piece.id),s,el('small',fit.cells.filter(x=>x===piece.id).length+' / '+piece.shape.length));palette.append(b);});
+  const scroll=el('div',undefined,'fit-scroll'),board=el('div',undefined,'fit-board');board.style.setProperty('--fit-columns',String(p.width));board.style.minWidth=(p.width*48+(p.width-1)*4)+'px';fit.cells.forEach((id,i)=>{const b=button(id||'·',()=>act({kind:'paint',index:i}),'fit-cell');b.setAttribute('data-fit-cell',String(i));b.setAttribute('aria-label','Row '+(Math.floor(i/p.width)+1)+', column '+(i%p.width+1)+': '+(id||'empty'));if(id)b.style.background=colors[p.pieces.findIndex(q=>q.id===id)];board.append(b);});scroll.append(board);
+  const erase=button('Erase squares',()=>act({kind:'tool',id:'erase'}));erase.setAttribute('aria-pressed',String(fit.tool==='erase'));const note=el('p',fit.note||'Choose a piece, then tap its squares. Pieces may turn, but not flip.','map-note');note.setAttribute('role','status');box.append(palette,button('Turn selected preview',()=>act({kind:'turn'})),erase,note,scroll,button('Undo',()=>act({kind:'undo'})),button('Reset board',()=>act({kind:'reset'})),button('Check fit',()=>api.check(fit.cells),'primary'));return true;
+ }
+ if(p.type==='layer-lift'){
+  const L=root.LayerPuzzles,removed=[];for(const id of Array.isArray(state.removed)?state.removed:[]){if(!L.canLift(p,removed,id))break;removed.push(id);}state.removed=removed;
+  const s=picture('Overlapping lettered '+p.kind+'. Inspect which edges cover other edges.');svgNode('circle',{cx:180,cy:160,r:16,fill:'#ffe3a7',stroke:'#6d5735'},s);const key=svgNode('text',{x:180,y:166,'text-anchor':'middle'},s);key.textContent='★';
+  p.objects.forEach((o,i)=>{if(removed.includes(o.id))return;svgNode('polygon',{points:o.points.map(q=>q.join(',')).join(' '),fill:colors[i],stroke:'#354955','stroke-width':3},s);const t=svgNode('text',{x:o.label[0],y:o.label[1]+5,'text-anchor':'middle','font-size':16,'font-weight':800,fill:'#233b48'},s);t.textContent=o.id;});
+  const choices=el('div',undefined,'choices');for(const o of [...p.objects].sort((a,b)=>a.id.localeCompare(b.id))){const b=button(o.id,()=>{if(L.canLift(p,removed,o.id)){state.removed=[...removed,o.id];state.note='';}else state.note='That one is still covered. Look at the overlapping edges.';refresh();});b.setAttribute('data-layer-id',o.id);b.disabled=removed.includes(o.id);choices.append(b);}const note=el('p',state.note||removed.length+' / '+p.objects.length+' lifted','map-note');note.setAttribute('role','status');const check=button('Check layers',()=>api.check(removed),'primary');check.disabled=removed.length!==p.objects.length;box.append(s,choices,note,button('Undo lift',()=>{state.removed=removed.slice(0,-1);state.note='';refresh();}),button('Reset layers',()=>{state.removed=[];state.note='';refresh();}),check);return true;
+ }
+ if(p.type==='tower-view'){
+  const B=root.TowerPuzzles,s=picture('Tower heights. Back is the far row; front is the near row. Left and right are labelled.','0 0 420 340'),dx=38,dy=19,z=26,ox=210,oy=140;
+  const pt=(x,y,h)=>[ox+(x-y)*dx,oy+(x+y)*dy-h*z],poly=(points,fill)=>svgNode('polygon',{points:points.map(q=>q.join(',')).join(' '),fill,stroke:'#365b70','stroke-width':1.5},s);
+  for(let y=0;y<p.height;y++)for(let x=0;x<p.width;x++){const h=p.heights[y][x];poly([pt(x,y,0),pt(x+1,y,0),pt(x+1,y+1,0),pt(x,y+1,0)],'#eef4f7');for(let a=0;a<h;a++){poly([pt(x+1,y,a),pt(x+1,y+1,a),pt(x+1,y+1,a+1),pt(x+1,y,a+1)],'#a7cce0');poly([pt(x,y+1,a),pt(x+1,y+1,a),pt(x+1,y+1,a+1),pt(x,y+1,a+1)],'#cce9fa');}if(h)poly([pt(x,y,h),pt(x+1,y,h),pt(x+1,y+1,h),pt(x,y+1,h)],'#e8f5fc');}
+  for(const[text,x,y]of [['BACK',285,117],['RIGHT',335,245],['FRONT',120,315],['LEFT',62,185]]){const t=svgNode('text',{x,y,'font-size':15,'font-weight':800,'text-anchor':'middle',fill:'#304c60'},s);t.textContent=text;}
+  // A labelled floor plan makes occluded stack heights readable without giving a side photo.
+  const plan=el('table',undefined,'tower-plan'),caption=el('caption','Floor plan: numbers are stack heights (back row at top)');plan.append(caption);for(const row of p.heights){const tr=el('tr');for(const h of row)tr.append(el('td',String(h)));plan.append(tr);}
+  const n=B.profile(p).length,size=n*p.maxHeight,cells=Array.isArray(state.cells)&&state.cells.length===size?state.cells.map(v=>v===true):Array(size).fill(false),history=Array.isArray(state.history)?state.history:[],board=el('div',undefined,'fit-board tower-photo');board.style.setProperty('--fit-columns',String(n));cells.forEach((on,i)=>{const b=button(on?'■':'·',()=>{state.history=[...history,cells].slice(-50);state.cells=cells.map((v,j)=>j===i?!v:v);refresh();},'fit-cell');b.setAttribute('data-view-cell',String(i));b.setAttribute('aria-label','Photo row '+(Math.floor(i/n)+1)+', column '+(i%n+1));b.setAttribute('aria-pressed',String(on));board.append(b);});
+  box.append(s,plan,el('h3',p.direction.toUpperCase()+' photo'),board,el('p','Bottom row = ground','map-note'),button('Undo',()=>{if(history.length){state.cells=history.at(-1);state.history=history.slice(0,-1);refresh();}}),button('Clear photo',()=>{state.cells=Array(size).fill(false);state.history=[];refresh();}),button('Check photo',()=>api.check(cells),'primary'));return true;
+ }
+ if(p.type==='word-detective'){
+  const clues=el('div',undefined,'word-clues');for(const c of p.clues){const card=el('article',undefined,'liar-claim');card.append(el('strong',c.guess.toUpperCase()),el('p',c.exact+' correct letter'+(c.exact===1?'':'s')+' in the right spot · '+c.misplaced+' correct letter'+(c.misplaced===1?'':'s')+' in a different spot'));clues.append(card);}
+  const form=el('form',undefined,'answer-form'),label=el('label','Your three-letter word'),input=el('input');input.id='wordAnswer';label.htmlFor=input.id;input.maxLength=3;input.autocomplete='off';input.autocapitalize='none';input.spellcheck=false;input.value=state.word||'';input.addEventListener('input',()=>{state.word=input.value;api.save();});const submit=el('button','Check word','primary');submit.type='submit';form.append(label,input,submit);form.addEventListener('submit',e=>{e.preventDefault();api.check(input.value);});box.append(clues,form);return true;
+ }
+ return false;
+}
 function render(p,box,api){
  box.classList.add('variety-controls');
  const local=api.local();if(local.varietyVersion!==p.varietyVersion){local.varietyVersion=p.varietyVersion;local.varietyState={};api.save();}
  if(!local.varietyState||typeof local.varietyState!=='object'||Array.isArray(local.varietyState))local.varietyState={};
  const state=local.varietyState,refresh=()=>{api.save();api.render();};
+ if(renderNew(p,box,api,state,refresh))return;
  if(p.type==='date-sort'){
   const order=Array.isArray(state.order)?state.order.filter((id,i,a)=>p.cards.some(c=>c.id===id)&&a.indexOf(id)===i):[],cards=el('div',undefined,'date-cards');
   for(const card of p.cards){const b=button(card.label,()=>{state.order=[...order,card.id];refresh();});b.setAttribute('data-date-id',card.id);b.setAttribute('aria-label',card.label+' (month/day/year)');b.disabled=order.includes(card.id);cards.append(b);}
@@ -53,14 +86,7 @@ function render(p,box,api){
   box.children[box.children.length-1].append(right,down);box.append(undo,button('Start path again',()=>{state.path=[0];refresh();}),check);return;
  }
  if(p.type==='letter-charades'){
-  if(state.phase==='guess'){
-   box.append(el('h3','Guessers: what letter is the performer making?'));
-   const form=el('form',undefined,'letter-guess-form'),label=el('label','Your letter guess'),input=el('input');input.id='charadeGuess';label.htmlFor=input.id;input.maxLength=1;input.autocomplete='off';input.autocapitalize='characters';input.value=state.guess||'';input.addEventListener('input',()=>{state.guess=input.value;api.save();});const submit=el('button','Check letter','primary');submit.type='submit';form.append(label,input,submit);form.addEventListener('submit',event=>{event.preventDefault();api.check({mode:'group',guess:input.value});});box.append(form,button('Performer: show my letter again',()=>{state.phase='prepare';state.guess='';refresh();}));
-  }else{
-   box.append(el('h3','Your secret letter: '+p.letter),art(p),el('p',p.instruction,'pose-instruction'));
-   if(state.phase==='solo')box.append(el('p','Copy the illustrated letter shape with your body.'),button('I made the letter pose',()=>api.check({mode:'solo',tried:true}),'primary'),button('Play with guessers instead',()=>{state.phase='prepare';refresh();}));
-   else box.append(el('p','Only the performer should look at this card. Make the shape, then hide it for your guessers.','map-note'),button('Hide my letter',()=>{state.phase='guess';state.guess='';refresh();},'primary'),button('Play solo',()=>{state.phase='solo';refresh();}));
-  }return;
+  box.append(el('h3','Your letter: '+p.letter),art(p),el('p',p.instruction,'pose-instruction'),button('I did the pose',()=>api.check({tried:true}),'primary'));return;
  }
  if(p.type==='balance-pose'){
   const seated=state.posture==='seated',choose=posture=>{state.posture=posture;state.startedAt=null;refresh();};

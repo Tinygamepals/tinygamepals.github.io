@@ -38,7 +38,24 @@ class BonusMobileTests(unittest.TestCase):
     def solve_followup(self,advance=True):
         p=self.page
         data=p.evaluate("""()=>{const s=JSON.parse(localStorage.getItem(AdventureProfiles.keyFor('legendary-adventurers-v1',AdventureProfiles.current().id))),c=AdventureCatalog.campaigns.find(c=>c.id===s.active);return AdventureGenerator.puzzle(s,c,s.positions[c.id]||0,s.difficulty);}""")
-        if data['type']=='date-sort':
+        if data['type']=='tile-fit':
+            cells=p.evaluate('(p)=>TilingPuzzles.solve(p,{limit:1}).solutions[0]',data)
+            for piece in data['pieces']:
+                p.locator('[data-fit-piece="'+piece['id']+'"]').tap()
+                for i,ident in enumerate(cells):
+                    if ident==piece['id']:p.locator(f'[data-fit-cell="{i}"]').tap()
+            p.get_by_role('button',name='Check fit',exact=True).tap()
+        elif data['type']=='layer-lift':
+            for ident in p.evaluate('(p)=>LayerPuzzles.solve(p)',data):p.locator('[data-layer-id="'+ident+'"]').tap()
+            p.get_by_role('button',name='Check layers',exact=True).tap()
+        elif data['type']=='tower-view':
+            cells=p.evaluate('(p)=>TowerPuzzles.photo(p)',data)
+            for i,on in enumerate(cells):
+                if on:p.locator(f'[data-view-cell="{i}"]').tap()
+            p.get_by_role('button',name='Check photo',exact=True).tap()
+        elif data['type']=='word-detective':
+            p.locator('#wordAnswer').fill(data['answer']);p.get_by_role('button',name='Check word',exact=True).tap()
+        elif data['type']=='date-sort':
             for card in sorted(data['cards'],key=lambda c:(c['year'],c['month'],c['day'])):p.locator('[data-date-id="'+card['id']+'"]').tap()
             p.get_by_role('button',name='Check timeline',exact=True).tap()
         elif data['type']=='score-path':
@@ -332,9 +349,8 @@ class BonusMobileTests(unittest.TestCase):
         expect(p.locator('.pose-illustration')).to_have_count(1)
         letter=p.locator('#puzzleControls h3').text_content().split(': ')[-1]
         p.reload();expect(p.locator('#puzzleControls h3')).to_contain_text(letter)
-        p.get_by_role('button',name='Hide my letter',exact=True).tap();expect(p.locator('.pose-illustration')).to_have_count(0)
-        p.locator('#charadeGuess').fill('Q');p.get_by_role('button',name='Check letter',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
-        p.locator('#charadeGuess').fill(letter);p.get_by_role('button',name='Check letter',exact=True).tap();expect(p.locator('#next')).to_be_visible()
+        expect(p.get_by_role('button',name='Hide my letter',exact=True)).to_have_count(0)
+        p.get_by_role('button',name='I did the pose',exact=True).tap();expect(p.locator('#next')).to_be_visible()
 
     def test_expansion_credit_correction_preserves_one_star_and_resumes_question_two(self):
         p=self.page;p.goto(self.base+'#home')
@@ -436,16 +452,13 @@ class BonusMobileTests(unittest.TestCase):
             control.tap();expect(p.locator('#mapScreen')).to_be_visible();expect(p.locator('#chooseScreen')).not_to_be_visible()
             expect(p).to_have_url(self.base+'#home');expect(p.locator('#continueArea')).to_be_visible()
 
-    def test_royal_pantry_uses_six_words_at_adventurer_difficulty(self):
-        p=self.page;p.goto(self.base+'#home')
-        p.evaluate("""()=>{let s=AdventureEngine.fresh();const c=AdventureCatalog.campaigns.find(c=>c.id===5);s.active=5;s.runs[5]='classic';s=AdventureEngine.complete(s,5,0,c.scenes[0].reward);s.positions[5]=1;localStorage.setItem('legendary-adventurers-v1',JSON.stringify(s));}""")
-        p.reload();p.evaluate("location.hash='#adventure-5'")
+    def test_royal_pantry_has_unique_word_clues_and_saved_typed_answer(self):
+        p=self.page;data=self.open_checkpoint(5,1)
         expect(p.locator('#sceneTitle')).to_have_text('The royal pantry');expect(p.locator('#chapterLabel')).to_have_text('Adventurer')
-        expect(p.locator('.memory-items span')).to_have_count(6);expect(p.locator('#puzzlePrompt')).to_contain_text('6 pantry labels')
-        p.get_by_role('button',name='Hide and recall',exact=True).tap();p.locator('.sequence-pad').get_by_role('button',name='apple',exact=True).tap()
-        p.reload();expect(p.locator('.card-answer')).to_have_text('apple')
-        for word in ['cake','pear','mint','plum','bun']:p.locator('.sequence-pad').get_by_role('button',name=word,exact=True).tap()
-        p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).to_be_visible();expect(p.locator('#campaignStars')).to_have_text('★ 2 / 4')
+        expect(p.locator('.memory-items')).to_have_count(0);expect(p.locator('.word-clues article')).to_have_count(len(data['clues']))
+        p.locator('#wordAnswer').fill('xxx');p.get_by_role('button',name='Check word',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
+        p.reload();expect(p.locator('#wordAnswer')).to_have_value('xxx')
+        p.locator('#wordAnswer').fill(data['answer'].upper());p.get_by_role('button',name='Check word',exact=True).tap();expect(p.locator('#next')).to_be_visible();expect(p.locator('#campaignStars')).to_have_text('★ 2 / 4')
 
     def test_mixed_up_diary_clues_are_alphabetical_and_child_sorts_cards(self):
         p=self.page;p.goto(self.base+'#home')
@@ -516,12 +529,12 @@ class BonusMobileTests(unittest.TestCase):
                 p.set_viewport_size({'width':width,'height':844});self.assertFalse(p.evaluate('document.documentElement.scrollWidth > innerWidth + 1'))
             self.solve_followup(advance=False);expect(p.locator('#next')).to_be_visible()
 
-    def test_letter_charades_hide_the_picture_and_balance_poses_have_a_ten_second_timer(self):
+    def test_letter_poses_show_picture_and_balance_poses_have_a_ten_second_timer(self):
         p=self.page;data=self.open_checkpoint(3,4)
-        expect(p.locator('.pose-illustration')).to_be_visible();p.get_by_role('button',name='Hide my letter',exact=True).tap()
-        expect(p.locator('.pose-illustration')).to_have_count(0);expect(p.locator('#puzzleControls h3')).not_to_contain_text('Your secret letter')
-        p.locator('#charadeGuess').fill(data['letter']);p.get_by_role('button',name='Check letter',exact=True).tap();expect(p.locator('#next')).to_be_visible()
-        self.open_checkpoint(7,6);p.get_by_role('button',name='Play solo',exact=True).tap();p.get_by_role('button',name='I made the letter pose',exact=True).tap();expect(p.locator('#next')).to_be_visible()
+        expect(p.locator('.pose-illustration')).to_be_visible();expect(p.locator('#puzzleControls h3')).to_have_text('Your letter: '+data['letter'])
+        expect(p.get_by_role('button',name='Play solo',exact=True)).to_have_count(0);expect(p.locator('#charadeGuess')).to_have_count(0)
+        p.get_by_role('button',name='I did the pose',exact=True).tap();expect(p.locator('#next')).to_be_visible()
+        self.open_checkpoint(7,6);p.get_by_role('button',name='I did the pose',exact=True).tap();expect(p.locator('#next')).to_be_visible()
         p.clock.install()
         for ident,index in [(13,4),(15,4),(8,5)]:
             self.open_checkpoint(ident,index);expect(p.locator('.pose-illustration')).to_be_visible();expect(p.get_by_role('button',name='I held the pose',exact=True)).to_be_disabled()
@@ -549,5 +562,37 @@ class BonusMobileTests(unittest.TestCase):
         old.locator('#answer').fill(str(answer));old.get_by_role('button',name='Check answer',exact=True).tap();expect(old.locator('#storageNotice')).to_contain_text('Reload')
         self.assertEqual(p.evaluate("localStorage.getItem('legendary-adventurers-v1')"),before);old.close()
         p.locator('#profileButton').tap();expect(p.locator('#profileList button')).to_have_count(1)
+
+    def test_large_tilings_and_overlapping_layers_are_touchable_and_persistent(self):
+        p=self.page
+        for ident,index in [(7,3),(38,2),(40,2),(33,2),(18,1)]:
+            data=self.open_checkpoint(ident,index);self.assertGreaterEqual(data['width']*data['height'],20)
+            expect(p.locator('[data-fit-piece]')).to_have_count(len(data['pieces']))
+            p.locator('[data-fit-cell="0"]').tap();p.reload();expect(p.locator('[data-fit-cell="0"]')).not_to_have_text('·')
+            p.get_by_role('button',name='Undo',exact=True).tap();expect(p.locator('[data-fit-cell="0"]')).to_have_text('·')
+            p.locator('[data-fit-cell="0"]').tap();p.get_by_role('button',name='Reset board',exact=True).tap()
+            for width in [320,390,768]:
+                p.set_viewport_size({'width':width,'height':844});self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
+            self.solve_followup(advance=False);expect(p.locator('#next')).to_be_visible();stars=p.locator('#campaignStars').text_content();p.reload();expect(p.locator('#campaignStars')).to_have_text(stars)
+        for ident,index in [(23,1),(15,1),(32,2),(34,2)]:
+            data=self.open_checkpoint(ident,index);expect(p.locator('.memory-items')).to_have_count(0)
+            order=p.evaluate('(p)=>LayerPuzzles.solve(p)',data)
+            p.locator('[data-layer-id="'+order[-1]+'"]').tap();expect(p.locator('#puzzleControls')).to_contain_text('still covered')
+            p.locator('[data-layer-id="'+order[0]+'"]').tap();p.reload();expect(p.locator('[data-layer-id="'+order[0]+'"]').first).to_be_disabled()
+            p.get_by_role('button',name='Undo lift',exact=True).tap();p.get_by_role('button',name='Reset layers',exact=True).tap()
+            self.solve_followup(advance=False);expect(p.locator('#next')).to_be_visible()
+
+    def test_tower_side_photos_cover_all_four_directions_and_recipe_does_not_reveal_answer(self):
+        p=self.page
+        for ident,index,direction in [(28,1,'front'),(39,1,'right'),(37,1,'left'),(31,2,'back')]:
+            data=self.open_checkpoint(ident,index);self.assertEqual(data['direction'],direction)
+            expect(p.locator('#puzzlePrompt')).to_contain_text('Look from the '+direction)
+            p.locator('[data-view-cell="0"]').tap();p.reload();expect(p.locator('[data-view-cell="0"]')).to_have_attribute('aria-pressed','true')
+            p.get_by_role('button',name='Undo',exact=True).tap();expect(p.locator('[data-view-cell="0"]')).to_have_attribute('aria-pressed','false')
+            p.locator('[data-view-cell="0"]').tap();p.get_by_role('button',name='Clear photo',exact=True).tap();self.solve_followup(advance=False)
+            expect(p.locator('#next')).to_be_visible()
+        data=self.open_checkpoint(5,2);expect(p.locator('#puzzlePrompt')).not_to_contain_text('The bridge recipe says:')
+        expect(p.locator('#puzzlePrompt')).to_contain_text('A recipe card says:');expect(p.locator('#puzzleControls input')).to_have_count(0)
+        self.solve_followup(advance=False);expect(p.locator('#next')).to_be_visible()
 
 if __name__=='__main__':unittest.main()

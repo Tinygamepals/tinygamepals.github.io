@@ -63,8 +63,8 @@ Solo activity adapters are explicitly authorized: preserve original story IDs,
 checkpoint weights, seeds and progress. Red Crystal birthdays use a selected month,
 its number, and two pretend teammates (February/March), accepting tied months.
 Non-physical activities support typed or tapped responses where practical; pose
-activities now use illustrated letter charades or timed balance tasks, with solo
-and seated options. Never fill
+activities now use visible illustrated letters with a simple completion check, or
+timed balance tasks with seated options. Never fill
 answers from hints, reset existing completions, or reroll pose choices on reload.
 
 Adventure lengths: preserve the original 18 longer adventures. Keep 8 of the added
@@ -130,9 +130,10 @@ profiles have no next button. Reasoning progress headers match story headers:
 pill, adventure title, stars, progress bar and completed-challenge count, with
 no story paragraph or “Challenge 1 / 3” text in the progress area.
 
-Royal Pantry in Candy Kingdom stays Adventurer: recall only six ordered words.
-Adapt the original/seeded list to its first six at runtime, preserving the seed,
-checkpoint weights, completed progress and all other memory challenges.
+Royal Pantry in Candy Kingdom stays Adventurer and now uses a three-letter word
+deduction. Four clue words count exact-position and misplaced matching letters.
+Each clue set must have exactly one answer across all 26^3 strings, including
+repeated-letter candidates. Preserve seed, checkpoint and earned progress.
 
 Mixed-up diary clues appear in A, B, C, D label order, never chronological
 answer order. Preserve the existing seeded label-to-event mapping and answers;
@@ -159,8 +160,8 @@ Puzzle-variety replacements are authorized at existing stable checkpoints:
   apple +1, pear +3, wall −6, impassable water. Accept every optimal-score path.
   Keep 19:the toothbrush canal and 12:the island trail as simple mazes.
 - Existing physical-pose checkpoints use letter charades (3,7,10) or illustrated
-  10-second balance poses (13,15,8). Hide the performer’s letter and illustration
-  during guessing; include solo charades and seated balance. Cancel timers on
+  10-second balance poses (13,15,8). Keep the performer’s letter and illustration
+  visible; offer only “I did the pose” for letters, and seated balance. Cancel timers on
   navigation. Do not expose solutions through hints.
 All replacements preserve scene IDs, weights, stars and completion flags: an
 already completed old checkpoint still counts as completed. New state stays
@@ -173,3 +174,28 @@ before a deleted slot can be reused. Player 1 may be deleted; retain its legacy
 key mapping when that slot exists. If deleting the last profile, clearly explain
 that one new blank Player 1 will be created. Verify writes and roll back failed
 deletions. Never silently recreate a deleted slot from stale-tab saves.
+
+Spatial and arithmetic variety (v39): preserve the original easy tiling, rug and
+top-view puzzles. Runtime replacements keep IDs, weights and existing credit.
+- Larger tilings: 7:piano, 38:dragon-trade-followup-2,
+  40:rune-security-followup-2 (5x4/five tetrominoes),
+  33:tower-network-followup-2, 18:circuit (6x5/six pentominoes).
+  Rotations allowed, reflections forbidden; bounded MRV exact-cover verification.
+  Do not expand the older bonus solver's grid limits. Tap paint/erase, preview
+  rotation, Undo and Reset; never automatically place an answer.
+- Overlapping layers: 23:carpet-clues-followup-1 (lost-property shelf: five
+  lettered pencils), 15:power (six coverings), 32:ghost-swap-followup-2
+  (six pencils), 34:stone-bridge-followup-2 (seven pencils). Validate actual
+  polygon overlaps and every legal top-to-bottom order, with Undo/Reset.
+- Tower side photos: 28:color-cauldron-followup-1 front,
+  39:crystal-reactor-followup-1 right, 37:creature-gates-followup-1 left,
+  31:frost-fold-followup-2 back. Rows run back to front, columns left to right.
+  Front uses column maxima; back reverses them. Right uses row maxima; left
+  reverses them. Show labelled towers and floor heights; tap occupied photo cells.
+- Ordinary Adventurer/Expert/Legendary supply arithmetic becomes two-step math;
+  patterns, expression locks, evidence-based choices and Explorer stay intact.
+  Six Candy Lanterns specifically subtracts used candies, then divides among six.
+  Clear only obsolete in-progress numeric input on first conversion.
+- Rainbow bridge: use the actual seeded color mapping to present relation clues,
+  never a second sentence listing the complete answer order.
+Run spatial-word-math.test.cjs as well as existing Node/build/mobile checks.

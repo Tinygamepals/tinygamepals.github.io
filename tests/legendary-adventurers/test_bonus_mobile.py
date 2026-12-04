@@ -85,6 +85,13 @@ class BonusMobileTests(unittest.TestCase):
                 for x in data['answer']:p.locator('.sequence-pad').get_by_role('button',name=str(x),exact=True).tap()
             else:p.locator('#answer').fill(answer)
             p.get_by_role('button',name='Check answer',exact=True).tap()
+        elif data['type']=='rotation':
+            for j,rotation in enumerate(data['initial']):
+                for _ in range((data['answer'][j]-rotation)%4):p.locator('.tile').nth(j).tap()
+            p.get_by_role('button',name='Check the connection',exact=True).tap()
+        elif data['type']=='balance-pose':
+            p.get_by_role('button',name='Start 10 seconds',exact=True).tap();p.clock.fast_forward(10000)
+            p.get_by_role('button',name='I held the pose',exact=True).tap()
         elif data['type']=='maze':
             moves=p.evaluate('(data)=>AdventureEngine.shortestMaze(data)',data)
             for move in moves:p.locator('#puzzleControls').get_by_role('button',name=move.capitalize(),exact=True).tap()
@@ -527,7 +534,7 @@ class BonusMobileTests(unittest.TestCase):
 
     def test_date_sort_and_one_liar_replace_repeated_ordering_and_key_questions(self):
         p=self.page
-        for ident,index in [(10,2),(23,2),(37,2)]:
+        for ident,index in [(10,2),(23,2)]:
             data=self.open_checkpoint(ident,index)
             expect(p.locator('.date-format')).to_have_text('Month / Day / Year');expect(p.locator('[data-date-id]')).to_have_count(len(data['cards']))
             card=data['cards'][0];p.locator('[data-date-id="'+card['id']+'"]').tap();p.reload();expect(p.locator('.date-line')).to_contain_text(card['label'])
@@ -722,7 +729,7 @@ class BonusMobileTests(unittest.TestCase):
 
     def test_quality_review_reasoning_puzzles_keep_visible_clues_and_saved_progress(self):
         p=self.page
-        targets=[(6,0),(7,4),(8,8),(13,0),(14,1),(14,2),(15,2),(16,0),(16,3),(17,3),(42,1)]
+        targets=[(6,0),(7,4),(8,8),(13,0),(14,1),(14,2),(15,2),(16,0),(17,3),(42,1)]
         for ident,index in targets:
             data=self.open_checkpoint(ident,index)
             if (ident,index) in [(14,2),(16,3),(42,1)]:
@@ -753,8 +760,33 @@ class BonusMobileTests(unittest.TestCase):
 
     def test_review_read_aloud_includes_visible_equations_tables_and_wheel_clues(self):
         p=self.page;p.add_init_script("window.SpeechSynthesisUtterance=function(text){this.text=text};Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{cancel(){},speak(u){window.capturedReviewSpeech=u.text}}});")
-        for ident,index,expected in [(14,2,'Flour plus flour equals'),(16,3,'Departure board'),(42,1,'Code order:'),(6,0,'Turns:')]:
+        for ident,index,expected in [(14,2,'Flour plus flour equals'),(42,1,'Code order:'),(6,0,'Turns:')]:
             self.open_checkpoint(ident,index);p.locator('#readAloud').tap()
             self.assertIn(expected,p.evaluate('window.capturedReviewSpeech'))
+
+    def test_fun_first_replacements_on_tablet_touch_keep_complete_submissions_and_progress(self):
+        p=self.page;p.set_viewport_size({'width':768,'height':1024});p.clock.install()
+        for ident,index in [(3,0),(14,3),(16,3),(37,2),(8,7)]:
+            data=self.open_checkpoint(ident,index)
+            self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
+            if data['type']=='escape-digital':
+                expect(p.locator('.escape-display')).to_have_count(2)
+                pictures=p.locator('.escape-display').evaluate_all('(els)=>els.map(el=>el.outerHTML)')
+                p.locator('#escapeAnswer').fill(data['answer']);expect(p.locator('#next')).not_to_be_visible()
+                p.reload();expect(p.locator('#escapeAnswer')).to_have_value(data['answer'])
+                self.assertEqual(pictures,p.locator('.escape-display').evaluate_all('(els)=>els.map(el=>el.outerHTML)'))
+            elif data['type']=='sequence':
+                for color in data['answer']:p.locator('.sequence-pad').get_by_role('button',name=color,exact=True).tap()
+                expect(p.locator('#next')).not_to_be_visible();p.reload()
+                expect(p.locator('.sequence-pad button')).to_have_count(5)
+                p.get_by_role('button',name='Check answer',exact=True).tap()
+            elif data['type']=='choice':
+                self.assertNotIn('I wear',p.locator('#puzzleControls').text_content())
+                p.locator('#puzzleControls').get_by_role('button',name=data['answers'][0],exact=True).tap()
+            if data['type']=='sequence':pass
+            elif data['type']=='choice':pass
+            else:self.solve_followup(advance=False)
+            expect(p.locator('#next')).to_be_visible();stars=p.locator('#campaignStars').text_content()
+            p.reload();expect(p.locator('#campaignStars')).to_have_text(stars)
 
 if __name__=='__main__':unittest.main()

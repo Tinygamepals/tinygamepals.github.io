@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const V=require('../../games/legendary-adventurers/variety-puzzles.js'),G=require('../../games/legendary-adventurers/generator.js'),E=require('../../games/legendary-adventurers/engine.js'),H=require('../../games/legendary-adventurers/hint-policy.js'),C=require('../../games/legendary-adventurers/adventure-catalog.js'),{fixture}=require('./bonus-dom-support.cjs'),solve=require('./solve-variety.cjs');
-const dates=[[10,2],[23,2],[37,2]],liars=[[13,3],[15,3],[16,2],[17,2]],paths=[[21,1],[7,2],[16,1],[31,1],[34,1]],poses=[[3,4],[7,6],[10,4],[13,4],[15,4],[8,5]];
+const dates=[[10,2],[23,2]],liars=[[13,3],[15,3],[16,2],[17,2]],paths=[[21,1],[7,2],[16,1],[31,1],[34,1]],poses=[[37,2],[3,4],[7,6],[10,4],[13,4],[15,4],[8,5]];
 function stateAt(id,i){let s=E.fresh();const c=C.campaigns.find(c=>c.id===id);s.active=id;s.runs[id]={version:1,seed:'variety-state-'+id};for(let n=0;n<i;n++)s=E.complete(s,id,n,c.scenes[n].reward);s.positions[id]=i;return s;}
 function puzzle(id,i,seed){const s=E.fresh();s.runs[id]=seed===0?'classic':{version:1,seed:'variety-'+seed};return G.puzzle(s,C.campaigns.find(c=>c.id===id),i,'explorer');}
 function permutations(a){return a.length?a.flatMap((x,i)=>permutations(a.filter((_,j)=>j!==i)).map(row=>[x,...row])):[[]];}

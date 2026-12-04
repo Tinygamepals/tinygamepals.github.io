@@ -563,3 +563,12 @@ answers are cleared only for changed questions; completed answer data is kept.
 The revised window’s givens are a subset of the originals, so older partial
 boards remain playable. New clue tables/equations also work with Read aloud.
 No answer-reveal controls, extra difficulty selector, timers or penalties added.
+
+## Fun-first improvements (v51)
+
+See [the targeted review](FUN_FIRST_REVIEW.md) for leakage findings, ten ranked
+challenge proposals, pacing clusters, the first five replacements and deferred
+work. The first increment reuses circuits, mirrored displays, sequence cards,
+choices and illustrated balance poses. Existing adventure IDs, stars, profiles
+and earned completions stay intact. Browser checks include tablet-size WebKit
+touch emulation; this does not establish physical iPad Safari compatibility.

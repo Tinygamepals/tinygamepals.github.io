@@ -68,3 +68,8 @@
 
 /* Keep panning and pinch zoom; suppress accidental double-tap zoom. */
 html,body{touch-action:manipulation}
+
+/* Floor plates use the same square units as the piece previews. */
+.fit-cell{aspect-ratio:1/1;padding:0}
+/* Equal jug widths and 30px of height per litre; keep their bases aligned. */
+.jug-display{align-items:flex-end}.jug{box-sizing:content-box;width:80px}.jug-large{height:150px}.jug-small{height:90px}

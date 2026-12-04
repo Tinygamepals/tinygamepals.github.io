@@ -311,3 +311,17 @@ inputs when a checkpoint changes; preserve completed answer data too.
 Read-aloud includes the visible equation, table and code-order facts, never
 internal answers. Keep all clues in one place and remove stale repair promises.
 Run reasoning-puzzles.test.cjs with the other Node and mobile checks.
+
+Fun-first v51 supersedes any assumption that harder always means better.
+Preserve fun, natural experiment feedback and breathing room. No difficulty
+quotas, new progression, branching or separate modes. Consult
+FUN_FIRST_REVIEW.md for ranked findings and deferred candidates.
+16:luggage now repairs a generated circuit rather than comparing timetables.
+14:rainbow predicts reverse/recolor spells, with a fixed starting row and full
+submission; sequenceVersion clears only obsolete unfinished answer tokens.
+3:bronze decodes two static mirrored plaques, combined Moon then Sun.
+8:wizard uses evidence rather than a signed confession; keep Professor Quill.
+37:creature-gates-followup-2 is an illustrated balance parade, not date sorting.
+Keep all checkpoint IDs/credit and natural scale/jug/circuit/robot feedback.
+Never add per-cell, per-digit or correct-prefix markers or automatic deductions.
+Physical iPad Safari testing must be reported separately from WebKit emulation.

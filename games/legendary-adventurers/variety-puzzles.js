@@ -6,7 +6,7 @@ const T=load('tiling-puzzles','TilingPuzzles'),A=load('arithmetic-puzzles','Arit
 const tileTargets=new Set(['7:piano','38:dragon-trade-followup-2','40:rune-security-followup-2','33:tower-network-followup-2','18:circuit']);
 const layerTargets={'23:carpet-clues-followup-1':[5,false],'15:power':[6,true],'32:ghost-swap-followup-2':[6,false],'34:stone-bridge-followup-2':[7,false]};
 const viewTargets={'28:color-cauldron-followup-1':'front','39:crystal-reactor-followup-1':'right','37:creature-gates-followup-1':'left','31:frost-fold-followup-2':'back'};
-const dateTargets=new Set(['10:bridge','23:carpet-clues-followup-2','37:creature-gates-followup-2']);
+const dateTargets=new Set(['10:bridge','23:carpet-clues-followup-2']);
 const liarTargets={'13:keeper':3,'15:keeper':4,'16:signal':4,'17:key':5};
 const pathTargets=new Set(['21:lava-crossing-followup-1','7:laser','16:route','31:frost-fold-followup-1','34:stone-bridge-followup-1']);
 const letters={3:['M','Y','T'],7:['M','X','K'],10:['T','Y','X']};
@@ -68,7 +68,8 @@ function adapt(base,c,index,seed){
  const reviewed=R.adapt(base,c,index,seed);if(reviewed!==base)return reviewed;
  const escape=X.adapt(base,c,index,seed);if(escape!==base)return escape;
  const id=c.id+':'+c.scenes[index].id,tier=tiers[c.rating.split(' ')[0]]||0,key=String(seed)+'|'+id+'|variety-v1';let p;
- if(id==='7:books')return makeBooks(key);
+ if(id==='37:creature-gates-followup-2'){const pose=['flamingo','airplane','star'][Math.floor(random(key)()*3)];p={type:'balance-pose',pose,...balanceInstructions[pose],story:'The creatures welcome you with their wonderfully wobbly balancing parade.',prompt:'Join their parade: copy the illustrated pose for 10 seconds. Choose standing or seated, and use a steady chair for support if you like. Wobbling is fine—try again for free.'};}
+ else if(id==='7:books')return makeBooks(key);
  else if(tileTargets.has(id))p={...T.make(key,tier===3),story:'Fit the patterned floor plates to unlock the next part of the adventure.'};
  else if(layerTargets[id])p=L.make(key,...layerTargets[id]);
  else if(viewTargets[id])p=B.make(key,viewTargets[id],tier===3);

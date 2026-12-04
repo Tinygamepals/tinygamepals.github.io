@@ -552,12 +552,13 @@ class BonusMobileTests(unittest.TestCase):
     def test_scored_paths_have_blockers_undo_persistent_points_and_accept_an_optimal_route(self):
         p=self.page
         for ident,index in [(21,1),(7,2),(16,1),(31,1),(34,1)]:
-            data=self.open_checkpoint(ident,index);expect(p.locator('.path-water').first).to_be_disabled()
+            data=self.open_checkpoint(ident,index);expect(p.locator('.path-water').first).to_be_disabled();expect(p.locator('.path-directions button')).to_have_text(['Down ↓','Right →'])
             best=p.evaluate('(p)=>VarietyPuzzles.pathOptimum(p).route',data)
             p.locator(f'[data-path-cell="{best[1]}"]').tap();points=p.locator('.path-points').text_content();p.reload();expect(p.locator('.path-points')).to_have_text(points)
             p.get_by_role('button',name='Undo move',exact=True).tap();expect(p.locator('.path-points')).to_have_text('Points: 0')
             for width in [320,390,768]:
                 p.set_viewport_size({'width':width,'height':844});self.assertFalse(p.evaluate('document.documentElement.scrollWidth > innerWidth + 1'))
+            down=p.get_by_role('button',name='Down ↓',exact=True).bounding_box();right=p.get_by_role('button',name='Right →',exact=True).bounding_box();self.assertLess(down['x'],right['x']);self.assertAlmostEqual(down['y'],right['y'],delta=1)
             self.solve_followup(advance=False);expect(p.locator('#next')).to_be_visible()
 
     def test_letter_poses_show_picture_and_balance_poses_have_a_ten_second_timer(self):
@@ -691,10 +692,18 @@ class BonusMobileTests(unittest.TestCase):
         expect(p.locator('[data-scale-box]')).to_have_count(12)
         p.locator('#heavyBoxAnswer').fill(str(data['heavy']));p.get_by_role('button',name='Check heavier box',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
         p.locator('[data-scale-box="1"]').tap();expect(p.get_by_role('button',name='Weigh boxes',exact=True)).to_be_disabled()
-        p.get_by_role('button',name='Clear pans',exact=True).tap();possible=list(range(1,13))
+        p.get_by_role('button',name='Right pan',exact=True).tap();p.locator('[data-scale-box="2"]').tap();p.get_by_role('button',name='Weigh boxes',exact=True).tap()
+        p.locator('#heavyBoxAnswer').fill('7');p.get_by_role('button',name='Clear pans',exact=True).tap()
+        expect(p.locator('.scale-history li')).to_have_count(0);expect(p.locator('.scale-count')).to_have_text('Weighings used: 0 / 3');expect(p.locator('#heavyBoxAnswer')).to_have_value('')
+        expect(p.get_by_role('button',name='Left pan',exact=True)).to_have_attribute('aria-pressed','true');expect(p.locator('.scale-box-left,.scale-box-right')).to_have_count(0)
+        p.reload();expect(p.get_by_role('button',name='Left pan',exact=True)).to_have_attribute('aria-pressed','true');expect(p.locator('.scale-history li')).to_have_count(0)
+        possible=list(range(1,13))
         while len(possible)>1:
             count=(len(possible)+2)//3;left=possible[:count];right=possible[count:2*count]
-            p.get_by_role('button',name='Clear pans',exact=True).tap();p.get_by_role('button',name='Left pan',exact=True).tap()
+            placed=p.locator('.scale-box-left,.scale-box-right').evaluate_all('(els)=>els.map(el=>el.dataset.scaleBox)')
+            p.get_by_role('button',name='Put aside',exact=True).tap()
+            for number in placed:p.locator(f'[data-scale-box="{number}"]').tap()
+            p.get_by_role('button',name='Left pan',exact=True).tap()
             for number in left:p.locator(f'[data-scale-box="{number}"]').tap()
             p.get_by_role('button',name='Right pan',exact=True).tap()
             for number in right:p.locator(f'[data-scale-box="{number}"]').tap()

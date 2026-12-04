@@ -33,7 +33,7 @@ function renderNew(p,box,api,state,refresh){
   const T=root.TilingPuzzles;state.fit=T.restore(p,state.fit);const fit=state.fit,act=a=>{state.fit=T.act(p,fit,a);refresh();},palette=el('div',undefined,'fit-palette');
   p.pieces.forEach((piece,i)=>{const b=button('',()=>act({kind:'tool',id:piece.id}),'fit-tool');b.setAttribute('data-fit-piece',piece.id);b.setAttribute('aria-pressed',String(fit.tool===piece.id));const shape=T.turn(piece.shape,fit.turns[piece.id]||0),w=Math.max(...shape.map(q=>q[0]))+1,h=Math.max(...shape.map(q=>q[1]))+1,s=picture('Piece '+piece.id,'0 0 '+w*24+' '+h*24);for(const[x,y]of shape)svgNode('rect',{x:x*24+1,y:y*24+1,width:22,height:22,fill:colors[i],stroke:'#355567'},s);b.append(el('strong',piece.id),s,el('small',fit.cells.filter(x=>x===piece.id).length+' / '+piece.shape.length));palette.append(b);});
   const scroll=el('div',undefined,'fit-scroll'),board=el('div',undefined,'fit-board');board.style.setProperty('--fit-columns',String(p.width));board.style.minWidth=(p.width*48+(p.width-1)*4)+'px';fit.cells.forEach((id,i)=>{const b=button(id||'·',()=>act({kind:'paint',index:i}),'fit-cell');b.setAttribute('data-fit-cell',String(i));b.setAttribute('aria-label','Row '+(Math.floor(i/p.width)+1)+', column '+(i%p.width+1)+': '+(id||'empty'));if(id)b.style.background=colors[p.pieces.findIndex(q=>q.id===id)];board.append(b);});scroll.append(board);
-  const erase=button('Erase squares',()=>act({kind:'tool',id:'erase'}));erase.setAttribute('aria-pressed',String(fit.tool==='erase'));const note=el('p',fit.note||'Choose a piece, then tap its squares. Pieces may turn, but not flip.','map-note');note.setAttribute('role','status');box.append(palette,button('Turn selected preview',()=>act({kind:'turn'})),erase,note,scroll,button('Undo',()=>act({kind:'undo'})),button('Reset board',()=>act({kind:'reset'})),button('Check fit',()=>api.check(fit.cells),'primary'));return true;
+  const erase=button('Erase squares',()=>act({kind:'tool',id:'erase'}));erase.setAttribute('aria-pressed',String(fit.tool==='erase'));const note=el('p',fit.note||'Choose a piece, then tap its squares. Pieces may turn, but not flip.','map-note');note.setAttribute('role','status');box.append(palette,button('Rotate selected',()=>act({kind:'turn'})),erase,note,scroll,button('Undo',()=>act({kind:'undo'})),button('Reset board',()=>act({kind:'reset'})),button('Check fit',()=>api.check(fit.cells),'primary'));return true;
  }
  if(p.type==='layer-lift'){
   const order=[];for(const id of Array.isArray(state.removed)?state.removed:[])if(p.objects.some(o=>o.id===id)&&!order.includes(id))order.push(id);state.removed=order;
@@ -86,7 +86,7 @@ function render(p,box,api){
   const undo=button('Undo move',()=>{state.path=path.slice(0,-1);refresh();});undo.disabled=path.length===1;
   const check=button('Check route',()=>api.check(path),'primary');check.disabled=!result.finished;
   box.append(el('p','🍎 +1 · 🍐 +3 · 🧱 −6 · 🌊 cannot cross','path-legend'),points,scroll,el('div',undefined,'path-directions'));
-  box.children[box.children.length-1].append(right,down);box.append(undo,button('Start path again',()=>{state.path=[0];refresh();}),check);return;
+  box.children[box.children.length-1].append(down,right);box.append(undo,button('Start path again',()=>{state.path=[0];refresh();}),check);return;
  }
  if(p.type==='letter-charades'){
   box.append(el('h3','Your letter: '+p.letter),art(p),el('p',p.instruction,'pose-instruction'),button('My friend guessed the letter',()=>api.check({tried:true}),'primary'));return;

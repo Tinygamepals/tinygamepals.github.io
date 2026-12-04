@@ -360,3 +360,12 @@ its existing reset confirmation and scope.
 
 Use touch-action: manipulation for page gestures to suppress double-tap zoom.
 Keep pinch-to-zoom and scrolling; do not add viewport zoom restrictions.
+
+User override v56: in the cupcake scale, Clear pans resets the whole current
+attempt, including both pan selections, all weighing trials, typed guess and
+active tool (Left pan). Keep the same seeded heavy box and earned credit.
+This supersedes the older requirement that Clear pans retain weighing history.
+Put aside can remove selected boxes between weighings without erasing history.
+
+Scored-path direction controls show Down on the left, then Right to its right.
+Keep the same route rules, natural feedback, Undo and saved paths.

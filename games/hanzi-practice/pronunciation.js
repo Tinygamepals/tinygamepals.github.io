@@ -26,6 +26,7 @@ function createPronunciationPractice(readEntries, saveRun) {
   const previous = document.querySelector('#dictation-previous');
   const next = document.querySelector('#dictation-next');
   const repeat = document.querySelector('#dictation-repeat');
+  const resume = document.querySelector('#dictation-resume');
   const edit = document.querySelector('#dictation-edit');
   const checkAnswers = document.querySelector('#check-answers');
   const review = document.querySelector('#dictation-review');
@@ -65,6 +66,7 @@ function createPronunciationPractice(readEntries, saveRun) {
   let pendingExamples;
   let speechRun = 0;
   let dictationTotal = 0;
+  let dictationPaused = false;
   let dictationList = [];
   let utterance;
   let selectedWord;
@@ -151,7 +153,7 @@ function createPronunciationPractice(readEntries, saveRun) {
 
   function updateClue() {
     const word = dictatedWords[position];
-    if (!word) {
+    if (!word || dictationPaused) {
       clue.hidden = true;
       return;
     }
@@ -239,6 +241,8 @@ function createPronunciationPractice(readEntries, saveRun) {
   function resetDictation() {
     remaining = [];
     position = -1;
+    dictationPaused = false;
+    resume.hidden = true;
     clueRun += 1;
     clue.hidden = true;
     previous.hidden = true;
@@ -257,7 +261,7 @@ function createPronunciationPractice(readEntries, saveRun) {
     stopSpeaking();
     if (reset || !dictationTotal) resetDictation();
     const hasDictation = dictationTotal > 0;
-    const showDictation = hasDictation && !dictation.hidden;
+    const showDictation = hasDictation && !dictationPaused && !dictation.hidden;
     listEditor.hidden = showDictation;
     historyPanel.hidden = showDictation;
     message.textContent = '';
@@ -266,7 +270,7 @@ function createPronunciationPractice(readEntries, saveRun) {
 
     const words = readEntries();
     message.textContent = input.validationMessage;
-    if (!hasDictation) next.disabled = !words.length;
+    if (!hasDictation || dictationPaused) next.disabled = !words.length;
     playAll.disabled = !words.length;
     shuffle.disabled = new Set(words).size < 2;
     wordButtons.replaceChildren();
@@ -370,6 +374,10 @@ function createPronunciationPractice(readEntries, saveRun) {
   }
 
   next.addEventListener('click', () => {
+    if (dictationPaused) {
+      if (!readEntries().length) return;
+      resetDictation();
+    }
     if (position < 0) {
       const words = readEntries();
       if (!words.length) return;
@@ -450,8 +458,32 @@ function createPronunciationPractice(readEntries, saveRun) {
   });
   repeat.addEventListener('click', speakDictationWord);
   edit.addEventListener('click', () => {
-    update({ reset: true });
+    if (position >= 0) {
+      dictationPaused = true;
+      progress.textContent = 'Dictation paused.';
+      instructions.hidden = true;
+      clue.hidden = true;
+      previous.hidden = true;
+      repeat.disabled = true;
+      edit.hidden = true;
+      resume.hidden = false;
+      next.textContent = 'Start new dictation';
+      update();
+    } else {
+      update({ reset: true });
+    }
     input.focus();
+  });
+  resume.addEventListener('click', () => {
+    dictationPaused = false;
+    resume.hidden = true;
+    instructions.hidden = false;
+    previous.hidden = false;
+    edit.hidden = false;
+    next.disabled = false;
+    update();
+    playDictationWord();
+    repeat.focus();
   });
   playAll.addEventListener('click', () => {
     saveRun('recognition', readEntries());

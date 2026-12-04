@@ -1,6 +1,6 @@
 (function(root){
 'use strict';
-const shortIDs=[20,24,26,29,30,35,36,41];
+const shortIDs=[24,26,29,30,35,36,41];
 function permutations(a){return a.length?a.flatMap((x,i)=>permutations(a.filter((_,j)=>i!==j)).map(rest=>[x,...rest])):[[]];}
 function order(names,variant=0){const [a,b,c,d]=names,rules=variant?{before:[a,b],pair:[c,d],notFirst:a,last:b}:{first:a,pair:[b,c],apart:[a,d]};const accepts=row=>{const ix=x=>row.indexOf(x);return(!rules.first||row[0]===rules.first)&&(!rules.last||row.at(-1)===rules.last)&&(!rules.notFirst||row[0]!==rules.notFirst)&&(!rules.before||ix(rules.before[0])<ix(rules.before[1]))&&ix(rules.pair[1])===ix(rules.pair[0])+1&&(!rules.apart||Math.abs(ix(rules.apart[0])-ix(rules.apart[1]))!==1);};const valid=permutations(names).filter(accepts);if(valid.length!==1)throw Error('Ambiguous adventure order');return{type:'sequence',fixed:true,prompt:variant?`Arrange ${names.join(', ')}. ${a} is before ${b}, but is not first. ${d} is immediately after ${c}. ${b} is last. Type or tap the order.`:`Arrange ${names.join(', ')}. ${a} is first. ${c} is immediately after ${b}. ${d} cannot stand next to ${a}. Type or tap the order.`,answer:valid[0],solution:valid[0].join(', '),hints:['Place fixed positions first.','Treat the neighboring pair as one block.'],audit:{kind:'order',names,rules}};}
 function memory(items,bank){return{type:'memory',prompt:'Study these travel treasures, then hide them and recall their order. Type or tap the items.',items,answer:items,memoryBank:bank||Array.from(new Set([...items,'key','moon','bell','leaf','cup','star','hat','shell','apple','frog','cake'])),solution:items.join(', '),hints:['Group items into pairs.','Use a silly story.']};}
@@ -32,7 +32,21 @@ function extend(added,content){
  40:[['The garden’s music cards','The window’s song needs its four music cards in order.',order(['Bell','Drum','Flute','Harp'])],['The flower-bed rune seal','Complete the flower-bed number seal for the first concert.',grid()]],
  42:[['The lantern welcome line','Arrange four welcome signs after the matching gardens are ready.',order(['Apple','Berry','Cherry','Date'],1)],['The festival’s number lantern','Use every number card to switch on the final lantern.',expression([2,4,6],16,'(6-2)*4')]]
  };
- for(const c of added){if(shortIDs.includes(c.id))continue;const extra=stages[c.id];if(!extra)throw Error('Missing adventure expansion');c.legacySceneCount=1;c.scenes[0]={...c.scenes[0],after:'The first puzzle is solved. Your new clue leads to '+extra[0][0].toLowerCase()+'.'};extra.forEach(([title,story,puzzle],i)=>c.scenes.push({id:c.reasoningID+'-followup-'+(i+1),title,story,after:i===1?c.ending:'That challenge is complete. One more clue is waiting.',authored:true,reward:0,puzzle}));}
+ for(const c of added){
+ if(c.id===20){
+  c.storyPilot=true;c.legacySceneCount=1;c.guide='Oliver the ghost';c.subtitle='Rescue the invitations and find one unexpected birthday guest.';
+  c.history='Oliver has set out midnight cupcakes, but every chair is empty. “Even the cake is getting lonely!” His birthday invitations have slipped into the Mirror World. Help him find his friends before the candles melt.';
+  c.ending='Bat, Cat, Owl and Frog tumble into the party. Nib stamps his own invitation: GUEST OF HONOUR. Everyone tries the birthday dance. Oliver blows at the candles—but his ghost breath goes straight through them! Nib waves a tiny envelope fan. The candles go out, the cake floats up, and Frog has to eat dessert from the ceiling.';
+  c.scenes[0]={...c.scenes[0],title:'Nobody at the midnight party',story:c.history,after:'The repaired mirror address glows: NIGHT SORTING ROOM. A cat-shaped mailbag darts through the passage. “That bag has my invitations!” Oliver cries. Follow it before it hides.'};
+  const delivery=order(['Bat','Cat','Owl','Frog']);delivery.pilotDelivery=true;delivery.prompt='Deliver Bat’s envelope first. Owl’s goes immediately after Cat’s. Frog’s cannot go next to Bat’s. Tap the guest cards in delivery order.';
+  const chapters=[
+   ['The runaway mailbag','Oliver’s birthday chairs are still empty. The mirror address led to the Night Sorting Room, where his cat-shaped mailbag has squeezed behind a gem-marked cupboard. Find the missing invitations!',{...maze(),prompt:'Guide the paw marker to the gem cupboard. Walls block the way. Plan a route, then check your destination.'},'Behind the cupboard sits Nib, a ghost no bigger than a stamp, hugging the invitations. “If everyone goes to a party, I’ll be alone.” Oliver sits beside him. “Then you’re coming too.”'],
+   ['Invitations for everyone','Nib gives back the envelopes. “I can help deliver them!” The mail tubes need the guests in the right order before they will carry the invitations through the mirror.',delivery,'Whoosh! The tubes send the invitations home. Bat brings candles, Cat brings confetti, Owl brings a cake, and Frog brings a ladder—“You never know.” Nib peeks out. “Will they know how to say hello to a little ghost?”'],
+   ['Nib’s first birthday party','Oliver takes Nib’s tiny hand. “We’ll teach everyone a welcome dance.” The guests gather at the mirror, ready to copy your silliest moves.',{type:'reflection',fixed:true,prompt:'Choose a dance, try it, then tap its name to welcome Nib. Sitting is fine too.',options:['Wiggle like haunted jelly.','Float like a sleepy balloon.','Do a tiny robot shuffle.']},c.ending]
+  ];
+  chapters.forEach(([title,story,puzzle,after],i)=>c.scenes.push({id:'ghost-mirror-followup-'+(i+1),title,story,puzzle,after,authored:true,reward:0}));continue;
+ }
+ if(shortIDs.includes(c.id))continue;const extra=stages[c.id];if(!extra)throw Error('Missing adventure expansion');c.legacySceneCount=1;c.scenes[0]={...c.scenes[0],after:'The first puzzle is solved. Your new clue leads to '+extra[0][0].toLowerCase()+'.'};extra.forEach(([title,story,puzzle],i)=>c.scenes.push({id:c.reasoningID+'-followup-'+(i+1),title,story,after:i===1?c.ending:'That challenge is complete. One more clue is waiting.',authored:true,reward:0,puzzle}));}
  return added;
 }
 const api={shortIDs,extend,permutations};if(typeof module!=='undefined')module.exports=api;else root.AdventureExpansion=api;

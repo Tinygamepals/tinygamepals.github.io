@@ -1,5 +1,19 @@
 # Legendary Adventurers maintenance
 
+Current story-first direction (v54): the user permits expansions, cuts, merges,
+reordering and changed star totals when earned progress is preserved. Historical
+42/149 and fixed-length rules below are superseded. CONTENT_CURATION_PLAN.md
+covers all current adventures and proposed sequencing; only Ghost Post Office
+is implemented now. It has four standard linear checkpoints (152 available
+stars in the current catalog). Preserve its original mirror board and earned
+first star, and use the existing backed-up expansion migration for new chapters.
+Show its opening story on the reasoning screen. Keep all other adventures,
+including Golden Mask/Homecoming, unchanged in this pilot. Do not implement
+proposed mergers or reorderings until this pilot receives gameplay feedback.
+Any later donor retirement needs an explicit stable-ID migration preserving
+earned rewards, boards, partial progress, manual flags and import/export.
+
+
 Preserve the existing 18 campaign definitions, imported Phoenix challenge,
 seeded generator outputs, features and versioned adventure saves. Keep one interleaved 42-adventure catalog, including 24 reasoning adventures.
 Do not create a separate optional-room section or label content by the source

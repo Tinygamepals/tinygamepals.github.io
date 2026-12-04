@@ -10,7 +10,7 @@
 
 .bonus-workbench button{min-width:44px}
 
-.bonus-nav{flex-wrap:wrap}.journey .story-text{font-size:1.05rem;margin:1rem 0 0}#reasoningReplay{margin-bottom:1.5rem}
+.bonus-nav{flex-wrap:wrap}.journey .story-text{font-size:1.05rem;margin:1rem 0 0}#reasoningReplay{margin:0}
 
 .completion-card{max-width:760px;margin:3rem auto;padding:2rem;background:#fff;border:1px solid var(--line);border-radius:24px;box-shadow:0 5px 0 #dce8e1;text-align:center}.completion-card h1{color:var(--green);font-size:clamp(2.2rem,5vw,3.4rem)}.completion-card h2{font-size:1.4rem;line-height:1.5}.completion-card .story-text{font-size:1.1rem}.completion-actions{display:flex;justify-content:center;gap:.8rem;flex-wrap:wrap;margin:1.4rem 0}.completion-tools{display:flex;justify-content:center;gap:1rem;flex-wrap:wrap}.completion-card .ending-stars{font-size:2.3rem}@media(max-width:650px){.completion-card{margin:1.5rem auto;padding:1.3rem}.completion-actions{display:grid}.completion-actions button{width:100%}}
 
@@ -63,3 +63,8 @@
 .icing-tray{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.6rem}.icing-piece{display:flex;flex-direction:column;align-items:center;gap:.25rem;font-size:.8rem;min-width:2.6rem}.icing-swatch{display:inline-block;width:1.6rem;height:1.6rem;border-radius:50% 50% 35% 35%;border:2px solid #35596c;vertical-align:middle}.icing-red{background:#e98988}.icing-blue{background:#8cc8ef}.icing-green{background:#8cd2b5}.icing-yellow{background:#f1d97c}.sequence-pad .icing-swatch{width:1rem;height:1rem;margin-left:.35rem}
 
 .reasoning-facts .icing-reference{display:block}.icing-tray{flex-wrap:nowrap;gap:.25rem}.icing-piece{flex:1;min-width:0;font-size:.7rem}
+
+.bonus-nav{align-items:center}@media(max-width:700px){.bonus-nav button{font-size:.83rem;padding:.6rem .8rem}}
+
+/* Keep panning and pinch zoom; suppress accidental double-tap zoom. */
+html,body{touch-action:manipulation}

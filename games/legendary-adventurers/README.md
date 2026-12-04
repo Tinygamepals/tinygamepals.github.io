@@ -531,3 +531,35 @@ and The Lantern Garden Promise (copper → silver → gold with competing offers
 Children submit the maximum final amount as a number. Whole-bundle leftovers
 matter, and the harder puzzle requires comparing combinations instead of always
 choosing the best rate first. Existing interactive exchange shops remain.
+
+## Full adventure quality review (v50)
+
+Reviewed all **42 adventures and 149 checkpoints** against the family’s feedback.
+Twelve puzzles were strengthened while keeping the catalog and earned progress:
+
+| Adventure / challenge | Improvement |
+| --- | --- |
+| Cursed Carnival / Ferris wheel | Follow a static wheel’s turns to decode three stops. |
+| Mystery Mansion / thief | Combine three clues across five suspects; no signed confession. |
+| Forbidden Magic / thirteenth spell | Infer small/large lantern counts from a total. |
+| Dinosaur Valley / tracks | Find alternating jumps instead of one repeated addition. |
+| Cloud Bakery / oven | Varied mixed-operation three-card targets. |
+| Cloud Bakery / recipe | Visible ingredient equations replace word recall. |
+| Clockwork City / workshop lock | Four-card mixed-operation lock. |
+| Coral Express / tickets | Minimize sealed packs while making an exact total. |
+| Coral Express / luggage | Compare arrival times from a departure board. |
+| Library of Lost Dreams / binding spell | Four-card mixed-operation lock. |
+| Lantern Garden / welcome line | Deduce a three-symbol code instead of recalling eight numbers. |
+| Singing Window | Six givens, rather than twelve, with one validated solution. |
+
+Ordered recall tasks decrease from ten to seven. Keep the recently tuned
+Delivery Checklist, dinosaur nests, Oliver’s keepsakes, easier practice,
+friendly story decisions and cooperative activities. Difficulty stays in the
+existing Explorer / Adventurer / Expert / Legendary system.
+
+All replacements use stable IDs and runtime adapters. Previously earned stars,
+profile names, completion marks and saved positions remain valid. Unfinished
+answers are cleared only for changed questions; completed answer data is kept.
+The revised window’s givens are a subset of the originals, so older partial
+boards remain playable. New clue tables/equations also work with Read aloud.
+No answer-reveal controls, extra difficulty selector, timers or penalties added.

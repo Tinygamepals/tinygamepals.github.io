@@ -63,6 +63,7 @@ function bounded(p){const d=p.data,m=p.mechanic;if(!d||JSON.stringify(d).length>
  if(m==='ordering'&&d.characters.length!==4||m==='reverse_swaps'&&d.final.length!==4||m==='constraint_assignment'&&(d.creatures.length!==4||d.gates.length!==4)||m==='graph_coloring'&&(d.nodes.length>6||d.colors.length>4)||m==='domino_chain'&&d.stones.length>7||m==='latin_grid'&&d.symbols.length!==4||m==='subset_sum'&&d.values.length>12)return false;
  return true;}
 function create(records,existing=[]){return merge(existing,records).map(raw=>{const p=structuredClone(raw);try{const def=definitions[p.id];if(!def)throw Error('No verified rule adapter for this ID.');if(!bounded(p))throw Error('Instance exceeds validated bounds or has an invalid schema.');[p.title,p.tier,p.icon,p.instruction,p.roles]=def;p.guidance=guides[p.id];
+ if(p.id==='rune-security')p.data.grid=[['sun',null,null,null],[null,'star',null,'moon'],[null,null,null,'leaf'],[null,'leaf','moon',null]];
  if(p.id==='crystal-reactor')p.hints=['Choose one crystal, then look for a pair with the remaining energy.','Try 11. Which two other crystals make 13?'];
  const proof=E.solve(p);if(!proof.examples.length||!proof.examples.every(s=>E.validate(p,s)))throw Error('No validated solution.');
  if(['reflection','ordering','reverse_swaps','constraint_assignment','latin_grid','set_deduction','coordinate_decode','fold_unfold','cycle_prediction'].includes(p.mechanic)&&proof.examples.length!==1)throw Error('Deduction instance is ambiguous.');

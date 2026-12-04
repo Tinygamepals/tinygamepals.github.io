@@ -44,8 +44,8 @@ class BonusMobileTests(unittest.TestCase):
     def solve_followup(self,advance=True):
         p=self.page
         data=p.evaluate("""()=>{const s=JSON.parse(localStorage.getItem(AdventureProfiles.keyFor('legendary-adventurers-v1',AdventureProfiles.current().id))),c=AdventureCatalog.campaigns.find(c=>c.id===s.active);return AdventureGenerator.puzzle(s,c,s.positions[c.id]||0,s.difficulty);}""")
-        if data['type'] in ['escape-digital','escape-cipher','escape-punch']:
-            answer=data['answer'] if data['type']=='escape-digital' else p.evaluate('(p)=>p.type==="escape-punch"?EscapePuzzles.punchAnswer(p):EscapePuzzles.cipherAnswer(p)',data)
+        if data['type'] in ['escape-digital','escape-cipher','escape-punch','escape-wheel']:
+            answer=data['answer'] if data['type'] in ['escape-digital','escape-wheel'] else p.evaluate('(p)=>p.type==="escape-punch"?EscapePuzzles.punchAnswer(p):EscapePuzzles.cipherAnswer(p)',data)
             p.locator('#escapeAnswer').fill(answer);p.get_by_role('button',name='Check code',exact=True).tap()
         elif data['type']=='escape-shoes':
             for shoe in sorted(data['shoes'],key=lambda s:s['size']):
@@ -493,7 +493,7 @@ class BonusMobileTests(unittest.TestCase):
 
     def test_number_recall_varies_by_tier_and_supports_review_reload_and_tap_answers(self):
         p=self.page;p.goto(self.base+'#home')
-        for ident,index,count,minimum,maximum in [(9,1,3,1,9),(22,2,6,1,49),(13,1,6,1,49),(32,1,6,10,49),(16,3,6,10,49),(17,1,6,10,49),(42,1,8,10,99)]:
+        for ident,index,count,minimum,maximum in [(9,1,3,1,9),(22,2,6,1,49),(13,1,6,1,49),(32,1,6,10,49),(17,1,6,10,49)]:
             p.evaluate("""({id,index})=>{let s=AdventureEngine.fresh();const c=AdventureCatalog.campaigns.find(c=>c.id===id);s.active=id;s.runs[id]={version:1,seed:'mobile-number-'+id};for(let i=0;i<index;i++)s=AdventureEngine.complete(s,id,i,c.scenes[i].reward);s.positions[id]=index;s.locals[id+':'+index]={hidden:true,cardTokens:['old','word']};localStorage.setItem('legendary-adventurers-v1',JSON.stringify(s));}""",{'id':ident,'index':index})
             p.reload();p.evaluate('(id)=>{location.hash="#adventure-"+id}',ident)
             expect(p.locator('.memory-items')).to_be_visible();expect(p.locator('.memory-items span')).to_have_count(count)
@@ -719,5 +719,42 @@ class BonusMobileTests(unittest.TestCase):
             p.locator('#hint').tap();expect(p.locator('#answer')).to_have_value(str(data['answer']+1))
             p.locator('#answer').fill(str(data['answer']));p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).to_be_visible()
             before=p.locator('#campaignStars').text_content();p.reload();expect(p.locator('#campaignStars')).to_have_text(before)
+
+    def test_quality_review_reasoning_puzzles_keep_visible_clues_and_saved_progress(self):
+        p=self.page
+        targets=[(6,0),(7,4),(8,8),(13,0),(14,1),(14,2),(15,2),(16,0),(16,3),(17,3),(42,1)]
+        for ident,index in targets:
+            data=self.open_checkpoint(ident,index)
+            if (ident,index) in [(14,2),(16,3),(42,1)]:
+                expect(p.locator('.memory-items,.sequence-pad')).to_have_count(0)
+            if data.get('factClues'):expect(p.locator('.reasoning-facts li')).to_have_count(len(data['factClues']))
+            if data.get('clueTable'):
+                expect(p.locator('.reasoning-table tbody tr')).to_have_count(len(data['clueTable']['rows']))
+                for width in [320,390,768]:
+                    p.set_viewport_size({'width':width,'height':844});self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
+            if data['type']=='escape-wheel':
+                picture=p.locator('.escape-wheel').evaluate('(el)=>el.outerHTML');p.locator('#escapeAnswer').fill('999');p.get_by_role('button',name='Check code',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
+                p.reload();expect(p.locator('#escapeAnswer')).to_have_value('999');self.assertEqual(p.locator('.escape-wheel').evaluate('(el)=>el.outerHTML'),picture)
+            elif data['type']=='choice':
+                wrong=next(name for name in data['options'] if name not in data['answers']);p.locator('#puzzleControls').get_by_role('button',name=wrong,exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
+            else:
+                wrong='9'*len(data['answer']) if data['type']=='code' else '9999'
+                p.locator('#answer').fill(wrong);p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
+                p.reload();expect(p.locator('#answer')).to_have_value(wrong)
+            if data['type']=='choice':p.locator('#puzzleControls').get_by_role('button',name=data['answers'][0],exact=True).tap()
+            else:self.solve_followup(advance=False)
+            expect(p.locator('#next')).to_be_visible();stars=p.locator('#campaignStars').text_content();p.reload();expect(p.locator('#campaignStars')).to_have_text(stars)
+
+    def test_expert_window_has_six_givens_and_a_valid_unique_completion(self):
+        p=self.page;p.goto(self.base+'#adventure-40')
+        expect(p.locator('#bonusWidget .bonus-cell:disabled')).to_have_count(6)
+        expect(p.locator('#bonusTier')).to_have_text('Expert 🔥')
+        self.solve('rune-security');p.locator('#bonusCheck').tap();expect(p.locator('#completionScreen')).to_be_visible()
+
+    def test_review_read_aloud_includes_visible_equations_tables_and_wheel_clues(self):
+        p=self.page;p.add_init_script("window.SpeechSynthesisUtterance=function(text){this.text=text};Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{cancel(){},speak(u){window.capturedReviewSpeech=u.text}}});")
+        for ident,index,expected in [(14,2,'Flour plus flour equals'),(16,3,'Departure board'),(42,1,'Code order:'),(6,0,'Turns:')]:
+            self.open_checkpoint(ident,index);p.locator('#readAloud').tap()
+            self.assertIn(expected,p.evaluate('window.capturedReviewSpeech'))
 
 if __name__=='__main__':unittest.main()

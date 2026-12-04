@@ -139,9 +139,10 @@ Mixed-up diary clues appear in A, B, C, D label order, never chronological
 answer order. Preserve the existing seeded label-to-event mapping and answers;
 children sort by tapping the letter cards. Apply to classic saves too.
 
-Seven designated word-memory/order checkpoints now use seeded number recall:
-9:cargo, 22:robot-rescue-followup-2, 13:nests, 32:ghost-swap-followup-1,
-16:luggage, 17:pages and 42:kingdom-split-followup-1. Use the existing adventure
+Five retained checkpoints use seeded number recall:
+9:cargo, 22:robot-rescue-followup-2, 13:nests, 32:ghost-swap-followup-1 and
+17:pages. The later quality review replaces 16:luggage and
+42:kingdom-split-followup-1 with visible reasoning tasks. Use the existing adventure
 tier: Explorer = 3 distinct numbers 1–9; Adventurer = 6 from 1–49 (two single-digit and four double-digit numbers); Expert = 6
 from 10–49; Legendary = 8 from 10–99. Keep other memory/ordering mechanics.
 Preserve original definitions, seeds, checkpoint rewards, profiles and earned
@@ -285,3 +286,28 @@ silver → gold using two competing offers. Keep numbers modest and use leftover
 for reasoning. The Legendary templates must defeat blindly taking the best-rate
 offer first. Render only the normal numeric answer input, with strategy hints
 and no trade buttons. Preserve stable checkpoints and earned completion credit.
+
+Quality review v50 audits all 42 adventures / 149 checkpoints. Runtime adapters
+retain original campaign definitions and all earned credit. New/stronger tasks:
+- 6:wheel: static eight-basket wheel; track three clockwise/counterclockwise
+  turns without simulating the answer. Type a three-digit code.
+- 7:accuse: five suspects and three traits; every pair of clues remains
+  ambiguous, while all three identify the existing story culprit uniquely.
+- 8:thirteenth: infer the count of large lanterns from two sizes and a total.
+- 13:tracks: alternating jumps, explicitly repeating in pairs.
+- 14:oven: three-card mixed-operation targets; 15:lock and 17:spell: four cards.
+  Accept every valid equivalent expression. Targets must require more than
+  multiplication alone or a sequence of only addition/subtraction.
+- 14:recipe: visible ingredient-picture equations; 16:tickets: fewest sealed
+  ticket packs for an exact total; 16:luggage: compare arrival times from a
+  visible departure board; 42:kingdom-split-followup-1: derive a three-symbol
+  code from sum/product/inequality clues. No hiding or recall controls.
+- The Singing Window uses six givens with one certified Latin-grid solution.
+  They are a subset of the old givens, so legacy filled/solved boards and undo
+  histories remain loadable. Do not reset older partial boards.
+Keep delivery/nest recall, Oliver’s keepsakes, friendly story choices, profiles
+and cooperative/physical activities. Clear only obsolete unfinished answer
+inputs when a checkpoint changes; preserve completed answer data too.
+Read-aloud includes the visible equation, table and code-order facts, never
+internal answers. Keep all clues in one place and remove stale repair promises.
+Run reasoning-puzzles.test.cjs with the other Node and mobile checks.

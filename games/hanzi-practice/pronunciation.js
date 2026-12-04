@@ -262,6 +262,7 @@ function createPronunciationPractice(readEntries, saveRun) {
     if (reset || !dictationTotal) resetDictation();
     const hasDictation = dictationTotal > 0;
     const showDictation = hasDictation && !dictationPaused && !dictation.hidden;
+    repeat.hidden = dictationPaused;
     listEditor.hidden = showDictation;
     historyPanel.hidden = showDictation;
     message.textContent = '';

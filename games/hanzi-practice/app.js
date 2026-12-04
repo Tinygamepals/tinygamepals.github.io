@@ -165,7 +165,7 @@ const practiceHistory = createPracticeHistory(words => {
   input.value = words;
   input.focus();
   if (activity.value === 'worksheets') generate(true);
-  else pronunciation.update();
+  else pronunciation.update({ selectedList: activity.value === 'dictation' ? words : undefined });
 }, (words, order, missed, wrongCount) => {
   input.value = words;
   pronunciation.restoreReview(words, order, missed, wrongCount);

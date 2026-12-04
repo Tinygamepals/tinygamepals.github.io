@@ -257,9 +257,10 @@ function createPronunciationPractice(readEntries, saveRun) {
     edit.hidden = true;
   }
 
-  function update({ reset = false } = {}) {
+  function update({ reset = false, selectedList } = {}) {
     stopSpeaking();
-    if (reset || !dictationTotal) resetDictation();
+    const switchedList = selectedList !== undefined && selectedList !== dictationList.join(' ');
+    if (reset || switchedList || !dictationTotal) resetDictation();
     const hasDictation = dictationTotal > 0;
     const showDictation = hasDictation && !dictationPaused && !dictation.hidden;
     repeat.hidden = dictationPaused;

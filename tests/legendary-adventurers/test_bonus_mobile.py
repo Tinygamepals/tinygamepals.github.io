@@ -776,6 +776,11 @@ class BonusMobileTests(unittest.TestCase):
                 p.reload();expect(p.locator('#escapeAnswer')).to_have_value(data['answer'])
                 self.assertEqual(pictures,p.locator('.escape-display').evaluate_all('(els)=>els.map(el=>el.outerHTML)'))
             elif data['type']=='sequence':
+                for width in [320,390,768]:
+                    p.set_viewport_size({'width':width,'height':1024})
+                    ys=p.locator('.icing-piece').evaluate_all('(els)=>els.map(el=>el.getBoundingClientRect().y)')
+                    self.assertEqual(len(ys),5);self.assertLess(max(ys)-min(ys),1)
+                    self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
                 for color in data['answer']:p.locator('.sequence-pad').get_by_role('button',name=color,exact=True).tap()
                 expect(p.locator('#next')).not_to_be_visible();p.reload()
                 expect(p.locator('.sequence-pad button')).to_have_count(5)

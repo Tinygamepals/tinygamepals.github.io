@@ -820,4 +820,37 @@ class BonusMobileTests(unittest.TestCase):
             p.locator('#next').tap();expect(p.locator('#completionScreen')).to_be_visible()
             p.reload();expect(p.locator('#completionScreen')).to_be_visible()
 
+    def test_ghost_story_pilot_has_opening_discoveries_and_a_funny_four_star_ending(self):
+        p=self.page;p.add_init_script("window.SpeechSynthesisUtterance=function(text){this.text=text};Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{cancel(){},speak(u){window.ghostSpeech=u.text}}});")
+        p.goto(self.base+'#adventure-20');expect(p.locator('#bonusStoryScene')).to_be_visible()
+        expect(p.locator('#bonusSceneStory')).to_contain_text('every chair is empty')
+        expect(p.locator('#reasoningStars')).to_have_text('★ 0 / 4')
+        p.locator('#readReasoning').tap();self.assertIn('birthday invitations',p.evaluate('window.ghostSpeech'))
+        for width in [320,768]:
+            p.set_viewport_size({'width':width,'height':1024});self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
+        self.solve('ghost-mirror');p.locator('#bonusCheck').tap()
+        expect(p.locator('#completionStory')).to_contain_text('NIGHT SORTING ROOM');expect(p.locator('#completionStory')).not_to_contain_text('dessert from the ceiling')
+        p.reload();expect(p.locator('#completionStory')).to_contain_text('NIGHT SORTING ROOM')
+        p.locator('#completionNext').tap();expect(p.locator('#sceneTitle')).to_have_text('The runaway mailbag')
+        self.solve_followup(advance=False);expect(p.locator('#feedback')).to_contain_text('Nib');p.locator('#next').tap()
+        expect(p.locator('#sceneTitle')).to_have_text('Invitations for everyone')
+        p.locator('.sequence-pad').get_by_role('button',name='Frog',exact=True).tap();p.reload();expect(p.locator('.card-answer')).to_have_text('Frog')
+        p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
+        p.get_by_role('button',name='Undo',exact=True).tap();self.solve_followup(advance=False)
+        expect(p.locator('#feedback')).to_contain_text('invitations home');p.locator('#next').tap()
+        expect(p.locator('#sceneTitle')).to_have_text('Nib’s first birthday party')
+        p.locator('#puzzleControls').get_by_role('button',name='Float like a sleepy balloon.',exact=True).tap();p.locator('#next').tap()
+        expect(p.locator('#completionStars')).to_have_text('★ 4 / 4');expect(p.locator('#completionStory')).to_contain_text('dessert from the ceiling')
+        p.reload();expect(p.locator('#completionScreen')).to_be_visible();expect(p.locator('#totalStars')).to_have_text('4')
+
+    def test_old_ghost_completion_keeps_its_star_and_board_and_continues_new_chapters(self):
+        p=self.page;p.goto(self.base)
+        source=p.evaluate("""()=>{let s=AdventureEngine.complete(AdventureEngine.fresh(),20,0,3);s.active=20;s.completed=[20];s.positions[20]=1;s.hints['20:0']=2;s.runs[20]={version:1,seed:'old-ghost'};const room=AdventureCatalog.rooms.find(p=>p.id==='ghost-mirror'),board=BonusEngine.session(room);board.state=BonusEngine.solve(room).examples[0];board.solved=true;board.hints=1;const main=JSON.stringify(s),bonus=JSON.stringify({version:1,catalogVersion:2,entries:{'ghost-mirror':board}}),other=JSON.stringify(AdventureEngine.importHistory());localStorage.setItem('legendary-adventurers-v1',main);localStorage.setItem('legendary-adventurers-bonus-v1',bonus);localStorage.setItem('legendary-adventurers-v1:profile:p2',other);return{main,bonus,other};}""")
+        p.reload();p.goto(self.base+'#adventure-20');expect(p.locator('#sceneTitle')).to_have_text('The runaway mailbag');expect(p.locator('#campaignStars')).to_have_text('★ 1 / 4')
+        saved=p.evaluate("JSON.parse(localStorage.getItem('legendary-adventurers-v1'))")
+        self.assertEqual(saved['ledger']['20:0'],3);self.assertEqual(saved['hints']['20:0'],2);self.assertEqual(saved['runs']['20']['seed'],'old-ghost');self.assertNotIn(20,saved['completed'])
+        self.assertEqual(p.evaluate("localStorage.getItem('legendary-adventurers-bonus-v1')"),source['bonus'])
+        self.assertEqual(p.evaluate("localStorage.getItem('legendary-adventurers-v1:profile:p2')"),source['other'])
+        self.assertEqual(p.evaluate("JSON.parse(localStorage.getItem('legendary-adventurers-expanded-progress-backup-v1:profile:p1')).main"),source['main'])
+
 if __name__=='__main__':unittest.main()

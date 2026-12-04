@@ -577,3 +577,15 @@ The v53 follow-up changes only Golden Mask (combine two traces across three
 suspects) and the castle's creative homecoming choice. See the individual
 keep/change decisions in FUN_FIRST_REVIEW.md. Major content changes pause here
 until there is gameplay feedback from the children.
+
+## Story-first pilot (v54)
+
+[Content curation proposal](CONTENT_CURATION_PLAN.md) reviews all current
+adventures, selective future mergers/cuts and a proposed sequence. Only Ghost
+Post Office changes in this release: Oliver's missing birthday invitations lead
+through the unchanged mirror puzzle, a mailbag maze, delivery-order reasoning
+and Nib's silly welcome dance. Each stage advances the same story. The pilot
+has four challenges; the current catalog has 152 available stars. Old mirror
+credit and saved boards remain, with new chapters continuing after the mirror.
+No other adventure, merge or catalog reorder is implemented. Play-test this
+pilot with the child before making further content changes.

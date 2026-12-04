@@ -45,6 +45,9 @@ function createPronunciationPractice(readEntries, saveRun) {
   const readExamples = document.querySelector('#read-examples');
   const readWord = document.querySelector('#read-word');
   const recognitionOptions = document.querySelector('#recognition-options');
+  const dictationOptions = document.querySelector('#dictation-options');
+  const dictationReadWord = document.querySelector('#dictation-read-word');
+  const dictationReadExamples = document.querySelector('#dictation-read-examples');
   const wordDetails = document.querySelector('#pronunciation-details');
   const detailWord = document.querySelector('#pronunciation-word');
   const detailPinyin = document.querySelector('#pronunciation-pinyin');
@@ -179,14 +182,29 @@ function createPronunciationPractice(readEntries, saveRun) {
     }).catch(() => {});
   }
 
+  function speakWithOptions(word, readWordOption, readExamplesOption, getExamples, pending) {
+    const selectedExamples = async () => {
+      if (!readExamplesOption.checked) return [];
+      const examples = getExamples();
+      if (examples.length) return examples;
+      await pending;
+      return readExamplesOption.checked ? getExamples() : [];
+    };
+    if (readWordOption.checked) {
+      speak([word], 0, selectedExamples);
+      return;
+    }
+    stopSpeaking();
+    const run = speechRun;
+    selectedExamples().then(examples => {
+      if (run === speechRun && examples.length) speak(examples);
+    });
+  }
+
   function speakDictationWord() {
     const word = dictatedWords[position];
-    speak([word], 0, async () => {
-      const examples = clueExamples?.get(word) ?? [];
-      if (examples.length) return examples;
-      await pendingExamples;
-      return clueExamples?.get(word) ?? [];
-    });
+    speakWithOptions(word, dictationReadWord, dictationReadExamples,
+      () => clueExamples?.get(word) ?? [], pendingExamples);
   }
 
   function playDictationWord() {
@@ -293,22 +311,7 @@ function createPronunciationPractice(readEntries, saveRun) {
         wordButtons.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false');
         button.setAttribute('aria-pressed', 'true');
         showDetails();
-        const selectedExamples = async () => {
-          if (!readExamples.checked) return [];
-          const examples = examplesByWord?.get(word) ?? [];
-          if (examples.length) return examples;
-          await pending;
-          return readExamples.checked ? (examplesByWord?.get(word) ?? []) : [];
-        };
-        if (readWord.checked) {
-          speak([word], 0, selectedExamples);
-        } else {
-          stopSpeaking();
-          const run = speechRun;
-          selectedExamples().then(examples => {
-            if (run === speechRun && examples.length) speak(examples);
-          });
-        }
+        speakWithOptions(word, readWord, readExamples, () => examplesByWord?.get(word) ?? [], pending);
       });
       return button;
     });
@@ -326,6 +329,7 @@ function createPronunciationPractice(readEntries, saveRun) {
     dictation.hidden = activity !== 'dictation';
     recognition.hidden = activity !== 'recognition';
     recognitionOptions.hidden = recognition.hidden;
+    dictationOptions.hidden = dictation.hidden;
     update();
   }
 

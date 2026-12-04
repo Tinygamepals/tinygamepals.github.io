@@ -122,12 +122,16 @@ class BonusMobileTests(unittest.TestCase):
                 p.locator('#bonusHint').tap()
                 self.solve(room)
                 p.locator('#bonusCheck').tap()
-                expect(p.locator('#completionScreen')).to_be_visible()
-                expect(p.locator('#completionTitle')).to_have_text('Challenge complete!')
-                expect(p.locator('#completionReview')).to_have_count(0)
-                p.reload()
-                expect(p.locator('#completionScreen')).to_be_visible()
-                expect(p.locator('#completionTitle')).to_have_text('Challenge complete!')
+                if room=='ghost-mirror':
+                    expect(p.locator('#completionScreen')).not_to_be_visible();expect(p.locator('#bonusContinue')).to_be_visible()
+                    p.reload();expect(p.locator('#completionScreen')).not_to_be_visible();expect(p.locator('#bonusContinue')).to_be_visible()
+                else:
+                    expect(p.locator('#completionScreen')).to_be_visible()
+                    expect(p.locator('#completionTitle')).to_have_text('Challenge complete!')
+                    expect(p.locator('#completionReview')).to_have_count(0)
+                    p.reload()
+                    expect(p.locator('#completionScreen')).to_be_visible()
+                    expect(p.locator('#completionTitle')).to_have_text('Challenge complete!')
                 expect(p.locator('#completionReview')).to_have_count(0)
                 self.assertFalse(p.evaluate('document.documentElement.scrollWidth > innerWidth + 1'))
     def test_unified_catalog_awards_stars_and_preserves_phoenix(self):
@@ -829,9 +833,11 @@ class BonusMobileTests(unittest.TestCase):
         for width in [320,768]:
             p.set_viewport_size({'width':width,'height':1024});self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
         self.solve('ghost-mirror');p.locator('#bonusCheck').tap()
-        expect(p.locator('#completionStory')).to_contain_text('NIGHT SORTING ROOM');expect(p.locator('#completionStory')).not_to_contain_text('dessert from the ceiling')
-        p.reload();expect(p.locator('#completionStory')).to_contain_text('NIGHT SORTING ROOM')
-        p.locator('#completionNext').tap();expect(p.locator('#sceneTitle')).to_have_text('The runaway mailbag')
+        expect(p.locator('#completionScreen')).not_to_be_visible();expect(p.locator('#bonusSceneStory')).to_contain_text('NIGHT SORTING ROOM');expect(p.locator('#bonusSceneStory')).not_to_contain_text('dessert from the ceiling')
+        p.reload();expect(p.locator('#completionScreen')).not_to_be_visible();expect(p.locator('#bonusSceneStory')).to_contain_text('NIGHT SORTING ROOM')
+        expect(p.locator('#bonusToolbar')).not_to_be_visible();expect(p.locator('#reasoningStars')).to_have_text('★ 1 / 4')
+        p.locator('#readReasoning').tap();self.assertIn('NIGHT SORTING ROOM',p.evaluate('window.ghostSpeech'));self.assertNotIn('Rebuild the image',p.evaluate('window.ghostSpeech'))
+        p.locator('#bonusContinue').tap();expect(p.locator('#sceneTitle')).to_have_text('The runaway mailbag')
         self.solve_followup(advance=False);expect(p.locator('#feedback')).to_contain_text('Nib');p.locator('#next').tap()
         expect(p.locator('#sceneTitle')).to_have_text('Invitations for everyone')
         p.locator('.sequence-pad').get_by_role('button',name='Frog',exact=True).tap();p.reload();expect(p.locator('.card-answer')).to_have_text('Frog')
@@ -840,7 +846,7 @@ class BonusMobileTests(unittest.TestCase):
         expect(p.locator('#feedback')).to_contain_text('invitations home');p.locator('#next').tap()
         expect(p.locator('#sceneTitle')).to_have_text('Nib’s first birthday party')
         p.locator('#puzzleControls').get_by_role('button',name='Float like a sleepy balloon.',exact=True).tap();p.locator('#next').tap()
-        expect(p.locator('#completionStars')).to_have_text('★ 4 / 4');expect(p.locator('#completionStory')).to_contain_text('dessert from the ceiling')
+        expect(p.locator('#completionTitle')).to_have_text('Adventure complete!');expect(p.locator('#completionStars')).to_have_text('★ 4 / 4');expect(p.locator('#completionStory')).to_contain_text('dessert from the ceiling')
         p.reload();expect(p.locator('#completionScreen')).to_be_visible();expect(p.locator('#totalStars')).to_have_text('4')
 
     def test_old_ghost_completion_keeps_its_star_and_board_and_continues_new_chapters(self):
@@ -852,5 +858,22 @@ class BonusMobileTests(unittest.TestCase):
         self.assertEqual(p.evaluate("localStorage.getItem('legendary-adventurers-bonus-v1')"),source['bonus'])
         self.assertEqual(p.evaluate("localStorage.getItem('legendary-adventurers-v1:profile:p2')"),source['other'])
         self.assertEqual(p.evaluate("JSON.parse(localStorage.getItem('legendary-adventurers-expanded-progress-backup-v1:profile:p1')).main"),source['main'])
+
+    def test_reset_adventure_stays_in_top_navigation_and_cancel_preserves_progress(self):
+        p=self.page
+        p.goto(self.base)
+        self.assertEqual(p.evaluate('getComputedStyle(document.documentElement).touchAction'),'manipulation')
+        self.assertEqual(p.evaluate('getComputedStyle(document.body).touchAction'),'manipulation')
+        self.assertNotIn('user-scalable=no',p.locator('meta[name=viewport]').get_attribute('content'))
+        for ident,reset,home,read in [(1,'newPlaythrough','backMap','readAloud'),(19,'reasoningReplay','bonusReturn','readReasoning'),(20,'reasoningReplay','bonusReturn','readReasoning'),(24,'reasoningReplay','bonusReturn','readReasoning')]:
+            p.goto(self.base+'#adventure-'+str(ident));expect(p.locator('#'+reset)).to_be_visible()
+            for width in [320,390,768]:
+                p.set_viewport_size({'width':width,'height':1024})
+                same=p.evaluate("([reset,home,read])=>{const r=document.getElementById(reset),h=document.getElementById(home),v=document.getElementById(read);return r.parentElement===h.parentElement&&r.parentElement===v.parentElement&&r.parentElement.matches('.play-nav,.bonus-nav');}",[reset,home,read]);self.assertTrue(same)
+                self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
+            before=p.evaluate("localStorage.getItem('legendary-adventurers-v1')")
+            p.locator('#'+reset).tap();expect(p.locator('#confirmDialog')).to_be_visible()
+            p.evaluate("document.getElementById('confirmDialog').close('cancel')")
+            self.assertEqual(before,p.evaluate("localStorage.getItem('legendary-adventurers-v1')"))
 
 if __name__=='__main__':unittest.main()

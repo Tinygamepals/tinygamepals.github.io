@@ -350,3 +350,13 @@ circuit repairs / 149 checkpoints; do not default to circuit replacements.
 After this increment, pause major content changes until actual child gameplay
 feedback arrives. Deferred proposals are observations, not an automatic backlog.
 Keep profiles, saves, IDs, seeds, linear progression and architecture unchanged.
+
+Pilot flow correction v55: Ghost Post Office shows the mirror's discovery
+inline with Continue the story, including after reload. Reserve its completion
+card and Adventure complete heading for the end of all chapters. Preserve
+checkpoint credit and solved boards. Reasoning-screen Reset adventure belongs
+in the top nav between Home and Read aloud, matching the story screen; retain
+its existing reset confirmation and scope.
+
+Use touch-action: manipulation for page gestures to suppress double-tap zoom.
+Keep pinch-to-zoom and scrolling; do not add viewport zoom restrictions.

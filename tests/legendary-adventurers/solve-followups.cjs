@@ -10,5 +10,5 @@ function solve(a,c,i){const p=G.puzzle(JSON.parse(a.campaignBytes()),c,i,'explor
  else if(p.type==='rotation'){p.initial.forEach((r,j)=>{for(let n=0;n<(p.answer[j]-r+4)%4;n++)a.$('puzzleControls').querySelectorAll('.tile')[j].click();});click(a,'Check the connection');}
  else throw Error('Unsupported follow-up '+p.type);
  assert.equal(a.$('next').hidden,false,c.id+':'+i);a.$('next').click();}
-function finish(a,c){if(c.scenes.length===1)return;a.$('completionNext').click();for(let i=1;i<c.scenes.length;i++)solve(a,c,i);}
+function finish(a,c){if(c.scenes.length===1)return;a.$(c.storyPilot?'bonusContinue':'completionNext').click();for(let i=1;i<c.scenes.length;i++)solve(a,c,i);}
 module.exports={solve,finish};

@@ -885,4 +885,27 @@ class BonusMobileTests(unittest.TestCase):
             p.evaluate("document.getElementById('confirmDialog').close('cancel')")
             self.assertEqual(before,p.evaluate("localStorage.getItem('legendary-adventurers-v1')"))
 
+    def test_floor_cells_are_square_and_jug_sizes_match_capacity(self):
+        p=self.page
+        for ident,index in [(7,3),(33,2),(18,1)]:
+            self.open_checkpoint(ident,index)
+            for width in [320,390,768,1024]:
+                p.set_viewport_size({'width':width,'height':1024})
+                boxes=p.locator('[data-fit-cell]').evaluate_all('(els)=>els.map(el=>{const b=el.getBoundingClientRect();return{w:b.width,h:b.height}})')
+                self.assertTrue(len(boxes)>=20)
+                for box in boxes:self.assertAlmostEqual(box['w'],box['h'],delta=1);self.assertGreaterEqual(box['w'],48)
+                self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
+        for ident,index in [(8,2),(25,1),(38,1)]:
+            self.open_checkpoint(ident,index)
+            for width in [320,390,768]:
+                p.set_viewport_size({'width':width,'height':1024})
+                big=p.locator('.jug-large').bounding_box();small=p.locator('.jug-small').bounding_box()
+                self.assertGreater(big['height'],small['height']);self.assertAlmostEqual(big['width'],small['width'],delta=1)
+                self.assertAlmostEqual(big['y']+big['height'],small['y']+small['height'],delta=1)
+                self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
+            p.evaluate("""()=>{const s=JSON.parse(localStorage.getItem('legendary-adventurers-v1'));s.locals[s.active+':'+s.positions[s.active]].jugs=[1,1];localStorage.setItem('legendary-adventurers-v1',JSON.stringify(s));}""");p.reload()
+            p.wait_for_timeout(250)
+            heights=p.locator('.jug .water').evaluate_all('(els)=>els.map(el=>el.getBoundingClientRect().height)');self.assertAlmostEqual(heights[0],heights[1],delta=1)
+            expect(p.locator('.jug-large strong')).to_have_text('1 L');expect(p.locator('.jug-small strong')).to_have_text('1 L')
+
 if __name__=='__main__':unittest.main()

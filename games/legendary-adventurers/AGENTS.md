@@ -369,3 +369,8 @@ Put aside can remove selected boxes between weighings without erasing history.
 
 Scored-path direction controls show Down on the left, then Right to its right.
 Keep the same route rules, natural feedback, Undo and saved paths.
+
+Visual proportions v57: floor-board cells stay square at all viewport widths,
+matching piece previews. The 5L/3L jugs have equal widths, bottom-aligned bases
+and different heights proportional to capacity. Keep water-level fractions,
+controls and saved state unchanged.

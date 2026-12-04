@@ -51,3 +51,54 @@ Four Gate Festival now finishes deduction → side-view observation → physical
 Automated checks cover generated instances, valid and invalid submissions, complete-plan validation, seed stability, unchanged legacy credit, profile isolation, refresh persistence, free retries, timers and navigation. Existing suites cover the retained scale, jug, robot, circuit, magic-square, memory and layer behavior. New mirror/icing/circuit generation is checked across 100 seeds.
 
 Browser regression checks include Chromium and WebKit touch input, with the five changed checkpoints also exercised at 768 × 1024. This is tablet-size headless emulation, **not testing on a physical iPad or iPad Safari**. Real-device testing and child play-testing remain useful follow-up evidence; do not claim either was performed here.
+
+## Small follow-up (v53) — pause for child play feedback
+
+Only two checkpoints change in this increment:
+
+- **Golden Mask (8:wizard):** keep the existing choice UI and Professor Quill
+  ending. Add Dr Finch and a three-person notebook. Golden feathers match Quill
+  and Finch; violet ink matches Quill and Moss. Only both traces together identify
+  Quill. All suspects remain selectable; hints suggest combining evidence without
+  naming or eliminating anyone. Reuse the existing table and choice controls.
+- **Two Glowing Portals (3:portal):** the homeward portal is already open. Choose
+  a paper-star shower, squeaky trumpets or ghost footprints to welcome the family.
+  All three are valid, using the existing reflection-choice UI. The same checkpoint,
+  star and homecoming remain. This gives the castle a short creative ending after
+  its reasoning, recall and physical activities; it does not branch progression.
+
+### Individual decisions on the five deferred proposals
+
+| Candidate | Decision in this increment | Reason |
+| --- | --- | --- |
+| Star Chart Lock | Keep | Its complete-code deduction is sound and gives a different task from the preceding tiling. Replacing it with another spatial widget has no clear benefit without child feedback. The observatory remains a pacing concern to observe. |
+| Workshop Number Lock | Keep | Make-a-target expressions retain experimentation and multiple valid solutions. Clockwork City already includes layers, liar deduction and a physical finale. Monitor the demanding stretch rather than replacing a working lock speculatively. |
+| Scattered Dream Pages | Keep | This is the only recall task in its adventure, between mirror reading and liar deduction. Children may enjoy that change of pace. Wait for feedback on the six-number recall before changing it. |
+| Hotel’s Signposts | Keep | Only two date-sorting checkpoints remain in the entire catalog. This one follows spatial layer planning, so its mechanic differs from its neighbors. The weak story connection alone does not justify another replacement yet. |
+| Two Glowing Portals | Implement the creative welcome | A clear small benefit: remove a foregone moral answer and add playful expression at the ending using existing controls, without adding another reasoning demand. |
+
+These decisions replace the earlier blanket “weakest” ranking with a more
+selective assessment; they are still design judgments, not child-test findings.
+
+### Mechanic and pacing check
+
+Runtime inventory at v53: four circuit-repair checkpoints out of 149
+(22:robot-rescue-followup-1, 8:circuit, 33:tower-network-followup-1, 16:luggage).
+None are adjacent within the same adventure. Keep Luggage Parade; add no circuits
+in this increment. There are seven recall checkpoints and two date sorts. These
+counts are descriptive, not quotas: context, actual constraints and children's
+responses matter more than equalizing totals. Keep Welcome Procession and other
+physical/creative breaks. Do not make every challenge demanding.
+
+The original natural-feedback and full-submission rules remain in force. No
+storage/schema changes, new modes, progression changes or automatic deductions.
+Existing profiles, seeds, partial positions, hints and earned credit remain.
+Validation includes independent single-clue ambiguity checks, combined-clue
+uniqueness, every creative option, wrong-answer retry, refresh, legacy credit and
+profile isolation, alongside the existing regression/build suites. Touch checks
+use Chromium/WebKit, including tablet-size emulation; physical iPad Safari remains
+unverified.
+
+**Pause major content changes after this increment until the children have
+played and provided feedback.** Keep the remaining candidates as observations,
+not an automatic implementation queue. Bug fixes may continue as needed.

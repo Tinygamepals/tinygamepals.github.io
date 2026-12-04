@@ -325,3 +325,14 @@ submission; sequenceVersion clears only obsolete unfinished answer tokens.
 Keep all checkpoint IDs/credit and natural scale/jug/circuit/robot feedback.
 Never add per-cell, per-digit or correct-prefix markers or automatic deductions.
 Physical iPad Safari testing must be reported separately from WebKit emulation.
+
+Small follow-up v53: Golden Mask has three suspects; each single trace matches
+two suspects and both identify Professor Quill. Reuse the choice UI/table, leave
+all candidates available, and never name suspects in hints. Midnight Castle's
+portal is a three-option creative homecoming using reflection choices; all are
+valid, with the same checkpoint/star and ending. Keep the other four deferred
+puzzles, Luggage Parade and Welcome Procession. Runtime inventory has four
+circuit repairs / 149 checkpoints; do not default to circuit replacements.
+After this increment, pause major content changes until actual child gameplay
+feedback arrives. Deferred proposals are observations, not an automatic backlog.
+Keep profiles, saves, IDs, seeds, linear progression and architecture unchanged.

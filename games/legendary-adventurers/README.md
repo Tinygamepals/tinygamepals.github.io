@@ -572,3 +572,8 @@ work. The first increment reuses circuits, mirrored displays, sequence cards,
 choices and illustrated balance poses. Existing adventure IDs, stars, profiles
 and earned completions stay intact. Browser checks include tablet-size WebKit
 touch emulation; this does not establish physical iPad Safari compatibility.
+
+The v53 follow-up changes only Golden Mask (combine two traces across three
+suspects) and the castle's creative homecoming choice. See the individual
+keep/change decisions in FUN_FIRST_REVIEW.md. Major content changes pause here
+until there is gameplay feedback from the children.

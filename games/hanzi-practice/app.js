@@ -193,10 +193,7 @@ document.querySelector('#clear-characters').addEventListener('click', () => {
   input.dispatchEvent(new Event('input', { bubbles: true }));
   input.focus();
 });
-input.addEventListener('input', () => {
-  if (activity.value === 'worksheets') readEntries();
-  else pronunciation.update();
-});
+input.addEventListener('input', () => pronunciation.update({ reset: true }));
 activity.addEventListener('change', updateActivity);
 worksheetMode.addEventListener('change', () => {
   updateWorksheetMode();

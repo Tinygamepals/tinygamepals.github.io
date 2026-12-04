@@ -213,7 +213,7 @@ function createPronunciationPractice(readEntries, saveRun) {
     progress.textContent = `Word ${position + 1} of ${dictationTotal}`;
     previous.disabled = position === 0;
     next.textContent = position + 1 < dictationTotal ? 'Next word' : 'Finish';
-    repeat.disabled = false;
+    repeat.hidden = false;
     updateClue();
     speakDictationWord();
   }
@@ -253,7 +253,7 @@ function createPronunciationPractice(readEntries, saveRun) {
     instructions.hidden = false;
     progress.textContent = '';
     next.textContent = 'Start dictation';
-    repeat.disabled = true;
+    repeat.hidden = true;
     edit.hidden = true;
   }
 
@@ -263,7 +263,6 @@ function createPronunciationPractice(readEntries, saveRun) {
     if (reset || switchedList || !dictationTotal) resetDictation();
     const hasDictation = dictationTotal > 0;
     const showDictation = hasDictation && !dictationPaused && !dictation.hidden;
-    repeat.hidden = dictationPaused;
     listEditor.hidden = showDictation;
     historyPanel.hidden = showDictation;
     message.textContent = '';
@@ -354,7 +353,7 @@ function createPronunciationPractice(readEntries, saveRun) {
     clueRun += 1;
     clue.hidden = true;
     previous.hidden = true;
-    repeat.disabled = true;
+    repeat.hidden = true;
     next.textContent = 'Start again';
     checkAnswers.hidden = false;
   }
@@ -466,7 +465,7 @@ function createPronunciationPractice(readEntries, saveRun) {
       instructions.hidden = true;
       clue.hidden = true;
       previous.hidden = true;
-      repeat.disabled = true;
+      repeat.hidden = true;
       edit.hidden = true;
       resume.hidden = false;
       next.textContent = 'Start new dictation';

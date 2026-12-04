@@ -22,3 +22,29 @@ test('the Expert rune window has six compatible givens, one solution and keeps o
  const {p:mask}=at(8,7);assert(!mask.story.includes('I wear'));assert(mask.story.includes('violet ink'));assert(E.validate(mask,'Professor Quill'));
  for(const[id,i]of [[3,0],[14,3],[16,3],[37,2],[8,7]]){const{s,c,p}=at(id,i);const a=fixture({main:s,hash:'#adventure-'+id});if(p.type==='rotation'){p.initial.forEach((r,j)=>{for(let n=0;n<(4-r)%4;n++)a.$('puzzleControls').querySelectorAll('.tile')[j].click();});assert(a.$('next').hidden);click(a,'Check the connection');}else if(p.type==='sequence'){for(const x of p.answer)click(a,x);assert(a.$('next').hidden);click(a,'Check answer');}else if(p.type==='choice')click(a,p.answers[0]);else solve(a,p);assert(!a.$('next').hidden,id+':'+i);assert.equal(E.stars(JSON.parse(a.campaignBytes()),id),i+1);const old=E.complete(s,id,i,c.scenes[i].reward),b=fixture({main:old,hash:'#adventure-'+id});assert.deepEqual(JSON.parse(b.campaignBytes()).ledger,old.ledger);}
  });
+
+test('Golden Mask needs both clues, keeps every suspect available, and preserves old credit',()=>{
+ const orders=new Set();
+ for(let seed=0;seed<60;seed++){
+  const {s,c,p}=at(8,7,'mask-'+seed);if(seed===0)s.runs[8]='classic';const q=G.puzzle(s,c,7,'explorer'),rows=q.clueTable.rows;
+  assert.equal(q.type,'choice');assert.equal(rows.length,3);assert.equal(rows.filter(row=>row[1]==='Golden feathers').length,2);assert.equal(rows.filter(row=>row[2]==='Violet ink').length,2);
+  assert.deepEqual(rows.filter(row=>row[1]==='Golden feathers'&&row[2]==='Violet ink').map(row=>row[0]),q.answers);
+  assert.deepEqual([...q.options].sort(),rows.map(row=>row[0]).sort());orders.add(q.options.join('|'));
+  for(const hint of H.hints(q))for(const name of q.options)assert(!hint.includes(name));
+  assert.deepEqual(G.puzzle(s,c,7,'explorer'),q);
+ }
+ assert.equal(orders.size,6);
+ for(const name of ['Teacher Moss','Dr Finch']){
+  const {s,c,p}=at(8,7),a=fixture({main:s,hash:'#adventure-8',extraStorage:{'legendary-adventurers-v1:profile:p2':'keep-other-profile'}}),before=E.stars(s);
+  click(a,name);assert(a.$('next').hidden);assert.equal(E.stars(JSON.parse(a.campaignBytes())),before);
+  const buttons=a.$('puzzleControls').querySelectorAll('.choice');assert.equal(buttons.length,3);assert(buttons.every(b=>!b.disabled));
+  click(a,'Professor Quill');const saved=JSON.parse(a.campaignBytes());assert(!a.$('next').hidden);assert.equal(E.stars(saved),before+1);assert.equal(saved.ledger['8:7'],c.scenes[7].reward);assert.equal(saved.runs[8].seed,s.runs[8].seed);assert.equal(a.store.get('legendary-adventurers-v1:profile:p2'),'keep-other-profile');
+  const old=E.complete(s,8,7,c.scenes[7].reward);old.locals['8:7']={text:'legacy answer',hints:1};const b=fixture({main:old,hash:'#adventure-8'}),restored=JSON.parse(b.campaignBytes());assert.deepEqual(restored.ledger,old.ledger);assert.deepEqual(restored.locals['8:7'],old.locals['8:7']);
+ }
+});
+
+test('Midnight Castle ends in a free creative choice with the same checkpoint and completion',()=>{
+ const {s,c,p}=at(3,5);assert.equal(p.type,'reflection');assert.equal(p.options.length,3);assert(p.story.includes('go home together'));assert(!p.prompt.includes('Which portal'));assert.deepEqual(at(3,5,'other-seed').p,p);
+ for(const option of p.options){assert(E.validate(p,option));const a=fixture({main:s,hash:'#adventure-3'});assert(!a.$('answer'));click(a,option);assert(!a.$('next').hidden);let saved=JSON.parse(a.campaignBytes());assert.equal(E.stars(saved,3),6);assert.equal(saved.runs[3].seed,s.runs[3].seed);a.$('next').click();saved=JSON.parse(a.campaignBytes());assert(saved.completed.includes(3));const b=fixture({main:saved,hash:'#adventure-3'});assert.equal(E.stars(JSON.parse(b.campaignBytes()),3),6);assert(!b.$('completionScreen').hidden);}
+ const old=E.complete(s,3,5,c.scenes[5].reward);old.locals['3:5']={text:'B'};const a=fixture({main:old,hash:'#adventure-3'});assert.deepEqual(JSON.parse(a.campaignBytes()).ledger,old.ledger);assert.equal(JSON.parse(a.campaignBytes()).locals['3:5'].text,'B');
+});

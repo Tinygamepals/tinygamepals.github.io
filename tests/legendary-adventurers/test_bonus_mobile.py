@@ -794,4 +794,30 @@ class BonusMobileTests(unittest.TestCase):
             expect(p.locator('#next')).to_be_visible();stars=p.locator('#campaignStars').text_content()
             p.reload();expect(p.locator('#campaignStars')).to_have_text(stars)
 
+    def test_small_followup_mask_combines_clues_and_homecoming_accepts_each_choice(self):
+        p=self.page;p.set_viewport_size({'width':768,'height':1024})
+        data=self.open_checkpoint(8,7);before=p.locator('#campaignStars').text_content()
+        expect(p.locator('.reasoning-table tbody tr')).to_have_count(3)
+        choices=p.locator('#puzzleControls .choice');expect(choices).to_have_count(3)
+        notebook=p.locator('.reasoning-table').inner_text()
+        for wrong in ['Teacher Moss','Dr Finch']:
+            p.locator('#puzzleControls').get_by_role('button',name=wrong,exact=True).tap()
+            expect(p.locator('#next')).not_to_be_visible();expect(p.locator('#campaignStars')).to_have_text(before)
+            self.assertEqual(p.locator('.reasoning-table').inner_text(),notebook)
+            for name in data['options']:expect(p.locator('#puzzleControls').get_by_role('button',name=name,exact=True)).to_be_enabled()
+        p.locator('#hint').tap();p.locator('#hint').tap()
+        for name in data['options']:self.assertNotIn(name,p.locator('#hintArea').inner_text())
+        p.reload();expect(choices).to_have_count(3)
+        p.locator('#puzzleControls').get_by_role('button',name='Professor Quill',exact=True).tap()
+        expect(p.locator('#next')).to_be_visible();stars=p.locator('#campaignStars').text_content();p.reload();expect(p.locator('#campaignStars')).to_have_text(stars)
+        data=self.open_checkpoint(3,5)
+        for option in data['options']:
+            self.open_checkpoint(3,5);expect(p.locator('#answer')).to_have_count(0)
+            for width in [320,768]:
+                p.set_viewport_size({'width':width,'height':1024});self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
+            p.locator('#puzzleControls').get_by_role('button',name=option,exact=True).tap()
+            expect(p.locator('#next')).to_be_visible();expect(p.locator('#campaignStars')).to_have_text('★ 6 / 6')
+            p.locator('#next').tap();expect(p.locator('#completionScreen')).to_be_visible()
+            p.reload();expect(p.locator('#completionScreen')).to_be_visible()
+
 if __name__=='__main__':unittest.main()

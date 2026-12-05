@@ -2,7 +2,7 @@
 'use strict';
 const V=root.VarietyPuzzles,types=[...root.EscapePuzzles.types,'tile-fit','layer-lift','tower-view','word-detective','date-sort','one-liar','score-path','letter-charades','balance-pose'];
 function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
-function button(text,action,cls='secondary'){const b=el('button',text,cls);b.type='button';b.addEventListener('click',action);return b;}
+function button(text,action,cls='secondary'){const b=el('button',root.AdventureUI.label(text),cls);b.type='button';b.addEventListener('click',action);return b;}
 function art(p,seated=false){
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 220 240');svg.setAttribute('role','img');svg.setAttribute('aria-label',seated?'Seated version of '+p.name:p.type==='letter-charades'?'Body pose illustrating letter '+p.letter:p.name+' illustration');svg.classList.add('pose-illustration');
  function shape(tag,attrs){const n=document.createElementNS(ns,tag);for(const [key,value]of Object.entries(attrs))n.setAttribute(key,String(value));svg.append(n);return n;}

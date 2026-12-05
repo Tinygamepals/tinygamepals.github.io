@@ -1,5 +1,14 @@
 # Legendary Adventurers maintenance
 
+Current v67 shared-UI scope: both engines use equivalent adventure/story/panel
+structures and shared typography/spacing/actions. Puzzle engines, all data,
+metadata, saves, rewards and Undo scopes stay unchanged. Wide layout is selected
+by puzzle needs, not engine. Use AdventureUI for canonical labels and moving
+existing controls into shared action groups; keep submit buttons associated
+with their original forms. No new Undo/reset mechanics, guides or redesign.
+Preserve encoded board colors and readable solved boards. Publish after tests.
+
+
 Catalog metadata is now canonical in adventure-catalog.js, keyed by stable ID
 with the exact v66 mapping. Display records are cloned; original campaign/room
 names and scene IDs stay intact. byRoom returns the canonical display record.

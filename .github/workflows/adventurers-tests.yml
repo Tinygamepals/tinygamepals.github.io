@@ -35,6 +35,7 @@ jobs:
       - run: node tests/legendary-adventurers/multi-profile-files.test.cjs
       - run: node tests/legendary-adventurers/profiles.test.cjs
       - run: node tests/legendary-adventurers/profile-app.test.cjs
+      - run: node tests/legendary-adventurers/adventure-ui.test.cjs
       - run: node tests/legendary-adventurers/app.test.cjs
       - run: node tests/legendary-adventurers/hint-policy.test.cjs
       - run: node tests/legendary-adventurers/bonus.test.cjs

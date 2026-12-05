@@ -1,7 +1,7 @@
 {
   "opening": "Coral’s shell-phone rings.\n\n“Help! My throne is stuck on the ceiling!” cries the queen.\n\nCoral grabs her flying camera to find the palace entrance and investigate.",
   "after1": "Coral finds the entrance and swims inside. Chairs and tables are floating!\n\nInspector Clack dangles from a chandelier.\n\n“Well, this is awkward!”\n\nCoral spots an upside-down crab portrait with a fresh blue smear beneath it.",
-  "after3": "The message leads Coral to the SEA cupboard. Inside is a magical turning machine that can turn either a picture or an entire building.\n\nIts switch has two settings: TURN PORTRAIT and TURN PALACE.\n\nA fallen picture hook has pushed the switch to TURN PALACE and become stuck there.\n\n“So that’s why everything is upside down!” says Coral.\n\nShe reaches for the switch, but the machine wobbles. Its coral support is broken. She must repair it before moving the switch.",
+  "after3": "Inside the SEA cupboard, Coral finds a magical machine that can turn pictures or buildings.\n\nA fallen hook has jammed its switch on TURN PALACE instead of TURN PORTRAIT!\n\nCoral must repair the machine’s broken support before moving the switch.",
   "counting": "How many cubes are in your repaired support? Remember to count the hidden cubes too.",
   "camera": "Coral photographs the towers from above. Tap every square where a tower would appear."
 }

@@ -1,0 +1,1014 @@
+[
+  {
+    "id": 1,
+    "icon": "🏝️",
+    "rating": "Explorer",
+    "max": 5,
+    "checkpoints": [
+      [
+        "pattern",
+        2
+      ],
+      [
+        "fruit",
+        2
+      ],
+      [
+        "birthday",
+        1
+      ]
+    ]
+  },
+  {
+    "id": 19,
+    "icon": "🧩",
+    "rating": "Explorer",
+    "tier": "Explorer",
+    "max": 3,
+    "reasoningID": "rune-floor",
+    "checkpoints": [
+      [
+        "rune-floor",
+        3
+      ],
+      [
+        "rune-floor-followup-1",
+        0
+      ],
+      [
+        "rune-floor-followup-2",
+        0
+      ]
+    ]
+  },
+  {
+    "id": 20,
+    "icon": "🪞",
+    "rating": "Explorer",
+    "tier": "Explorer",
+    "max": 3,
+    "reasoningID": "ghost-mirror",
+    "checkpoints": [
+      [
+        "ghost-mirror",
+        3
+      ],
+      [
+        "ghost-mirror-followup-1",
+        0
+      ],
+      [
+        "ghost-mirror-followup-2",
+        0
+      ],
+      [
+        "ghost-mirror-followup-3",
+        0
+      ]
+    ]
+  },
+  {
+    "id": 2,
+    "icon": "🧪",
+    "rating": "Adventurer",
+    "max": 6,
+    "checkpoints": [
+      [
+        "cure",
+        2
+      ],
+      [
+        "robot",
+        1
+      ],
+      [
+        "make24",
+        2
+      ],
+      [
+        "count",
+        1
+      ]
+    ]
+  },
+  {
+    "id": 21,
+    "icon": "🌋",
+    "rating": "Adventurer",
+    "tier": "Adventurer",
+    "max": 3,
+    "reasoningID": "lava-crossing",
+    "checkpoints": [
+      [
+        "lava-crossing",
+        3
+      ],
+      [
+        "lava-crossing-followup-1",
+        0
+      ],
+      [
+        "lava-crossing-followup-2",
+        0
+      ]
+    ]
+  },
+  {
+    "id": 3,
+    "icon": "🏰",
+    "rating": "Adventurer",
+    "max": 7,
+    "checkpoints": [
+      [
+        "bronze",
+        1
+      ],
+      [
+        "silver",
+        2
+      ],
+      [
+        "wisdom",
+        1
+      ],
+      [
+        "friend",
+        1
+      ],
+      [
+        "unity",
+        1
+      ],
+      [
+        "portal",
+        1
+      ]
+    ]
+  },
+  {
+    "id": 22,
+    "icon": "🤖",
+    "rating": "Adventurer",
+    "tier": "Adventurer",
+    "max": 3,
+    "reasoningID": "robot-rescue",
+    "checkpoints": [
+      [
+        "robot-rescue",
+        3
+      ],
+      [
+        "robot-rescue-followup-1",
+        0
+      ],
+      [
+        "robot-rescue-followup-2",
+        0
+      ]
+    ]
+  },
+  {
+    "id": 4,
+    "icon": "🐙",
+    "rating": "Explorer",
+    "max": 10,
+    "checkpoints": [
+      [
+        "shells",
+        3
+      ],
+      [
+        "rescue",
+        3
+      ],
+      [
+        "path",
+        3
+      ],
+      [
+        "dragon",
+        1
+      ]
+    ]
+  },
+  {
+    "id": 23,
+    "icon": "🗝️",
+    "rating": "Adventurer",
+    "tier": "Adventurer",
+    "max": 3,
+    "reasoningID": "carpet-clues",
+    "checkpoints": [
+      [
+        "carpet-clues",
+        3
+      ],
+      [
+        "carpet-clues-followup-1",
+        0
+      ],
+      [
+        "carpet-clues-followup-2",
+        0
+      ]
+    ]
+  },
+  {
+    "id": 24,
+    "icon": "🪸",
+    "rating": "Adventurer",
+    "tier": "Adventurer",
+    "max": 9,
+    "reasoningID": "sky-castle",
+    "checkpoints": [
+      [
+        "sky-castle",
+        3
+      ],
+      [
+        "portrait-traces",
+        0
+      ],
+      [
+        "star-chart",
+        3
+      ],
+      [
+        "temple-blocks",
+        3
+      ],
+      [
+        "palace-safety-order",
+        0
+      ]
+    ]
+  },
+  {
+    "id": 5,
+    "icon": "🍭",
+    "rating": "Adventurer",
+    "max": 10,
+    "checkpoints": [
+      [
+        "candies",
+        2
+      ],
+      [
+        "memory",
+        3
+      ],
+      [
+        "rainbow",
+        3
+      ],
+      [
+        "party",
+        2
+      ]
+    ]
+  },
+  {
+    "id": 25,
+    "icon": "🛒",
+    "rating": "Adventurer",
+    "tier": "Adventurer",
+    "max": 3,
+    "reasoningID": "goblin-market",
+    "checkpoints": [
+      [
+        "goblin-market",
+        3
+      ],
+      [
+        "goblin-market-followup-1",
+        0
+      ],
+      [
+        "goblin-market-followup-2",
+        0
+      ]
+    ]
+  },
+  {
+    "id": 6,
+    "icon": "🎡",
+    "rating": "Expert 🔥",
+    "max": 15,
+    "checkpoints": [
+      [
+        "wheel",
+        3
+      ],
+      [
+        "marbles",
+        3
+      ],
+      [
+        "diary",
+        3
+      ],
+      [
+        "key",
+        3
+      ],
+      [
+        "friendship",
+        3
+      ]
+    ]
+  },
+  {
+    "id": 26,
+    "icon": "⚖️",
+    "rating": "Adventurer",
+    "tier": "Adventurer",
+    "max": 3,
+    "reasoningID": "dragon-scale",
+    "checkpoints": [
+      [
+        "dragon-scale",
+        3
+      ]
+    ]
+  },
+  {
+    "id": 7,
+    "icon": "🔎",
+    "rating": "Expert 🔥",
+    "max": 20,
+    "checkpoints": [
+      [
+        "books",
+        3
+      ],
+      [
+        "cupcakes",
+        3
+      ],
+      [
+        "laser",
+        4
+      ],
+      [
+        "piano",
+        3
+      ],
+      [
+        "accuse",
+        3
+      ],
+      [
+        "pedestal",
+        2
+      ],
+      [
+        "charades",
+        2
+      ]
+    ]
+  },
+  {
+    "id": 27,
+    "icon": "🎪",
+    "rating": "Adventurer",
+    "tier": "Adventurer",
+    "max": 3,
+    "reasoningID": "carnival-parade",
+    "checkpoints": [
+      [
+        "carnival-parade",
+        3
+      ],
+      [
+        "carnival-parade-followup-1",
+        0
+      ],
+      [
+        "carnival-parade-followup-2",
+        0
+      ]
+    ]
+  },
+  {
+    "id": 28,
+    "icon": "🫧",
+    "rating": "Adventurer",
+    "tier": "Adventurer",
+    "max": 3,
+    "reasoningID": "color-cauldron",
+    "checkpoints": [
+      [
+        "color-cauldron",
+        3
+      ],
+      [
+        "color-cauldron-followup-1",
+        0
+      ],
+      [
+        "color-cauldron-followup-2",
+        0
+      ]
+    ]
+  },
+  {
+    "id": 8,
+    "icon": "🐉",
+    "rating": "Legendary 🔥🔥",
+    "max": 25,
+    "checkpoints": [
+      [
+        "wand",
+        1
+      ],
+      [
+        "square",
+        2
+      ],
+      [
+        "jug",
+        3
+      ],
+      [
+        "circuit",
+        3
+      ],
+      [
+        "owls",
+        3
+      ],
+      [
+        "silent",
+        3
+      ],
+      [
+        "phoenix",
+        3
+      ],
+      [
+        "wizard",
+        3
+      ],
+      [
+        "thirteenth",
+        2
+      ],
+      [
+        "together",
+        2
+      ]
+    ]
+  },
+  {
+    "id": 29,
+    "icon": "⭐",
+    "rating": "Explorer",
+    "tier": "Explorer",
+    "max": 3,
+    "reasoningID": "star-chart",
+    "retired": true,
+    "mergedInto": 24,
+    "checkpoints": [
+      [
+        "star-chart",
+        3
+      ]
+    ]
+  },
+  {
+    "id": 9,
+    "icon": "🚀",
+    "rating": "Explorer",
+    "max": 10,
+    "checkpoints": [
+      [
+        "mailbags",
+        2
+      ],
+      [
+        "cargo",
+        2
+      ],
+      [
+        "snacks",
+        2
+      ],
+      [
+        "friend",
+        2
+      ],
+      [
+        "launch",
+        2
+      ]
+    ]
+  },
+  {
+    "id": 30,
+    "icon": "🕰️",
+    "rating": "Explorer",
+    "tier": "Explorer",
+    "max": 3,
+    "reasoningID": "clock-portal",
+    "checkpoints": [
+      [
+        "clock-portal",
+        3
+      ]
+    ]
+  },
+  {
+    "id": 10,
+    "icon": "🌳",
+    "rating": "Explorer",
+    "max": 10,
+    "checkpoints": [
+      [
+        "pattern",
+        2
+      ],
+      [
+        "seeds",
+        2
+      ],
+      [
+        "bridge",
+        2
+      ],
+      [
+        "path",
+        2
+      ],
+      [
+        "parade",
+        2
+      ]
+    ]
+  },
+  {
+    "id": 31,
+    "icon": "❄️",
+    "rating": "Legendary 🔥🔥",
+    "tier": "Legendary",
+    "max": 3,
+    "reasoningID": "frost-fold",
+    "checkpoints": [
+      [
+        "frost-fold",
+        3
+      ],
+      [
+        "frost-fold-followup-1",
+        0
+      ],
+      [
+        "frost-fold-followup-2",
+        0
+      ]
+    ]
+  },
+  {
+    "id": 32,
+    "icon": "👻",
+    "rating": "Expert 🔥",
+    "tier": "Expert",
+    "max": 3,
+    "reasoningID": "ghost-swap",
+    "checkpoints": [
+      [
+        "ghost-swap",
+        3
+      ],
+      [
+        "ghost-swap-followup-1",
+        0
+      ],
+      [
+        "ghost-swap-followup-2",
+        0
+      ]
+    ]
+  },
+  {
+    "id": 11,
+    "icon": "🐧",
+    "rating": "Explorer",
+    "max": 10,
+    "checkpoints": [
+      [
+        "stamps",
+        2
+      ],
+      [
+        "packing",
+        2
+      ],
+      [
+        "cocoa",
+        2
+      ],
+      [
+        "sign",
+        2
+      ],
+      [
+        "welcome",
+        2
+      ]
+    ]
+  },
+  {
+    "id": 33,
+    "icon": "🏯",
+    "rating": "Legendary 🔥🔥",
+    "tier": "Legendary",
+    "max": 3,
+    "reasoningID": "tower-network",
+    "checkpoints": [
+      [
+        "tower-network",
+        3
+      ],
+      [
+        "tower-network-followup-1",
+        0
+      ],
+      [
+        "tower-network-followup-2",
+        0
+      ]
+    ]
+  },
+  {
+    "id": 12,
+    "icon": "🏴‍☠️",
+    "rating": "Adventurer",
+    "max": 15,
+    "checkpoints": [
+      [
+        "supplies",
+        3
+      ],
+      [
+        "code",
+        3
+      ],
+      [
+        "trail",
+        3
+      ],
+      [
+        "treasure",
+        3
+      ],
+      [
+        "crew",
+        3
+      ]
+    ]
+  },
+  {
+    "id": 34,
+    "icon": "🪨",
+    "rating": "Legendary 🔥🔥",
+    "tier": "Legendary",
+    "max": 3,
+    "reasoningID": "stone-bridge",
+    "checkpoints": [
+      [
+        "stone-bridge",
+        3
+      ],
+      [
+        "stone-bridge-followup-1",
+        0
+      ],
+      [
+        "stone-bridge-followup-2",
+        0
+      ]
+    ]
+  },
+  {
+    "id": 13,
+    "icon": "🦕",
+    "rating": "Adventurer",
+    "max": 15,
+    "checkpoints": [
+      [
+        "tracks",
+        3
+      ],
+      [
+        "nests",
+        3
+      ],
+      [
+        "snacks",
+        3
+      ],
+      [
+        "keeper",
+        3
+      ],
+      [
+        "roar",
+        3
+      ]
+    ]
+  },
+  {
+    "id": 35,
+    "icon": "🛰️",
+    "rating": "Expert 🔥",
+    "tier": "Expert",
+    "max": 3,
+    "reasoningID": "patrol-clock",
+    "checkpoints": [
+      [
+        "patrol-clock",
+        3
+      ]
+    ]
+  },
+  {
+    "id": 36,
+    "icon": "🧱",
+    "rating": "Expert 🔥",
+    "tier": "Expert",
+    "max": 3,
+    "reasoningID": "temple-blocks",
+    "retired": true,
+    "mergedInto": 24,
+    "checkpoints": [
+      [
+        "temple-blocks",
+        3
+      ]
+    ]
+  },
+  {
+    "id": 14,
+    "icon": "🧁",
+    "rating": "Adventurer",
+    "max": 15,
+    "checkpoints": [
+      [
+        "trays",
+        3
+      ],
+      [
+        "oven",
+        3
+      ],
+      [
+        "recipe",
+        3
+      ],
+      [
+        "rainbow",
+        3
+      ],
+      [
+        "invite",
+        3
+      ]
+    ]
+  },
+  {
+    "id": 37,
+    "icon": "🚪",
+    "rating": "Expert 🔥",
+    "tier": "Expert",
+    "max": 3,
+    "reasoningID": "creature-gates",
+    "checkpoints": [
+      [
+        "creature-gates",
+        3
+      ],
+      [
+        "creature-gates-followup-1",
+        0
+      ],
+      [
+        "creature-gates-followup-2",
+        0
+      ]
+    ]
+  },
+  {
+    "id": 15,
+    "icon": "⚙️",
+    "rating": "Expert 🔥",
+    "max": 20,
+    "checkpoints": [
+      [
+        "parts",
+        4
+      ],
+      [
+        "power",
+        4
+      ],
+      [
+        "lock",
+        4
+      ],
+      [
+        "keeper",
+        4
+      ],
+      [
+        "festival",
+        4
+      ]
+    ]
+  },
+  {
+    "id": 38,
+    "icon": "🥚",
+    "rating": "Expert 🔥",
+    "tier": "Expert",
+    "max": 3,
+    "reasoningID": "dragon-trade",
+    "checkpoints": [
+      [
+        "dragon-trade",
+        3
+      ],
+      [
+        "dragon-trade-followup-1",
+        0
+      ],
+      [
+        "dragon-trade-followup-2",
+        0
+      ]
+    ]
+  },
+  {
+    "id": 16,
+    "icon": "🚂",
+    "rating": "Expert 🔥",
+    "max": 20,
+    "checkpoints": [
+      [
+        "tickets",
+        4
+      ],
+      [
+        "route",
+        4
+      ],
+      [
+        "signal",
+        4
+      ],
+      [
+        "luggage",
+        4
+      ],
+      [
+        "welcome",
+        4
+      ]
+    ]
+  },
+  {
+    "id": 39,
+    "icon": "💎",
+    "rating": "Expert 🔥",
+    "tier": "Expert",
+    "max": 3,
+    "reasoningID": "crystal-reactor",
+    "checkpoints": [
+      [
+        "crystal-reactor",
+        3
+      ],
+      [
+        "crystal-reactor-followup-1",
+        0
+      ],
+      [
+        "crystal-reactor-followup-2",
+        0
+      ]
+    ]
+  },
+  {
+    "id": 40,
+    "icon": "🪟",
+    "rating": "Expert 🔥",
+    "tier": "Expert",
+    "max": 3,
+    "reasoningID": "rune-security",
+    "checkpoints": [
+      [
+        "rune-security",
+        3
+      ],
+      [
+        "rune-security-followup-1",
+        0
+      ],
+      [
+        "rune-security-followup-2",
+        0
+      ]
+    ]
+  },
+  {
+    "id": 17,
+    "icon": "📚",
+    "rating": "Expert 🔥",
+    "max": 20,
+    "checkpoints": [
+      [
+        "lock",
+        4
+      ],
+      [
+        "pages",
+        4
+      ],
+      [
+        "key",
+        4
+      ],
+      [
+        "spell",
+        4
+      ],
+      [
+        "ending",
+        4
+      ]
+    ]
+  },
+  {
+    "id": 41,
+    "icon": "🗺️",
+    "rating": "Expert 🔥",
+    "tier": "Expert",
+    "max": 3,
+    "reasoningID": "map-forgery",
+    "checkpoints": [
+      [
+        "map-forgery",
+        3
+      ]
+    ]
+  },
+  {
+    "id": 18,
+    "icon": "🔭",
+    "rating": "Legendary 🔥🔥",
+    "max": 20,
+    "checkpoints": [
+      [
+        "square",
+        4
+      ],
+      [
+        "circuit",
+        4
+      ],
+      [
+        "code",
+        4
+      ],
+      [
+        "fraction",
+        4
+      ],
+      [
+        "signal",
+        4
+      ]
+    ]
+  },
+  {
+    "id": 42,
+    "icon": "🏮",
+    "rating": "Legendary 🔥🔥",
+    "tier": "Legendary",
+    "max": 3,
+    "reasoningID": "kingdom-split",
+    "checkpoints": [
+      [
+        "kingdom-split",
+        3
+      ],
+      [
+        "kingdom-split-followup-1",
+        0
+      ],
+      [
+        "kingdom-split-followup-2",
+        0
+      ]
+    ]
+  }
+]

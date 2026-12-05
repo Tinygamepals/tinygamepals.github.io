@@ -1,5 +1,21 @@
 # Legendary Adventurers maintenance
 
+Catalog metadata is now canonical in adventure-catalog.js, keyed by stable ID
+with the exact v66 mapping. Display records are cloned; original campaign/room
+names and scene IDs stay intact. byRoom returns the canonical display record.
+Keep ordering, ratings, icons, rewards, URLs and retired IDs29/36 unchanged.
+Metadata edits do not authorize chapter changes beyond the current adventure24
+copy refinements; no further consolidation. Use existing card styles.
+
+
+Current v66: apply the exact concise adventure24 Chapter2–5/ending text in
+underwater-copy-v66.json. Chapter1 and PR57 interactions/typography stay unchanged.
+Authored scene hints override policy only where supplied; keep original coordinate
+hints, saved hint counts, boards, Undo, rewards and migration. Empty reasoning
+scene instruction intentionally hides the redundant cube overview (including
+Read aloud). No other adventure or consolidation is in scope. Publish after tests.
+
+
 Current v65 user override: use matching rotatable isometric support models, not
 numeric height grids. Shared view-only turns must never modify board/Undo/stars.
 Use the exact two spatial instructions and retain one raw numeric total input;

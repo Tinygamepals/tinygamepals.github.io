@@ -42,20 +42,190 @@ Object.assign(underwater,{
  rating:'Adventurer',tier:'Adventurer',storyPilot:true,consolidationVersion:1,max:9,
  sourceScenes:[{adventure:24,scene:'sky-castle',index:0,to:0},{adventure:29,scene:'star-chart',index:0,to:2},{adventure:36,scene:'temple-blocks',index:0,to:3}],
  history:"Coral’s shell-phone rings.\n\n“Help! My throne is stuck on the ceiling!” cries the queen.\n\nCoral grabs her flying camera to find the palace entrance and investigate.",
- ending:'The furniture settles onto the floor. The soup lands neatly in its bowls—except Inspector Clack’s, which lands in his helmet. The portrait still shows an upside-down crab! Its subject, Grandfather Clack, is doing a handstand. “He insisted it was his best side,” admits the queen. Clack puts the soupy helmet on the picture-hanging machine. Its new label reads: PORTRAITS ONLY. NO PALACES.',
+ ending:"Everything floats gently down. SPLASH! Clack’s soup lands in his helmet.\n\nBut the crab in the portrait is still upside down!\n\n“That’s Grandfather Clack,” laughs the queen. “He loves doing handstands!”\n\nClack adds a new label to the machine:\n\nPORTRAITS ONLY. NO PALACES.",
  scenes:[]
 });
 const chapter=(id,title,story,puzzle,after,reward=0)=>({id,title,story,puzzle,after,reward,authored:true});
 underwater.scenes=[
  chapter('sky-castle','A throne on the ceiling',underwater.history,{type:'reasoning',roomID:'sky-castle'},"Coral finds the entrance and swims inside. Chairs and tables are floating!\n\nInspector Clack dangles from a chandelier.\n\n“Well, this is awkward!”\n\nCoral spots an upside-down crab portrait with a fresh blue smear beneath it.",3),
- chapter('portrait-traces','The suspicious blue smear','“Nobody touch anything!” says Clack, touching everything. Coral finds a fresh blue smear beneath the portrait and two square dents in its frame. Inspect the objects beside it. Which one could have left BOTH traces?',{type:'choice',fixed:true,prompt:'Compare the inspection notes. Choose the object that matches both traces.',options:['The picture-hanging machine','The royal paintbrush','Clack’s stamp'],answers:['The picture-hanging machine'],clueTable:{caption:'Objects beside the portrait',headers:['Object','Fresh paint on it','Contact marks'],rows:[['The picture-hanging machine','Blue','Two square feet'],['The royal paintbrush','Blue','One long bristle mark'],['Clack’s stamp','Red','Two square feet']]},hints:['Compare one trace at a time; more than one object may match it.','The same object must explain both traces.']},'Coral follows the machine’s square feet behind the portrait. There is a hidden service chart! “I was looking for the hook,” says Clack. “You found a secret door. Same general area.”'),
- chapter('star-chart','The message behind the portrait','The service chart has star letters and a coordinate strip. Three cupboards nearby are labeled SKY, SEA and SUN. Decode the message to discover which cupboard hides the machine’s controls.',{type:'reasoning',roomID:'star-chart'},"The message leads Coral to the SEA cupboard. Inside is a magical turning machine that can turn either a picture or an entire building.\n\nIts switch has two settings: TURN PORTRAIT and TURN PALACE.\n\nA fallen picture hook has pushed the switch to TURN PALACE and become stuck there.\n\n“So that’s why everything is upside down!” says Coral.\n\nShe reaches for the switch, but the machine wobbles. Its coral support is broken. She must repair it before moving the switch.",3),
- chapter('temple-blocks','The machine’s missing support','The machine wobbles on its broken coral support. “Don’t touch that switch yet!” says Coral. Clack pulls a builder’s plan from his helmet. “At last, something useful under my hat!”',{type:'reasoning',roomID:'temple-blocks'},'The repaired support holds steady. Coral frees the fallen hook. The machine is ready, but four safety cards have slipped off its panel. “I could guess,” offers Clack. The queen clutches her ceiling throne. “Please don’t.”',3),
- chapter('palace-safety-order','Floor, please!','The queen braces her soup bowl. Coral has four repair cards and the maker’s safety rules. Put the cards back in order, then the machine can lower everything gently.',{type:'sequence',fixed:true,prompt:'Tap the four safety cards in the correct order to bring the furniture down gently.',optionLabels:{Anchor:'Anchor the machine',Lock:'Lock the switch',Lower:'Lower the furniture',Switch:'Switch to portrait mode'},options:['Anchor','Lock','Lower','Switch'],answer:['Anchor','Switch','Lower','Lock'],factClues:['Lock the switch last.','Lower the furniture immediately after switching to portrait mode.','Anchor the machine before switching to portrait mode.'],hints:['Start with a card whose position is fixed.','Keep the linked pair together, then check the remaining rule.']},underwater.ending)
+ chapter("portrait-traces","The suspicious blue smear","“Nobody touch anything!” says Clack, touching everything.\n\nCoral examines the portrait. She finds blue paint and two square dents.",{"type": "choice", "fixed": true, "prompt": "Which object could have left both clues?", "options": ["The picture-hanging machine", "The royal paintbrush", "Clack’s stamp"], "answers": ["The picture-hanging machine"], "clueTable": {"caption": "Objects beside the portrait", "headers": ["Object", "Paint", "Marks"], "rows": [["The picture-hanging machine", "Blue", "Two square feet"], ["The royal paintbrush", "Blue", "One long bristle mark"], ["Clack’s stamp", "Red", "Two square feet"]]}, "hints": ["Compare the objects with one clue at a time.", "The same object must match both clues."]},"Coral follows the machine’s blue tracks and discovers a hidden star chart behind the portrait.\n\n“I knew that was there!” says Clack.",0),
+ chapter("star-chart","The message behind the portrait","The star chart hides a secret message.\n\nThree cupboards are labeled SKY, SEA and SUN. One hides the machine’s controls.",{"type": "reasoning", "roomID": "star-chart"},"Inside the SEA cupboard, Coral finds a magical machine that can turn pictures or buildings.\n\nA fallen hook has jammed its switch on TURN PALACE instead of TURN PORTRAIT!\n\nCoral must repair the machine’s broken support before moving the switch.",3),
+ chapter("temple-blocks","The machine’s missing support","The machine wobbles.\n\nClack pulls a builder’s plan from his helmet.\n\n“Finally, something useful under my hat!”",{"type": "reasoning", "roomID": "temple-blocks"},"The machine stands firmly. Coral removes the fallen hook.\n\nFour safety cards lie scattered nearby.\n\n“Shall I guess the order?” asks Clack.\n\n“NO!” cries the queen.",3),
+ chapter("palace-safety-order","Floor, please!","The queen holds tightly to her soup bowl. It’s time to bring everything down!",{"type": "sequence", "fixed": true, "prompt": "Tap the four safety cards in the correct order.", "optionLabels": {"Anchor": "Anchor the machine", "Lock": "Lock the switch", "Lower": "Lower the furniture", "Switch": "Switch to portrait mode"}, "options": ["Anchor", "Lock", "Lower", "Switch"], "answer": ["Anchor", "Switch", "Lower", "Lock"], "factClues": ["Lock the switch last.", "Lower the furniture immediately after switching to portrait mode.", "Anchor the machine before switching to portrait mode."], "hints": ["Which card has a fixed position?", "Which two cards must stay together?"]},underwater.ending,0)
 ];
 underwater.scenes[0].instruction='Coral photographs the towers from above. Tap every square where a tower would appear.';
+underwater.scenes[1].hints=underwater.scenes[1].puzzle.hints;
+underwater.scenes[2].instruction='Use the star chart and coordinates to decode the cupboard’s name.';
+underwater.scenes[3].instruction='';
+underwater.scenes[3].hints=['Turn both models and compare the ★ stack from different sides.','Count one stack at a time, including cubes hidden behind or underneath other cubes.'];
+underwater.scenes[4].hints=underwater.scenes[4].puzzle.hints;
 for(const id of [29,36])Object.assign(added.find(c=>c.id===id),{retired:true,mergedInto:24});
 // Keep persisted IDs stable; the array is a mixed display/recommendation order.
 const campaigns=[];let next=0;original.campaigns.forEach((c,i)=>{campaigns.push(c);if(added[next])campaigns.push(added[next++]);if(i%3===0&&added[next])campaigns.push(added[next++]);});while(next<added.length)campaigns.push(added[next++]);
-const api={campaigns,rooms,originalIDs:original.campaigns.map(c=>c.id),visibleCampaigns:campaigns.filter(c=>!c.retired),canonicalID:id=>added.find(c=>c.id===id)?.mergedInto||id,byRoom:id=>added.find(c=>!c.retired&&c.scenes.some(s=>s.puzzle.roomID===id))};if(typeof module!=='undefined')module.exports=api;root.AdventureCatalog=api;
+// Canonical player-facing metadata uses stable IDs; room and scene names remain internal.
+const displayMetadata={
+ "1": {
+  "title": "Survival Island",
+  "subtitle": "Three crystals. One dragon-sized escape."
+ },
+ "2": {
+  "title": "The Sleepy City Rescue",
+  "subtitle": "Can you wake an entire city?"
+ },
+ "3": {
+  "title": "The Midnight Castle",
+  "subtitle": "Break a mysterious ghostly curse."
+ },
+ "4": {
+  "title": "The Lost City of Atlantis",
+  "subtitle": "Explore the ruins and rescue the queen."
+ },
+ "5": {
+  "title": "The Candy Kingdom",
+  "subtitle": "Something strange is happening in Candy Kingdom."
+ },
+ "6": {
+  "title": "The Cursed Carnival",
+  "subtitle": "Someone has stolen midnight!"
+ },
+ "7": {
+  "title": "The Mystery Mansion",
+  "subtitle": "A diamond, a detective, and unlimited tuna."
+ },
+ "8": {
+  "title": "The School of Forbidden Magic",
+  "subtitle": "Save a school full of magical secrets."
+ },
+ "9": {
+  "title": "The Moonbase Mail Run",
+  "subtitle": "Deliver special letters on the moon."
+ },
+ "10": {
+  "title": "The Firefly Forest",
+  "subtitle": "Follow the lights through the forest."
+ },
+ "11": {
+  "title": "The Penguin Post Office",
+  "subtitle": "Deliver snow mail and rescue a seal."
+ },
+ "12": {
+  "title": "The Missing Pirate Map",
+  "subtitle": "Hunt for Captain Buttons’ missing treasure map."
+ },
+ "13": {
+  "title": "Dinosaur Valley Rescue",
+  "subtitle": "Help a baby dinosaur find its family."
+ },
+ "14": {
+  "title": "The Cloud Bakery",
+  "subtitle": "Bake a magical picnic above the clouds."
+ },
+ "15": {
+  "title": "The Clockwork City",
+  "subtitle": "Fix the festival, one clever cog at a time."
+ },
+ "16": {
+  "title": "The Coral Express",
+  "subtitle": "Get the underwater train back on track."
+ },
+ "17": {
+  "title": "The Library of Lost Dreams",
+  "subtitle": "Find the stories that forgot their endings."
+ },
+ "18": {
+  "title": "The Starlight Observatory",
+  "subtitle": "Send a signal to a lost star."
+ },
+ "19": {
+  "title": "The Crooked Fountain",
+  "subtitle": "Rescue a wizard’s runaway toothbrush."
+ },
+ "20": {
+  "title": "The Ghost Post Office",
+  "subtitle": "Who took Oliver’s birthday invitations?"
+ },
+ "21": {
+  "title": "The Volcano Picnic",
+  "subtitle": "Find a safe path to the picnic."
+ },
+ "22": {
+  "title": "Beta’s Twisty Delivery",
+  "subtitle": "A robot with a sandwich for a button!"
+ },
+ "23": {
+  "title": "The Secret Under the Rugs",
+  "subtitle": "Find the missing key beneath the rugs."
+ },
+ "24": {
+  "title": "The Upside-Down Palace",
+  "subtitle": "Solve the mystery of the floating furniture."
+ },
+ "25": {
+  "title": "The Goblin’s Treasure Shop",
+  "subtitle": "Trade gems to unlock the candy vaults."
+ },
+ "26": {
+  "title": "Pickles’ Feather Shield",
+  "subtitle": "Build a magical shield with a feather."
+ },
+ "27": {
+  "title": "The Midnight Animal Parade",
+  "subtitle": "Untangle a very mixed-up parade."
+ },
+ "28": {
+  "title": "The Magical Cauldron",
+  "subtitle": "Discover the potion’s changing secret pattern."
+ },
+ "30": {
+  "title": "The Time-Travel Picnic",
+  "subtitle": "Fix the clock before the picnic starts."
+ },
+ "31": {
+  "title": "The Snowflake Letter",
+  "subtitle": "Decode a magical letter to winter."
+ },
+ "32": {
+  "title": "The Ghost’s Seat Shuffle",
+  "subtitle": "Who belongs in each seat?"
+ },
+ "33": {
+  "title": "The Lantern Towers",
+  "subtitle": "Light the way for a lost airship."
+ },
+ "34": {
+  "title": "The Stone Bridge",
+  "subtitle": "Build a bridge from matching stones."
+ },
+ "35": {
+  "title": "The Robot’s Endless Loop",
+  "subtitle": "Catch a robot that never stops walking."
+ },
+ "37": {
+  "title": "The Four Gate Festival",
+  "subtitle": "Find the right gate for every creature."
+ },
+ "38": {
+  "title": "The Dragon Egg Rescue",
+  "subtitle": "Collect eggs for the dragon nursery."
+ },
+ "39": {
+  "title": "The Crystal Lighthouse",
+  "subtitle": "Light the harbor with three magical crystals."
+ },
+ "40": {
+  "title": "The Singing Window",
+  "subtitle": "Repair a window that sings!"
+ },
+ "41": {
+  "title": "The Mystery of Four Maps",
+  "subtitle": "Only one treasure map is real."
+ },
+ "42": {
+  "title": "The Lantern Gardens",
+  "subtitle": "Create four matching festival gardens."
+ }
+};
+// Clone each display record so importing the catalog cannot rename original campaign definitions.
+for(let i=0;i<campaigns.length;i++){const c=campaigns[i],m=displayMetadata[c.id];if(m&&!c.retired)campaigns[i]={...c,...m};}
+const api={campaigns,rooms,originalIDs:original.campaigns.map(c=>c.id),visibleCampaigns:campaigns.filter(c=>!c.retired),canonicalID:id=>added.find(c=>c.id===id)?.mergedInto||id,byRoom:id=>campaigns.find(c=>!c.retired&&c.scenes.some(s=>s.puzzle.roomID===id))};if(typeof module!=='undefined')module.exports=api;root.AdventureCatalog=api;
 })(typeof window!=='undefined'?window:globalThis);

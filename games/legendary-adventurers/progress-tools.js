@@ -32,7 +32,7 @@ function edit(main,boards,c,flags){
  next.defects=next.defects.filter(key=>!c.scenes.some((_,i)=>!flags[i]&&key===prefix+i));
  next.completed=next.completed.filter(id=>id!==c.id);const first=flags.indexOf(false);
  if(first===-1){next.completed.push(c.id);next.positions[c.id]=c.scenes.length;}else next.positions[c.id]=first;
- if(c.reasoningID&&!flags[0]&&nextBoards.entries[c.reasoningID])nextBoards.entries[c.reasoningID].solved=false;
+ c.scenes.forEach((scene,i)=>{const id=scene.puzzle.roomID;if(id&&!flags[i]&&nextBoards.entries[id])nextBoards.entries[id].solved=false;});
  return{main:next,boards:nextBoards};
 }
 const api={FORMAT,MAX_BYTES,MAX_FILE_BYTES:15000000,validate,pack,packProfiles,readProfiles,completion,edit};if(typeof module!=='undefined')module.exports=api;else root.ProgressTools=api;

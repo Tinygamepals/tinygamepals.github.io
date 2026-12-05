@@ -1,5 +1,31 @@
 # Legendary Adventurers maintenance
 
+Current scope v62 (2026-12-05): the child played expanded Ghost Post Office:
+“So much better,” nothing disliked, story “a little weird, but it’s fine.” Keep
+Ghost Post Office unchanged. The user explicitly approved underwater consolidation
+24 + 29 + 36 now. This supersedes historical pause / fixed-count instructions
+below. No additional formal survey is needed to implement this increment.
+
+Host 24 is The Palace That Forgot Which Way Was Up, five linked chapters:
+original sky photo; two-trace investigation; original sea-star coordinates;
+original temple reconstruction; safety-order cards. Preserve the three original
+board definitions/keys. Internal IDs29/36 are retired aliases to24, not selectable
+adventures. Visible collection40 /154 stars are incidental, not targets.
+
+Engine restoration maps old24:0→24:0,29:0→24:2,36:0→24:3 with marker
+underwaterProgressVersion1. Preserve weighted rewards, source annotations,
+manual flags, seeds and board undo/history. Never grant new chapter credit.
+Back up exact source records per profile before persistence; verify writes,
+roll back failures and invalidate old tabs. Import/export/manual undo/reset and
+old links must honor all three source scene mappings. Test migration before
+retiring donor cards. Keep all other adventures and original18 definitions.
+
+Use the survey priorities: funny connected stories, hidden clues, meaningful
+discoveries, memorable funny endings and mixed difficulty. Preserve substantial
+flagships and independent reasoning. Do not start robot consolidation or broader
+reorder automatically; evaluate underwater first. The proposed30/25/20/15/10
+review weights are authoring aids, not measured preferences.
+
 Current story-first direction (v54): the user permits expansions, cuts, merges,
 reordering and changed star totals when earned progress is preserved. Historical
 42/149 and fixed-length rules below are superseded. CONTENT_CURATION_PLAN.md

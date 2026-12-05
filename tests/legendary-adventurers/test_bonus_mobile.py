@@ -44,7 +44,14 @@ class BonusMobileTests(unittest.TestCase):
     def solve_followup(self,advance=True):
         p=self.page
         data=p.evaluate("""()=>{const s=JSON.parse(localStorage.getItem(AdventureProfiles.keyFor('legendary-adventurers-v1',AdventureProfiles.current().id))),c=AdventureCatalog.campaigns.find(c=>c.id===s.active);return AdventureGenerator.puzzle(s,c,s.positions[c.id]||0,s.difficulty);}""")
-        if data['type'] in ['escape-digital','escape-cipher','escape-punch','escape-wheel']:
+        if data['type']=='reasoning':
+            self.solve(data['roomID']);p.locator('#bonusCheck').tap()
+            expect(p.locator('#bonusContinue')).to_be_visible()
+            if advance:p.locator('#bonusContinue').tap()
+            return
+        if data['type'] in ['choice','logic']:
+            p.locator('#puzzleControls').get_by_role('button',name=data['answers'][0],exact=True).tap()
+        elif data['type'] in ['escape-digital','escape-cipher','escape-punch','escape-wheel']:
             answer=data['answer'] if data['type'] in ['escape-digital','escape-wheel'] else p.evaluate('(p)=>p.type==="escape-punch"?EscapePuzzles.punchAnswer(p):EscapePuzzles.cipherAnswer(p)',data)
             p.locator('#escapeAnswer').fill(answer);p.get_by_role('button',name='Check code',exact=True).tap()
         elif data['type']=='escape-shoes':
@@ -102,10 +109,14 @@ class BonusMobileTests(unittest.TestCase):
     def test_all_24_rooms_touch_undo_reset_hint_guide_and_refresh(self):
         p=self.page
         p.goto(self.base+'#map')
-        expect(p.locator('#campaignGrid button')).to_have_count(42)
+        expect(p.locator('#campaignGrid button')).to_have_count(40)
         for index,(room,actions) in enumerate(ACTIONS.items()):
             with self.subTest(room=room):
-                p.goto(self.base+'#adventure-'+str(19+index))
+                p.goto(self.base+'?testroom='+room+'#adventure-'+str(19+index))
+                if room in ['star-chart','temple-blocks']:
+                    target=2 if room=='star-chart' else 3
+                    p.evaluate('''(target)=>{const s=JSON.parse(localStorage.getItem('legendary-adventurers-v1')),c=AdventureCatalog.campaigns.find(c=>c.id===24);s.active=24;for(let i=0;i<target;i++)s.ledger['24:'+i]=c.scenes[i].reward;s.positions[24]=target;s.completed=s.completed.filter(id=>id!==24);localStorage.setItem('legendary-adventurers-v1',JSON.stringify(s));}''',target)
+                    p.reload()
                 expect(p.locator('#bonusRoom')).to_be_visible()
                 expect(p.locator('.bonus-help,#bonusRoles')).to_have_count(0)
                 expect(p.locator('#bonusHint')).to_have_text('Give us a hint')
@@ -127,6 +138,36 @@ class BonusMobileTests(unittest.TestCase):
                 p.reload();expect(p.locator('#completionScreen')).not_to_be_visible();expect(p.locator('#bonusContinue')).to_be_visible()
                 expect(p.locator('#completionReview')).to_have_count(0)
                 self.assertFalse(p.evaluate('document.documentElement.scrollWidth > innerWidth + 1'))
+    def test_underwater_story_touch_flow_and_old_profile_migration(self):
+        p=self.page
+        p.goto(self.base+'#adventure-24')
+        expect(p.locator('#bonusSceneTitle')).to_have_text('A throne on the ceiling')
+        self.solve('sky-castle');p.locator('#bonusCheck').tap()
+        expect(p.locator('#completionScreen')).not_to_be_visible()
+        p.reload();expect(p.locator('#bonusContinue')).to_be_visible();p.locator('#bonusContinue').tap()
+        p.locator('#puzzleControls').get_by_role('button',name='The royal paintbrush',exact=True).tap()
+        expect(p.locator('#totalStars')).to_have_text('1')
+        expect(p.locator('#next')).not_to_be_visible()
+        self.solve_followup()
+        expect(p.locator('#bonusSceneTitle')).to_have_text('The message behind the portrait')
+        self.solve_followup()
+        expect(p.locator('#bonusSceneTitle')).to_have_text('The machine’s missing support')
+        self.solve_followup()
+        expect(p.locator('#completionScreen')).not_to_be_visible()
+        self.solve_followup()
+        expect(p.locator('#completionTitle')).to_have_text('Adventure complete!')
+        expect(p.locator('#completionStars')).to_have_text('★ 5 / 5')
+        expect(p.locator('#completionStory')).to_contain_text('soupy helmet')
+        self.assertFalse(p.evaluate('document.documentElement.scrollWidth > innerWidth + 1'))
+        p.evaluate("""()=>{const s=AdventureEngine.fresh();delete s.underwaterProgressVersion;s.active=36;for(const id of [24,29,36]){s.ledger[id+':0']=3;s.positions[id]=1;s.completed.push(id);}localStorage.setItem('legendary-adventurers-v1',JSON.stringify(s));localStorage.removeItem('legendary-adventurers-bonus-v1');}""")
+        p.goto('about:blank');p.goto(self.base+'#adventure-36')
+        expect(p.locator('#sceneTitle')).to_have_text('The suspicious blue smear')
+        expect(p.locator('#totalStars')).to_have_text('3')
+        p.get_by_role('button',name='The picture-hanging machine',exact=True).tap();p.locator('#next').tap()
+        expect(p.locator('#sceneTitle')).to_have_text('Floor, please!')
+        expect(p.locator('#completionScreen')).not_to_be_visible()
+        self.assertTrue(p.evaluate("localStorage.getItem('legendary-adventurers-underwater-backup-v1:profile:p1')!==null"))
+
     def test_unified_catalog_awards_stars_and_preserves_phoenix(self):
         p=self.page
         source=json.loads((ROOT/'games/legendary-adventurers/reference/GAME_STATE.json').read_text())
@@ -142,9 +183,9 @@ class BonusMobileTests(unittest.TestCase):
         expect(p.locator('#backMap')).to_have_text('Home');p.locator('#backMap').tap()
         expect(p.locator('#mapScreen')).to_be_visible();expect(p.locator('#chooseScreen')).not_to_be_visible()
         p.get_by_role('button',name='Choose a different adventure',exact=True).tap()
-        expect(p.locator('#campaignGrid button')).to_have_count(42)
+        expect(p.locator('#campaignGrid button')).to_have_count(40)
         expect(p.locator('[data-adventure-id="1"] .world-status')).to_have_text('✅')
-        expect(p.locator('#adventureSummary')).to_contain_text('7 of 42 completed')
+        expect(p.locator('#adventureSummary')).to_contain_text('7 of 40 completed')
         p.locator('[data-adventure-id="39"]').tap()
         expect(p.locator('#reasoningStory,#reasoningProgress')).to_have_count(0);expect(p.locator('#reasoningMilestones')).to_contain_text('challenges complete')
         p.locator('#bonusHint').tap();p.locator('#bonusHint').tap();self.solve('crystal-reactor');p.locator('#bonusCheck').tap()
@@ -170,7 +211,7 @@ class BonusMobileTests(unittest.TestCase):
         expect(p.locator('#bonusTitle')).to_contain_text('The Ghost Post Office')
         expect(p.locator('#bonusRoom')).to_be_visible()
         p.goto(self.base+'#adventure-19');p.locator('#completionChoose').tap()
-        expect(p.locator('#campaignGrid button')).to_have_count(42)
+        expect(p.locator('#campaignGrid button')).to_have_count(40)
         p.goto(self.base+'#adventure-42')
         p.locator('#bonusHint').tap();p.locator('#bonusHint').tap();self.solve('kingdom-split');p.locator('#bonusCheck').tap()
         p.locator('#bonusContinue').tap();self.solve_followup();self.solve_followup()

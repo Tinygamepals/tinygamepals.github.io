@@ -241,6 +241,30 @@ class BonusMobileTests(unittest.TestCase):
         p.locator('#cubeTotal').fill('abc');p.locator('#bonusHint').tap();expect(p.locator('#cubeTotal')).to_have_value('abc');p.locator('#bonusCheck').tap();expect(p.locator('#bonusContinue')).not_to_be_visible()
         p.locator('#cubeTotal').fill('14');p.locator('#bonusCheck').tap();expect(p.locator('#bonusContinue')).to_be_visible();expect(p.locator('#totalStars')).to_have_text('4')
 
+    def test_palettes_are_adjacent_to_their_own_editable_boards(self):
+        p=self.page
+        for ident,index,grouped,action in [(19,0,True,'cell-0'),(20,0,True,'cell-0'),(28,0,True,'cell-0'),(33,0,True,'node-0'),(42,0,True,'cell-0'),(37,0,False,'creature-0'),(40,0,False,'cell-1')]:
+            with self.subTest(adventure=ident):
+                data=self.open_checkpoint(ident,index)
+                expect(p.locator('#bonusWidget .bonus-palette')).to_have_count(1)
+                expect(p.locator('#bonusWidget .bonus-placement')).to_have_count(1 if grouped else 0)
+                palette=p.locator('.bonus-palette');before=p.evaluate('JSON.stringify(ReasoningAdventures.snapshot())');palette.locator('button').nth(1).tap()
+                self.assertEqual(p.evaluate('JSON.stringify(ReasoningAdventures.snapshot())'),before)
+                expect(palette.locator('[aria-pressed="true"]')).to_have_count(1)
+                for width in [320,768]:
+                    p.set_viewport_size({'width':width,'height':1024});self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
+                    if grouped:
+                        self.assertTrue(palette.evaluate("el=>el.parentElement.classList.contains('bonus-placement')"))
+                        self.assertTrue(palette.evaluate("el=>el.nextElementSibling!==null"))
+                p.locator('[data-action="'+action+'"]').tap();p.reload();expect(p.locator('.bonus-palette')).to_have_count(1)
+                p.locator('#bonusUndo').tap();p.locator('#bonusReset').tap();p.locator('#bonusHint').tap();expect(p.locator('#bonusHints p')).to_have_count(1)
+                if ident==28:
+                    expect(p.locator('#bonusInstruction')).to_have_text('Predict what the runes will look like after all three spells.')
+                    expect(p.locator('.placement-instruction')).to_have_text('Choose a rune below, then tap a square to place it.')
+                    p.evaluate("()=>{window.__speech=[];window.SpeechSynthesisUtterance=function(text){this.text=text};Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{cancel(){},speak(u){window.__speech.push(u.text)}}});}");p.locator('#readReasoning').tap()
+                    spoken=p.evaluate("window.__speech.join(' ')");self.assertIn('Choose a rune below',spoken);self.assertIn('All red runes become blue',spoken)
+                self.solve(data['roomID']);p.locator('#bonusCheck').tap();expect(p.locator('#bonusContinue')).to_be_visible()
+
     def test_piece_previews_share_unit_scale_through_rotation_and_reload(self):
         p=self.page
         for ident,index in [(7,3),(38,2),(40,2),(33,2),(18,2)]:
@@ -783,7 +807,8 @@ class BonusMobileTests(unittest.TestCase):
         p.evaluate("""({id,index})=>{let s=AdventureEngine.fresh();const c=AdventureCatalog.campaigns.find(c=>c.id===id);s.active=id;s.runs[id]={version:1,seed:'browser-variety-'+id};for(let i=0;i<index;i++)s=AdventureEngine.complete(s,id,i,c.scenes[i].reward);s.positions[id]=index;localStorage.setItem('legendary-adventurers-v1',JSON.stringify(s));}""",{'id':ident,'index':index})
         p.reload();p.evaluate('(id)=>{location.hash="#adventure-"+id}',ident)
         title=p.evaluate('({id,index})=>AdventureCatalog.campaigns.find(c=>c.id===id).scenes[index].title',{'id':ident,'index':index})
-        expect(p.locator('#sceneTitle')).to_have_text(title)
+        reasoning=p.evaluate('({id,index})=>AdventureCatalog.campaigns.find(c=>c.id===id).scenes[index].puzzle.type==="reasoning"',{'id':ident,'index':index})
+        expect(p.locator('#bonusSceneTitle' if reasoning else '#sceneTitle')).to_have_text(title)
         return p.evaluate("""()=>{const s=JSON.parse(localStorage.getItem('legendary-adventurers-v1')),c=AdventureCatalog.campaigns.find(c=>c.id===s.active);return AdventureGenerator.puzzle(s,c,s.positions[c.id]||0,s.difficulty);}""")
 
     def test_date_sort_and_one_liar_replace_repeated_ordering_and_key_questions(self):

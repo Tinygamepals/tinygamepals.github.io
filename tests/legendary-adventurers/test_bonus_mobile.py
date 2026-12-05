@@ -627,7 +627,7 @@ class BonusMobileTests(unittest.TestCase):
     def test_unified_reasoning_header_and_next_skips_completed_adventures(self):
         p=self.page;p.goto(self.base+'#adventure-21')
         expect(p.locator('.journey-title #bonusTier')).to_have_text('Adventurer')
-        expect(p.locator('.journey-title #bonusTitle')).to_have_text('The Volcano’s Lost Picnic')
+        expect(p.locator('.journey-title #bonusTitle')).to_have_text('The Volcano Picnic')
         expect(p.locator('#reasoningStars')).to_have_text('★ 0 / 3')
         expect(p.locator('#reasoningMilestones')).to_have_text('0 / 3 challenges complete')
         expect(p.locator('#reasoningProgressBar')).to_be_visible();expect(p.locator('#reasoningStory,#reasoningProgress')).to_have_count(0)

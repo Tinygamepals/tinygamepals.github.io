@@ -6,12 +6,22 @@ const repo=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const source=join(repo,'games/legendary-adventurers');
 const out=resolve(process.argv[2]||'/tmp/legendary-adventurers-build');
 if(out===source||source.startsWith(out+'/')||out.startsWith(source+'/'))throw Error('Build outside source directory.');
-const html=readFileSync(join(source,'index.html'),'utf8');
-for(const match of html.matchAll(/(?:src|href)="([^"]+)"/g)){
- const ref=match[1].split('?')[0];if(ref.startsWith('#')||ref==='../../')continue;
- if(ref.includes('://')||ref.startsWith('/')||ref.includes('..')||!existsSync(join(source,ref)))throw Error('Invalid asset: '+ref);
+// Discover executable sources and HTML entry points; no second source manifest.
+function files(dir){return readdirSync(dir,{withFileTypes:true}).flatMap(ent=>ent.isDirectory()?files(join(dir,ent.name)):[join(dir,ent.name)]);}
+const sources=files(source);
+for(const path of sources.filter(path=>path.endsWith('.html'))){
+ const html=readFileSync(path,'utf8');
+ for(const tag of html.matchAll(/<(?:script|link|img|audio|video|source)\b[^>]*>/gi)){
+  for(const match of tag[0].matchAll(/(?:src|href)=["']([^"']+)["']/gi)){
+   const ref=match[1].split(/[?#]/)[0];if(!ref)continue;
+   const asset=resolve(dirname(path),ref);
+   if(/^(?:[a-z]+:|\/\/|\/)/i.test(ref)||!asset.startsWith(source+'/')||!existsSync(asset))throw Error('Invalid asset in '+path+': '+ref);
+  }
+ }
+ // Standalone recovery pages contain inline scripts too.
+ for(const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi))if(!/\bsrc\s*=/i.test(match[1]))new vm.Script(match[2],{filename:path+' (inline)'});
 }
-for(const name of ['adventure-expansion.js','solo-challenges.js','tiling-puzzles.js','arithmetic-puzzles.js','layer-puzzles.js','tower-puzzles.js','word-puzzles.js','escape-puzzles.js','reasoning-puzzles.js','variety-puzzles.js','escape-ui.js','variety-ui.js','progress-tools.js','progress-ui.js','domain-recovery.js','recover.js','save-check.js','profiles.js','profile-ui.js','engine.js','campaigns.js','generator.js','app.js','bonus-pack.js','bonus-engine.js','bonus-registry.js','adventure-catalog.js','hint-policy.js','adventure-ui.js','isometric-cubes.js','bonus-app.js'])new vm.Script(readFileSync(join(source,name),'utf8'),{filename:name});
+for(const path of sources.filter(path=>path.endsWith('.js')))new vm.Script(readFileSync(path,'utf8'),{filename:path});
 JSON.parse(readFileSync(join(source,'game.json'),'utf8'));
 function copy(dir,target){mkdirSync(target,{recursive:true});for(const ent of readdirSync(dir,{withFileTypes:true})){const src=join(dir,ent.name),dst=join(target,ent.name);if(ent.isDirectory())copy(src,dst);else copyFileSync(src,dst);}}
 copy(source,out);console.log('Static production build verified: '+out);

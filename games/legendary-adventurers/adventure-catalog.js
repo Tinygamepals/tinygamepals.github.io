@@ -31,7 +31,16 @@ const stories={
 'map-forgery':['The Island of Almost-Right Maps','Mango has four maps, but only one is real. The other copies share a clue with it. Compare the marked places and discover which map can guide the island rescue team.','The real map leads the rescue team home. Mango uses the other maps to make excellent paper hats.'],
 'kingdom-split':['The Lantern Garden Promise','Four families want matching gardens for the lantern festival. Each garden needs one lantern, and no square can be left out. Turn and flip the L shapes to make a fair plan.','Every family plants a matching lantern garden. At dusk, the four gardens glow together like one enormous welcome sign.']
 };
-const added=rooms.map((p,i)=>({id:19+i,title:stories[p.id][0],subtitle:p.title,icon:p.icon,color:['#497c78','#75609d','#a0753c','#477c9d'][i%4],rating:tierLabel(p.tier),tier:p.tier,max:3,guide:['Professor Pickles','Oliver the ghost','Mango the monkey','Detective Whiskers'][i%4],history:stories[p.id][1],ending:stories[p.id][2],reasoningID:p.id,scenes:[{id:p.id,title:stories[p.id][0],story:stories[p.id][1],after:stories[p.id][2],reward:3,puzzle:{type:'reasoning',roomID:p.id}}]})).filter(c=>rooms.find(p=>p.id===c.reasoningID).enabled);
+// Stable identities are independent of source room order, including retired donors.
+const roomAdventureIDs=Object.freeze({"rune-floor":19,"ghost-mirror":20,"lava-crossing":21,"robot-rescue":22,"carpet-clues":23,"sky-castle":24,"goblin-market":25,"dragon-scale":26,"carnival-parade":27,"color-cauldron":28,"star-chart":29,"clock-portal":30,"frost-fold":31,"ghost-swap":32,"tower-network":33,"stone-bridge":34,"patrol-clock":35,"temple-blocks":36,"creature-gates":37,"dragon-trade":38,"crystal-reactor":39,"rune-security":40,"map-forgery":41,"kingdom-split":42});
+function validateRoomIDs(definitions,mapping=roomAdventureIDs){
+ const seen=new Set();
+ for(const room of definitions){const id=mapping[room.id];if(!Object.hasOwn(mapping,room.id)||!Number.isInteger(id)||id<19||id>42)throw Error('Missing or invalid adventure ID: '+room.id);if(seen.has(id))throw Error('Duplicate adventure ID: '+id);seen.add(id);}
+ if(new Set(Object.values(mapping)).size!==Object.keys(mapping).length)throw Error('Duplicate mapped adventure IDs');
+ return true;
+}
+validateRoomIDs(rooms);
+const added=rooms.map((p,i)=>({id:roomAdventureIDs[p.id],title:stories[p.id][0],subtitle:p.title,icon:p.icon,color:['#497c78','#75609d','#a0753c','#477c9d'][i%4],rating:tierLabel(p.tier),tier:p.tier,max:3,guide:['Professor Pickles','Oliver the ghost','Mango the monkey','Detective Whiskers'][i%4],history:stories[p.id][1],ending:stories[p.id][2],reasoningID:p.id,scenes:[{id:p.id,title:stories[p.id][0],story:stories[p.id][1],after:stories[p.id][2],reward:3,puzzle:{type:'reasoning',roomID:p.id}}]})).filter(c=>rooms.find(p=>p.id===c.reasoningID).enabled);
 expansion.extend(added,original);
 // Stable source checkpoints and board IDs survive consolidation; donors remain
 // validation-only definitions so older exports/routes can be migrated safely.
@@ -227,5 +236,5 @@ const displayMetadata={
 };
 // Clone each display record so importing the catalog cannot rename original campaign definitions.
 for(let i=0;i<campaigns.length;i++){const c=campaigns[i],m=displayMetadata[c.id];if(m&&!c.retired)campaigns[i]={...c,...m};}
-const api={campaigns,rooms,originalIDs:original.campaigns.map(c=>c.id),visibleCampaigns:campaigns.filter(c=>!c.retired),canonicalID:id=>added.find(c=>c.id===id)?.mergedInto||id,byRoom:id=>campaigns.find(c=>!c.retired&&c.scenes.some(s=>s.puzzle.roomID===id))};if(typeof module!=='undefined')module.exports=api;root.AdventureCatalog=api;
+const api={campaigns,rooms,roomAdventureIDs,validateRoomIDs,originalIDs:original.campaigns.map(c=>c.id),visibleCampaigns:campaigns.filter(c=>!c.retired),canonicalID:id=>added.find(c=>c.id===id)?.mergedInto||id,byRoom:id=>campaigns.find(c=>!c.retired&&c.scenes.some(s=>s.puzzle.roomID===id))};if(typeof module!=='undefined')module.exports=api;root.AdventureCatalog=api;
 })(typeof window!=='undefined'?window:globalThis);

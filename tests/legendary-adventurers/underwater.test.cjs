@@ -22,12 +22,12 @@ test('support repair explains both steps, preserves partial work and checks the 
  const savedBoards={version:1,catalogVersion:2,entries:{'temple-blocks':partial}},a=fixture({main:s,bonus:savedBoards,hash:'#adventure-24'});
  assert.deepEqual(a.state().entries['temple-blocks'],partial);assert.equal(a.$('cubeTotal').value,'');
  const text=a.$('bonusWidget').textContent;for(const part of ['1. Repair the ★ stack','Builder’s plan','Your support now','2. Count all the cubes','How many cubes altogether?'])assert(text.includes(part));
- assert.equal(a.$('bonusWidget').querySelectorAll('.support-marked').length,2);
- const input=a.$('cubeTotal');input.value='99';input.emit('input');assert.equal(input.value,'40');assert.equal(a.state().entries['temple-blocks'].state.total,40);
+ assert.equal(a.$('bonusWidget').querySelectorAll('.support-marker').length,2);
+ const input=a.$('cubeTotal');input.value='99';input.emit('input');assert.equal(input.value,'99');assert.equal(a.state().entries['temple-blocks'].totalEntry,'99');assert.equal(a.state().entries['temple-blocks'].state.total,0);
  input.value='14';input.emit('input');a.$('bonusCheck').click();assert.equal(E.stars(JSON.parse(a.campaignBytes()),24),3);assert(a.$('bonusContinue').hidden);
- a.action('cube-plus');a.action('cube-plus');assert(a.$('bonusContinue').hidden);assert.equal(a.$('bonusWidget').querySelectorAll('.support-marked').length,2);
+ a.action('cube-plus');a.action('cube-plus');assert(a.$('bonusContinue').hidden);assert.equal(a.$('bonusWidget').querySelectorAll('.support-marker').length,2);
  const reloaded=fixture({extraStorage:Object.fromEntries(a.store),hash:'#adventure-24'});assert.equal(reloaded.$('cubeTotal').value,'14');assert.equal(reloaded.state().entries['temple-blocks'].hints,1);reloaded.$('bonusCheck').click();assert.equal(E.stars(JSON.parse(reloaded.campaignBytes()),24),4);assert(!reloaded.$('bonusContinue').hidden);
- assert(!host.history.includes('Perfectly safe'));assert(host.history.includes('bring everything down safely'));
+ assert(!host.history.includes('Perfectly safe'));assert(host.history.includes('find the palace entrance and investigate'));
 });
 
 test('QA safety cards preserve internal tokens and partial/completed saves while using exact descriptive wording',()=>{
@@ -50,6 +50,6 @@ test('QA safety cards preserve internal tokens and partial/completed saves while
 test('approved QA story copy and explicit counting instruction match exactly',()=>{
  const copy=require('./underwater-qa-copy.json');assert.equal(host.history,copy.opening);assert.equal(host.scenes[0].story,copy.opening);assert.equal(host.scenes[0].after,copy.after1);assert.equal(host.scenes[2].after,copy.after3);
  assert(host.scenes[2].after.includes('Its coral support is broken.'));
- const a=fixture({hash:'#adventure-24'});assert.equal(a.$('bonusSceneStory').textContent,copy.opening);
+ const a=fixture({hash:'#adventure-24'});assert.equal(a.$('bonusSceneStory').textContent,copy.opening);assert.equal(a.$('bonusInstruction').textContent,copy.camera);
  let s=E.fresh();s.active=24;s.positions[24]=3;for(let i=0;i<3;i++)s=E.complete(s,24,i,host.scenes[i].reward);const repair=fixture({main:s,hash:'#adventure-24'});assert.equal(repair.$('bonusWidget').querySelectorAll('.support-instructions')[1].textContent,copy.counting);
 });

@@ -38,6 +38,9 @@ class BonusMobileTests(unittest.TestCase):
             field=self.page.locator('#featherAnswer');field.fill(str(int(field.input_value() or 0)+1))
         else:self.page.locator(f'[data-action="{action}"]').tap()
     def solve(self,room):
+        if room=='temple-blocks':
+            for _ in range(3):self.page.locator('[data-action="cube-plus"]').tap()
+            self.page.locator('#cubeTotal').fill('14');return
         if room=='dragon-scale':
             self.page.locator('#featherAnswer').fill('8');return
         for action in PLANS[room]:self.page.locator(f'[data-action="{action}"]').tap()
@@ -149,6 +152,8 @@ class BonusMobileTests(unittest.TestCase):
             p.set_viewport_size({'width':width,'height':1366})
             self.assertFalse(p.evaluate('document.documentElement.scrollWidth > innerWidth + 1'))
             self.assertTrue(p.locator('.labeled-sequence button').evaluate_all('(buttons)=>buttons.every(b=>b.scrollWidth<=b.clientWidth+1 && b.scrollHeight<=b.clientHeight+1)'))
+            fonts=p.locator('.reasoning-facts li').first.evaluate("""el=>{const list=document.createElement('ul');list.className='clues';const item=document.createElement('li');item.textContent='Standard clue';list.append(item);el.parentElement.parentElement.append(list);const keys=['fontFamily','fontSize','fontWeight','lineHeight'],a=getComputedStyle(el),b=getComputedStyle(item),result={actual:keys.map(k=>a[k]),standard:keys.map(k=>b[k]),background:a.backgroundColor};list.remove();return result;}""")
+            self.assertEqual(fonts['actual'],fonts['standard']);self.assertEqual(fonts['background'],'rgb(247, 244, 255)')
         p.locator('#readAloud').tap();speech=p.evaluate('window.qaSpeech')
         for text in ['Tap the four safety cards in the correct order to bring the furniture down gently.','Lock the switch last.','Lower the furniture immediately after switching to portrait mode.','Anchor the machine before switching to portrait mode.']:self.assertIn(text,speech)
         p.locator('[data-card-value="Lower"]').tap();p.locator('[data-card-value="Lock"]').tap();p.get_by_role('button',name='Check answer',exact=True).tap()
@@ -163,15 +168,15 @@ class BonusMobileTests(unittest.TestCase):
         expect(p.locator('#bonusSceneTitle')).to_have_text('The machine’s missing support')
         expect(p.locator('#bonusWidget')).to_contain_text('1. Repair the ★ stack')
         expect(p.locator('#bonusWidget')).to_contain_text('2. Count all the cubes')
-        expect(p.locator('.bonus-support-grid')).to_have_count(2)
-        expect(p.locator('.support-marked')).to_have_count(2)
+        expect(p.locator('.support-model')).to_have_count(2)
+        expect(p.locator('.support-marker')).to_have_count(2)
         p.locator('#readReasoning').tap()
-        self.assertIn('Use Add or Remove',p.evaluate('window.supportSpeech'))
-        self.assertIn('Add the numbers in all nine squares of Your support now.',p.evaluate('window.supportSpeech'))
+        self.assertIn('Turn the models to look at them from different sides.',p.evaluate('window.supportSpeech'))
+        self.assertIn('How many cubes are in your repaired support? Remember to count the hidden cubes too.',p.evaluate('window.supportSpeech'))
         for width in [390,768]:
             p.set_viewport_size({'width':width,'height':1024})
             self.assertFalse(p.evaluate('document.documentElement.scrollWidth > innerWidth + 1'))
-            sizes=p.locator('.bonus-support-grid').evaluate_all('(grids)=>grids.map(g=>g.getBoundingClientRect().width)')
+            sizes=p.locator('.support-model').evaluate_all('(grids)=>grids.map(g=>g.getBoundingClientRect().width)')
             self.assertAlmostEqual(sizes[0],sizes[1],delta=1)
         p.locator('#cubeTotal').fill('14');p.locator('#bonusCheck').tap()
         expect(p.locator('#bonusContinue')).not_to_be_visible()
@@ -182,6 +187,56 @@ class BonusMobileTests(unittest.TestCase):
         p.locator('#bonusCheck').tap();expect(p.locator('#bonusContinue')).to_be_visible()
         expect(p.locator('#totalStars')).to_have_text('4')
         expect(p.locator('#cubeTotal')).to_be_disabled()
+
+    def test_shared_adventure_body_typography_and_short_camera_copy(self):
+        p=self.page
+        p.add_init_script("window.SpeechSynthesisUtterance=function(text){this.text=text};Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{cancel(){},speak(u){window.bodySpeech=u.text}}});")
+        p.goto(self.base+'#adventure-24')
+        copy=json.loads((ROOT/'tests/legendary-adventurers/underwater-qa-copy.json').read_text())
+        expect(p.locator('#bonusSceneStory')).to_have_text(copy['opening']);expect(p.locator('#bonusInstruction')).to_have_text(copy['camera'])
+        def typography(selectors):
+            return p.evaluate("""selectors=>selectors.map(selector=>{const s=getComputedStyle(document.querySelector(selector));return ['fontFamily','fontSize','fontWeight','lineHeight'].map(k=>s[k]);})""",selectors)
+        for width in [320,390,768,1024]:
+            p.set_viewport_size({'width':width,'height':1024});styles=typography(['#bonusSceneStory','#bonusInstruction']);self.assertEqual(styles[0],styles[1]);self.assertEqual(styles[0][2],'400')
+            self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
+        p.locator('#readReasoning').tap();speech=p.evaluate('window.bodySpeech');self.assertIn(copy['opening'],speech);self.assertIn(copy['camera'],speech)
+        self.solve('sky-castle');p.locator('#bonusCheck').tap();expect(p.locator('#bonusFeedback')).to_have_text(copy['after1']);styles=typography(['#bonusSceneStory','#bonusInstruction','#bonusFeedback']);self.assertTrue(all(style==styles[0] for style in styles))
+        self.assertEqual(p.locator('#bonusFeedback').evaluate('(el)=>getComputedStyle(el).whiteSpace'),'pre-line')
+        p.locator('#bonusContinue').tap();p.get_by_role('button',name='The picture-hanging machine',exact=True).tap()
+        styles=typography(['#storyText','#puzzlePrompt','#feedback','.reasoning-table td']);self.assertTrue(all(style==styles[0] for style in styles))
+
+    def test_rotating_support_keeps_view_state_separate_and_raw_answers_editable(self):
+        p=self.page;p.goto(self.base+'#home')
+        p.evaluate("""()=>{let s=AdventureEngine.fresh();const c=AdventureCatalog.campaigns.find(c=>c.id===24);s.active=24;s.positions[24]=3;for(let i=0;i<3;i++)s=AdventureEngine.complete(s,24,i,c.scenes[i].reward);localStorage.setItem('legendary-adventurers-v1',JSON.stringify(s));}""")
+        p.reload();p.goto(self.base+'#adventure-24')
+        expect(p.locator('[data-action="total-plus"],[data-action="total-minus"]')).to_have_count(0)
+        expect(p.locator('.support-model text')).to_have_text(['★','★'])
+        self.assertEqual(p.locator('#cubeTotal').get_attribute('inputmode'),'numeric')
+        previous=[]
+        for turn in range(4):
+            self.assertEqual(p.locator('.support-model').evaluate_all('(els)=>els.map(e=>e.dataset.turn)'),[str(turn),str(turn)])
+            diagram=p.locator('.support-model').first.inner_html();self.assertNotIn(diagram,previous);previous.append(diagram)
+            p.locator('[data-action="cube-plus"]').tap()
+            self.assertEqual(p.locator('.support-model').evaluate_all('(els)=>els.map(e=>e.dataset.turn)'),[str(turn),str(turn)])
+            self.assertEqual(p.evaluate("ReasoningAdventures.snapshot().entries['temple-blocks'].state.heights[1][1]"),2)
+            p.locator('[data-action="cube-minus"]').tap()
+            before=p.evaluate("[localStorage.getItem('legendary-adventurers-v1'),localStorage.getItem('legendary-adventurers-bonus-v1')]")
+            p.locator('[data-action="view-right"]').tap()
+            self.assertEqual(p.evaluate("[localStorage.getItem('legendary-adventurers-v1'),localStorage.getItem('legendary-adventurers-bonus-v1')]"),before)
+        self.assertEqual(p.locator('.support-model').evaluate_all('(els)=>els.map(e=>e.dataset.turn)'),['0','0'])
+        p.locator('[data-action="view-left"]').tap();self.assertEqual(p.locator('.support-model').first.get_attribute('data-turn'),'3')
+        for width in [320,390,768,1024]:
+            p.set_viewport_size({'width':width,'height':1024});self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
+            rects=p.locator('.support-model').evaluate_all('(els)=>els.map(e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height};})')
+            self.assertAlmostEqual(rects[0]['w'],rects[1]['w'],delta=1);self.assertGreater(rects[0]['w'],220)
+            if width<650:self.assertGreater(rects[1]['y'],rects[0]['y']+rects[0]['h'])
+            else:self.assertAlmostEqual(rects[0]['y'],rects[1]['y'],delta=1)
+        for _ in range(3):p.locator('[data-action="cube-plus"]').tap()
+        p.locator('#cubeTotal').fill('14');p.locator('#cubeTotal').fill('99');p.locator('#bonusCheck').tap();expect(p.locator('#bonusContinue')).not_to_be_visible();expect(p.locator('#cubeTotal')).to_have_value('99')
+        p.reload();expect(p.locator('#cubeTotal')).to_have_value('99')
+        p.locator('#cubeTotal').fill('');p.locator('#bonusCheck').tap();expect(p.locator('#cubeTotal')).to_have_value('');expect(p.locator('#bonusContinue')).not_to_be_visible()
+        p.locator('#cubeTotal').fill('abc');p.locator('#bonusHint').tap();expect(p.locator('#cubeTotal')).to_have_value('abc');p.locator('#bonusCheck').tap();expect(p.locator('#bonusContinue')).not_to_be_visible()
+        p.locator('#cubeTotal').fill('14');p.locator('#bonusCheck').tap();expect(p.locator('#bonusContinue')).to_be_visible();expect(p.locator('#totalStars')).to_have_text('4')
 
     def test_underwater_story_touch_flow_and_old_profile_migration(self):
         p=self.page

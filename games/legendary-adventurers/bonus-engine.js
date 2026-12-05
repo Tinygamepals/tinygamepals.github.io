@@ -92,7 +92,8 @@ function safeState(p,s){
  return false;
 }
 function restore(p,raw){try{const s=JSON.parse(raw);if(!s||!s.state||!Array.isArray(s.undo)||s.undo.length>100||!Number.isInteger(s.hints)||s.hints<0||s.hints>2||typeof s.guided!=='boolean'||typeof s.solved!=='boolean')return null;if(![s.state,...s.undo].every(st=>safeState(p,st)))return null;
+ if(p.mechanic==='voxel_reconstruction'&&s.totalEntry!==undefined&&(typeof s.totalEntry!=='string'||s.totalEntry.length>64))return null;
  // Saved actions are replayable UI data, never trusted as a completion claim.
- s.solved=s.solved&&validate(p,s.state);return s;}catch(_){return null;}}
+ s.solved=s.solved&&validate(p,s.state);if(p.mechanic==='voxel_reconstruction'&&s.totalEntry!==undefined)s.solved=s.solved&&/^\d+$/.test(s.totalEntry)&&Number(s.totalEntry)===s.state.total;return s;}catch(_){return null;}}
 const api={initial,apply,solve,validate,session,reduce,restore,safeState,robot,robotShortest,pathInfo,domino,shapes,tilingValid,latinValid,reachableTrades,foldCells};if(typeof module!=='undefined')module.exports=api;root.BonusEngine=api;
 })(typeof window!=='undefined'?window:globalThis);

@@ -1,5 +1,17 @@
 # Legendary Adventurers maintenance
 
+Current v65 user override: use matching rotatable isometric support models, not
+numeric height grids. Shared view-only turns must never modify board/Undo/stars.
+Use the exact two spatial instructions and retain one raw numeric total input;
+no guessed-total increment buttons, numeric stack labels, automatic totals or
+correctness coloring. Preserve source boards, hints, rewards, history and story.
+All story, dialogue, instruction, clue and success text now uses shared body
+typography across regular/reasoning adventures. Preserve emphasis/title/button
+hierarchy and purple clues; no adventure-specific font-size overrides. Use the
+latest short Chapter1 copy and camera instruction verbatim. Publish after tests;
+no QA gate.
+
+
 The user now authorizes merging and publishing v64 directly once tests pass;
 no separate product-QA approval, formal report or screenshots are required.
 Use the exact opening/Chapter1 and3 success copy in underwater-qa-copy.json,

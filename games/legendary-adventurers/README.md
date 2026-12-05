@@ -618,3 +618,12 @@ Node suites, build and touch-browser regressions. Chromium/WebKit emulation is
 not a physical iPad Safari test. See the [curation plan](CONTENT_CURATION_PLAN.md)
 for the revised feedback, story outline, mapping and later proposals. Evaluate
 underwater gameplay before implementing robots or broader content/order changes.
+
+### Underwater clarity follow-up (v63)
+
+The opening states the floating-furniture problem and mission directly. The
+support repair uses matching plan/current grids, with ★ marking the only stack
+that changes. Two steps explain repair versus counting the whole structure;
+a typed total and the existing increment buttons share the original saved
+state. Check validates both parts together. No automatic total, correctness
+colors, changed puzzle answers or progress reset.

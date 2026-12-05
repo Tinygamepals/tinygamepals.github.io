@@ -138,6 +138,35 @@ class BonusMobileTests(unittest.TestCase):
                 p.reload();expect(p.locator('#completionScreen')).not_to_be_visible();expect(p.locator('#bonusContinue')).to_be_visible()
                 expect(p.locator('#completionReview')).to_have_count(0)
                 self.assertFalse(p.evaluate('document.documentElement.scrollWidth > innerWidth + 1'))
+    def test_support_repair_has_matching_plans_clear_steps_and_typed_total(self):
+        p=self.page
+        p.add_init_script("window.SpeechSynthesisUtterance=function(text){this.text=text};Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{cancel(){},speak(u){window.supportSpeech=u.text}}});")
+        p.goto(self.base+'#home')
+        p.evaluate("""()=>{let s=AdventureEngine.fresh();const c=AdventureCatalog.campaigns.find(c=>c.id===24);s.active=24;s.positions[24]=3;for(let i=0;i<3;i++)s=AdventureEngine.complete(s,24,i,c.scenes[i].reward);localStorage.setItem('legendary-adventurers-v1',JSON.stringify(s));}""")
+        p.reload();p.goto(self.base+'#adventure-24')
+        expect(p.locator('#bonusSceneTitle')).to_have_text('The machine’s missing support')
+        expect(p.locator('#bonusWidget')).to_contain_text('1. Repair the ★ stack')
+        expect(p.locator('#bonusWidget')).to_contain_text('2. Count all the cubes')
+        expect(p.locator('.bonus-support-grid')).to_have_count(2)
+        expect(p.locator('.support-marked')).to_have_count(2)
+        p.locator('#readReasoning').tap()
+        self.assertIn('Use Add or Remove',p.evaluate('window.supportSpeech'))
+        self.assertIn('Count every cube',p.evaluate('window.supportSpeech'))
+        for width in [390,768]:
+            p.set_viewport_size({'width':width,'height':1024})
+            self.assertFalse(p.evaluate('document.documentElement.scrollWidth > innerWidth + 1'))
+            sizes=p.locator('.bonus-support-grid').evaluate_all('(grids)=>grids.map(g=>g.getBoundingClientRect().width)')
+            self.assertAlmostEqual(sizes[0],sizes[1],delta=1)
+        p.locator('#cubeTotal').fill('14');p.locator('#bonusCheck').tap()
+        expect(p.locator('#bonusContinue')).not_to_be_visible()
+        expect(p.locator('#totalStars')).to_have_text('3')
+        for _ in range(3):p.locator('[data-action="cube-plus"]').tap()
+        expect(p.locator('#bonusContinue')).not_to_be_visible()
+        p.reload();expect(p.locator('#cubeTotal')).to_have_value('14')
+        p.locator('#bonusCheck').tap();expect(p.locator('#bonusContinue')).to_be_visible()
+        expect(p.locator('#totalStars')).to_have_text('4')
+        expect(p.locator('#cubeTotal')).to_be_disabled()
+
     def test_underwater_story_touch_flow_and_old_profile_migration(self):
         p=self.page
         p.goto(self.base+'#adventure-24')

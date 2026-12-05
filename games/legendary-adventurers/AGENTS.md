@@ -1,9 +1,9 @@
 # Legendary Adventurers maintenance
 
-QA candidate v64 is explicitly UNPUBLISHED pending product QA approval. Do not
-merge/deploy or request child feedback yet. Use the exact opening/Chapter1 and3
-success copy in underwater-qa-copy.json, and the approved explicit cube-count
-instruction. Safety-card display labels differ from saved tokens; preserve
+The user now authorizes merging and publishing v64 directly once tests pass;
+no separate product-QA approval, formal report or screenshots are required.
+Use the exact opening/Chapter1 and3 success copy in underwater-qa-copy.json,
+and the approved explicit cube-count instruction. Safety-card display labels differ from saved tokens; preserve
 Anchor/Switch/Lower/Lock values and the original solution, saves and rewards.
 Keep Chapter2, ending, Ghost Post Office and other adventures unchanged.
 

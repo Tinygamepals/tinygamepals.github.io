@@ -1,5 +1,12 @@
 # Legendary Adventurers maintenance
 
+Clarity follow-up v63: palace furniture floating upward is a real problem;
+Clack must not call it perfectly safe. The support task shows matching target
+and current height grids, ★ on the adjustable stack, then a typed whole-support
+total. Keep original board schema, answers, Undo and saved progress; check both
+parts together, with no correctness colors or computed total.
+
+
 Current scope v62 (2026-12-05): the child played expanded Ghost Post Office:
 “So much better,” nothing disliked, story “a little weird, but it’s fine.” Keep
 Ghost Post Office unchanged. The user explicitly approved underwater consolidation

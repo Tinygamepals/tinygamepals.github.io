@@ -70,11 +70,11 @@ Mix easy, medium and hard moments naturally. Do not broadly reduce difficulty or
 
 ### 1. The Palace That Forgot Which Way Was Up — implemented increment
 
-Host ID 24 consolidates Coral’s Flying Camera, Sea-Star Messenger (29) and Coral Temple Builders (36). Genre: visual mystery and magical accident. Inspector Clack insists the ceiling throne is perfectly safe. Coral investigates before the royal soup is served.
+Host ID 24 consolidates Coral’s Flying Camera, Sea-Star Messenger (29) and Coral Temple Builders (36). Genre: visual mystery and magical accident. Furniture is floating upward and the queen is stuck on the ceiling. Inspector Clack admits he only came to inspect a picture; Coral must find the cause and bring everything down gently.
 
 | Chapter | Interaction and consequence | Comic setup / payoff |
 | --- | --- | --- |
-| A throne on the ceiling | Original overhead-photo board locates the palace entrance. Bubbles outside behave normally, so Coral investigates a local fault. | A smiling crab portrait seems unbothered by the ceiling furniture; Clack hangs from a chandelier. |
+| A throne on the ceiling | Original overhead-photo board locates the palace entrance. Bubbles outside behave normally, so Coral investigates a local fault. | A smiling crab portrait seems unbothered by the ceiling furniture; Clack clings to a chandelier; his confused joke never claims the palace is safe. |
 | The suspicious blue smear | Compare two traces against three objects. Neither trace identifies the machine alone; together they do. | Clack touches everything while ordering everyone not to touch anything. The machine’s feet lead behind the portrait. |
 | The message behind the portrait | Original coordinate chart decodes which of three labeled cupboards conceals the controls. | A fallen hook has wedged the picture-hanging machine on TURN PALACE instead of TURN PORTRAIT. The ceiling soup now makes sense. |
 | The machine’s missing support | Original temple plan/cube reconstruction restores the broken support and counts all cubes before switching safely. | Clack keeps the important plan in his helmet “where my brain can supervise it.” |

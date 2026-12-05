@@ -27,5 +27,29 @@ test('support repair explains both steps, preserves partial work and checks the 
  input.value='14';input.emit('input');a.$('bonusCheck').click();assert.equal(E.stars(JSON.parse(a.campaignBytes()),24),3);assert(a.$('bonusContinue').hidden);
  a.action('cube-plus');a.action('cube-plus');assert(a.$('bonusContinue').hidden);assert.equal(a.$('bonusWidget').querySelectorAll('.support-marked').length,2);
  const reloaded=fixture({extraStorage:Object.fromEntries(a.store),hash:'#adventure-24'});assert.equal(reloaded.$('cubeTotal').value,'14');assert.equal(reloaded.state().entries['temple-blocks'].hints,1);reloaded.$('bonusCheck').click();assert.equal(E.stars(JSON.parse(reloaded.campaignBytes()),24),4);assert(!reloaded.$('bonusContinue').hidden);
- assert(!host.history.includes('Perfectly safe'));assert(host.history.includes('bring everything down gently'));
+ assert(!host.history.includes('Perfectly safe'));assert(host.history.includes('bring everything down safely'));
+});
+
+test('QA safety cards preserve internal tokens and partial/completed saves while using exact descriptive wording',()=>{
+ const p=host.scenes[4].puzzle;
+ assert.deepEqual(p.options,['Anchor','Lock','Lower','Switch']);assert.deepEqual(p.answer,['Anchor','Switch','Lower','Lock']);
+ assert.deepEqual(p.optionLabels,{Anchor:'Anchor the machine',Lock:'Lock the switch',Lower:'Lower the furniture',Switch:'Switch to portrait mode'});
+ assert.equal(p.prompt,'Tap the four safety cards in the correct order to bring the furniture down gently.');
+ assert.deepEqual(p.factClues,['Lock the switch last.','Lower the furniture immediately after switching to portrait mode.','Anchor the machine before switching to portrait mode.']);
+ let s=E.fresh();s.active=24;s.positions[24]=4;for(let i=0;i<4;i++)s=E.complete(s,24,i,host.scenes[i].reward);s.locals['24:4']={cardTokens:['Anchor','Switch']};
+ let a=fixture({main:s,hash:'#adventure-24'});assert(a.$('puzzleControls').textContent.includes('Anchor the machine → Switch to portrait mode'));assert.deepEqual(JSON.parse(a.campaignBytes()).locals['24:4'].cardTokens,['Anchor','Switch']);
+ const click=text=>{const button=a.$('puzzleControls').querySelectorAll('button').find(b=>b.textContent===text);assert(button,text);button.click();};
+ click('Undo');assert.deepEqual(JSON.parse(a.campaignBytes()).locals['24:4'].cardTokens,['Anchor']);click('Undo');
+ for(const text of ['Lock the switch','Lower the furniture','Switch to portrait mode','Anchor the machine'])click(text);click('Check answer');assert(a.$('next').hidden);assert.equal(E.stars(JSON.parse(a.campaignBytes()),24),4);
+ const before=structuredClone(JSON.parse(a.campaignBytes()).locals['24:4']);a.$('hint').click();assert.deepEqual(JSON.parse(a.campaignBytes()).locals['24:4'],before);
+ for(let i=0;i<4;i++)click('Undo');for(const token of p.answer)click(p.optionLabels[token]);click('Check answer');assert(!a.$('next').hidden);assert.deepEqual(JSON.parse(a.campaignBytes()).locals['24:4'].cardTokens,p.answer);a.$('next').click();assert(!a.$('completionScreen').hidden);
+ a=fixture({extraStorage:Object.fromEntries(a.store),hash:'#adventure-24'});assert(!a.$('completionScreen').hidden);assert.equal(E.stars(JSON.parse(a.campaignBytes()),24),5);
+});
+
+
+test('approved QA story copy and explicit counting instruction match exactly',()=>{
+ const copy=require('./underwater-qa-copy.json');assert.equal(host.history,copy.opening);assert.equal(host.scenes[0].story,copy.opening);assert.equal(host.scenes[0].after,copy.after1);assert.equal(host.scenes[2].after,copy.after3);
+ assert(host.scenes[2].after.includes('Its coral support is broken.'));
+ const a=fixture({hash:'#adventure-24'});assert.equal(a.$('bonusSceneStory').textContent,copy.opening);
+ let s=E.fresh();s.active=24;s.positions[24]=3;for(let i=0;i<3;i++)s=E.complete(s,24,i,host.scenes[i].reward);const repair=fixture({main:s,hash:'#adventure-24'});assert.equal(repair.$('bonusWidget').querySelectorAll('.support-instructions')[1].textContent,copy.counting);
 });

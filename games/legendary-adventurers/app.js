@@ -111,10 +111,10 @@ function renderTokenCards(p,box){
   box.append(list);if(!local().hidden){box.append(button('Hide and recall',()=>{setLocal('hidden',true);renderPlay();}));return;}
   box.append(button(p.recallKind==='numbers'?'Show numbers again':'Show words again',()=>{setLocal('cardTokens',[]);setLocal('hidden',false);renderPlay();},'secondary'));
  }
- const options=[...new Set(p.options||p.answer)].sort((a,b)=>String(a).localeCompare(String(b))),tokens=Array.isArray(local().cardTokens)?local().cardTokens.filter(x=>options.includes(x)).slice(0,p.answer.length):[],pad=node('div',undefined,'sequence-pad');
- for(const x of options){const card=button(String(x),()=>{if(tokens.length<p.answer.length){setLocal('cardTokens',[...tokens,x]);renderPlay();}},'secondary');if(p.icingTray)card.append(node('span',undefined,'icing-swatch icing-'+String(x).toLowerCase()));pad.append(card);}
+ const options=[...new Set(p.options||p.answer)].sort((a,b)=>String(a).localeCompare(String(b))),tokens=Array.isArray(local().cardTokens)?local().cardTokens.filter(x=>options.includes(x)).slice(0,p.answer.length):[],pad=node('div',undefined,p.optionLabels?'sequence-pad labeled-sequence':'sequence-pad');
+ for(const x of options){const card=button(p.optionLabels?.[x]||String(x),()=>{if(tokens.length<p.answer.length){setLocal('cardTokens',[...tokens,x]);renderPlay();}},'secondary');card.setAttribute('data-card-value',String(x));if(p.icingTray)card.append(node('span',undefined,'icing-swatch icing-'+String(x).toLowerCase()));pad.append(card);}
  pad.append(button('Undo',()=>{setLocal('cardTokens',tokens.slice(0,-1));renderPlay();}));
- box.append(node('p','Tap the cards to build your answer.','map-note'),pad,node('p',tokens.length?tokens.join(' → '):'Your answer will appear here.','card-answer'),button('Check answer',()=>check(tokens.join(' ')),'primary'));
+ box.append(...(p.optionLabels?[]:[node('p','Tap the cards to build your answer.','map-note')]),pad,node('p',tokens.length?tokens.map(x=>p.optionLabels?.[x]||String(x)).join(' → '):'Your answer will appear here.','card-answer'),button('Check answer',()=>check(tokens.join(' ')),'primary'));
 }
 function renderNumberMemory(p,box){
  const S=window.SoloChallenges,round=S.memoryRound(p,local().memoryNumbers),display=node('div',undefined,'number-memory-display');display.id='memoryLatest';display.setAttribute('role','status');display.setAttribute('aria-live','polite');display.append(node('p',round.last===undefined?'You start.':(round.numbers.length%2?'You chose':'Bella chose'),'memory-speaker'),node('strong',round.last===undefined?'?':String(round.last),'memory-number'));

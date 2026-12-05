@@ -1,5 +1,13 @@
 # Legendary Adventurers maintenance
 
+QA candidate v64 is explicitly UNPUBLISHED pending product QA approval. Do not
+merge/deploy or request child feedback yet. Use the exact opening/Chapter1 and3
+success copy in underwater-qa-copy.json, and the approved explicit cube-count
+instruction. Safety-card display labels differ from saved tokens; preserve
+Anchor/Switch/Lower/Lock values and the original solution, saves and rewards.
+Keep Chapter2, ending, Ghost Post Office and other adventures unchanged.
+
+
 Clarity follow-up v63: palace furniture floating upward is a real problem;
 Clack must not call it perfectly safe. The support task shows matching target
 and current height grids, ★ on the adjustable stack, then a typed whole-support

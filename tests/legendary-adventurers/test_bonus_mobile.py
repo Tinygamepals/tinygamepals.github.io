@@ -89,7 +89,7 @@ class BonusMobileTests(unittest.TestCase):
             if data['type']=='memory':p.get_by_role('button',name='Hide and recall',exact=True).tap()
             answer=data['solution'] if data['type']=='expression' else ' '.join(data['answer']) if data['type'] in ['sequence','memory'] else str(data['answer'])
             if data['type']=='memory' or (data['type']=='sequence' and not all(str(x).isdigit() for x in data['answer'])):
-                for x in data['answer']:p.locator('.sequence-pad').get_by_role('button',name=str(x),exact=True).tap()
+                for x in data['answer']:p.locator('.sequence-pad').get_by_role('button',name=str(data.get('optionLabels',{}).get(x,x)),exact=True).tap()
             else:p.locator('#answer').fill(answer)
             p.get_by_role('button',name='Check answer',exact=True).tap()
         elif data['type']=='rotation':
@@ -138,6 +138,22 @@ class BonusMobileTests(unittest.TestCase):
                 p.reload();expect(p.locator('#completionScreen')).not_to_be_visible();expect(p.locator('#bonusContinue')).to_be_visible()
                 expect(p.locator('#completionReview')).to_have_count(0)
                 self.assertFalse(p.evaluate('document.documentElement.scrollWidth > innerWidth + 1'))
+    def test_qa_safety_labels_wrap_and_read_aloud_preserves_saved_tokens(self):
+        p=self.page
+        p.add_init_script("window.SpeechSynthesisUtterance=function(text){this.text=text};Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{cancel(){},speak(u){window.qaSpeech=u.text}}});")
+        p.goto(self.base+'#home')
+        p.evaluate("""()=>{let s=AdventureEngine.fresh();const c=AdventureCatalog.campaigns.find(c=>c.id===24);s.active=24;s.positions[24]=4;for(let i=0;i<4;i++)s=AdventureEngine.complete(s,24,i,c.scenes[i].reward);s.locals['24:4']={cardTokens:['Anchor','Switch']};localStorage.setItem('legendary-adventurers-v1',JSON.stringify(s));}""")
+        p.reload();p.goto(self.base+'#adventure-24')
+        expect(p.locator('.card-answer')).to_have_text('Anchor the machine → Switch to portrait mode')
+        for width in [320,390,768,1024]:
+            p.set_viewport_size({'width':width,'height':1366})
+            self.assertFalse(p.evaluate('document.documentElement.scrollWidth > innerWidth + 1'))
+            self.assertTrue(p.locator('.labeled-sequence button').evaluate_all('(buttons)=>buttons.every(b=>b.scrollWidth<=b.clientWidth+1 && b.scrollHeight<=b.clientHeight+1)'))
+        p.locator('#readAloud').tap();speech=p.evaluate('window.qaSpeech')
+        for text in ['Tap the four safety cards in the correct order to bring the furniture down gently.','Lock the switch last.','Lower the furniture immediately after switching to portrait mode.','Anchor the machine before switching to portrait mode.']:self.assertIn(text,speech)
+        p.locator('[data-card-value="Lower"]').tap();p.locator('[data-card-value="Lock"]').tap();p.get_by_role('button',name='Check answer',exact=True).tap()
+        expect(p.locator('#next')).to_be_visible();p.reload();expect(p.locator('#campaignStars')).to_have_text('★ 5 / 5')
+
     def test_support_repair_has_matching_plans_clear_steps_and_typed_total(self):
         p=self.page
         p.add_init_script("window.SpeechSynthesisUtterance=function(text){this.text=text};Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{cancel(){},speak(u){window.supportSpeech=u.text}}});")
@@ -151,7 +167,7 @@ class BonusMobileTests(unittest.TestCase):
         expect(p.locator('.support-marked')).to_have_count(2)
         p.locator('#readReasoning').tap()
         self.assertIn('Use Add or Remove',p.evaluate('window.supportSpeech'))
-        self.assertIn('Count every cube',p.evaluate('window.supportSpeech'))
+        self.assertIn('Add the numbers in all nine squares of Your support now.',p.evaluate('window.supportSpeech'))
         for width in [390,768]:
             p.set_viewport_size({'width':width,'height':1024})
             self.assertFalse(p.evaluate('document.documentElement.scrollWidth > innerWidth + 1'))

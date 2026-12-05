@@ -1,0 +1,25 @@
+{
+  "chapter2Opening": "“Nobody touch anything!” says Clack, touching everything.\n\nCoral examines the portrait. She finds blue paint and two square dents.",
+  "chapter2Instruction": "Which object could have left both clues?",
+  "chapter2Success": "Coral follows the machine’s blue tracks and discovers a hidden star chart behind the portrait.\n\n“I knew that was there!” says Clack.",
+  "chapter2Hints": [
+    "Compare the objects with one clue at a time.",
+    "The same object must match both clues."
+  ],
+  "chapter3Opening": "The star chart hides a secret message.\n\nThree cupboards are labeled SKY, SEA and SUN. One hides the machine’s controls.",
+  "chapter3Instruction": "Use the star chart and coordinates to decode the cupboard’s name.",
+  "chapter3Success": "Inside the SEA cupboard, Coral finds a magical machine that can turn pictures or buildings.\n\nA fallen hook has jammed its switch on TURN PALACE instead of TURN PORTRAIT!\n\nCoral must repair the machine’s broken support before moving the switch.",
+  "chapter4Opening": "The machine wobbles.\n\nClack pulls a builder’s plan from his helmet.\n\n“Finally, something useful under my hat!”",
+  "chapter4Success": "The machine stands firmly. Coral removes the fallen hook.\n\nFour safety cards lie scattered nearby.\n\n“Shall I guess the order?” asks Clack.\n\n“NO!” cries the queen.",
+  "chapter4Hints": [
+    "Turn both models and compare the ★ stack from different sides.",
+    "Count one stack at a time, including cubes hidden behind or underneath other cubes."
+  ],
+  "chapter5Opening": "The queen holds tightly to her soup bowl. It’s time to bring everything down!",
+  "chapter5Instruction": "Tap the four safety cards in the correct order.",
+  "chapter5Hints": [
+    "Which card has a fixed position?",
+    "Which two cards must stay together?"
+  ],
+  "ending": "Everything floats gently down. SPLASH! Clack’s soup lands in his helmet.\n\nBut the crab in the portrait is still upside down!\n\n“That’s Grandfather Clack,” laughs the queen. “He loves doing handstands!”\n\nClack adds a new label to the machine:\n\nPORTRAITS ONLY. NO PALACES."
+}

@@ -241,6 +241,30 @@ class BonusMobileTests(unittest.TestCase):
         p.locator('#cubeTotal').fill('abc');p.locator('#bonusHint').tap();expect(p.locator('#cubeTotal')).to_have_value('abc');p.locator('#bonusCheck').tap();expect(p.locator('#bonusContinue')).not_to_be_visible()
         p.locator('#cubeTotal').fill('14');p.locator('#bonusCheck').tap();expect(p.locator('#bonusContinue')).to_be_visible();expect(p.locator('#totalStars')).to_have_text('4')
 
+    def test_piece_previews_share_unit_scale_through_rotation_and_reload(self):
+        p=self.page
+        for ident,index in [(7,3),(38,2),(40,2),(33,2),(18,2)]:
+            with self.subTest(adventure=ident):
+                data=self.open_checkpoint(ident,index)
+                if data['type']!='tile-fit':
+                    # Locate the campaign's tile-fit checkpoint rather than depending on its order.
+                    index=p.evaluate("""(id)=>{const c=AdventureCatalog.campaigns.find(c=>c.id===id),s=JSON.parse(localStorage.getItem('legendary-adventurers-v1'));return c.scenes.findIndex((_,i)=>AdventureGenerator.puzzle(s,c,i,s.difficulty).type==='tile-fit');}""",ident)
+                    self.assertGreaterEqual(index,0);data=self.open_checkpoint(ident,index)
+                for width in [320,768]:
+                    p.set_viewport_size({'width':width,'height':1024})
+                    self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
+                    for turn in range(4):
+                        measurements=p.locator('.fit-tool svg').evaluate_all("""svgs=>svgs.map(s=>{const r=s.querySelector('rect'),m=r.getScreenCTM(),b=s.getBoundingClientRect();return{canvas:s.getAttribute('viewBox'),unit:parseFloat(r.getAttribute('width'))*m.a,stroke:r.getAttribute('stroke-width')||'1',width:b.width,height:b.height};})""")
+                        self.assertEqual(len({x['canvas'] for x in measurements}),1)
+                        for m in measurements:
+                            self.assertAlmostEqual(m['unit'],measurements[0]['unit'],delta=.1)
+                            self.assertAlmostEqual(m['width'],m['height'],delta=.1)
+                        p.get_by_role('button',name='Rotate selected',exact=True).tap()
+                p.locator('[data-fit-cell="0"]').tap();p.reload();expect(p.locator('[data-fit-cell="0"]')).not_to_have_text('·')
+                p.get_by_role('button',name='Undo',exact=True).tap();expect(p.locator('[data-fit-cell="0"]')).to_have_text('·')
+                p.get_by_role('button',name='Reset puzzle',exact=True).tap();self.solve_followup(advance=False);expect(p.locator('#next')).to_be_visible()
+                p.reload();expect(p.locator('#next')).to_be_visible()
+
     def test_shared_ui_layout_action_forms_and_responsive_components(self):
         p=self.page
         cases=[(1,0,False),(3,3,False),(24,4,False),(7,3,True),(19,0,True),(24,3,True),(12,1,True)]

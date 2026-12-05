@@ -25,6 +25,7 @@ jobs:
       - run: node tests/legendary-adventurers/reasoning-puzzles.test.cjs
       - run: node tests/legendary-adventurers/memory-and-next.test.cjs
       - run: node tests/legendary-adventurers/adventure-expansion.test.cjs
+      - run: node tests/legendary-adventurers/underwater.test.cjs
       - run: node tests/legendary-adventurers/expanded-progress.test.cjs
       - run: node tests/legendary-adventurers/domain-recovery.test.cjs
       - run: node tests/legendary-adventurers/save-check.test.cjs

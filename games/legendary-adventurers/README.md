@@ -589,3 +589,32 @@ has four challenges; the current catalog has 152 available stars. Old mirror
 credit and saved boards remain, with new chapters continuing after the mirror.
 No other adventure, merge or catalog reorder is implemented. Play-test this
 pilot with the child before making further content changes.
+
+## Underwater consolidation (v62)
+
+The child played expanded Ghost Post Office and said “It’s so much better,”
+with nothing disliked. It remains unchanged. The user approved the next bounded
+increment: **The Palace That Forgot Which Way Was Up**, hosted at stable ID24.
+Coral investigates ceiling furniture, follows two physical traces, decodes a
+hidden service chart, repairs the machine’s support and restores its safety
+sequence. Inspector Clack’s portrait and helmet jokes pay off in the ending.
+
+The original photo, coordinates and cube boards keep their definitions and
+saved state. IDs29/36 redirect to24 and remain internal validation aliases.
+The selection now shows40 adventures with154 possible challenge stars; counts
+are outcomes, not targets. Existing earned stars transfer without duplication.
+
+Migration maps24:0→24:0,29:0→24:2,36:0→24:3. It keeps run seeds, hints,
+attempts, local answers, manual flags, defects and the original board keys.
+It grants no credit for new chapters. Source-completed players continue at the
+first unfinished story chapter. A one-time exact main/board backup is stored in
+`legendary-adventurers-underwater-backup-v1:profile:<id>` before writing.
+Old tabs are invalidated; failed writes roll back. Import/export use the same
+mapping. Reset covers all three boards; manual undo clears the corresponding
+board’s solved flag. Other profiles and adventures remain unchanged.
+
+Run `node tests/legendary-adventurers/underwater.test.cjs` with the existing
+Node suites, build and touch-browser regressions. Chromium/WebKit emulation is
+not a physical iPad Safari test. See the [curation plan](CONTENT_CURATION_PLAN.md)
+for the revised feedback, story outline, mapping and later proposals. Evaluate
+underwater gameplay before implementing robots or broader content/order changes.

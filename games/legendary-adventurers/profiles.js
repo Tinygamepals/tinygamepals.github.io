@@ -37,6 +37,15 @@ function create(raw){
   try{raw.setItem(key,main);if(raw.getItem(key)!==main)throw Error('Save verification failed');}
   catch(_){try{if(before===null)raw.removeItem(key);else raw.setItem(key,before);}catch(_){}throw Error('The corrected progress could not be saved. Your previous save is kept in this profile’s expansion backup.');}
  };
+ // Consolidation backs up both source records and invalidates tabs running old code.
+ storage.repairConsolidation=function(main,expected){writable();
+  const key=keyFor(BASES[0],bound),rev=revisionKey(bound),before=raw.getItem(key),priorRevision=raw.getItem(rev),backup='legendary-adventurers-underwater-backup-v1:profile:'+bound;
+  if(before!==expected)throw Error('Your save changed in another tab. Reload before updating adventure stories.');
+  if(raw.getItem(backup)===null)raw.setItem(backup,JSON.stringify({version:1,main:before,boards:raw.getItem(keyFor(BASES[1],bound))}));
+  const nextRevision='underwater-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+  try{raw.setItem(rev,nextRevision);raw.setItem(key,main);if(raw.getItem(key)!==main||raw.getItem(rev)!==nextRevision)throw Error('Save verification failed');boundRevision=nextRevision;}
+  catch(_){try{if(before===null)raw.removeItem(key);else raw.setItem(key,before);}catch(_){}try{if(priorRevision===null)raw.removeItem(rev);else raw.setItem(rev,priorRevision);}catch(_){}throw Error('The story update could not be saved. Your previous progress is kept in this profile’s underwater backup.');}
+ };
  function storedProfiles(){const next=latest();if(!next)throw Error(error);return next.profiles.map(p=>({...p}));}
  function readRecords(ids){const profiles=storedProfiles();if(!Array.isArray(ids)||!ids.length||new Set(ids).size!==ids.length)throw Error('Select one or more profiles.');if(ids.includes(bound))writable();return ids.map(id=>{const p=profiles.find(p=>p.id===id);if(!p)throw Error('That profile is unavailable.');return{...p,main:raw.getItem(keyFor(BASES[0],id)),boards:raw.getItem(keyFor(BASES[1],id))};});}
  function planImport(records){
@@ -60,7 +69,7 @@ function create(raw){
  }
  function planDelete(id=bound){
   writable();const next=latest();if(!next)throw Error(error);if(id!==bound)throw Error('Switch to that profile before deleting it.');const profile=next.profiles.find(p=>p.id===id);if(!profile)throw Error('This profile is unavailable. Reload first.');
-  const keys=[...BASES.map(key=>keyFor(key,id)),'legendary-adventurers-progress-backup-v1:profile:'+id,'legendary-adventurers-expanded-progress-backup-v1:profile:'+id];if(id==='p1')keys.push('legendary-adventurers-domain-recovery-backup-v1');
+  const keys=[...BASES.map(key=>keyFor(key,id)),'legendary-adventurers-progress-backup-v1:profile:'+id,'legendary-adventurers-expanded-progress-backup-v1:profile:'+id,'legendary-adventurers-underwater-backup-v1:profile:'+id];if(id==='p1')keys.push('legendary-adventurers-domain-recovery-backup-v1');
   const before=[[META,raw.getItem(META)],[revisionKey(id),raw.getItem(revisionKey(id))],...keys.map(key=>[key,raw.getItem(key)])];next.profiles=next.profiles.filter(p=>p.id!==id);const last=!next.profiles.length;if(last)next.profiles=[{id:'p1',name:'Player 1'}];if(next.active===id||last)next.active=next.profiles[0].id;
   return{id,name:profile.name,last,before,keys,next};
  }

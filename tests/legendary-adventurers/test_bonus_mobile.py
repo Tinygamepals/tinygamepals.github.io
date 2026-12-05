@@ -44,6 +44,7 @@ class BonusMobileTests(unittest.TestCase):
         if room=='dragon-scale':
             self.page.locator('#featherAnswer').fill('8');return
         for action in PLANS[room]:self.page.locator(f'[data-action="{action}"]').tap()
+        if room=='robot-rescue':self.page.locator('#robotLeftTurns').fill(str(PLANS[room].count('left')))
     def solve_followup(self,advance=True):
         p=self.page
         data=p.evaluate("""()=>{const s=JSON.parse(localStorage.getItem(AdventureProfiles.keyFor('legendary-adventurers-v1',AdventureProfiles.current().id))),c=AdventureCatalog.campaigns.find(c=>c.id===s.active);return AdventureGenerator.puzzle(s,c,s.positions[c.id]||0,s.difficulty);}""")
@@ -138,7 +139,7 @@ class BonusMobileTests(unittest.TestCase):
                 p.locator('#bonusCheck').tap()
                 expect(p.locator('#completionScreen')).not_to_be_visible();expect(p.locator('#bonusContinue')).to_be_visible()
                 expect(p.locator('#bonusWidget')).to_be_visible()
-                if room=='temple-blocks':expect(p.locator('#bonusInstruction')).not_to_be_visible()
+                if room in ['temple-blocks','robot-rescue']:expect(p.locator('#bonusInstruction')).not_to_be_visible()
                 else:expect(p.locator('#bonusInstruction')).to_be_visible()
                 expect(p.locator('#bonusCheck')).to_be_disabled()
                 p.reload();expect(p.locator('#completionScreen')).not_to_be_visible();expect(p.locator('#bonusContinue')).to_be_visible()
@@ -240,6 +241,26 @@ class BonusMobileTests(unittest.TestCase):
         p.locator('#cubeTotal').fill('');p.locator('#bonusCheck').tap();expect(p.locator('#cubeTotal')).to_have_value('');expect(p.locator('#bonusContinue')).not_to_be_visible()
         p.locator('#cubeTotal').fill('abc');p.locator('#bonusHint').tap();expect(p.locator('#cubeTotal')).to_have_value('abc');p.locator('#bonusCheck').tap();expect(p.locator('#bonusContinue')).not_to_be_visible()
         p.locator('#cubeTotal').fill('14');p.locator('#bonusCheck').tap();expect(p.locator('#bonusContinue')).to_be_visible();expect(p.locator('#totalStars')).to_have_text('4')
+
+    def test_beta_program_and_typed_left_turn_count_preserve_legacy_progress(self):
+        p=self.page;self.open_checkpoint(22,0)
+        for width in [320,768]:
+            p.set_viewport_size({'width':width,'height':1024});self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
+        expect(p.locator('#robotLeftTurns')).to_have_attribute('inputmode','numeric');expect(p.locator('#robotLeftTurns')).to_have_value('')
+        p.locator('[data-action="left"]').tap();p.locator('#robotLeftTurns').fill('bad');p.reload()
+        expect(p.locator('#robotLeftTurns')).to_have_value('bad');expect(p.locator('.robot-command')).to_have_count(1)
+        p.locator('#bonusUndo').tap();expect(p.locator('.robot-command')).to_have_count(0);expect(p.locator('#robotLeftTurns')).to_have_value('bad')
+        p.locator('#bonusReset').tap();expect(p.locator('#robotLeftTurns')).to_have_value('')
+        for action in PLANS['robot-rescue']:p.locator('[data-action="'+action+'"]').tap()
+        count=PLANS['robot-rescue'].count('left');p.locator('#robotLeftTurns').fill(str(count+1));p.locator('#bonusCheck').tap()
+        expect(p.locator('#bonusContinue')).not_to_be_visible();expect(p.locator('#bonusFeedback')).to_have_text('Count the left turns in your program again, then check your answer.')
+        expect(p.locator('.robot-command')).to_have_count(len(PLANS['robot-rescue']));self.assertNotIn('commands, including turns',p.locator('#bonusWidget').text_content());expect(p.locator('.bonus-live')).to_have_count(0)
+        p.locator('#robotLeftTurns').fill('');p.reload();expect(p.locator('#robotLeftTurns')).to_have_value('')
+        p.locator('#bonusHint').tap();expect(p.locator('#bonusHints p')).to_have_count(1)
+        p.evaluate("()=>{window.SpeechSynthesisUtterance=function(text){this.text=text};Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{cancel(){},speak(u){window.betaSpeech=u.text}}});}");p.locator('#readReasoning').tap();spoken=p.evaluate('window.betaSpeech');self.assertIn('How many left turns',spoken);self.assertIn('Beta starts facing right',spoken);self.assertNotIn('13 commands',spoken)
+        p.locator('#robotLeftTurns').fill(str(count));p.locator('#robotLeftTurns').press('Enter');expect(p.locator('#bonusContinue')).to_be_visible();p.reload();expect(p.locator('#bonusContinue')).to_be_visible()
+        # An older earned board has no new answer field; it must stay completed.
+        p.goto(self.base+'#home');p.evaluate("""()=>{let s=AdventureEngine.complete(AdventureEngine.fresh(),22,0,3);s.active=22;localStorage.setItem('legendary-adventurers-v1',JSON.stringify(s));const room=AdventureCatalog.rooms.find(p=>p.id==='robot-rescue'),board=BonusEngine.session(room);board.state=BonusEngine.solve(room).examples[0];board.solved=true;board.hints=1;localStorage.setItem('legendary-adventurers-bonus-v1',JSON.stringify({version:1,catalogVersion:2,entries:{'robot-rescue':board}}));}""");p.goto('about:blank');p.goto(self.base+'#adventure-22');expect(p.locator('#bonusContinue')).to_be_visible();expect(p.locator('#robotLeftTurns')).to_be_disabled();expect(p.locator('#reasoningStars')).to_have_text('★ 1 / 3')
 
     def test_palettes_are_adjacent_to_their_own_editable_boards(self):
         p=self.page

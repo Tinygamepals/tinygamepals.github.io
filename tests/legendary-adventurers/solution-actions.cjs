@@ -22,6 +22,6 @@ case'latin_grid':s.cells.forEach((v,i)=>{if(!d.grid.flat()[i])paint(v,'cell-'+i)
 case'set_deduction':out.push('map-'+s.choice);break;
 default:throw Error('No test plan for '+p.mechanic);
 }return out;}
-function perform(a,id){if(id==='dragon-scale'){const input=a.$('featherAnswer');input.value=String(E.solve(C.rooms.find(p=>p.id===id)).examples[0].count);input.emit('input');return;}for(const name of plan(id)){if(name.startsWith('total-answer-')){const input=a.$('cubeTotal');input.value=name.slice(13);input.emit('input');continue;}const b=a.$('bonusWidget').querySelectorAll('button').find(b=>b.getAttribute('data-action')===name);if(!b)throw Error('Missing '+name);b.click();}}
+function perform(a,id){if(id==='dragon-scale'){const input=a.$('featherAnswer');input.value=String(E.solve(C.rooms.find(p=>p.id===id)).examples[0].count);input.emit('input');return;}for(const name of plan(id)){if(name.startsWith('total-answer-')){const input=a.$('cubeTotal');input.value=name.slice(13);input.emit('input');continue;}const b=a.$('bonusWidget').querySelectorAll('button').find(b=>b.getAttribute('data-action')===name);if(!b)throw Error('Missing '+name);b.click();}if(id==='robot-rescue'){const input=a.$('robotLeftTurns');input.value=String(plan(id).filter(action=>action==='left').length);input.emit('input');}}
 module.exports={plan,perform};
 if(require.main===module)process.stdout.write(JSON.stringify(Object.fromEntries(C.rooms.map(p=>[p.id,plan(p.id)]))));

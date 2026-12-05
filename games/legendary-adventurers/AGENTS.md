@@ -367,7 +367,8 @@ active tool (Left pan). Keep the same seeded heavy box and earned credit.
 This supersedes the older requirement that Clear pans retain weighing history.
 Put aside can remove selected boxes between weighings without erasing history.
 
-Scored-path direction controls show Down on the left, then Right to its right.
+All movement controls place Right to the right of Down. Audit weighted-energy
+paths, scored paths and four-way mazes, since they use different renderers.
 Keep the same route rules, natural feedback, Undo and saved paths.
 
 Visual proportions v57: floor-board cells stay square at all viewport widths,

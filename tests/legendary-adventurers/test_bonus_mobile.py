@@ -543,6 +543,13 @@ class BonusMobileTests(unittest.TestCase):
 
     def test_scored_paths_have_blockers_undo_persistent_points_and_accept_an_optimal_route(self):
         p=self.page
+        p.goto(self.base+'#adventure-21')
+        for width in [320,390,768]:
+            p.set_viewport_size({'width':width,'height':844})
+            down=p.locator('[data-action=down]').bounding_box();right=p.locator('[data-action=right]').bounding_box()
+            self.assertLess(down['x'],right['x']);self.assertAlmostEqual(down['y'],right['y'],delta=1)
+        p.locator('[data-action=down]').tap();p.reload()
+        self.assertEqual(p.evaluate("JSON.parse(localStorage.getItem('legendary-adventurers-bonus-v1')).entries['lava-crossing'].state.path.at(-1)"),[0,1])
         for ident,index in [(21,1),(7,2),(16,1),(31,1),(34,1)]:
             data=self.open_checkpoint(ident,index);expect(p.locator('.path-water').first).to_be_disabled();expect(p.locator('.path-directions button')).to_have_text(['Down ↓','Right →'])
             best=p.evaluate('(p)=>VarietyPuzzles.pathOptimum(p).route',data)

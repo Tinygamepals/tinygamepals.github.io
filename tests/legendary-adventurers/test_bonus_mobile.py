@@ -139,7 +139,7 @@ class BonusMobileTests(unittest.TestCase):
                 p.locator('#bonusCheck').tap()
                 expect(p.locator('#completionScreen')).not_to_be_visible();expect(p.locator('#bonusContinue')).to_be_visible()
                 expect(p.locator('#bonusWidget')).to_be_visible()
-                if room=='temple-blocks':expect(p.locator('#bonusInstruction')).not_to_be_visible()
+                if room in ['temple-blocks','robot-rescue']:expect(p.locator('#bonusInstruction')).not_to_be_visible()
                 else:expect(p.locator('#bonusInstruction')).to_be_visible()
                 expect(p.locator('#bonusCheck')).to_be_disabled()
                 p.reload();expect(p.locator('#completionScreen')).not_to_be_visible();expect(p.locator('#bonusContinue')).to_be_visible()

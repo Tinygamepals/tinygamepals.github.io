@@ -56,35 +56,35 @@ class BonusMobileTests(unittest.TestCase):
             p.locator('#puzzleControls').get_by_role('button',name=data['answers'][0],exact=True).tap()
         elif data['type'] in ['escape-digital','escape-cipher','escape-punch','escape-wheel']:
             answer=data['answer'] if data['type'] in ['escape-digital','escape-wheel'] else p.evaluate('(p)=>p.type==="escape-punch"?EscapePuzzles.punchAnswer(p):EscapePuzzles.cipherAnswer(p)',data)
-            p.locator('#escapeAnswer').fill(answer);p.get_by_role('button',name='Check code',exact=True).tap()
+            p.locator('#escapeAnswer').fill(answer);p.get_by_role('button',name='Check answer',exact=True).tap()
         elif data['type']=='escape-shoes':
             for shoe in sorted(data['shoes'],key=lambda s:s['size']):
                 p.get_by_role('button',name='↑ Up' if shoe['direction']=='up' else '↓ Down',exact=True).tap()
-            p.get_by_role('button',name='Check shoe code',exact=True).tap()
+            p.get_by_role('button',name='Check answer',exact=True).tap()
         elif data['type']=='tile-fit':
             cells=p.evaluate('(p)=>TilingPuzzles.solve(p,{limit:1}).solutions[0]',data)
             for piece in data['pieces']:
                 p.locator('[data-fit-piece="'+piece['id']+'"]').tap()
                 for i,ident in enumerate(cells):
                     if ident==piece['id']:p.locator(f'[data-fit-cell="{i}"]').tap()
-            p.get_by_role('button',name='Check fit',exact=True).tap()
+            p.get_by_role('button',name='Check answer',exact=True).tap()
         elif data['type']=='layer-lift':
             for ident in p.evaluate('(p)=>LayerPuzzles.solve(p)',data):p.locator('[data-layer-id="'+ident+'"]').tap()
-            p.get_by_role('button',name='Check order',exact=True).tap()
+            p.get_by_role('button',name='Check answer',exact=True).tap()
         elif data['type']=='tower-view':
             cells=p.evaluate('(p)=>TowerPuzzles.photo(p)',data)
             for i,on in enumerate(cells):
                 if on:p.locator(f'[data-view-cell="{i}"]').tap()
-            p.get_by_role('button',name='Check photo',exact=True).tap()
+            p.get_by_role('button',name='Check answer',exact=True).tap()
         elif data['type']=='word-detective':
-            p.locator('#wordAnswer').fill(data['answer']);p.get_by_role('button',name='Check word',exact=True).tap()
+            p.locator('#wordAnswer').fill(data['answer']);p.get_by_role('button',name='Check answer',exact=True).tap()
         elif data['type']=='date-sort':
             for card in sorted(data['cards'],key=lambda c:(c['year'],c['month'],c['day'])):p.locator('[data-date-id="'+card['id']+'"]').tap()
-            p.get_by_role('button',name='Check timeline',exact=True).tap()
+            p.get_by_role('button',name='Check answer',exact=True).tap()
         elif data['type']=='score-path':
             route=p.evaluate('(p)=>VarietyPuzzles.pathOptimum(p).route',data)
             for cell in route[1:]:p.locator(f'[data-path-cell="{cell}"]').tap()
-            p.get_by_role('button',name='Check route',exact=True).tap()
+            p.get_by_role('button',name='Check answer',exact=True).tap()
         elif data['type']=='one-liar':
             liar=p.evaluate('(p)=>VarietyPuzzles.liarSolutions(p)[0].liar',data)
             p.locator('[data-liar="'+liar+'"]').tap()
@@ -98,14 +98,14 @@ class BonusMobileTests(unittest.TestCase):
         elif data['type']=='rotation':
             for j,rotation in enumerate(data['initial']):
                 for _ in range((data['answer'][j]-rotation)%4):p.locator('.tile').nth(j).tap()
-            p.get_by_role('button',name='Check the connection',exact=True).tap()
+            p.get_by_role('button',name='Check answer',exact=True).tap()
         elif data['type']=='balance-pose':
             p.get_by_role('button',name='Start 10 seconds',exact=True).tap();p.clock.fast_forward(10000)
             p.get_by_role('button',name='I held the pose',exact=True).tap()
         elif data['type']=='maze':
             moves=p.evaluate('(data)=>AdventureEngine.shortestMaze(data)',data)
             for move in moves:p.locator('#puzzleControls').get_by_role('button',name=move.capitalize(),exact=True).tap()
-            p.get_by_role('button',name='Check our destination',exact=True).tap()
+            p.get_by_role('button',name='Check answer',exact=True).tap()
         else:raise AssertionError('Unsupported follow-up '+data['type'])
         expect(p.locator('#next')).to_be_visible()
         if advance:p.locator('#next').tap()
@@ -122,7 +122,7 @@ class BonusMobileTests(unittest.TestCase):
                     p.reload()
                 expect(p.locator('#bonusRoom')).to_be_visible()
                 expect(p.locator('.bonus-help,#bonusRoles')).to_have_count(0)
-                expect(p.locator('#bonusHint')).to_have_text('Give us a hint')
+                expect(p.locator('#bonusHint')).to_have_text('Give me a hint')
                 expect(p.locator('#bonusGuide')).to_have_count(0)
                 for action in actions:self.perform_action(action)
                 expect(p.locator('#bonusUndo')).to_be_enabled()
@@ -240,6 +240,49 @@ class BonusMobileTests(unittest.TestCase):
         p.locator('#cubeTotal').fill('');p.locator('#bonusCheck').tap();expect(p.locator('#cubeTotal')).to_have_value('');expect(p.locator('#bonusContinue')).not_to_be_visible()
         p.locator('#cubeTotal').fill('abc');p.locator('#bonusHint').tap();expect(p.locator('#cubeTotal')).to_have_value('abc');p.locator('#bonusCheck').tap();expect(p.locator('#bonusContinue')).not_to_be_visible()
         p.locator('#cubeTotal').fill('14');p.locator('#bonusCheck').tap();expect(p.locator('#bonusContinue')).to_be_visible();expect(p.locator('#totalStars')).to_have_text('4')
+
+    def test_shared_ui_layout_action_forms_and_responsive_components(self):
+        p=self.page
+        cases=[(1,0,False),(3,3,False),(24,4,False),(7,3,True),(19,0,True),(24,3,True),(12,1,True)]
+        for ident,index,wide in cases:
+            with self.subTest(adventure=ident,chapter=index):
+                p.goto(self.base+'#home');expect(p.locator('#mapScreen')).to_be_visible()
+                p.evaluate("""({id,index})=>{let s=AdventureEngine.fresh();const c=AdventureCatalog.campaigns.find(c=>c.id===id);s.active=id;s.positions[id]=index;s.runs[id]='classic';for(let i=0;i<index;i++)s=AdventureEngine.complete(s,id,i,c.scenes[i].reward);localStorage.setItem('legendary-adventurers-v1',JSON.stringify(s));localStorage.removeItem('legendary-adventurers-bonus-v1');}""",{'id':ident,'index':index})
+                p.goto('about:blank');p.goto(self.base+'#adventure-'+str(ident))
+                reasoning=p.locator('#bonusScreen').is_visible();screen=p.locator('#bonusScreen' if reasoning else '#playScreen');layout=screen.locator('.adventure-layout');panel=screen.locator('.adventure-challenge')
+                expect(screen.locator('.adventure-nav button,.adventure-nav a')).to_have_text(['Home','Reset adventure','Read aloud'])
+                self.assertEqual('adventure-layout--wide' in layout.get_attribute('class'),wide)
+                self.assertTrue(screen.evaluate("el=>!!(el.querySelector('.adventure-story').compareDocumentPosition(el.querySelector('.adventure-challenge'))&Node.DOCUMENT_POSITION_FOLLOWING)"))
+                for width in [320,390,768,1280]:
+                    p.set_viewport_size({'width':width,'height':1024});self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
+                    values=panel.evaluate("""el=>{const s=getComputedStyle(el);return {padding:s.paddingTop,radius:s.borderRadius,bg:s.backgroundColor};}""")
+                    self.assertEqual(values['padding'],'16px' if width<=650 else '24px');self.assertEqual(values['radius'],'20px');self.assertEqual(values['bg'],'rgb(255, 255, 255)')
+                    heading=screen.locator('.adventure-chapter-title').evaluate("""el=>{const s=getComputedStyle(el),root=parseFloat(getComputedStyle(document.documentElement).fontSize);return {size:parseFloat(s.fontSize)/root,weight:s.fontWeight,line:parseFloat(s.lineHeight)/parseFloat(s.fontSize)};}""")
+                    self.assertAlmostEqual(heading['size'],1.6,places=2);self.assertEqual(heading['weight'],'800');self.assertAlmostEqual(heading['line'],1.25,places=2)
+                    clipping=screen.locator('.adventure-nav button,.adventure-nav a,.ui-check,.ui-continue').evaluate_all('(els)=>els.filter(e=>e.offsetParent!==null&&(e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1)).map(e=>e.textContent)');self.assertEqual(clipping,[])
+                    if panel.locator('.ui-check').count():
+                        b=panel.locator('.ui-check').first;self.assertAlmostEqual(b.bounding_box()['width'],b.evaluate('(el)=>el.parentElement.getBoundingClientRect().width'),delta=1);self.assertGreaterEqual(b.bounding_box()['height'],48)
+                p.set_viewport_size({'width':1024,'height':1366})
+                hint=screen.locator('#bonusHint' if reasoning else '#hint');expect(hint).to_have_text('Give me a hint');hint.tap();expect(screen.locator('#bonusHints p' if reasoning else '#hintArea p').first).to_be_visible()
+                checks=panel.locator('.ui-check')
+                if ident==3:
+                    expect(checks).to_have_count(0)
+                elif not reasoning:
+                    expect(checks).to_have_count(1)
+                    self.assertTrue(checks.evaluate("b=>b.type!=='submit'||!!b.form"))
+                    group=panel.locator('.puzzle-button-group')
+                    if group.count():self.assertTrue(group.evaluate("g=>!!(g.compareDocumentPosition(g.parentElement.querySelector('.ui-check'))&Node.DOCUMENT_POSITION_FOLLOWING)"))
+                if ident==1:
+                    answer=p.evaluate("()=>{const s=JSON.parse(localStorage.getItem('legendary-adventurers-v1')),c=AdventureCatalog.campaigns.find(c=>c.id===1);return AdventureGenerator.puzzle(s,c,0,s.difficulty).answer;}")
+                    p.locator('#answer').fill('9999');p.locator('#answer').press('Enter');expect(p.locator('#next')).not_to_be_visible();p.locator('#answer').fill(str(answer));p.locator('#answer').press('Enter')
+                else:self.solve_followup(advance=False)
+                continuation=screen.locator('.ui-continue');expect(continuation).to_be_visible();self.assertGreaterEqual(continuation.bounding_box()['height'],48)
+                self.assertAlmostEqual(continuation.bounding_box()['width'],panel.evaluate('(el)=>el.clientWidth-parseFloat(getComputedStyle(el).paddingLeft)-parseFloat(getComputedStyle(el).paddingRight)'),delta=1)
+                feedback=screen.locator('#bonusFeedback' if reasoning else '#feedback');expect(feedback).to_have_class('success');self.assertEqual(feedback.evaluate('(el)=>getComputedStyle(el).backgroundColor'),'rgb(224, 243, 230)')
+                if ident==24 and index==3:
+                    expect(p.locator('[data-action="view-right"]')).to_be_enabled();before=p.evaluate("JSON.stringify(ReasoningAdventures.snapshot())");p.locator('[data-action="view-right"]').tap();self.assertEqual(p.evaluate("JSON.stringify(ReasoningAdventures.snapshot())"),before)
+                if ident==19:
+                    self.assertTrue(p.locator('.bonus-cell').evaluate_all('(cells)=>cells.every(e=>getComputedStyle(e).opacity==="1")'))
 
     def test_catalog_metadata_exact_names_navigation_and_wrapping(self):
         p=self.page;p.goto(self.base+'#map')
@@ -540,11 +583,11 @@ class BonusMobileTests(unittest.TestCase):
         expect(p.locator('#puzzleHeading')).to_have_text('YOUR CHALLENGE')
         p.locator('#birthdayMonth').select_option('9');p.locator('#birthdayNumber').fill('8')
         for ident in ['mia','leo','you']:p.locator(f'[data-person="{ident}"]').tap()
-        p.get_by_role('button',name='Check birthday line',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
+        p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
         expect(p.locator('.month-number-choices')).to_have_count(0);p.locator('#birthdayNumber').fill('9')
         p.get_by_role('button',name='Clear line',exact=True).tap()
         for ident in ['you','leo','mia']:p.locator(f'[data-person="{ident}"]').tap()
-        p.get_by_role('button',name='Check birthday line',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
+        p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
         p.get_by_role('button',name='Clear line',exact=True).tap()
         for ident in ['mia','leo','you']:p.locator(f'[data-person="{ident}"]').tap()
         expect(p.locator('#birthdayOrder')).to_have_count(0);expect(p.locator('.birthday-line')).to_contain_text('Mia — February → Leo — March → You — September')
@@ -552,7 +595,7 @@ class BonusMobileTests(unittest.TestCase):
         for width in [320,390,768]:
             p.set_viewport_size({'width':width,'height':844})
             self.assertTrue(p.evaluate('document.documentElement.scrollWidth <= innerWidth+1'))
-        p.get_by_role('button',name='Check birthday line',exact=True).tap();expect(p.locator('#campaignStars')).to_have_text('★ 3 / 3');expect(p.locator('#next')).to_be_visible()
+        p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#campaignStars')).to_have_text('★ 3 / 3');expect(p.locator('#next')).to_be_visible()
         p.evaluate("""()=>{let s=AdventureEngine.fresh();const c=AdventureCatalog.campaigns.find(c=>c.id===3),index=c.scenes.findIndex(s=>s.id==='unity');s.active=3;s.runs[3]={version:1,seed:'mobile-pose-seed'};for(let i=0;i<index;i++)s=AdventureEngine.complete(s,3,i,c.scenes[i].reward);s.positions[3]=index;localStorage.setItem('legendary-adventurers-v1',JSON.stringify(s));}""")
         p.reload();p.evaluate("location.hash='#adventure-3'")
         expect(p.locator('.pose-illustration')).to_have_count(1)
@@ -668,9 +711,9 @@ class BonusMobileTests(unittest.TestCase):
         expect(p.locator('.word-clues article').first.locator('p')).to_have_count(2)
         expect(p.locator('.word-clues article').first.locator('p').nth(0)).to_contain_text('in the right spot')
         expect(p.locator('.word-clues article').first.locator('p').nth(1)).to_contain_text('in a different spot')
-        p.locator('#wordAnswer').fill('xxx');p.get_by_role('button',name='Check word',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
+        p.locator('#wordAnswer').fill('xxx');p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
         p.reload();expect(p.locator('#wordAnswer')).to_have_value('xxx')
-        p.locator('#wordAnswer').fill(data['answer'].upper());p.get_by_role('button',name='Check word',exact=True).tap();expect(p.locator('#next')).to_be_visible();expect(p.locator('#campaignStars')).to_have_text('★ 2 / 4')
+        p.locator('#wordAnswer').fill(data['answer'].upper());p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).to_be_visible();expect(p.locator('#campaignStars')).to_have_text('★ 2 / 4')
 
     def test_mixed_up_diary_clues_are_alphabetical_and_child_sorts_cards(self):
         p=self.page;p.goto(self.base+'#home')
@@ -725,7 +768,7 @@ class BonusMobileTests(unittest.TestCase):
             data=self.open_checkpoint(ident,index)
             expect(p.locator('.date-format')).to_have_text('Month / Day / Year');expect(p.locator('[data-date-id]')).to_have_count(len(data['cards']))
             card=data['cards'][0];p.locator('[data-date-id="'+card['id']+'"]').tap();p.reload();expect(p.locator('.date-line')).to_contain_text(card['label'])
-            p.get_by_role('button',name='Clear timeline',exact=True).tap();self.solve_followup(advance=False);expect(p.locator('#next')).to_be_visible()
+            p.get_by_role('button',name='Reset puzzle',exact=True).tap();self.solve_followup(advance=False);expect(p.locator('#next')).to_be_visible()
         for ident,index in [(13,3),(15,3),(16,2),(17,2)]:
             data=self.open_checkpoint(ident,index);expect(p.locator('.liar-claim')).to_have_count(len(data['people']))
             liar=p.evaluate('(p)=>VarietyPuzzles.liarSolutions(p)[0].liar',data);wrong=next(name for name in data['people'] if name!=liar)
@@ -745,7 +788,7 @@ class BonusMobileTests(unittest.TestCase):
             data=self.open_checkpoint(ident,index);expect(p.locator('.path-water').first).to_be_disabled();expect(p.locator('.path-directions button')).to_have_text(['Down ↓','Right →'])
             best=p.evaluate('(p)=>VarietyPuzzles.pathOptimum(p).route',data)
             p.locator(f'[data-path-cell="{best[1]}"]').tap();points=p.locator('.path-points').text_content();p.reload();expect(p.locator('.path-points')).to_have_text(points)
-            p.get_by_role('button',name='Undo move',exact=True).tap();expect(p.locator('.path-points')).to_have_text('Points: 0')
+            p.get_by_role('button',name='Undo',exact=True).tap();expect(p.locator('.path-points')).to_have_text('Points: 0')
             for width in [320,390,768]:
                 p.set_viewport_size({'width':width,'height':844});self.assertFalse(p.evaluate('document.documentElement.scrollWidth > innerWidth + 1'))
             down=p.get_by_role('button',name='Down ↓',exact=True).bounding_box();right=p.get_by_role('button',name='Right →',exact=True).bounding_box();self.assertLess(down['x'],right['x']);self.assertAlmostEqual(down['y'],right['y'],delta=1)
@@ -792,7 +835,7 @@ class BonusMobileTests(unittest.TestCase):
             expect(p.locator('[data-fit-piece]')).to_have_count(len(data['pieces']))
             p.locator('[data-fit-cell="0"]').tap();p.reload();expect(p.locator('[data-fit-cell="0"]')).not_to_have_text('·')
             p.get_by_role('button',name='Undo',exact=True).tap();expect(p.locator('[data-fit-cell="0"]')).to_have_text('·')
-            p.locator('[data-fit-cell="0"]').tap();p.get_by_role('button',name='Reset board',exact=True).tap()
+            p.locator('[data-fit-cell="0"]').tap();p.get_by_role('button',name='Reset puzzle',exact=True).tap()
             for width in [320,390,768]:
                 p.set_viewport_size({'width':width,'height':844});self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
             self.solve_followup(advance=False);expect(p.locator('#next')).to_be_visible();stars=p.locator('#campaignStars').text_content();p.reload();expect(p.locator('#campaignStars')).to_have_text(stars)
@@ -802,12 +845,12 @@ class BonusMobileTests(unittest.TestCase):
             picture=p.locator('.reasoning-picture').evaluate('(el)=>el.outerHTML')
             for letter in reversed(order):p.locator('[data-layer-id="'+letter+'"]').tap()
             self.assertEqual(p.locator('.reasoning-picture').evaluate('(el)=>el.outerHTML'),picture)
-            p.get_by_role('button',name='Check order',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
+            p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
             p.reload();self.assertEqual(p.locator('.reasoning-picture').evaluate('(el)=>el.outerHTML'),picture)
-            p.get_by_role('button',name='Reset order',exact=True).tap()
+            p.get_by_role('button',name='Reset puzzle',exact=True).tap()
             p.locator('[data-layer-id="'+order[0]+'"]').tap();p.reload();expect(p.locator('[data-layer-id="'+order[0]+'"]').first).to_be_disabled()
             self.assertEqual(p.locator('.reasoning-picture').evaluate('(el)=>el.outerHTML'),picture)
-            p.get_by_role('button',name='Undo choice',exact=True).tap();p.get_by_role('button',name='Reset order',exact=True).tap()
+            p.get_by_role('button',name='Undo',exact=True).tap();p.get_by_role('button',name='Reset puzzle',exact=True).tap()
             self.solve_followup(advance=False);expect(p.locator('#next')).to_be_visible()
 
     def test_tower_side_photos_cover_all_four_directions_and_recipe_does_not_reveal_answer(self):
@@ -817,7 +860,7 @@ class BonusMobileTests(unittest.TestCase):
             expect(p.locator('#puzzlePrompt')).to_contain_text('Look from the '+direction)
             p.locator('[data-view-cell="0"]').tap();p.reload();expect(p.locator('[data-view-cell="0"]')).to_have_attribute('aria-pressed','true')
             p.get_by_role('button',name='Undo',exact=True).tap();expect(p.locator('[data-view-cell="0"]')).to_have_attribute('aria-pressed','false')
-            p.locator('[data-view-cell="0"]').tap();p.get_by_role('button',name='Clear photo',exact=True).tap();self.solve_followup(advance=False)
+            p.locator('[data-view-cell="0"]').tap();p.get_by_role('button',name='Reset puzzle',exact=True).tap();self.solve_followup(advance=False)
             expect(p.locator('#next')).to_be_visible()
         data=self.open_checkpoint(5,2);expect(p.locator('#puzzlePrompt')).not_to_contain_text('The bridge recipe says:')
         expect(p.locator('#puzzlePrompt')).to_contain_text('A recipe card says:');expect(p.locator('#puzzleControls input')).to_have_count(0)
@@ -858,7 +901,7 @@ class BonusMobileTests(unittest.TestCase):
             if kind=='escape-digital':
                 picture=p.locator('.escape-display').evaluate('(el)=>el.outerHTML')
             else:expect(p.locator('.escape-card')).to_have_count(4)
-            p.locator('#escapeAnswer').fill('1111');p.get_by_role('button',name='Check code',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
+            p.locator('#escapeAnswer').fill('1111');p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
             p.reload();expect(p.locator('#escapeAnswer')).to_have_value('1111')
             if kind=='escape-digital':self.assertEqual(p.locator('.escape-display').evaluate('(el)=>el.outerHTML'),picture)
             self.solve_followup(advance=False);expect(p.locator('#next')).to_be_visible()
@@ -868,9 +911,9 @@ class BonusMobileTests(unittest.TestCase):
         expect(p.locator('#puzzlePrompt')).not_to_contain_text('smallest');p.get_by_role('button',name='↑ Up',exact=True).tap();p.reload()
         expect(p.locator('.shoe-lock-slot').first).to_have_attribute('aria-label','Lock position 1: up')
         self.assertEqual(p.locator('.escape-shoe-shelf').evaluate('(el)=>el.outerHTML'),shelf)
-        p.get_by_role('button',name='Undo step',exact=True).tap();expect(p.locator('.shoe-lock-slot').first).to_have_attribute('aria-label','Lock position 1: empty')
+        p.get_by_role('button',name='Undo',exact=True).tap();expect(p.locator('.shoe-lock-slot').first).to_have_attribute('aria-label','Lock position 1: empty')
         for _ in data['shoes']:p.get_by_role('button',name='↑ Up',exact=True).tap()
-        p.get_by_role('button',name='Check shoe code',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
+        p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
         p.get_by_role('button',name='Clear code',exact=True).tap()
         for width in [320,390,768]:
             p.set_viewport_size({'width':width,'height':844});self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
@@ -880,7 +923,7 @@ class BonusMobileTests(unittest.TestCase):
     def test_cupcake_scale_requires_legal_weighings_and_a_proven_answer(self):
         p=self.page;data=self.open_checkpoint(7,1)
         expect(p.locator('[data-scale-box]')).to_have_count(12)
-        p.locator('#heavyBoxAnswer').fill(str(data['heavy']));p.get_by_role('button',name='Check heavier box',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
+        p.locator('#heavyBoxAnswer').fill(str(data['heavy']));p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
         p.locator('[data-scale-box="1"]').tap();expect(p.get_by_role('button',name='Weigh boxes',exact=True)).to_be_disabled()
         p.get_by_role('button',name='Right pan',exact=True).tap();p.locator('[data-scale-box="2"]').tap();p.get_by_role('button',name='Weigh boxes',exact=True).tap()
         p.locator('#heavyBoxAnswer').fill('7');p.get_by_role('button',name='Clear pans',exact=True).tap()
@@ -902,7 +945,7 @@ class BonusMobileTests(unittest.TestCase):
             possible=left if result=='left' else right if result=='right' else [n for n in possible if n not in left+right]
             p.reload();expect(p.locator('.scale-history li')).to_have_count(1 if len(possible)==4 else 2 if len(possible)==2 else 3)
         expect(p.locator('.scale-count')).to_have_text('Weighings used: 3 / 3');expect(p.get_by_role('button',name='Weigh boxes',exact=True)).to_be_disabled()
-        p.locator('#heavyBoxAnswer').fill(str(possible[0]));p.get_by_role('button',name='Check heavier box',exact=True).tap();expect(p.locator('#next')).to_be_visible()
+        p.locator('#heavyBoxAnswer').fill(str(possible[0]));p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).to_be_visible()
         before=p.locator('#campaignStars').text_content();p.reload();expect(p.locator('#campaignStars')).to_have_text(before)
 
     def test_costume_basket_is_a_visible_punched_tag_decoder_not_recall(self):
@@ -911,12 +954,12 @@ class BonusMobileTests(unittest.TestCase):
         expect(p.locator('.memory-items,.sequence-pad')).to_have_count(0);expect(p.get_by_role('button',name='Hide and recall',exact=True)).to_have_count(0)
         expect(p.locator('.punch-tag')).to_have_count(4);expect(p.locator('.punch-values strong')).to_have_count(3)
         picture=p.locator('.punch-tags').evaluate('(el)=>el.outerHTML')
-        p.locator('#escapeAnswer').fill('9999');p.get_by_role('button',name='Check code',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
+        p.locator('#escapeAnswer').fill('9999');p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
         p.reload();expect(p.locator('#escapeAnswer')).to_have_value('9999');self.assertEqual(p.locator('.punch-tags').evaluate('(el)=>el.outerHTML'),picture)
         p.locator('#hint').tap();expect(p.locator('#escapeAnswer')).to_have_value('9999')
         for width in [320,390,768]:
             p.set_viewport_size({'width':width,'height':844});self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
-        answer=p.evaluate('(p)=>EscapePuzzles.punchAnswer(p)',data);p.locator('#escapeAnswer').fill(answer);p.get_by_role('button',name='Check code',exact=True).tap()
+        answer=p.evaluate('(p)=>EscapePuzzles.punchAnswer(p)',data);p.locator('#escapeAnswer').fill(answer);p.get_by_role('button',name='Check answer',exact=True).tap()
         expect(p.locator('#next')).to_be_visible();before=p.locator('#campaignStars').text_content();p.reload();expect(p.locator('#campaignStars')).to_have_text(before)
 
     def test_later_exchange_questions_use_only_a_typed_numeric_answer(self):
@@ -943,7 +986,7 @@ class BonusMobileTests(unittest.TestCase):
                 for width in [320,390,768]:
                     p.set_viewport_size({'width':width,'height':844});self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
             if data['type']=='escape-wheel':
-                picture=p.locator('.escape-wheel').evaluate('(el)=>el.outerHTML');p.locator('#escapeAnswer').fill('999');p.get_by_role('button',name='Check code',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
+                picture=p.locator('.escape-wheel').evaluate('(el)=>el.outerHTML');p.locator('#escapeAnswer').fill('999');p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
                 p.reload();expect(p.locator('#escapeAnswer')).to_have_value('999');self.assertEqual(p.locator('.escape-wheel').evaluate('(el)=>el.outerHTML'),picture)
             elif data['type']=='choice':
                 wrong=next(name for name in data['options'] if name not in data['answers']);p.locator('#puzzleControls').get_by_role('button',name=wrong,exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
@@ -986,7 +1029,7 @@ class BonusMobileTests(unittest.TestCase):
                     self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
                 for color in data['answer']:p.locator('.sequence-pad').get_by_role('button',name=color,exact=True).tap()
                 expect(p.locator('#next')).not_to_be_visible();p.reload()
-                expect(p.locator('.sequence-pad button')).to_have_count(5)
+                expect(p.locator('.sequence-pad button')).to_have_count(4);expect(p.locator('.puzzle-button-group').get_by_role('button',name='Undo',exact=True)).to_have_count(1)
                 p.get_by_role('button',name='Check answer',exact=True).tap()
             elif data['type']=='choice':
                 self.assertNotIn('I wear',p.locator('#puzzleControls').text_content())

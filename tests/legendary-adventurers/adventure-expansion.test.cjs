@@ -18,7 +18,7 @@ test('Ghost Post Office is a four-chapter story and preserves the exact mirror r
  Plans.perform(a,'ghost-mirror');a.$('bonusCheck').click();assert(a.$('completionScreen').hidden);assert(!a.$('bonusContinue').hidden);assert.equal(a.$('bonusSceneStory').textContent,c.scenes[0].story);assert.equal(a.$('bonusFeedback').textContent,c.scenes[0].after);assert(!a.$('bonusToolbar').hidden);assert(a.$('bonusCheck').disabled);assert(!a.$('bonusWidget').hidden);assert(!a.$('bonusSceneStory').textContent.includes('dessert from the ceiling'));
  const reloaded=fixture({main:JSON.parse(a.campaignBytes()),bonus:a.state(),hash:'#adventure-20'});assert(reloaded.$('completionScreen').hidden);assert(!reloaded.$('bonusContinue').hidden);assert.equal(E.stars(JSON.parse(reloaded.campaignBytes()),20),1);
  a.$('bonusContinue').click();for(let i=1;i<c.scenes.length;i++){assert.equal(a.$('sceneTitle').textContent,c.scenes[i].title);Follow.solve(a,c,i);}const saved=JSON.parse(a.campaignBytes());assert(saved.completed.includes(20));assert.equal(E.stars(saved,20),4);assert.equal(a.$('completionStory').textContent,c.ending);assert.equal(a.$('completionTitle').textContent,'Adventure complete!');
- const other=fixture({hash:'#adventure-26'});assert(other.$('bonusStoryScene').hidden);assert.equal(C.byRoom('sky-castle').scenes.length,5);
+ const other=fixture({hash:'#adventure-26'});assert(!other.$('bonusStoryScene').hidden);assert.equal(C.byRoom('sky-castle').scenes.length,5);
 });
 
 test('old ghost completions keep their star and solved board, back up and resume the new story',()=>{

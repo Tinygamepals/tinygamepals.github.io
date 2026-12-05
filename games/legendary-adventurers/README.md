@@ -644,3 +644,19 @@ latest concise approved text. Other story chapters/configurations are unchanged.
 Run isometric-cubes.test.cjs with the existing suites; it checks quarter turns,
 source-coordinate stability, surface occlusion, view/state separation and input
 compatibility. Touch browser tests also cover model layout and shared fonts.
+
+## Shared adventure presentation (v67)
+
+Regular and reasoning puzzles now share navigation, headers, chapter/story
+sections, panels, feedback and action placement. The puzzle engines and save
+formats remain separate and unchanged. AdventureUI selects full-width layouts
+from puzzle needs and moves only existing Undo/reset/check controls. Submit
+buttons stay associated with their original forms, including Enter-key entry.
+Standard labels are Check answer, Undo, Reset puzzle and Give me a hint;
+intermediate gameplay actions keep their meaning and labels. No new Undo/reset
+capabilities are added. Home, catalog and profile designs are unchanged.
+
+Shared CSS centralizes body/chapter/button typography, spacing and feedback,
+while preserving board geometry and encoded colors. Solved boards remain
+readable, and supported cube-view turns remain available. Run adventure-ui
+unit tests plus the existing full suites and touch-browser layout checks.

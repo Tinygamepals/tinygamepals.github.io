@@ -2,7 +2,7 @@
 'use strict';
 const X=root.EscapePuzzles;
 function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
-function button(text,fn,cls='secondary'){const b=el('button',text,cls);b.type='button';b.addEventListener('click',fn);return b;}
+function button(text,fn,cls='secondary'){const b=el('button',root.AdventureUI.label(text),cls);b.type='button';b.addEventListener('click',fn);return b;}
 function shape(tag,attrs,parent){const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const[k,v]of Object.entries(attrs))n.setAttribute(k,String(v));if(parent)parent.append(n);return n;}
 function digital(p){const w=40+p.answer.length*65,h=110,s=shape('svg',{viewBox:'0 0 '+w+' '+h,role:'img','aria-label':p.orientation==='mirror'?p.answer.length+'-digit digital display seen in a mirror':'Four-digit digital display mounted upside down'});s.classList.add('escape-display');shape('rect',{x:1,y:1,width:w-2,height:h-2,rx:14,fill:'#153542'},s);const g=shape('g',{transform:p.orientation==='mirror'?'translate('+w+' 0) scale(-1 1)':'translate('+w+' 110) rotate(180)'},s),lines=[[5,0,33,0],[38,6,38,35],[38,45,38,74],[5,80,33,80],[0,45,0,74],[0,6,0,35],[5,40,33,40]];
  [...p.answer].forEach((digit,i)=>{const cell=shape('g',{transform:'translate('+(30+i*65)+' 15)'},g);for(let j=0;j<7;j++){const[a,b,c,d]=lines[j];shape('line',{x1:a,y1:b,x2:c,y2:d,stroke:X.segments[digit].includes(j)?'#aaf3d2':'#224751','stroke-width':6,'stroke-linecap':'round'},cell);}});return s;}

@@ -374,3 +374,12 @@ Visual proportions v57: floor-board cells stay square at all viewport widths,
 matching piece previews. The 5L/3L jugs have equal widths, bottom-aligned bases
 and different heights proportional to capacity. Keep water-level fractions,
 controls and saved state unchanged.
+
+Result consistency v60: every reasoning puzzle retains its original title,
+instructions and completed board after submission. Show the scene's after text
+in bonusFeedback, lock editing, and continue on the same screen. Do not replace
+the view with a story-only transition or an intermediate completion card. This
+supersedes the v55 mirror transition behavior. Use Continue the story between
+chapters and See your ending after the last puzzle. All final cards say
+Adventure complete, Next adventure and Choose a different adventure. Preserve
+ledger credit, partial boards, positions, profiles and existing completions.

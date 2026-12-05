@@ -22,5 +22,5 @@ test('completion next skips completed adventures, resumes an unfinished step, wr
  const catalog=C.campaigns;let s=E.fresh();for(const c of catalog.slice(0,4))s=done(s,c);const target=catalog[4];s=E.complete(s,target.id,0,target.scenes[0].reward);s.positions[target.id]=0;
  let a=fixture({main:s,hash:'#adventure-'+catalog[0].id});a.$('completionNext').click();assert.equal(JSON.parse(a.campaignBytes()).active,target.id);assert.equal(JSON.parse(a.campaignBytes()).positions[target.id],1);
  s=E.fresh();for(const c of catalog)s=done(s,c);a=fixture({main:s,hash:'#adventure-'+catalog.at(-1).id});assert(a.$('completionNext').hidden);assert.match(a.$('completionNextTitle').textContent,/All challenges are complete/);
- const c=catalog.find(c=>c.reasoningID&&c.scenes.length===3);s=E.fresh();s=E.complete(s,c.id,0,c.scenes[0].reward);s=E.complete(s,c.id,2,c.scenes[2].reward);a=fixture({main:s,hash:'#adventure-'+c.id});a.$('completionNext').click();assert.equal(JSON.parse(a.campaignBytes()).positions[c.id],1);
+ const c=catalog.find(c=>c.reasoningID&&c.scenes.length===3);s=E.fresh();s=E.complete(s,c.id,0,c.scenes[0].reward);s=E.complete(s,c.id,2,c.scenes[2].reward);a=fixture({main:s,hash:'#adventure-'+c.id});a.$('bonusContinue').click();assert.equal(JSON.parse(a.campaignBytes()).positions[c.id],1);
 });

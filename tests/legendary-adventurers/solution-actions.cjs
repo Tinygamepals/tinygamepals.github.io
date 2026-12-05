@@ -16,12 +16,12 @@ case'clock':{let left=s.elapsed;for(const v of [60,30,15])while(left>=v){out.pus
 case'graph_coloring':s.colors.forEach((v,i)=>paint(v,'node-'+i));break;
 case'domino_chain':for(const i of s.chain)out.push('stone-'+i);break;
 case'cycle_prediction':out.push('station-'+s.station);break;
-case'voxel_reconstruction':for(let i=d.remaining;i<d.heights[d.damaged[1]][d.damaged[0]];i++)out.push('cube-plus');for(let i=0;i<s.total;i++)out.push('total-plus');break;
+case'voxel_reconstruction':for(let i=d.remaining;i<d.heights[d.damaged[1]][d.damaged[0]];i++)out.push('cube-plus');out.push('total-answer-'+s.total);break;
 case'constraint_assignment':s.assignments.forEach((v,i)=>paint(v,'creature-'+i));break;
 case'latin_grid':s.cells.forEach((v,i)=>{if(!d.grid.flat()[i])paint(v,'cell-'+i);});break;
 case'set_deduction':out.push('map-'+s.choice);break;
 default:throw Error('No test plan for '+p.mechanic);
 }return out;}
-function perform(a,id){if(id==='dragon-scale'){const input=a.$('featherAnswer');input.value=String(E.solve(C.rooms.find(p=>p.id===id)).examples[0].count);input.emit('input');return;}for(const name of plan(id)){const b=a.$('bonusWidget').querySelectorAll('button').find(b=>b.getAttribute('data-action')===name);if(!b)throw Error('Missing '+name);b.click();}}
+function perform(a,id){if(id==='dragon-scale'){const input=a.$('featherAnswer');input.value=String(E.solve(C.rooms.find(p=>p.id===id)).examples[0].count);input.emit('input');return;}for(const name of plan(id)){if(name.startsWith('total-answer-')){const input=a.$('cubeTotal');input.value=name.slice(13);input.emit('input');continue;}const b=a.$('bonusWidget').querySelectorAll('button').find(b=>b.getAttribute('data-action')===name);if(!b)throw Error('Missing '+name);b.click();}}
 module.exports={plan,perform};
 if(require.main===module)process.stdout.write(JSON.stringify(Object.fromEntries(C.rooms.map(p=>[p.id,plan(p.id)]))));

@@ -627,3 +627,20 @@ that changes. Two steps explain repair versus counting the whole structure;
 a typed total and the existing increment buttons share the original saved
 state. Check validates both parts together. No automatic total, correctness
 colors, changed puzzle answers or progress reset.
+
+## Spatial support and shared typography (v65)
+
+The support repair now uses two matching SVG isometric models with synchronized
+quarter-turn view controls. View rotation lives outside saved board/Undo state.
+Only the marked stack changes; target, solution, original boards and earned
+progress remain. Hidden cubes must be reasoned about; no height labels or
+computed total is displayed. One numeric total field keeps raw input unchanged
+until checked, including blank/incorrect entries. Older numeric board totals
+and Undo snapshots still load. No new 3D dependency is used.
+
+Story, instruction, clue and success text share body typography while retaining
+responsive root sizing and title/button/emphasis hierarchy. Chapter1 uses the
+latest concise approved text. Other story chapters/configurations are unchanged.
+Run isometric-cubes.test.cjs with the existing suites; it checks quarter turns,
+source-coordinate stability, surface occlusion, view/state separation and input
+compatibility. Touch browser tests also cover model layout and shared fonts.

@@ -37,7 +37,9 @@ Read aloud derives from current displayed content and puzzle facts, not solution
   attempts and existing migration markers. Display stars count earned checkpoints.
 - `legendary-adventurers-bonus-v1`: version-1 board envelope, catalogVersion 2,
   entries keyed by stable room ID; sessions retain board state, solved flag,
-  hints and Undo history. View-only cube rotation is not board history.
+  hints and Undo history. Optional raw numeric answers (`totalEntry`,
+  `leftTurnEntry`) preserve cleared/invalid input without changing board geometry
+  or historical command states. View-only cube rotation is not board history.
 - Player 1 uses the legacy keys above; p2/p3 append `:profile:p2`/`:profile:p3`.
 - Progress files use `legendary-adventurers-progress` version 2 for selected
   profiles/names and main/board records; version-1 single-profile files still load.

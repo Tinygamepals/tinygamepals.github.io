@@ -63,6 +63,16 @@ function make(base,c,index,seed){
  if(p.type==='choice'&&p.options)p.options=shuffle(p.options);
  p.generated=JSON.stringify(p)!==JSON.stringify(base);return p;
 }
-function puzzle(state,c,index,mode){const base=mode==='challenge'&&c.scenes[index].challenge?c.scenes[index].challenge:c.scenes[index].puzzle;const run=state.runs?.[c.id];const p=!run||run==='classic'?base:make(base,c,index,run.seed);const seed=run&&run!=='classic'?run.seed:'classic',adapted=S?S.adapt(p,c,index,seed):p;return V?V.adapt(adapted,c,index,seed):adapted;}
-const api={newSeed,random,migrate,ensureRun,make,puzzle};if(typeof module!=='undefined')module.exports=api;root.AdventureGenerator=api;
+function sourcePuzzle(state,c,index,mode){const base=mode==='challenge'&&c.scenes[index].challenge?c.scenes[index].challenge:c.scenes[index].puzzle;const run=state.runs?.[c.id];const p=!run||run==='classic'?base:make(base,c,index,run.seed);const seed=run&&run!=='classic'?run.seed:'classic',adapted=S?S.adapt(p,c,index,seed):p;return V?V.adapt(adapted,c,index,seed):adapted;}
+function puzzle(state,c,index,mode,sourceDefinitions){
+ const scene=c.scenes[index],key=c.id+':'+index,context=state.sourceContexts?.[key]||scene.generationSource;
+ let p;
+ if(context){const catalog=typeof module!=='undefined'?require('./adventure-catalog.js'):root.AdventureCatalog,source=(sourceDefinitions||catalog.sourceCampaigns).find(a=>a.id===context.adventure);if(!source||source.scenes[context.index]?.id!==context.scene)throw Error('Missing preserved puzzle source');const run=context.run||state.runs?.[c.id]||'classic';p=sourcePuzzle({...state,runs:{...state.runs,[source.id]:run}},source,context.index,mode);}
+ else p=sourcePuzzle(state,c,index,mode);
+ if(!c.storySequence)return p;
+ p=structuredClone(p);p.story=scene.story;p.chapterTitle=scene.title;p.after=scene.after;p.ending=c.ending;
+ for(const [from,to]of scene.presentationReplacements||[]){for(const field of ['prompt','story'])if(typeof p[field]==='string')p[field]=p[field].split(from).join(to);}
+ return p;
+}
+const api={newSeed,random,migrate,ensureRun,make,puzzle,sourcePuzzle};if(typeof module!=='undefined')module.exports=api;root.AdventureGenerator=api;
 })(typeof window!=='undefined'?window:globalThis);

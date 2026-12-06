@@ -150,11 +150,19 @@
     "icon": "🤖",
     "rating": "Adventurer",
     "tier": "Adventurer",
-    "max": 3,
+    "max": 6,
     "reasoningID": "robot-rescue",
     "checkpoints": [
       [
+        "delivery-clues",
+        0
+      ],
+      [
         "robot-rescue",
+        3
+      ],
+      [
+        "patrol-clock",
         3
       ],
       [
@@ -163,6 +171,14 @@
       ],
       [
         "robot-rescue-followup-2",
+        0
+      ],
+      [
+        "sticky-mystery",
+        0
+      ],
+      [
+        "correct-deliveries",
         0
       ]
     ]
@@ -724,6 +740,8 @@
     "tier": "Expert",
     "max": 3,
     "reasoningID": "patrol-clock",
+    "retired": true,
+    "mergedInto": 22,
     "checkpoints": [
       [
         "patrol-clock",

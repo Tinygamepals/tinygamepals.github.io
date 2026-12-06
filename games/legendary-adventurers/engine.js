@@ -24,7 +24,7 @@ function mazeMove(position,direction,p){const [x,y]=position;const delta={up:[0,
 function shortestMaze(p){const queue=[{v:p.start,path:[]}],seen=new Set([p.start.join(',')]);while(queue.length){const {v,path}=queue.shift();if(eq(v,p.end))return path;for(const d of ['up','right','down','left']){const n=mazeMove(v,d,p),k=n.join(',');if(!seen.has(k)){seen.add(k);queue.push({v:n,path:[...path,d]});}}}return null;}
 const tokens=s=>String(s).trim().toLowerCase().split(/[\s,;]+/).filter(Boolean);
 function validate(p,value){switch(p.type){case'small-assignment':case'grouped-choice':return(typeof module!=='undefined'?require('./reflection-activities.js'):root.ReflectionActivities).validate(p,value);case'escape-wheel':case'escape-punch':case'escape-balance':case'escape-digital':case'escape-cipher':case'escape-shoes':case'tile-fit':case'layer-lift':case'tower-view':case'word-detective':case'date-sort':case'one-liar':case'score-path':case'letter-charades':case'balance-pose':return(typeof module!=='undefined'?require('./variety-puzzles.js'):root.VarietyPuzzles).validate(p,value);case'number-memory':case'birthday':case'poses':case'reflection':return (typeof module!=='undefined'?require('./solo-challenges.js'):root.SoloChallenges).validate(p,value);case'number':return /^\d+$/.test(String(value).trim())&&Number(value)===p.answer;case'expression':return expression(value,p.operands,p.target);case'code':return String(value).trim()===p.answer;case'choice':case'logic':return p.answers.some(answer=>String(answer).trim().toLowerCase()===String(value).trim().toLowerCase());case'sequence':case'memory':return eq(tokens(value),p.answer.map(x=>String(x).toLowerCase()));case'physical':return Array.isArray(value)&&p.tasks.every((_,i)=>value.includes(i));case'grid':return Array.isArray(value)&&magic(value)&&(!p.givens||p.givens.every((n,i)=>!n||Number(value[i])===n));case'jug':return Array.isArray(value)&&value.length===2&&value.every(Number.isInteger)&&value[0]===4&&value[1]>=0&&value[1]<=3;case'rotation':return Array.isArray(value)&&value.length===9&&value.every(n=>Number.isInteger(n)&&n>=0&&n<4)&&circuit(p,value);case'maze':return eq(value,p.end);default:return false;}}
-function fresh(){return{version:1,expandedProgressVersion:1,underwaterProgressVersion:1,active:1,difficulty:'explorer',ledger:{},completed:[],positions:{},runs:{},locals:{},hints:{},attempts:{},defects:[],imported:false};}
+function fresh(){return{version:1,expandedProgressVersion:1,...Object.fromEntries(consolidations.definitions.map(d=>[d.marker,d.version])),active:1,difficulty:'explorer',ledger:{},completed:[],positions:{},runs:{},locals:{},hints:{},attempts:{},defects:[],imported:false};}
 const sceneKey=(c,i)=>`${c}:${i}`;
 function ledgerTotal(s,c){return Object.entries(s.ledger).filter(([k])=>!c||k.startsWith(c+':')).reduce((n,[,v])=>n+v,0);}
 // Keep old weighted checkpoints intact; every solved challenge is one visible star.
@@ -34,28 +34,10 @@ function stars(s,c,definitions){
 }
 function complete(state,c,index,reward,bypass=false){const s=structuredClone(state),k=sceneKey(c,index);if(!(k in s.ledger)){s.ledger[k]=reward;if(bypass)s.defects.push(k);}return s;}
 function importHistory(){const s=fresh();s.active=8;s.imported=true;[5,6,7,10,10,15,20].forEach((n,i)=>{s.ledger[`${i+1}:history`]=n;s.completed.push(i+1);});[1,2,3,3,3,3].forEach((n,i)=>s.ledger[`8:${i}`]=n);s.positions[8]=6;s.hints['8:6']=2;return s;}
-function migrateUnderwater(s,campaigns){
- const host=campaigns.find(c=>c.id===24&&c.consolidationVersion===1);if(!host)return s;
- if(s.underwaterProgressVersion!==undefined&&s.underwaterProgressVersion!==1)throw Error('Unsupported underwater save');
- if(s.underwaterProgressVersion===1){if([29,36].some(id=>s.completed.includes(id)||Object.keys(s.ledger).some(k=>k.startsWith(id+':'))))throw Error('Mixed migration versions');return s;}
- const sources=host.sourceScenes;
- if(Object.keys(s.ledger).some(k=>[24,29,36].some(id=>k.startsWith(id+':'))&&!sources.some(source=>k===sceneKey(source.adventure,source.index))))throw Error('Unknown source checkpoint');
- // Reject invalid source rewards instead of repairing corrupt data into credit.
- for(const source of sources){const key=sceneKey(source.adventure,source.index);if(key in s.ledger&&s.ledger[key]!==3)throw Error('Invalid source reward');if(s.completed.includes(source.adventure)&&!(key in s.ledger))throw Error('Missing source credit');const pos=s.positions[source.adventure]??0;if(!Number.isInteger(pos)||pos<0||pos>1||pos===1&&!(key in s.ledger))throw Error('Invalid source position');}
- for(const source of sources){const old=sceneKey(source.adventure,source.index),to=sceneKey(24,source.to);if(old===to)continue;
-  for(const name of ['ledger','locals','hints','attempts','manualCompletions']){const obj=s[name];if(obj&&old in obj){if(to in obj)throw Error('Conflicting source checkpoint');obj[to]=obj[old];delete obj[old];}}
-  s.defects=s.defects.map(k=>k===old?to:k);
- }
- const involved=[24,29,36],hadProgress=involved.some(id=>s.completed.includes(id)||s.positions[id]>0)||Object.keys(s.ledger).some(k=>k.startsWith('24:'));
- s.completed=s.completed.filter(id=>!involved.includes(id));
- delete s.positions[29];delete s.positions[36];
- if(hadProgress||involved.includes(s.active)){const first=host.scenes.findIndex((_,i)=>!(sceneKey(24,i)in s.ledger));s.positions[24]=first<0?host.scenes.length:first;if(first<0)s.completed.push(24);}
- if([29,36].includes(s.active))s.active=24;
- s.underwaterProgressVersion=1;return s;
-}
-function restore(raw,campaigns){try{const s=JSON.parse(raw);if(!s||['ledger','positions','locals','hints','attempts'].some(k=>!s[k]||typeof s[k]!=='object'||Array.isArray(s[k])))return null;if(s.version!==1||!['explorer','challenge'].includes(s.difficulty)||!campaigns.some(c=>c.id===s.active)||!s.ledger||!s.positions||!s.locals||!s.hints||!s.attempts||!Array.isArray(s.completed)||!Array.isArray(s.defects)||typeof s.imported!=='boolean')return null;
+const consolidations=typeof module!=='undefined'?require('./consolidations.js'):root.AdventureConsolidations;
+function restore(raw,campaigns,definitions){try{let s=JSON.parse(raw);if(!s||['ledger','positions','locals','hints','attempts'].some(k=>!s[k]||typeof s[k]!=='object'||Array.isArray(s[k])))return null;if(s.version!==1||!['explorer','challenge'].includes(s.difficulty)||!campaigns.some(c=>c.id===s.active)||!s.ledger||!s.positions||!s.locals||!s.hints||!s.attempts||!Array.isArray(s.completed)||!Array.isArray(s.defects)||typeof s.imported!=='boolean')return null;
  if(s.runs!==undefined&&(!s.runs||typeof s.runs!=='object'||Array.isArray(s.runs)||Object.entries(s.runs).some(([id,r])=>!campaigns.some(c=>String(c.id)===id)||(r!=='classic'&&(!r||r.version!==1||typeof r.seed!=='string'||r.seed.length<1||r.seed.length>200)))))return null;
- migrateUnderwater(s,campaigns);
+ s=consolidations.apply(s,campaigns,definitions);
  const allowed={};for(const c of campaigns){allowed[`${c.id}:history`]=c.max;c.scenes.forEach((scene,i)=>allowed[sceneKey(c.id,i)]=scene.reward);const pos=s.positions[c.id]??0;if(!Number.isInteger(pos)||pos<0||pos>c.scenes.length)return null;const historical=`${c.id}:history` in s.ledger;if(historical&&(!s.imported||c.id===8||Object.keys(s.ledger).some(k=>k.startsWith(c.id+':')&&k!==`${c.id}:history`)))return null;for(let i=0;i<pos;i++)if(!historical&&!(sceneKey(c.id,i) in s.ledger))return null;}
  if(Object.entries(s.ledger).some(([k,v])=>allowed[k]!==v)||s.completed.some(id=>!campaigns.some(c=>c.id===id)||ledgerTotal(s,id)!==campaigns.find(c=>c.id===id).max)||Object.values(s.hints).some(n=>!Number.isInteger(n)||n<0||n>20))return null;if(s.expandedProgressVersion!==undefined&&s.expandedProgressVersion!==1)return null;
  if(s.manualCompletions!==undefined&&(!s.manualCompletions||typeof s.manualCompletions!=='object'||Array.isArray(s.manualCompletions)||Object.entries(s.manualCompletions).some(([k,v])=>!(k in allowed)||v!==true)))return null;

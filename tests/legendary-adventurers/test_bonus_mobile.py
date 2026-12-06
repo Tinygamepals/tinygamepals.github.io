@@ -130,7 +130,7 @@ class BonusMobileTests(unittest.TestCase):
         expect(p.locator('#next')).to_be_visible()
         if advance:p.locator('#next').tap()
 
-    def test_ticket_count_preserves_design_wrong_answers_hints_and_legacy_tickets(self):
+    def test_ticket_count_preserves_design_wrong_answers_and_hints(self):
         p=self.page;self.open_checkpoint(6,4)
         expect(p.locator('#ticketCount')).to_have_attribute('inputmode','numeric')
         for width in [320,768]:
@@ -141,9 +141,8 @@ class BonusMobileTests(unittest.TestCase):
         p.locator('#ticketCount').fill('');p.reload();expect(p.locator('#ticketCount')).to_have_value('')
         p.locator('#hint').tap();expect(p.locator('#hintArea')).to_contain_text('same ride every time');p.locator('#hint').tap();expect(p.locator('#hintArea')).to_contain_text('Each ride has the same number');self.assertNotIn('27',p.locator('#hintArea').inner_text())
         p.locator('#ticketCount').fill('27');p.locator('#ticketCount').press('Enter');expect(p.locator('#next')).to_be_visible();expect(p.locator('.carnival-ticket')).to_contain_text('Roller coaster');expect(p.locator('#feedback')).to_contain_text('Mr Hops’ ears spin around')
-        # An existing completed ticket need not have the newly introduced count.
 
-    def test_beta_program_and_typed_left_turn_count_preserve_legacy_progress(self):
+    def test_beta_program_and_typed_left_turn_count(self):
         p=self.page;self.open_checkpoint(22,0)
         for width in [320,768]:
             p.set_viewport_size({'width':width,'height':1024});self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
@@ -160,7 +159,6 @@ class BonusMobileTests(unittest.TestCase):
         p.locator('#hint').tap();expect(p.locator('#hintArea p')).to_have_count(1)
         p.evaluate("()=>{window.SpeechSynthesisUtterance=function(text){this.text=text};Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{cancel(){},speak(u){window.betaSpeech=u.text}}});}");p.locator('#readAloud').tap();spoken=p.evaluate('window.betaSpeech');self.assertIn('How many left turns',spoken);self.assertIn('Beta starts facing right',spoken);self.assertNotIn('13 commands',spoken)
         p.locator('#robotLeftTurns').fill(str(count));p.locator('#robotLeftTurns').press('Enter');expect(p.locator('#next')).to_be_visible();p.reload();expect(p.locator('#next')).to_be_visible()
-        # An older earned board has no new answer field; it must stay completed.
 
     def add_profile(self,name):
         p=self.page;p.locator('#profileButton').tap();p.locator('#profileAdd').tap()

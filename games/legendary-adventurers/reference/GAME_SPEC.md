@@ -1,3 +1,5 @@
+> Archived design reference. Current runtime, persistence, scope and release requirements are in [ARCHITECTURE.md](../ARCHITECTURE.md) and AGENTS.md. Historical migration requirements and implementation sequences below are superseded by P0. Remaining content work stays paused.
+
 # Legendary Adventurers — product specification
 A cooperative, family-friendly interactive story game for children playing together on one shared device. A narrator presents a fictional adventure, puzzles, choices and real-world teamwork tasks. Players earn stars, rescue characters and unlock secret endings. Build a reusable engine, not eight hardcoded screens.
 

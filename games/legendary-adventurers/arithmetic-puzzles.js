@@ -1,6 +1,5 @@
 (function(root){
 'use strict';
-const contexts={'2:cure':['drops','bottles'],'3:wisdom':['letters','owls'],'5:candies':['candies','lantern bags'],'6:marbles':['marbles','bags'],'8:thirteenth':['light crystals','lanterns']};
 const kinds=['multiply-add','multiply-subtract','add-multiply','subtract-multiply','add-divide','subtract-divide','subtract-add'];
 function random(seed){let h=2166136261;for(const c of String(seed))h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h+=0x6D2B79F5;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
 const evaluate=(operation,left,right)=>operation==='+'?left+right:operation==='-'?left-right:operation==='*'?left*right:left/right;
@@ -23,13 +22,13 @@ function makeExchange(seed,kind='chain'){const r=random(String(seed)+'|exchange-
  else{const[stock,costA,gainA,costB,gainB,finalCost]=exchangeTemplates[int(0,exchangeTemplates.length-1)];exchange={kind:'best-offers',stock,bonus:0,offers:[{cost:costA,gain:gainA},{cost:costB,gain:gainB}],finalCost};story='The festival trader accepts copper and silver. Gold coins light the number lanterns.';prompt='Start with '+stock+' copper coins. Choose either offer each time: '+costA+' copper → '+gainA+' silver, or '+costB+' copper → '+gainB+' silver. Then exchange '+finalCost+' silver for 1 gold coin. What is the greatest number of gold coins you can get? Use whole bundles; leftovers are allowed.';}
  const answer=exchangeMaximum(exchange);return{type:'number',prompt,story,answer,solution:String(answer),exchange};}
 function exchangeHints(p){return p.exchange.kind==='chain'?['First count the whole bundles you can trade from the starting metal. Keep the leftover pieces separate.','Add the middle tokens you already have, then count how many complete final trades you can afford.']:['Compare combinations of both offers. The offer with the best rate can leave an awkward remainder.','For each plan, count only the complete final trades. Leftover copper or silver does not buy part of a gold coin.'];}
-function adapt(base,c,index,seed){
- const id=c.id+':'+c.scenes[index].id;if(id==='15:parts'||id==='42:kingdom-split-followup-2')return{...makeExchange(String(seed)+'|'+id,id==='15:parts'?'chain':'best-offers'),mathVersion:'exchange-v1|'+id};
- if(base.type!=='number'||c.rating==='Explorer'||base.dynamicMath?.kind==='pattern')return base;
- const context=base.dynamicMath?[base.dynamicMath.noun,base.dynamicMath.container]:contexts[id];if(!context)return base;
- let generated=make(String(seed)+'|'+id+'|two-step-v1',c.rating.split(' ')[0],...context);if(id==='5:candies'){const r=random(String(seed)+'|candy-v1'),each=4+Math.floor(r()*6),used=3+Math.floor(r()*7),stock=each*6+used;generated={type:'number',prompt:'Pip has '+stock+' candies. Pip uses '+used+' to light the gate, then shares the rest equally among 6 candy lanterns. How many candies go in each lantern?',answer:each,solution:String(each),twoStepMath:{kind:'subtract-divide',steps:[{operation:'-',left:stock,right:used,result:each*6},{operation:'/',left:each*6,right:6,result:each}]}};}
- return{...base,...generated,story:'Help '+c.guide+' keep track of the supplies as the plan changes.',mathVersion:'two-step-v1|'+id};
+function generate(base,config,seed){
+ const id=config.namespace;if(['chain','best-offers'].includes(config.kind))return{...makeExchange(String(seed)+'|'+id,config.kind),mathVersion:'exchange-v1|'+id};
+ if(base.type!=='number'||config.tier==='Explorer'||base.dynamicMath?.kind==='pattern')return base;
+ const context=base.dynamicMath?[base.dynamicMath.noun,base.dynamicMath.container]:config.context;if(!context)return base;
+ let generated=make(String(seed)+'|'+id+'|two-step-v1',config.tier,...context);if(config.candy){const r=random(String(seed)+'|candy-v1'),each=4+Math.floor(r()*6),used=3+Math.floor(r()*7),stock=each*6+used;generated={type:'number',prompt:'Pip has '+stock+' candies. Pip uses '+used+' to light the gate, then shares the rest equally among 6 candy lanterns. How many candies go in each lantern?',answer:each,solution:String(each),twoStepMath:{kind:'subtract-divide',steps:[{operation:'-',left:stock,right:used,result:each*6},{operation:'/',left:each*6,right:6,result:each}]}};}
+ return{...base,...generated,story:'Help '+config.guide+' keep track of the supplies as the plan changes.',mathVersion:'two-step-v1|'+id};
 }
 function hints(p){const kind=p.twoStepMath.kind;return kind.startsWith('multiply')?['First find the total in all the groups.','Then account for the extra items or the items used.']:kind.endsWith('multiply')?['First work out how many groups are there after the change.','Then use the amount in each group to find the final total.']:kind.endsWith('divide')?['First work out the amount that is ready to be shared.','Then divide that amount into equal groups.']:['Keep track of the items used before counting new arrivals.','Add the new arrivals to the amount left.'];}
-const api={adapt,make,hints,makeExchange,exchangeMaximum,exchangeHints,exchangeTemplates,evaluate,kinds};if(typeof module!=='undefined')module.exports=api;else root.ArithmeticPuzzles=api;
+const api={generate,make,hints,makeExchange,exchangeMaximum,exchangeHints,exchangeTemplates,evaluate,kinds};if(typeof module!=='undefined')module.exports=api;else root.ArithmeticPuzzles=api;
 })(typeof window!=='undefined'?window:globalThis);

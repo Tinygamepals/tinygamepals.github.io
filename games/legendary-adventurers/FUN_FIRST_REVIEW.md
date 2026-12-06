@@ -1,3 +1,5 @@
+> Archived design reference. Current runtime, persistence, scope and release requirements are in [ARCHITECTURE.md](ARCHITECTURE.md) and AGENTS.md. Historical migration requirements and implementation sequences below are superseded by P0. Remaining content work stays paused.
+
 # Fun-first review — first increment (v51)
 
 ## Scope and guardrails

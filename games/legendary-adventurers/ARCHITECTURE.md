@@ -2,12 +2,13 @@
 
 - `app.js` owns navigation, progress, hints, speech and the single `playScreen` shell.
 - `board-ui.js` renders existing reasoning widgets through the same scene context as ordinary activities. `engine.js` and `bonus-engine.js` remain pure puzzle libraries.
-- `adventure-content.js` contains the published catalog. `adventure-catalog.js` validates IDs/room references and holds the small retired-ID alias map. Content generation cleanup continues in P0’s next increment.
+- `adventure-content.js` contains the published catalog. `adventure-catalog.js` validates IDs/room references and holds the small retired-ID alias map. Each scene selects its ordinary type or board room, optional challenge alternative and explicit generator configuration. Generation receives only definition, run seed, stable scene ID and difficulty; it does not inspect saves or adventure IDs.
 - `progress.js` stores one v2 record per profile. Completed scene IDs alone determine stars and completion. Adventure versions isolate incompatible state; reset creates a new deterministic run seed.
 - `profiles.js` preserves profile metadata and binds each page to its loaded profile. Switching reloads. Storage failures allow in-memory play.
 - `progress-tools.js` and Help support current-format single-profile export/import and manual completion. Import explicitly replaces current progress. No historical conversion, multi-record transactions or recovery subsystem.
 - Old v1 save bytes are untouched and unused. Introducing v2 intentionally resets adventure progress once; profile names/IDs remain.
 - `speech.js` uses one utterance token; scene timers and speech cancel on navigation/reset. Never narrate hidden solutions.
+- `controls.js` shares raw inputs, accessible choices, ordered cards and action semantics. `ActivityUI` supplies the same one-to-one placement component for crown and package assignments. Distinct spatial/experimental algorithms stay separate.
 - Shared CSS, typography, navigation and puzzle renderers retain the approved appearance. No framework, new progression system or speculative geometry abstraction.
 
 ## Validation
@@ -19,3 +20,11 @@ B’s measured CI: Node 19.48s (over initial 15s target); WebKit core 21.15s plu
 ## Paused content
 
 The five remaining mergers and listening pilot stay paused until P0 and product review finish. Unfinished work/specifications are preserved on `wip/all-mergers-paused-after-beta` in `paused-mergers/README.md` and `paused-mergers/all-mergers.patch`. Do not apply that archive during P0.
+
+## Adding content
+
+Add an adventure/scene definition to `adventure-content.js`, using a supported ordinary `type` or `reasoning` room reference. Select existing generator families explicitly when variation is needed; fixed scenes need no generator. Keep namespaces stable when retaining an existing run’s variations. Catalog validation rejects duplicate identities, unknown rooms and unsupported components. `authoring.test.cjs` demonstrates configuration-only ordinary and board scenes without publishing test content. No controller, persistence or catalog-count test changes are required.
+
+Keep story transitions, metadata and puzzle configuration together. Do not restore global ID-based adapter/override chains. Reuse concrete controls and pure math engines before adding components. No remaining merger or listening work resumes automatically after P0.
+
+Latest P0 release-gate measurement (PR #74, run 47711619996): Node 65 checks / 2.24s; WebKit core 18.27s plus Beta 6.45s; Chromium smoke 1.42s. Browser setup/install time is additional. Configuration validation and puzzle math use the same dependency-free runtime functions. Physical iPhone/iPad QA remains with the product owner.

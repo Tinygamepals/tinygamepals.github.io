@@ -138,14 +138,30 @@ html,body{touch-action:manipulation}
 
 .adventure-challenge :is(.portal-choice,.crown-space,.activity-palette button):disabled{opacity:1}
 
-/* Fit the full navigation labels without changing puzzle/button typography.
-   Intrinsic widths and wrapping remain available for enlarged accessibility text. */
+/* Shared header restored from post-PR58 (9f1597d), using the Ghost Post Office
+   header as the baseline. Keep current semantic markup and all puzzle styles. */
+.adventure-screen{padding-top:0}
+.adventure-screen .adventure-nav{align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.7rem;padding:1.3rem 0;margin:0}
+.adventure-screen .adventure-nav>:is(button,a.secondary){flex:0 0 auto;font-family:inherit;font-size:1rem;font-weight:750;line-height:normal;padding:.7rem 1rem;border-radius:13px}
+.adventure-screen .adventure-nav>:is(button,a.secondary):first-child{display:inline-flex;align-items:center;justify-content:center;font-weight:400;border-radius:12px;border:1px solid var(--line)}
+.adventure-header{padding:1rem 1.2rem;margin:0 0 1.8rem;background:#e6efeb;border-radius:16px}
+.adventure-header .journey-top{align-items:center;font-size:.9rem;font-weight:800;line-height:normal;gap:1rem}
+.adventure-header .journey-title{flex:0 1 auto;flex-wrap:nowrap;min-width:0;gap:.6rem}
+.adventure-header .journey-title>:first-child{flex:0 0 auto;min-width:0;max-width:100%}
+.adventure-header .journey-title h1{flex:0 1 auto;min-width:0;font:inherit;letter-spacing:normal;margin:0;overflow-wrap:anywhere}
+.adventure-header .difficulty-badge{font-size:.8rem}
+.adventure-header .journey-top>span:last-child{flex:0 0 auto;white-space:nowrap}
+@media(max-width:700px){
+ .adventure-screen .adventure-nav{gap:.4rem}
+ .adventure-screen .adventure-nav>:is(button,a.secondary){font-size:.83rem;padding:.6rem .8rem}
+ .adventure-screen .adventure-nav>:is(button,a.secondary):first-child{font-size:.85rem}
+}
 @media(max-width:650px){
- .adventure-screen .adventure-nav{align-items:stretch;justify-content:flex-start;gap:8px}
- .adventure-screen .adventure-nav>:is(button,a.secondary){flex:0 0 auto;padding-inline:4px}
+ .adventure-header{padding:.9rem;margin-bottom:1rem}
+ .adventure-header .journey-top{font-size:.83rem}
 }
 @media(max-width:374px){
- /* Reclaim part of the outer gutter for wider system-font speech labels. */
- .adventure-screen .adventure-nav{gap:4px;margin-inline:-8px}
- .adventure-screen .adventure-nav>:is(button,a.secondary){padding-inline:1px}
+ /* The historical font permits full labels without the PR66 gutter extension.
+    Reduce only horizontal padding when a narrow phone needs the room. */
+ .adventure-screen .adventure-nav>:is(button,a.secondary){padding-inline:clamp(.25rem,calc((100vw - 284px)/6),.8rem)}
 }

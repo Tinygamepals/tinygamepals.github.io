@@ -279,7 +279,7 @@ class BonusMobileTests(unittest.TestCase):
 
     def test_profile_resume_reset_isolation(self):
         p=self.page;self.open_scene(1,'pattern');p.locator('#answer').fill('999');p.reload();expect(p.locator('#answer')).to_have_value('999')
-        self.add_profile('Mia');self.open_scene(1,'pattern');expect(p.locator('#answer')).to_have_value('');p.locator('#answer').fill('5');p.reload();expect(p.locator('#answer')).to_have_value('5')
+        self.add_profile('Mia');p.goto(self.base+'#adventure-1');expect(p.locator('#answer')).to_have_value('');p.locator('#answer').fill('5');p.reload();expect(p.locator('#answer')).to_have_value('5')
         self.switch_profile('p1');p.goto(self.base+'#adventure-1');expect(p.locator('#answer')).to_have_value('999');p.get_by_role('button',name='Reset adventure',exact=True).tap();p.locator('#confirmAction').tap();expect(p.locator('#answer')).to_have_value('')
         self.switch_profile('p2');p.goto(self.base+'#adventure-1');expect(p.locator('#answer')).to_have_value('5')
 

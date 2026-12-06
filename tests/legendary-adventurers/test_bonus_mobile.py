@@ -1347,7 +1347,9 @@ class BonusMobileTests(unittest.TestCase):
             self.open_checkpoint(ident,index)
             for width in [320,390,768]:
                 p.set_viewport_size({'width':width,'height':1024})
-                big=p.locator('.jug-large').bounding_box();small=p.locator('.jug-small').bounding_box()
+                # Measure together: responsive header fitting can move both jugs
+                # between two separate protocol calls, without changing alignment.
+                big,small=p.evaluate("""()=>['large','small'].map(size=>{const r=document.querySelector('.jug-'+size).getBoundingClientRect();return {width:r.width,height:r.height,y:r.y};})""")
                 self.assertGreater(big['height'],small['height']);self.assertAlmostEqual(big['width'],small['width'],delta=1)
                 self.assertAlmostEqual(big['y']+big['height'],small['y']+small['height'],delta=1)
                 self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))

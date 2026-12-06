@@ -87,7 +87,7 @@ function render(p,box,api){
   const points=el('p','Points: '+result.score,'path-points');points.setAttribute('role','status');
   const right=button('Right →',()=>move(at+1)),down=button('Down ↓',()=>move(at+p.width));right.disabled=!canMove(at+1);down.disabled=!canMove(at+p.width);
   const undo=button('Undo move',()=>{state.path=path.slice(0,-1);refresh();});undo.disabled=path.length===1;
-  const check=button('Check route',()=>api.check(path),'primary');check.disabled=!result.finished;
+  const check=button('Check route',()=>api.check(path,root.PuzzleFeedback.path(p,path)),'primary');check.disabled=!result.finished;
   box.append(el('p','🍎 +1 · 🍐 +3 · 🧱 −6 · 🌊 cannot cross','path-legend'),points,scroll,el('div',undefined,'path-directions'));
   box.children[box.children.length-1].append(down,right);box.append(undo,button('Start path again',()=>{state.path=[0];refresh();}),check);return;
  }

@@ -88,7 +88,7 @@ const group=el('div',undefined,'puzzle-action-area'),history=el('div',undefined,
 function action(b,text,kind,fn){b.type='button';b.textContent=text;b.className=kind==='check'?'primary ui-check':'secondary';b.dataset.uiAction=kind;b.addEventListener('click',fn);}
 action(undoButton,'Undo','undo',()=>{const before=session(),next=E.reduce(p,before,{kind:'undo'});if(p.mechanic==='voxel_reconstruction'&&next.state.total!==before.state.total)next.totalEntry=String(next.state.total);api.local().board=next;api.save();api.render();api.feedback('Undid the last board change.');});
 const reset=el('button');action(reset,'Reset puzzle','reset',()=>{api.local().board=E.reduce(p,session(),{kind:'reset'});api.save();api.render();});
-action(checkButton,'Check answer','check',()=>api.check(session()));
+action(checkButton,'Check answer','check',()=>api.check(session(),root.PuzzleFeedback.board(p,session())));
 renderWidget(p,session().state,box);undoButton.disabled=api.solved||!session().undo.length;reset.disabled=api.solved;checkButton.disabled=api.solved||checkButton.disabled;
 history.append(undoButton,reset);group.append(history,checkButton);box.append(group);
 if(api.solved)for(const n of box.querySelectorAll('button,input,select'))if(n.dataset.viewTurn!=='true')n.disabled=true;

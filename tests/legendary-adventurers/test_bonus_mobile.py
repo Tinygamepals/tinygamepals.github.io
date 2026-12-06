@@ -289,4 +289,12 @@ class BonusMobileTests(unittest.TestCase):
             path=Path(directory)/'progress.json';download.value.save_as(path);file=json.loads(path.read_text());self.assertEqual(file['format'],'legendary-adventurers-progress-v2');self.assertEqual(file['progress']['adventures']['1']['completedScenes'],['pattern'])
             file['progress']['adventures']['1']['completedScenes']=[];path.write_text(json.dumps(file));p.locator('#progressFile').set_input_files(path);expect(p.locator('#confirmDialog')).to_be_visible();p.locator('#confirmAction').click();expect(p.locator('#totalStars')).to_have_text('0');p.reload();expect(p.locator('#totalStars')).to_have_text('0')
 
+    def test_forward_navigation_scrolls_only_on_chapter_changes(self):
+        p=self.page;self.open_scene(1,'pattern');p.locator('#answer').fill(str(p.evaluate('AdventureProgress.resolved().answer')));p.get_by_role('button',name='Check answer',exact=True).tap()
+        p.locator('#next').tap();expect(p.locator('#sceneTitle')).not_to_have_text('The blue crystal');self.assertEqual(p.evaluate('scrollY'),0);self.assertEqual(p.evaluate('document.activeElement.id'),'sceneTitle')
+        self.assertEqual(p.get_by_role('button',name='Previous chapter',exact=True).count(),0);self.assertEqual(p.get_by_role('button',name='Read from beginning',exact=True).count(),0)
+        p.set_viewport_size({'width':390,'height':500});p.locator('#hint').scroll_into_view_if_needed();before=p.evaluate('scrollY');p.locator('#hint').tap();self.assertGreater(before,0);self.assertAlmostEqual(p.evaluate('scrollY'),before,delta=2)
+        p.reload();self.assertEqual(p.evaluate('scrollY'),0);expect(p.locator('#hintArea p')).to_have_count(1)
+        p.get_by_role('button',name='Reset adventure',exact=True).tap();p.locator('#confirmAction').tap();expect(p.locator('#sceneTitle')).to_have_text('The blue crystal');self.assertEqual(p.evaluate('scrollY'),0);self.assertEqual(p.evaluate('document.activeElement.id'),'sceneTitle')
+
 if __name__=='__main__':unittest.main()

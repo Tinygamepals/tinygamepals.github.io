@@ -1,5 +1,12 @@
 [
   {
+    "slug": "doodle-chicken",
+    "title": "Doodle Chicken",
+    "description": "M1 playtest. Draw your chicken and race 19 rivals on Tropical Island.",
+    "emoji": "🐔",
+    "url": "games/doodle-chicken/"
+  },
+  {
     "slug": "dot-battle",
     "title": "Dot Battle",
     "description": "Count the dots and buzz in before your friends!",

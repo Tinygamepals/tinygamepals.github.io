@@ -60,6 +60,7 @@ class BonusMobileTests(unittest.TestCase):
             p.get_by_role('button',name='Check answer',exact=True).tap()
         elif data['type']=='grouped-choice':
             for g in data['groups']:p.locator('[data-ticket-choice="'+g['choices'][0]['id']+'"]').tap()
+            if data.get('countTask'):p.locator('#ticketCount').fill(str(data['countTask']['answer']))
             p.get_by_role('button',name='Print my ticket',exact=True).tap()
         elif data['type'] in ['choice','logic']:
             p.locator('#puzzleControls').get_by_role('button',name=data['answers'][0],exact=True).tap()
@@ -250,6 +251,20 @@ class BonusMobileTests(unittest.TestCase):
         p.locator('#cubeTotal').fill('abc');p.locator('#bonusHint').tap();expect(p.locator('#cubeTotal')).to_have_value('abc');p.locator('#bonusCheck').tap();expect(p.locator('#bonusContinue')).not_to_be_visible()
         p.locator('#cubeTotal').fill('14');p.locator('#bonusCheck').tap();expect(p.locator('#bonusContinue')).to_be_visible();expect(p.locator('#totalStars')).to_have_text('4')
 
+    def test_ticket_count_preserves_design_wrong_answers_hints_and_legacy_tickets(self):
+        p=self.page;self.open_checkpoint(6,4)
+        expect(p.locator('#ticketCount')).to_have_attribute('inputmode','numeric')
+        for width in [320,768]:
+            p.set_viewport_size({'width':width,'height':1024});self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
+        for ident in ['coaster','icecream','frog']:p.locator('[data-ticket-choice="'+ident+'"]').tap()
+        p.locator('#ticketCount').fill('26');p.get_by_role('button',name='Print my ticket',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
+        p.reload();expect(p.locator('#ticketCount')).to_have_value('26');expect(p.locator('.activity-choice[aria-pressed="true"]')).to_have_count(3)
+        p.locator('#ticketCount').fill('');p.reload();expect(p.locator('#ticketCount')).to_have_value('')
+        p.locator('#hint').tap();expect(p.locator('#hintArea')).to_contain_text('same ride every time');p.locator('#hint').tap();expect(p.locator('#hintArea')).to_contain_text('Each ride has the same number');self.assertNotIn('27',p.locator('#hintArea').inner_text())
+        p.locator('#ticketCount').fill('27');p.locator('#ticketCount').press('Enter');expect(p.locator('#next')).to_be_visible();expect(p.locator('.carnival-ticket')).to_contain_text('Roller coaster');expect(p.locator('#feedback')).to_contain_text('Mr Hops’ ears spin around')
+        # An existing completed ticket need not have the newly introduced count.
+        p.goto(self.base+'#home');p.evaluate("""()=>{const s=JSON.parse(localStorage.getItem('legendary-adventurers-v1'));delete s.locals['6:4'].activityState.countEntry;localStorage.setItem('legendary-adventurers-v1',JSON.stringify(s));}""");p.goto('about:blank');p.goto(self.base+'#adventure-6');expect(p.locator('#next')).to_be_visible();expect(p.locator('#ticketCount')).to_have_count(0);expect(p.locator('.carnival-ticket')).to_contain_text('Singing frog');expect(p.locator('#campaignStars')).to_have_text('★ 5 / 5')
+
     def test_reflection_a_crown_ticket_and_hat_touch_progress_and_narration(self):
         p=self.page
         p.add_init_script("window.SpeechSynthesisUtterance=function(text){this.text=text};Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{cancel(){},speak(u){window.activitySpeech=u.text}}});")
@@ -271,9 +286,9 @@ class BonusMobileTests(unittest.TestCase):
                     p.reload();p.get_by_role('button',name='Undo',exact=True).tap();expect(p.locator('[data-space="2"]')).to_have_attribute('aria-label','Right: Chocolate')
                     p.get_by_role('button',name='Reset puzzle',exact=True).tap();p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
                 elif ident==6:
-                    expect(p.locator('#helpControls')).not_to_be_visible();expect(p.get_by_role('button',name='Print my ticket',exact=True)).to_be_disabled()
+                    expect(p.locator('#helpControls')).to_be_visible();expect(p.get_by_role('button',name='Print my ticket',exact=True)).to_be_disabled()
                     p.locator('[data-ticket-choice="coaster"]').press('Space');p.locator('[data-ticket-choice="icecream"]').tap();p.reload();expect(p.locator('[data-ticket-choice="coaster"]')).to_have_attribute('aria-pressed','true')
-                    p.locator('[data-ticket-choice="frog"]').tap();p.get_by_role('button',name='Print my ticket',exact=True).tap();expect(p.locator('.carnival-ticket')).to_contain_text('Roller coaster');expect(p.locator('#feedback')).to_contain_text('Mr Hops’ ears spin around')
+                    p.locator('[data-ticket-choice="frog"]').tap();p.locator('#ticketCount').fill('27');p.get_by_role('button',name='Print my ticket',exact=True).tap();expect(p.locator('.carnival-ticket')).to_contain_text('Roller coaster');expect(p.locator('#feedback')).to_contain_text('Mr Hops’ ears spin around')
                 elif ident==8:
                     expect(p.locator('.tower-plan')).to_have_count(0);expect(p.locator('[data-view-cell]')).to_have_count(9);expect(p.locator('svg[aria-label^="Cube wall"]')).to_have_count(1)
                     p.locator('[data-view-cell="0"]').tap();p.get_by_role('button',name='Undo',exact=True).tap();expect(p.locator('[data-view-cell="0"]')).to_have_attribute('aria-pressed','false')

@@ -23,5 +23,23 @@ function prepare(container){
  for(const button of actions.check){const form=formFor(button);if(form){if(!form.id)form.id='adventure-answer-form-'+(++formSequence);button.setAttribute('form',form.id);}footer.append(button);}
  container.append(footer);
 }
+// Keep the approved header spacing unless this font/label combination needs room.
+// No font shrinking or forced no-wrap: enlarged text retains the CSS fallback.
+function fitNavigation(nav){
+ const width=nav.getBoundingClientRect().width;if(!width)return;
+ nav.style.removeProperty('--adventure-nav-padding');
+ const buttons=[...nav.children].filter(b=>!b.hidden),preferred=parseFloat(root.getComputedStyle(buttons[0]).paddingLeft),gap=parseFloat(root.getComputedStyle(nav).columnGap)||0;
+ const total=buttons.reduce((n,b)=>n+b.getBoundingClientRect().width,0)+gap*(buttons.length-1);
+ if(total<=width)return;
+ const padding=preferred-(total-width+1)/(2*buttons.length);
+ if(padding>=1)nav.style.setProperty('--adventure-nav-padding',padding+'px');
+}
+if(root.document&&root.ResizeObserver&&root.MutationObserver){
+ const navs=[...root.document.querySelectorAll('.adventure-nav')];let scheduled=false;
+ const update=()=>{if(scheduled)return;scheduled=true;root.requestAnimationFrame(()=>{scheduled=false;navs.forEach(fitNavigation);});};
+ const resize=new root.ResizeObserver(update),labels=new root.MutationObserver(update);
+ for(const nav of navs){resize.observe(nav);labels.observe(nav,{childList:true,characterData:true,subtree:true});}
+ root.addEventListener('resize',update);root.document.fonts?.ready.then(update);root.document.fonts?.addEventListener('loadingdone',update);update();
+}
 const api={label,copy,layout,prepare,decorate};if(typeof module!=='undefined')module.exports=api;root.AdventureUI=api;
 })(typeof window!=='undefined'?window:globalThis);

@@ -7,6 +7,7 @@ from pathlib import Path
 import threading
 import unittest
 from playwright.sync_api import sync_playwright, expect
+from header_checks import compare_historical_header, settle_header
 
 ROOT = Path(__file__).resolve().parents[2]
 PLANS=json.loads((ROOT/'tests/legendary-adventurers/solution-actions.json').read_text())
@@ -253,18 +254,15 @@ class BonusMobileTests(unittest.TestCase):
 
     def test_header_matches_actual_post_pr58_reference_at_same_viewports(self):
         p=self.page;reference=self.context.new_page()
+        if os.environ.get('CI'):
+            import subprocess
+            print('HEADER_SYSTEM_FONT '+subprocess.check_output(['fc-match','system-ui','-f','%{family}'],text=True),flush=True)
         reference.goto(self.base.replace('/games/legendary-adventurers/','/tests/legendary-adventurers/fixtures/')+'header-post-pr58.html')
         p.goto(self.base+'#adventure-20')
-        measure="""()=>{const n=document.querySelector('.bonus-nav'),h=document.querySelector('.adventure-screen:not([hidden]) .journey')||document.querySelector('.journey'),top=n.getBoundingClientRect().top,rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y-top,width:r.width,height:r.height};},style=e=>{const s=getComputedStyle(e);return Object.fromEntries(['fontFamily','fontSize','fontWeight','lineHeight','paddingTop','paddingRight','paddingBottom','paddingLeft','borderRadius','backgroundColor'].map(k=>[k,s[k]]));};return {nav:{rect:rect(n),style:style(n)},buttons:[...n.children].map(e=>({rect:rect(e),style:style(e)})),panel:{rect:rect(h),style:style(h)},title:{rect:rect(h.querySelector('h1')),style:style(h.querySelector('h1'))},badge:{rect:rect(h.querySelector('.difficulty-badge')),style:style(h.querySelector('.difficulty-badge'))},bar:{rect:rect(h.querySelector('.progress-track')),style:style(h.querySelector('.progress-track'))},meta:{rect:rect(h.querySelector('.milestones')),style:style(h.querySelector('.milestones'))},chapterGap:(document.querySelector('.adventure-screen:not([hidden]) .adventure-chapter-title')||document.querySelector('#bonusStoryScene h2')).getBoundingClientRect().top-h.getBoundingClientRect().bottom};}"""
-        for width in [375,390,402,430,768]:
-            with self.subTest(width=width):
-                p.set_viewport_size({'width':width,'height':1024});reference.set_viewport_size({'width':width,'height':1024});actual=p.evaluate(measure);expected=reference.evaluate(measure)
-                self.assertAlmostEqual(actual['chapterGap'],expected['chapterGap'],delta=1)
-                for key in ['buttons','panel','title','badge','bar','meta']:
-                    left=actual[key] if key=='buttons' else [actual[key]];right=expected[key] if key=='buttons' else [expected[key]]
-                    for a,b in zip(left,right):
-                        for prop in ['fontFamily','fontSize','fontWeight','lineHeight','paddingTop','paddingRight','paddingBottom','paddingLeft','borderRadius','backgroundColor']:self.assertEqual(a['style'][prop],b['style'][prop],key+': '+prop)
-                        for prop in ['x','y','width','height']:self.assertAlmostEqual(a['rect'][prop],b['rect'][prop],delta=1,msg=key+': '+prop)
+        for font in ['', 'DejaVu Sans']:
+            for width in [375,390,402,430,768]:
+                with self.subTest(width=width,font=font or 'platform default'):
+                    compare_historical_header(self,p,reference,width,font)
         reference.close()
 
     def test_mobile_adventure_nav_all_forty_active_solved_and_speaking(self):
@@ -272,14 +270,18 @@ class BonusMobileTests(unittest.TestCase):
         p.add_init_script("window.SpeechSynthesisUtterance=function(text){this.text=text};Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{cancel(){},speak(){}}});")
         p.goto(self.base+'#home');ids=p.evaluate('AdventureCatalog.visibleCampaigns.map(c=>c.id)');self.assertEqual(len(ids),40)
         def check_nav(width):
+            settle_header(p)
             nav=p.locator('.adventure-screen:visible .adventure-nav')
             values=nav.evaluate("""n=>{const r=n.getBoundingClientRect();return {width:r.width,left:r.left,right:r.right,buttons:[...n.children].filter(e=>!e.hidden).map(e=>{const b=e.getBoundingClientRect(),s=getComputedStyle(e);return {text:e.textContent,x:b.x,y:b.y,width:b.width,height:b.height,right:b.right,clip:e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1,font:s.fontSize,weight:s.fontWeight,padding:parseFloat(s.paddingLeft)};})};}""")
             buttons=values['buttons'];self.assertEqual(len(buttons),3)
             self.assertEqual([b['text'] for b in buttons[:2]],['Home','Reset adventure'])
             self.assertIn(buttons[2]['text'],['Read aloud','Stop reading'])
             for b in buttons:
-                self.assertAlmostEqual(b['y'],buttons[0]['y'],delta=1);self.assertAlmostEqual(b['height'],buttons[0]['height'],delta=1);self.assertGreaterEqual(b['height'],48);self.assertFalse(b['clip']);self.assertAlmostEqual(float(b['font'][:-2]),13.6 if b['text']=='Home' else 13.28,delta=.02);self.assertEqual(b['weight'],'400' if b['text']=='Home' else '750');self.assertAlmostEqual(b['padding'],6 if width<375 else 12.8,delta=.1)
+                self.assertAlmostEqual(b['y'],buttons[0]['y'],delta=1);self.assertAlmostEqual(b['height'],buttons[0]['height'],delta=1);self.assertGreaterEqual(b['height'],48);self.assertFalse(b['clip']);self.assertAlmostEqual(float(b['font'][:-2]),13.6 if b['text']=='Home' else 13.28,delta=.02);self.assertEqual(b['weight'],'400' if b['text']=='Home' else '750');self.assertGreaterEqual(b['padding'],1);self.assertLessEqual(b['padding'],12.9)
             gaps=[right['x']-left['right'] for left,right in zip(buttons,buttons[1:])];self.assertAlmostEqual(gaps[0],gaps[1],delta=1);self.assertGreaterEqual(min(gaps),6.4-1);self.assertAlmostEqual(buttons[0]['x'],values['left'],delta=1);self.assertAlmostEqual(buttons[-1]['right'],values['right'],delta=1)
+            if buttons[0]['padding']<12.7:
+                preferred=sum(b['width']+2*(12.8-b['padding']) for b in buttons)+12.8
+                self.assertGreater(preferred,values['width'])  # Compact padding only when necessary.
             header=nav.evaluate("""n=>{const h=n.closest('.adventure-screen').querySelector('.adventure-header'),r=e=>{const b=e.getBoundingClientRect();return {x:b.x,y:b.y,right:b.right,bottom:b.bottom,width:b.width};};return {panel:r(h),badge:r(h.querySelector('.difficulty-badge')),title:r(h.querySelector('h1')),stars:r(h.querySelector('.journey-top>span')),bar:r(h.querySelector('.progress-track')),meta:r(h.querySelector('.milestones')),padding:parseFloat(getComputedStyle(h).paddingLeft),radius:getComputedStyle(h).borderRadius,bg:getComputedStyle(h).backgroundColor,clip:h.scrollWidth>h.clientWidth+1};}""")
             self.assertFalse(header['clip']);self.assertEqual(header['radius'],'16px');self.assertEqual(header['bg'],'rgb(230, 239, 235)');self.assertAlmostEqual(header['padding'],14.4,delta=.1);self.assertGreaterEqual(header['title']['x'],header['badge']['right']-1);self.assertLessEqual(header['title']['right'],header['stars']['x']-1);self.assertLessEqual(header['stars']['right'],header['panel']['right']-header['padding']+1);self.assertAlmostEqual(header['bar']['width'],header['panel']['width']-2*header['padding'],delta=1);self.assertGreater(header['meta']['y'],header['bar']['bottom'])
             self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
@@ -298,6 +300,7 @@ class BonusMobileTests(unittest.TestCase):
             p.goto(self.base+'#adventure-'+str(ident))
             for width,size in [(240,16),(320,32)]:
                 p.set_viewport_size({'width':width,'height':1024});p.evaluate('(size)=>document.documentElement.style.fontSize=size+"px"',size)
+                settle_header(p)
                 nav=p.locator('.adventure-screen:visible .adventure-nav');rects=nav.locator('button').evaluate_all("""els=>els.map(e=>{const r=e.getBoundingClientRect();return{x:r.x,y:r.y,right:r.right,bottom:r.bottom,height:r.height,clip:e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1};})""")
                 self.assertGreater(len({round(r['y']) for r in rects}),1)
                 for r in rects:self.assertGreaterEqual(r['height'],48);self.assertFalse(r['clip']);self.assertGreaterEqual(r['x'],0);self.assertLessEqual(r['right'],width+1)

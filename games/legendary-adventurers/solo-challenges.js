@@ -22,9 +22,6 @@ const poses=[
  ['dino-wings','🪽','Dinosaur wings','Keep your elbows near your sides and gently flap your hands like tiny wings.']
 ].map(([id,emoji,title,instruction])=>({id,emoji,title,instruction}));
 const reflections={
- '5:party':['Choose or write a birthday message for the lonely Chocolate King.',['Happy birthday! You are welcome at our party.','Let’s share a pretend chocolate cake.','I made a birthday picture for you.']],
- '6:friendship':['Help Oliver plan a happy new day. What kind thing could you do tomorrow?',['Help put the books away.','Invite someone to play.','Make a thank-you picture.']],
- '8:together':['What is one thing you did well in this adventure? Choose an idea or write your own.',['I kept trying.','I used a clue.','I practiced something new.']],
  '9:launch':['Choose or write a friendly message for the homesick robot’s space letter.',['You have a friend here.','Come deliver moon letters with me.','Let’s make a space picture together.']],
  '11:welcome':['Choose or write a cozy welcome for the seal family.',['Welcome to our cozy café!','There is room for you here.','Let’s share some pretend cocoa.']],
  '12:crew':['Choose or write a kind offer for an imaginary island friend.',['You can borrow my storybook.','Let’s draw a treasure map.','I can share my crayons.']],

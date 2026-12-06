@@ -53,7 +53,15 @@ class BonusMobileTests(unittest.TestCase):
             expect(p.locator('#bonusContinue')).to_be_visible()
             if advance:p.locator('#bonusContinue').tap()
             return
-        if data['type'] in ['choice','logic']:
+        if data.get('illustration')=='portals':
+            p.locator('[data-portal="Portal B"]').tap()
+        elif data['type']=='small-assignment':
+            for i,piece in enumerate(data['answer']):p.locator('[data-sweet="'+piece+'"]').tap();p.locator('[data-space="'+str(i)+'"]').tap()
+            p.get_by_role('button',name='Check answer',exact=True).tap()
+        elif data['type']=='grouped-choice':
+            for g in data['groups']:p.locator('[data-ticket-choice="'+g['choices'][0]['id']+'"]').tap()
+            p.get_by_role('button',name='Print my ticket',exact=True).tap()
+        elif data['type'] in ['choice','logic']:
             p.locator('#puzzleControls').get_by_role('button',name=data['answers'][0],exact=True).tap()
         elif data['type'] in ['escape-digital','escape-cipher','escape-punch','escape-wheel']:
             answer=data['answer'] if data['type'] in ['escape-digital','escape-wheel'] else p.evaluate('(p)=>p.type==="escape-punch"?EscapePuzzles.punchAnswer(p):EscapePuzzles.cipherAnswer(p)',data)
@@ -241,6 +249,39 @@ class BonusMobileTests(unittest.TestCase):
         p.locator('#cubeTotal').fill('');p.locator('#bonusCheck').tap();expect(p.locator('#cubeTotal')).to_have_value('');expect(p.locator('#bonusContinue')).not_to_be_visible()
         p.locator('#cubeTotal').fill('abc');p.locator('#bonusHint').tap();expect(p.locator('#cubeTotal')).to_have_value('abc');p.locator('#bonusCheck').tap();expect(p.locator('#bonusContinue')).not_to_be_visible()
         p.locator('#cubeTotal').fill('14');p.locator('#bonusCheck').tap();expect(p.locator('#bonusContinue')).to_be_visible();expect(p.locator('#totalStars')).to_have_text('4')
+
+    def test_reflection_a_crown_ticket_and_hat_touch_progress_and_narration(self):
+        p=self.page
+        p.add_init_script("window.SpeechSynthesisUtterance=function(text){this.text=text};Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{cancel(){},speak(u){window.activitySpeech=u.text}}});")
+        for ident,index in [(3,5),(5,3),(6,4),(8,9)]:
+            with self.subTest(adventure=ident):
+                data=self.open_checkpoint(ident,index)
+                expect(p.locator('#sceneTitle')).to_have_text(data['chapterTitle'])
+                for width in [320,768,1280]:
+                    p.set_viewport_size({'width':width,'height':1024});self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
+                p.locator('#readAloud').tap();speech=p.evaluate('window.activitySpeech');self.assertIn(data['prompt'],speech)
+                if ident==3:
+                    expect(p.locator('[data-portal]')).to_have_count(3);self.assertIn('Portal A: Moon, Sun',speech)
+                    for clue in data['factClues']:self.assertEqual(speech.count(clue),1)
+                    expect(p.get_by_role('button',name='Check answer',exact=True)).to_have_count(0)
+                    p.locator('[data-portal="Portal C"]').tap();expect(p.locator('#next')).not_to_be_visible()
+                elif ident==5:
+                    p.locator('[data-sweet="chocolate"]').tap();p.locator('[data-space="0"]').tap();p.locator('[data-space="2"]').tap();expect(p.locator('[data-space="0"]')).to_have_attribute('aria-label','Top: empty')
+                    p.locator('[data-sweet="gummy"]').tap();p.locator('[data-space="2"]').tap();expect(p.locator('[data-space="2"]')).to_have_attribute('aria-label','Right: Gummy bear')
+                    p.reload();p.get_by_role('button',name='Undo',exact=True).tap();expect(p.locator('[data-space="2"]')).to_have_attribute('aria-label','Right: Chocolate')
+                    p.get_by_role('button',name='Reset puzzle',exact=True).tap();p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
+                elif ident==6:
+                    expect(p.locator('#helpControls')).not_to_be_visible();expect(p.get_by_role('button',name='Print my ticket',exact=True)).to_be_disabled()
+                    p.locator('[data-ticket-choice="coaster"]').press('Space');p.locator('[data-ticket-choice="icecream"]').tap();p.reload();expect(p.locator('[data-ticket-choice="coaster"]')).to_have_attribute('aria-pressed','true')
+                    p.locator('[data-ticket-choice="frog"]').tap();p.get_by_role('button',name='Print my ticket',exact=True).tap();expect(p.locator('.carnival-ticket')).to_contain_text('Roller coaster');expect(p.locator('#feedback')).to_contain_text('Mr Hops’ ears spin around')
+                elif ident==8:
+                    expect(p.locator('.tower-plan')).to_have_count(0);expect(p.locator('[data-view-cell]')).to_have_count(9);expect(p.locator('svg[aria-label^="Cube wall"]')).to_have_count(1)
+                    p.locator('[data-view-cell="0"]').tap();p.get_by_role('button',name='Undo',exact=True).tap();expect(p.locator('[data-view-cell="0"]')).to_have_attribute('aria-pressed','false')
+                if ident!=6:self.solve_followup(advance=False)
+                expect(p.locator('#next')).to_be_visible();p.reload();expect(p.locator('#next')).to_be_visible()
+                p.locator('#next').tap();expect(p.locator('#completionStory')).to_have_text(p.evaluate('(id)=>AdventureCatalog.campaigns.find(c=>c.id===id).ending',ident))
+        # An old completed reflection keeps its star and gains no invented ticket.
+        p.goto(self.base+'#home');p.evaluate("""()=>{let s=AdventureEngine.fresh();s.active=6;s.positions[6]=4;s.runs[6]='classic';const c=AdventureCatalog.campaigns.find(c=>c.id===6);for(let i=0;i<5;i++)s=AdventureEngine.complete(s,6,i,c.scenes[i].reward);s.locals['6:4']={text:'Help put the books away.'};localStorage.setItem('legendary-adventurers-v1',JSON.stringify(s));}""");p.goto('about:blank');p.goto(self.base+'#adventure-6');expect(p.locator('#feedback')).to_have_text('Oliver has a wonderful new carnival day to look forward to.');expect(p.locator('.carnival-ticket')).to_have_count(0);expect(p.locator('#campaignStars')).to_have_text('★ 5 / 5')
 
     def test_beta_program_and_typed_left_turn_count_preserve_legacy_progress(self):
         p=self.page;self.open_checkpoint(22,0)
@@ -1110,7 +1151,7 @@ class BonusMobileTests(unittest.TestCase):
             expect(p.locator('#next')).to_be_visible();stars=p.locator('#campaignStars').text_content()
             p.reload();expect(p.locator('#campaignStars')).to_have_text(stars)
 
-    def test_small_followup_mask_combines_clues_and_homecoming_accepts_each_choice(self):
+    def test_small_followup_mask_combines_clues_and_portal_requires_b(self):
         p=self.page;p.set_viewport_size({'width':768,'height':1024})
         data=self.open_checkpoint(8,7);before=p.locator('#campaignStars').text_content()
         expect(p.locator('.reasoning-table tbody tr')).to_have_count(3)
@@ -1131,7 +1172,9 @@ class BonusMobileTests(unittest.TestCase):
             self.open_checkpoint(3,5);expect(p.locator('#answer')).to_have_count(0)
             for width in [320,768]:
                 p.set_viewport_size({'width':width,'height':1024});self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
-            p.locator('#puzzleControls').get_by_role('button',name=option,exact=True).tap()
+            p.locator('[data-portal="'+option+'"]').tap()
+            if option!='Portal B':
+                expect(p.locator('#next')).not_to_be_visible();continue
             expect(p.locator('#next')).to_be_visible();expect(p.locator('#campaignStars')).to_have_text('★ 6 / 6')
             p.locator('#next').tap();expect(p.locator('#completionScreen')).to_be_visible()
             p.reload();expect(p.locator('#completionScreen')).to_be_visible()

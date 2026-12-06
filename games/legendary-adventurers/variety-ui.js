@@ -64,7 +64,7 @@ function renderNew(p,box,api,state,refresh){
 }
 function render(p,box,api){
  box.classList.add('variety-controls');
- const local=api.local();if(local.varietyVersion!==p.varietyVersion){local.varietyVersion=p.varietyVersion;local.varietyState={};api.save();}
+ const local=api.local();if(local.varietyVersion!==p.varietyVersion){local.varietyVersion=p.varietyVersion;local.varietyState={};}
  if(!local.varietyState||typeof local.varietyState!=='object'||Array.isArray(local.varietyState))local.varietyState={};
  const state=local.varietyState,refresh=()=>{api.save();api.render();};
  if(renderNew(p,box,api,state,refresh))return;

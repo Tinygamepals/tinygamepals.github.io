@@ -6,7 +6,7 @@ function button(text,fn,cls='secondary'){const b=el('button',text,cls);b.type='b
 function marks(parent,items){if(!items)return;const row=el('div',undefined,'evidence-marks');for(const item of items){const mark=item.kind==='ribbon'?document.createElementNS('http://www.w3.org/2000/svg','svg'):el('span',item.symbol||'★','evidence-mark');if(item.kind==='ribbon'){mark.setAttribute('viewBox','0 0 48 48');mark.setAttribute('class','evidence-ribbon');const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d','M24 18 Q4 1 4 17 Q4 31 24 23 Q44 31 44 17 Q44 1 24 18 M19 23 L10 43 L19 38 L23 45 L25 25 M28 23 L38 43 L31 38 L27 45 L24 25');path.setAttribute('fill',item.color);mark.append(path);}mark.style.color=item.color||'#345';mark.setAttribute('role','img');mark.setAttribute('aria-label',item.label);row.append(mark,el('span',item.label));}parent.append(row);}
 function render(p,box,api){
  if(p.type!=='inspection')return false;
- const local=api.local();if(local.inspection===undefined){local.inspection=I.initial();api.save();}if(!I.validState(p,local.inspection))throw Error('This saved inspection could not be loaded safely.');
+ const local=api.local();if(local.inspection===undefined){local.inspection=I.initial();}if(!I.validState(p,local.inspection))local.inspection=I.initial();
  const state=local.inspection,refresh=(next,focus)=>{local.inspection=next;api.save();api.render();if(focus){const control=document.getElementById('inspect-'+focus);control?.focus({preventScroll:true});}};
  box.append(el('p','Tap objects to inspect them. Keep any clues you find.','activity-instruction'));
  const grid=el('div',undefined,'inspection-objects');grid.setAttribute('role','group');grid.setAttribute('aria-label','Objects to inspect');

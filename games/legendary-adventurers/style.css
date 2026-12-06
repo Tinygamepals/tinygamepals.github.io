@@ -142,7 +142,7 @@ html,body{touch-action:manipulation}
    header as the baseline. Keep current semantic markup and all puzzle styles. */
 .adventure-screen{padding-top:0}
 .adventure-screen .adventure-nav{align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.7rem;padding:1.3rem 0;margin:0}
-.adventure-screen .adventure-nav>:is(button,a.secondary){flex:0 0 auto;font-family:inherit;font-size:1rem;font-weight:750;line-height:normal;padding:.7rem 1rem;border-radius:13px}
+.adventure-screen .adventure-nav>:is(button,a.secondary){flex:0 0 auto;font-family:inherit;font-size:1rem;font-weight:750;line-height:normal;padding:.7rem var(--adventure-nav-padding,1rem);border-radius:13px;max-inline-size:100%}
 .adventure-screen .adventure-nav>:is(button,a.secondary):first-child{display:inline-flex;align-items:center;justify-content:center;font-weight:400;border-radius:12px;border:1px solid var(--line)}
 .adventure-header{padding:1rem 1.2rem;margin:0 0 1.8rem;background:#e6efeb;border-radius:16px}
 .adventure-header .journey-top{align-items:center;font-size:.9rem;font-weight:800;line-height:normal;gap:1rem}
@@ -153,15 +153,13 @@ html,body{touch-action:manipulation}
 .adventure-header .journey-top>span:last-child{flex:0 0 auto;white-space:nowrap}
 @media(max-width:700px){
  .adventure-screen .adventure-nav{gap:.4rem}
- .adventure-screen .adventure-nav>:is(button,a.secondary){font-size:.83rem;padding:.6rem .8rem}
+ .adventure-screen .adventure-nav>:is(button,a.secondary){font-size:.83rem;padding:.6rem var(--adventure-nav-padding,.8rem)}
  .adventure-screen .adventure-nav>:is(button,a.secondary):first-child{font-size:.85rem}
 }
 @media(max-width:650px){
  .adventure-header{padding:.9rem;margin-bottom:1rem}
  .adventure-header .journey-top{font-size:.83rem}
 }
-@media(max-width:374px){
- /* The historical font permits full labels without the PR66 gutter extension.
-    Reduce only horizontal padding when a narrow phone needs the room. */
- .adventure-screen .adventure-nav>:is(button,a.secondary){padding-inline:clamp(.25rem,calc((100vw - 284px)/6),.8rem)}
-}
+/* Shared navigation measures real label widths before reducing this padding.
+   The historical spacing remains intact whenever the full labels fit. Flex-wrap
+   stays enabled for narrow screens and enlarged accessibility text. */

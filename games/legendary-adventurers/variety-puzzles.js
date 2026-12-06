@@ -1,17 +1,8 @@
 (function(root){
 'use strict';
 const load=(name,global)=>typeof module!=='undefined'?require('./'+name+'.js'):root[global];
-const X=load('escape-puzzles','EscapePuzzles'),R=load('reasoning-puzzles','ReasoningPuzzles');
-const T=load('tiling-puzzles','TilingPuzzles'),A=load('arithmetic-puzzles','ArithmeticPuzzles'),L=load('layer-puzzles','LayerPuzzles'),W=load('word-puzzles','WordPuzzles'),B=load('tower-puzzles','TowerPuzzles');
-const tileTargets=new Set(['7:piano','38:dragon-trade-followup-2','40:rune-security-followup-2','33:tower-network-followup-2','18:circuit']);
-const layerTargets={'23:carpet-clues-followup-1':[5,false],'15:power':[6,true],'32:ghost-swap-followup-2':[6,false],'34:stone-bridge-followup-2':[7,false]};
-const viewTargets={'28:color-cauldron-followup-1':'front','39:crystal-reactor-followup-1':'right','37:creature-gates-followup-1':'left','31:frost-fold-followup-2':'back'};
-const dateTargets=new Set(['10:bridge','23:carpet-clues-followup-2']);
-const liarTargets={'13:keeper':3,'15:keeper':4,'16:signal':4,'17:key':5};
-const pathTargets=new Set(['21:lava-crossing-followup-1','7:laser','16:route','31:frost-fold-followup-1','34:stone-bridge-followup-1']);
-const letters={3:['M','Y','T'],7:['M','X','K'],10:['T','Y','X']};
-const balances={13:'flamingo',15:'airplane',8:'star'};
-const tiers={Explorer:0,Adventurer:1,Expert:2,Legendary:3};
+const X=load('escape-puzzles','EscapePuzzles');
+const T=load('tiling-puzzles','TilingPuzzles'),L=load('layer-puzzles','LayerPuzzles'),W=load('word-puzzles','WordPuzzles'),B=load('tower-puzzles','TowerPuzzles');
 function random(seed){let h=2166136261;for(const c of String(seed))h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h+=0x6D2B79F5;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
 function shuffle(list,rng){const out=[...list];for(let i=out.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[out[i],out[j]]=[out[j],out[i]];}return out;}
 function dateKey(card){return card.year*10000+card.month*100+card.day;}
@@ -64,23 +55,20 @@ function makeBooks(seed){
  const clues=shuffle([{guess:'2346',exact:0,misplaced:0},{guess:'8201',exact:0,misplaced:3},{guess:'2465',exact:1,misplaced:0},{guess:'7512',exact:1,misplaced:1},{guess:'4130',exact:0,misplaced:2}],rng).map(c=>({...c,guess:map(c.guess)}));
  return{type:'code',answer:map('0815'),clues,codeVersion:'bookshelf-deduction-v1',story:'Whiskers has found five failed attempts at the bookshelf lock. Each note records exactly what matched.',prompt:'Deduce the four-digit bookshelf code. Digits do not repeat, and zero can come first. Each clue gives the exact number in the right spot and the exact number of other matching digits in a wrong spot. All other digits in that attempt are absent. Use all five clues.'};
 }
-function adapt(base,c,index,seed){
- const reviewed=R.adapt(base,c,index,seed);if(reviewed!==base)return reviewed;
- const escape=X.adapt(base,c,index,seed);if(escape!==base)return escape;
- const id=c.id+':'+c.scenes[index].id,tier=tiers[c.rating.split(' ')[0]]||0,key=String(seed)+'|'+id+'|variety-v1';let p;
- if(id==='37:creature-gates-followup-2'){const pose=['flamingo','airplane','star'][Math.floor(random(key)()*3)];p={type:'balance-pose',pose,...balanceInstructions[pose],story:'The creatures welcome you with their wonderfully wobbly balancing parade.',prompt:'Join their parade: copy the illustrated pose for 10 seconds. Choose standing or seated, and use a steady chair for support if you like. Wobbling is fine—try again for free.'};}
- else if(id==='7:books')return makeBooks(key);
- else if(tileTargets.has(id))p={...T.make(key,tier===3),story:'Fit the patterned floor plates to unlock the next part of the adventure.'};
- else if(layerTargets[id])p=L.make(key,...layerTargets[id]);
- else if(viewTargets[id])p=B.make(key,viewTargets[id],tier===3);
- else if(id==='5:memory')p=W.make(key);
- else if(id==='5:rainbow'){const a=[...base.answer];return{...base,story:'A recipe card holds the bridge clues.',prompt:'A recipe card says: '+a[0]+' before '+a[1]+', then '+a[2]+'. '+a[3]+' follows '+a[2]+', then '+a[4]+', then '+a[5]+'. Tap the cards to build the recipe.'};}
- else if(dateTargets.has(id))p=makeDates(key,tier);
- else if(liarTargets[id])p=makeLiar(key,liarTargets[id]);
- else if(pathTargets.has(id)){try{p=makePath(key,tier);}catch(_){return base;}}
- else if(base.type==='poses'&&letters[c.id]){const rng=random(key),letter=letters[c.id][Math.floor(rng()*letters[c.id].length)];p={type:'letter-charades',letter,instruction:letterInstructions[letter],story:'Your body is a secret letter for a friend to guess.',prompt:'Make the letter with your body. Ask a friend to guess it without looking at the screen. When your friend guesses correctly, check it off.'};}
- else if(base.type==='poses'&&balances[c.id]){const pose=balances[c.id];p={type:'balance-pose',pose,...balanceInstructions[pose],story:'A steady pose helps the team focus. Choose a standing or seated version and take your time.',prompt:'Copy the illustrated pose for 10 seconds. You may use one hand on a steady chair for support. If you wobble, restart and try again.'};}
- else return A.adapt(base,c,index,seed);
+function generate(base,config,seed){const id=config.namespace,tier=config.level,key=String(seed)+'|'+id+'|variety-v1',kind=config.kind;let p;
+ if(kind==='random-balance'){const pose=['flamingo','airplane','star'][Math.floor(random(key)()*3)];p={type:'balance-pose',pose,...balanceInstructions[pose],story:'The creatures welcome you with their wonderfully wobbly balancing parade.',prompt:'Join their parade: copy the illustrated pose for 10 seconds. Choose standing or seated, and use a steady chair for support if you like. Wobbling is fine—try again for free.'};}
+ else if(kind==='books')return makeBooks(key);
+ else if(kind==='tiles')p={...T.make(key,tier===3),story:'Fit the patterned floor plates to unlock the next part of the adventure.'};
+ else if(kind==='layers')p=L.make(key,...config.args);
+ else if(kind==='view')p=B.make(key,config.side,tier===3);
+ else if(kind==='word')p=W.make(key);
+ else if(kind==='rainbow'){const a=[...base.answer];return{...base,story:'A recipe card holds the bridge clues.',prompt:'A recipe card says: '+a[0]+' before '+a[1]+', then '+a[2]+'. '+a[3]+' follows '+a[2]+', then '+a[4]+', then '+a[5]+'. Tap the cards to build the recipe.'};}
+ else if(kind==='dates')p=makeDates(key,tier);
+ else if(kind==='liar')p=makeLiar(key,config.speakers);
+ else if(kind==='path'){try{p=makePath(key,tier);}catch(_){return base;}}
+ else if(kind==='letter'){const rng=random(key),letter=config.letters[Math.floor(rng()*config.letters.length)];p={type:'letter-charades',letter,instruction:letterInstructions[letter],story:'Your body is a secret letter for a friend to guess.',prompt:'Make the letter with your body. Ask a friend to guess it without looking at the screen. When your friend guesses correctly, check it off.'};}
+ else if(kind==='balance'){const pose=config.pose;p={type:'balance-pose',pose,...balanceInstructions[pose],story:'A steady pose helps the team focus. Choose a standing or seated version and take your time.',prompt:'Copy the illustrated pose for 10 seconds. You may use one hand on a steady chair for support. If you wobble, restart and try again.'};}
+ else return base;
  return{...p,varietyVersion:(p.type==='layer-lift'?'layer-labels-v2|':'variety-v1|')+id};
 }
 function validate(p,value){
@@ -96,6 +84,6 @@ function validate(p,value){
  if(p.type==='balance-pose')return !!value&&value.tried===true&&Number.isFinite(value.heldSeconds)&&value.heldSeconds>=10;
  return false;
 }
-const api={adapt,validate,makeBooks,makeDates,dateKey,makeLiar,liarSolutions,predicateTrue,makePath,pathOptimum,scorePath};
+const api={generate,validate,makeBooks,makeDates,dateKey,makeLiar,liarSolutions,predicateTrue,makePath,pathOptimum,scorePath};
 if(typeof module!=='undefined')module.exports=api;else root.VarietyPuzzles=api;
 })(typeof window!=='undefined'?window:globalThis);

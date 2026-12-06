@@ -21,42 +21,23 @@ const poses=[
  ['hatchling','🥚','Hatching dinosaur','Cup your hands like an egg. Slowly open them and peek out like a baby dinosaur.'],
  ['dino-wings','🪽','Dinosaur wings','Keep your elbows near your sides and gently flap your hands like tiny wings.']
 ].map(([id,emoji,title,instruction])=>({id,emoji,title,instruction}));
-const reflections={
- '9:launch':['Choose or write a friendly message for the homesick robot’s space letter.',['You have a friend here.','Come deliver moon letters with me.','Let’s make a space picture together.']],
- '11:welcome':['Choose or write a cozy welcome for the seal family.',['Welcome to our cozy café!','There is room for you here.','Let’s share some pretend cocoa.']],
- '12:crew':['Choose or write a kind offer for an imaginary island friend.',['You can borrow my storybook.','Let’s draw a treasure map.','I can share my crayons.']],
- '14:invite':['Choose or write an invitation for the shy rain cloud.',['Please join our cloud picnic.','There is a special seat for you.','We would love to hear your story.']],
- '16:welcome':['Choose or write a friendly station announcement for the arriving passengers.',['Welcome home, everyone!','The Coral Express has arrived safely.','Please help the smallest passenger find a seat.']],
- '17:ending':['Choose or write a hopeful ending for a lost dream character.',['A friendly dragon helps them find home.','They discover a cozy library full of friends.','They follow a lantern trail to a happy picnic.']],
- '18:signal':['Choose or write a message to welcome the lost star.',['You belong in our sky.','Follow our friendly constellation home.','We saved a bright place for you.']]
-};
-const numberRecallScenes={
- '9:cargo':'Nia’s cargo scanner flashes the crate numbers. Memorize their order before hiding the scanner display.',
- '22:robot-rescue-followup-2':'Beta’s delivery scanner shows the package numbers. Remember their order so every package reaches the right stop.',
- '13:nests':'The dinosaur nests have numbered tags. Remember their order to guide the hatchlings back to their nests.',
- '32:ghost-swap-followup-1':'The puppet-show props have numbered tickets. Remember their order before the ghost mixes up the ticket tray.',
- '16:luggage':'Pearl’s suitcases carry number tags. Remember their order so the luggage reaches the right carriage.',
- '17:pages':'The dream pages flash their page numbers before floating away. Remember their order to rebuild the story.',
- '42:kingdom-split-followup-1':'The welcome lanterns flash a line of numbers. Remember their order to light the path for every guest.'
-};
-const numberRecallLevels={Explorer:{count:3,min:1,max:9},Adventurer:{count:6,min:1,max:49,mixed:true},Expert:{count:6,min:10,max:49},Legendary:{count:8,min:10,max:99}};
-function adapt(base,c,index,seed){
- const recallID=c.id+':'+c.scenes[index].id;
- if(numberRecallScenes[recallID]&&['memory','sequence'].includes(base.type)){
-  const level=numberRecallLevels[c.rating.split(' ')[0]],version=level.mixed?'number-recall-v2':'number-recall-v1',recallSeed=String(seed)+'|'+recallID+'|'+version;
+function generate(base,config,seed){
+ const recallID=config.namespace;
+ if(config.kind==='number-recall'&&['memory','sequence'].includes(base.type)){
+  const level=config.level,version=level.mixed?'number-recall-v2':'number-recall-v1',recallSeed=String(seed)+'|'+recallID+'|'+version;
   const values=level.mixed?shuffled([...shuffled(Array.from({length:9},(_,i)=>i+1),recallSeed+'|single').slice(0,2),...shuffled(Array.from({length:40},(_,i)=>i+10),recallSeed+'|double').slice(0,4)],recallSeed):shuffled(Array.from({length:level.max-level.min+1},(_,i)=>i+level.min),recallSeed).slice(0,level.count);
   const items=values.map(String),{audit,memoryBank,...p}=base;
-  return{...p,type:'memory',recallKind:'numbers',recallVersion:version+'|'+recallID,story:numberRecallScenes[recallID],items,answer:[...items],options:[...items],solution:items.join(', '),prompt:`Remember these ${level.count} numbers in order. Hide them, then tap the number cards in the same order. Showing the numbers again restarts your answer.`};
+  return{...p,type:'memory',recallKind:'numbers',recallVersion:version+'|'+recallID,story:config.story,items,answer:[...items],options:[...items],solution:items.join(', '),prompt:`Remember these ${level.count} numbers in order. Hide them, then tap the number cards in the same order. Showing the numbers again restarts your answer.`};
  }
 
- if(c.id===6&&c.scenes[index].id==='diary'&&base.type==='sequence'){const events=['wake up','eat breakfast','visit the carnival','go to sleep'];const pages=base.answer.map((label,i)=>({label,event:events[i]})).sort((a,b)=>a.label.localeCompare(b.label));return{...base,story:pages.map(page=>page.label+': '+page.event+'.').join(' '),prompt:'Put the diary pages in the order of a normal day. Tap the letter cards in that order.'};}
- if(c.id===5&&c.scenes[index].id==='memory'&&base.type==='memory'){const items=base.items.slice(0,6);return{...base,items,answer:[...items],solution:items.join(', '),prompt:'Remember these 6 pantry labels in order. Hide them, then tap the words in the same order. You can show the words again to restart your answer.'};}
+ if(config.kind==='diary'&&base.type==='sequence'){const events=['wake up','eat breakfast','visit the carnival','go to sleep'];const pages=base.answer.map((label,i)=>({label,event:events[i]})).sort((a,b)=>a.label.localeCompare(b.label));return{...base,story:pages.map(page=>page.label+': '+page.event+'.').join(' '),prompt:'Put the diary pages in the order of a normal day. Tap the letter cards in that order.'};}
+ if(config.kind==='pantry'&&base.type==='memory'){const items=base.items.slice(0,6);return{...base,items,answer:[...items],solution:items.join(', '),prompt:'Remember these 6 pantry labels in order. Hide them, then tap the words in the same order. You can show the words again to restart your answer.'};}
  if(base.type!=='physical')return base.type==='sequence'&&!base.answer.every(x=>/^\d+$/.test(String(x)))?{...base,prompt:base.prompt.replace(/type or tap/gi,'Tap').replace(/\btype\b/gi,'Tap cards for')}:base;
- const p={...base},tag=c.id+':'+c.scenes[index].id;delete p.tasks;
- if(tag==='1:birthday')return{...p,type:'birthday',prompt:'Choose your birthday month and enter its month number. Then arrange your month and two pretend teammates’ months in calendar order.',friends:[{id:'mia',name:'Mia',month:2},{id:'leo',name:'Leo',month:3}]};
- if(tag==='2:count'){const memorySeed=String(seed)+'|count-memory-v1';const max=4+Math.floor(random(memorySeed)()*7);return{...p,type:'number-memory',max,memorySeed,prompt:`Take turns with Bella choosing numbers from 1 to ${max}, in any order. Remember every number you both choose. Only the latest number stays on screen. Repeat a number and you lose this attempt; use every number once to win.`};}
- if(reflections[tag])return{...p,type:'reflection',prompt:reflections[tag][0].replace(/Choose or write/g,'Choose').replace('Choose an idea or write your own.','Choose an idea.'),options:[...reflections[tag][1]]};
- const pool=c.id===7?['cat','owl','crab','butterfly']:c.id===13?['rex','tail','hatchling','dino-wings']:c.id===15?['robot','robot-wave','robot-freeze','robot-button']:['star','heart','mountain','butterfly','magician','robot'];
+ const p={...base},tag=config.namespace;delete p.tasks;
+ if(config.kind==='birthday')return{...p,type:'birthday',prompt:'Choose your birthday month and enter its month number. Then arrange your month and two pretend teammates’ months in calendar order.',friends:[{id:'mia',name:'Mia',month:2},{id:'leo',name:'Leo',month:3}]};
+ if(config.kind==='number-memory'){const memorySeed=String(seed)+'|count-memory-v1';const max=4+Math.floor(random(memorySeed)()*7);return{...p,type:'number-memory',max,memorySeed,prompt:`Take turns with Bella choosing numbers from 1 to ${max}, in any order. Remember every number you both choose. Only the latest number stays on screen. Repeat a number and you lose this attempt; use every number once to win.`};}
+ if(config.kind==='reflection')return{...p,type:'reflection',prompt:config.reflection[0].replace(/Choose or write/g,'Choose').replace('Choose an idea or write your own.','Choose an idea.'),options:[...config.reflection[1]]};
+ const pool=config.pool||[];
  return{...p,type:'poses',prompt:'Choose one pose card. Try its movement, then tap “I tried this pose.” You can do every pose while seated. Playing with friends? Each person can choose a card.',poseChoices:shuffled(poses.filter(p=>pool.includes(p.id)),String(seed)+'|'+tag+'|poses-v1').slice(0,3)};
 }
 function memoryRound(p,values=[]){
@@ -77,5 +58,5 @@ function validate(p,value){
  if(p.type==='reflection')return typeof value==='string'&&value.trim().length<=240&&/[\p{L}\p{N}]/u.test(value);
  return false;
 }
-const api={months,poses,adapt,validate,monthNumber,memoryRound,bellaNumber};if(typeof module!=='undefined')module.exports=api;else root.SoloChallenges=api;
+const api={months,poses,generate,validate,monthNumber,memoryRound,bellaNumber};if(typeof module!=='undefined')module.exports=api;else root.SoloChallenges=api;
 })(typeof window!=='undefined'?window:globalThis);

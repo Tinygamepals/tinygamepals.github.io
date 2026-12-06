@@ -2,7 +2,7 @@
 'use strict';
 const V=root.VarietyPuzzles,types=[...root.EscapePuzzles.types,'tile-fit','layer-lift','tower-view','word-detective','date-sort','one-liar','score-path','letter-charades','balance-pose'];
 function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
-function button(text,action,cls='secondary'){const b=el('button',root.AdventureUI.label(text),cls);b.type='button';b.addEventListener('click',action);return b;}
+function button(text,action,cls='secondary'){return root.PuzzleControls.button(text,action,cls);}
 function art(p,seated=false){
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 220 240');svg.setAttribute('role','img');svg.setAttribute('aria-label',seated?'Seated version of '+p.name:p.type==='letter-charades'?'Body pose illustrating letter '+p.letter:p.name+' illustration');svg.classList.add('pose-illustration');
  function shape(tag,attrs){const n=document.createElementNS(ns,tag);for(const [key,value]of Object.entries(attrs))n.setAttribute(key,String(value));svg.append(n);return n;}
@@ -58,7 +58,7 @@ function renderNew(p,box,api,state,refresh){
  }
  if(p.type==='word-detective'){
   const clues=el('div',undefined,'word-clues');for(const c of p.clues){const card=el('article',undefined,'liar-claim');card.append(el('strong',c.guess.toUpperCase()),el('p',c.exact+' correct letter'+(c.exact===1?'':'s')+' in the right spot'),el('p',c.misplaced+' correct letter'+(c.misplaced===1?'':'s')+' in a different spot'));clues.append(card);}
-  const form=el('form',undefined,'answer-form'),label=el('label','Your three-letter word'),input=el('input');input.id='wordAnswer';label.htmlFor=input.id;input.maxLength=3;input.autocomplete='off';input.autocapitalize='none';input.spellcheck=false;input.value=state.word||'';input.addEventListener('input',()=>{state.word=input.value;api.save();});const submit=el('button','Check word','primary');submit.type='submit';form.append(label,input,submit);form.addEventListener('submit',e=>{e.preventDefault();api.check(input.value);});box.append(clues,form);return true;
+  const form=el('form',undefined,'answer-form'),label=el('label','Your three-letter word'),input=root.PuzzleControls.input();input.id='wordAnswer';label.htmlFor=input.id;input.maxLength=3;input.autocomplete='off';input.autocapitalize='none';input.spellcheck=false;input.value=state.word||'';input.addEventListener('input',()=>{state.word=input.value;api.save();});const submit=el('button','Check word','primary');submit.type='submit';form.append(label,input,submit);form.addEventListener('submit',e=>{e.preventDefault();api.check(input.value);});box.append(clues,form);return true;
  }
  return false;
 }

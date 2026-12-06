@@ -12,7 +12,8 @@ adding dependencies. Node modules expose the same pure engines used in-browser.
 | bonus-pack.js, bonus-registry.js | Authored reasoning rooms and validated adapters. |
 | adventure-catalog.js, adventure-expansion.js | Explicit room-to-adventure IDs, canonical display metadata, active/retired aliases and expanded scenes. |
 | generator.js, solo-challenges.js, variety-puzzles.js, reasoning-puzzles.js | Deterministic runtime puzzle adaptations and generation. |
-| engine.js | Main progress validation, ledger, navigation and migrations. |
+| engine.js | Main progress validation, ledger, navigation and expansion migrations. |
+| consolidations.js | Frozen declarative registry, compatibility validation and pure checkpoint consolidation. |
 | bonus-engine.js | Reasoning board validation, actions, solving, session Undo and restore. |
 | tiling/arithmetic/layer/tower/word/escape-puzzles.js | Specialized pure puzzle logic used by adapters/renderers. |
 | app.js | Regular campaign controller and navigation between engines. |
@@ -64,6 +65,44 @@ result and verify writes. Roll back on failure, preserve recoverable backups and
 invalidate stale tabs. Never overwrite invalid data with a fresh save. Import
 validates selected profiles before replacing names and both records; unselected
 profiles remain untouched. Manual edits change completion flags, not solutions.
+
+### Adding a consolidation
+
+Add a definition to `consolidations.js` with a unique stable ID, version (currently
+only 1), marker, profile backup prefix, host and retired IDs. List each source's
+historical scene order, weighted rewards and exact puzzle definitions. Map stable
+source scene IDs to stable host scene IDs; validation resolves those IDs to the
+existing indexed storage keys. The catalog derives legacy source metadata and
+retired aliases from the same registry. No adventure-specific engine/persistence
+branch is needed. Author the new host chapters separately; do not reuse donor IDs.
+
+Each mapping must declare `same-definition` local-state compatibility. Reasoning
+boards require explicit `preserve-room` source/destination room identities; other
+supported states require an unchanged fixed puzzle and `boardPolicy: {policy:
+'none'}`. Changed/generated definitions, overlapping mergers, duplicate keys,
+missing scenes, changed rewards and unknown versions are rejected. Supporting a
+new compatibility policy requires its own tested migration; never discard state.
+The test-only `fixtures/consolidation-future.cjs` demonstrates multi-chapter,
+reordered mappings and mixed rewards without adding content to the catalog.
+
+`AdventureEngine.restore` uses the pure, non-mutating migration for local saves,
+imports and recovery. Planning validates all definitions and the final main/board
+records. `profiles.storage.planConsolidation` captures both exact source records
+and the revision; `applyConsolidation` checks them again, verifies backups, writes
+and verifies the result, and invalidates stale tabs. Failed writes restore records
+and revision where storage permits; unresolved rollback blocks further main/board
+writes and retains recoverable backups. A best-effort recovery revision also
+protects stale/reloaded tabs; a validated, confirmed file import can recover a
+locked profile without discarding its consolidation backup. This is best-effort guarded
+persistence, **not** an atomic localStorage transaction.
+
+The underwater definition retains `underwaterProgressVersion: 1` and exactly
+`legendary-adventurers-underwater-backup-v1:profile:<id>` containing
+`{version:1,main:<raw string>,boards:<raw string or null>}`. Already marked saves
+are not migrated again; existing backups are never overwritten. Additional
+registry prefixes use the same envelope and profile scoping. Profile deletion
+includes registry backup keys; the read-only save checker discovers them as
+additional adventure keys. Expansion and public v1/v2 export formats are unchanged.
 
 ## Validation and deployment
 

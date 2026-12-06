@@ -539,6 +539,37 @@ class BonusMobileTests(unittest.TestCase):
         expect(p.locator('#completionScreen')).not_to_be_visible()
         self.assertTrue(p.evaluate("localStorage.getItem('legendary-adventurers-underwater-backup-v1:profile:p1')!==null"))
 
+    def test_consolidation_registry_profile_backups_and_roundtrip(self):
+        p=self.page
+        p.goto(self.base+'#home')
+        for slot in ['p1','p2','p3']:
+            expected=p.evaluate("""slot=>{
+                localStorage.clear();
+                const profiles=['p1','p2','p3'].map((id,i)=>({id,name:'Explorer '+(i+1)}));
+                localStorage.setItem('legendary-adventurers-profiles-v1',JSON.stringify({version:1,active:slot,profiles}));
+                const old=AdventureEngine.fresh();delete old.underwaterProgressVersion;old.active=36;
+                for(const id of [24,29,36]){old.ledger[id+':0']=3;old.positions[id]=1;old.completed.push(id);old.locals[id+':0']={text:'keep '+id};old.hints[id+':0']=1;old.attempts[id+':0']=2;}
+                const room=AdventureCatalog.rooms.find(r=>r.id==='temple-blocks');
+                const session=BonusEngine.reduce(room,BonusEngine.session(room),{kind:'cube',value:1});session.hints=1;session.totalEntry='';
+                const main=JSON.stringify(old,null,2),boards=JSON.stringify({version:1,catalogVersion:2,entries:{'temple-blocks':session}},null,2);
+                localStorage.setItem(AdventureProfiles.keyFor('legendary-adventurers-v1',slot),main);
+                localStorage.setItem(AdventureProfiles.keyFor('legendary-adventurers-bonus-v1',slot),boards);
+                for(const p of profiles.filter(p=>p.id!==slot))localStorage.setItem(AdventureProfiles.keyFor('legendary-adventurers-v1',p.id),'unselected-'+p.id);
+                return {main,boards};
+            }""",slot)
+            p.reload();expect(p.locator('#totalStars')).to_have_text('3')
+            actual=p.evaluate("""slot=>{
+                const saved=JSON.parse(AdventureProfiles.storage.getItem('legendary-adventurers-v1'));
+                const snapshot=AdventureProgress.snapshot(),roundtrip=ProgressTools.readProfiles(JSON.stringify(snapshot),AdventureEngine,AdventureCatalog,BonusEngine,slot)[0];
+                return {backup:JSON.parse(localStorage.getItem('legendary-adventurers-underwater-backup-v1:profile:'+slot)),boards:AdventureProfiles.storage.getItem('legendary-adventurers-bonus-v1'),marker:saved.underwaterProgressVersion,position:saved.positions[24],completed:saved.completed,roundtrip:roundtrip.main.ledger,unselected:['p1','p2','p3'].filter(id=>id!==slot).map(id=>localStorage.getItem(AdventureProfiles.keyFor('legendary-adventurers-v1',id)))};
+            }""",slot)
+            self.assertEqual(actual['backup'],{'version':1,**expected})
+            self.assertEqual(actual['boards'],expected['boards']);self.assertEqual(actual['marker'],1);self.assertEqual(actual['position'],1);self.assertNotIn(24,actual['completed'])
+            self.assertEqual(actual['roundtrip'],{'24:0':3,'24:2':3,'24:3':3})
+            self.assertEqual(actual['unselected'],['unselected-'+id for id in ['p1','p2','p3'] if id!=slot])
+            backup=actual['backup'];p.reload()
+            self.assertEqual(p.evaluate("slot=>JSON.parse(localStorage.getItem('legendary-adventurers-underwater-backup-v1:profile:'+slot))",slot),backup)
+
     def test_unified_catalog_awards_stars_and_preserves_phoenix(self):
         p=self.page
         source=json.loads((ROOT/'games/legendary-adventurers/reference/GAME_STATE.json').read_text())

@@ -49,7 +49,6 @@ Object.assign(underwater,{
  title:'The Palace That Forgot Which Way Was Up',icon:'🪸',guide:'Coral the octopus',
  subtitle:'Find the queen’s missing magic wand.',
  rating:'Adventurer',tier:'Adventurer',storyPilot:true,consolidationVersion:1,max:9,
- sourceScenes:[{adventure:24,scene:'sky-castle',index:0,to:0},{adventure:29,scene:'star-chart',index:0,to:2},{adventure:36,scene:'temple-blocks',index:0,to:3}],
  history:"The queen’s bed, furniture and breakfast are floating!\n\n“My magic wand is missing,” she cries. “It makes things float and leaves tiny silver stars.”\n\nCoral and Inspector Clack use a block model of the palace to find her bedroom from above.",
  ending:"Everything finally returns to normal.\n\nThe queen sits down for dinner. Tilly’s toy train rolls happily across the floor.\n\n“Where’s my soup?” asks Inspector Clack.\n\nDRIP. DRIP. DRIP.\n\nEveryone looks up.\n\nClack’s hat is still floating on the ceiling — full of soup!",
  scenes:[]
@@ -70,7 +69,12 @@ underwater.scenes[3].instruction='';
 underwater.scenes[3].widgetCopy={"repairHeading": "1. Build the ★ stack", "repairInstruction": "Turn the models to look from different sides. Add or remove cubes from the ★ stack to match Tilly’s plan.", "targetLabel": "Tilly’s plan", "currentLabel": "Your toy staircase", "countInstruction": "How many cubes are in your finished staircase? Remember to count the hidden cubes too."};
 underwater.scenes[3].hints=["Turn both models and compare the ★ stack from different sides.", "Count one stack at a time, including cubes hidden behind or underneath other cubes."];
 underwater.scenes[4].hints=underwater.scenes[4].puzzle.hints;
-for(const id of [29,36])Object.assign(added.find(c=>c.id===id),{retired:true,mergedInto:24});
+const consolidations=typeof module!=='undefined'?require('./consolidations.js'):root.AdventureConsolidations;
+for(const d of consolidations.validate(added)){
+ const host=added.find(c=>c.id===d.host);
+ host.sourceScenes=d.mappings.map(m=>({adventure:m.from.adventure,scene:m.from.scene,index:Number(m.fromKey.split(':')[1]),to:Number(m.toKey.split(':')[1])}));
+ for(const id of d.retired)Object.assign(added.find(c=>c.id===id),{retired:true,mergedInto:d.host});
+}
 // Keep persisted IDs stable; the array is a mixed display/recommendation order.
 const campaigns=[];let next=0;original.campaigns.forEach((c,i)=>{campaigns.push(c);if(added[next])campaigns.push(added[next++]);if(i%3===0&&added[next])campaigns.push(added[next++]);});while(next<added.length)campaigns.push(added[next++]);
 // Canonical player-facing metadata uses stable IDs; room and scene names remain internal.

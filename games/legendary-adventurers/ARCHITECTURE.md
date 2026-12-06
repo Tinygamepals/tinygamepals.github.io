@@ -19,6 +19,7 @@ adding dependencies. Node modules expose the same pure engines used in-browser.
 | bonus-app.js | Reasoning controller, board rendering and scoped board persistence. |
 | variety-ui.js, escape-ui.js, isometric-cubes.js | Specialized interactive/rendering helpers. |
 | adventure-ui.js, style.css | Shared presentation, canonical action labels and equivalent responsive layouts. |
+| reflection-activities.js, activity-ui.js | Authored scene overrides, small assignment/grouped-choice validation and shared illustrated activity rendering; scene-local state preserves older earned credit. |
 | hint-policy.js | Strategy hints for runtime puzzles; no player-facing solutions. |
 | profiles.js, profile-ui.js | Profile-bound storage, metadata, deletion and stale-tab protection. |
 | progress-tools.js, progress-ui.js | Validated file transfers and manual checkpoint editing in Help. |

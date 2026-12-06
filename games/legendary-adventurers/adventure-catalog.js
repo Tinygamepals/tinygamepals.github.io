@@ -236,5 +236,6 @@ const displayMetadata={
 };
 // Clone each display record so importing the catalog cannot rename original campaign definitions.
 for(let i=0;i<campaigns.length;i++){const c=campaigns[i],m=displayMetadata[c.id];if(m&&!c.retired)campaigns[i]={...c,...m};}
+for(let i=0;i<campaigns.length;i++)campaigns[i]=(typeof module!=='undefined'?require('./reflection-activities.js'):root.ReflectionActivities).decorate(campaigns[i]);
 const api={campaigns,rooms,roomAdventureIDs,validateRoomIDs,originalIDs:original.campaigns.map(c=>c.id),visibleCampaigns:campaigns.filter(c=>!c.retired),canonicalID:id=>added.find(c=>c.id===id)?.mergedInto||id,byRoom:id=>campaigns.find(c=>!c.retired&&c.scenes.some(s=>s.puzzle.roomID===id))};if(typeof module!=='undefined')module.exports=api;root.AdventureCatalog=api;
 })(typeof window!=='undefined'?window:globalThis);

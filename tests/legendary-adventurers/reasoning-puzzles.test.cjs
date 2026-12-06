@@ -43,8 +43,7 @@ test('Golden Mask needs both clues, keeps every suspect available, and preserves
  }
 });
 
-test('Midnight Castle ends in a free creative choice with the same checkpoint and completion',()=>{
- const {s,c,p}=at(3,5);assert.equal(p.type,'reflection');assert.equal(p.options.length,3);assert(p.story.includes('go home together'));assert(!p.prompt.includes('Which portal'));assert.deepEqual(at(3,5,'other-seed').p,p);
- for(const option of p.options){assert(E.validate(p,option));const a=fixture({main:s,hash:'#adventure-3'});assert(!a.$('answer'));click(a,option);assert(!a.$('next').hidden);let saved=JSON.parse(a.campaignBytes());assert.equal(E.stars(saved,3),6);assert.equal(saved.runs[3].seed,s.runs[3].seed);a.$('next').click();saved=JSON.parse(a.campaignBytes());assert(saved.completed.includes(3));const b=fixture({main:saved,hash:'#adventure-3'});assert.equal(E.stars(JSON.parse(b.campaignBytes()),3),6);assert(!b.$('completionScreen').hidden);}
- const old=E.complete(s,3,5,c.scenes[5].reward);old.locals['3:5']={text:'B'};const a=fixture({main:old,hash:'#adventure-3'});assert.deepEqual(JSON.parse(a.campaignBytes()).ledger,old.ledger);assert.equal(JSON.parse(a.campaignBytes()).locals['3:5'].text,'B');
+test('Midnight Castle portal requires its canonical answer and preserves older credit',()=>{
+ const {s,c,p}=at(3,5);assert.equal(p.type,'choice');assert.deepEqual(p.options,['Portal A','Portal B','Portal C']);assert(E.validate(p,'Portal B'));for(const option of ['Portal A','Portal C'])assert(!E.validate(p,option));assert.deepEqual(at(3,5,'other-seed').p,p);
+ const old=E.complete(s,3,5,c.scenes[5].reward);old.locals['3:5']={text:'B'};const a=fixture({main:old,hash:'#adventure-3'});assert.deepEqual(JSON.parse(a.campaignBytes()).ledger,old.ledger);assert.equal(JSON.parse(a.campaignBytes()).locals['3:5'].text,'B');assert(!a.$('next').hidden);
 });

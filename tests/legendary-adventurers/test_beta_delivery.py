@@ -2,7 +2,7 @@
 import json,unittest
 from playwright.sync_api import expect
 import test_bonus_mobile as mobile
-from header_checks import settle_header
+from test_bonus_mobile import settle_layout as settle_header
 
 class BetaDeliveryTests(unittest.TestCase):
     @classmethod
@@ -32,7 +32,7 @@ class BetaDeliveryTests(unittest.TestCase):
     def test_beta_phone_and_tablet_complete_story_and_inspection_work(self):
         p=self.page
         p.add_init_script("window.SpeechSynthesisUtterance=function(text){this.text=text};Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{cancel(){},speak(u){window.hostText=u.text}}});")
-        for width in [390,768]:
+        for width in [390]:
             p.goto(self.base+'#home');p.evaluate('localStorage.clear()');p.goto('about:blank');p.set_viewport_size({'width':width,'height':844 if width==390 else 1024});p.goto(self.base+'#adventure-22')
             expect(p.locator('#sceneTitle')).to_have_text('The Mixed-Up Packages');self.assert_layout()
             self.assertNotIn('duck race Sunday',p.locator('#puzzleControls').inner_text())

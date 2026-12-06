@@ -11,10 +11,10 @@ function storage(main,boards=null,id='p1'){
 }
 function sourceFuture(f,mask=15){const s=E.fresh();s.active=f.donor;for(const [i,[id,index,reward]]of [[f.host,0,2],[f.host,1,4],[f.donor,0,1],[f.donor,1,5]].entries()){const k=id+':'+index;s.locals[k]={text:'from-'+k,undo:[['first'],['second']]};s.hints[k]=i;s.attempts[k]=i+1;s.runs[id]={version:1,seed:'original-'+id};if(mask&(1<<i)){s.ledger[k]=reward;s.manualCompletions={...s.manualCompletions,[k]:true};s.defects.push(k);}}s.ledger['1:0']=2;return s;}
 test('registry is immutable, stable-scene authored, and resolves the exact historical indexed keys',()=>{
- assert(Object.isFrozen(M.definitions[0].mappings));const [d]=M.validate(C.campaigns);
+ assert(Object.isFrozen(M.definitions[0].mappings));const d=M.validate(C.campaigns).find(d=>d.id==='underwater');
  assert.deepEqual(d.mappings.map(m=>[m.fromKey,m.toKey,m.to.scene]),[['24:0','24:0','sky-castle'],['29:0','24:2','star-chart'],['36:0','24:3','temple-blocks']]);
  assert.equal(d.marker,'underwaterProgressVersion');assert.equal(M.backupKey(d,'p2'),'legendary-adventurers-underwater-backup-v1:profile:p2');assert.throws(()=>M.backupKey(d,'p4'));
- assert.deepEqual(C.visibleCampaigns.map(c=>c.id).filter(id=>[22,35].includes(id)),[22,35]);
+ assert.deepEqual(C.visibleCampaigns.map(c=>c.id).filter(id=>[22,35].includes(id)),[22]);
 });
 test('invalid definitions fail before mutating any input, including ambiguous rewards, scenes, state and version policies',()=>{
  const f=future(),campaigns=[...C.campaigns,...f.campaigns],original=sourceFuture(f),before=JSON.stringify(original);

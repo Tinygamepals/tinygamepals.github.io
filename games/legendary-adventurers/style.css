@@ -137,3 +137,15 @@ html,body{touch-action:manipulation}
 @media(max-width:450px){.portal-choices{grid-template-columns:1fr}.portal-choice svg{max-width:120px}.crown-placement{padding:4px;gap:4px}.crown-space{padding:8px 4px!important}}
 
 .adventure-challenge :is(.portal-choice,.crown-space,.activity-palette button):disabled{opacity:1}
+
+/* Fit the full navigation labels without changing puzzle/button typography.
+   Intrinsic widths and wrapping remain available for enlarged accessibility text. */
+@media(max-width:650px){
+ .adventure-screen .adventure-nav{align-items:stretch;justify-content:flex-start;gap:8px}
+ .adventure-screen .adventure-nav>:is(button,a.secondary){flex:0 0 auto;padding-inline:4px}
+}
+@media(max-width:374px){
+ /* Reclaim part of the outer gutter for wider system-font speech labels. */
+ .adventure-screen .adventure-nav{gap:4px;margin-inline:-8px}
+ .adventure-screen .adventure-nav>:is(button,a.secondary){padding-inline:1px}
+}

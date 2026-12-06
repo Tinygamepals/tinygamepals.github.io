@@ -251,6 +251,41 @@ class BonusMobileTests(unittest.TestCase):
         p.locator('#cubeTotal').fill('abc');p.locator('#bonusHint').tap();expect(p.locator('#cubeTotal')).to_have_value('abc');p.locator('#bonusCheck').tap();expect(p.locator('#bonusContinue')).not_to_be_visible()
         p.locator('#cubeTotal').fill('14');p.locator('#bonusCheck').tap();expect(p.locator('#bonusContinue')).to_be_visible();expect(p.locator('#totalStars')).to_have_text('4')
 
+    def test_mobile_adventure_nav_all_forty_active_solved_and_speaking(self):
+        p=self.page
+        p.add_init_script("window.SpeechSynthesisUtterance=function(text){this.text=text};Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{cancel(){},speak(){}}});")
+        p.goto(self.base+'#home');ids=p.evaluate('AdventureCatalog.visibleCampaigns.map(c=>c.id)');self.assertEqual(len(ids),40)
+        def check_nav(width):
+            nav=p.locator('.adventure-screen:visible .adventure-nav')
+            values=nav.evaluate("""n=>{const r=n.getBoundingClientRect();return {width:r.width,buttons:[...n.children].filter(e=>!e.hidden).map(e=>{const b=e.getBoundingClientRect(),s=getComputedStyle(e);return {text:e.textContent,x:b.x,y:b.y,width:b.width,height:b.height,right:b.right,clip:e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1,font:s.fontSize,weight:s.fontWeight,padding:parseFloat(s.paddingLeft)};})};}""")
+            buttons=values['buttons'];self.assertEqual(len(buttons),3)
+            self.assertEqual([b['text'] for b in buttons[:2]],['Home','Reset adventure'])
+            self.assertIn(buttons[2]['text'],['Read aloud','Stop reading'])
+            for b in buttons:
+                self.assertAlmostEqual(b['y'],buttons[0]['y'],delta=1);self.assertAlmostEqual(b['height'],buttons[0]['height'],delta=1);self.assertGreaterEqual(b['height'],48);self.assertFalse(b['clip']);self.assertEqual(b['font'],'16px');self.assertEqual(b['weight'],'700');self.assertLessEqual(b['padding'],4)
+            for left,right in zip(buttons,buttons[1:]):self.assertAlmostEqual(right['x']-left['right'],4 if width<375 else 8,delta=1)
+            self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
+        for ident in ids:
+            for solved in [False,True]:
+                with self.subTest(adventure=ident,solved=solved):
+                    p.goto(self.base+'#home');p.evaluate("""({id,solved})=>{let s=AdventureEngine.fresh();s.active=id;s.runs[id]='classic';if(solved){const c=AdventureCatalog.campaigns.find(c=>c.id===id);s=AdventureEngine.complete(s,id,0,c.scenes[0].reward);}localStorage.setItem('legendary-adventurers-v1',JSON.stringify(s));}""",{'id':ident,'solved':solved});p.goto('about:blank');p.goto(self.base+'#adventure-'+str(ident))
+                    saved=p.evaluate("localStorage.getItem('legendary-adventurers-v1')")
+                    for width in [320,375,390,402,430]:
+                        p.set_viewport_size({'width':width,'height':1024});check_nav(width)
+                        read=p.locator('.adventure-screen:visible .adventure-nav').get_by_role('button',name='Read aloud',exact=True);read.click();check_nav(width)
+                        p.locator('.adventure-screen:visible .adventure-nav').get_by_role('button',name='Stop reading',exact=True).click()
+                    self.assertEqual(p.evaluate("localStorage.getItem('legendary-adventurers-v1')"),saved)
+        # Normal font size is preserved; unusually narrow or enlarged text may wrap.
+        for ident in [1,19]:
+            p.goto(self.base+'#adventure-'+str(ident))
+            for width,size in [(240,16),(320,32)]:
+                p.set_viewport_size({'width':width,'height':1024});p.evaluate('(size)=>document.documentElement.style.fontSize=size+"px"',size)
+                nav=p.locator('.adventure-screen:visible .adventure-nav');rects=nav.locator('button').evaluate_all("""els=>els.map(e=>{const r=e.getBoundingClientRect();return{x:r.x,y:r.y,right:r.right,bottom:r.bottom,height:r.height,clip:e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1};})""")
+                self.assertGreater(len({round(r['y']) for r in rects}),1)
+                for r in rects:self.assertGreaterEqual(r['height'],48);self.assertFalse(r['clip']);self.assertGreaterEqual(r['x'],0);self.assertLessEqual(r['right'],width+1)
+                for a,b in zip(rects,rects[1:]):self.assertTrue(a['right']<=b['x']+1 or a['bottom']<=b['y']+1)
+            p.evaluate('document.documentElement.style.fontSize=""')
+
     def test_ticket_count_preserves_design_wrong_answers_hints_and_legacy_tickets(self):
         p=self.page;self.open_checkpoint(6,4)
         expect(p.locator('#ticketCount')).to_have_attribute('inputmode','numeric')

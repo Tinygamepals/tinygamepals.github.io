@@ -10,7 +10,7 @@ function portal(name,symbols,check){const b=button(name,()=>check(name),'choice 
 function render(p,box,api){
  if(p.illustration==='portals'){const choices=el('div',undefined,'choices portal-choices');for(const name of p.options)choices.append(portal(name,p.portals[name],api.check));box.append(choices);return true;}
  if(!['small-assignment','grouped-choice'].includes(p.type))return false;
- const local=api.local();if(!local.activityState||local.activityState.version!==p.activityVersion){local.activityState={version:p.activityVersion,cells:[],history:[],choices:{}};api.save();}
+ const local=api.local();if(!local.activityState||local.activityState.version!==p.activityVersion){local.activityState={version:p.activityVersion,cells:[],history:[],choices:{}};}
  const state=local.activityState,refresh=()=>{api.save();api.render();};
  if(p.type==='small-assignment'){
   const cells=Array.isArray(state.cells)&&state.cells.length===p.spaces.length?state.cells:p.spaces.map(()=>''),history=Array.isArray(state.history)?state.history:[];

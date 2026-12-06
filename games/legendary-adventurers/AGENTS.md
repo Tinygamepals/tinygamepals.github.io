@@ -3,7 +3,7 @@
 ## Product and architecture
 - Read ARCHITECTURE.md for current runtime boundaries and paused-work references.
 - Finish P0 before resuming any merger, listening pilot or expansion.
-- Preserve published Beta content, adventure order, puzzle behavior and approved visuals.
+- Keep unrelated adventures and saved progress unchanged when making targeted product improvements.
 - Keep a static dependency-free game: one app.js controller and shared gameplay shell.
 - Reuse the pure math engines and existing renderers; no framework or speculative abstraction.
 - Author scenes declaratively; avoid adventure-specific branches in controllers or persistence.
@@ -43,3 +43,11 @@
 - Avoid repeating PR descriptions in conversation.
 - Keep permanent requirements in repository documentation rather than repeating them in task instructions.
 - No screenshots or formal reports unless needed to diagnose a specific issue.
+
+## Product QA
+- Usability and enjoyment take priority over historical behavior; removing unnecessary functionality can improve the product.
+- Review usability, enjoyment, correctness, simplicity, consistency and maintainability.
+- Evaluate story logic, puzzle relevance, instruction clarity, difficulty, answer leakage, visual layout and ending quality as well as technical correctness.
+- Challenge children through reasoning, not confusing instructions or controls.
+- Keep investigation and source/log searches bounded to the relevant task; do not repeatedly review unrelated content.
+- Gameplay moves forward. Focus the chapter heading and scroll to the top on opening, advancing or resetting an adventure; preserve the viewport during ordinary puzzle interactions.

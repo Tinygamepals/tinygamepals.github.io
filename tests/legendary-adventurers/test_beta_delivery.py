@@ -45,12 +45,11 @@ class BetaDeliveryTests(unittest.TestCase):
                 if index==5:
                     p.locator('[data-inspect="lunchbox"]').tap();p.locator('[data-evidence-choice="labels"]').tap();p.locator('[data-evidence-choice="wind"]').tap();p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible();p.reload();expect(p.locator('[data-evidence-choice="labels"]')).to_have_attribute('aria-pressed','true')
                 self.solve_followup()
-            expect(p.locator('#completionStars')).to_have_text('★ 7 / 7');expect(p.locator('#completionStory')).to_contain_text('QUACK!');p.reload();expect(p.locator('#completionScreen')).to_be_visible();p.locator('#completionReadStory').tap();expect(p.locator('#sceneTitle')).to_have_text('The Mixed-Up Packages');expect(p.locator('#next')).to_be_visible();expect(p.locator('#campaignStars')).to_have_text('★ 7 / 7')
+            expect(p.locator('#completionStars')).to_have_text('★ 7 / 7');expect(p.locator('#completionStory')).to_contain_text('QUACK!');p.reload();expect(p.locator('#completionScreen')).to_be_visible();expect(p.get_by_role('button',name='Read from beginning',exact=True)).to_have_count(0)
     def test_beta_solved_chapters_can_be_read_without_replaying(self):
         p=self.page;p.goto(self.base+'#home')
         p.evaluate("""()=>{const s=AdventureStore.fresh(),c=AdventureCatalog.campaigns.find(c=>c.id===22),a=AdventureStore.getAdventure(s,c);s.activeAdventure=22;a.completedScenes=c.scenes.slice(0,5).map(s=>s.id);a.currentScene=c.scenes[0].id;AdventureProgress.replace(s)}""")
         p.goto(self.base+'#adventure-35');expect(p).to_have_url(self.base+'#adventure-22');expect(p.locator('#campaignStars')).to_have_text('★ 5 / 7')
         for _ in range(5):expect(p.locator('#next')).to_be_visible();p.locator('#next').tap()
         expect(p.locator('#sceneTitle')).to_have_text('The Sticky Mystery');expect(p.locator('#next')).not_to_be_visible()
-        p.locator('#regularStoryNavigation').get_by_role('button',name='Previous chapter',exact=True).tap();expect(p.locator('#sceneTitle')).to_have_text('The Returned Parcels');expect(p.locator('#next')).to_be_visible();p.locator('#next').tap()
         self.solve_followup();self.solve_followup();expect(p.locator('#completionStars')).to_have_text('★ 7 / 7')

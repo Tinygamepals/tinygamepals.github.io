@@ -29,7 +29,7 @@ class BetaDeliveryTests(unittest.TestCase):
         self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
         boxes=p.locator('.adventure-screen:visible .adventure-nav').evaluate("n=>[...n.children].map(e=>{const r=e.getBoundingClientRect();return {y:r.y,h:r.height,clip:e.scrollWidth>e.clientWidth+1}})")
         for b in boxes:self.assertAlmostEqual(b['y'],boxes[0]['y'],delta=1);self.assertGreaterEqual(b['h'],48);self.assertFalse(b['clip'])
-    def test_beta_phone_and_tablet_complete_story_and_inspection_work(self):
+    def test_beta_complete_story_and_inspection_work(self):
         p=self.page
         p.add_init_script("window.SpeechSynthesisUtterance=function(text){this.text=text};Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{cancel(){},speak(u){window.hostText=u.text}}});")
         for width in [390]:

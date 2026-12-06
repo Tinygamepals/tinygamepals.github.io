@@ -4,12 +4,13 @@
 
 A static browser adventure collection for elementary-school children. Connected
 stories combine visual, spatial, experimental, logic, memory and creative puzzles.
-The catalog has 40 active adventures, shared difficulty labels, requested hints,
+The catalog uses shared difficulty labels, requested hints,
 free retries, read aloud and touch-friendly controls.
 
-Up to three local profiles keep separate progress. Help contains selected-profile
+Up to three local profiles keep separate progress. Help contains current-profile
 file import/export and manual completion tools. Saves stay in the browser; use
-export to transfer or back up progress. Existing earned rewards remain compatible.
+export to transfer or back up progress. P0 uses a new v2 save record and intentionally resets adventure progress once.
+Profile names and IDs remain; old v1 saves are left untouched and unused.
 
 ## Local development
 
@@ -31,12 +32,13 @@ Browser tests require Python and Playwright (the version is pinned in Actions):
 ```sh
 pip install playwright==1.62.0
 python -m playwright install --with-deps chromium webkit
-GAME_BROWSER=chromium python -m unittest discover -s tests/legendary-adventurers -p test_bonus_mobile.py -v
+GAME_BROWSER=chromium python -m unittest discover -s tests/legendary-adventurers -p test_bonus_mobile.py -k smoke -v
 GAME_BROWSER=webkit python -m unittest discover -s tests/legendary-adventurers -p test_bonus_mobile.py -v
 ```
 
 The existing GitHub Actions workflow runs Node, static-build and both browser
-suites. WebKit emulation does not replace physical iPad Safari testing.
+checks. Run focused methods during development; CI is the release gate.
+WebKit emulation does not replace physical iPad Safari testing.
 
 ## Deployment
 
@@ -52,3 +54,10 @@ asset query versions in HTML entry points when publishing runtime changes.
 - [Maintenance guidance](AGENTS.md)
 - [Content curation plan](CONTENT_CURATION_PLAN.md) — proposals, not automatic scope.
 - [Fun-first review](FUN_FIRST_REVIEW.md) — historical design findings.
+
+## Current scope
+
+P0 keeps one controller, one gameplay shell and one v2 record per profile. See
+[ARCHITECTURE.md](ARCHITECTURE.md) and [AGENTS.md](AGENTS.md) for current requirements.
+Remaining mergers and the listening pilot are paused for product review. Their
+unfinished work is preserved separately on `wip/all-mergers-paused-after-beta`.

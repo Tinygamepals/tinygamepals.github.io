@@ -1,3 +1,5 @@
+> Archived design reference. Current runtime, persistence, scope and release requirements are in [ARCHITECTURE.md](../../ARCHITECTURE.md) and AGENTS.md. Historical migration requirements and implementation sequences below are superseded by P0. Remaining content work stays paused.
+
 # Math Kangaroo incremental content pack
 
 Apply this pack to the existing Legendary Adventurers project. It contains only the new Math Kangaroo-inspired content from both Level 1–2 and Level 3–4 collections.

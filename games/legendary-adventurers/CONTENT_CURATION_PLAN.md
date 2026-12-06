@@ -1,3 +1,5 @@
+> Archived design reference. Current runtime, persistence, scope and release requirements are in [ARCHITECTURE.md](ARCHITECTURE.md) and AGENTS.md. Historical migration requirements and implementation sequences below are superseded by P0. Remaining content work stays paused.
+
 > **Current release priority — 2026-12-06:** Publish only **Beta and the Delivery
 > Disaster**, then pause. Host 22 retains sources 22:0→22:1, 22:1→22:3,
 > 22:2→22:4 and 35:0→22:2; new chapters are 22:0, 22:5 and 22:6.

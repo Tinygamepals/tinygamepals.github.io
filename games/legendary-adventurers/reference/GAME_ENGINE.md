@@ -1,3 +1,5 @@
+> Archived design reference. Current runtime, persistence, scope and release requirements are in [ARCHITECTURE.md](../ARCHITECTURE.md) and AGENTS.md. Historical migration requirements and implementation sequences below are superseded by P0. Remaining content work stays paused.
+
 # Engine and UI design (proposed)
 Use TypeScript, React and Vite for a local-first responsive web app. Keep domain logic framework-independent. Suggested folders: src/engine, src/puzzles, src/components, src/campaigns, tests. Use JSON campaign definitions with stable IDs, version, scenes, transitions, prerequisites, rewards, puzzle type, prompt, hints, solution validator ID and completion text. Keep solutions separate from player-facing view; local client solutions are not a security boundary.
 

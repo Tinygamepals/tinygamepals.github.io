@@ -163,3 +163,21 @@ html,body{touch-action:manipulation}
 /* Shared navigation measures real label widths before reducing this padding.
    The historical spacing remains intact whenever the full labels fit. Flex-wrap
    stays enabled for narrow screens and enlarged accessibility text. */
+
+/* Compact evidence and assignment activities; shared typography and touch targets. */
+.inspection-objects{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.inspection-object{display:flex;flex-direction:column;align-items:center;gap:4px}
+.inspection-notebook{display:grid;gap:12px;margin:16px 0}
+.inspection-evidence{background:#eff5f2;border:1px solid var(--line);border-radius:12px;padding:12px}
+.inspection-evidence h3{font:inherit;font-weight:700;margin:0 0 4px}
+.inspection-evidence p{margin:0;white-space:pre-line}
+.evidence-marks,.inspection-choices{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.evidence-mark{font-size:1.6rem}
+.inspection-field{margin:12px 0}.inspection-question{margin-bottom:8px}
+.inspection-choices button[aria-pressed=true]{background:#d5ebdf;border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+.inspection-reveal{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:16px}
+.inspection-reveal section{border:1px solid var(--line);border-radius:12px;padding:12px;background:#eaf5ee}
+.assignment-placement{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px;margin:12px 0}
+.assignment-space{display:flex;flex-direction:column;align-items:center;gap:8px;overflow-wrap:anywhere}
+.story-route{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.evidence-ribbon{width:32px;height:32px;flex:none}

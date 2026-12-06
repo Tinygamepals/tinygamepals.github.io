@@ -33,6 +33,9 @@ jobs:
           python-version: '3.12'
       - run: pip install playwright==1.62.0
       - run: python -m playwright install --with-deps ${{ matrix.browser }}
+      - run: python -m unittest discover -s tests/legendary-adventurers -p 'test_beta_delivery.py' -v
+        env:
+          GAME_BROWSER: ${{ matrix.browser }}
       - run: python -m unittest discover -s tests/legendary-adventurers -p 'test_bonus_mobile.py' -v
         env:
           GAME_BROWSER: ${{ matrix.browser }}

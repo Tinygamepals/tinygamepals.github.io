@@ -268,7 +268,7 @@ class BonusMobileTests(unittest.TestCase):
     def test_mobile_adventure_nav_all_forty_active_solved_and_speaking(self):
         p=self.page
         p.add_init_script("window.SpeechSynthesisUtterance=function(text){this.text=text};Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{cancel(){},speak(){}}});")
-        p.goto(self.base+'#home');ids=p.evaluate('AdventureCatalog.visibleCampaigns.map(c=>c.id)');self.assertEqual(len(ids),40)
+        p.goto(self.base+'#home');ids=p.evaluate('AdventureCatalog.visibleCampaigns.map(c=>c.id)');self.assertEqual(len(ids),39)
         def check_nav(width):
             settle_header(p)
             nav=p.locator('.adventure-screen:visible .adventure-nav')
@@ -372,7 +372,7 @@ class BonusMobileTests(unittest.TestCase):
         p.evaluate("()=>{window.SpeechSynthesisUtterance=function(text){this.text=text};Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{cancel(){},speak(u){window.betaSpeech=u.text}}});}");p.locator('#readReasoning').tap();spoken=p.evaluate('window.betaSpeech');self.assertIn('How many left turns',spoken);self.assertIn('Beta starts facing right',spoken);self.assertNotIn('13 commands',spoken)
         p.locator('#robotLeftTurns').fill(str(count));p.locator('#robotLeftTurns').press('Enter');expect(p.locator('#bonusContinue')).to_be_visible();p.reload();expect(p.locator('#bonusContinue')).to_be_visible()
         # An older earned board has no new answer field; it must stay completed.
-        p.goto(self.base+'#home');p.evaluate("""()=>{let s=AdventureEngine.complete(AdventureEngine.fresh(),22,0,3);s.active=22;localStorage.setItem('legendary-adventurers-v1',JSON.stringify(s));const room=AdventureCatalog.rooms.find(p=>p.id==='robot-rescue'),board=BonusEngine.session(room);board.state=BonusEngine.solve(room).examples[0];board.solved=true;board.hints=1;localStorage.setItem('legendary-adventurers-bonus-v1',JSON.stringify({version:1,catalogVersion:2,entries:{'robot-rescue':board}}));}""");p.goto('about:blank');p.goto(self.base+'#adventure-22');expect(p.locator('#bonusContinue')).to_be_visible();expect(p.locator('#robotLeftTurns')).to_be_disabled();expect(p.locator('#reasoningStars')).to_have_text('★ 1 / 3')
+        p.goto(self.base+'#home');p.evaluate("""()=>{let s=AdventureEngine.complete(AdventureEngine.fresh(),22,0,0);s=AdventureEngine.complete(s,22,1,3);s.active=22;s.positions[22]=1;localStorage.setItem('legendary-adventurers-v1',JSON.stringify(s));const room=AdventureCatalog.rooms.find(p=>p.id==='robot-rescue'),board=BonusEngine.session(room);board.state=BonusEngine.solve(room).examples[0];board.solved=true;board.hints=1;localStorage.setItem('legendary-adventurers-bonus-v1',JSON.stringify({version:1,catalogVersion:2,entries:{'robot-rescue':board}}));}""");p.goto('about:blank');p.goto(self.base+'#adventure-22');expect(p.locator('#bonusContinue')).to_be_visible();expect(p.locator('#robotLeftTurns')).to_be_disabled();expect(p.locator('#reasoningStars')).to_have_text('★ 2 / 7')
 
     def test_palettes_are_adjacent_to_their_own_editable_boards(self):
         p=self.page
@@ -968,6 +968,8 @@ class BonusMobileTests(unittest.TestCase):
 
     def open_checkpoint(self,ident,index):
         p=self.page;p.goto(self.base+'#home')
+        if ident in [22,35]:
+            ident,index=p.evaluate("""({id,index})=>{const old=AdventureCatalog.sourceCampaigns.find(c=>c.id===id),scene=old.scenes[index].id,host=AdventureCatalog.byRoom(id===35?'patrol-clock':'robot-rescue');return [host.id,host.scenes.findIndex(s=>s.generationSource?.adventure===id&&s.generationSource.scene===scene)];}""",{'id':ident,'index':index})
         p.evaluate("""({id,index})=>{let s=AdventureEngine.fresh();const c=AdventureCatalog.campaigns.find(c=>c.id===id);s.active=id;s.runs[id]={version:1,seed:'browser-variety-'+id};for(let i=0;i<index;i++)s=AdventureEngine.complete(s,id,i,c.scenes[i].reward);s.positions[id]=index;localStorage.setItem('legendary-adventurers-v1',JSON.stringify(s));}""",{'id':ident,'index':index})
         p.reload();p.evaluate('(id)=>{location.hash="#adventure-"+id}',ident)
         title=p.evaluate('({id,index})=>AdventureCatalog.campaigns.find(c=>c.id===id).scenes[index].title',{'id':ident,'index':index})

@@ -1,3 +1,18 @@
+> **Current release priority — 2026-12-06:** Publish only **Beta and the Delivery
+> Disaster**, then pause. Host 22 retains sources 22:0→22:1, 22:1→22:3,
+> 22:2→22:4 and 35:0→22:2; new chapters are 22:0, 22:5 and 22:6.
+> The seven-chapter detective comedy preserves the route/left-turn count,
+> patrol prediction, circuit and actual number-memory activity. Its new
+> inspections and final package assignment explain the jam/label mix-up.
+> Adventure 35 is retired; 39 adventures remain visible. The underwater
+> story and the successful Ghost Post Office pilot are unchanged.
+>
+> The other five child-selected mergers and the listening adventure are paused.
+> Unfinished batch work, original specifications and authoring source are saved
+> on `wip/all-mergers-paused-after-beta`; do not enable them without resuming
+> that assignment. The earlier batch approval remains historical context,
+> superseded for publication scope by this Beta-only instruction.
+
 # Story-first content-curation proposal
 
 Revised 2026-12-05 using the child's eight-question survey. Updated after positive Ghost Post Office gameplay feedback and approval of the underwater increment. This is not a commitment to a particular adventure count.

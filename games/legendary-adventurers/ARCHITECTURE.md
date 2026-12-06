@@ -111,3 +111,28 @@ build discovers JavaScript recursively, checks inline scripts and local assets
 in HTML entry points, then copies unchanged files outside the source tree.
 Actions retains separate Chromium/WebKit coverage. Pages serves the original
 static paths; no generated routing or new persistence backend is required.
+
+## Beta consolidation (2026-12-06)
+
+Only `robot-delivery` is enabled after the underwater merger. Adventure 35
+routes to 22. The canonical catalog captures the complete `sourceCampaigns`
+snapshot before applying a consolidation; original campaign hosts can use the
+same path. `merger-plans.js` is the mapping/alias authority and
+`merger-content.js` contains scene-local display copy and new activities.
+
+`preserve-source-generation` keeps each old checkpoint’s source adventure,
+scene/index, classic or seeded run, and definition fingerprint in additive
+`sourceContexts`. Generation and adapters run against that original context
+before display copy is applied. Source expansion repair and supported historical
+credit conversion happen before remapping. Reset clears only that host’s
+contexts and mapped boards. Completion requires all checkpoint keys, including
+zero-weight chapters, rather than the weighted total alone.
+
+The public export format and underwater marker/backup envelope are unchanged.
+The existing verified profile persistence path backs up exact source bytes under
+`legendary-adventurers-robot-delivery-backup-v1:profile:<id>`.
+
+Inspection activities keep discovered object IDs, answer fields and Undo in
+scene-local state; read aloud includes revealed evidence. Story-sequence hosts
+let returning players read solved chapters and Continue without another answer
+or another star. All unrelated adventures retain their previous traversal.

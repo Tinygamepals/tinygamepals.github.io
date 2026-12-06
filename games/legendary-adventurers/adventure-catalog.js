@@ -243,5 +243,17 @@ const displayMetadata={
 // Clone each display record so importing the catalog cannot rename original campaign definitions.
 for(let i=0;i<campaigns.length;i++){const c=campaigns[i],m=displayMetadata[c.id];if(m&&!c.retired)campaigns[i]={...c,...m};}
 for(let i=0;i<campaigns.length;i++)campaigns[i]=(typeof module!=='undefined'?require('./reflection-activities.js'):root.ReflectionActivities).decorate(campaigns[i]);
-const api={campaigns,rooms,roomAdventureIDs,validateRoomIDs,originalIDs:original.campaigns.map(c=>c.id),visibleCampaigns:campaigns.filter(c=>!c.retired),canonicalID:id=>added.find(c=>c.id===id)?.mergedInto||id,byRoom:id=>campaigns.find(c=>!c.retired&&c.scenes.some(s=>s.puzzle.roomID===id))};if(typeof module!=='undefined')module.exports=api;root.AdventureCatalog=api;
+const sourceCampaigns=structuredClone(campaigns);
+const mergerPlans=typeof module!=='undefined'?require('./merger-plans.js'):root.AdventureMergerPlans;
+const mergerContent=typeof module!=='undefined'?require('./merger-content.js'):root.AdventureMergerContent;
+const activePlans=mergerPlans.plans.filter(p=>mergerPlans.enabled.includes(p.id));
+mergerContent.apply(campaigns,sourceCampaigns,activePlans);
+const consolidationDefinitions=consolidations.configure(sourceCampaigns,activePlans,campaigns);
+for(const d of consolidationDefinitions){
+ const host=campaigns.find(c=>c.id===d.host);
+ host.sourceScenes=d.mappings.map(m=>({adventure:m.from.adventure,scene:m.from.scene,index:d.sources.find(s=>s.adventure===m.from.adventure).scenes.findIndex(s=>s.id===m.from.scene),to:host.scenes.findIndex(s=>s.id===m.to.scene)}));
+ for(const id of d.retired)Object.assign(campaigns.find(c=>c.id===id),{retired:true,mergedInto:d.host});
+}
+Object.defineProperty(campaigns,'sourceCampaigns',{value:sourceCampaigns});
+const api={campaigns,sourceCampaigns,consolidationDefinitions,rooms,roomAdventureIDs,validateRoomIDs,originalIDs:original.campaigns.map(c=>c.id),visibleCampaigns:campaigns.filter(c=>!c.retired),canonicalID:id=>campaigns.find(c=>c.id===id)?.mergedInto||id,byRoom:id=>campaigns.find(c=>!c.retired&&c.scenes.some(s=>s.puzzle.roomID===id))};if(typeof module!=='undefined')module.exports=api;root.AdventureCatalog=api;
 })(typeof window!=='undefined'?window:globalThis);

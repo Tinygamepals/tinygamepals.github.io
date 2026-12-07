@@ -41,3 +41,9 @@ class CatalogPolishUI(unittest.TestCase):
             panel=p.locator('.inspection-central') if ident!=22 or scene!='sticky-mystery' else p.locator('.inspection-evidence').first
             for prop,value in [('padding-top','12px'),('padding-left','12px'),('padding-right','12px'),('padding-bottom','20px'),('background-color','rgb(245, 248, 246)')]:expect(panel).to_have_css(prop,value)
             self.assertIn(panel.evaluate('n=>getComputedStyle(n).minHeight'),['auto','0px']);self.assertTrue(panel.evaluate('n=>n.scrollHeight<=n.clientHeight+1'));self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
+    def test_maze_board_fills_mobile_width(self):
+        p=self.page;self.open_scene(19,'rune-floor-followup-2')
+        p.set_viewport_size({'width':390,'height':844});maze=p.locator('.maze').bounding_box();parent=p.locator('#puzzleControls').bounding_box()
+        self.assertGreaterEqual(maze['width'],parent['width']-2);self.assertGreaterEqual(maze['width'],280);self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
+        p.set_viewport_size({'width':768,'height':1024});maze=p.locator('.maze').bounding_box()
+        self.assertAlmostEqual(maze['width'],420,delta=2);self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))

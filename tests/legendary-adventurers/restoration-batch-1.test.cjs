@@ -265,6 +265,12 @@ test('all 56 authored puzzle definitions satisfy independent mathematical, logic
      assert(E.validate(p,'Portal B'));
      assert(!E.validate(p,'Portal A'));
      assert(!E.validate(p,'Portal C'));
+    }else if(p.type==='birthday'){
+     assert.deepEqual(p.friends.map(f=>[f.id,f.month]),[['mia',2],['leo',3]]);
+     assert(E.validate(p,{month:5,number:'5',order:[2,3,5]}));
+     assert(E.validate(p,{month:2,number:'2',order:[2,2,3]}));
+     assert(!E.validate(p,{month:5,number:'6',order:[2,3,5]}));
+     assert(!E.validate(p,{month:5,number:'5',order:[5,3,2]}));
     }else if(p.type==='physical'){
      assert.equal(p.tasks.length,3);
      assert(!E.validate(p,[]));

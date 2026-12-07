@@ -254,23 +254,26 @@
     "story": "The dragon says, “My last crystal belongs to explorers who can help each other without a word.”\n\nMango puts a finger over his mouth, then accidentally puts both hands over his eyes.",
     "after": "The dragon smiles. “Friendship is more powerful than magic.” It gives you the red crystal.\n\nAll three crystals shine. The ground begins to shake, and the dragon lowers its wings.",
     "puzzle": {
-     "type": "physical",
-     "prompt": "Make a silent birthday line, from January to December.",
-     "tasks": [
-      "Without speaking, use your fingers or a drawing to show each person’s birthday month.",
-      "Arrange yourselves from earliest to latest month in the year. Playing alone? Invent two teammates and arrange all three months.",
-      "Silently check everyone is in the right order. Ties may stand together in either order."
+     "type": "birthday",
+     "prompt": "Choose your birthday month and enter its month number. Then arrange your month and two pretend teammates’ months in calendar order.",
+     "friends": [
+      {
+       "id": "mia",
+       "name": "Mia",
+       "month": 2
+      },
+      {
+       "id": "leo",
+       "name": "Leo",
+       "month": 3
+      }
      ],
-     "fixed": true,
-     "activityHints": [
-      "January comes first, December last.",
-      "For a solo turn, draw three people or use three objects instead."
-     ]
+     "fixed": true
     },
     "generator": {
      "fixed": true
     },
-    "stateVersion": 1
+    "stateVersion": 2
    }
   ],
   "storySequence": true

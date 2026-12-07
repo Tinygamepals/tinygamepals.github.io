@@ -40,3 +40,9 @@ The authored `maze` movement mode `slide` reuses pure movement/pathfinding helpe
 `mechanical-activities.js` contains pure equal-section flow timing and linked-switch transitions. `mechanical-ui.js` visualizes those rules through the normal scene context; scheduled frames are transient and canceled by the existing lifecycle. Definitions provide paths/release ranges or boolean lights/switch connections. No solution counts are shown while planning.
 
 The dragon nursery normalization retains host seed and source scene credit, transfers compatible `dragon-scale` boards before retiring 26, and uses `stateVersion: 2` to invalidate only the replaced jug/expression inputs. `dragonNurseryVersion: 1` keeps this idempotent for local saves and current-format imports. New chapters remain unearned.
+
+## Jugs and investigation presentation
+
+`jug-activities.js` supplies configured two/three-container transitions, allowed operation types, goal validation and BFS. `jug-ui.js` shares vessel levels, history controls and explicit checking. The legacy math helpers delegate to it. The added `dragon-bath-jugs` scene is unearned for six-chapter saves; `dragonBathVersion` moves returning players to the first incomplete scene without altering their other credits/states.
+
+Investigations share one evidence renderer. `displayMode: "single"` uses two object rows around a stable, internally scrollable panel; only the selected inspected clue is rendered. Old saves default to their last inspected ID. Presentation changes do not invalidate answers/history. Completed investigations retain non-solving inspection access.

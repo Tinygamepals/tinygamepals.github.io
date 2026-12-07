@@ -1358,7 +1358,8 @@
      "hints": [
       "What do the wrong boxes have in common?",
       "Compare both marks with the delivery notebook."
-     ]
+     ],
+     "displayMode": "single"
     },
     "title": "The Mixed-Up Packages",
     "story": "“BETA!” shouts the baker. “I ordered strawberries, not muddy boots!”\n\nThe doctor gets a birthday cake. The mayor gets a squeaky rubber duck.\n\nBeta checks his list. “But it says everything was delivered perfectly!”",
@@ -2754,36 +2755,49 @@
    {
     "id": "goblin-market-followup-1",
     "title": "The candy-water measure",
-    "story": "The goblin needs exactly four litres for a pretend candy fountain.",
-    "after": "That challenge is complete. One more clue is waiting.",
+    "story": "The goblin’s candy fountain needs exactly 2 L of water. His containers hold 4 L and 3 L, with no measuring marks.",
+    "after": "The candy fountain splutters to life, spraying a tiny rainbow over the goblin’s hat.",
     "authored": true,
     "reward": 0,
     "puzzle": {
      "type": "jug",
-     "prompt": "Measure exactly 4 litres in the big 5-litre jug using the small 3-litre jug. Fill, empty or pour with the buttons.",
-     "solution": "Fill A, pour A to B, empty B, pour A to B, fill A, pour A to B",
-     "hints": [
-      "Create a useful leftover.",
-      "Think about empty space as well as water."
+     "fixed": true,
+     "capacities": [
+      4,
+      3
+     ],
+     "initial": [
+      0,
+      0
+     ],
+     "operations": [
+      "fill",
+      "empty",
+      "pour"
+     ],
+     "goal": {
+      "container": 0,
+      "amount": 2
+     },
+     "prompt": "Measure exactly 2 L in container A. A holds 4 L and B holds 3 L. You may fill, empty and pour.",
+     "activityHints": [
+      "Try making a useful leftover.",
+      "A full smaller container cannot fill the larger one on its own.",
+      "Compare the water left over with the empty space in the other container."
+     ],
+     "solution": [
+      "fill A",
+      "pour A to B",
+      "empty B",
+      "pour A to B",
+      "fill A",
+      "pour A to B"
      ]
     },
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "25:1",
-      "guide": "Mango the monkey",
-      "instructionSequence": true
-     },
-     "solo": {},
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "25:goblin-market-followup-1",
-      "tier": "Adventurer",
-      "guide": "Mango the monkey"
-     }
-    }
+     "fixed": true
+    },
+    "stateVersion": 2
    },
    {
     "id": "goblin-market-followup-2",
@@ -3966,16 +3980,46 @@
    {
     "id": "jug",
     "title": "The bubble laboratory",
-    "story": "“I ordered pickle juice, not bubble juice!” says Pickles. Measure exactly 4 liters in the big jug.",
+    "story": "Four students are trapped behind a bubble wall! Pickles has 8 L of bubble-breaking potion and containers holding 8 L, 5 L and 3 L.\n\nSplit the potion equally between A and B, leaving C empty. No potion may be added or discarded.",
     "reward": 3,
     "puzzle": {
      "type": "jug",
-     "prompt": "You have 5 L and 3 L jugs. Fill, empty, and pour until the 5 L jug holds exactly 4 L. No guessing marks on the jug.",
-     "hints": [
-      "Fill the big jug, then pour into the small one.",
-      "Empty the small jug and pour the big jug’s remaining 2 L into it. Refill the big jug, then top up the small jug."
+     "fixed": true,
+     "capacities": [
+      8,
+      5,
+      3
      ],
-     "solution": "Fill A; pour A to B; empty B; pour A to B; fill A; pour A to B."
+     "initial": [
+      8,
+      0,
+      0
+     ],
+     "operations": [
+      "pour"
+     ],
+     "goal": {
+      "amounts": [
+       4,
+       4,
+       0
+      ]
+     },
+     "prompt": "Pour between the containers until A holds 4 L, B holds 4 L and C is empty. Each pour continues until the source is empty or the destination is full.",
+     "activityHints": [
+      "You must keep all eight litres. Use the empty containers as measuring tools.",
+      "Notice which smaller leftovers a full pour creates.",
+      "Work toward one four-litre portion while keeping track of where the remaining potion goes."
+     ],
+     "solution": [
+      "pour A to B",
+      "pour B to C",
+      "pour C to A",
+      "pour B to C",
+      "pour A to B",
+      "pour B to C",
+      "pour C to A"
+     ]
     },
     "after": "Four more students are safe. Learn Frozen Fortress and Bubble Breaker.",
     "authored": false,
@@ -3986,22 +4030,9 @@
      "Bubble Breaker"
     ],
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "8:2",
-      "guide": "Professor Pickles",
-      "instructionSequence": false
-     },
-     "solo": {},
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "8:jug",
-      "tier": "Legendary",
-      "guide": "Professor Pickles"
-     }
-    }
+     "fixed": true
+    },
+    "stateVersion": 2
    },
    {
     "id": "circuit",
@@ -6166,7 +6197,8 @@
       "Have you inspected all the objects? Read the captain’s diary to understand how he chose the password.",
       "Compare the library receipt with the letter and the ship’s log. Where are the borrowed books now?",
       "Once you know which book was left on the island, look for its number in the library catalog."
-     ]
+     ],
+     "displayMode": "single"
     },
     "generator": {
      "fixed": true
@@ -7406,7 +7438,7 @@
    {
     "id": "dragon-hiding-clues",
     "title": "Where Is Pipkin?",
-    "story": "Professor Pickles looks after five baby dragons. But today, everything is going wrong!\n\nOne dragon is wearing his glasses. Another is chewing his slippers. Two are chasing each other around the nursery.\n\nAnd the smallest dragon has disappeared!\n\n“Pipkin! Where are you?” cries Professor Pickles.\n\nHelp Pickles figure out where to look.",
+    "story": "Professor Pickles looks after five baby dragons. But today, everything is going wrong!\n\nOne dragon is trying to wear his glasses case. Another is chewing his slippers. Two are chasing each other around the nursery.\n\nAnd the smallest dragon has disappeared!\n\n“Pipkin! Where are you?” cries Professor Pickles.\n\nHelp Pickles figure out where to look.",
     "puzzle": {
      "type": "inspection",
      "fixed": true,
@@ -7480,9 +7512,10 @@
       "Have you inspected all the objects? Find out what Pipkin likes.",
       "Read Pipkin’s diary and the snack chart.",
       "Compare the warmth and snack clues at each hiding place."
-     ]
+     ],
+     "displayMode": "single"
     },
-    "after": "Pipkin pops out, yawns and sneezes a little puff of glitter.\n\nMeanwhile, the other dragons have rolled all their magical warming eggs out of their beds!",
+    "after": "Pipkin pops out, yawns and sneezes a little puff of glitter.\n\nMeanwhile, the other dragons have rolled all their magical warming eggs out of their beds! The eggs cracked when they hit the floor, so Pickles needs replacements.",
     "reward": 0,
     "generator": {
      "fixed": true
@@ -7639,12 +7672,57 @@
      "engineLabel": "Bubble maker",
      "engineIcon": "🫧"
     },
-    "after": "The machine produces hundreds of bubbles.\n\nOne dragon disappears inside an enormous bubble and floats gently toward the ceiling.\n\n“Bath time is over!” cries Pickles.",
+    "after": "The magical bubble maker hums into life.\n\n“Bubbles ready!” says Pickles. “Now we need exactly four litres of bath water.”",
     "reward": 0,
     "generator": {
      "fixed": true
     },
     "stateVersion": 2
+   },
+   {
+    "id": "dragon-bath-jugs",
+    "title": "The Perfect Bath",
+    "story": "The bubble maker is ready, but the bath needs exactly 4 L of water.\n\n“Not a teaspoon more!” says Pickles, standing well back from the dragons.",
+    "puzzle": {
+     "type": "jug",
+     "fixed": true,
+     "capacities": [
+      5,
+      3
+     ],
+     "initial": [
+      0,
+      0
+     ],
+     "operations": [
+      "fill",
+      "empty",
+      "pour"
+     ],
+     "goal": {
+      "container": 0,
+      "amount": 4
+     },
+     "prompt": "Measure exactly 4 L of bath water in container A. A holds 5 L and B holds 3 L. Fill, empty or pour; each pour ends when one container is empty or the other is full.",
+     "activityHints": [
+      "Try creating a smaller amount left over after a pour.",
+      "Think about empty space as well as water.",
+      "Keep track of what remains when a full container fills the other."
+     ],
+     "solution": [
+      "fill A",
+      "pour A to B",
+      "empty B",
+      "pour A to B",
+      "fill A",
+      "pour A to B"
+     ]
+    },
+    "after": "The bath is perfect! The machine produces hundreds of bubbles.\n\nOne dragon disappears inside an enormous bubble and floats gently toward the ceiling.\n\n“Bath time is over!” cries Pickles.",
+    "reward": 0,
+    "generator": {
+     "fixed": true
+    }
    },
    {
     "id": "dragon-trade-followup-2",

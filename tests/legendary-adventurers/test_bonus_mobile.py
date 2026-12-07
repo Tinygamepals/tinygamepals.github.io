@@ -148,13 +148,13 @@ class BonusMobileTests(unittest.TestCase):
             p.set_viewport_size({'width':width,'height':1024});self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
         expect(p.locator('#robotLeftTurns')).to_have_attribute('inputmode','numeric');expect(p.locator('#robotLeftTurns')).to_have_value('')
         p.locator('[data-action="left"]').tap();p.locator('#robotLeftTurns').fill('bad');p.reload()
-        expect(p.locator('#robotLeftTurns')).to_have_value('bad');expect(p.locator('.robot-command')).to_have_count(1)
+        expect(p.locator('#robotLeftTurns')).to_have_value('bad');expect(p.locator('.robot-command')).to_have_count(0);self.assertEqual(p.evaluate('AdventureProgress.snapshot().adventures[22].puzzles["robot-rescue"].board.state.commands'),'L')
         p.locator('[data-ui-action="undo"]').tap();expect(p.locator('.robot-command')).to_have_count(0);expect(p.locator('#robotLeftTurns')).to_have_value('bad')
         p.locator('[data-ui-action="reset"]').tap();expect(p.locator('#robotLeftTurns')).to_have_value('')
         for action in PLANS['robot-rescue']:p.locator('[data-action="'+action+'"]').tap()
         count=PLANS['robot-rescue'].count('left');p.locator('#robotLeftTurns').fill(str(count+1));p.locator('[data-ui-action="check"]').tap()
         expect(p.locator('#next')).not_to_be_visible();expect(p.locator('#feedback')).to_have_text('Count the left turns in your program again, then check your answer.')
-        expect(p.locator('.robot-command')).to_have_count(len(PLANS['robot-rescue']));self.assertNotIn('commands, including turns',p.locator('#puzzleControls').text_content());expect(p.locator('.bonus-live')).to_have_count(0)
+        expect(p.locator('.robot-command')).to_have_count(0);self.assertNotIn('Your program',p.locator('#puzzleControls').inner_text());self.assertNotIn('commands, including turns',p.locator('#puzzleControls').text_content());expect(p.locator('.bonus-live')).to_have_count(0)
         p.locator('#robotLeftTurns').fill('');p.reload();expect(p.locator('#robotLeftTurns')).to_have_value('')
         p.locator('#hint').tap();expect(p.locator('#hintArea p')).to_have_count(1)
         p.evaluate("()=>{window.SpeechSynthesisUtterance=function(text){this.text=text};Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{cancel(){},speak(u){window.betaSpeech=u.text}}});}");p.locator('#readAloud').tap();spoken=p.evaluate('window.betaSpeech');self.assertIn('How many left turns',spoken);self.assertIn('Beta starts facing right',spoken);self.assertNotIn('13 commands',spoken)
@@ -296,5 +296,14 @@ class BonusMobileTests(unittest.TestCase):
         p.set_viewport_size({'width':390,'height':500});p.locator('#hint').scroll_into_view_if_needed();before=p.evaluate('scrollY');p.locator('#hint').tap();self.assertGreater(before,0);self.assertAlmostEqual(p.evaluate('scrollY'),before,delta=2)
         p.reload();self.assertEqual(p.evaluate('scrollY'),0);expect(p.locator('#hintArea p')).to_have_count(1)
         p.get_by_role('button',name='Reset adventure',exact=True).tap();p.locator('#confirmAction').tap();expect(p.locator('#sceneTitle')).to_have_text('The blue crystal');self.assertEqual(p.evaluate('scrollY'),0);self.assertEqual(p.evaluate('document.activeElement.id'),'sceneTitle')
+
+    def test_memory_card_geometry_and_shared_assignment_layout(self):
+        p=self.page;self.open_scene(22,'robot-rescue-followup-2')
+        metric="e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return [r.width,r.height,s.fontSize,s.padding,s.borderRadius,s.borderWidth]}"
+        study=p.locator('.memory-number-card').first.evaluate(metric);p.get_by_role('button',name='Hide and recall',exact=True).tap();self.assertEqual(study,p.locator('[data-card-value]').first.evaluate(metric))
+        self.open_scene(22,'correct-deliveries');spaces=p.locator('[data-space]');before=spaces.evaluate_all('es=>es.map(e=>{const r=e.getBoundingClientRect();return [r.x+scrollX,r.y+scrollY,r.width,r.height]})');p.locator('[data-assignment-piece="boots"]').tap();spaces.first.tap();self.assertEqual(before,spaces.evaluate_all('es=>es.map(e=>{const r=e.getBoundingClientRect();return [r.x+scrollX,r.y+scrollY,r.width,r.height]})'))
+        self.assertEqual(p.locator('.assignment-palette').evaluate('e=>getComputedStyle(e).gridTemplateColumns.split(" ").length'),3);self.assertEqual(p.locator('.assignment-placement').evaluate('e=>getComputedStyle(e).gridTemplateColumns.split(" ").length'),2)
+        p.get_by_role('button',name='Undo',exact=True).tap();expect(spaces.first).to_contain_text('Empty');p.set_viewport_size({'width':820,'height':1180});self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
+        self.open_scene(5,'party');self.assertLess(p.locator('.crown-top').bounding_box()['y'],p.locator('.crown-left').bounding_box()['y']);self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
 
 if __name__=='__main__':unittest.main()

@@ -1185,7 +1185,7 @@
   "tier": "Adventurer",
   "guide": "Beta",
   "history": "“BETA!” shouts the baker. “I ordered strawberries, not muddy boots!”\n\nThe doctor gets a birthday cake. The mayor gets a squeaky rubber duck.\n\nBeta checks his list. “But it says everything was delivered perfectly!”",
-  "ending": "Beta finds a box addressed to him: a beautiful yellow hat!\n\nHe puts it on. QUACK! An extra tiny toy duck pops out.\n\n“Perfect delivery!” says Beta. “QUACK!” says the hat.",
+  "ending": "Beta puts on his new hat.\n\nQUACK!\n\nA tiny rubber duck pops out of the top.\n\nThe mayor turns around. “Oh no! Another duck?”\n\n“Don’t worry,” says Beta. “This one’s mine!”",
   "reasoningID": "robot-rescue",
   "scenes": [
    {
@@ -1217,30 +1217,16 @@
        ]
       },
       {
+       "id": "calendar",
+       "label": "Calendar",
+       "icon": "📅",
+       "text": "The mayor’s birthday is Saturday. The duck race is Sunday."
+      },
+      {
        "id": "cake-box",
        "label": "Doctor’s box",
        "icon": "🎂",
        "text": "A birthday cake, with the same two marks on its box.",
-       "marks": [
-        {
-         "label": "Purple star",
-         "color": "#7746ab",
-         "kind": "star",
-         "symbol": "★"
-        },
-        {
-         "label": "Yellow ribbon",
-         "color": "#b58710",
-         "kind": "ribbon",
-         "symbol": "★"
-        }
-       ]
-      },
-      {
-       "id": "duck-box",
-       "label": "Mayor’s box",
-       "icon": "🦆",
-       "text": "A squeaky rubber duck! Its box has these marks too.",
        "marks": [
         {
          "label": "Purple star",
@@ -1322,10 +1308,24 @@
        "text": "Apples, pencils and jam."
       },
       {
-       "id": "calendar",
-       "label": "Calendar",
-       "icon": "📅",
-       "text": "The mayor’s birthday is Saturday. The duck race is Sunday."
+       "id": "duck-box",
+       "label": "Mayor’s box",
+       "icon": "🦆",
+       "text": "A squeaky rubber duck! Its box has these marks too.",
+       "marks": [
+        {
+         "label": "Purple star",
+         "color": "#7746ab",
+         "kind": "star",
+         "symbol": "★"
+        },
+        {
+         "label": "Yellow ribbon",
+         "color": "#b58710",
+         "kind": "ribbon",
+         "symbol": "★"
+        }
+       ]
       }
      ],
      "fields": [
@@ -1386,7 +1386,7 @@
     "id": "robot-rescue",
     "title": "Beta Can’t Turn Right",
     "story": "Beta’s delivery bag is across a wall at the blue shed.\n\nHis right-turn button squeaks. “Oh dear. Forward and left still work!”",
-    "after": "Inside the bag is a note: Pip found some loose address labels this morning.\n\n“Pip always walks the same route,” says Beta. “We can catch him at a stop.”",
+    "after": "Inside the bag is a note from Pip: “I have the delivery-room key.”\n\n“Pip follows the same route every day,” says Beta. “Let’s find him!”",
     "reward": 3,
     "puzzle": {
      "type": "reasoning",
@@ -1395,7 +1395,9 @@
     "instruction": "",
     "widgetCopy": {
      "robotGoal": "Delivery bag",
-     "robotInstruction": "Guide Beta to the delivery bag using as few commands as possible. Beta starts facing right and can only move forward or turn left."
+     "robotGoalIcon": "🎒",
+     "robotInstruction": "Help Beta reach the delivery bag using as few commands as possible. Beta starts facing right and can only move forward or turn left.",
+     "turnQuestion": "How many left turns did Beta need?"
     },
     "authored": true,
     "generator": {
@@ -1419,14 +1421,14 @@
    {
     "id": "patrol-clock",
     "title": "Catch That Robot!",
-    "story": "Pip walks the same route every day.\n\nPip will take 23 moves before Beta meets him. Which stop should Beta choose?",
-    "after": "“Some labels fell off this morning,” says Pip. “I stuck them back wherever a label was missing.”\n\nHe gives Beta the key to the delivery room.",
+    "story": "Pip follows the same route every day. Beta needs to find him!",
+    "after": "“Something strange happened during lunch,” says Pip. “I found some paper scraps on the table. Maybe you should look inside the delivery room.”\n\nHe gives Beta the key.",
     "reward": 3,
     "puzzle": {
      "type": "reasoning",
      "roomID": "patrol-clock"
     },
-    "instruction": "Pip starts at A before any moves. Find his stop after 23 moves.",
+    "instruction": "Pip starts at A. He moves one step at a time along this repeating route.",
     "authored": true,
     "generator": {
      "base": {
@@ -1444,13 +1446,17 @@
       "tier": "Adventurer",
       "guide": "Professor Pickles"
      }
+    },
+    "widgetCopy": {
+     "cycleQuestion": "Where will Pip be after 23 moves?",
+     "stationLabel": ""
     }
    },
    {
     "id": "robot-rescue-followup-1",
     "title": "Lights in the Delivery Room",
     "story": "The delivery room is dark. Pip points to some toy-like light tiles.\n\n“Turn these until the line from the battery reaches the lamp.”",
-    "after": "The lights come on. Beta sees returned parcels on a shelf—and an open lunchbox.",
+    "after": "The lights come on. Beta sees returned parcels behind a locked shelf—and a lunch area beside the packing table.",
     "authored": true,
     "reward": 0,
     "puzzle": {
@@ -1523,8 +1529,10 @@
      "solution": "Use the repair spell to arrange a working path, then check it."
     },
     "widgetCopy": {
-     "circuitIn": "🔋 Battery · tile 1",
-     "circuitOut": "💡 Lamp · tile 9"
+     "circuitIn": "🔋 Battery",
+     "circuitOut": "💡 Lamp",
+     "circuitOutOn": "💡 Lamp on",
+     "showCircuitEndpoints": true
     },
     "presentationReplacements": [
      [
@@ -1556,13 +1564,14 @@
       "tier": "Adventurer",
       "guide": "Detective Whiskers"
      }
-    }
+    },
+    "instruction": "Tap the tiles to turn them. Make a connected path from the battery to the lamp."
    },
    {
     "id": "robot-rescue-followup-2",
     "title": "The Returned Parcels",
-    "story": "The returned parcels have number tags.\n\nBeta carries them to the table. Study their numbers, then cover them and put the tags back in the same order.",
-    "after": "A loose label flutters out of a parcel. There is a sticky red mark on it.",
+    "story": "Beta finds six returned parcels behind a locked shelf.\n\n“My scanner can read their tracking numbers, but its screen keeps going blank!”\n\nHelp Beta remember the numbers in order so he can unlock the shelf.",
+    "after": "The shelf opens. Beta notices an address card with a sticky red stain.\n\n“Another clue!”",
     "authored": true,
     "reward": 0,
     "puzzle": {
@@ -1644,101 +1653,95 @@
      "objects": [
       {
        "id": "lunchbox",
-       "label": "Open lunchbox",
-       "icon": "🥪",
-       "text": "An open jam sandwich has scraps of paper stuck to its jam."
+       "label": "Jam jar",
+       "icon": "🫙",
+       "text": "An open jar of strawberry jam has tipped over on the packing table."
       },
       {
-       "id": "labels",
-       "label": "Loose labels",
-       "icon": "🏷️",
-       "text": "Red sticky jam marks cover the labels. One has a torn corner."
-      },
-      {
-       "id": "morning-photo",
-       "label": "Morning photograph",
-       "icon": "📷",
-       "text": "The jam side of the open sandwich is touching the address labels on the packages."
+       "id": "clock",
+       "label": "Weather report",
+       "icon": "🌦️",
+       "text": "Strong winds and heavy rain around lunchtime."
       },
       {
        "id": "packing-book",
        "label": "Packing notebook",
        "icon": "📓",
-       "text": "Before lunch, all five boxes were packed correctly:\nStrawberries → baker. Bandages → doctor. Cake → mayor. Boots → gardener. Rubber duck → toy shop."
+       "text": "All five packages were packed correctly this morning."
+      },
+      {
+       "id": "pip-photo",
+       "label": "Window",
+       "icon": "🪟",
+       "text": "The window was closed and locked all day. Everything underneath it is dry."
+      },
+      {
+       "id": "labels",
+       "label": "Address cards",
+       "icon": "🏷️",
+       "text": "Three address cards have sticky red stains. The rest are clean and dry."
+      },
+      {
+       "id": "delivery-list",
+       "label": "Delivery checklist",
+       "icon": "📋",
+       "text": "Beta delivered every package to the address written on its card."
       },
       {
        "id": "wastebasket",
        "label": "Wastebasket",
        "icon": "🗑️",
-       "text": "A banana peel, a pencil shaving and a blue ribbon."
-      },
-      {
-       "id": "pip-photo",
-       "label": "Pip’s photograph",
-       "icon": "🤖",
-       "text": "Pip is wearing a very big yellow hat."
-      },
-      {
-       "id": "delivery-list",
-       "label": "Delivery list",
-       "icon": "📋",
-       "text": "Beta took every box to the name written on its address label."
-      },
-      {
-       "id": "clock",
-       "label": "Lunch clock",
-       "icon": "🕛",
-       "text": "The clock shows 12."
+       "text": "There is a banana peel and a broken pencil inside."
       },
       {
        "id": "pip-note",
-       "label": "Pip’s reminder",
-       "icon": "💬",
-       "text": "“I put the loose labels wherever a label was missing.”"
+       "label": "Pip’s note",
+       "icon": "📝",
+       "text": "I took three address cards off to clean the boxes. After cleaning, I put one card back on each box."
       }
      ],
      "fields": [
       {
        "id": "mixup",
-       "label": "What went wrong?",
+       "label": "Why did the packages go to the wrong people?",
        "kind": "choice",
        "options": [
         {
          "id": "packed",
-         "label": "The wrong contents were packed",
+         "label": "The wrong things were packed.",
          "icon": "📦"
         },
         {
          "id": "ignored",
-         "label": "Beta ignored the addresses",
+         "label": "Beta delivered them to the wrong addresses.",
          "icon": "🤖"
         },
         {
          "id": "labels",
-         "label": "Labels went back on the wrong boxes",
+         "label": "The address cards got mixed up.",
          "icon": "🏷️"
         }
        ]
       },
       {
        "id": "cause",
-       "label": "What made the labels come off?",
+       "label": "What caused the problem with the address cards?",
        "kind": "choice",
        "options": [
         {
          "id": "wind",
-         "label": "Wind",
+         "label": "The wind blew them away.",
          "icon": "💨"
         },
         {
-         "id": "jam",
-         "label": "Strawberry jam",
-         "icon": "🍓"
+         "id": "rain",
+         "label": "Rain made them wet.",
+         "icon": "🌧️"
         },
         {
-         "id": "rain",
-         "label": "Rain",
-         "icon": "🌧️"
+         "id": "jam",
+         "label": "Jam spilled on them.",
+         "icon": "🫙"
         }
        ]
       }
@@ -1748,27 +1751,27 @@
       "cause": "jam"
      },
      "hints": [
-      "Were the boxes packed correctly at first?",
-      "Compare the sandwich with the marks on the labels."
+      "Compare what happened during packing, cleaning and delivery.",
+      "Which clues explain why the cards were removed?"
      ],
      "reveal": [
       {
-       "icon": "🥪📦",
-       "text": "The jam touches the paper labels."
+       "icon": "🫙",
+       "text": "Strawberry jam spills onto the address cards."
       },
       {
-       "icon": "🥪🏷️",
-       "text": "The sticky sandwich lifts the labels away."
+       "icon": "🏷️",
+       "text": "Pip removes the cards to clean the boxes."
       },
       {
-       "icon": "🤖📦",
-       "text": "Pip puts the loose labels on the wrong boxes."
+       "icon": "🤖",
+       "text": "Pip puts the cards back on the wrong boxes."
       }
      ]
     },
     "title": "The Sticky Mystery",
-    "story": "The boxes, labels and lunchbox are on the table.\n\nPip reminds Beta, “I put the loose labels wherever a label was missing.”\n\nWhat happened at lunchtime?",
-    "after": "The jam stuck to the labels and lifted them off. Pip put them back on the wrong boxes.\n\n“Oh! I thought those were the crunchy bits!” says Pip.",
+    "story": "Beta looks around the delivery room.\n\n“The packages were supposed to go to the right people. What went wrong?”\n\nHelp Beta investigate!",
+    "after": "“Oops!” says Pip. “Next time, I’m eating my lunch somewhere else!”",
     "authored": true,
     "generator": {
      "base": {
@@ -1850,11 +1853,13 @@
      "activityHints": [
       "Read what each customer needs.",
       "Compare a package with the job it could do."
-     ]
+     ],
+     "paletteHeading": "Packages",
+     "spacesHeading": "Customers"
     },
     "title": "Special Delivery",
     "story": "“Now we can put everything right!” says Beta.\n\nMatch each package to the customer who needs it.",
-    "after": "Beta finds a box addressed to him: a beautiful yellow hat!\n\nHe puts it on. QUACK! An extra tiny toy duck pops out.\n\n“Perfect delivery!” says Beta. “QUACK!” says the hat.",
+    "after": "All five packages finally reach the right people.\n\nThe grateful toy shopkeeper gives Beta a special yellow hat as a thank-you gift.",
     "authored": true,
     "generator": {
      "base": {

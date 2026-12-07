@@ -209,3 +209,13 @@ html,body{touch-action:manipulation}
 .adventure-challenge :is(.assignment-space,.inspection-object,.inspection-choices button):disabled{opacity:1}
 @media(max-width:360px){.activity-palette.assignment-palette{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .adventure-screen .adventure-challenge .activity-palette:not(.assignment-palette) button{padding-inline:6px}
+
+/* Authored pirate puzzles reuse the shared challenge shell and controls. */
+.treasure-map-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.adventure-screen .treasure-map-choice{display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px;min-width:0}
+.treasure-map-choice .bonus-art{width:100%;margin:0}.map-landmark-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.map-landmark-legend>span{display:flex;align-items:center;gap:8px;min-width:0}.map-landmark-legend .bonus-art{width:36px;height:36px;flex:0 0 36px;margin:0}
+.code-slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:360px}.code-slot{display:grid;place-items:center;min-height:64px;border:2px solid var(--line);border-radius:12px;background:#f1f7f3;font-size:1.5rem;font-weight:800}.shell-digit-pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.shell-digit{display:flex;flex-direction:column;align-items:center;gap:4px}.shell-icon{font-size:1.5rem}
+.sliding-maze{width:100%;max-width:420px;gap:4px;margin:12px auto}.sliding-maze .maze-cell{min-width:0;font-size:1.2rem;border:1px solid var(--line)}.sliding-maze .wall{background:#a5b7ab}.sliding-captain{display:inline-block;position:relative;z-index:1;will-change:transform}.maze-stuck{padding:12px;background:#fff2d3;border-radius:12px}
+.chest-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:12px}.adventure-screen .chest-choice{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:12px;min-width:0;padding:12px 8px}.chest-illustration{display:block;width:100%;max-width:160px;height:auto;flex-shrink:0}.chest-choice>span{overflow-wrap:anywhere;text-align:center}
+.evidence-section h4{font:700 1rem/1.65 var(--adventure-body-family);margin:8px 0 4px}.evidence-section ul{margin:0;padding-left:24px}
+.adventure-screen .treasure-map-grid button.treasure-map-choice{padding:8px}

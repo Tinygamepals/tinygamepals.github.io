@@ -5845,19 +5845,19 @@
  },
  {
   "id": 12,
-  "title": "The Missing Pirate Map",
-  "subtitle": "Hunt for Captain Buttons’ missing treasure map.",
+  "title": "The Island That Disappears",
+  "subtitle": "Find Captain Buttons’ treasure before the island vanishes.",
   "icon": "🏴‍☠️",
   "color": "#a36a35",
   "rating": "Adventurer",
   "guide": "Captain Buttons the otter",
   "history": "Find the missing kindness map and share the island treasure.",
-  "ending": "The treasure is a chest of books, art supplies, and friendship badges. Captain Buttons opens an island library for everyone.",
+  "ending": "Captain Buttons folds the three fake treasure maps into paper hats.\n\nA little crab librarian puts one on.\n\n“Shhh! This is a library!”\n\nCaptain Buttons whispers, “Arrr.”",
   "scenes": [
    {
     "id": "supplies",
-    "title": "The otter’s inventory",
-    "story": "Captain Buttons has excellent manners and a terrible memory for supplies. Count the cargo before sailing.",
+    "title": "The One-Hour Island",
+    "story": "Every morning, a mysterious island rises out of the sea. One hour later, it disappears again.\n\nCaptain Buttons left his favorite treasure chest there yesterday.\n\n“Quick! We need to get it back!”\n\nHelp the captain pack biscuits for the expedition.",
     "reward": 3,
     "puzzle": {
      "type": "number",
@@ -5874,7 +5874,7 @@
       "container": "crates"
      }
     },
-    "after": "The ship is supplied for the whole crew.",
+    "after": "The island rises from the sea. Captain Buttons takes off his hat, and four treasure maps tumble out.\n\n“Oh dear!”",
     "authored": true,
     "generator": {
      "base": {
@@ -5895,106 +5895,20 @@
     }
    },
    {
-    "id": "code",
-    "title": "The shell lock",
-    "story": "A shell-shaped lock has a note beside it. Keep every digit, including any zero.",
+    "id": "map-forgery",
+    "title": "Four Almost-Right Maps",
+    "story": "“Oh dear! Only one of these maps is real!”",
+    "after": "The real map leads to a shell-shaped chest at the dock.",
     "reward": 3,
     "puzzle": {
-     "type": "code",
-     "prompt": "Read the groups in order: 2 stars, 0 bats, 6 candles, 4 moons. Type the four digits.",
-     "answer": "2064",
-     "hints": [
-      "Use one digit per group.",
-      "Start 20, then 64."
-     ],
-     "solution": "2064"
+     "type": "reasoning",
+     "roomID": "map-forgery"
     },
-    "after": "The map chest opens with a polite click.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "",
-      "namespace": "12:1",
-      "guide": "Captain Buttons the otter",
-      "instructionSequence": true
-     },
-     "solo": {},
-     "variation": {
-      "family": "escape",
-      "target": [
-       "digital",
-       "mirror"
-      ],
-      "namespace": "12:code",
-      "tier": "Adventurer",
-      "level": 1
-     },
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "12:code",
-      "tier": "Adventurer",
-      "guide": "Captain Buttons the otter"
-     }
-    }
-   },
-   {
-    "id": "trail",
-    "title": "The island trail",
-    "story": "The map points to a diamond-shaped library key. Guide the paw along the safe trail.",
-    "reward": 3,
-    "puzzle": {
-     "type": "maze",
-     "prompt": "Guide the paw from the start to the diamond. Avoid walls marked ×. Use the direction buttons or arrow keys.",
-     "width": 5,
-     "height": 5,
-     "start": [
-      0,
-      0
-     ],
-     "end": [
-      4,
-      4
-     ],
-     "walls": [
-      [
-       1,
-       1
-      ],
-      [
-       2,
-       1
-      ],
-      [
-       3,
-       1
-      ],
-      [
-       1,
-       3
-      ],
-      [
-       2,
-       3
-      ],
-      [
-       3,
-       3
-      ]
-     ],
-     "hints": [
-      "The top row is clear.",
-      "Cross the top, then go down the right edge."
-     ],
-     "solution": "Right, right, right, right, down, down, down, down."
-    },
-    "after": "The library key shines in Captain Buttons’ paw.",
-    "authored": true,
-    "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "12:2",
-      "guide": "Captain Buttons the otter",
+      "namespace": "41:0",
+      "guide": "Mango the monkey",
       "instructionSequence": true
      },
      "solo": {},
@@ -6002,23 +5916,180 @@
      "arithmetic": {
       "kind": "math",
       "candy": false,
-      "namespace": "12:trail",
-      "tier": "Adventurer",
-      "guide": "Captain Buttons the otter"
+      "namespace": "41:map-forgery",
+      "tier": "Expert",
+      "guide": "Mango the monkey"
      }
+    },
+    "instruction": "Each of the three fake maps shares exactly two marked places with the real map. Which map is real?",
+    "hints": [
+     "Pick one map and compare it with each of the other three maps."
+    ],
+    "widgetCopy": {
+     "mapLandmarks": [
+      {
+       "id": 1,
+       "name": "Palm tree",
+       "kind": "palm",
+       "x": 40,
+       "y": 65
+      },
+      {
+       "id": 2,
+       "name": "Shell rock",
+       "kind": "shell",
+       "x": 155,
+       "y": 92
+      },
+      {
+       "id": 3,
+       "name": "Bell tower",
+       "kind": "bell",
+       "x": 105,
+       "y": 45
+      },
+      {
+       "id": 4,
+       "name": "Cave",
+       "kind": "cave",
+       "x": 45,
+       "y": 145
+      },
+      {
+       "id": 5,
+       "name": "Pond",
+       "kind": "pond",
+       "x": 105,
+       "y": 135
+      },
+      {
+       "id": 6,
+       "name": "Picnic table",
+       "kind": "table",
+       "x": 160,
+       "y": 150
+      }
+     ]
+    }
+   },
+   {
+    "id": "code",
+    "title": "The Secret Shell Lock",
+    "story": "Captain Buttons finds a locked chest with four numbered shells beside it.\n\n“I remember the numbers, but I’ve forgotten their order!”",
+    "reward": 3,
+    "puzzle": {
+     "type": "code",
+     "fixed": true,
+     "availableDigits": [
+      "0",
+      "2",
+      "4",
+      "6"
+     ],
+     "singleUse": true,
+     "prompt": "Use each digit exactly once. What is the four-digit code?",
+     "factClues": [
+      "The first two digits add up to 6.",
+      "The last two digits are 2 apart.",
+      "The first digit is larger than the second.",
+      "The last digit is larger than the third."
+     ],
+     "answer": "6024",
+     "activityHints": [
+      "Which pairs of numbers add up to 6?",
+      "For each pair, check whether the two remaining numbers are 2 apart."
+     ]
+    },
+    "after": "The chest opens, revealing the island trail and a mysterious card:\n\n“The door home remembers the captain.”",
+    "authored": true,
+    "generator": {
+     "fixed": true
+    }
+   },
+   {
+    "id": "trail",
+    "title": "The Slippery Island Trail",
+    "story": "Captain Buttons steps onto a path covered with magical slippery seaweed.\n\n“Whoa! I can’t stop sliding!”\n\nHelp him reach the treasure door.",
+    "reward": 3,
+    "puzzle": {
+     "type": "maze",
+     "fixed": true,
+     "movement": "slide",
+     "width": 6,
+     "height": 6,
+     "start": [
+      0,
+      5
+     ],
+     "end": [
+      5,
+      0
+     ],
+     "walls": [
+      [
+       4,
+       0
+      ],
+      [
+       3,
+       1
+      ],
+      [
+       0,
+       2
+      ],
+      [
+       5,
+       2
+      ],
+      [
+       2,
+       3
+      ],
+      [
+       5,
+       3
+      ],
+      [
+       5,
+       4
+      ],
+      [
+       2,
+       5
+      ]
+     ],
+     "actor": "🦦",
+     "goalIcon": "🚪",
+     "prompt": "Reach the treasure door.",
+     "factClues": [
+      "Slide straight until a rock or the edge stops you.",
+      "Then turn left or right and slide again.",
+      "Stop on the treasure door to reach it."
+     ],
+     "activityHints": [
+      "Before sliding, find the square where Captain Buttons will stop.",
+      "Some rocks are helpful. They let you stop in places where you couldn’t otherwise turn.",
+      "Look at the treasure door. From which direction could you slide into it? Try working backward."
+     ]
+    },
+    "after": "Captain Buttons slides straight through the doorway and lands headfirst in a pile of books.\n\n“Exactly as I planned!”",
+    "authored": true,
+    "generator": {
+     "fixed": true
     }
    },
    {
     "id": "treasure",
-    "title": "Who gets the treasure?",
-    "story": "One chest label says “Only the captain.” Another says “Books and art for the whole island.”",
+    "title": "Which Chest Comes Home?",
+    "story": "Two chests sit beside each other. Captain Buttons needs to bring back the missing library supplies.",
     "reward": 3,
     "puzzle": {
      "type": "choice",
-     "prompt": "Which treasure matches your mission?",
+     "prompt": "Which chest should the crew bring home?",
      "options": [
-      "Books and art for the whole island",
-      "Only the captain"
+      "Only the captain",
+      "Books and art for the whole island"
      ],
      "answers": [
       "Books and art for the whole island"
@@ -6027,79 +6098,187 @@
       "Your mission is to share.",
       "Choose the treasure for the whole island."
      ],
-     "solution": "Books and art for the whole island"
+     "solution": "Books and art for the whole island",
+     "fixed": true,
+     "illustration": "chests",
+     "activityHints": [
+      "Think about what the library needs.",
+      "Read both chest labels and compare them with your mission."
+     ]
     },
-    "after": "The islanders bring shelves for their new library.",
+    "after": "The crew loads the chest onto a little cart.\n\nSuddenly, the exit door closes with a click.\n\nDING!\n\nThe dock bell rings a warning. It’s almost time for the island to disappear!",
     "authored": true,
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "12:3",
-      "guide": "Captain Buttons the otter",
-      "instructionSequence": true
-     },
-     "solo": {},
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "12:treasure",
-      "tier": "Adventurer",
-      "guide": "Captain Buttons the otter"
-     }
+     "fixed": true
     }
    },
    {
+    "id": "island-escape-clues",
+    "title": "The Door That Remembers",
+    "reward": 0,
+    "story": "The locked door displays three requirements:\n\n“My favorite fruit. My favorite animal. How many books I have borrowed and not yet returned.”\n\n“I can’t remember the code!” says Captain Buttons.\n\nSearch his belongings to discover it.",
+    "puzzle": {
+     "type": "inspection",
+     "fixed": true,
+     "prompt": "Use the clues to answer all three questions together.",
+     "objects": [
+      {
+       "id": "diary",
+       "label": "Captain’s diary",
+       "icon": "📓",
+       "text": "Mangoes make me seasick. Bananas are my favorite snack when I sail."
+      },
+      {
+       "id": "tide-notice",
+       "label": "Tide notice",
+       "icon": "🌊",
+       "text": "The island appears at 8 o’clock and disappears at 9 o’clock."
+      },
+      {
+       "id": "hat",
+       "label": "Captain’s hat",
+       "icon": "🎩",
+       "text": "There is a turtle patch, a red feather and an anchor on the hat."
+      },
+      {
+       "id": "fruit-basket",
+       "label": "Fruit basket",
+       "icon": "🧺",
+       "text": "The basket contains apples, bananas and mangoes."
+      },
+      {
+       "id": "receipt",
+       "label": "Library receipt",
+       "icon": "📃",
+       "text": "Captain Buttons’ library record.",
+       "sections": [
+        {
+         "title": "Currently borrowed",
+         "items": [
+          "Boats",
+          "Shells",
+          "Silly Hats"
+         ]
+        },
+        {
+         "title": "Returned",
+         "items": [
+          "Ocean Animals",
+          "Pirate Songs"
+         ]
+        }
+       ]
+      },
+      {
+       "id": "drawing",
+       "label": "Drawing",
+       "icon": "🖼️",
+       "text": "A dolphin jumps over four waves."
+      },
+      {
+       "id": "letter",
+       "label": "Letter from a friend",
+       "icon": "✉️",
+       "text": "I drew you a turtle for your hat. I know you love turtles best."
+      },
+      {
+       "id": "coins",
+       "label": "Coin purse",
+       "icon": "👛",
+       "text": "There are five shiny coins inside."
+      }
+     ],
+     "fields": [
+      {
+       "id": "fruit",
+       "kind": "choice",
+       "label": "What is the captain’s favorite fruit?",
+       "options": [
+        {
+         "id": "apple",
+         "label": "Apple",
+         "icon": "🍎"
+        },
+        {
+         "id": "mango",
+         "label": "Mango",
+         "icon": "🥭"
+        },
+        {
+         "id": "banana",
+         "label": "Banana",
+         "icon": "🍌"
+        }
+       ]
+      },
+      {
+       "id": "animal",
+       "kind": "choice",
+       "label": "What is his favorite animal?",
+       "options": [
+        {
+         "id": "turtle",
+         "label": "Turtle",
+         "icon": "🐢"
+        },
+        {
+         "id": "dolphin",
+         "label": "Dolphin",
+         "icon": "🐬"
+        },
+        {
+         "id": "parrot",
+         "label": "Parrot",
+         "icon": "🦜"
+        }
+       ]
+      },
+      {
+       "id": "books",
+       "kind": "number",
+       "label": "How many books has he borrowed and not yet returned?"
+      }
+     ],
+     "answer": {
+      "fruit": "banana",
+      "animal": "turtle",
+      "books": "3"
+     },
+     "hints": [
+      "Have you inspected every object? Read all the clues carefully.",
+      "Look for clues about what the captain likes, rather than just what he owns.",
+      "Read the diary, the letter and the library receipt again."
+     ]
+    },
+    "generator": {
+     "fixed": true
+    },
+    "after": "The door opens onto a secret passage leading straight to the dock.\n\nThe crew escapes as the island gently sinks beneath the waves."
+   },
+   {
     "id": "crew",
-    "title": "The kindness crew",
-    "story": "Invent a friendly pirate greeting without any shouting or sword fighting.",
+    "title": "A Pirate Greeting",
+    "story": "Back at the dock, Captain Buttons opens a library for everyone.",
     "reward": 3,
     "puzzle": {
-     "type": "physical",
-     "prompt": "Make a celebration together. Small gestures, drawings, and solo pretend friends all count.",
-     "tasks": [
-      "Invent a friendly pirate greeting.",
-      "Draw a tiny treasure map or trace one in the air.",
-      "Choose one book or art supply to share with an imaginary island friend."
+     "type": "reflection",
+     "fixed": true,
+     "prompt": "Choose a friendly way to welcome the library’s first visitors:",
+     "options": [
+      "You can borrow my storybook!",
+      "Let’s draw a treasure map!",
+      "I can share my crayons!"
      ],
-     "hints": [
-      "Stay seated if you prefer. Small hand movements count.",
-      "Work together, or act both parts if you are playing alone."
-     ],
-     "solution": "Check each task when everyone has tried it."
+     "activityHints": []
     },
-    "after": "Captain Buttons names you honorary library pirates.",
+    "after": "The first visitors hurry in to choose their books. Captain Buttons has one last use for the spare maps…",
     "authored": true,
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "12:4",
-      "guide": "Captain Buttons the otter",
-      "instructionSequence": true
-     },
-     "solo": {
-      "namespace": "12:crew",
-      "kind": "reflection",
-      "reflection": [
-       "Choose or write a kind offer for an imaginary island friend.",
-       [
-        "You can borrow my storybook.",
-        "Let’s draw a treasure map.",
-        "I can share my crayons."
-       ]
-      ]
-     },
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "12:crew",
-      "tier": "Adventurer",
-      "guide": "Captain Buttons the otter"
-     }
+     "fixed": true
     }
    }
-  ]
+  ],
+  "storySequence": true
  },
  {
   "id": 34,
@@ -8387,49 +8566,6 @@
       "namespace": "17:ending",
       "tier": "Expert",
       "guide": "Bookmark the sleepy owl"
-     }
-    }
-   }
-  ]
- },
- {
-  "id": 41,
-  "title": "The Mystery of Four Maps",
-  "subtitle": "Only one treasure map is real.",
-  "icon": "🗺️",
-  "color": "#a0753c",
-  "rating": "Expert 🔥",
-  "tier": "Expert",
-  "guide": "Mango the monkey",
-  "history": "Mango has four maps, but only one is real. The other copies share a clue with it. Compare the marked places and discover which map can guide the island rescue team.",
-  "ending": "The real map leads the rescue team home. Mango uses the other maps to make excellent paper hats.",
-  "reasoningID": "map-forgery",
-  "scenes": [
-   {
-    "id": "map-forgery",
-    "title": "The Island of Almost-Right Maps",
-    "story": "Mango has four maps, but only one is real. The other copies share a clue with it. Compare the marked places and discover which map can guide the island rescue team.",
-    "after": "The real map leads the rescue team home. Mango uses the other maps to make excellent paper hats.",
-    "reward": 3,
-    "puzzle": {
-     "type": "reasoning",
-     "roomID": "map-forgery"
-    },
-    "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "41:0",
-      "guide": "Mango the monkey",
-      "instructionSequence": true
-     },
-     "solo": {},
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "41:map-forgery",
-      "tier": "Expert",
-      "guide": "Mango the monkey"
      }
     }
    }

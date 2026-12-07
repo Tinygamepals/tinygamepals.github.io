@@ -2,7 +2,7 @@
 
 ## Product and architecture
 - Read ARCHITECTURE.md for current runtime boundaries and paused-work references.
-- Finish P0 before resuming any merger, listening pilot or expansion.
+- P0 is complete. Consolidate only explicitly approved adventures; keep other mergers and the listening pilot paused.
 - Keep unrelated adventures and saved progress unchanged when making targeted product improvements.
 - Keep a static dependency-free game: one app.js controller and shared gameplay shell.
 - Reuse the pure math engines and existing renderers; no framework or speculative abstraction.
@@ -15,7 +15,7 @@
 - One v2 record per profile; preserve profile IDs/names and leave old v1 bytes unused.
 - Completed scene IDs are the sole completion truth. Cursor and puzzle state do not award credit.
 - Bind writes to the profile selected on page load. Keep unrelated games and profiles isolated.
-- Reset incompatible adventures/components locally; do not build historical migration infrastructure.
+- Preserve earned scene credit during approved current-format mergers with a small idempotent scene-ID normalization. Reset only incompatible component state; do not restore historical migration infrastructure.
 - Keep normal save/reload/reset, profile controls, current single-profile file transfer and manual completion.
 
 ## Gameplay and UI

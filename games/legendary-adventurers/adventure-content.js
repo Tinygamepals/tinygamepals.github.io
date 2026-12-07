@@ -6000,7 +6000,7 @@
       "For each pair, check whether the two remaining numbers are 2 apart."
      ]
     },
-    "after": "The chest opens, revealing the island trail and a mysterious card:\n\n“The door home remembers the captain.”",
+    "after": "The chest opens, revealing the island trail and a mysterious card:\n\n“The door home remembers the captain’s books.”",
     "authored": true,
     "generator": {
      "fixed": true
@@ -6061,15 +6061,10 @@
      ],
      "actor": "🦦",
      "goalIcon": "🚪",
-     "prompt": "Reach the treasure door.",
-     "factClues": [
-      "Slide straight until a rock or the edge stops you.",
-      "Then turn left or right and slide again.",
-      "Stop on the treasure door to reach it."
-     ],
+     "prompt": "Captain Buttons slides in the direction you choose until a rock or the edge stops him. Help him reach the treasure door.",
      "activityHints": [
       "Before sliding, find the square where Captain Buttons will stop.",
-      "Some rocks are helpful. They let you stop in places where you couldn’t otherwise turn.",
+      "Some rocks are helpful. They let you stop in places where you couldn’t otherwise stop.",
       "Look at the treasure door. From which direction could you slide into it? Try working backward."
      ]
     },
@@ -6114,19 +6109,19 @@
    },
    {
     "id": "island-escape-clues",
-    "title": "The Door That Remembers",
+    "title": "The Forgotten Password",
     "reward": 0,
-    "story": "The locked door displays three requirements:\n\n“My favorite fruit. My favorite animal. How many books I have borrowed and not yet returned.”\n\n“I can’t remember the code!” says Captain Buttons.\n\nSearch his belongings to discover it.",
+    "story": "DING! The dock bell rings.\n\nThe exit door is locked!\n\n“Oh no! I set the password yesterday, but I can’t remember it!” says Captain Buttons.\n\nInspect the captain’s belongings to discover the password.",
     "puzzle": {
      "type": "inspection",
      "fixed": true,
-     "prompt": "Use the clues to answer all three questions together.",
+     "prompt": "What is the door’s four-digit password?",
      "objects": [
       {
        "id": "diary",
        "label": "Captain’s diary",
        "icon": "📓",
-       "text": "Mangoes make me seasick. Bananas are my favorite snack when I sail."
+       "text": "Yesterday, I left exactly one of my borrowed books on this island. I used its library number as the door’s password."
       },
       {
        "id": "tide-notice",
@@ -6135,21 +6130,9 @@
        "text": "The island appears at 8 o’clock and disappears at 9 o’clock."
       },
       {
-       "id": "hat",
-       "label": "Captain’s hat",
-       "icon": "🎩",
-       "text": "There is a turtle patch, a red feather and an anchor on the hat."
-      },
-      {
-       "id": "fruit-basket",
-       "label": "Fruit basket",
-       "icon": "🧺",
-       "text": "The basket contains apples, bananas and mangoes."
-      },
-      {
        "id": "receipt",
        "label": "Library receipt",
-       "icon": "📃",
+       "icon": "🧾",
        "text": "Captain Buttons’ library record.",
        "sections": [
         {
@@ -6163,97 +6146,76 @@
         {
          "title": "Returned",
          "items": [
-          "Ocean Animals",
-          "Pirate Songs"
+          "Ocean Animals"
          ]
         }
        ]
       },
       {
-       "id": "drawing",
-       "label": "Drawing",
-       "icon": "🖼️",
-       "text": "A dolphin jumps over four waves."
-      },
-      {
        "id": "letter",
        "label": "Letter from a friend",
        "icon": "✉️",
-       "text": "I drew you a turtle for your hat. I know you love turtles best."
+       "text": "Thanks for lending me Shells yesterday! I still have it at my house."
       },
       {
-       "id": "coins",
-       "label": "Coin purse",
-       "icon": "👛",
-       "text": "There are five shiny coins inside."
+       "id": "catalog",
+       "label": "Library catalog",
+       "icon": "📚",
+       "text": "Library numbers",
+       "table": {
+        "headers": [
+         "Book",
+         "Library number"
+        ],
+        "rows": [
+         [
+          "Boats",
+          "2481"
+         ],
+         [
+          "Ocean Animals",
+          "7315"
+         ],
+         [
+          "Silly Hats",
+          "4602"
+         ],
+         [
+          "Shells",
+          "5923"
+         ]
+        ]
+       }
+      },
+      {
+       "id": "ship-log",
+       "label": "Ship’s log",
+       "icon": "🚢",
+       "text": "The book Boats has been in the captain’s cabin since yesterday."
       }
      ],
      "fields": [
       {
-       "id": "fruit",
-       "kind": "choice",
-       "label": "What is the captain’s favorite fruit?",
-       "options": [
-        {
-         "id": "apple",
-         "label": "Apple",
-         "icon": "🍎"
-        },
-        {
-         "id": "mango",
-         "label": "Mango",
-         "icon": "🥭"
-        },
-        {
-         "id": "banana",
-         "label": "Banana",
-         "icon": "🍌"
-        }
-       ]
-      },
-      {
-       "id": "animal",
-       "kind": "choice",
-       "label": "What is his favorite animal?",
-       "options": [
-        {
-         "id": "turtle",
-         "label": "Turtle",
-         "icon": "🐢"
-        },
-        {
-         "id": "dolphin",
-         "label": "Dolphin",
-         "icon": "🐬"
-        },
-        {
-         "id": "parrot",
-         "label": "Parrot",
-         "icon": "🦜"
-        }
-       ]
-      },
-      {
-       "id": "books",
-       "kind": "number",
-       "label": "How many books has he borrowed and not yet returned?"
+       "id": "password",
+       "kind": "code",
+       "length": 4,
+       "label": "Four-digit password"
       }
      ],
      "answer": {
-      "fruit": "banana",
-      "animal": "turtle",
-      "books": "3"
+      "password": "4602"
      },
      "hints": [
-      "Have you inspected every object? Read all the clues carefully.",
-      "Look for clues about what the captain likes, rather than just what he owns.",
-      "Read the diary, the letter and the library receipt again."
+      "Have you inspected all the objects? Read the captain’s diary to understand how he chose the password.",
+      "Compare the library receipt with the letter and the ship’s log. Where are the borrowed books now?",
+      "Once you know which book was left on the island, look for its number in the library catalog."
      ]
     },
     "generator": {
      "fixed": true
     },
-    "after": "The door opens onto a secret passage leading straight to the dock.\n\nThe crew escapes as the island gently sinks beneath the waves."
+    "after": "CLICK! The door swings open!\n\n“That’s it!” cries Captain Buttons. “Let’s get back to the ship!”\n\nThe crew escapes as the island gently sinks beneath the waves.",
+    "stateVersion": 2
    },
    {
     "id": "crew",

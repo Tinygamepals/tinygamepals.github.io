@@ -224,7 +224,7 @@
       "Leaf is immediately to the right of Cloud.",
       "Sun is somewhere to the left of Moon."
      ],
-     "placementInstruction": "Choose a statue, then tap a pedestal. The pedestals stay in a line from left to right. Swipe the row if needed.",
+     "placementInstruction": "Choose a statue, then tap a pedestal. The pedestals stay in a line from left to right.",
      "activityHints": [
       "Start with a clue that fixes an exact place.",
       "Consider the pieces whose positions are linked.",
@@ -233,7 +233,8 @@
      "spaceLayout": "row",
      "paletteHeading": "Statues",
      "paletteLabel": "Choose a statue",
-     "spacesHeading": "Pedestals, left to right"
+     "spacesHeading": "Pedestals, left to right",
+     "placementTarget": "a pedestal"
     },
     "generator": {
      "fixed": true
@@ -1890,7 +1891,8 @@
       "Compare a package with the job it could do."
      ],
      "paletteHeading": "Packages",
-     "spacesHeading": "Customers"
+     "spacesHeading": "Customers",
+     "placementTarget": "a customer"
     },
     "title": "Special Delivery",
     "story": "“Now we can put everything right!” says Beta.\n\nMatch each package to the customer who needs it.",
@@ -2774,7 +2776,9 @@
      ],
      "after": "POP! The crown bursts into harmless sprinkles.\n\nThe Chocolate King looks in a mirror.\n\n“Chocolate frosting in my hair? Finally, a hairstyle I can eat!”",
      "activityVersion": "reflection-a|5:party",
-     "fixed": true
+     "fixed": true,
+     "placementTarget": "a space in the crown",
+     "paletteLabel": "Choose a sweet"
     },
     "after": "POP! The crown bursts into harmless sprinkles.\n\nThe Chocolate King looks in a mirror.\n\n“Chocolate frosting in my hair? Finally, a hairstyle I can eat!”",
     "authored": true,
@@ -3786,7 +3790,9 @@
      },
      "paletteHeading": "Performers",
      "paletteLabel": "Choose a performer",
-     "spacesHeading": "Seats, clockwise from Cat"
+     "spacesHeading": "Seats, clockwise from Cat",
+     "placementTarget": "a seat",
+     "placementNote": "Cat stays in the marked seat. Clockwise follows the hands of a clock."
     },
     "generator": {
      "fixed": true
@@ -8182,7 +8188,7 @@
        "feature": "wings"
       }
      ],
-     "placementInstruction": "Choose a dragon, then tap its bed. The beds stay in one line, from red on the left to purple on the right. Swipe the bed row if needed.",
+     "placementInstruction": "Choose a baby dragon, then tap its bed. The beds stay in one line, from red on the left to purple on the right.",
      "factClues": [
       "Pipkin sleeps in the bed farthest to the left.",
       "Dot sleeps in the green bed.",
@@ -8200,7 +8206,8 @@
       "Start with the clues that tell you an exact bed.",
       "Which two dragons need to sleep next to each other?",
       "Look at the two remaining beds and Noodle’s preference."
-     ]
+     ],
+     "placementTarget": "a bed"
     },
     "after": "All five baby dragons finally fall asleep.",
     "reward": 0,

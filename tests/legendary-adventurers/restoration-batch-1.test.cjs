@@ -1,0 +1,278 @@
+const test=require('node:test'),assert=require('node:assert/strict');
+const C=require('../../games/legendary-adventurers/adventure-catalog.js');
+const G=require('../../games/legendary-adventurers/generator.js');
+const E=require('../../games/legendary-adventurers/engine.js');
+const P=require('../../games/legendary-adventurers/progress.js');
+const M=require('../../games/legendary-adventurers/planning-activities.js');
+const H=require('../../games/legendary-adventurers/hint-policy.js');
+
+const byId=id=>C.campaigns.find(c=>c.id===id);
+const permutations=a=>a.length?a.flatMap((v,i)=>permutations(a.filter((_,j)=>j!==i)).map(row=>[v,...row])):[[]];
+
+test('catalog totals, adjacency, scene counts and Gingerbread isolation match Batch 1',()=>{
+ assert(C.validate());
+ assert.equal(C.campaigns.length,37);
+ assert.equal(C.campaigns.reduce((n,c)=>n+c.scenes.length,0),174);
+ assert.equal(new Set(C.campaigns.map(c=>c.id)).size,37);
+ assert(!byId(25));
+ const survival=byId(1),castle=byId(3),candy=byId(5),gingerbread=byId(43);
+ assert.equal(survival.title,'Survival Island');
+ assert.equal(survival.version,2);
+ assert.equal(survival.scenes.length,5);
+ assert.equal(castle.title,'Haunted Castle');
+ assert.equal(castle.version,2);
+ assert.equal(castle.scenes.length,9);
+ assert.equal(candy.title,'The Candy Kingdom');
+ assert.equal(candy.version,2);
+ assert.equal(candy.scenes.length,7);
+ assert.equal(gingerbread.title,'The Gingerbread Army');
+ assert.equal(gingerbread.version||1,1);
+ assert.equal(gingerbread.scenes.length,8);
+ assert.equal(C.campaigns.indexOf(gingerbread),C.campaigns.indexOf(candy)+1);
+ assert.equal(C.byRoom('goblin-market').id,43);
+ assert.deepEqual(gingerbread.scenes.map(s=>s.id),['candies','gingerbread-trail','memory','goblin-market','goblin-market-followup-1','goblin-market-followup-2','rainbow','party']);
+ for(const [sid,ns]of [['candies','5:candies'],['memory','5:memory'],['rainbow','5:rainbow']])assert.equal(gingerbread.scenes.find(s=>s.id===sid).generator.arithmetic.namespace,ns);
+ assert(!JSON.stringify(gingerbread).toLowerCase().includes('princess'));
+ assert(!gingerbread.scenes.some(s=>['diary','silent-cookie','rescue'].includes(s.id)));
+});
+
+test('versioned resets affect only redesigned adventures; donor IDs are not remapped and unrelated records survive',()=>{
+ const saved=P.fresh();
+ saved.difficulty='challenge';
+ for(const id of [1,3,5]){
+  saved.adventures[id]={version:1,seed:'old-'+id,currentScene:byId(id).scenes[0].id,completedScenes:['old-scene'],puzzles:{'old-scene':{text:'stale'}}};
+ }
+ saved.adventures[25]={version:1,seed:'retired-25',currentScene:'goblin-market',completedScenes:['goblin-market'],puzzles:{}};
+ const unrelated=byId(2),uScene=unrelated.scenes[0].id;
+ saved.adventures[2]={version:unrelated.version||1,seed:'keep-2',currentScene:uScene,completedScenes:[uScene],puzzles:{[uScene]:{text:'12',hintsShown:1}}};
+ const normalized=P.normalize(saved);
+ for(const id of [1,3,5]){
+  assert.equal(normalized.adventures[id].version,2);
+  assert.deepEqual(normalized.adventures[id].completedScenes,[]);
+  assert.equal(normalized.adventures[id].currentScene,byId(id).scenes[0].id);
+  assert.notEqual(normalized.adventures[id].seed,'old-'+id);
+ }
+ assert.equal(normalized.adventures[25],undefined);
+ assert.equal(normalized.adventures[43],undefined);
+ assert.deepEqual(normalized.adventures[2],saved.adventures[2]);
+ assert.equal(normalized.difficulty,'challenge');
+});
+
+test('catalog validator enforces authored variant array contracts',()=>{
+ const base=structuredClone(byId(1));
+ assert(C.validate([base]));
+ const cases=[
+  c=>{c.scenes[0].generator.variants=[];},
+  c=>{c.scenes[0].generator.variants='not-an-array';},
+  c=>{c.scenes[0].generator.fixed=false;},
+  c=>{c.scenes[0].challenge=structuredClone(c.scenes[0].puzzle);},
+  c=>{c.scenes[0].generator.variants[1].type='number';},
+  c=>{c.scenes[0].generator.variants[1].type='unknown-type';},
+  c=>{c.scenes[0].generator.variants[1].prompt='';},
+  c=>{c.scenes[0].generator.variants[1].answer='';},
+  c=>{c.scenes[2].generator.variants[1].answer='42';},
+  c=>{const k=structuredClone(byId(5));k.scenes[1].generator.variants[1].items[1]=k.scenes[1].generator.variants[1].items[0];return k;},
+  c=>{const k=structuredClone(byId(5));k.scenes[6].generator.variants[1].answer=['InvalidColor'];return k;},
+  c=>{const k=structuredClone(byId(3));k.scenes[7].generator.variants=[{...structuredClone(k.scenes[7].puzzle),maxPassengers:0}];return k;}
+ ];
+ for(const mutate of cases){
+  const sample=structuredClone(base);
+  const target=mutate(sample)||sample;
+  assert.throws(()=>C.validate([target]));
+ }
+});
+
+test('deterministic authored variants are reachable, stable across reload/mode and never mutate source definitions',()=>{
+ for(const id of [1,3,5]){
+  const adventure=byId(id);
+  for(const scene of adventure.scenes){
+   const before=JSON.stringify(scene);
+   const variants=scene.generator.variants||[scene.puzzle];
+   assert.deepEqual(variants[0],scene.puzzle,`${id}:${scene.id} variants[0] must equal scene.puzzle`);
+   const seen=new Set();
+   for(let i=0;i<160;i++){
+    const seed='variant-seed-'+i;
+    const exp=G.puzzle(scene,{seed,sceneId:scene.id,mode:'explorer',adventure});
+    const ch=G.puzzle(scene,{seed,sceneId:scene.id,mode:'challenge',adventure});
+    const expReload=G.puzzle(scene,{seed,sceneId:scene.id,mode:'explorer',adventure});
+    assert.deepEqual(exp,ch,`${id}:${scene.id} must match across modes`);
+    assert.deepEqual(exp,expReload,`${id}:${scene.id} must be stable across reload`);
+    const matchIndex=variants.findIndex(v=>v.prompt===exp.prompt&&JSON.stringify(v.answer)===JSON.stringify(exp.answer)&&JSON.stringify(v.items)===JSON.stringify(exp.items)&&JSON.stringify(v.factClues)===JSON.stringify(exp.factClues));
+    assert(matchIndex>=0,`${id}:${scene.id} resolved puzzle must match an authored variant`);
+    seen.add(matchIndex);
+    exp.prompt='MUTATED';
+    if(Array.isArray(exp.items))exp.items.push('MUTATED');
+   }
+   assert.equal(seen.size,variants.length,`${id}:${scene.id} should reach all ${variants.length} variants`);
+   assert.equal(JSON.stringify(scene),before,`${id}:${scene.id} source definition must not be mutated`);
+  }
+ }
+});
+
+test('all 56 authored puzzle definitions satisfy independent mathematical, logic, memory, sequence and crossing checks',()=>{
+ let totalDefinitions=0;
+ for(const id of [1,3,5]){
+  const adventure=byId(id);
+  for(const scene of adventure.scenes){
+   const variants=scene.generator.variants||[scene.puzzle];
+   for(const variant of variants){
+    totalDefinitions++;
+    const p=structuredClone(variant);
+    const hints=H.hints(p);
+    assert(hints.length>=2,`${id}:${scene.id} must expose at least 2 hints`);
+    if(variant.hints)assert.deepEqual(hints,variant.hints);
+    if(variant.activityHints)assert.deepEqual(hints,variant.activityHints);
+
+    const key=`${id}:${scene.id}`;
+    if(key==='1:chest'){
+     const total=Number(p.factClues[2].match(/\d+/)[0]);
+     const sols=[];
+     for(let i=1;i<=9;i++)for(let j=0;j<=9;j++)for(let n=0;n<=9;n++)if(i===2*n&&j===n+3&&i+j+n===total)sols.push(`${i}${j}${n}`);
+     assert.deepEqual(sols,[p.answer]);
+     assert(E.validate(p,p.answer));
+     assert(!E.validate(p,p.answer.split('').reverse().join('')));
+     assert(!E.validate(p,p.answer.slice(0,2)));
+     assert(!E.validate(p,p.answer+'0'));
+     assert(!hints.join(' ').includes(p.answer));
+    }else if(key==='1:shelter'){
+     assert.deepEqual(p.answers,['B — High rocky ledge']);
+     assert(E.validate(p,'B — High rocky ledge'));
+     assert(!E.validate(p,'A — Low beach'));
+     assert(!E.validate(p,'C — Under a loose tree branch'));
+    }else if(key==='1:pattern'){
+     const nums=p.prompt.match(/\d+/g).map(Number);
+     const seq=[...nums,p.answer];
+     const diffs=seq.slice(1).map((v,i)=>v-seq[i]);
+     assert(diffs.slice(1).every((d,i)=>d-diffs[i]===2));
+     assert(E.validate(p,String(p.answer)));
+     assert(!E.validate(p,String(p.answer-2)));
+     assert(!E.validate(p,String(p.answer+2)));
+     assert(!E.validate(p,String(nums.at(-1)+diffs[3])));
+     assert(!hints.join(' ').includes(String(p.answer)));
+    }else if(key==='1:fruit'){
+     const [x,y,z]=p.factClues.map(c=>Number(c.match(/\d+/)[0]));
+     assert.equal(x+y*z,p.answer);
+     assert(E.validate(p,String(p.answer)));
+     assert(!E.validate(p,String((x+y)*z)));
+     assert(!E.validate(p,String(p.answer+1)));
+     assert(!hints.join(' ').includes(String(p.answer)));
+    }else if(key==='5:candies'){
+     const [x,y,z]=p.prompt.match(/\d+/g).map(Number);
+     assert.equal(x*y+z,p.answer);
+     assert(E.validate(p,String(p.answer)));
+     assert(!E.validate(p,String(x*(y+z))));
+     assert(!E.validate(p,String(p.answer-1)));
+     assert(!hints.join(' ').includes(String(p.answer)));
+    }else if(p.type==='memory'){
+     const expectedCount=id===5?12:8;
+     assert.equal(p.items.length,expectedCount);
+     assert.equal(new Set(p.items).size,expectedCount);
+     assert.deepEqual(p.answer,p.items);
+     assert.deepEqual([...p.options].sort(),[...p.items].sort());
+     assert(E.validate(p,p.items.join(' ')));
+     const swapped=[...p.items];[swapped[0],swapped[1]]=[swapped[1],swapped[0]];
+     assert(!E.validate(p,swapped.join(' ')));
+     assert(!E.validate(p,p.items.slice(0,6).join(' ')));
+     assert(!E.validate(p,[p.items[0],...p.items.slice(0,-1)].join(' ')));
+    }else if(key==='5:diary'){
+     const sols=permutations(p.options).filter(v=>v.indexOf('B')<v.indexOf('D')&&v.indexOf('D')<v.indexOf('C')&&v.indexOf('C')<v.indexOf('A'));
+     assert.deepEqual(sols,[p.answer]);
+     assert(E.validate(p,p.answer.join(' ')));
+     assert(!E.validate(p,'A B C D'));
+     assert(!E.validate(p,'B D C C'));
+     assert(!E.validate(p,'B D C'));
+    }else if(key==='5:rescue'){
+     assert.equal(p.spaceLayout,'row');
+     const sols=permutations(p.pieces.map(x=>x.id)).filter(v=>v[1]==='star'&&v.indexOf('heart')>v.indexOf('moon'));
+     assert.deepEqual(sols,[p.answer]);
+     assert(E.validate(p,p.answer));
+     for(const order of permutations(p.pieces.map(x=>x.id))){
+      assert.equal(E.validate(p,order),JSON.stringify(order)===JSON.stringify(p.answer));
+     }
+    }else if(key==='5:rainbow'){
+     const c=p.factClues;
+     const first=c[0].match(/(\w+) is first\. (\w+) comes immediately after (\w+)\./).slice(1);
+     const pair=c[1].match(/(\w+) comes immediately before (\w+)\./).slice(1);
+     const last=c[2].match(/(\w+) comes immediately before (\w+)\. (\w+) is last\./).slice(1);
+     const sols=permutations(p.options).filter(v=>v[0]===first[0]&&v.indexOf(first[1])===v.indexOf(first[2])+1&&v.indexOf(pair[0])+1===v.indexOf(pair[1])&&v.indexOf(last[0])+1===v.indexOf(last[1])&&v.at(-1)===last[2]);
+     assert.deepEqual(sols,[p.answer]);
+     assert(E.validate(p,p.answer.join(' ')));
+     assert(!E.validate(p,[...p.answer].reverse().join(' ')));
+     assert(!E.validate(p,[p.answer[0],p.answer[0],...p.answer.slice(2)].join(' ')));
+     assert(!E.validate(p,p.answer.slice(0,5).join(' ')));
+     for(const color of p.options)assert(p.optionLabels[color]&&p.optionLabels[color].includes(color));
+    }else if(key==='3:bronze'){
+     const orders=permutations(['STAR','SUN','MOON','CLOUD']).filter(x=>x.indexOf('SUN')+1===x.indexOf('MOON')&&x.indexOf('STAR')<x.indexOf('SUN')&&x.at(-1)==='CLOUD');
+     assert.equal(orders.length,1);
+     const mapping=Object.fromEntries([...p.factClues.at(-1).matchAll(/(MOON|STAR|SUN|CLOUD) = (\d)/g)].map(m=>[m[1],m[2]]));
+     assert.equal(orders[0].map(x=>mapping[x]).join(''),p.answer);
+     assert(E.validate(p,p.answer));
+     assert(!E.validate(p,p.answer.split('').reverse().join('')));
+     assert(!hints.join(' ').includes(p.answer));
+    }else if(key==='3:gold'){
+     const sols=['A','B','C'].filter(x=>Number(['B','C'].includes(x))+Number(['A','B'].includes(x))+Number(x==='C')===1);
+     assert.deepEqual(sols.map(x=>'Chest '+x),p.answers);
+     assert(E.validate(p,'Chest A'));
+     assert(!E.validate(p,'Chest B'));
+     assert(!E.validate(p,'Chest C'));
+    }else if(key==='3:friend'){
+     assert.deepEqual(p.answers,['Bring Oliver with us']);
+     assert(E.validate(p,'Bring Oliver with us'));
+     assert(!E.validate(p,'Leave Oliver behind'));
+    }else if(key==='3:wisdom'){
+     const ns=p.prompt.match(/\d+/g).map(Number);
+     const [x,y]=ns.length===2?ns:[3,6];
+     assert.equal(x*y,p.answer);
+     assert(E.validate(p,String(p.answer)));
+     assert(!E.validate(p,String(x+y)));
+     assert(!E.validate(p,String(p.answer+1)));
+     assert(!hints.join(' ').includes(String(p.answer)));
+    }else if(key==='3:courage'){
+     const sols=p.factClues.flatMap(clue=>{
+      const [door,route]=clue.split(': ');
+      const events=route.replace(/\.$/,'').split(' → ');
+      return events.indexOf('Clock')<events.indexOf('Bell')&&!events.includes('Gargoyle')?[door]:[];
+     });
+     assert.deepEqual(sols,p.answers);
+     assert(E.validate(p,'Door C'));
+     assert(!E.validate(p,'Door A'));
+     assert(!E.validate(p,'Door B'));
+    }else if(key==='3:escape-bridge'){
+     assert(M.definition(p));
+     const route=M.shortestCrossing(p);
+     assert.equal(route.length,5);
+     const step=(state,load)=>{
+      let s=state;
+      for(const pid of load)s=M.reduce(p,s,{kind:'select',id:pid});
+      assert(M.crossingMove(p,s,s.selected).valid);
+      return M.reduce(p,s,{kind:'cross'});
+     };
+     let s=M.initial(p);
+     for(const load of route)s=step(s,load);
+     assert(E.validate(p,s));
+     // Longer alternate valid route (e.g., extra round-trip) must also be accepted.
+     let alt=step(step(M.initial(p),route[0]),route[0]);
+     for(const load of route)alt=step(alt,load);
+     assert(E.validate(p,alt));
+     assert.equal(M.crossingMove(p,M.initial(p),[]).reason,'empty');
+     assert.equal(M.crossingMove(p,M.initial(p),['grandma','grandpa']).reason,'weight');
+     assert.equal(M.crossingMove(p,M.initial(p),['oliver','cousin','grandma']).reason,'capacity');
+    }else if(key==='3:portal'){
+     const sols=Object.entries(p.portals).filter(([,syms])=>syms.includes('Diamond')&&!syms.includes('Star')).map(([k])=>k);
+     assert.deepEqual(sols,p.answers);
+     assert(E.validate(p,'Portal B'));
+     assert(!E.validate(p,'Portal A'));
+     assert(!E.validate(p,'Portal C'));
+    }else if(p.type==='physical'){
+     assert.equal(p.tasks.length,3);
+     assert(!E.validate(p,[]));
+     assert(!E.validate(p,[0,1]));
+     assert(E.validate(p,[0,1,2]));
+    }else{
+     assert.fail('Unhandled scene in Batch 1: '+key);
+    }
+   }
+  }
+ }
+ assert.equal(totalDefinitions,56);
+});

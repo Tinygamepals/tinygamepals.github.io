@@ -171,7 +171,7 @@ class BonusMobileTests(unittest.TestCase):
         p.wait_for_load_state('load')
 
     def test_numeric_input_smoke(self):
-        p=self.page;p.goto(self.base+'#adventure-1')
+        p=self.page;self.open_scene(1,'pattern')
         expect(p.locator('#answer')).to_be_visible();expect(p.locator('.number-choices')).to_have_count(0)
         expect(p.locator('#puzzleControls button')).to_have_count(1)
         answer=p.evaluate('AdventureProgress.resolved().answer')
@@ -286,7 +286,7 @@ class BonusMobileTests(unittest.TestCase):
         p.locator('summary').click() if not p.locator('#exportProgress').is_visible() else None
         with p.expect_download() as download:p.locator('#exportProgress').click()
         with tempfile.TemporaryDirectory() as directory:
-            path=Path(directory)/'progress.json';download.value.save_as(path);file=json.loads(path.read_text());self.assertEqual(file['format'],'legendary-adventurers-progress-v2');self.assertEqual(file['progress']['adventures']['1']['completedScenes'],['pattern'])
+            path=Path(directory)/'progress.json';download.value.save_as(path);file=json.loads(path.read_text());self.assertEqual(file['format'],'legendary-adventurers-progress-v2');self.assertEqual(file['progress']['adventures']['1']['completedScenes'],['chest'])
             file['progress']['adventures']['1']['completedScenes']=[];path.write_text(json.dumps(file));p.locator('#progressFile').set_input_files(path);expect(p.locator('#confirmDialog')).to_be_visible();p.locator('#confirmAction').click();expect(p.locator('#totalStars')).to_have_text('0');p.reload();expect(p.locator('#totalStars')).to_have_text('0')
 
     def test_forward_navigation_scrolls_only_on_chapter_changes(self):
@@ -295,7 +295,7 @@ class BonusMobileTests(unittest.TestCase):
         self.assertEqual(p.get_by_role('button',name='Previous chapter',exact=True).count(),0);self.assertEqual(p.get_by_role('button',name='Read from beginning',exact=True).count(),0)
         p.set_viewport_size({'width':390,'height':500});p.locator('#hint').scroll_into_view_if_needed();before=p.evaluate('scrollY');p.locator('#hint').tap();self.assertGreater(before,0);self.assertAlmostEqual(p.evaluate('scrollY'),before,delta=2)
         p.reload();self.assertEqual(p.evaluate('scrollY'),0);expect(p.locator('#hintArea p')).to_have_count(1)
-        p.get_by_role('button',name='Reset adventure',exact=True).tap();p.locator('#confirmAction').tap();expect(p.locator('#sceneTitle')).to_have_text('The blue crystal');self.assertEqual(p.evaluate('scrollY'),0);self.assertEqual(p.evaluate('document.activeElement.id'),'sceneTitle')
+        p.get_by_role('button',name='Reset adventure',exact=True).tap();p.locator('#confirmAction').tap();expect(p.locator('#sceneTitle')).to_have_text('Day 1: The mysterious island');self.assertEqual(p.evaluate('scrollY'),0);self.assertEqual(p.evaluate('document.activeElement.id'),'sceneTitle')
 
     def test_memory_card_geometry_and_shared_assignment_layout(self):
         p=self.page;self.open_scene(22,'robot-rescue-followup-2')
@@ -304,6 +304,6 @@ class BonusMobileTests(unittest.TestCase):
         self.open_scene(22,'correct-deliveries');spaces=p.locator('[data-space]');before=spaces.evaluate_all('es=>es.map(e=>{const r=e.getBoundingClientRect();return [r.x+scrollX,r.y+scrollY,r.width,r.height]})');p.locator('[data-assignment-piece="boots"]').tap();spaces.first.tap();self.assertEqual(before,spaces.evaluate_all('es=>es.map(e=>{const r=e.getBoundingClientRect();return [r.x+scrollX,r.y+scrollY,r.width,r.height]})'))
         self.assertEqual(p.locator('.assignment-palette').evaluate('e=>getComputedStyle(e).gridTemplateColumns.split(" ").length'),3);self.assertEqual(p.locator('.assignment-placement').evaluate('e=>getComputedStyle(e).gridTemplateColumns.split(" ").length'),2)
         p.get_by_role('button',name='Undo',exact=True).tap();expect(spaces.first).to_contain_text('Empty');p.set_viewport_size({'width':820,'height':1180});self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
-        self.open_scene(5,'party');self.assertLess(p.locator('.crown-top').bounding_box()['y'],p.locator('.crown-left').bounding_box()['y']);self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
+        self.open_scene(43,'party');self.assertLess(p.locator('.crown-top').bounding_box()['y'],p.locator('.crown-left').bounding_box()['y']);self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
 
 if __name__=='__main__':unittest.main()

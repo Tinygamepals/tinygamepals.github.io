@@ -63,7 +63,9 @@ function make(base,config,seed){
 }
 function puzzle(scene,{seed,sceneId,mode='explorer',adventure}){
  const config=scene.generator||{},base=mode==='challenge'&&scene.challenge?scene.challenge:scene.puzzle,key=seed+'|'+sceneId+'|'+mode;
- let p=config.fixed?structuredClone(base):make(base,config.base||{},key);
+ const variants=config.fixed&&Array.isArray(config.variants)&&config.variants.length?config.variants:null;
+ const chosen=variants?variants[Math.floor(random(`${seed}|${sceneId}|authored-variants-v1`)()*variants.length)]:base;
+ let p=config.fixed?structuredClone(chosen):make(base,config.base||{},key);
  if(!config.fixed){p=S.generate(p,config.solo||{},key);const v=config.variation;
  if(v&&(!v.onlyPoses||p.type==='poses')){if(v.family==='reasoning')p=load('reasoning-puzzles','ReasoningPuzzles').generate(p,v,key);else if(v.family==='escape')p=load('escape-puzzles','EscapePuzzles').generate(v,key);else p=V.generate(p,v,key);}
  else p=load('arithmetic-puzzles','ArithmeticPuzzles').generate(p,config.arithmetic||{},key);}

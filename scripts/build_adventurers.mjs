@@ -7,7 +7,8 @@ const source=join(repo,'games/legendary-adventurers');
 const out=resolve(process.argv[2]||'/tmp/legendary-adventurers-build');
 if(out===source||source.startsWith(out+'/')||out.startsWith(source+'/'))throw Error('Build outside source directory.');
 // Discover executable sources and HTML entry points; no second source manifest.
-function files(dir){return readdirSync(dir,{withFileTypes:true}).flatMap(ent=>ent.isDirectory()?files(join(dir,ent.name)):[join(dir,ent.name)]);}
+const isDevOnly=(dir,ent)=>dir===source&&((ent.isDirectory()&&ent.name==='reference')||(!ent.isDirectory()&&ent.name.endsWith('.md')));
+function files(dir){return readdirSync(dir,{withFileTypes:true}).flatMap(ent=>isDevOnly(dir,ent)?[]:ent.isDirectory()?files(join(dir,ent.name)):[join(dir,ent.name)]);}
 const sources=files(source);
 for(const path of sources.filter(path=>path.endsWith('.html'))){
  const html=readFileSync(path,'utf8');
@@ -23,5 +24,5 @@ for(const path of sources.filter(path=>path.endsWith('.html'))){
 }
 for(const path of sources.filter(path=>path.endsWith('.js')))new vm.Script(readFileSync(path,'utf8'),{filename:path});
 JSON.parse(readFileSync(join(source,'game.json'),'utf8'));
-function copy(dir,target){mkdirSync(target,{recursive:true});for(const ent of readdirSync(dir,{withFileTypes:true})){const src=join(dir,ent.name),dst=join(target,ent.name);if(ent.isDirectory())copy(src,dst);else copyFileSync(src,dst);}}
+function copy(dir,target){mkdirSync(target,{recursive:true});for(const ent of readdirSync(dir,{withFileTypes:true})){if(isDevOnly(dir,ent))continue;const src=join(dir,ent.name),dst=join(target,ent.name);if(ent.isDirectory())copy(src,dst);else copyFileSync(src,dst);}}
 copy(source,out);console.log('Static production build verified: '+out);

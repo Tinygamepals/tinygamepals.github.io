@@ -1,0 +1,46 @@
+(function(root){
+'use strict';
+const E=typeof module!=='undefined'?require('./board-engine.js'):root.BoardEngine;
+const TIERS=new Set(['Explorer','Adventurer','Expert','Legendary']);
+const UNIQUE_MECHANICS=new Set(['reflection','ordering','reverse_swaps','constraint_assignment','latin_grid','set_deduction','coordinate_decode','fold_unfold','cycle_prediction']);
+function bounded(p){
+ const d=p.data,m=p.mechanic;
+ if(!d||JSON.stringify(d).length>12000)return false;
+ const grid=d.grid||d.board||d.heights;
+ if(grid&&(!Array.isArray(grid)||grid.length>6||grid.length<1||grid.some(r=>!r||r.length>6||r.length<1)))return false;
+ if(['tile_placement','partition'].includes(m)){
+  const w=m==='partition'?d.width:d.board[0].length,h=m==='partition'?d.height:d.board.length,pieces=m==='partition'?Array(4).fill(d.shape):Object.values(d.pieces);
+  if(w>4||h>4||w<1||h<1||pieces.length>4||pieces.some(c=>c.length<1||c.length>4)||pieces.reduce((n,c)=>n+c.length,0)!==w*h)return false;
+ }
+ if(m==='resource_exchange'&&(!d.rules||d.rules.length!==2||d.rules[0][1]!=='emerald'||d.rules[0][3]!=='silver'||d.rules[1][1]!=='silver'||d.rules[1][3]!=='key'||Object.values(d.inventory).some(n=>!Number.isInteger(n)||n<0||n>30)||d.rules.some(r=>!Number.isInteger(r[0])||r[0]<1||r[0]>10||!Number.isInteger(r[2])||r[2]<1||r[2]>10)))return false;
+ if(m==='resource_optimization'&&(!Number.isInteger(d.sparks)||d.sparks<1||d.sparks>24||d.trades.length>3||d.trades.some(r=>r.some(n=>!Number.isInteger(n)||n<1||n>10))||d.moonsPerEgg<1))return false;
+ if(m==='fold_unfold'&&(!Number.isInteger(d.size)||d.size%2||d.size<2||d.size>8||d.holes.some(c=>c.some(n=>!Number.isInteger(n)||n<0||n>=d.size/2))))return false;
+ if(m==='ordering'&&d.characters.length!==4||m==='reverse_swaps'&&d.final.length!==4||m==='constraint_assignment'&&(d.creatures.length!==4||d.gates.length!==4)||m==='graph_coloring'&&(d.nodes.length>6||d.colors.length>4)||m==='domino_chain'&&d.stones.length>7||m==='latin_grid'&&d.symbols.length!==4||m==='subset_sum'&&d.values.length>12)return false;
+ return true;
+}
+function create(records){
+ const seen=new Set();
+ return records.map(raw=>{
+  if(!raw||typeof raw.id!=='string'||!raw.id)throw Error('Missing puzzle ID.');
+  if(seen.has(raw.id))throw Error('Duplicate puzzle ID: '+raw.id);
+  seen.add(raw.id);
+  const p=structuredClone(raw);
+  try{
+   if(!p.title||!TIERS.has(p.tier)||!p.icon||!p.mechanic||!p.instruction)throw Error('Missing required puzzle metadata.');
+   if(!bounded(p))throw Error('Instance exceeds validated bounds or has an invalid schema.');
+   const proof=E.solve(p);
+   if(!proof.examples.length||!proof.examples.every(s=>E.validate(p,s)))throw Error('No validated solution.');
+   if(UNIQUE_MECHANICS.has(p.mechanic)&&proof.examples.length!==1)throw Error('Deduction instance is ambiguous.');
+   p.enabled=true;
+   p.validation={status:'validated',solutions:proof.examples.length,optimum:proof.optimum};
+  }catch(error){
+   p.enabled=false;
+   p.validation={status:'disabled',reason:error.message};
+  }
+  return p;
+ });
+}
+const api={create};
+if(typeof module!=='undefined')module.exports=api;
+root.BoardRegistry=api;
+})(typeof window!=='undefined'?window:globalThis);

@@ -1,0 +1,675 @@
+(function(root){
+'use strict';
+const records = [
+  {
+    "id": "rune-floor",
+    "title": "Rune Floor Workshop",
+    "tier": "Explorer",
+    "icon": "🧩",
+    "mechanic": "tile_placement",
+    "instruction": "Cover the rune floor with every piece, leaving no gaps or overlaps.",
+    "data": {
+      "board": [
+        "...",
+        "..."
+      ],
+      "pieces": {
+        "L": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "I": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "dot": [
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "coordinates": "zero-based x,y"
+    }
+  },
+  {
+    "id": "ghost-mirror",
+    "title": "Oliver’s Mirror Mail",
+    "tier": "Explorer",
+    "icon": "🪞",
+    "mechanic": "reflection",
+    "instruction": "A mirror stands at the right edge of the rune card. Rebuild the image you would see in the mirror.",
+    "data": {
+      "grid": [
+        "AB.",
+        "..C",
+        "D.."
+      ],
+      "legend": {
+        "A": "star",
+        "B": "moon",
+        "C": "triangle",
+        "D": "gem",
+        ".": "empty"
+      }
+    }
+  },
+  {
+    "id": "lava-crossing",
+    "title": "The Sleepy Volcano Trail",
+    "tier": "Adventurer",
+    "icon": "🌋",
+    "mechanic": "weighted_path",
+    "instruction": "Plan a trail from the paw to the flag, moving right or down. Each new tile uses its number of energy. Find the gentlest route.",
+    "data": {
+      "grid": [
+        [
+          0,
+          4,
+          1
+        ],
+        [
+          1,
+          1,
+          5
+        ],
+        [
+          4,
+          1,
+          1
+        ]
+      ],
+      "start": [
+        0,
+        0
+      ],
+      "end": [
+        2,
+        2
+      ]
+    }
+  },
+  {
+    "id": "robot-rescue",
+    "title": "Beta’s Left-Turn Delivery",
+    "tier": "Adventurer",
+    "icon": "🤖",
+    "mechanic": "restricted_navigation",
+    "instruction": "Guide Beta to the medicine with the fewest commands. Beta faces right at first and can only go forward or turn left.",
+    "data": {
+      "grid": [
+        "...",
+        ".#.",
+        "S#G"
+      ],
+      "start": [
+        0,
+        2
+      ],
+      "goal": [
+        2,
+        2
+      ],
+      "facing": "E"
+    }
+  },
+  {
+    "id": "carpet-clues",
+    "title": "Whiskers’ Rug Mystery",
+    "tier": "Adventurer",
+    "icon": "🗝️",
+    "mechanic": "layer_order",
+    "instruction": "Plan a top-to-bottom rug-lifting order. A rug must be uncovered before it can lift. The key waits underneath them all.",
+    "data": {
+      "bottomToTop": [
+        "moon",
+        "star",
+        "sun",
+        "leaf"
+      ],
+      "rectangles": {
+        "moon": [
+          0,
+          0,
+          4,
+          4
+        ],
+        "star": [
+          1,
+          1,
+          4,
+          4
+        ],
+        "sun": [
+          2,
+          2,
+          4,
+          4
+        ],
+        "leaf": [
+          3,
+          3,
+          4,
+          4
+        ]
+      }
+    }
+  },
+  {
+    "id": "sky-castle",
+    "title": "Coral’s Sky Camera",
+    "tier": "Explorer",
+    "icon": "🪸",
+    "mechanic": "top_view",
+    "instruction": "Coral photographs the towers from directly above. Tap every square that would have a tower in the photo.",
+    "data": {
+      "heights": [
+        [
+          2,
+          0,
+          1
+        ],
+        [
+          0,
+          3,
+          0
+        ],
+        [
+          1,
+          1,
+          0
+        ]
+      ]
+    }
+  },
+  {
+    "id": "goblin-market",
+    "title": "The Goblin Key Shop",
+    "tier": "Adventurer",
+    "icon": "🛒",
+    "mechanic": "resource_exchange",
+    "instruction": "Trade your gems into coins, then trade coins into keys. Make as many keys as the stall allows. Leftover coins are fine.",
+    "data": {
+      "inventory": {
+        "emerald": 3,
+        "silver": 1,
+        "key": 0
+      },
+      "rules": [
+        [
+          1,
+          "emerald",
+          2,
+          "silver"
+        ],
+        [
+          3,
+          "silver",
+          1,
+          "key"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "dragon-scale",
+    "title": "Pickles’ Feather Balance",
+    "tier": "Adventurer",
+    "icon": "⚖️",
+    "mechanic": "balance",
+    "instruction": "Use the balance rules below to work out how many feathers would balance two suns and one moon. Type your answer.",
+    "data": {
+      "moon": 2,
+      "sun": 3
+    }
+  },
+  {
+    "id": "carnival-parade",
+    "title": "The Animal Parade",
+    "tier": "Adventurer",
+    "icon": "🎪",
+    "mechanic": "ordering",
+    "instruction": "Arrange the four animals into a parade that follows every clue below.",
+    "data": {
+      "characters": [
+        "Fox",
+        "Owl",
+        "Frog",
+        "Cat"
+      ]
+    }
+  },
+  {
+    "id": "color-cauldron",
+    "title": "The Shape-Safe Cauldron",
+    "tier": "Adventurer",
+    "icon": "🫧",
+    "mechanic": "sequential_transform",
+    "instruction": "Work out the final rune row after all three spells below. Paint your prediction.",
+    "data": {
+      "initial": [
+        "red",
+        "green",
+        "blue",
+        "red",
+        "blue"
+      ],
+      "steps": [
+        "swap red/blue simultaneously",
+        "green to yellow",
+        "swap first/last"
+      ]
+    }
+  },
+  {
+    "id": "star-chart",
+    "title": "The Sea-Star Message",
+    "tier": "Explorer",
+    "icon": "⭐",
+    "mechanic": "coordinate_decode",
+    "instruction": "Decode the sea-star message by tapping the chart squares in the coordinate order shown below.",
+    "data": {
+      "columns": "ABC",
+      "rows": [
+        1,
+        2,
+        3
+      ],
+      "grid": [
+        "SOM",
+        "EAP",
+        "RNT"
+      ],
+      "coordinates": [
+        "A1",
+        "A2",
+        "B2"
+      ]
+    }
+  },
+  {
+    "id": "clock-portal",
+    "title": "The Clockwork Picnic Portal",
+    "tier": "Explorer",
+    "icon": "🕰️",
+    "mechanic": "clock",
+    "instruction": "The portal opens 90 minutes after seven o’clock. Move the clock to opening time.",
+    "data": {
+      "start": "07:00",
+      "minutes": 90
+    }
+  },
+  {
+    "id": "frost-fold",
+    "title": "The Frost Paper Workshop",
+    "tier": "Legendary",
+    "icon": "❄️",
+    "mechanic": "fold_unfold",
+    "instruction": "Use the folded-sheet clues below to mark every hole on the unfolded sheet.",
+    "data": {
+      "size": 6,
+      "holes": [
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "coordinates": "zero-based x,y from top left"
+    }
+  },
+  {
+    "id": "ghost-swap",
+    "title": "The Ghost’s Mixed-Up Seats",
+    "tier": "Expert",
+    "icon": "👻",
+    "mechanic": "reverse_swaps",
+    "instruction": "Work backward from the final seats and the swaps below to recover the starting order.",
+    "data": {
+      "final": [
+        "Owl",
+        "Fox",
+        "Cat",
+        "Bat"
+      ],
+      "swaps": [
+        [
+          1,
+          4
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          1,
+          2
+        ]
+      ]
+    }
+  },
+  {
+    "id": "tower-network",
+    "title": "The Three-Rune Tower Network",
+    "tier": "Legendary",
+    "icon": "🏯",
+    "mechanic": "graph_coloring",
+    "instruction": "Give every tower a rune. Towers linked by a wire need different runes. Use as few rune types as possible.",
+    "data": {
+      "nodes": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "edges": [
+        "AB",
+        "BC",
+        "CA",
+        "CD",
+        "DE",
+        "EC"
+      ],
+      "colors": [
+        "sun",
+        "moon",
+        "leaf",
+        "star"
+      ]
+    }
+  },
+  {
+    "id": "stone-bridge",
+    "title": "The Matching-Stone Bridge",
+    "tier": "Legendary",
+    "icon": "🪨",
+    "mechanic": "domino_chain",
+    "instruction": "Build the longest possible bridge between the start and goal shown below. Stone ends must match; each stone can be used only once. Stones turn to fit.",
+    "data": {
+      "stones": [
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          4,
+          2
+        ]
+      ],
+      "start": 1,
+      "end": 4
+    }
+  },
+  {
+    "id": "patrol-clock",
+    "title": "The Robot’s Repeating Patrol",
+    "tier": "Expert",
+    "icon": "🛰️",
+    "mechanic": "cycle_prediction",
+    "instruction": "Use the patrol loop below to predict the robot’s station after 23 moves.",
+    "data": {
+      "cycle": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "C",
+        "B"
+      ],
+      "moves": 23
+    }
+  },
+  {
+    "id": "temple-blocks",
+    "title": "The Missing Coral Cubes",
+    "tier": "Expert",
+    "icon": "🧱",
+    "mechanic": "voxel_reconstruction",
+    "instruction": "Rebuild the damaged stack to match the builder’s plan, then choose the total number of cubes.",
+    "data": {
+      "heights": [
+        [
+          2,
+          0,
+          1
+        ],
+        [
+          1,
+          4,
+          2
+        ],
+        [
+          0,
+          1,
+          3
+        ]
+      ],
+      "damaged": [
+        1,
+        1
+      ],
+      "remaining": 1
+    }
+  },
+  {
+    "id": "creature-gates",
+    "title": "The Creature Gatekeepers",
+    "tier": "Expert",
+    "icon": "🚪",
+    "mechanic": "constraint_assignment",
+    "instruction": "Assign one gate to each creature. Owl needs Sun. Fox needs Leaf or Moon. Bat cannot use Sun, Leaf, or Star. Frog cannot use Moon.",
+    "data": {
+      "creatures": [
+        "Bat",
+        "Fox",
+        "Owl",
+        "Frog"
+      ],
+      "gates": [
+        "Sun",
+        "Leaf",
+        "Moon",
+        "Star"
+      ]
+    }
+  },
+  {
+    "id": "dragon-trade",
+    "title": "The Dragon-Egg Exchange",
+    "tier": "Expert",
+    "icon": "🥚",
+    "mechanic": "resource_optimization",
+    "instruction": "Use your spark budget and the trades below to collect as many dragon eggs as possible. Unused supplies are allowed.",
+    "data": {
+      "sparks": 17,
+      "trades": [
+        [
+          4,
+          3
+        ],
+        [
+          3,
+          2
+        ]
+      ],
+      "moonsPerEgg": 2
+    }
+  },
+  {
+    "id": "crystal-reactor",
+    "title": "The Three-Crystal Reactor",
+    "tier": "Expert",
+    "icon": "💎",
+    "mechanic": "subset_sum",
+    "instruction": "Turn on exactly three different crystals. Together they must light the reactor with 24 energy. More than one combination may work.",
+    "data": {
+      "values": [
+        3,
+        5,
+        8,
+        10,
+        11,
+        14
+      ],
+      "target": 24,
+      "count": 3
+    }
+  },
+  {
+    "id": "rune-security",
+    "title": "The Rune Security Window",
+    "tier": "Expert",
+    "icon": "🪟",
+    "mechanic": "latin_grid",
+    "instruction": "Fill the empty window panes. Each row and each column needs Sun, Moon, Leaf, and Star once. The etched panes cannot change.",
+    "data": {
+      "grid": [
+        [
+          "sun",
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          "star",
+          null,
+          "moon"
+        ],
+        [
+          null,
+          null,
+          null,
+          "leaf"
+        ],
+        [
+          null,
+          "leaf",
+          "moon",
+          null
+        ]
+      ],
+      "symbols": [
+        "sun",
+        "moon",
+        "leaf",
+        "star"
+      ]
+    }
+  },
+  {
+    "id": "map-forgery",
+    "title": "The Four Treasure Maps",
+    "tier": "Expert",
+    "icon": "🗺️",
+    "mechanic": "set_deduction",
+    "instruction": "One map is real. Every other map shares exactly two marked places with the real one. Compare the copies and choose the real map.",
+    "data": {
+      "copies": {
+        "A": [
+          1,
+          2,
+          3
+        ],
+        "B": [
+          1,
+          2,
+          4
+        ],
+        "C": [
+          1,
+          3,
+          5
+        ],
+        "D": [
+          2,
+          3,
+          6
+        ]
+      }
+    }
+  },
+  {
+    "id": "kingdom-split",
+    "title": "The Lantern Garden Festival",
+    "tier": "Legendary",
+    "icon": "🏮",
+    "mechanic": "partition",
+    "instruction": "Divide the whole festival floor into four matching gardens, with no gaps or overlaps. Follow the garden rules below.",
+    "data": {
+      "width": 4,
+      "height": 4,
+      "lanterns": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "shape": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ]
+      ]
+    }
+  }
+];
+if(typeof module!=='undefined')module.exports=records;
+root.BoardPuzzles=records;
+})(typeof window!=='undefined'?window:globalThis);

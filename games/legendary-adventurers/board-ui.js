@@ -1,5 +1,5 @@
 (function(root){'use strict';
-const E=root.BonusEngine,views=new WeakMap();
+const E=root.BoardEngine,views=new WeakMap();
 function render(p,box,api){const current=p,copy=api.scene.widgetCopy||{},view=views.get(api.local())||{tool:'',turn:0};views.set(api.local(),view);let tool=view.tool,notice='';const supportViews={get:()=>view.turn,set:(_,n)=>{view.turn=n;}},checkButton=document.createElement('button'),undoButton=document.createElement('button');
 function session(){return api.local().board;}
 function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
@@ -110,7 +110,7 @@ history.append(undoButton,reset);group.append(history,checkButton);box.append(gr
 if(api.solved)for(const n of box.querySelectorAll('button,input,select'))if(n.dataset.viewTurn!=='true')n.disabled=true;
 return true;
 }
-function initialize(p,local){const restored=local.board&&root.BonusEngine.restore(p,JSON.stringify(local.board));local.board=restored||root.BonusEngine.session(p);}
+function initialize(p,local){const restored=local.board&&root.BoardEngine.restore(p,JSON.stringify(local.board));local.board=restored||root.BoardEngine.session(p);}
 function validate(p,s){if(p.mechanic==='restricted_navigation'&&!E.turnAnswerValid(s.state.commands,s.leftTurnEntry))return false;if(p.mechanic==='voxel_reconstruction'&&typeof s.totalEntry==='string'&&(!/^\d+$/.test(s.totalEntry)||!Number.isSafeInteger(Number(s.totalEntry))||Number(s.totalEntry)>40))return false;return E.validate(p,s.state);}
 root.BoardUI={render,initialize,validate};
 })(window);

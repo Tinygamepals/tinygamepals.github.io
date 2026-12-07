@@ -4,13 +4,12 @@
 
 A static browser adventure collection for elementary-school children. Connected
 stories combine visual, spatial, experimental, logic, memory and creative puzzles.
-The catalog uses shared difficulty labels, requested hints,
-free retries, read aloud and touch-friendly controls.
+The catalog uses shared difficulty labels, requested hints, free retries, read
+aloud and touch-friendly controls.
 
-Up to three local profiles keep separate progress. Help contains current-profile
-file import/export and manual completion tools. Saves stay in the browser; use
-export to transfer or back up progress. P0 uses a new v2 save record and intentionally resets adventure progress once.
-Profile names and IDs remain; old v1 saves are left untouched and unused.
+Up to three local profiles keep separate progress in the browser. Help contains
+current-profile file import/export and manual completion tools. Use export to
+back up or transfer progress between browsers.
 
 ## Local development
 
@@ -20,7 +19,7 @@ Use a disposable browser profile for development to protect personal saves.
 
 ## Tests
 
-Run all automatically discovered Node suites:
+Run all automatically discovered Node suites and the static build check:
 
 ```sh
 node --test tests/legendary-adventurers/*.test.cjs
@@ -36,28 +35,30 @@ GAME_BROWSER=chromium python -m unittest discover -s tests/legendary-adventurers
 GAME_BROWSER=webkit python -m unittest discover -s tests/legendary-adventurers -p test_bonus_mobile.py -v
 ```
 
-The existing GitHub Actions workflow runs Node, static-build and both browser
-checks. Run focused methods during development; CI is the release gate.
-WebKit emulation does not replace physical iPad Safari testing.
+The GitHub Actions workflow runs Node, static-build and both browser checks.
+Run focused checks during development; CI is the release gate.
+WebKit emulation does not replace physical iPhone/iPad Safari testing.
 
 ## Deployment
 
 GitHub Pages serves the repository's static files at their existing paths. Merge
-tested changes to main, let Pages finish, then verify the live revision. The build
-command validates JavaScript and referenced assets and copies this game directory
-to the output directory; it does not bundle or alter runtime files. Update affected
-asset query versions in HTML entry points when publishing runtime changes.
+tested changes to `main`, let Pages finish, then verify the live revision. The
+build script validates JavaScript and referenced assets and copies runtime files
+to the output directory without bundling or altering them, excluding
+development-only markdown files and `reference/`. Update affected asset query
+versions in HTML entry points when publishing runtime changes.
 
-## Engineering references
+## References
 
 - [Architecture and storage](ARCHITECTURE.md)
-- [Maintenance guidance](AGENTS.md)
-- [Content curation plan](CONTENT_CURATION_PLAN.md) — proposals, not automatic scope.
-- [Fun-first review](FUN_FIRST_REVIEW.md) — historical design findings.
+- [Engineering guidance](AGENTS.md)
+- Historical adventure records are preserved in `reference/` (`ADVENTURES.md`,
+  `PUZZLES.json`, `GAME_STATE.json`).
 
-## Current scope
+## Attribution
 
-P0 keeps one controller, one gameplay shell and one v2 record per profile. See
-[ARCHITECTURE.md](ARCHITECTURE.md) and [AGENTS.md](AGENTS.md) for current requirements.
-Remaining mergers and the listening pilot are paused for product review. Their
-unfinished work is preserved separately on `wip/all-mergers-paused-after-beta`.
+The reusable board puzzle library (`board-puzzles.js`, `board-engine.js`,
+`board-registry.js`, `board-ui.js`) is inspired by problem types from the Think
+Academy 2025 Math Kangaroo Level 1–2 and Level 3–4 collections. All prompts,
+game mechanics, story framing and SVG artwork are original; no workbook text or
+diagrams are reproduced.

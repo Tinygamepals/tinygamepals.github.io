@@ -41,6 +41,7 @@ jobs:
             python -m unittest discover -s tests/legendary-adventurers -p 'test_pirate.py' -v
             python -m unittest discover -s tests/legendary-adventurers -p 'test_dragons.py' -v
             python -m unittest discover -s tests/legendary-adventurers -p 'test_diversity_ui.py' -v
+            python -m unittest discover -s tests/legendary-adventurers -p 'test_catalog_polish.py' -v
             python -m unittest discover -s tests/legendary-adventurers -p 'test_deductions.py' -v
             python -m unittest discover -s tests/legendary-adventurers -p 'test_images.py' -v
             python -m unittest discover -s tests/legendary-adventurers -p 'test_crossings.py' -v

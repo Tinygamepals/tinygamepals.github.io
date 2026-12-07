@@ -1,0 +1,32 @@
+import unittest
+from playwright.sync_api import expect
+import test_bonus_mobile as mobile
+class CatalogPolishUI(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):mobile.BonusMobileTests.setUpClass.__func__(cls)
+    @classmethod
+    def tearDownClass(cls):mobile.BonusMobileTests.tearDownClass.__func__(cls)
+    def setUp(self):mobile.BonusMobileTests.setUp(self)
+    def tearDown(self):mobile.BonusMobileTests.tearDown(self)
+    open_scene=mobile.BonusMobileTests.open_scene
+    open_checkpoint=mobile.BonusMobileTests.open_checkpoint
+    def seed_catalog(self):
+        p=self.page;p.goto(self.base+'#home');p.evaluate("()=>{const s=AdventureStore.fresh();s.activeAdventure=38;for(const id of [1,19,38]){const c=AdventureCatalog.campaigns.find(c=>c.id===id),a=AdventureStore.getAdventure(s,c);if(id===1)a.completedScenes=c.scenes.map(s=>s.id);}AdventureProgress.replace(s)}")
+    def test_catalog_statuses_shared_difficulty_and_responsive_cards(self):
+        p=self.page;self.seed_catalog();expect(p.locator('#featuredTitle')).to_contain_text('🍼');expect(p.locator('#featuredMeta .difficulty-badge')).to_have_css('color','rgb(147, 97, 44)')
+        for width,height in [(375,812),(820,1180),(1180,820),(1440,1000)]:
+            p.set_viewport_size({'width':width,'height':height});p.goto(self.base+'#map');cards=p.locator('.world-card');expect(cards).to_have_count(37);done=p.locator('[data-adventure-id="1"]');started=p.locator('[data-adventure-id="19"]');new=p.locator('[data-adventure-id="20"]');expect(done.locator('.world-footer')).to_contain_text('Completed');expect(done.locator('.world-status svg')).to_have_count(1);expect(started.locator('.world-footer')).to_have_text('0 / 3 starsIn progress');expect(new.locator('.world-footer')).to_contain_text('Not started');expect(new.locator('.world-status')).to_have_count(0);self.assertNotIn('✅',cards.inner_text() if cards.count()==1 else ''.join(cards.all_inner_texts()))
+            expect(done.locator('.difficulty-badge')).to_have_css('color','rgb(57, 121, 92)');expect(p.locator('[data-adventure-id="2"] .difficulty-badge')).to_have_css('color','rgb(57, 115, 141)');self.assertEqual(p.locator('.world-cover').first.bounding_box()['height'],52);self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'));self.assertEqual(len(p.locator('#campaignGrid').evaluate('n=>getComputedStyle(n).gridTemplateColumns').split()),2 if width<1001 else 4)
+            metrics=cards.evaluate_all('nodes=>nodes.map(n=>{const r=n.getBoundingClientRect(),f=n.querySelector(".world-footer").getBoundingClientRect();return {y:r.y,h:r.height,b:f.bottom,clip:n.scrollWidth>n.clientWidth+1}})')
+            for i in range(0,len(metrics),2 if width<1001 else 4):
+                row=metrics[i:i+(2 if width<1001 else 4)];self.assertLess(max(r['h'] for r in row)-min(r['h'] for r in row),1);self.assertLess(max(r['b'] for r in row)-min(r['b'] for r in row),1)
+            self.assertFalse(any(r['clip'] for r in metrics));self.assertTrue(p.locator('.difficulty-badge').evaluate_all("ns=>ns.every(n=>getComputedStyle(n).backgroundColor==='rgba(0, 0, 0, 0)'&&getComputedStyle(n).paddingTop==='0px')"))
+        p.locator('[data-adventure-id="38"]').click();expect(p.locator('#chapterLabel .difficulty-badge')).to_have_css('color','rgb(147, 97, 44)');self.assertEqual(p.evaluate('AdventureCatalog.campaigns.find(c=>c.id===8).icon'),'🐉')
+    def test_evidence_panel_and_three_compact_object_states(self):
+        p=self.page
+        for ident,scene in [(22,'delivery-clues'),(22,'sticky-mystery'),(12,'island-escape-clues')]:
+            self.open_scene(ident,scene);buttons=p.locator('[data-inspect]');first,second=buttons.nth(0),buttons.nth(1);sizes=buttons.evaluate_all('ns=>ns.map(n=>[n.offsetWidth,n.offsetHeight])');expect(first).to_have_css('background-color','rgb(255, 255, 255)');expect(first).to_have_css('border-top-color','rgb(207, 223, 218)');first.tap();expect(first).to_have_attribute('aria-pressed','true');expect(first).to_have_css('background-color','rgb(213, 235, 223)');second.tap();expect(first).to_have_css('background-color','rgb(240, 247, 242)');expect(first).to_have_css('border-top-color','rgb(169, 205, 183)');expect(second).to_have_css('border-top-color','rgb(21, 107, 93)');self.assertEqual(sizes,buttons.evaluate_all('ns=>ns.map(n=>[n.offsetWidth,n.offsetHeight])'));self.assertTrue(buttons.evaluate_all("ns=>ns.every(n=>getComputedStyle(n,'::after').display==='none'&&getComputedStyle(n.querySelector('.inspection-check')).position==='absolute')"));p.reload();expect(second).to_have_attribute('aria-pressed','true');expect(p.locator('.is-inspected')).to_have_count(2)
+            heading=p.locator('.inspection-evidence h3').first;expect(heading).to_have_css('margin-top','0px');expect(heading).to_have_css('margin-bottom','8px');expect(heading.locator('.evidence-heading-icon')).to_have_count(1)
+            panel=p.locator('.inspection-central') if ident!=22 or scene!='sticky-mystery' else p.locator('.inspection-evidence').first
+            for prop,value in [('padding-top','12px'),('padding-left','12px'),('padding-right','12px'),('padding-bottom','20px'),('background-color','rgb(245, 248, 246)')]:expect(panel).to_have_css(prop,value)
+            self.assertIn(panel.evaluate('n=>getComputedStyle(n).minHeight'),['auto','0px']);self.assertTrue(panel.evaluate('n=>n.scrollHeight<=n.clientHeight+1'));self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))

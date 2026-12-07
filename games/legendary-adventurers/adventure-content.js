@@ -7752,7 +7752,7 @@
   "id": 38,
   "title": "The Naughty Baby Dragons",
   "subtitle": "Catch the mischievous hatchlings before bedtime.",
-  "icon": "🐉",
+  "icon": "🍼",
   "color": "#477c9d",
   "rating": "Expert 🔥",
   "tier": "Expert",

@@ -87,9 +87,10 @@ class RestorationBatch1UI(unittest.TestCase):
 
         # Chapter 2: shelter
         expect(p.locator('#sceneTitle')).to_have_text('The storm shelter')
-        p.get_by_role('button', name='A — Low beach', exact=True).tap()
+        expect(p.locator('.reasoning-facts')).to_have_count(0)
+        p.get_by_role('button', name='Low beach — no roof, waves reach it', exact=True).tap()
         expect(p.locator('#next')).not_to_be_visible()
-        p.get_by_role('button', name='B — High rocky ledge', exact=True).tap()
+        p.get_by_role('button', name='High rocky ledge — solid overhang, away from loose branches', exact=True).tap()
         expect(p.locator('#next')).to_be_visible()
         p.locator('#next').tap()
 

@@ -89,20 +89,14 @@
     "after": "Your shelter survives the storm. The monkey creeps inside to stay dry. You share a little water, and he gives back the compass. His name is Mango.\n\nAt sunrise you find a note: “When the sun rises, the island will begin to sink. Find the three crystals before sunset.”\n\nThe compass points toward the red X.",
     "puzzle": {
      "type": "choice",
-     "prompt": "Where should you build your shelter?",
+     "prompt": "Where should you build your shelter? Choose high ground, a solid roof and no loose branch overhead.",
      "options": [
-      "A — Low beach",
-      "B — High rocky ledge",
-      "C — Under a loose tree branch"
+      "Low beach — no roof, waves reach it",
+      "High rocky ledge — solid overhang, away from loose branches",
+      "High ground — a loose branch hangs directly above"
      ],
      "answers": [
-      "B — High rocky ledge"
-     ],
-     "factClues": [
-      "A: Low beach, no roof, waves reach it.",
-      "B: High rocky ledge, solid overhang, away from loose branches.",
-      "C: High ground, but a loose branch hangs directly above.",
-      "Choose high ground, a solid roof and no loose branch overhead."
+      "High rocky ledge — solid overhang, away from loose branches"
      ],
      "fixed": true,
      "activityHints": [

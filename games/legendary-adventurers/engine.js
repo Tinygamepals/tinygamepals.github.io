@@ -14,7 +14,7 @@ function expression(text,operands,target){
  try{const a=sum();return i===tokens.length&&eq(used.sort((a,b)=>a-b),[...operands].sort((a,b)=>a-b))&&a[0]===target*a[1];}catch(_){return false;}
 }
 function score(code,guess){let exact=0;const a={},b={};for(let i=0;i<code.length;i++){if(code[i]===guess[i])exact++;else{a[code[i]]=(a[code[i]]||0)+1;b[guess[i]]=(b[guess[i]]||0)+1;}}return{exact,misplaced:Object.keys(a).reduce((n,k)=>n+Math.min(a[k],b[k]||0),0)};}
-function codes(clues){const out=[];for(let i=0;i<1000;i++){const code=String(i).padStart(3,'0');if(new Set(code).size!==3)continue;if(clues.every(c=>eq(score(code,c.guess),{exact:c.exact,misplaced:c.misplaced})))out.push(code);}return out;}
+function codes(clues,mode){const out=[];for(let i=0;i<1000;i++){const code=String(i).padStart(3,'0');if(new Set(code).size!==3)continue;if(clues.every(c=>mode==='position-only'?score(code,c.guess).exact===c.exact:eq(score(code,c.guess),{exact:c.exact,misplaced:c.misplaced})))out.push(code);}return out;}
 function magic(values){const v=values.map(Number);return v.length===9&&new Set(v).size===9&&v.every(x=>Number.isInteger(x)&&x>=1&&x<=9)&&[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]].every(line=>line.reduce((s,i)=>s+v[i],0)===15);}
 const J=typeof module!=='undefined'?require('./jug-activities.js'):root.JugActivities;
 const jug=(state,action,p)=>J.move(p,state,action),jugActions=J.actions(),shortestJug=p=>J.shortest(p);

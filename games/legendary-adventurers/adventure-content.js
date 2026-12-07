@@ -3111,49 +3111,6 @@
   ]
  },
  {
-  "id": 26,
-  "title": "Pickles’ Feather Shield",
-  "subtitle": "Build a magical shield with a feather.",
-  "icon": "⚖️",
-  "color": "#477c9d",
-  "rating": "Adventurer",
-  "tier": "Adventurer",
-  "guide": "Detective Whiskers",
-  "history": "Professor Pickles has collected moon gems, sun gems, and a feather that keeps tickling his nose. Balance the shield scale so he can protect the academy’s new seedlings.",
-  "ending": "The dragon shield opens like a gentle umbrella over the seedlings. Pickles sneezes a harmless shower of glitter.",
-  "reasoningID": "dragon-scale",
-  "scenes": [
-   {
-    "id": "dragon-scale",
-    "title": "Pickles and the Feather Shield",
-    "story": "Professor Pickles has collected moon gems, sun gems, and a feather that keeps tickling his nose. Balance the shield scale so he can protect the academy’s new seedlings.",
-    "after": "The dragon shield opens like a gentle umbrella over the seedlings. Pickles sneezes a harmless shower of glitter.",
-    "reward": 3,
-    "puzzle": {
-     "type": "reasoning",
-     "roomID": "dragon-scale"
-    },
-    "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "26:0",
-      "guide": "Detective Whiskers",
-      "instructionSequence": true
-     },
-     "solo": {},
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "26:dragon-scale",
-      "tier": "Adventurer",
-      "guide": "Detective Whiskers"
-     }
-    }
-   }
-  ]
- },
- {
   "id": 7,
   "rating": "Expert 🔥",
   "title": "The Mystery Mansion",
@@ -7435,127 +7392,426 @@
  },
  {
   "id": 38,
-  "title": "The Dragon Egg Rescue",
-  "subtitle": "Collect eggs for the dragon nursery.",
-  "icon": "🥚",
+  "title": "The Naughty Baby Dragons",
+  "subtitle": "Catch the mischievous hatchlings before bedtime.",
+  "icon": "🐉",
   "color": "#477c9d",
   "rating": "Expert 🔥",
   "tier": "Expert",
-  "guide": "Detective Whiskers",
+  "guide": "Professor Pickles",
   "history": "A dragon keeper needs warm moonstone eggs for a nursery. Trade sparks carefully to bring home as many eggs as you can. Different good trade plans may work.",
-  "ending": "The nursery has its best possible bundle of eggs. Tiny dragon snores rise from the blankets while the keeper thanks your team.",
+  "ending": "Professor Pickles whispers, “Perfectly quiet!”\n\nThen the feather lands on his nose again.\n\n“ACHOO!”\n\nAll five dragons puff out little rings of glitter.\n\nPickles looks for his glasses.\n\nThey’re sitting on top of his hat. He’s been looking through two holes in a blanket!",
   "reasoningID": "dragon-trade",
   "scenes": [
    {
+    "id": "dragon-hiding-clues",
+    "title": "Where Is Pipkin?",
+    "story": "Professor Pickles looks after five baby dragons. But today, everything is going wrong!\n\nOne dragon is wearing his glasses. Another is chewing his slippers. Two are chasing each other around the nursery.\n\nAnd the smallest dragon has disappeared!\n\n“Pipkin! Where are you?” cries Professor Pickles.\n\nHelp Pickles figure out where to look.",
+    "puzzle": {
+     "type": "inspection",
+     "fixed": true,
+     "prompt": "Where should Professor Pickles look for Pipkin? Choose the most promising place to look.",
+     "objects": [
+      {
+       "id": "basket",
+       "label": "Blanket basket",
+       "icon": "🧺",
+       "text": "The blankets are warm. There are tiny pieces of apple peel inside."
+      },
+      {
+       "id": "diary",
+       "label": "Pipkin’s diary",
+       "icon": "📓",
+       "text": "I hate cold places! I always curl up somewhere warm."
+      },
+      {
+       "id": "bench",
+       "label": "Garden bench",
+       "icon": "🪑",
+       "text": "The stone bench is cold. There are tiny pieces of apple peel underneath."
+      },
+      {
+       "id": "snacks",
+       "label": "Snack chart",
+       "icon": "🥕",
+       "text": "Pipkin loves apples. Ember loves carrots. The other dragons love crackers."
+      },
+      {
+       "id": "glasses",
+       "label": "Glasses case",
+       "icon": "👓",
+       "text": "The glasses are missing. A blue ribbon is inside."
+      },
+      {
+       "id": "cupboard",
+       "label": "Toy cupboard",
+       "icon": "🧸",
+       "text": "The sunshine has made the cupboard warm. There are cracker crumbs inside."
+      }
+     ],
+     "fields": [
+      {
+       "id": "hiding",
+       "kind": "choice",
+       "label": "The most promising hiding place",
+       "options": [
+        {
+         "id": "cupboard",
+         "label": "Toy cupboard",
+         "icon": "🧸"
+        },
+        {
+         "id": "bench",
+         "label": "Garden bench",
+         "icon": "🪑"
+        },
+        {
+         "id": "basket",
+         "label": "Blanket basket",
+         "icon": "🧺"
+        }
+       ]
+      }
+     ],
+     "answer": {
+      "hiding": "basket"
+     },
+     "hints": [
+      "Have you inspected all the objects? Find out what Pipkin likes.",
+      "Read Pipkin’s diary and the snack chart.",
+      "Compare the warmth and snack clues at each hiding place."
+     ]
+    },
+    "after": "Pipkin pops out, yawns and sneezes a little puff of glitter.\n\nMeanwhile, the other dragons have rolled all their magical warming eggs out of their beds!",
+    "reward": 0,
+    "generator": {
+     "fixed": true
+    }
+   },
+   {
     "id": "dragon-trade",
-    "title": "The Dragon Egg Rescue Shop",
-    "story": "A dragon keeper needs warm moonstone eggs for a nursery. Trade sparks carefully to bring home as many eggs as you can. Different good trade plans may work.",
-    "after": "The first puzzle is solved. Your new clue leads to the nursery’s water jug.",
+    "title": "The Warm Egg Shop",
+    "story": "The baby dragons need magical warm eggs to keep their beds cozy. These are warming stones shaped like eggs, not living dragon eggs.\n\nProfessor Pickles visits a magical shop with 17 sparks in his pocket.",
+    "after": "Pickles brings the eggs home. There is even one spare!\n\nUnfortunately, Ember thinks the spare egg is a ball and starts rolling it around the nursery.",
     "reward": 3,
     "puzzle": {
      "type": "reasoning",
      "roomID": "dragon-trade"
     },
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "38:0",
-      "guide": "Detective Whiskers",
-      "instructionSequence": true
+     "fixed": true
+    },
+    "instruction": "Trade sparks for moons, then moons for magical warm eggs. Get as many warm eggs as possible. Unused supplies are allowed.",
+    "widgetCopy": {
+     "resourceNames": {
+      "spark": "sparks",
+      "moon": "moons",
+      "egg": "warm eggs"
      },
-     "solo": {},
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "38:dragon-trade",
-      "tier": "Expert",
-      "guide": "Detective Whiskers"
-     }
+     "eggName": "warm egg"
     }
+   },
+   {
+    "id": "dragon-scale",
+    "title": "The Feather Shield",
+    "story": "The baby dragons are throwing their toys everywhere!\n\nPickles needs to open a magical shield above the nursery. To activate it, the scales must balance.",
+    "after": "The shield opens just in time to catch the rolling egg.\n\nBut a loose feather floats down and lands on Pickles’ nose.\n\n“ACHOO!”\n\nThe dragons laugh and race into the bathroom.",
+    "reward": 3,
+    "puzzle": {
+     "type": "reasoning",
+     "roomID": "dragon-scale"
+    },
+    "generator": {
+     "fixed": true
+    },
+    "instruction": "Use the balance rules to work out how many feathers balance two suns and one moon."
    },
    {
     "id": "dragon-trade-followup-1",
-    "title": "The nursery’s water jug",
-    "story": "Measure four litres of pretend warm water for the dragon nursery.",
-    "after": "That challenge is complete. One more clue is waiting.",
-    "authored": true,
-    "reward": 0,
+    "title": "The Magical Bubble Bath",
+    "story": "The baby dragons love bubble baths. But the magical bubble maker only works when water arrives from all three tanks at the same time.",
     "puzzle": {
-     "type": "jug",
-     "prompt": "Measure exactly 4 litres in the big 5-litre jug using the small 3-litre jug. Fill, empty or pour with the buttons.",
-     "solution": "Fill A, pour A to B, empty B, pour A to B, fill A, pour A to B",
-     "hints": [
-      "Create a useful leftover.",
-      "Think about empty space as well as water."
-     ]
+     "type": "water-sync",
+     "fixed": true,
+     "prompt": "Water travels one marked section every beat. Choose when to open each tank so that all three streams arrive together.",
+     "pipes": [
+      {
+       "id": "A",
+       "path": [
+        [
+         0,
+         3
+        ],
+        [
+         1,
+         3
+        ],
+        [
+         1,
+         4
+        ],
+        [
+         2,
+         4
+        ],
+        [
+         2,
+         5
+        ],
+        [
+         3,
+         5
+        ],
+        [
+         3,
+         6
+        ],
+        [
+         4,
+         6
+        ],
+        [
+         5,
+         6
+        ]
+       ]
+      },
+      {
+       "id": "B",
+       "path": [
+        [
+         5,
+         1
+        ],
+        [
+         5,
+         2
+        ],
+        [
+         5,
+         3
+        ],
+        [
+         5,
+         4
+        ],
+        [
+         5,
+         5
+        ],
+        [
+         5,
+         6
+        ]
+       ]
+      },
+      {
+       "id": "C",
+       "path": [
+        [
+         8,
+         6
+        ],
+        [
+         7,
+         6
+        ],
+        [
+         6,
+         6
+        ],
+        [
+         5,
+         6
+        ]
+       ]
+      }
+     ],
+     "releaseRange": [
+      1,
+      6
+     ],
+     "activityHints": [
+      "Count how many sections the water must travel through in each pipe.",
+      "Which tank needs to release its water first?",
+      "Water in a shorter pipe must start later if it is to arrive at the same time."
+     ],
+     "engineLabel": "Bubble maker",
+     "engineIcon": "🫧"
     },
+    "after": "The machine produces hundreds of bubbles.\n\nOne dragon disappears inside an enormous bubble and floats gently toward the ceiling.\n\n“Bath time is over!” cries Pickles.",
+    "reward": 0,
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "38:1",
-      "guide": "Detective Whiskers",
-      "instructionSequence": true
-     },
-     "solo": {},
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "38:dragon-trade-followup-1",
-      "tier": "Expert",
-      "guide": "Detective Whiskers"
-     }
-    }
+     "fixed": true
+    },
+    "stateVersion": 2
    },
    {
     "id": "dragon-trade-followup-2",
-    "title": "The nursery number lock",
-    "story": "Use the three number cards once each to open the blanket cupboard.",
-    "after": "The nursery has its best possible bundle of eggs. Tiny dragon snores rise from the blankets while the keeper thanks your team.",
-    "authored": true,
-    "reward": 0,
+    "title": "The Magical Blanket Cupboard",
+    "story": "The dragons are finally clean. Now they need their blankets.\n\nBut the cupboard has six magical lights and four switches. Every switch changes several lights at once.",
     "puzzle": {
-     "type": "expression",
+     "type": "linked-switches",
      "fixed": true,
-     "prompt": "Use 2, 3, 4 once each to make 14. You may use +, −, ×, ÷ and brackets.",
-     "operands": [
-      2,
-      3,
-      4
+     "prompt": "Turn on all six lights to open the cupboard.",
+     "initial": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      false
      ],
-     "target": 14,
-     "solution": "3*4+2",
-     "hints": [
-      "Try different operation orders.",
-      "Work backward from the target."
+     "target": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "switches": [
+      {
+       "id": "A",
+       "affects": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "id": "B",
+       "affects": [
+        1,
+        2,
+        3
+       ]
+      },
+      {
+       "id": "C",
+       "affects": [
+        2,
+        3,
+        4
+       ]
+      },
+      {
+       "id": "D",
+       "affects": [
+        0,
+        4,
+        5
+       ]
+      }
+     ],
+     "activityHints": [
+      "Look for a light that only one switch can change.",
+      "If that light is off, think about which switch you need to press.",
+      "After choosing a switch, check how it affects the other lights."
+     ],
+     "closedText": "🗄️ The blanket cupboard is closed.",
+     "openText": "🧺 The blanket cupboard is open!"
+    },
+    "after": "The cupboard bursts open, and five colorful blankets fall directly onto Professor Pickles’ head.\n\n“Where did everybody go?” he asks from underneath the blankets.",
+    "reward": 0,
+    "generator": {
+     "fixed": true
+    },
+    "stateVersion": 2
+   },
+   {
+    "id": "dragon-bedrooms",
+    "title": "Five Sleepy Dragons",
+    "story": "Each dragon wants a particular bed. Help Professor Pickles put everyone in the right place.",
+    "puzzle": {
+     "type": "small-assignment",
+     "fixed": true,
+     "activityVersion": 1,
+     "layout": "slots",
+     "spaceLayout": "row",
+     "paletteHeading": "Baby dragons",
+     "paletteLabel": "Choose a baby dragon",
+     "spacesHeading": "Beds, left to right",
+     "spaces": [
+      "Red",
+      "Blue",
+      "Green",
+      "Yellow",
+      "Purple"
+     ],
+     "spaceColors": [
+      "#e9aaa4",
+      "#9fc8ef",
+      "#a8d6b3",
+      "#f5dc91",
+      "#c8afe9"
+     ],
+     "spaceIcon": "🛏️",
+     "pieces": [
+      {
+       "id": "pipkin",
+       "label": "Pipkin",
+       "icon": "dragon",
+       "color": "#58b4a4",
+       "feature": "star"
+      },
+      {
+       "id": "ember",
+       "label": "Ember",
+       "icon": "dragon",
+       "color": "#e6a061",
+       "feature": "flame"
+      },
+      {
+       "id": "dot",
+       "label": "Dot",
+       "icon": "dragon",
+       "color": "#b29cda",
+       "feature": "dots"
+      },
+      {
+       "id": "noodle",
+       "label": "Noodle",
+       "icon": "dragon",
+       "color": "#a1bc62",
+       "feature": "stripes"
+      },
+      {
+       "id": "flick",
+       "label": "Flick",
+       "icon": "dragon",
+       "color": "#78aedd",
+       "feature": "wings"
+      }
+     ],
+     "placementInstruction": "Choose a dragon, then tap its bed. The beds stay in one line, from red on the left to purple on the right. Swipe the bed row if needed.",
+     "factClues": [
+      "Pipkin sleeps in the bed farthest to the left.",
+      "Dot sleeps in the green bed.",
+      "Ember sleeps immediately to the left of Dot.",
+      "Noodle does not like the purple bed."
+     ],
+     "answer": [
+      "pipkin",
+      "ember",
+      "dot",
+      "noodle",
+      "flick"
+     ],
+     "activityHints": [
+      "Start with the clues that tell you an exact bed.",
+      "Which two dragons need to sleep next to each other?",
+      "Look at the two remaining beds and Noodle’s preference."
      ]
     },
+    "after": "All five baby dragons finally fall asleep.",
+    "reward": 0,
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "38:2",
-      "guide": "Detective Whiskers",
-      "instructionSequence": true
-     },
-     "solo": {},
-     "variation": {
-      "family": "variety",
-      "kind": "tiles",
-      "namespace": "38:dragon-trade-followup-2",
-      "tier": "Expert",
-      "level": 2
-     },
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "38:dragon-trade-followup-2",
-      "tier": "Expert",
-      "guide": "Detective Whiskers"
-     }
+     "fixed": true
     }
    }
-  ]
+  ],
+  "storySequence": true
  },
  {
   "id": 16,

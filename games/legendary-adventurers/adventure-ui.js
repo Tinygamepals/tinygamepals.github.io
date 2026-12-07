@@ -8,7 +8,7 @@ const labels={
 };
 const label=text=>labels[text]||text;
 const copy=text=>Object.entries(labels).reduce((value,[from,to])=>from===to?value:value.replaceAll(from,to),String(text||''));
-const wide=new Set(['small-assignment','grouped-choice','tile-fit','layer-lift','tower-view','score-path','maze','grid','rotation','escape-balance','escape-digital','escape-wheel','escape-shoes','escape-cipher','escape-punch','tile_placement','partition','reflection','weighted_path','restricted_navigation','layer_order','top_view','balance','sequential_transform','coordinate_decode','fold_unfold','graph_coloring','domino_chain','cycle_prediction','voxel_reconstruction','constraint_assignment','latin_grid','set_deduction']);
+const wide=new Set(['water-sync','linked-switches','small-assignment','grouped-choice','tile-fit','layer-lift','tower-view','score-path','maze','grid','rotation','escape-balance','escape-digital','escape-wheel','escape-shoes','escape-cipher','escape-punch','tile_placement','partition','reflection','weighted_path','restricted_navigation','layer_order','top_view','balance','sequential_transform','coordinate_decode','fold_unfold','graph_coloring','domino_chain','cycle_prediction','voxel_reconstruction','constraint_assignment','latin_grid','set_deduction']);
 function layout(element,puzzle){element.className='adventure-layout'+(wide.has(puzzle.mechanic||puzzle.type)?' adventure-layout--wide':'');}
 let formSequence=0;
 const parent=node=>node.parentNode||node.parent;

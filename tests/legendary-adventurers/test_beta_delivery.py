@@ -35,10 +35,10 @@ class BetaDeliveryTests(unittest.TestCase):
         for width in [390]:
             p.goto(self.base+'#home');p.evaluate('localStorage.clear()');p.goto('about:blank');p.set_viewport_size({'width':width,'height':844 if width==390 else 1024});p.goto(self.base+'#adventure-22')
             expect(p.locator('#sceneTitle')).to_have_text('The Mixed-Up Packages');self.assert_layout()
-            self.assertNotIn('duck race Sunday',p.locator('#puzzleControls').inner_text())
+            self.assertNotIn('duck race is Sunday',p.locator('#puzzleControls').inner_text())
             p.locator('[data-inspect="notebook"]').tap();p.locator('[data-evidence-choice="red"]').tap();p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
             p.reload();expect(p.locator('[data-evidence-choice="red"]')).to_have_attribute('aria-pressed','true');expect(p.locator('.inspection-evidence')).to_contain_text('Blue shed')
-            p.locator('#readAloud').tap();self.assertIn('Blue shed',p.evaluate('window.hostText'));self.assertNotIn('duck race Sunday',p.evaluate('window.hostText'));p.locator('#readAloud').tap()
+            p.locator('#readAloud').tap();self.assertIn('Blue shed',p.evaluate('window.hostText'));self.assertNotIn('duck race is Sunday',p.evaluate('window.hostText'));p.locator('#readAloud').tap()
             self.solve_followup()
             for index in range(1,7):
                 expect(p.locator('#completionScreen')).not_to_be_visible();self.assert_layout()

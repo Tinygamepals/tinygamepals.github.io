@@ -4734,7 +4734,7 @@
   "rating": "Explorer",
   "guide": "Nia the astronaut mouse",
   "history": "Deliver the moon mail and help a homesick robot feel welcome.",
-  "ending": "Every moon letter reaches its home. The homesick robot finds a drawing from a friend, and Nia gives your team a rocket-shaped stamp.",
+  "ending": "Every moon letter reaches its home. The robot opens its friend’s reply.\n\n“Found Nia’s moon boot! We’re using it as a flowerpot. The moon daisies love it.”\n\nNia looks down at her sock. “Could they post it back before lunch?”",
   "scenes": [
    {
     "id": "mailbags",
@@ -4887,94 +4887,99 @@
    },
    {
     "id": "friend",
-    "title": "A lonely little robot",
-    "story": "The last parcel has no address. Inside is a note: “I miss my friends.” The robot looks down at its wheels.",
+    "title": "The Moonbeam Relay",
+    "story": "The little robot has a letter for its friend, but the transmitter cannot reach the satellite directly. Nia finds two adjustable reflectors.\n\n“While we’re looking,” she says, “has anyone seen my other moon boot?”",
     "reward": 2,
     "puzzle": {
-     "type": "choice",
-     "prompt": "How can your team help?",
-     "options": [
-      "Invite the robot to deliver mail with you",
-      "Leave without the robot"
+     "type": "reflector-relay",
+     "fixed": true,
+     "prompt": "Turn the reflectors, then test the beam. Send the transmitter’s signal to the receiver.",
+     "width": 5,
+     "height": 5,
+     "source": [
+      0,
+      3
      ],
-     "answers": [
-      "Invite the robot to deliver mail with you"
+     "direction": [
+      1,
+      0
      ],
-     "hints": [
-      "A lonely friend needs company.",
-      "Invite the robot along."
+     "receiver": [
+      4,
+      1
      ],
-     "solution": "Invite the robot to deliver mail with you"
+     "reflectors": [
+      {
+       "id": "lower",
+       "position": [
+        2,
+        3
+       ],
+       "initial": "\\"
+      },
+      {
+       "id": "upper",
+       "position": [
+        2,
+        1
+       ],
+       "initial": "\\"
+      }
+     ],
+     "activityHints": [
+      "Think about where each diagonal sends a beam coming from the left.",
+      "Follow the beam one straight section at a time.",
+      "The first reflector needs to send the beam toward the other reflector."
+     ]
     },
-    "after": "The robot helps you find the last address.",
+    "after": "The beam reaches the satellite. The robot slides its letter into the transmitter.\n\n“Ready for the next shared signal!”",
     "authored": true,
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "9:3",
-      "guide": "Nia the astronaut mouse",
-      "instructionSequence": true
-     },
-     "solo": {},
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "9:friend",
-      "tier": "Explorer",
-      "guide": "Nia the astronaut mouse"
-     }
-    }
+     "fixed": true
+    },
+    "stateVersion": 2
    },
    {
     "id": "launch",
-    "title": "A stamp of friendship",
-    "story": "Nia invites you to design a stamp for the next moon mission.",
+    "title": "Synchronize the Satellites",
+    "story": "Both satellites sent a startup test together at beat 1. Now they must send the robot’s letter together on their next shared transmission.",
     "reward": 2,
     "puzzle": {
-     "type": "physical",
-     "prompt": "Make a celebration together. Small gestures, drawings, and solo pretend friends all count.",
-     "tasks": [
-      "Draw a space stamp or make a rocket shape with your hands.",
-      "Pretend to deliver a letter to a teammate or imaginary friend.",
-      "Say or draw a kind message for the homesick robot."
+     "type": "periodic-sync",
+     "fixed": true,
+     "prompt": "After their first simultaneous transmission, at which beat will the satellites next transmit together? Predict the beat, then run the signals.",
+     "answerLabel": "Next shared beat",
+     "afterBeat": 1,
+     "signals": [
+      {
+       "id": "A",
+       "label": "Satellite A",
+       "icon": "🛰️",
+       "color": "#3f8dab",
+       "first": 1,
+       "interval": 3
+      },
+      {
+       "id": "B",
+       "label": "Satellite B",
+       "icon": "🛰️",
+       "color": "#9970ba",
+       "first": 1,
+       "interval": 4
+      }
      ],
-     "hints": [
-      "Stay seated if you prefer. Small hand movements count.",
-      "Work together, or act both parts if you are playing alone."
-     ],
-     "solution": "Check each task when everyone has tried it."
+     "activityHints": [
+      "Start at each satellite’s first beat and make jumps of its interval.",
+      "Look for a beat that appears in both patterns.",
+      "Their opening transmission was just a test. You need the next shared beat after that."
+     ]
     },
-    "after": "Your friendship stamp is ready for takeoff.",
+    "after": "The satellites send together. The robot’s letter reaches its friend!\n\nA reply arrives: “About Nia’s missing moon boot…”",
     "authored": true,
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "9:4",
-      "guide": "Nia the astronaut mouse",
-      "instructionSequence": true
-     },
-     "solo": {
-      "namespace": "9:launch",
-      "kind": "reflection",
-      "reflection": [
-       "Choose or write a friendly message for the homesick robot’s space letter.",
-       [
-        "You have a friend here.",
-        "Come deliver moon letters with me.",
-        "Let’s make a space picture together."
-       ]
-      ]
-     },
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "9:launch",
-      "tier": "Explorer",
-      "guide": "Nia the astronaut mouse"
-     }
-    }
+     "fixed": true
+    },
+    "stateVersion": 2
    }
   ]
  },
@@ -5879,53 +5884,65 @@
    },
    {
     "id": "welcome",
-    "title": "A very cozy welcome",
-    "story": "Give your rescue team a cozy, pretend café welcome.",
+    "title": "The Last Delivery",
+    "story": "Pip reaches the delivery station with one final parcel. The seal family needs it before their snow café opens.",
     "reward": 2,
     "puzzle": {
-     "type": "physical",
-     "prompt": "Make a celebration together. Small gestures, drawings, and solo pretend friends all count.",
-     "tasks": [
-      "Pretend to serve warm cocoa. No real hot drinks needed.",
-      "Draw a welcome sign or wave to the seal family.",
-      "Each explorer shares a kind welcome. Solo: try two."
+     "type": "timetable",
+     "fixed": true,
+     "prompt": "Which sled should Pip take?",
+     "readyAt": 600,
+     "deadline": 630,
+     "columns": [
+      {
+       "key": "label",
+       "label": "Sled"
+      },
+      {
+       "key": "departure",
+       "label": "Departure"
+      },
+      {
+       "key": "arrival",
+       "label": "Arrival"
+      }
      ],
-     "hints": [
-      "Stay seated if you prefer. Small hand movements count.",
-      "Work together, or act both parts if you are playing alone."
+     "rows": [
+      {
+       "id": "A",
+       "label": "A",
+       "departure": 595,
+       "arrival": 615
+      },
+      {
+       "id": "B",
+       "label": "B",
+       "departure": 605,
+       "arrival": 625
+      },
+      {
+       "id": "C",
+       "label": "C",
+       "departure": 610,
+       "arrival": 635
+      }
      ],
-     "solution": "Check each task when everyone has tried it."
+     "factClues": [
+      "Pip reaches the station at 10:00 AM.",
+      "The parcel must arrive before 10:30 AM."
+     ],
+     "activityHints": [
+      "Pip cannot catch a sled that has already left.",
+      "Compare the arrival times with the café’s opening time.",
+      "The chosen sled must fit both time requirements."
+     ]
     },
-    "after": "Pip hangs your team badge over the café door.",
+    "after": "The final parcel arrives before the café opens. The seal family waves Pip inside, where cocoa is already waiting.",
     "authored": true,
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "11:4",
-      "guide": "Pip the penguin postmaster",
-      "instructionSequence": true
-     },
-     "solo": {
-      "namespace": "11:welcome",
-      "kind": "reflection",
-      "reflection": [
-       "Choose or write a cozy welcome for the seal family.",
-       [
-        "Welcome to our cozy café!",
-        "There is room for you here.",
-        "Let’s share some pretend cocoa."
-       ]
-      ]
-     },
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "11:welcome",
-      "tier": "Explorer",
-      "guide": "Pip the penguin postmaster"
-     }
-    }
+     "fixed": true
+    },
+    "stateVersion": 2
    }
   ]
  },
@@ -8203,7 +8220,7 @@
   "rating": "Expert 🔥",
   "guide": "Conductor Pearl the seahorse",
   "history": "Repair the underwater train route and bring every passenger home.",
-  "ending": "The Coral Express reaches every station. Pearl gives your team lifetime pretend tickets and an extra-long bubble whistle.",
+  "ending": "Pearl opens the enormous suitcase.\n\nOne tiny sandwich sits on a velvet cushion.\n\n“It needed the legroom,” explains the passenger.",
   "scenes": [
    {
     "id": "tickets",
@@ -8466,53 +8483,81 @@
    },
    {
     "id": "welcome",
-    "title": "The last station",
-    "story": "Give the arriving passengers a kind station welcome.",
+    "title": "The Missing Connecting Train",
+    "story": "One passenger still needs a connecting train. They stagger along with an enormous suitcase.\n\n“That case needs its own ticket!” says Pearl.",
     "reward": 4,
     "puzzle": {
-     "type": "physical",
-     "prompt": "Make a celebration together. Small gestures, drawings, and solo pretend friends all count.",
-     "tasks": [
-      "Make a friendly pretend station announcement, spoken or written.",
-      "Help an imaginary passenger carry a suitcase with a gesture or story.",
-      "Wave every passenger home."
+     "type": "timetable",
+     "fixed": true,
+     "prompt": "Which train should the passenger take?",
+     "readyAt": 540,
+     "deadline": 580,
+     "requiredPlatform": 2,
+     "columns": [
+      {
+       "key": "label",
+       "label": "Train"
+      },
+      {
+       "key": "departure",
+       "label": "Departure"
+      },
+      {
+       "key": "duration",
+       "label": "Duration"
+      },
+      {
+       "key": "platform",
+       "label": "Platform"
+      }
      ],
-     "hints": [
-      "Stay seated if you prefer. Small hand movements count.",
-      "Work together, or act both parts if you are playing alone."
+     "rows": [
+      {
+       "id": "Dolphin",
+       "label": "Dolphin",
+       "departure": 545,
+       "duration": 25,
+       "platform": 2
+      },
+      {
+       "id": "Octopus",
+       "label": "Octopus",
+       "departure": 535,
+       "duration": 30,
+       "platform": 2
+      },
+      {
+       "id": "Turtle",
+       "label": "Turtle",
+       "departure": 550,
+       "duration": 35,
+       "platform": 2
+      },
+      {
+       "id": "Fish",
+       "label": "Fish",
+       "departure": 555,
+       "duration": 15,
+       "platform": 3
+      }
      ],
-     "solution": "Check each task when everyone has tried it."
+     "factClues": [
+      "The passenger reaches the station at 9:00 AM.",
+      "The train must leave from Platform 2.",
+      "The passenger must arrive before 9:40 AM."
+     ],
+     "activityHints": [
+      "First compare the departure times with the passenger’s arrival at the station.",
+      "The platform number matters as well as the times.",
+      "Add each journey’s duration to its departure time, then check all three requirements."
+     ]
     },
-    "after": "The last passenger is home before the seaweed soup cools.",
+    "after": "The connecting train carries the passenger safely onward. Pearl finally gets a chance to look inside that enormous suitcase.",
     "authored": true,
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "16:4",
-      "guide": "Conductor Pearl the seahorse",
-      "instructionSequence": true
-     },
-     "solo": {
-      "namespace": "16:welcome",
-      "kind": "reflection",
-      "reflection": [
-       "Choose or write a friendly station announcement for the arriving passengers.",
-       [
-        "Welcome home, everyone!",
-        "The Coral Express has arrived safely.",
-        "Please help the smallest passenger find a seat."
-       ]
-      ]
-     },
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "16:welcome",
-      "tier": "Expert",
-      "guide": "Conductor Pearl the seahorse"
-     }
-    }
+     "fixed": true
+    },
+    "stateVersion": 2
    }
   ]
  },
@@ -9270,7 +9315,7 @@
   "rating": "Legendary 🔥🔥",
   "guide": "Nova the astronomer fox",
   "history": "Restore the observatory and send a welcoming light to a lost star.",
-  "ending": "The lost star finds its constellation. Nova names a new pattern in the sky “The Helping Hands,” after your team.",
+  "ending": "The complete constellation looks like a fox wearing enormous pajamas.\n\nNova adjusts her telescope. “Those are my pajamas!”\n\nShe asks the sky to keep that part quiet.",
   "scenes": [
    {
     "id": "square",
@@ -9504,53 +9549,53 @@
    },
    {
     "id": "signal",
-    "title": "A light that says welcome",
-    "story": "Invent a safe, pretend signal that tells the lost star it has friends.",
+    "title": "The Flashing Stars",
+    "story": "Yellow, Blue and Purple are guiding the lost star home. Their lights follow different patterns.\n\nWhen all three shine together, the lost star will recognize its constellation.",
     "reward": 4,
     "puzzle": {
-     "type": "physical",
-     "prompt": "Make a celebration together. Small gestures, drawings, and solo pretend friends all count.",
-     "tasks": [
-      "Draw a constellation or make one with your hands.",
-      "Invent a safe, pretend welcome signal. No real flashing lights needed.",
-      "Each explorer names one team idea that helped. Solo: name two."
+     "type": "periodic-sync",
+     "fixed": true,
+     "prompt": "At which beat will all three stars flash together for the first time? Predict the beat, then run the lights.",
+     "answerLabel": "First shared beat",
+     "afterBeat": 0,
+     "signals": [
+      {
+       "id": "yellow",
+       "label": "Yellow",
+       "icon": "★",
+       "color": "#b18819",
+       "first": 1,
+       "interval": 3
+      },
+      {
+       "id": "blue",
+       "label": "Blue",
+       "icon": "★",
+       "color": "#397cad",
+       "first": 2,
+       "interval": 4
+      },
+      {
+       "id": "purple",
+       "label": "Purple",
+       "icon": "★",
+       "color": "#8a59ae",
+       "first": 2,
+       "interval": 5
+      }
      ],
-     "hints": [
-      "Stay seated if you prefer. Small hand movements count.",
-      "Work together, or act both parts if you are playing alone."
-     ],
-     "solution": "Check each task when everyone has tried it."
+     "activityHints": [
+      "Begin with each star’s first flash, then use its interval to find later flashes.",
+      "Look for a beat shared by all three patterns, not just two.",
+      "Remember that Blue and Purple start later than Yellow."
+     ]
     },
-    "after": "Your signal reaches the star’s constellation.",
+    "after": "All three stars shine together. The lost star spots its home and slips back into the constellation.",
     "authored": true,
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "18:4",
-      "guide": "Nova the astronomer fox",
-      "instructionSequence": true
-     },
-     "solo": {
-      "namespace": "18:signal",
-      "kind": "reflection",
-      "reflection": [
-       "Choose or write a message to welcome the lost star.",
-       [
-        "You belong in our sky.",
-        "Follow our friendly constellation home.",
-        "We saved a bright place for you."
-       ]
-      ]
-     },
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "18:signal",
-      "tier": "Legendary",
-      "guide": "Nova the astronomer fox"
-     }
-    }
+     "fixed": true
+    },
+    "stateVersion": 2
    }
   ]
  },

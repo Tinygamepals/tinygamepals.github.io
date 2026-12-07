@@ -2017,44 +2017,84 @@
    },
    {
     "id": "dragon",
-    "title": "A dragon needs a friend",
-    "story": "The sea dragon is lonely and tangled in a ribbon of magic.",
+    "title": "The Broken Rescue Rune",
+    "story": "A sea dragon is trapped in a magical ribbon. Three broken stones hold the rune that can release it.\n\nCoral lays the fragments beside the ribbon’s number lock.",
     "reward": 1,
     "puzzle": {
-     "type": "choice",
-     "prompt": "How will you help?",
-     "options": [
-      "Offer help and untangle it",
-      "Swim away"
+     "type": "fragment-assembly",
+     "fixed": true,
+     "prompt": "Rotate the three stone fragments and rebuild the rune in the frame. What number does it reveal?",
+     "columns": 1,
+     "rows": 3,
+     "pieces": [
+      {
+       "id": "A",
+       "label": "Stone A",
+       "pixels": [
+        "....##...",
+        "...##....",
+        "..##....."
+       ]
+      },
+      {
+       "id": "B",
+       "label": "Stone B",
+       "pixels": [
+        ".##......",
+        ".##......",
+        "........."
+       ]
+      },
+      {
+       "id": "C",
+       "label": "Stone C",
+       "pixels": [
+        ".#######.",
+        "......##.",
+        ".....##.."
+       ]
+      }
      ],
-     "answers": [
-      "Offer help and untangle it"
+     "initialTurns": {
+      "A": 2,
+      "B": 0,
+      "C": 2
+     },
+     "targetRows": [
+      ".#######.",
+      "......##.",
+      ".....##..",
+      "....##...",
+      "...##....",
+      "..##.....",
+      ".##......",
+      ".##......",
+      "........."
      ],
-     "hints": [
-      "The dragon needs kindness.",
-      "Stay and help."
+     "answer": "7",
+     "answerMode": "numeric",
+     "answerLabel": "Rune number",
+     "colors": {
+      "#": "#264e58"
+     },
+     "activityHints": [
+      "Look for marks that continue across two stone edges.",
+      "Try matching the long strokes before the short ones.",
+      "Look at the whole rebuilt rune rather than one fragment."
      ],
-     "solution": "Offer help and untangle it"
+     "tileWidth": 9,
+     "tileHeight": 3,
+     "allowedTurns": [
+      0,
+      2
+     ]
     },
-    "after": "The dragon gently carries the city to sunlight.",
+    "after": "The ribbon unravels. The freed dragon snorts happily—and blows an enormous bubble around itself!\n\nIt carries the city toward sunlight, bubble and all.",
     "authored": true,
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "4:3",
-      "guide": "Coral the octopus",
-      "instructionSequence": false
-     },
-     "solo": {},
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "4:dragon",
-      "tier": "Explorer",
-      "guide": "Coral the octopus"
-     }
-    }
+     "fixed": true
+    },
+    "stateVersion": 2
    }
   ]
  },
@@ -3414,45 +3454,167 @@
    },
    {
     "id": "pedestal",
-    "title": "The curse breaker",
-    "story": "Pedestal A says “Free everyone.” B says “Keep the curse.” C says “Try another day.”",
+    "title": "The Hidden Painting",
+    "story": "Madame Sparkle cannot remember which pedestal breaks the curse. Her painting names it—but the picture has fallen into six fragments.\n\nWhiskers puts down his tuna fork. “Art first. Lunch immediately afterwards.”",
     "reward": 2,
     "puzzle": {
-     "type": "choice",
-     "prompt": "Where should the diamond go?",
-     "options": [
-      "A",
-      "B",
-      "C"
+     "type": "fragment-assembly",
+     "fixed": true,
+     "prompt": "Rebuild Madame Sparkle’s painting. Its hidden letter identifies the curse-breaking pedestal. Then choose that pedestal.",
+     "columns": 3,
+     "rows": 2,
+     "tileSize": 8,
+     "pieces": [
+      {
+       "id": "A",
+       "label": "Fragment A",
+       "pixels": [
+        "iibbbbbb",
+        "bbibbbbb",
+        "bbbibbbb",
+        "tttitttt",
+        "ttittttt",
+        "iitttttt",
+        "tttttttt",
+        "ffffffff"
+       ]
+      },
+      {
+       "id": "B",
+       "label": "Fragment B",
+       "pixels": [
+        "ffffffff",
+        "bbbbbbbb",
+        "bbbbbbbm",
+        "bbbbbbmm",
+        "iibbbbmm",
+        "bbibbbmm",
+        "bbbibbmm",
+        "bbibbbbm"
+       ]
+      },
+      {
+       "id": "C",
+       "label": "Fragment C",
+       "pixels": [
+        "bbbbggbf",
+        "bbbbggbf",
+        "bbbbggbf",
+        "ttttggtf",
+        "ttttggtf",
+        "ttttggtf",
+        "ttttggtf",
+        "ffffffff"
+       ]
+      },
+      {
+       "id": "D",
+       "label": "Fragment D",
+       "pixels": [
+        "ffffffff",
+        "fbrrbbbb",
+        "fbrrbbbb",
+        "fbrrbbbb",
+        "fbrrbiii",
+        "fbrrbibb",
+        "fbrrbibb",
+        "fbrrbibb"
+       ]
+      },
+      {
+       "id": "E",
+       "label": "Fragment E",
+       "pixels": [
+        "fbrrbiii",
+        "fbrrbibb",
+        "fbrrbibb",
+        "ftrrtitt",
+        "ftrrtitt",
+        "ftrrtiii",
+        "ftrrtttt",
+        "ffffffff"
+       ]
+      },
+      {
+       "id": "F",
+       "label": "Fragment F",
+       "pixels": [
+        "ffffffff",
+        "bbbbggbf",
+        "bbbbggbf",
+        "bbbbggbf",
+        "bbbbggbf",
+        "bbbbggbf",
+        "mbbbggbf",
+        "mmmmggbf"
+       ]
+      }
      ],
-     "answers": [
-      "A"
+     "initialTurns": {
+      "A": 1,
+      "B": 2,
+      "C": 3,
+      "D": 1,
+      "E": 3,
+      "F": 2
+     },
+     "targetRows": [
+      "ffffffffffffffffffffffff",
+      "fbrrbbbbbbbbbbbbbbbbggbf",
+      "fbrrbbbbbbbbbbbmbbbbggbf",
+      "fbrrbbbbbbbbbbmmbbbbggbf",
+      "fbrrbiiiiibbbbmmbbbbggbf",
+      "fbrrbibbbbibbbmmbbbbggbf",
+      "fbrrbibbbbbibbmmmbbbggbf",
+      "fbrrbibbbbibbbbmmmmmggbf",
+      "fbrrbiiiiibbbbbbbbbbggbf",
+      "fbrrbibbbbibbbbbbbbbggbf",
+      "fbrrbibbbbbibbbbbbbbggbf",
+      "ftrrtitttttittttttttggtf",
+      "ftrrtittttitttttttttggtf",
+      "ftrrtiiiiittttttttttggtf",
+      "ftrrttttttttttttttttggtf",
+      "ffffffffffffffffffffffff"
      ],
-     "hints": [
-      "Choose the promise to help everyone.",
-      "A frees everyone."
+     "answer": "B",
+     "responseOptions": [
+      {
+       "id": "A",
+       "label": "Pedestal A",
+       "icon": "🏛️"
+      },
+      {
+       "id": "B",
+       "label": "Pedestal B",
+       "icon": "🏛️"
+      },
+      {
+       "id": "C",
+       "label": "Pedestal C",
+       "icon": "🏛️"
+      }
      ],
-     "solution": "A"
+     "colors": {
+      "b": "#d5e8f0",
+      "t": "#e8d5b5",
+      "r": "#d98a94",
+      "g": "#80aa96",
+      "f": "#94704e",
+      "m": "#eecb58",
+      "i": "#203845"
+     },
+     "activityHints": [
+      "Start with frame edges and the curtains.",
+      "Look for parts of the picture that continue across a cut.",
+      "Read the mark in the rebuilt painting before choosing a pedestal."
+     ]
     },
-    "after": "The guardian opens a magical hotel.",
+    "after": "The diamond flashes on the named pedestal. The curse breaks, and the guardian opens a magical hotel.",
     "authored": true,
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "7:5",
-      "guide": "Detective Whiskers",
-      "instructionSequence": false
-     },
-     "solo": {},
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "7:pedestal",
-      "tier": "Expert",
-      "guide": "Detective Whiskers"
-     }
-    }
+     "fixed": true
+    },
+    "stateVersion": 2
    },
    {
     "id": "charades",
@@ -8391,66 +8553,151 @@
    },
    {
     "id": "crystal-reactor-followup-2",
-    "title": "The harbor signal code",
-    "story": "Send the boat a three-digit signal that matches every clue.",
-    "after": "The lighthouse shines at just the right strength. The keeper’s hat stays ordinary, which is exactly how the keeper likes it.",
+    "title": "The Broken Lighthouse Lens",
+    "story": "The lighthouse lens has split into three transparent layers. Each carries only part of an activation code.\n\n“Some assembly required,” reads a very unhelpful label.",
+    "after": "The lens clicks into place. The activation code wakes the lighthouse, and its beam guides the waiting boat safely home.",
     "authored": true,
     "reward": 0,
     "puzzle": {
-     "type": "code",
-     "prompt": "Decode the three-digit signal. Digits do not repeat and zero may be first. Every clue gives all of its matching digits.",
-     "answer": "042",
-     "clues": [
+     "type": "transparent-overlay",
+     "fixed": true,
+     "prompt": "Rotate and stack all three transparent lenses in the frame. Read the activation code that their markings reveal, then enter it. Transparent layers can be stacked in any order.",
+     "pieces": [
       {
-       "guess": "682",
-       "exact": 1,
-       "misplaced": 0
+       "id": "A",
+       "label": "Lens A",
+       "pixels": [
+        ".......................",
+        ".......................",
+        ".......................",
+        ".......................",
+        ".......................",
+        ".......................",
+        ".......................",
+        ".......................",
+        "..#...............#....",
+        ".....#...............#.",
+        ".............#.........",
+        "...#.......#...........",
+        ".............#.........",
+        ".............#.........",
+        "...#...................",
+        ".......................",
+        ".......................",
+        ".......................",
+        ".......................",
+        ".......................",
+        ".......................",
+        ".......................",
+        "......................."
+       ]
       },
       {
-       "guess": "614",
-       "exact": 0,
-       "misplaced": 1
+       "id": "B",
+       "label": "Lens B",
+       "pixels": [
+        ".......................",
+        ".......................",
+        ".......................",
+        ".......................",
+        ".......................",
+        ".......................",
+        ".......................",
+        ".......................",
+        "...#...............#...",
+        ".........#.............",
+        ".....#...............#.",
+        "....#.......#..........",
+        ".....................#.",
+        ".....................#.",
+        "....#..................",
+        ".......................",
+        ".......................",
+        ".......................",
+        ".......................",
+        ".......................",
+        ".......................",
+        ".......................",
+        "......................."
+       ]
       },
       {
-       "guess": "206",
-       "exact": 0,
-       "misplaced": 2
-      },
-      {
-       "guess": "738",
-       "exact": 0,
-       "misplaced": 0
-      },
-      {
-       "guess": "780",
-       "exact": 0,
-       "misplaced": 1
+       "id": "C",
+       "label": "Lens C",
+       "pixels": [
+        ".......................",
+        ".......................",
+        ".......................",
+        ".......................",
+        ".......................",
+        ".......................",
+        ".......................",
+        ".......................",
+        "....#...............#..",
+        ".............#.........",
+        ".........#.............",
+        "..#.......#............",
+        ".#.....................",
+        ".#.....................",
+        "..#....................",
+        ".......................",
+        ".......................",
+        ".......................",
+        ".......................",
+        ".......................",
+        ".......................",
+        ".......................",
+        "......................."
+       ]
       }
      ],
-     "hints": [
-      "7, 3, and 8 are absent. The zero must go first.",
-      "The 2 must go third: 0 _ 2.",
-      "4 is the remaining digit: 0 4 2."
+     "targetRows": [
+      ".......................",
+      ".......................",
+      ".......................",
+      ".......................",
+      ".......................",
+      ".......................",
+      ".......................",
+      ".......................",
+      "..###.............###..",
+      ".....#...#...#.......#.",
+      ".....#...#...#.......#.",
+      "..###.....###..........",
+      ".#...........#.......#.",
+      ".#...........#.......#.",
+      "..###..................",
+      ".......................",
+      ".......................",
+      ".......................",
+      ".......................",
+      ".......................",
+      ".......................",
+      ".......................",
+      "......................."
      ],
-     "solution": "042"
+     "initialTurns": {
+      "A": 1,
+      "B": 2,
+      "C": 3
+     },
+     "answer": "247",
+     "answerLabel": "Activation code",
+     "answerMode": "numeric",
+     "colors": {
+      "#": "#174c69"
+     },
+     "activityHints": [
+      "Try lining up short marks so they join into longer strokes.",
+      "All three lenses contribute to the picture. Rotate one lens while comparing its marks with the others.",
+      "Read the completed markings from left to right."
+     ],
+     "frameLabel": "Code window · upright, left to right →"
     },
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "39:2",
-      "guide": "Professor Pickles",
-      "instructionSequence": true
-     },
-     "solo": {},
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "39:crystal-reactor-followup-2",
-      "tier": "Expert",
-      "guide": "Professor Pickles"
-     }
-    }
+     "fixed": true
+    },
+    "stateVersion": 2
    }
   ]
  },

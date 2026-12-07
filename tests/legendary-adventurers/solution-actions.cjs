@@ -1,5 +1,5 @@
 // Test-only plans. No application script imports this file or publishes an answer control.
-const E=require('../../games/legendary-adventurers/bonus-engine.js'),C=require('../../games/legendary-adventurers/adventure-catalog.js');
+const E=require('../../games/legendary-adventurers/board-engine.js'),C=require('../../games/legendary-adventurers/adventure-catalog.js');
 function plan(id){const p=C.rooms.find(p=>p.id===id),s=E.solve(p).examples[0],d=p.data,out=[],paint=(tool,action)=>out.push('tool-'+tool,action);switch(p.mechanic){
 case'tile_placement':case'partition':s.cells.forEach((v,i)=>paint(v,'cell-'+i));break;
 case'reflection':s.cells.forEach((v,i)=>{if(v!=='.')paint(v,'cell-'+i);});break;

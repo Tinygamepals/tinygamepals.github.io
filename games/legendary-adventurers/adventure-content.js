@@ -1331,7 +1331,7 @@
      "fields": [
       {
        "id": "shed",
-       "label": "Which shed?",
+       "label": "Which shed did the mixed-up packages come from?",
        "kind": "choice",
        "options": [
         {
@@ -1679,7 +1679,7 @@
        "id": "labels",
        "label": "Address cards",
        "icon": "🏷️",
-       "text": "Three address cards have sticky red stains. The rest are clean and dry."
+       "text": "The address cards have sticky red stains."
       },
       {
        "id": "delivery-list",
@@ -1697,7 +1697,7 @@
        "id": "pip-note",
        "label": "Pip’s note",
        "icon": "📝",
-       "text": "I took three address cards off to clean the boxes. After cleaning, I put one card back on each box."
+       "text": "I took the address cards off to clean the boxes. After cleaning, I put one card back on each box."
       }
      ],
      "fields": [
@@ -1751,8 +1751,9 @@
       "cause": "jam"
      },
      "hints": [
-      "Compare what happened during packing, cleaning and delivery.",
-      "Which clues explain why the cards were removed?"
+      "Have you inspected every object? Read all the clues carefully before deciding what happened.",
+      "Read Pip’s note again. What did he do before and after cleaning the boxes?",
+      "Compare the weather report, the window, the jam jar and the address cards. Which explanation fits all these clues?"
      ],
      "reveal": [
       {

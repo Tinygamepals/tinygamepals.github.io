@@ -44,6 +44,8 @@ class BetaDeliveryTests(unittest.TestCase):
                 expect(p.locator('#completionScreen')).not_to_be_visible();self.assert_layout()
                 if index==5:
                     p.locator('[data-inspect="lunchbox"]').tap();p.locator('[data-evidence-choice="labels"]').tap();p.locator('[data-evidence-choice="wind"]').tap();p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible();p.reload();expect(p.locator('[data-evidence-choice="labels"]')).to_have_attribute('aria-pressed','true')
+                    for _ in range(3):p.locator('#hint').tap()
+                    p.reload();expect(p.locator('#hintArea p')).to_have_count(3);expect(p.locator('#hint')).to_be_disabled();expect(p.locator('[data-evidence-choice="wind"]')).to_have_attribute('aria-pressed','true');p.locator('#readAloud').tap();self.assertIn('Which explanation fits all these clues?',p.evaluate('window.hostText'));self.assertNotIn('closed and locked all day',p.evaluate('window.hostText'));p.locator('#readAloud').tap()
                 self.solve_followup()
             expect(p.locator('#completionStars')).to_have_text('★ 7 / 7');expect(p.locator('#completionStory')).to_contain_text('QUACK!');p.reload();expect(p.locator('#completionScreen')).to_be_visible();expect(p.get_by_role('button',name='Read from beginning',exact=True)).to_have_count(0)
     def test_beta_solved_chapters_can_be_read_without_replaying(self):

@@ -7,7 +7,7 @@
 - Keep a static dependency-free game: one app.js controller and shared gameplay shell.
 - Reuse the pure math engines and existing renderers; no framework or speculative abstraction.
 - Author scenes declaratively; avoid adventure-specific branches in controllers or persistence.
-- Use stable adventure/scene IDs, registered components and a small static retired-ID alias map.
+- Use stable active adventure/scene IDs and registered components. Retired adventure IDs are not redirected.
 - Keep linear stories, free retries, one star per completed scene and the existing difficulty vocabulary.
 
 ## Progress
@@ -15,7 +15,7 @@
 - One v2 record per profile; preserve profile IDs/names and leave old v1 bytes unused.
 - Completed scene IDs are the sole completion truth. Cursor and puzzle state do not award credit.
 - Bind writes to the profile selected on page load. Keep unrelated games and profiles isolated.
-- Preserve earned scene credit during approved current-format mergers with a small idempotent scene-ID normalization. Reset only incompatible component state; do not restore historical migration infrastructure.
+- Preserve normalized active-adventure progress with generic validation and adventure/scene versions. Do not add adventure-specific consolidation transfers, migration markers or historical save conversion. Redesign resets must remain scoped to the affected adventure or scene.
 - Keep normal save/reload/reset, profile controls, current single-profile file transfer and manual completion.
 
 ## Gameplay and UI

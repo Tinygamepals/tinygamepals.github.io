@@ -3564,12 +3564,12 @@
        "id": "A",
        "label": "Fragment A",
        "pixels": [
-        "iibbbbbb",
-        "bbibbbbb",
-        "bbbibbbb",
-        "tttitttt",
-        "ttittttt",
-        "iitttttt",
+        "bbiibbbb",
+        "iiiibbbb",
+        "bbiibbbb",
+        "ttiitttt",
+        "ttiitttt",
+        "ttiitttt",
         "tttttttt",
         "ffffffff"
        ]
@@ -3583,9 +3583,9 @@
         "bbbbbbbm",
         "bbbbbbmm",
         "iibbbbmm",
-        "bbibbbmm",
-        "bbbibbmm",
-        "bbibbbbm"
+        "biibbbmm",
+        "bbiibbmm",
+        "bbiibbbm"
        ]
       },
       {
@@ -3610,22 +3610,22 @@
         "fbrrbbbb",
         "fbrrbbbb",
         "fbrrbbbb",
-        "fbrrbiii",
-        "fbrrbibb",
-        "fbrrbibb",
-        "fbrrbibb"
+        "fbrrbbbi",
+        "fbrrbbii",
+        "fbrrbiib",
+        "fbrrbiib"
        ]
       },
       {
        "id": "E",
        "label": "Fragment E",
        "pixels": [
+        "fbrrbiib",
         "fbrrbiii",
-        "fbrrbibb",
-        "fbrrbibb",
-        "ftrrtitt",
-        "ftrrtitt",
-        "ftrrtiii",
+        "fbrrbiib",
+        "ftrrtiit",
+        "ftrrtiit",
+        "ftrrtiit",
         "ftrrtttt",
         "ffffffff"
        ]
@@ -3658,20 +3658,20 @@
       "fbrrbbbbbbbbbbbbbbbbggbf",
       "fbrrbbbbbbbbbbbmbbbbggbf",
       "fbrrbbbbbbbbbbmmbbbbggbf",
-      "fbrrbiiiiibbbbmmbbbbggbf",
-      "fbrrbibbbbibbbmmbbbbggbf",
-      "fbrrbibbbbbibbmmmbbbggbf",
-      "fbrrbibbbbibbbbmmmmmggbf",
-      "fbrrbiiiiibbbbbbbbbbggbf",
-      "fbrrbibbbbibbbbbbbbbggbf",
-      "fbrrbibbbbbibbbbbbbbggbf",
-      "ftrrtitttttittttttttggtf",
-      "ftrrtittttitttttttttggtf",
-      "ftrrtiiiiittttttttttggtf",
+      "fbrrbbbiiibbbbmmbbbbggbf",
+      "fbrrbbiibiibbbmmbbbbggbf",
+      "fbrrbiibbbiibbmmmbbbggbf",
+      "fbrrbiibbbiibbbmmmmmggbf",
+      "fbrrbiibbbiibbbbbbbbggbf",
+      "fbrrbiiiiiiibbbbbbbbggbf",
+      "fbrrbiibbbiibbbbbbbbggbf",
+      "ftrrtiitttiittttttttggtf",
+      "ftrrtiitttiittttttttggtf",
+      "ftrrtiitttiittttttttggtf",
       "ftrrttttttttttttttttggtf",
       "ffffffffffffffffffffffff"
      ],
-     "answer": "B",
+     "answer": "A",
      "responseOptions": [
       {
        "id": "A",

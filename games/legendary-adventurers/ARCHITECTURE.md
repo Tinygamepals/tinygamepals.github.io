@@ -2,8 +2,9 @@
 
 - `app.js` owns navigation, progress, hints, speech and the single `playScreen` shell.
 - `board-ui.js` renders existing reasoning widgets through the same scene context as ordinary activities. `engine.js` and `bonus-engine.js` remain pure puzzle libraries.
-- `adventure-content.js` contains the published catalog. `adventure-catalog.js` validates IDs/room references and holds the small retired-ID alias map. Each scene selects its ordinary type or board room, optional challenge alternative and explicit generator configuration. Generation receives only definition, run seed, stable scene ID and difficulty; it does not inspect saves or adventure IDs.
-- `progress.js` stores one v2 record per profile. Completed scene IDs alone determine stars and completion. Adventure versions isolate incompatible state; reset creates a new deterministic run seed.
+- `adventure-content.js` contains the published catalog. `adventure-catalog.js` validates active IDs/room references. Each scene selects its ordinary type or board room, optional challenge alternative and explicit generator configuration. Generation receives only definition, run seed, stable scene ID and difficulty; it does not inspect saves or adventure IDs.
+- `progress.js` stores one v2 record per profile. Generic normalization retains active-adventure records and their five core fields, validates stable scene IDs and versions, and removes unknown records/metadata. Completed scene IDs alone determine stars and completion. Adventure versions isolate incompatible adventures; scene state versions isolate incompatible inputs while keeping earned credit. Reset creates a new deterministic run seed.
+- Already-normalized saves retain seeds, positions, stars, puzzle inputs, hints and Undo history. There are no consolidation transfers, migration markers or retired-ID redirects. Pre-merger donor-only records are no longer converted; current-format imports use the same generic validation as normal loads. Profile names, IDs and preferences remain separate and unchanged.
 - `profiles.js` preserves profile metadata and binds each page to its loaded profile. Switching reloads. Storage failures allow in-memory play.
 - `progress-tools.js` and Help support current-format single-profile export/import and manual completion. Import explicitly replaces current progress. No historical conversion, multi-record transactions or recovery subsystem.
 - Old v1 save bytes are untouched and unused. Introducing v2 intentionally resets adventure progress once; profile names/IDs remain.
@@ -29,21 +30,15 @@ Keep story transitions, metadata and puzzle configuration together. Do not resto
 
 Latest P0 release-gate measurement (PR #74, run 47711619996): Node 65 checks / 2.24s; WebKit core 18.27s plus Beta 6.45s; Chromium smoke 1.42s. Browser setup/install time is additional. Configuration validation and puzzle math use the same dependency-free runtime functions. Physical iPhone/iPad QA remains with the product owner.
 
-## Pirate consolidation
+## Shared puzzle mechanics
 
-Current v2 normalization consolidates donor 41 into host 12 once, using stable scene IDs and `pirateIslandVersion: 1`. It preserves host seed/credit/unaffected local state, copies compatible map boards before removing the donor, and discards only obsolete code/trail inputs. Returning players resume at the earliest incomplete chapter. Local loads and current-format imports share this path; no v1 readers, backup registry or separate engine is restored. New/reset host records carry the marker.
-
-The authored `maze` movement mode `slide` reuses pure movement/pathfinding helpers with position-only state (legacy previous-direction fields are ignored). Shared code entry accepts available digits with optional single-use selection. Narrative deadlines never create a gameplay timer. Scene `stateVersion` invalidates only incompatible local inputs/hints while preserving completion credit; the pirate password investigation uses version 2.
-
-## Mechanical activities and dragon nursery
+The authored `maze` movement mode `slide` reuses pure movement/pathfinding helpers with position-only state. Shared code entry supports configured digit sets and leading zeros. Narrative deadlines never create a gameplay timer.
 
 `mechanical-activities.js` contains pure equal-section flow timing and linked-switch transitions. `mechanical-ui.js` visualizes those rules through the normal scene context; scheduled frames are transient and canceled by the existing lifecycle. Definitions provide paths/release ranges or boolean lights/switch connections. No solution counts are shown while planning.
 
-The dragon nursery normalization retains host seed and source scene credit, transfers compatible `dragon-scale` boards before retiring 26, and uses `stateVersion: 2` to invalidate only the replaced jug/expression inputs. `dragonNurseryVersion: 1` keeps this idempotent for local saves and current-format imports. New chapters remain unearned.
-
 ## Jugs and investigation presentation
 
-`jug-activities.js` supplies configured two/three-container transitions, allowed operation types, goal validation and BFS. `jug-ui.js` shares vessel levels, history controls and explicit checking. The legacy math helpers delegate to it. The added `dragon-bath-jugs` scene is unearned for six-chapter saves; `dragonBathVersion` moves returning players to the first incomplete scene without altering their other credits/states.
+`jug-activities.js` supplies configured two/three-container transitions, allowed operation types, goal validation and BFS. `jug-ui.js` shares vessel levels, history controls and explicit checking. The legacy math helpers delegate to it.
 
 Investigations share one evidence renderer. `displayMode: "single"` uses two object rows around a panel sized to the displayed evidence; only the selected inspected clue is rendered. The generator shuffles objects by run seed and stable scene ID independently of mode; inspection, selection and answers continue to use object IDs. Old saves default to their last inspected ID. Presentation changes do not invalidate answers/history. Completed investigations retain non-solving inspection access.
 
@@ -60,7 +55,3 @@ Run `node scripts/audit_adventurer_diversity.cjs` for a developer-facing diversi
 Jug action columns are grouped by source and aligned with the matching vessels. Small assignments share compact palette/placed illustration sizing and contextual guidance (`paletteLabel`, `placementTarget`), while retaining their row, circle or crown geometry. These presentation changes do not change state versions or earned credit.
 
 Difficulty indicators use one text-only component across catalog, featured adventure and gameplay headers. Catalog cards share compact accent banners, an outlined completion mark and inline status/star footers. Inspections reuse the shared selected-control tokens; seen-but-inactive objects retain a lighter inspection mark.
-
-## Gingerbread consolidation
-
-Current v2 normalization aliases retired 25 to host 5. `gingerbreadArmyVersion: 1` transfers the three unchanged donor scene credits and local states before removing its record, keeping the host seed (or donor seed for donor-only saves). Existing generator namespaces and scene state versions stay intact. Returning records resume at their earliest unfinished scene; only the new footprint investigation has no inherited credit. Normal loads and current-format imports use the same idempotent path. The exchange room remains registered and is now referenced by host 5.

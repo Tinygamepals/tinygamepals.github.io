@@ -51,7 +51,7 @@ class BetaDeliveryTests(unittest.TestCase):
     def test_beta_solved_chapters_can_be_read_without_replaying(self):
         p=self.page;p.goto(self.base+'#home')
         p.evaluate("""()=>{const s=AdventureStore.fresh(),c=AdventureCatalog.campaigns.find(c=>c.id===22),a=AdventureStore.getAdventure(s,c);s.activeAdventure=22;a.completedScenes=c.scenes.slice(0,5).map(s=>s.id);a.currentScene=c.scenes[0].id;AdventureProgress.replace(s)}""")
-        p.goto(self.base+'#adventure-35');expect(p).to_have_url(self.base+'#adventure-22');expect(p.locator('#campaignStars')).to_have_text('★ 5 / 7')
+        p.goto(self.base+'#adventure-22');expect(p.locator('#campaignStars')).to_have_text('★ 5 / 7')
         for _ in range(5):expect(p.locator('#next')).to_be_visible();p.locator('#next').tap()
         expect(p.locator('#sceneTitle')).to_have_text('The Sticky Mystery');expect(p.locator('#next')).not_to_be_visible()
         self.solve_followup();self.solve_followup();expect(p.locator('#completionStars')).to_have_text('★ 7 / 7')

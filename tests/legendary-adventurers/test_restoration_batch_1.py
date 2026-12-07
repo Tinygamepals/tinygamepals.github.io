@@ -117,16 +117,17 @@ class RestorationBatch1UI(unittest.TestCase):
         expect(p.locator('#next')).to_be_visible()
         p.locator('#next').tap()
 
-        # Chapter 5: birthday physical checklist
+        # Chapter 5: interactive birthday line
         expect(p.locator('#sceneTitle')).to_have_text('The red crystal')
-        boxes = p.locator('.task input[type="checkbox"]')
-        expect(boxes).to_have_count(3)
-        boxes.nth(0).check()
-        boxes.nth(1).check()
-        p.get_by_role('button', name='We did it together', exact=True).tap()
+        p.locator('#birthdayMonth').select_option('5')
+        p.locator('#birthdayNumber').fill('6')
+        p.locator('[data-person="mia"]').tap()
+        p.locator('[data-person="leo"]').tap()
+        p.locator('[data-person="you"]').tap()
+        p.get_by_role('button', name='Check answer', exact=True).tap()
         expect(p.locator('#next')).not_to_be_visible()
-        boxes.nth(2).check()
-        p.get_by_role('button', name='We did it together', exact=True).tap()
+        p.locator('#birthdayNumber').fill('5')
+        p.get_by_role('button', name='Check answer', exact=True).tap()
         expect(p.locator('#next')).to_have_text('See your ending')
         p.locator('#next').tap()
 

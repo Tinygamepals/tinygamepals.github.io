@@ -1036,44 +1036,62 @@
    },
    {
     "id": "friend",
-    "title": "Leave no ghost behind",
-    "story": "A sign offers treasure if you leave Oliver behind. Another offers a slower path with everyone together.",
+    "title": "The Escape Bridge",
+    "story": "A magical floating platform is the only way across the castle moat. Oliver and three family members need to cross.\n\n“Excellent,” says Grandma. “A flying bathmat!”",
     "reward": 1,
     "puzzle": {
-     "type": "choice",
-     "prompt": "Which path will you take?",
-     "options": [
-      "Leave Oliver",
-      "Bring Oliver"
+     "type": "crossing",
+     "fixed": true,
+     "prompt": "Help every passenger reach the opposite bank. Select passengers on the platform’s bank, then send it across.",
+     "items": [
+      {
+       "id": "oliver",
+       "label": "Oliver",
+       "icon": "👻",
+       "weight": 2
+      },
+      {
+       "id": "cousin",
+       "label": "Cousin",
+       "icon": "👻",
+       "weight": 3
+      },
+      {
+       "id": "grandma",
+       "label": "Grandma",
+       "icon": "👻",
+       "weight": 4
+      },
+      {
+       "id": "grandpa",
+       "label": "Grandpa",
+       "icon": "👻",
+       "weight": 5
+      }
      ],
-     "answers": [
-      "Bring Oliver"
+     "maxPassengers": 2,
+     "maxWeight": 7,
+     "allowEmpty": false,
+     "actionLabel": "Send platform across",
+     "vehicleIcon": "🛸",
+     "factClues": [
+      "At most two passengers per crossing.",
+      "The platform carries at most seven weight points.",
+      "At least one passenger must be aboard on every crossing."
      ],
-     "hints": [
-      "Your mission is to help people.",
-      "A good adventure has room for every friend."
+     "activityHints": [
+      "Consider which passengers can share a crossing.",
+      "Someone may need to bring the platform back.",
+      "Try keeping a lighter passenger available to help with return trips."
      ],
-     "solution": "Bring Oliver"
+     "vehicleKind": "platform"
     },
-    "after": "A crystal appears. Oliver whispers, “You chose me!”",
+    "after": "The platform settles on the far bank with everyone safe. A crystal rises from its rails.\n\nGrandma admires the platform. “Lovely. Does it come with a tap?”",
     "authored": true,
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "3:3",
-      "guide": "Oliver the ghost",
-      "instructionSequence": false
-     },
-     "solo": {},
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "3:friend",
-      "tier": "Adventurer",
-      "guide": "Oliver the ghost"
-     }
-    }
+     "fixed": true
+    },
+    "stateVersion": 2
    },
    {
     "id": "unity",
@@ -5142,44 +5160,71 @@
    },
    {
     "id": "path",
-    "title": "A snail at the crossroads",
-    "story": "One path says “Fast, but leave slow friends behind.” The other says “Room for everyone.”",
+    "title": "The River Ferry",
+    "story": "A fox, a rabbit and a basket of carrots wait beside the river. Flick pilots a very small ferry.\n\nThe fox keeps starting games of chase. The rabbit keeps unpacking the carrots.",
     "reward": 2,
     "puzzle": {
-     "type": "choice",
-     "prompt": "Which path keeps the parade together?",
-     "options": [
-      "Room for everyone",
-      "Leave slow friends behind"
+     "type": "crossing",
+     "fixed": true,
+     "prompt": "Ferry everyone and the carrots across the river. Flick always operates the ferry and may cross alone.",
+     "items": [
+      {
+       "id": "fox",
+       "label": "Fox",
+       "icon": "🦊"
+      },
+      {
+       "id": "rabbit",
+       "label": "Rabbit",
+       "icon": "🐇"
+      },
+      {
+       "id": "carrots",
+       "label": "Carrots",
+       "icon": "🥕"
+      }
      ],
-     "answers": [
-      "Room for everyone"
+     "operator": {
+      "label": "Flick",
+      "icon": "✨"
+     },
+     "vehicleIcon": "⛵",
+     "maxPassengers": 1,
+     "allowEmpty": true,
+     "actionLabel": "Cross the river",
+     "forbiddenPairs": [
+      {
+       "items": [
+        "fox",
+        "rabbit"
+       ],
+       "message": "Those two would start a game of chase without Flick! Choose a crossing that keeps them supervised."
+      },
+      {
+       "items": [
+        "rabbit",
+        "carrots"
+       ],
+       "message": "Rabbit would start an unplanned picnic! Flick needs to stay nearby."
+      }
      ],
-     "hints": [
-      "The parade is a team.",
-      "Choose room for everyone."
+     "factClues": [
+      "The ferry carries Flick and at most one other passenger or item.",
+      "Do not leave Fox and Rabbit together without Flick.",
+      "Do not leave Rabbit and the carrots together without Flick."
      ],
-     "solution": "Room for everyone"
+     "activityHints": [
+      "Who needs supervision on both sides of the river?",
+      "A return crossing can be useful even when nobody new comes along.",
+      "You can bring a passenger back if it helps keep the banks peaceful."
+     ]
     },
-    "after": "The snail shows you a shortcut under a mushroom.",
+    "after": "The fox, rabbit and carrots reach the far bank. A sleepy snail points out a shortcut beneath a mushroom.\n\n“No racing on the ferry!” Flick calls after the fox.",
     "authored": true,
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "10:3",
-      "guide": "Flick the firefly",
-      "instructionSequence": true
-     },
-     "solo": {},
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "10:path",
-      "tier": "Explorer",
-      "guide": "Flick the firefly"
-     }
-    }
+     "fixed": true
+    },
+    "stateVersion": 2
    },
    {
     "id": "parade",
@@ -5769,44 +5814,68 @@
    },
    {
     "id": "sign",
-    "title": "The friendly signpost",
-    "story": "The seal pup needs to reach its family. A blue sign says “Seal family.” A red sign says “Empty shed.”",
+    "title": "The Wobbly Sled",
+    "story": "Pip loads six parcels onto a wobbly sled. The seal family is waiting, but the sled keeps leaning sideways.",
     "reward": 2,
     "puzzle": {
-     "type": "choice",
-     "prompt": "Which sign should Pip follow?",
-     "options": [
-      "Blue sign",
-      "Red sign"
+     "type": "equal-distribution",
+     "fixed": true,
+     "prompt": "Put exactly three parcels on each side of the sled. Both sides must have the same total weight.",
+     "items": [
+      {
+       "id": "parcel-1",
+       "label": "1 points",
+       "icon": "📦",
+       "weight": 1
+      },
+      {
+       "id": "parcel-2",
+       "label": "2 points",
+       "icon": "📦",
+       "weight": 2
+      },
+      {
+       "id": "parcel-3",
+       "label": "3 points",
+       "icon": "📦",
+       "weight": 3
+      },
+      {
+       "id": "parcel-4",
+       "label": "4 points",
+       "icon": "📦",
+       "weight": 4
+      },
+      {
+       "id": "parcel-5",
+       "label": "5 points",
+       "icon": "📦",
+       "weight": 5
+      },
+      {
+       "id": "parcel-7",
+       "label": "7 points",
+       "icon": "📦",
+       "weight": 7
+      }
      ],
-     "answers": [
-      "Blue sign"
+     "slotsPerSide": 3,
+     "activityHints": [
+      "Both the number of parcels and their weights matter.",
+      "Think about what a fair share of all the weight would be.",
+      "Try two partners for the heaviest parcel, then compare the other side."
      ],
-     "hints": [
-      "Read the destination on each sign.",
-      "Blue points to the seal family."
-     ],
-     "solution": "Blue sign"
+     "solvedRider": {
+      "icon": "🐧",
+      "side": 0
+     }
     },
-    "after": "A happy seal family waves from the snowbank.",
+    "after": "The sled balances perfectly. Pip jumps aboard—and it tilts again.\n\n“Oh. I forgot to weigh the penguin!”",
     "authored": true,
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "11:3",
-      "guide": "Pip the penguin postmaster",
-      "instructionSequence": true
-     },
-     "solo": {},
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "11:sign",
-      "tier": "Explorer",
-      "guide": "Pip the penguin postmaster"
-     }
-    }
+     "fixed": true
+    },
+    "stateVersion": 2
    },
    {
     "id": "welcome",

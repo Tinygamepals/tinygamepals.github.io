@@ -1,0 +1,32 @@
+import unittest
+from playwright.sync_api import expect
+import test_bonus_mobile as mobile
+class CrossingUI(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):mobile.BonusMobileTests.setUpClass.__func__(cls)
+    @classmethod
+    def tearDownClass(cls):mobile.BonusMobileTests.tearDownClass.__func__(cls)
+    def setUp(self):mobile.BonusMobileTests.setUp(self)
+    def tearDown(self):mobile.BonusMobileTests.tearDown(self)
+    open_scene=mobile.BonusMobileTests.open_scene
+    open_checkpoint=mobile.BonusMobileTests.open_checkpoint
+    def test_both_crossing_rules_actual_positions_reload_and_undo(self):
+        p=self.page
+        for ident,scene in [(3,'friend'),(10,'path')]:
+            data=self.open_scene(ident,scene);route=p.evaluate('PlanningActivities.shortestCrossing(AdventureProgress.resolved())');action=data['actionLabel']
+            if ident==3:
+                p.locator('[data-passenger="grandma"]').tap();p.locator('[data-passenger="grandpa"]').tap();p.get_by_role('button',name=action,exact=True).tap();expect(p.locator('#feedback')).to_contain_text('too heavy');expect(p.locator('#next')).not_to_be_visible();p.get_by_role('button',name='Reset puzzle',exact=True).tap()
+            else:
+                p.locator('[data-passenger="fox"]').tap();p.get_by_role('button',name=action,exact=True).tap();expect(p.locator('#feedback')).to_contain_text('picnic');p.get_by_role('button',name='Reset puzzle',exact=True).tap()
+            for passenger in route[0]:p.locator('[data-passenger="'+passenger+'"]').tap()
+            p.get_by_role('button',name=action,exact=True).tap();p.reload();expect(p.locator('.crossing-dock')).to_contain_text('right bank');p.get_by_role('button',name='Undo',exact=True).tap();expect(p.locator('.crossing-dock')).to_contain_text('left bank');p.get_by_role('button',name='Reset puzzle',exact=True).tap()
+            for load in route:
+                for passenger in load:p.locator('[data-passenger="'+passenger+'"]').tap()
+                p.get_by_role('button',name=action,exact=True).tap()
+            expect(p.locator('#next')).to_be_visible();self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
+    def test_sled_rejects_unequal_loads_without_clearing_work(self):
+        p=self.page;self.open_scene(11,'sign')
+        for i,n in enumerate([1,2,3,4,5,7]):p.locator('[data-parcel="parcel-'+str(n)+'"]').tap();p.locator('[data-parcel-slot="'+str(i)+'"]').tap()
+        p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible();expect(p.locator('#feedback')).to_contain_text('heavier');p.reload();expect(p.locator('[data-parcel-slot="5"]')).to_contain_text('7');p.get_by_role('button',name='Reset puzzle',exact=True).tap()
+        for i,n in enumerate([1,3,7,2,4,5]):p.locator('[data-parcel="parcel-'+str(n)+'"]').tap();p.locator('[data-parcel-slot="'+str(i)+'"]').tap()
+        p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).to_be_visible();expect(p.locator('#feedback')).to_contain_text('penguin')

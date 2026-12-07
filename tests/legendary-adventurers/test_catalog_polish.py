@@ -47,3 +47,12 @@ class CatalogPolishUI(unittest.TestCase):
         self.assertGreaterEqual(maze['width'],parent['width']-2);self.assertGreaterEqual(maze['width'],280);self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
         p.set_viewport_size({'width':768,'height':1024});maze=p.locator('.maze').bounding_box()
         self.assertAlmostEqual(maze['width'],420,delta=2);self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
+    def test_mirror_palette_stays_single_row_on_mobile(self):
+        p=self.page;self.open_scene(20,'ghost-mirror')
+        for width,height in [(375,812),(390,844)]:
+            p.set_viewport_size({'width':width,'height':height})
+            boxes=p.evaluate("()=>[...document.querySelectorAll('.bonus-palette .bonus-tool')].map(b=>b.getBoundingClientRect().toJSON())")
+            self.assertEqual(len(boxes),5)
+            self.assertEqual(len({round(b['y']) for b in boxes}),1)
+            self.assertTrue(all(b['width']>=44 and b['height']>=48 for b in boxes))
+            self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))

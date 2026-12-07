@@ -2562,18 +2562,18 @@
  {
   "id": 5,
   "rating": "Adventurer",
-  "title": "The Candy Kingdom",
-  "subtitle": "Something strange is happening in Candy Kingdom.",
+  "title": "The Gingerbread Army",
+  "subtitle": "Stop an army of mischievous cookies before they eat the kingdom.",
   "icon": "🍭",
   "color": "#be557c",
   "guide": "Peppermint Pip",
-  "ending": "The princess and all twelve villagers are safe. The Chocolate King joins their party.\n\nProfessor Sourpants turns into a grumpy lemon. Nobody puts him in the lemonade.",
-  "history": "Collected six candies, rescued twelve villagers and the princess, and threw a party for the lonely king.",
+  "ending": "The gingerbread soldiers suddenly stop marching.\n\nTheir tiny general salutes the Chocolate King.\n\n“Your Majesty, we surrender!”\n\nThe king smiles. “Excellent. Who would like a cookie?”\n\nEvery gingerbread soldier screams and runs away.\n\n“Ordinary cookies!” calls the king. “I meant ordinary cookies!”\n\nThe general peeks out from behind a teapot. “We’ll just have the milk.”",
+  "history": "Chased the gingerbread army, found the stolen sweets and repaired the Chocolate King’s crown.",
   "scenes": [
    {
     "id": "candies",
-    "title": "Six candy lanterns",
-    "story": "Pip needs to share candies fairly to light the path.",
+    "title": "The Gingerbread Invasion",
+    "story": "An army of gingerbread cookies has escaped from the royal kitchen!\n\n“LEFT CRUMB! RIGHT CRUMB!” shouts their tiny general. The soldiers march toward the palace, stealing sweets along the way.\n\nPip must light six candy lanterns to open a shortcut and catch them.",
     "reward": 2,
     "puzzle": {
      "type": "number",
@@ -2585,7 +2585,7 @@
      ],
      "solution": "3"
     },
-    "after": "The six lanterns light the way.",
+    "after": "The lanterns light a trail of tiny cookie footprints.\n\nOne soldier marches straight into a lamppost. “Watch where you’re standing!” he tells it.\n\nPip follows the crumbs to three passages.",
     "authored": true,
     "generator": {
      "base": {
@@ -2610,9 +2610,96 @@
     }
    },
    {
+    "id": "gingerbread-trail",
+    "title": "The Sticky Footprints",
+    "story": "The gingerbread army has vanished down one of three passages. Pip must find its route to the palace.\n\nPip examines the entrances. “Even a biscuit leaves clues!”",
+    "after": "Pip follows the syrupy, star-shaped trail to the royal pantry.\n\nA cookie boot disappears through the door. CLICK! A password lock snaps shut behind it.",
+    "reward": 1,
+    "authored": true,
+    "generator": {
+     "fixed": true
+    },
+    "puzzle": {
+     "type": "inspection",
+     "fixed": true,
+     "displayMode": "single",
+     "prompt": "Which passage did the gingerbread army take?",
+     "objects": [
+      {
+       "id": "floor-sample",
+       "label": "Floor sample",
+       "icon": "👣",
+       "text": "The fresh footprints contain sticky golden syrup."
+      },
+      {
+       "id": "witness-note",
+       "label": "Witness note",
+       "icon": "📝",
+       "text": "A witness saw that the soldiers’ boots had tiny star-shaped soles."
+      },
+      {
+       "id": "royal-pantry",
+       "label": "Royal pantry entrance",
+       "icon": "🚪",
+       "text": "Sticky golden syrup and star-shaped footprints."
+      },
+      {
+       "id": "sugar-shed",
+       "label": "Sugar shed entrance",
+       "icon": "🏚️",
+       "text": "Sticky golden syrup and round footprints."
+      },
+      {
+       "id": "flour-mill",
+       "label": "Flour mill entrance",
+       "icon": "🌾",
+       "text": "Dry flour and star-shaped footprints."
+      },
+      {
+       "id": "kitchen-bell",
+       "label": "Kitchen bell",
+       "icon": "🔔",
+       "text": "The bell rang just before breakfast."
+      }
+     ],
+     "fields": [
+      {
+       "id": "passage",
+       "label": "Choose a passage",
+       "kind": "choice",
+       "options": [
+        {
+         "id": "royal-pantry",
+         "label": "Royal pantry",
+         "icon": "🚪"
+        },
+        {
+         "id": "sugar-shed",
+         "label": "Sugar shed",
+         "icon": "🏚️"
+        },
+        {
+         "id": "flour-mill",
+         "label": "Flour mill",
+         "icon": "🌾"
+        }
+       ]
+      }
+     ],
+     "answer": {
+      "passage": "royal-pantry"
+     },
+     "activityHints": [
+      "Have you inspected the objects? Look for clues about the soldiers’ footprints.",
+      "Compare what the floor sample and witness note tell you.",
+      "An entrance must match both clues, not just one."
+     ]
+    }
+   },
+   {
     "id": "memory",
-    "title": "The royal pantry",
-    "story": "Remember the order of the pantry labels. Take as many looks as you need.",
+    "title": "The Royal Pantry Password",
+    "story": "The pantry door needs a secret three-letter word. Its recipe cards hold the clues.\n\nFrom inside comes a tiny voice: “No grown-ups! Or spoons!”",
     "reward": 3,
     "puzzle": {
      "type": "memory",
@@ -2651,7 +2738,7 @@
      ],
      "solution": "apple, cake, pear, mint, plum, bun, lime, jam, fig, nut, tea, pie"
     },
-    "after": "All twelve villagers find their picnic baskets.",
+    "after": "Inside, Pip finds a note from the royal baker:\n\n“The cookies stole three magical sweets from the Chocolate King’s crown. The damaged crown is bringing the gingerbread to life! Put the sweets back to stop the enchantment.”\n\nThe army has retreated behind two locked candy vaults. A goblin’s key stall stands outside.",
     "authored": true,
     "generator": {
      "base": {
@@ -2681,131 +2768,10 @@
     }
    },
    {
-    "id": "rainbow",
-    "title": "The rainbow bridge",
-    "story": "A recipe card says: Orange before Blue, then Green. Red follows Green, then Yellow, then Purple.",
-    "reward": 3,
-    "puzzle": {
-     "type": "sequence",
-     "prompt": "Type the six colors in recipe order, separated by spaces or commas.",
-     "answer": [
-      "Orange",
-      "Blue",
-      "Green",
-      "Red",
-      "Yellow",
-      "Purple"
-     ],
-     "hints": [
-      "Start Orange, Blue, Green.",
-      "Finish Red, Yellow, Purple."
-     ],
-     "solution": "Orange, Blue, Green, Red, Yellow, Purple"
-    },
-    "after": "The princess crosses the bright bridge.",
-    "authored": true,
-    "generator": {
-     "base": {
-      "kind": "rainbow",
-      "namespace": "5:2",
-      "guide": "Peppermint Pip",
-      "instructionSequence": false
-     },
-     "solo": {},
-     "variation": {
-      "family": "variety",
-      "kind": "rainbow",
-      "namespace": "5:rainbow",
-      "tier": "Adventurer",
-      "level": 1
-     },
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "5:rainbow",
-      "tier": "Adventurer",
-      "guide": "Peppermint Pip"
-     }
-    }
-   },
-   {
-    "id": "party",
-    "title": "The crown’s secret",
-    "story": "Pip discovers that three magical sweets are missing from the king’s crown.\n\n“No wonder he’s grumpy. Someone stole his emergency snacks!”",
-    "reward": 2,
-    "puzzle": {
-     "chapterTitle": "The crown’s secret",
-     "type": "small-assignment",
-     "story": "Pip discovers that three magical sweets are missing from the king’s crown.\n\n“No wonder he’s grumpy. Someone stole his emergency snacks!”",
-     "prompt": "Put each sweet in its correct place to break the spell.",
-     "pieces": [
-      {
-       "id": "chocolate",
-       "label": "Chocolate",
-       "icon": "🍫"
-      },
-      {
-       "id": "lollipop",
-       "label": "Lollipop",
-       "icon": "🍭"
-      },
-      {
-       "id": "gummy",
-       "label": "Gummy bear",
-       "icon": "gummy"
-      }
-     ],
-     "spaces": [
-      "Top",
-      "Left",
-      "Right"
-     ],
-     "answer": [
-      "lollipop",
-      "gummy",
-      "chocolate"
-     ],
-     "factClues": [
-      "The lollipop goes higher than both other sweets.",
-      "The chocolate goes to the right of the gummy bear."
-     ],
-     "placementInstruction": "Choose a sweet, then tap a space in the crown.",
-     "activityHints": [
-      "Which space is higher than the other two?",
-      "Imagine the remaining sweets sitting beside each other. Check which one belongs on the right."
-     ],
-     "after": "POP! The crown bursts into harmless sprinkles.\n\nThe Chocolate King looks in a mirror.\n\n“Chocolate frosting in my hair? Finally, a hairstyle I can eat!”",
-     "activityVersion": "reflection-a|5:party",
-     "fixed": true,
-     "placementTarget": "a space in the crown",
-     "paletteLabel": "Choose a sweet"
-    },
-    "after": "POP! The crown bursts into harmless sprinkles.\n\nThe Chocolate King looks in a mirror.\n\n“Chocolate frosting in my hair? Finally, a hairstyle I can eat!”",
-    "authored": true,
-    "generator": {
-     "fixed": true
-    }
-   }
-  ]
- },
- {
-  "id": 25,
-  "title": "The Goblin’s Treasure Shop",
-  "subtitle": "Trade gems to unlock the candy vaults.",
-  "icon": "🛒",
-  "color": "#a0753c",
-  "rating": "Adventurer",
-  "tier": "Adventurer",
-  "guide": "Mango the monkey",
-  "history": "A cheerful goblin has misplaced the keys to two candy vaults. His trade stall can help, if your team spends its gems carefully. Work together to bring back the best haul of keys.",
-  "ending": "The candy vaults open for the village picnic. The goblin adds a sign: “Good ideas accepted here.”",
-  "reasoningID": "goblin-market",
-  "scenes": [
-   {
     "id": "goblin-market",
-    "title": "The Two-Key Treasure Stall",
-    "story": "A cheerful goblin has misplaced the keys to two candy vaults. His trade stall can help, if your team spends its gems carefully. Work together to bring back the best haul of keys.",
-    "after": "The first puzzle is solved. Your new clue leads to the candy-water measure.",
+    "title": "The Goblin’s Two Keys",
+    "story": "“Two vaults, two keys,” says the goblin. “And absolutely NO paying in crumbs.”\n\nPip opens the expedition’s gem purse. Trade carefully to get both keys.",
+    "after": "CLACK! CLACK! Both vaults open.\n\nThe cookies race through a fountain beyond them, leaving it clogged with sticky candy.\n\nA soldier writes WE WERE NEVER HERE in the syrup.",
     "reward": 3,
     "puzzle": {
      "type": "reasoning",
@@ -2831,9 +2797,9 @@
    },
    {
     "id": "goblin-market-followup-1",
-    "title": "The candy-water measure",
-    "story": "The goblin’s candy fountain needs exactly 2 L of water. His containers hold 4 L and 3 L, with no measuring marks.",
-    "after": "The candy fountain splutters to life, spraying a tiny rainbow over the goblin’s hat.",
+    "title": "The Sticky Candy Fountain",
+    "story": "The fountain blocks the way to the royal kitchen. Exactly two litres of water will wash the sticky candy away.\n\nPip finds two unmarked containers. “Let’s clear this without flooding the sweets!”",
+    "after": "The measured water washes the fountain clear. Behind it is the entrance to the royal kitchen.\n\nA gingerbread guard stands beside a magical number lock, chewing its instructions.",
     "authored": true,
     "reward": 0,
     "puzzle": {
@@ -2878,9 +2844,9 @@
    },
    {
     "id": "goblin-market-followup-2",
-    "title": "The clever price tag",
-    "story": "Use every number card to repair the stall’s price tag.",
-    "after": "The candy vaults open for the village picnic. The goblin adds a sign: “Good ideas accepted here.”",
+    "title": "The Ridiculous Kitchen Lock",
+    "story": "“I thought it was a wafer,” says the guard, spitting out a soggy corner of the instructions.\n\nPip can still read the number cards. Make the lock’s number to enter the kitchen.",
+    "after": "The kitchen lock opens! In a mixing bowl, Pip finds the stolen lollipop, gummy bear and chocolate.\n\nOutside, the army is escaping across the rainbow bridge toward the palace. Pip needs to get there first.",
     "authored": true,
     "reward": 0,
     "puzzle": {
@@ -2916,8 +2882,115 @@
       "guide": "Mango the monkey"
      }
     }
+   },
+   {
+    "id": "rainbow",
+    "title": "The Rainbow Escape",
+    "story": "The rainbow bridge has a magical shortcut. Pip can light it with the right color recipe and leap ahead of the army.\n\nBelow, the general shouts, “One, two, three, BISCUIT!”",
+    "reward": 3,
+    "puzzle": {
+     "type": "sequence",
+     "prompt": "Type the six colors in recipe order, separated by spaces or commas.",
+     "answer": [
+      "Orange",
+      "Blue",
+      "Green",
+      "Red",
+      "Yellow",
+      "Purple"
+     ],
+     "hints": [
+      "Start Orange, Blue, Green.",
+      "Finish Red, Yellow, Purple."
+     ],
+     "solution": "Orange, Blue, Green, Red, Yellow, Purple"
+    },
+    "after": "The colors blaze, carrying Pip over the marching army and straight to the palace.\n\nThe Chocolate King lifts his damaged crown. Three empty spaces glow.\n\n“My emergency snacks!” he cries. “You found them!”",
+    "authored": true,
+    "generator": {
+     "base": {
+      "kind": "rainbow",
+      "namespace": "5:2",
+      "guide": "Peppermint Pip",
+      "instructionSequence": false
+     },
+     "solo": {},
+     "variation": {
+      "family": "variety",
+      "kind": "rainbow",
+      "namespace": "5:rainbow",
+      "tier": "Adventurer",
+      "level": 1
+     },
+     "arithmetic": {
+      "kind": "math",
+      "candy": false,
+      "namespace": "5:rainbow",
+      "tier": "Adventurer",
+      "guide": "Peppermint Pip"
+     }
+    }
+   },
+   {
+    "id": "party",
+    "title": "The Chocolate King’s Crown",
+    "story": "Pip reaches the king just before the cookies.\n\nThe three magical sweets belong in the crown’s empty spaces. Put them back correctly to end the runaway enchantment.",
+    "reward": 2,
+    "puzzle": {
+     "chapterTitle": "The Chocolate King’s Crown",
+     "type": "small-assignment",
+     "story": "Pip reaches the king just before the cookies.\n\nThe three magical sweets belong in the crown’s empty spaces. Put them back correctly to end the runaway enchantment.",
+     "prompt": "Put each sweet in its correct place to break the spell.",
+     "pieces": [
+      {
+       "id": "chocolate",
+       "label": "Chocolate",
+       "icon": "🍫"
+      },
+      {
+       "id": "lollipop",
+       "label": "Lollipop",
+       "icon": "🍭"
+      },
+      {
+       "id": "gummy",
+       "label": "Gummy bear",
+       "icon": "gummy"
+      }
+     ],
+     "spaces": [
+      "Top",
+      "Left",
+      "Right"
+     ],
+     "answer": [
+      "lollipop",
+      "gummy",
+      "chocolate"
+     ],
+     "factClues": [
+      "The lollipop goes higher than both other sweets.",
+      "The chocolate goes to the right of the gummy bear."
+     ],
+     "placementInstruction": "Choose a sweet, then tap a space in the crown.",
+     "activityHints": [
+      "Which space is higher than the other two?",
+      "Imagine the remaining sweets sitting beside each other. Check which one belongs on the right."
+     ],
+     "after": "The crown shines steadily again. Its magic settles, and every gingerbread soldier stops marching.\n\nTheir tiny general steps forward to speak.",
+     "activityVersion": "reflection-a|5:party",
+     "fixed": true,
+     "placementTarget": "a space in the crown",
+     "paletteLabel": "Choose a sweet"
+    },
+    "after": "The crown shines steadily again. Its magic settles, and every gingerbread soldier stops marching.\n\nTheir tiny general steps forward to speak.",
+    "authored": true,
+    "generator": {
+     "fixed": true
+    }
    }
-  ]
+  ],
+  "storySequence": true
  },
  {
   "id": 6,

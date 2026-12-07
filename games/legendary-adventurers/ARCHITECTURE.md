@@ -19,7 +19,7 @@ B’s measured CI: Node 19.48s (over initial 15s target); WebKit core 21.15s plu
 
 ## Paused content
 
-The published pirate merger and the explicitly approved dragon nursery merger (#38 + #26) use the shared runtime. Other mergers and the listening pilot remain paused for product review. Unfinished work/specifications are preserved on `wip/all-mergers-paused-after-beta` in `paused-mergers/README.md` and `paused-mergers/all-mergers.patch`. Do not apply that archive during P0.
+The pirate, dragon nursery and gingerbread consolidations use the shared runtime. Other mergers and the listening pilot remain paused for product review. Unfinished work/specifications are preserved on `wip/all-mergers-paused-after-beta` in `paused-mergers/README.md` and `paused-mergers/all-mergers.patch`. Do not apply that archive during P0.
 
 ## Adding content
 
@@ -60,3 +60,7 @@ Run `node scripts/audit_adventurer_diversity.cjs` for a developer-facing diversi
 Jug action columns are grouped by source and aligned with the matching vessels. Small assignments share compact palette/placed illustration sizing and contextual guidance (`paletteLabel`, `placementTarget`), while retaining their row, circle or crown geometry. These presentation changes do not change state versions or earned credit.
 
 Difficulty indicators use one text-only component across catalog, featured adventure and gameplay headers. Catalog cards share compact accent banners, an outlined completion mark and inline status/star footers. Inspections reuse the shared selected-control tokens; seen-but-inactive objects retain a lighter inspection mark.
+
+## Gingerbread consolidation
+
+Current v2 normalization aliases retired 25 to host 5. `gingerbreadArmyVersion: 1` transfers the three unchanged donor scene credits and local states before removing its record, keeping the host seed (or donor seed for donor-only saves). Existing generator namespaces and scene state versions stay intact. Returning records resume at their earliest unfinished scene; only the new footprint investigation has no inherited credit. Normal loads and current-format imports use the same idempotent path. The exchange room remains registered and is now referenced by host 5.

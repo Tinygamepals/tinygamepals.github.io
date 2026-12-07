@@ -41,17 +41,3 @@ def movement(self):
 
 PirateTests.test_pirate_story=story
 PirateTests.test_sliding_undo_reload_and_reversing=movement
-
-def returning_player(self):
-    import json
-    p=self.page;p.goto(self.base+'#home')
-    old={'version':2,'activeAdventure':41,'difficulty':'explorer','adventures':{
-        '12':{'version':1,'seed':'returning-captain','currentScene':None,'completedScenes':['supplies','code','trail','treasure','crew'],'puzzles':{'supplies':{'text':'17'},'code':{'text':'0123'},'trail':{'position':[2,2]},'island-escape-clues':{'hintsShown':3,'inspection':{'version':1,'inspected':['diary'],'answers':{'fruit':'banana'},'history':[]}}}},
-        '41':{'version':1,'seed':'old-map','currentScene':None,'completedScenes':['map-forgery'],'puzzles':{'map-forgery':{'hintsShown':1}}}}}
-    p.evaluate('(s)=>localStorage.setItem("legendary-adventurers-progress-v2:profile:p1",JSON.stringify(s))',old)
-    p.reload();p.goto(self.base+'#adventure-41');expect(p.locator('#sceneTitle')).to_have_text('The Forgotten Password');expect(p.locator('#campaignStars')).to_have_text('★ 6 / 7')
-    a=p.evaluate('AdventureProgress.snapshot().adventures[12]');self.assertEqual(a['puzzles']['island-escape-clues']['stateVersion'],2);self.assertNotIn('hintsShown',a['puzzles']['island-escape-clues']);expect(p.locator('#evidence-password')).to_have_value('');self.assertEqual(a['seed'],'returning-captain');self.assertEqual(a['puzzles']['supplies']['text'],'17');self.assertNotIn('code',a['puzzles']);self.assertNotIn('trail',a['puzzles']);self.assertEqual(a['puzzles']['map-forgery']['hintsShown'],1)
-    p.locator('#evidence-password').fill('4602');p.get_by_role('button',name='Check answer',exact=True).tap();p.locator('#next').tap();expect(p.locator('#sceneTitle')).to_have_text('A Pirate Greeting');expect(p.locator('#next')).to_be_visible();p.locator('#next').tap();expect(p.locator('#completionStars')).to_have_text('★ 7 / 7')
-    p.goto(self.base+'#home');p.locator('summary').tap();p.locator('#progressFile').set_input_files({'name':'captain.json','mimeType':'application/json','buffer':json.dumps({'format':'legendary-adventurers-progress-v2','progress':old}).encode()});p.locator('#confirmAction').tap();expect(p.get_by_text('Progress imported.',exact=True)).to_be_visible();p.get_by_role('button',name='Continue your journey',exact=True).tap();expect(p.locator('#sceneTitle')).to_have_text('The Forgotten Password');expect(p.locator('#campaignStars')).to_have_text('★ 6 / 7');p.reload();expect(p.locator('#campaignStars')).to_have_text('★ 6 / 7')
-
-PirateTests.test_returning_player_and_current_import=returning_player

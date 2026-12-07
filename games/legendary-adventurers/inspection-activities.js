@@ -6,8 +6,8 @@ function validateDefinition(p){
 }
 function initial(){return{version:1,inspected:[],answers:{},history:[]};}
 function validAnswers(p,a){return !!a&&typeof a==='object'&&!Array.isArray(a)&&Object.entries(a).every(([id,value])=>{const f=p.fields.find(f=>f.id===id);return f&&typeof value==='string'&&value.length<=64&&(f.kind!=='choice'||f.options.some(o=>o.id===value));});}
-function validState(p,s){return !!s&&s.version===1&&Array.isArray(s.inspected)&&new Set(s.inspected).size===s.inspected.length&&s.inspected.every(id=>p.objects.some(o=>o.id===id))&&validAnswers(p,s.answers)&&Array.isArray(s.history)&&s.history.length<=50&&s.history.every(a=>validAnswers(p,a));}
-function inspect(p,s,id){if(!p.objects.some(o=>o.id===id))return structuredClone(s);const next=structuredClone(s);if(!next.inspected.includes(id))next.inspected.push(id);return next;}
+function validState(p,s){return !!s&&s.version===1&&Array.isArray(s.inspected)&&new Set(s.inspected).size===s.inspected.length&&s.inspected.every(id=>p.objects.some(o=>o.id===id))&&(s.selected===undefined||s.selected===null||s.inspected.includes(s.selected))&&validAnswers(p,s.answers)&&Array.isArray(s.history)&&s.history.length<=50&&s.history.every(a=>validAnswers(p,a));}
+function inspect(p,s,id){if(!p.objects.some(o=>o.id===id))return structuredClone(s);const next=structuredClone(s);if(!next.inspected.includes(id))next.inspected.push(id);next.selected=id;return next;}
 function answer(p,s,id,value){const next=structuredClone(s),a={...s.answers,[id]:value};if(!validAnswers(p,a))return next;next.history=[...s.history,structuredClone(s.answers)].slice(-50);next.answers=a;return next;}
 function undo(s){const next=structuredClone(s);if(next.history.length)next.answers=next.history.pop();return next;}
 function validate(p,a){return validAnswers(p,a)&&p.fields.every(f=>f.kind==='number'?/^\d+$/.test(a[f.id]||'')&&Number(a[f.id])===Number(p.answer[f.id]):a[f.id]===p.answer[f.id]);}

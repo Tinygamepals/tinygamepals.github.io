@@ -40,6 +40,7 @@ jobs:
             python -m unittest discover -s tests/legendary-adventurers -p 'test_beta_delivery.py' -v
             python -m unittest discover -s tests/legendary-adventurers -p 'test_pirate.py' -v
             python -m unittest discover -s tests/legendary-adventurers -p 'test_dragons.py' -v
+            python -m unittest discover -s tests/legendary-adventurers -p 'test_diversity_ui.py' -v
           else
             python -m unittest discover -s tests/legendary-adventurers -p 'test_bonus_mobile.py' -k smoke -v
           fi

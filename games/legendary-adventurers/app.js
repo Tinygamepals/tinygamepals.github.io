@@ -51,6 +51,7 @@ function answerForm(p,box){if(p.type==='code'&&p.availableDigits){renderShellCod
 
  const submit=node('button','Check answer','primary');submit.type='submit';form.append(submit);form.addEventListener('submit',event=>{event.preventDefault();if(p.type==='memory'&&!local().hidden){say('Hide the objects first, then try to recall them. Looking again is always allowed.');return;}check(input.value);});box.append(form);}
 function renderPuzzle(p,box){
+ if(window.MechanicalUI.render(p,box,context()))return;
  if(window.InspectionUI.render(p,box,context()))return;
  if(p.codeVersion&&local().codeVersion!==p.codeVersion){local().codeVersion=p.codeVersion;if(!isSolved())local().text='';}
  if(p.sequenceVersion&&local().sequenceVersion!==p.sequenceVersion){local().sequenceVersion=p.sequenceVersion;if(!isSolved()){local().cardTokens=[];local().text='';}save();}
@@ -129,7 +130,7 @@ function renderHints(p){const hints=hintTexts(p),n=Math.min(local().hintsShown||
 $('hint').addEventListener('click',()=>{local().hintsShown=Math.min((local().hintsShown||0)+1,hintTexts(puzzle()).length);save();renderHints(puzzle());});
 function continueStory(){if(!isSolved())return;const c=campaign(),next=index()+1;if(next<c.scenes.length)goScene(next);else if(P.isComplete(state,c.id)){record().currentScene=null;save();showCompletion(c);}else{goScene(c.scenes.findIndex(s=>!record().completedScenes.includes(s.id)));}}
 $('next').addEventListener('click',continueStory);
-const spoken='.treasure-map-choice,.shell-digit,.cycle-question,.patrol-loop,.maze-stuck,.inspection-evidence,.inspection-choice-selected,.inspection-question,.inspection-reveal,.clues li,.puzzle-facts,.carnival-ticket,.activity-group-label,.activity-choice,.crown-space,.activity-instruction,.choice,.pose-card,.birthday-line,.birthday-story,.task label,.memory-items:not([hidden]) span,.bonus-rules li,.support-instructions,.placement-instruction,.robot-instructions';
+const spoken='.mechanical-note,.water-clock,.flow-arrivals,.release-control,.linked-switch,.linked-light,.assignment-space,.treasure-map-choice,.shell-digit,.cycle-question,.patrol-loop,.maze-stuck,.inspection-evidence,.inspection-choice-selected,.inspection-question,.inspection-reveal,.clues li,.puzzle-facts,.carnival-ticket,.activity-group-label,.activity-choice,.crown-space,.activity-instruction,.choice,.pose-card,.birthday-line,.birthday-story,.task label,.memory-items:not([hidden]) span,.bonus-rules li,.support-instructions,.placement-instruction,.robot-instructions';
 $('readAloud').addEventListener('click',()=>{const text=[$('sceneTitle').textContent,$('storyText').textContent,$('puzzlePrompt').hidden?'':$('puzzlePrompt').textContent,...[...$('puzzleControls').querySelectorAll(spoken),...$('hintArea').querySelectorAll('p')].map(n=>n.getAttribute('aria-label')||n.textContent),isSolved()?$('feedback').textContent:''].join('. ');window.AdventureSpeech.speak(text);});
 $('completionRead').addEventListener('click',()=>window.AdventureSpeech.speak([campaign().title,$('completionStory').textContent].join('. ')));
 window.addEventListener('pagehide',()=>{cancelMemoryTurn();stopVoice();});window.addEventListener('pageshow',e=>{if(e.persisted&&!$('playScreen').hidden)renderPlay();});

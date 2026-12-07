@@ -19,7 +19,7 @@ B’s measured CI: Node 19.48s (over initial 15s target); WebKit core 21.15s plu
 
 ## Paused content
 
-The pirate merger (#12 + #41) is the only newly approved consolidation. Other mergers and the listening pilot remain paused for product review. Unfinished work/specifications are preserved on `wip/all-mergers-paused-after-beta` in `paused-mergers/README.md` and `paused-mergers/all-mergers.patch`. Do not apply that archive during P0.
+The published pirate merger and the explicitly approved dragon nursery merger (#38 + #26) use the shared runtime. Other mergers and the listening pilot remain paused for product review. Unfinished work/specifications are preserved on `wip/all-mergers-paused-after-beta` in `paused-mergers/README.md` and `paused-mergers/all-mergers.patch`. Do not apply that archive during P0.
 
 ## Adding content
 
@@ -34,3 +34,9 @@ Latest P0 release-gate measurement (PR #74, run 47711619996): Node 65 checks / 2
 Current v2 normalization consolidates donor 41 into host 12 once, using stable scene IDs and `pirateIslandVersion: 1`. It preserves host seed/credit/unaffected local state, copies compatible map boards before removing the donor, and discards only obsolete code/trail inputs. Returning players resume at the earliest incomplete chapter. Local loads and current-format imports share this path; no v1 readers, backup registry or separate engine is restored. New/reset host records carry the marker.
 
 The authored `maze` movement mode `slide` reuses pure movement/pathfinding helpers with position-only state (legacy previous-direction fields are ignored). Shared code entry accepts available digits with optional single-use selection. Narrative deadlines never create a gameplay timer. Scene `stateVersion` invalidates only incompatible local inputs/hints while preserving completion credit; the pirate password investigation uses version 2.
+
+## Mechanical activities and dragon nursery
+
+`mechanical-activities.js` contains pure equal-section flow timing and linked-switch transitions. `mechanical-ui.js` visualizes those rules through the normal scene context; scheduled frames are transient and canceled by the existing lifecycle. Definitions provide paths/release ranges or boolean lights/switch connections. No solution counts are shown while planning.
+
+The dragon nursery normalization retains host seed and source scene credit, transfers compatible `dragon-scale` boards before retiring 26, and uses `stateVersion: 2` to invalidate only the replaced jug/expression inputs. `dragonNurseryVersion: 1` keeps this idempotent for local saves and current-format imports. New chapters remain unearned.

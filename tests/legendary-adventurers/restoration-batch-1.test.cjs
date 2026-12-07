@@ -136,10 +136,11 @@ test('all 56 authored puzzle definitions satisfy independent mathematical, logic
      assert(!E.validate(p,p.answer+'0'));
      assert(!hints.join(' ').includes(p.answer));
     }else if(key==='1:shelter'){
-     assert.deepEqual(p.answers,['B — High rocky ledge']);
-     assert(E.validate(p,'B — High rocky ledge'));
-     assert(!E.validate(p,'A — Low beach'));
-     assert(!E.validate(p,'C — Under a loose tree branch'));
+     assert.equal(p.factClues,undefined);
+     assert.deepEqual(p.answers,['High rocky ledge — solid overhang, away from loose branches']);
+     assert(E.validate(p,'High rocky ledge — solid overhang, away from loose branches'));
+     assert(!E.validate(p,'Low beach — no roof, waves reach it'));
+     assert(!E.validate(p,'High ground — a loose branch hangs directly above'));
     }else if(key==='1:pattern'){
      const nums=p.prompt.match(/\d+/g).map(Number);
      const seq=[...nums,p.answer];

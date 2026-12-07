@@ -166,64 +166,79 @@
    },
    {
     "id": "rune-floor-followup-1",
-    "title": "The fountain’s labels",
-    "story": "Three channels need their labels restored before the water can flow.",
-    "after": "That challenge is complete. One more clue is waiting.",
+    "title": "Five Magical Statues",
+    "story": "Five statues block the fountain’s secret canal. Each stands on the wrong pedestal.\n\n“Even the clouds are getting their feet wet!” grumbles Pickles.",
+    "after": "The statues lift their stone feet. A hidden canal opens beneath them, and something bristly splashes inside.",
     "authored": true,
     "reward": 0,
     "puzzle": {
-     "type": "sequence",
+     "type": "small-assignment",
      "fixed": true,
-     "prompt": "Arrange Moon, Sun, Leaf, Star. Moon is first. Leaf is immediately after Sun. Star cannot stand next to Moon. Type or tap the order.",
-     "answer": [
-      "Moon",
-      "Sun",
-      "Leaf",
-      "Star"
-     ],
-     "solution": "Moon, Sun, Leaf, Star",
-     "hints": [
-      "Place fixed positions first.",
-      "Treat the neighboring pair as one block."
-     ],
-     "audit": {
-      "kind": "order",
-      "names": [
-       "Moon",
-       "Sun",
-       "Leaf",
-       "Star"
-      ],
-      "rules": {
-       "first": "Moon",
-       "pair": [
-        "Sun",
-        "Leaf"
-       ],
-       "apart": [
-        "Moon",
-        "Star"
-       ]
+     "activityVersion": 1,
+     "layout": "slots",
+     "pieces": [
+      {
+       "id": "moon",
+       "label": "Moon",
+       "icon": "🌙"
+      },
+      {
+       "id": "sun",
+       "label": "Sun",
+       "icon": "☀️"
+      },
+      {
+       "id": "leaf",
+       "label": "Leaf",
+       "icon": "🍃"
+      },
+      {
+       "id": "star",
+       "label": "Star",
+       "icon": "⭐"
+      },
+      {
+       "id": "cloud",
+       "label": "Cloud",
+       "icon": "☁️"
       }
-     }
+     ],
+     "spaces": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+     ],
+     "answer": [
+      "sun",
+      "moon",
+      "star",
+      "cloud",
+      "leaf"
+     ],
+     "prompt": "Use all the clues to arrange the pieces.",
+     "factClues": [
+      "Star is in the middle.",
+      "Cloud is exactly two positions to the right of Moon.",
+      "Leaf is immediately to the right of Cloud.",
+      "Sun is somewhere to the left of Moon."
+     ],
+     "placementInstruction": "Choose a statue, then tap a pedestal. The pedestals stay in a line from left to right. Swipe the row if needed.",
+     "activityHints": [
+      "Start with a clue that fixes an exact place.",
+      "Consider the pieces whose positions are linked.",
+      "Check every clue against your complete arrangement."
+     ],
+     "spaceLayout": "row",
+     "paletteHeading": "Statues",
+     "paletteLabel": "Choose a statue",
+     "spacesHeading": "Pedestals, left to right"
     },
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "19:1",
-      "guide": "Professor Pickles",
-      "instructionSequence": true
-     },
-     "solo": {},
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "19:rune-floor-followup-1",
-      "tier": "Explorer",
-      "guide": "Professor Pickles"
-     }
-    }
+     "fixed": true
+    },
+    "stateVersion": 2
    },
    {
     "id": "rune-floor-followup-2",
@@ -2984,12 +2999,19 @@
    },
    {
     "id": "key",
-    "title": "The key keeper",
-    "story": "Fox says: “Owl has the key.” Owl says: “I do not have the key.” Rabbit says: “Fox is wrong.” Exactly one animal tells the truth.",
+    "title": "The One-Lie Key",
+    "story": "Owl, Fox and Rabbit guard a tiny key. Only one of them has it.\n\n“Let’s hear their stories,” says Mr Hops.",
     "reward": 3,
     "puzzle": {
      "type": "logic",
-     "prompt": "Who has the key? Only Owl, Fox, or Rabbit can have it.",
+     "fixed": true,
+     "prompt": "Who has the key?",
+     "factClues": [
+      "Owl: “Either Owl or Fox has the key.”",
+      "Fox: “Rabbit does not have the key.”",
+      "Rabbit: “Fox has the key.”",
+      "Exactly one of these statements is a lie."
+     ],
      "options": [
       "Owl",
       "Fox",
@@ -2998,31 +3020,18 @@
      "answers": [
       "Owl"
      ],
-     "hints": [
+     "activityHints": [
       "Try each animal as the key holder.",
-      "If Owl has it, only Fox tells the truth."
-     ],
-     "solution": "Owl"
+      "For each possibility, check every statement.",
+      "Look for a possibility with exactly one false statement."
+     ]
     },
-    "after": "Owl shares the key. Fox bows: “Truth wins!”",
+    "after": "Owl lifts a wing and reveals the key. Fox bows so deeply that his hat falls into a popcorn bucket.",
     "authored": true,
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "6:3",
-      "guide": "Mr Hops the rabbit",
-      "instructionSequence": false
-     },
-     "solo": {},
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "6:key",
-      "tier": "Expert",
-      "guide": "Mr Hops the rabbit"
-     }
-    }
+     "fixed": true
+    },
+    "stateVersion": 2
    },
    {
     "id": "friendship",
@@ -3521,31 +3530,88 @@
   "scenes": [
    {
     "id": "carnival-parade",
-    "title": "The Midnight Animal Parade",
-    "story": "Mr Hops has four performers and one very tangled parade plan. Each friend has a clue about where to stand. Help the parade begin with everyone in the right place.",
-    "after": "The first puzzle is solved. Your new clue leads to the lantern crew.",
+    "title": "Circular Seating",
+    "story": "The parade performers gather round a table before their midnight march. Cat has already claimed a seat.\n\n“Somebody pass the moon-shaped sandwiches!”",
+    "after": "The animals settle around the table. Owl discovers a lantern invitation tucked beneath his plate.",
     "reward": 3,
     "puzzle": {
-     "type": "reasoning",
-     "roomID": "carnival-parade"
+     "type": "small-assignment",
+     "fixed": true,
+     "activityVersion": 1,
+     "layout": "slots",
+     "pieces": [
+      {
+       "id": "cat",
+       "label": "Cat",
+       "icon": "🐈"
+      },
+      {
+       "id": "owl",
+       "label": "Owl",
+       "icon": "🦉"
+      },
+      {
+       "id": "frog",
+       "label": "Frog",
+       "icon": "🐸"
+      },
+      {
+       "id": "fox",
+       "label": "Fox",
+       "icon": "🦊"
+      },
+      {
+       "id": "rabbit",
+       "label": "Rabbit",
+       "icon": "🐇"
+      },
+      {
+       "id": "bat",
+       "label": "Bat",
+       "icon": "🦇"
+      }
+     ],
+     "spaces": [
+      "Start",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+     ],
+     "answer": [
+      "cat",
+      "owl",
+      "frog",
+      "fox",
+      "rabbit",
+      "bat"
+     ],
+     "prompt": "Use all the clues to arrange the pieces.",
+     "factClues": [
+      "Fox sits opposite Cat.",
+      "Frog sits immediately clockwise from Owl.",
+      "Rabbit sits opposite Owl.",
+      "Bat sits next to Cat."
+     ],
+     "placementInstruction": "Cat stays in the marked seat. Choose another animal, then tap a seat around the table. Clockwise follows the hands of a clock.",
+     "activityHints": [
+      "Start with a clue that fixes an exact place.",
+      "Consider the pieces whose positions are linked.",
+      "Check every clue against your complete arrangement."
+     ],
+     "spaceLayout": "circle",
+     "fixedPlacements": {
+      "0": "cat"
+     },
+     "paletteHeading": "Performers",
+     "paletteLabel": "Choose a performer",
+     "spacesHeading": "Seats, clockwise from Cat"
     },
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "27:0",
-      "guide": "Professor Pickles",
-      "instructionSequence": true
-     },
-     "solo": {},
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "27:carnival-parade",
-      "tier": "Adventurer",
-      "guide": "Professor Pickles"
-     }
-    }
+     "fixed": true
+    },
+    "stateVersion": 2
    },
    {
     "id": "carnival-parade-followup-1",
@@ -6461,7 +6527,7 @@
    {
     "id": "nests",
     "title": "The nest inspector",
-    "story": "Remember the nursery supplies so every nest stays comfy.",
+    "story": "The hatchlings followed their numbered nest trail in the wrong direction. Remember the six numbers, then guide them back from the last nest to the first.",
     "reward": 3,
     "puzzle": {
      "type": "memory",
@@ -6502,7 +6568,7 @@
       "bark"
      ]
     },
-    "after": "Every nest has its supplies.",
+    "after": "The hatchlings waddle back to their nests in reverse order. Dot declares it a backwards parade.",
     "authored": true,
     "generator": {
      "base": {
@@ -6514,13 +6580,18 @@
      "solo": {
       "namespace": "13:nests",
       "kind": "number-recall",
-      "story": "The dinosaur nests have numbered tags. Remember their order to guide the hatchlings back to their nests.",
+      "story": "The hatchlings followed their numbered nest trail in the wrong direction. Remember the six numbers, then guide them back from the last nest to the first.",
       "level": {
        "count": 6,
        "min": 1,
        "max": 49,
        "mixed": true
-      }
+      },
+      "recallMode": "backward",
+      "activityHints": [
+       "Remember the last number as your starting point.",
+       "Rehearse the numbers from the end toward the beginning."
+      ]
      },
      "variation": null,
      "arithmetic": {
@@ -6530,7 +6601,8 @@
       "tier": "Adventurer",
       "guide": "Dot the tiny triceratops"
      }
-    }
+    },
+    "stateVersion": 2
    },
    {
     "id": "snacks",
@@ -8642,7 +8714,7 @@
    {
     "id": "pages",
     "title": "The scattered dream pages",
-    "story": "Remember the page symbols before they float away into the reading lamps.",
+    "story": "Six dream pages float into two rows of three. Remember each page’s number so every dream can return to its own place.",
     "reward": 4,
     "puzzle": {
      "type": "memory",
@@ -8691,7 +8763,7 @@
       "pear"
      ]
     },
-    "after": "The dream pages return in order.",
+    "after": "Every dream returns to its own page. Bookmark’s missing bedtime story stops snoring under the wrong cover.",
     "authored": true,
     "generator": {
      "base": {
@@ -8703,12 +8775,17 @@
      "solo": {
       "namespace": "17:pages",
       "kind": "number-recall",
-      "story": "The dream pages flash their page numbers before floating away. Remember their order to rebuild the story.",
+      "story": "Six dream pages float into two rows of three. Remember each page’s number so every dream can return to its own place.",
       "level": {
        "count": 6,
        "min": 10,
        "max": 49
-      }
+      },
+      "recallMode": "positions",
+      "activityHints": [
+       "Give each page position a little landmark in your mind.",
+       "Remember which numbers belong on the top row and which belong on the bottom row."
+      ]
      },
      "variation": null,
      "arithmetic": {
@@ -8718,7 +8795,8 @@
       "tier": "Expert",
       "guide": "Bookmark the sleepy owl"
      }
-    }
+    },
+    "stateVersion": 2
    },
    {
     "id": "key",
@@ -9025,66 +9103,41 @@
    },
    {
     "id": "code",
-    "title": "The star chart lock",
-    "story": "The chart room is sealed by a three-digit clue lock. Take your time; the stars are patient.",
+    "title": "The Three Attempts",
+    "story": "Nova finds three earlier attempts on the chart-room lock. The machine only counts digits in the correct position.\n\n“Helpful,” she says. “Though it could try being a little more specific!”",
     "reward": 4,
     "puzzle": {
      "type": "code",
-     "prompt": "This lock needs a three-digit code. Digits do not repeat. Zero can come first. Each clue gives the exact number of matches; all other digits in that clue are absent.",
-     "answer": "042",
+     "fixed": true,
+     "matchMode": "position-only",
+     "prompt": "Find the three-digit password. The digits are all different. Each attempt counts only digits in the correct position, without saying which ones. Other digits may still belong in the password.",
+     "answer": "583",
      "clues": [
       {
-       "guess": "682",
-       "exact": 1,
-       "misplaced": 0
+       "guess": "013",
+       "exact": 1
       },
       {
-       "guess": "614",
-       "exact": 0,
-       "misplaced": 1
+       "guess": "283",
+       "exact": 2
       },
       {
-       "guess": "206",
-       "exact": 0,
-       "misplaced": 2
-      },
-      {
-       "guess": "738",
-       "exact": 0,
-       "misplaced": 0
-      },
-      {
-       "guess": "780",
-       "exact": 0,
-       "misplaced": 1
+       "guess": "510",
+       "exact": 1
       }
      ],
-     "hints": [
-      "7, 3, and 8 are absent. The zero must go first.",
-      "The 2 must go third: 0 _ 2.",
-      "4 is the remaining digit: 0 4 2."
-     ],
-     "solution": "042"
+     "activityHints": [
+      "Try one possible password against all three attempts. Count matching positions only.",
+      "Compare the two attempts that end in the same digit. Think about what must change between them.",
+      "A possible password must give the stated count for every attempt, not just one."
+     ]
     },
-    "after": "The chart reveals the lost star’s constellation.",
+    "after": "The chart room opens. Nova unrolls the lost star’s constellation chart. It is almost as long as her telescope.",
     "authored": true,
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "18:2",
-      "guide": "Nova the astronomer fox",
-      "instructionSequence": true
-     },
-     "solo": {},
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "18:code",
-      "tier": "Legendary",
-      "guide": "Nova the astronomer fox"
-     }
-    }
+     "fixed": true
+    },
+    "stateVersion": 2
    },
    {
     "id": "fraction",

@@ -63,8 +63,9 @@ function renderPuzzle(p,box){
  if(window.ActivityUI.render(p,box,context()))return;
  if(window.VarietyUI.supports(p.type)){window.VarietyUI.render(p,box,context());return;}
  if(p.type==='number-memory'){renderNumberMemory(p,box);return;}
+ if(p.type==='memory'&&p.recallMode==='positions'){window.PositionMemoryUI.render(p,box,context());return;}
  if((p.type==='sequence'&&!p.answer.every(x=>/^\d+$/.test(String(x))))||p.type==='memory'){renderTokenCards(p,box);return;}
- if(p.type==='code'&&p.clues){const clues=node('ul',undefined,'clues');for(const c of p.clues){const li=node('li');li.append(node('strong',c.guess),node('span',`${c.exact} right spot · ${c.misplaced} right digit, wrong spot`));clues.append(li);}box.append(clues);}
+ if(p.type==='code'&&p.clues){const clues=node('ul',undefined,'clues');for(const c of p.clues){const li=node('li');const description=p.matchMode==='position-only'?`${c.exact} ${c.exact===1?'digit':'digits'} in the correct position`:`${c.exact} right spot · ${c.misplaced} right digit, wrong spot`;li.setAttribute('aria-label',c.guess+'. '+description);li.append(node('strong',c.guess),node('span',description));clues.append(li);}box.append(clues);}
  if(['number','expression','code','sequence'].includes(p.type)){
 
   answerForm(p,box);return;
@@ -130,7 +131,7 @@ function renderHints(p){const hints=hintTexts(p),n=Math.min(local().hintsShown||
 $('hint').addEventListener('click',()=>{local().hintsShown=Math.min((local().hintsShown||0)+1,hintTexts(puzzle()).length);save();renderHints(puzzle());});
 function continueStory(){if(!isSolved())return;const c=campaign(),next=index()+1;if(next<c.scenes.length)goScene(next);else if(P.isComplete(state,c.id)){record().currentScene=null;save();showCompletion(c);}else{goScene(c.scenes.findIndex(s=>!record().completedScenes.includes(s.id)));}}
 $('next').addEventListener('click',continueStory);
-const spoken='.mechanical-note,.water-clock,.flow-arrivals,.release-control,.linked-switch,.linked-light,.assignment-space,.treasure-map-choice,.shell-digit,.cycle-question,.patrol-loop,.maze-stuck,.inspection-evidence,.inspection-choice-selected,.inspection-question,.inspection-reveal,.clues li,.puzzle-facts,.carnival-ticket,.activity-group-label,.activity-choice,.crown-space,.activity-instruction,.choice,.pose-card,.birthday-line,.birthday-story,.task label,.memory-items:not([hidden]) span,.bonus-rules li,.support-instructions,.placement-instruction,.robot-instructions';
+const spoken='.dream-page,.mechanical-note,.water-clock,.flow-arrivals,.release-control,.linked-switch,.linked-light,.assignment-space,.treasure-map-choice,.shell-digit,.cycle-question,.patrol-loop,.maze-stuck,.inspection-evidence,.inspection-choice-selected,.inspection-question,.inspection-reveal,.clues li,.puzzle-facts,.carnival-ticket,.activity-group-label,.activity-choice,.crown-space,.activity-instruction,.choice,.pose-card,.birthday-line,.birthday-story,.task label,.memory-items:not([hidden]) span,.bonus-rules li,.support-instructions,.placement-instruction,.robot-instructions';
 $('readAloud').addEventListener('click',()=>{const text=[$('sceneTitle').textContent,$('storyText').textContent,$('puzzlePrompt').hidden?'':$('puzzlePrompt').textContent,...[...$('puzzleControls').querySelectorAll(spoken),...$('hintArea').querySelectorAll('p')].map(n=>n.getAttribute('aria-label')||n.textContent),isSolved()?$('feedback').textContent:''].join('. ');window.AdventureSpeech.speak(text);});
 $('completionRead').addEventListener('click',()=>window.AdventureSpeech.speak([campaign().title,$('completionStory').textContent].join('. ')));
 window.addEventListener('pagehide',()=>{cancelMemoryTurn();stopVoice();});window.addEventListener('pageshow',e=>{if(e.persisted&&!$('playScreen').hidden)renderPlay();});

@@ -1,4 +1,4 @@
-const test=require('node:test'),assert=require('node:assert/strict'),E=require('../../games/legendary-adventurers/bonus-engine.js'),C=require('../../games/legendary-adventurers/adventure-catalog.js'),Main=require('../../games/legendary-adventurers/engine.js'),Plans=require('./solution-actions.cjs');
+const test=require('node:test'),assert=require('node:assert/strict'),E=require('../../games/legendary-adventurers/board-engine.js'),C=require('../../games/legendary-adventurers/adventure-catalog.js'),Main=require('../../games/legendary-adventurers/engine.js'),Plans=require('./solution-actions.cjs');
 const p=C.rooms.find(p=>p.id==='robot-rescue'),program=E.robotShortest(p),count=[...program].filter(c=>c==='L').length;
 const answer=(s,value)=>E.reduce(p,s,{kind:'left-turn-answer',value});
 test('all shortest alternatives use their own left-turn counts, not a hardcoded answer',()=>{

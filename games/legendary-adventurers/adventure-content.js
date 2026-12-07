@@ -8,7 +8,6 @@
   "icon": "🏝️",
   "color": "#0c8c79",
   "guide": "Mango the monkey",
-  "history": "Shipwrecked explorers escaped a sinking island with three crystals and a monkey on a dragon.",
   "ending": "The crystals shoot three beams of light into the ocean. The island begins to sink!\n\n“Climb aboard!” roars the dragon. Mango jumps onto its tail, still wearing the golden compass like a medal.\n\nYou fly home just as the last palm tree disappears. The three crystals turn into friendship necklaces—one promise that the explorers will meet again.\n\nTHE DRAGON RIDERS!\n\nMango points the compass at the kitchen. “Next expedition: bananas!”",
   "scenes": [
    {
@@ -16,17 +15,10 @@
     "title": "Day 1: The mysterious island",
     "story": "CRASH! A storm destroys your ship. You wake on a beach that isn't on any map. Your backpack is empty.\n\nWhat would your team do first? Investigate the shipwreck, explore the jungle, open the treasure chest, or build a shelter? Take a moment to vote or imagine your choice.\n\nAfter exploring the beach, you gather beside an ancient locked chest. A note on its lid gives three clues.",
     "after": "CLICK! Inside are a golden compass, three bottles of water and an ancient map with a red X at a cave.\n\nA monkey swoops down, snatches the compass and disappears into the jungle. “My shiny banana!”",
-    "reward": 1,
-    "authored": true,
     "puzzle": {
      "type": "code",
      "prompt": "Find the three-digit treasure chest code.",
      "answer": "663",
-     "hints": [
-      "Start with the last digit. The first and middle digits depend on it.",
-      "The first, middle and last digits together are four times the last digit, plus three."
-     ],
-     "solution": "663",
      "factClues": [
       "The first digit is twice the last digit.",
       "The middle digit is three more than the last digit.",
@@ -44,32 +36,7 @@
       {
        "type": "code",
        "prompt": "Find the three-digit treasure chest code.",
-       "answer": "663",
-       "hints": [
-        "Start with the last digit. The first and middle digits depend on it.",
-        "The first, middle and last digits together are four times the last digit, plus three."
-       ],
-       "solution": "663",
-       "factClues": [
-        "The first digit is twice the last digit.",
-        "The middle digit is three more than the last digit.",
-        "All three digits add up to 15."
-       ],
-       "fixed": true,
-       "activityHints": [
-        "Start with the last digit. The first and middle digits depend on it.",
-        "The first, middle and last digits together are four times the last digit, plus three."
-       ]
-      },
-      {
-       "type": "code",
-       "prompt": "Find the three-digit treasure chest code.",
        "answer": "241",
-       "hints": [
-        "Start with the last digit. The first and middle digits depend on it.",
-        "The first, middle and last digits together are four times the last digit, plus three."
-       ],
-       "solution": "241",
        "factClues": [
         "The first digit is twice the last digit.",
         "The middle digit is three more than the last digit.",
@@ -85,11 +52,6 @@
        "type": "code",
        "prompt": "Find the three-digit treasure chest code.",
        "answer": "452",
-       "hints": [
-        "Start with the last digit. The first and middle digits depend on it.",
-        "The first, middle and last digits together are four times the last digit, plus three."
-       ],
-       "solution": "452",
        "factClues": [
         "The first digit is twice the last digit.",
         "The middle digit is three more than the last digit.",
@@ -105,11 +67,6 @@
        "type": "code",
        "prompt": "Find the three-digit treasure chest code.",
        "answer": "874",
-       "hints": [
-        "Start with the last digit. The first and middle digits depend on it.",
-        "The first, middle and last digits together are four times the last digit, plus three."
-       ],
-       "solution": "874",
        "factClues": [
         "The first digit is twice the last digit.",
         "The middle digit is three more than the last digit.",
@@ -130,8 +87,6 @@
     "title": "The storm shelter",
     "story": "You follow the monkey’s footprints until thunder rumbles. A storm is coming! You need a dry shelter before nightfall.\n\nThree spots are marked on the map. Choose one using all the clues.",
     "after": "Your shelter survives the storm. The monkey creeps inside to stay dry. You share a little water, and he gives back the compass. His name is Mango.\n\nAt sunrise you find a note: “When the sun rises, the island will begin to sink. Find the three crystals before sunset.”\n\nThe compass points toward the red X.",
-    "reward": 1,
-    "authored": true,
     "puzzle": {
      "type": "choice",
      "prompt": "Where should you build your shelter?",
@@ -143,11 +98,6 @@
      "answers": [
       "B — High rocky ledge"
      ],
-     "hints": [
-      "The waves will reach the low beach.",
-      "Look for high ground with a solid roof and no loose branches."
-     ],
-     "solution": "B — High rocky ledge",
      "factClues": [
       "A: Low beach, no roof, waves reach it.",
       "B: High rocky ledge, solid overhang, away from loose branches.",
@@ -170,17 +120,10 @@
     "title": "The blue crystal",
     "story": "Inside the cave, five glowing stepping-stones lead to a blue crystal. The last stone is blank. Far below, you hear water rushing into the cave.\n\n“My tail is not a calculator!” says Mango.",
     "after": "The missing number glows on the last stone. You collect the blue crystal and hurry out of the cave. A trail of fruit symbols leads to an enchanted orchard.",
-    "reward": 1,
-    "authored": true,
     "puzzle": {
      "type": "number",
      "prompt": "Find the next number: 2, 6, 12, 20, 30, __.",
      "answer": 42,
-     "hints": [
-      "Find the difference between each pair of neighboring numbers.",
-      "The jumps are 4, 6, 8, 10. What should the next jump be?"
-     ],
-     "solution": "42",
      "fixed": true,
      "activityHints": [
       "Find the difference between each pair of neighboring numbers.",
@@ -192,28 +135,8 @@
      "variants": [
       {
        "type": "number",
-       "prompt": "Find the next number: 2, 6, 12, 20, 30, __.",
-       "answer": 42,
-       "hints": [
-        "Find the difference between each pair of neighboring numbers.",
-        "The jumps are 4, 6, 8, 10. What should the next jump be?"
-       ],
-       "solution": "42",
-       "fixed": true,
-       "activityHints": [
-        "Find the difference between each pair of neighboring numbers.",
-        "The jumps are 4, 6, 8, 10. What should the next jump be?"
-       ]
-      },
-      {
-       "type": "number",
        "prompt": "Find the next number: 3, 6, 11, 18, 27, __.",
        "answer": 38,
-       "hints": [
-        "Find the difference between each pair of neighboring numbers.",
-        "The jumps are 3, 5, 7, 9. What should the next jump be?"
-       ],
-       "solution": "38",
        "fixed": true,
        "activityHints": [
         "Find the difference between each pair of neighboring numbers.",
@@ -224,11 +147,6 @@
        "type": "number",
        "prompt": "Find the next number: 1, 6, 13, 22, 33, __.",
        "answer": 46,
-       "hints": [
-        "Find the difference between each pair of neighboring numbers.",
-        "The jumps are 5, 7, 9, 11. What should the next jump be?"
-       ],
-       "solution": "46",
        "fixed": true,
        "activityHints": [
         "Find the difference between each pair of neighboring numbers.",
@@ -239,11 +157,6 @@
        "type": "number",
        "prompt": "Find the next number: 4, 8, 14, 22, 32, __.",
        "answer": 44,
-       "hints": [
-        "Find the difference between each pair of neighboring numbers.",
-        "The jumps are 4, 6, 8, 10. What should the next jump be?"
-       ],
-       "solution": "44",
        "fixed": true,
        "activityHints": [
         "Find the difference between each pair of neighboring numbers.",
@@ -259,17 +172,10 @@
     "title": "The green crystal",
     "story": "In the enchanted orchard, a green crystal is trapped inside a tree trunk. A stone tablet gives a number to each kind of fruit. Mango reaches for the apple. “Is this a snack or a password?”",
     "after": "The tree trunk opens and the green crystal drops into your hands. A shadow passes over the jungle. A dragon lands, holding the final red crystal!\n\nIt asks whether your team knows how to work together.",
-    "reward": 1,
-    "authored": true,
     "puzzle": {
      "type": "number",
      "prompt": "Use the fruit values to solve 🍎 + 🍌 × 🍐.",
      "answer": 26,
-     "hints": [
-      "Replace each fruit with its number.",
-      "Multiply the banana and pear values before adding the apple."
-     ],
-     "solution": "26",
      "factClues": [
       "🍎 Apple = 6",
       "🍌 Banana = 4",
@@ -287,32 +193,7 @@
       {
        "type": "number",
        "prompt": "Use the fruit values to solve 🍎 + 🍌 × 🍐.",
-       "answer": 26,
-       "hints": [
-        "Replace each fruit with its number.",
-        "Multiply the banana and pear values before adding the apple."
-       ],
-       "solution": "26",
-       "factClues": [
-        "🍎 Apple = 6",
-        "🍌 Banana = 4",
-        "🍐 Pear = 5"
-       ],
-       "fixed": true,
-       "activityHints": [
-        "Replace each fruit with its number.",
-        "Multiply the banana and pear values before adding the apple."
-       ]
-      },
-      {
-       "type": "number",
-       "prompt": "Use the fruit values to solve 🍎 + 🍌 × 🍐.",
        "answer": 17,
-       "hints": [
-        "Replace each fruit with its number.",
-        "Multiply the banana and pear values before adding the apple."
-       ],
-       "solution": "17",
        "factClues": [
         "🍎 Apple = 3",
         "🍌 Banana = 2",
@@ -328,11 +209,6 @@
        "type": "number",
        "prompt": "Use the fruit values to solve 🍎 + 🍌 × 🍐.",
        "answer": 23,
-       "hints": [
-        "Replace each fruit with its number.",
-        "Multiply the banana and pear values before adding the apple."
-       ],
-       "solution": "23",
        "factClues": [
         "🍎 Apple = 5",
         "🍌 Banana = 3",
@@ -348,11 +224,6 @@
        "type": "number",
        "prompt": "Use the fruit values to solve 🍎 + 🍌 × 🍐.",
        "answer": 24,
-       "hints": [
-        "Replace each fruit with its number.",
-        "Multiply the banana and pear values before adding the apple."
-       ],
-       "solution": "24",
        "factClues": [
         "🍎 Apple = 4",
         "🍌 Banana = 5",
@@ -368,11 +239,6 @@
        "type": "number",
        "prompt": "Use the fruit values to solve 🍎 + 🍌 × 🍐.",
        "answer": 22,
-       "hints": [
-        "Replace each fruit with its number.",
-        "Multiply the banana and pear values before adding the apple."
-       ],
-       "solution": "22",
        "factClues": [
         "🍎 Apple = 7",
         "🍌 Banana = 3",
@@ -393,8 +259,6 @@
     "title": "The red crystal",
     "story": "The dragon says, “My last crystal belongs to explorers who can help each other without a word.”\n\nMango puts a finger over his mouth, then accidentally puts both hands over his eyes.",
     "after": "The dragon smiles. “Friendship is more powerful than magic.” It gives you the red crystal.\n\nAll three crystals shine. The ground begins to shake, and the dragon lowers its wings.",
-    "reward": 1,
-    "authored": true,
     "puzzle": {
      "type": "physical",
      "prompt": "Make a silent birthday line, from January to December.",
@@ -403,11 +267,6 @@
       "Arrange yourselves from earliest to latest month in the year. Playing alone? Invent two teammates and arrange all three months.",
       "Silently check everyone is in the right order. Ties may stand together in either order."
      ],
-     "hints": [
-      "January comes first, December last.",
-      "For a solo turn, draw three people or use three objects instead."
-     ],
-     "solution": "Try each activity, then check its box.",
      "fixed": true,
      "activityHints": [
       "January comes first, December last.",
@@ -429,18 +288,14 @@
   "icon": "🧩",
   "color": "#497c78",
   "rating": "Explorer",
-  "tier": "Explorer",
   "guide": "Professor Pickles",
-  "history": "Professor Pickles lands beside a fountain whose floor has fallen apart. “My toothbrush cannot swim!” Help him rebuild the path before his floating toothbrush drifts away.",
   "ending": "The rune fountain flows again. Pickles retrieves his toothbrush and crowns your team Keepers of the Crooked Fountain.",
-  "reasoningID": "rune-floor",
   "scenes": [
    {
     "id": "rune-floor",
     "title": "The Crooked Fountain",
     "story": "Professor Pickles lands beside a fountain whose floor has fallen apart. “My toothbrush cannot swim!” Help him rebuild the path before his floating toothbrush drifts away.",
     "after": "The first puzzle is solved. Your new clue leads to the fountain’s labels.",
-    "reward": 3,
     "puzzle": {
      "type": "reasoning",
      "roomID": "rune-floor"
@@ -468,8 +323,6 @@
     "title": "Five Magical Statues",
     "story": "Five statues block the fountain’s secret canal. Each stands on the wrong pedestal.\n\n“Even the clouds are getting their feet wet!” grumbles Pickles.",
     "after": "The statues lift their stone feet. A hidden canal opens beneath them, and something bristly splashes inside.",
-    "authored": true,
-    "reward": 0,
     "puzzle": {
      "type": "small-assignment",
      "fixed": true,
@@ -523,7 +376,6 @@
       "Leaf is immediately to the right of Cloud.",
       "Sun is somewhere to the left of Moon."
      ],
-     "placementInstruction": "Choose a statue, then tap a pedestal. The pedestals stay in a line from left to right.",
      "activityHints": [
       "Start with a clue that fixes an exact place.",
       "Consider the pieces whose positions are linked.",
@@ -545,8 +397,6 @@
     "title": "The toothbrush canal",
     "story": "Guide the floating toothbrush along the clear canal to its owner.",
     "after": "The rune fountain flows again. Pickles retrieves his toothbrush and crowns your team Keepers of the Crooked Fountain.",
-    "authored": true,
-    "reward": 0,
     "puzzle": {
      "type": "maze",
      "prompt": "Guide the paw to the gem through the clear squares. Use direction buttons or arrow keys. Walls cannot be crossed.",
@@ -585,12 +435,7 @@
        3,
        3
       ]
-     ],
-     "hints": [
-      "The top row is clear.",
-      "Cross the top, then go down the right edge."
-     ],
-     "solution": "Right, right, right, right, down, down, down, down."
+     ]
     },
     "generator": {
      "base": {
@@ -619,23 +464,18 @@
   "icon": "🪞",
   "color": "#75609d",
   "rating": "Explorer",
-  "tier": "Explorer",
   "guide": "Oliver the ghost",
-  "history": "Oliver has set out midnight cupcakes, but every chair is empty. “Even the cake is getting lonely!” His birthday invitations have slipped into the Mirror World. Help him find his friends before the candles melt.",
   "ending": "Bat, Cat, Owl and Frog tumble into the party. Nib stamps his own invitation: GUEST OF HONOUR. Everyone tries the birthday dance. Oliver blows at the candles—but his ghost breath goes straight through them! Nib waves a tiny envelope fan. The candles go out, the cake floats up, and Frog has to eat dessert from the ceiling.",
-  "reasoningID": "ghost-mirror",
   "scenes": [
    {
     "id": "ghost-mirror",
     "title": "Nobody at the midnight party",
     "story": "Oliver has set out midnight cupcakes, but every chair is empty. “Even the cake is getting lonely!” His birthday invitations have slipped into the Mirror World. Help him find his friends before the candles melt.",
     "after": "The repaired mirror address glows: NIGHT SORTING ROOM. A cat-shaped mailbag darts through the passage. “That bag has my invitations!” Oliver cries. Follow it before it hides.",
-    "reward": 3,
     "puzzle": {
      "type": "reasoning",
      "roomID": "ghost-mirror"
     },
-    "transitionTitle": "Through the mirror",
     "generator": {
      "base": {
       "kind": "",
@@ -696,16 +536,9 @@
        3,
        3
       ]
-     ],
-     "hints": [
-      "The top row is clear.",
-      "Cross the top, then go down the right edge."
-     ],
-     "solution": "Right, right, right, right, down, down, down, down."
+     ]
     },
     "after": "Behind the cupboard sits Nib, a ghost no bigger than a stamp, hugging the invitations. “If everyone goes to a party, I’ll be alone.” Oliver sits beside him. “Then you’re coming too.”",
-    "authored": true,
-    "reward": 0,
     "generator": {
      "base": {
       "kind": "",
@@ -738,11 +571,6 @@
       "Owl",
       "Frog"
      ],
-     "solution": "Bat, Cat, Owl, Frog",
-     "hints": [
-      "Place fixed positions first.",
-      "Treat the neighboring pair as one block."
-     ],
      "audit": {
       "kind": "order",
       "names": [
@@ -766,8 +594,6 @@
      "pilotDelivery": true
     },
     "after": "Whoosh! The tubes send the invitations home. Bat brings candles, Cat brings confetti, Owl brings a cake, and Frog brings a ladder—“You never know.” Nib peeks out. “Will they know how to say hello to a little ghost?”",
-    "authored": true,
-    "reward": 0,
     "generator": {
      "base": {
       "kind": "",
@@ -801,8 +627,6 @@
      ]
     },
     "after": "Bat, Cat, Owl and Frog tumble into the party. Nib stamps his own invitation: GUEST OF HONOUR. Everyone tries the birthday dance. Oliver blows at the candles—but his ghost breath goes straight through them! Nib waves a tiny envelope fan. The candles go out, the cake floats up, and Frog has to eat dessert from the ceiling.",
-    "authored": true,
-    "reward": 0,
     "generator": {
      "base": {
       "kind": "",
@@ -821,8 +645,7 @@
      }
     }
    }
-  ],
-  "storyPilot": true
+  ]
  },
  {
   "id": 2,
@@ -833,25 +656,17 @@
   "color": "#7157ba",
   "guide": "Robot Beta",
   "ending": "Dr Wilson shares the cure. The sleepy “zombies” wake up smiling. Beta awards your team a secret friendship badge.",
-  "history": "Cured Dr Wilson and saved the city; unlocked the secret ending.",
   "scenes": [
    {
     "id": "cure",
     "title": "Dr Wilson’s cure",
     "story": "Everyone in town has the sleepy shuffle! Dr Wilson left a recipe, and Beta needs your help.",
-    "reward": 2,
     "puzzle": {
      "type": "number",
      "prompt": "Share 24 drops equally among 6 bottles. How many drops in each?",
-     "answer": 4,
-     "hints": [
-      "Think: 6 × what = 24?",
-      "Try 4 drops in each bottle."
-     ],
-     "solution": "4"
+     "answer": 4
     },
     "after": "The cure sparkles and smells like strawberries.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "cure",
@@ -878,7 +693,6 @@
     "id": "robot",
     "title": "Which robot is Beta?",
     "story": "Only Beta has the medicine. The label says: “My number is even, greater than 4, and less than 8.”",
-    "reward": 1,
     "puzzle": {
      "type": "choice",
      "prompt": "Which numbered robot has the medicine?",
@@ -889,15 +703,9 @@
      ],
      "answers": [
       "6"
-     ],
-     "hints": [
-      "Even numbers split into pairs.",
-      "Only 6 fits all three clues."
-     ],
-     "solution": "6"
+     ]
     },
     "after": "Robot 6 introduces itself: “Beta, at your service!”",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "robot-number",
@@ -920,7 +728,6 @@
     "id": "make24",
     "title": "The rescue lock",
     "story": "Beta opens the final medicine cupboard with number cards.",
-    "reward": 2,
     "puzzle": {
      "type": "expression",
      "prompt": "Use 2, 3, 4 once each to make 24. Use +, −, ×, ÷, and brackets.",
@@ -930,14 +737,9 @@
       4
      ],
      "target": 24,
-     "solution": "2*3*4",
-     "hints": [
-      "Try multiplication.",
-      "2 × 3 = 6; then use 4."
-     ]
+     "solution": "2*3*4"
     },
     "after": "Dr Wilson is safe and the city begins to wake.",
-    "authored": true,
     "challenge": {
      "type": "expression",
      "prompt": "Expert lock: use 3, 3, 8, 8 once each to make 24. Fractions are allowed.",
@@ -948,11 +750,7 @@
       8
      ],
      "target": 24,
-     "solution": "8/(3-8/3)",
-     "hints": [
-      "This optional expert puzzle uses fractions.",
-      "3 − 8 ÷ 3 = 1/3. Divide the other 8 by that."
-     ]
+     "solution": "8/(3-8/3)"
     },
     "generator": {
      "base": {
@@ -976,22 +774,15 @@
     "id": "count",
     "title": "A city in harmony",
     "story": "The cure spreads when everyone takes a turn.",
-    "reward": 1,
     "puzzle": {
      "type": "physical",
      "prompt": "Count to 20 as a team without choosing an order first. A restart is fine!",
      "tasks": [
       "Take turns saying numbers. Solo: alternate two character voices.",
       "Reach 20 together."
-     ],
-     "hints": [
-      "Stay seated if you prefer. Small hand movements count.",
-      "Work together, or act both parts if you are playing alone."
-     ],
-     "solution": "Check each task when everyone has tried it."
+     ]
     },
     "after": "Every window lights up. The city is awake!",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "",
@@ -1022,18 +813,14 @@
   "icon": "🌋",
   "color": "#a0753c",
   "rating": "Adventurer",
-  "tier": "Adventurer",
   "guide": "Mango the monkey",
-  "history": "Mango the monkey has left a picnic beyond a sleepy volcano. The stepping stones are safe, but some take more energy. Plan the gentlest path so the smallest explorers can come too.",
   "ending": "Everyone crosses with energy to spare. The volcano gives one tiny, polite bubble while the team shares its picnic.",
-  "reasoningID": "lava-crossing",
   "scenes": [
    {
     "id": "lava-crossing",
     "title": "The Volcano’s Lost Picnic",
     "story": "Mango the monkey has left a picnic beyond a sleepy volcano. The stepping stones are safe, but some take more energy. Plan the gentlest path so the smallest explorers can come too.",
     "after": "The first puzzle is solved. Your new clue leads to a cooler crossing.",
-    "reward": 3,
     "puzzle": {
      "type": "reasoning",
      "roomID": "lava-crossing"
@@ -1061,8 +848,6 @@
     "title": "A cooler crossing",
     "story": "A second path leads to the picnic blanket. Find a clear route through the sleeping rocks.",
     "after": "That challenge is complete. One more clue is waiting.",
-    "authored": true,
-    "reward": 0,
     "puzzle": {
      "type": "maze",
      "prompt": "Guide the paw to the gem through the clear squares. Use direction buttons or arrow keys. Walls cannot be crossed.",
@@ -1101,12 +886,7 @@
        3,
        3
       ]
-     ],
-     "hints": [
-      "The top row is clear.",
-      "Cross the top, then go down the right edge."
-     ],
-     "solution": "Right, right, right, right, down, down, down, down."
+     ]
     },
     "generator": {
      "base": {
@@ -1137,8 +917,6 @@
     "title": "The picnic messenger",
     "story": "Point the messenger toward the waiting picnic without taking a step.",
     "after": "Everyone crosses with energy to spare. The volcano gives one tiny, polite bubble while the team shares its picnic.",
-    "authored": true,
-    "reward": 0,
     "puzzle": {
      "type": "choice",
      "fixed": true,
@@ -1151,11 +929,6 @@
      ],
      "answers": [
       "South"
-     ],
-     "solution": "South",
-     "hints": [
-      "Turn a finger to track its direction.",
-      "A turn changes the heading, not the position."
      ],
      "audit": {
       "kind": "turns",
@@ -1196,7 +969,6 @@
   "icon": "🏰",
   "color": "#8055a5",
   "guide": "Oliver the ghost",
-  "history": "Found four magical keys and three stones, rescued Oliver and his family, and chose Portal B.",
   "ending": "Oliver and his family float out of the castle as the curse breaks. The sorcerer shrinks into a tiny purple frog!\n\nGrandma puts him in the bathtub. “At least someone will use it.”\n\n“Ribbit!”\n\nSECRET ENDING — THE CURSE OF MIDNIGHT IS BROKEN!",
   "scenes": [
    {
@@ -1204,23 +976,16 @@
     "title": "The bronze key",
     "story": "It is nine o’clock at night. You enter a haunted castle and the door slams shut. A voice echoes: “Find my four missing keys before midnight, or remain my guests forever!”\n\nFour doors stand before you. You choose the Forbidden Library, where four symbols guard a locked cabinet.",
     "after": "The library opens. The Bronze Key floats into your hand! A staircase appears, then disappears beneath your feet. You tumble gently into a secret underground room.",
-    "reward": 1,
-    "authored": true,
     "puzzle": {
      "type": "code",
      "fixed": true,
      "prompt": "Work out the order of the four symbols. Then use their numbers to enter the four-digit library password.",
      "answer": "3972",
-     "solution": "3972",
      "factClues": [
       "☀️ SUN comes immediately before 🌙 MOON.",
       "⭐ STAR comes before ☀️ SUN.",
       "☁️ CLOUD is last.",
       "Symbol numbers: 🌙 MOON = 7, ⭐ STAR = 3, ☀️ SUN = 9, ☁️ CLOUD = 2."
-     ],
-     "hints": [
-      "Treat SUN and MOON as a pair. CLOUD is already fixed at the end.",
-      "Place STAR before the pair, then read the matching numbers."
      ],
      "activityHints": [
       "Treat SUN and MOON as a pair. CLOUD is already fixed at the end.",
@@ -1234,38 +999,12 @@
        "type": "code",
        "fixed": true,
        "prompt": "Work out the order of the four symbols. Then use their numbers to enter the four-digit library password.",
-       "answer": "3972",
-       "solution": "3972",
-       "factClues": [
-        "☀️ SUN comes immediately before 🌙 MOON.",
-        "⭐ STAR comes before ☀️ SUN.",
-        "☁️ CLOUD is last.",
-        "Symbol numbers: 🌙 MOON = 7, ⭐ STAR = 3, ☀️ SUN = 9, ☁️ CLOUD = 2."
-       ],
-       "hints": [
-        "Treat SUN and MOON as a pair. CLOUD is already fixed at the end.",
-        "Place STAR before the pair, then read the matching numbers."
-       ],
-       "activityHints": [
-        "Treat SUN and MOON as a pair. CLOUD is already fixed at the end.",
-        "Place STAR before the pair, then read the matching numbers."
-       ]
-      },
-      {
-       "type": "code",
-       "fixed": true,
-       "prompt": "Work out the order of the four symbols. Then use their numbers to enter the four-digit library password.",
        "answer": "4816",
-       "solution": "4816",
        "factClues": [
         "☀️ SUN comes immediately before 🌙 MOON.",
         "⭐ STAR comes before ☀️ SUN.",
         "☁️ CLOUD is last.",
         "Symbol numbers: 🌙 MOON = 1, ⭐ STAR = 4, ☀️ SUN = 8, ☁️ CLOUD = 6."
-       ],
-       "hints": [
-        "Treat SUN and MOON as a pair. CLOUD is already fixed at the end.",
-        "Place STAR before the pair, then read the matching numbers."
        ],
        "activityHints": [
         "Treat SUN and MOON as a pair. CLOUD is already fixed at the end.",
@@ -1277,16 +1016,11 @@
        "fixed": true,
        "prompt": "Work out the order of the four symbols. Then use their numbers to enter the four-digit library password.",
        "answer": "2593",
-       "solution": "2593",
        "factClues": [
         "☀️ SUN comes immediately before 🌙 MOON.",
         "⭐ STAR comes before ☀️ SUN.",
         "☁️ CLOUD is last.",
         "Symbol numbers: 🌙 MOON = 9, ⭐ STAR = 2, ☀️ SUN = 5, ☁️ CLOUD = 3."
-       ],
-       "hints": [
-        "Treat SUN and MOON as a pair. CLOUD is already fixed at the end.",
-        "Place STAR before the pair, then read the matching numbers."
        ],
        "activityHints": [
         "Treat SUN and MOON as a pair. CLOUD is already fixed at the end.",
@@ -1298,16 +1032,11 @@
        "fixed": true,
        "prompt": "Work out the order of the four symbols. Then use their numbers to enter the four-digit library password.",
        "answer": "6184",
-       "solution": "6184",
        "factClues": [
         "☀️ SUN comes immediately before 🌙 MOON.",
         "⭐ STAR comes before ☀️ SUN.",
         "☁️ CLOUD is last.",
         "Symbol numbers: 🌙 MOON = 8, ⭐ STAR = 6, ☀️ SUN = 1, ☁️ CLOUD = 4."
-       ],
-       "hints": [
-        "Treat SUN and MOON as a pair. CLOUD is already fixed at the end.",
-        "Place STAR before the pair, then read the matching numbers."
        ],
        "activityHints": [
         "Treat SUN and MOON as a pair. CLOUD is already fixed at the end.",
@@ -1319,16 +1048,11 @@
        "fixed": true,
        "prompt": "Work out the order of the four symbols. Then use their numbers to enter the four-digit library password.",
        "answer": "7325",
-       "solution": "7325",
        "factClues": [
         "☀️ SUN comes immediately before 🌙 MOON.",
         "⭐ STAR comes before ☀️ SUN.",
         "☁️ CLOUD is last.",
         "Symbol numbers: 🌙 MOON = 2, ⭐ STAR = 7, ☀️ SUN = 3, ☁️ CLOUD = 5."
-       ],
-       "hints": [
-        "Treat SUN and MOON as a pair. CLOUD is already fixed at the end.",
-        "Place STAR before the pair, then read the matching numbers."
        ],
        "activityHints": [
         "Treat SUN and MOON as a pair. CLOUD is already fixed at the end.",
@@ -1344,8 +1068,6 @@
     "title": "Oliver’s keepsakes",
     "story": "At the bottom of the disappearing staircase, a little ghost named Oliver is trapped in an enchanted cage. He holds the Silver Key.\n\n“Remember my eight treasures and you can open the cage!”",
     "after": "The cage opens! Oliver hands you the Silver Key and does a happy loop. Together you enter a hallway with three golden chests.",
-    "reward": 1,
-    "authored": true,
     "puzzle": {
      "type": "memory",
      "prompt": "Study all 8 objects in order. Try remembering them in about 20 seconds, or take longer if you need. Hide them, then tap them in the same order. You can look again anytime.",
@@ -1379,11 +1101,6 @@
       "star",
       "hat"
      ],
-     "hints": [
-      "Make little groups of three or four objects in your mind.",
-      "Picture the objects together in a silly story, then try again."
-     ],
-     "solution": "key, moon, book, bell, leaf, cup, star, hat",
      "fixed": true,
      "activityHints": [
       "Make little groups of three or four objects in your mind.",
@@ -1397,50 +1114,6 @@
        "type": "memory",
        "prompt": "Study all 8 objects in order. Try remembering them in about 20 seconds, or take longer if you need. Hide them, then tap them in the same order. You can look again anytime.",
        "items": [
-        "key",
-        "moon",
-        "book",
-        "bell",
-        "leaf",
-        "cup",
-        "star",
-        "hat"
-       ],
-       "answer": [
-        "key",
-        "moon",
-        "book",
-        "bell",
-        "leaf",
-        "cup",
-        "star",
-        "hat"
-       ],
-       "options": [
-        "key",
-        "moon",
-        "book",
-        "bell",
-        "leaf",
-        "cup",
-        "star",
-        "hat"
-       ],
-       "hints": [
-        "Make little groups of three or four objects in your mind.",
-        "Picture the objects together in a silly story, then try again."
-       ],
-       "solution": "key, moon, book, bell, leaf, cup, star, hat",
-       "fixed": true,
-       "activityHints": [
-        "Make little groups of three or four objects in your mind.",
-        "Picture the objects together in a silly story, then try again."
-       ]
-      },
-      {
-       "type": "memory",
-       "prompt": "Study all 8 objects in order. Try remembering them in about 20 seconds, or take longer if you need. Hide them, then tap them in the same order. You can look again anytime.",
-       "items": [
         "bell",
         "moon",
         "key",
@@ -1470,11 +1143,6 @@
         "star",
         "hat"
        ],
-       "hints": [
-        "Make little groups of three or four objects in your mind.",
-        "Picture the objects together in a silly story, then try again."
-       ],
-       "solution": "bell, moon, key, leaf, cup, book, hat, star",
        "fixed": true,
        "activityHints": [
         "Make little groups of three or four objects in your mind.",
@@ -1514,11 +1182,6 @@
         "star",
         "hat"
        ],
-       "hints": [
-        "Make little groups of three or four objects in your mind.",
-        "Picture the objects together in a silly story, then try again."
-       ],
-       "solution": "bell, hat, key, star, cup, leaf, book, moon",
        "fixed": true,
        "activityHints": [
         "Make little groups of three or four objects in your mind.",
@@ -1558,11 +1221,6 @@
         "star",
         "hat"
        ],
-       "hints": [
-        "Make little groups of three or four objects in your mind.",
-        "Picture the objects together in a silly story, then try again."
-       ],
-       "solution": "star, hat, leaf, bell, moon, cup, book, key",
        "fixed": true,
        "activityHints": [
         "Make little groups of three or four objects in your mind.",
@@ -1602,11 +1260,6 @@
         "star",
         "hat"
        ],
-       "hints": [
-        "Make little groups of three or four objects in your mind.",
-        "Picture the objects together in a silly story, then try again."
-       ],
-       "solution": "book, moon, leaf, star, hat, cup, key, bell",
        "fixed": true,
        "activityHints": [
         "Make little groups of three or four objects in your mind.",
@@ -1646,11 +1299,6 @@
         "star",
         "hat"
        ],
-       "hints": [
-        "Make little groups of three or four objects in your mind.",
-        "Picture the objects together in a silly story, then try again."
-       ],
-       "solution": "moon, bell, hat, book, key, star, leaf, cup",
        "fixed": true,
        "activityHints": [
         "Make little groups of three or four objects in your mind.",
@@ -1666,8 +1314,6 @@
     "title": "The golden chest",
     "story": "One of three chests contains the gold key. A stone sign says exactly ONE of the three chest messages is true. Oliver warns you that the sorcerer loves tricky signs.",
     "after": "Chest A opens. You have the Gold Key!\n\nA mirror at the end of the hall ripples. A mysterious ghost steps out of it.",
-    "reward": 1,
-    "authored": true,
     "puzzle": {
      "type": "choice",
      "prompt": "Which chest contains the gold key?",
@@ -1679,11 +1325,6 @@
      "answers": [
       "Chest A"
      ],
-     "hints": [
-      "Imagine the key is in one chest at a time. Count how many messages would be true.",
-      "If the key were in Chest B or Chest C, two messages would be true."
-     ],
-     "solution": "Chest A",
      "illustration": "chests",
      "factClues": [
       "Chest A: The key is in B or C.",
@@ -1707,8 +1348,6 @@
     "title": "The ghost in the mirror",
     "story": "A mysterious ghost steps out of the mirror. “I will give you the Crystal Key if you leave Oliver behind.”\n\nOliver lowers his head. “You could go home now. I would understand.”",
     "after": "“You’re coming with us!” you tell Oliver. The ghost smiles and reveals herself as the sad queen—Oliver’s mother!\n\nShe gives you the Crystal Key. You have all four keys. Together they open the rooms of the wisdom, unity and courage stones.",
-    "reward": 1,
-    "authored": true,
     "puzzle": {
      "type": "choice",
      "prompt": "What will your team do?",
@@ -1719,11 +1358,6 @@
      "answers": [
       "Bring Oliver with us"
      ],
-     "hints": [
-      "Remember how Oliver helped you.",
-      "Can you complete the quest without leaving anyone behind?"
-     ],
-     "solution": "Bring Oliver with us",
      "fixed": true,
      "activityHints": [
       "Remember how Oliver helped you.",
@@ -1740,17 +1374,10 @@
     "title": "The wisdom stone",
     "story": "Owls guard a glowing stone. Each owl carries the same number of magical letters. “Please count them,” hoots one. “My glasses are upside down.”",
     "after": "The wisdom stone lights the hallway. You step into a room whose walls are covered in strange shapes.",
-    "reward": 1,
-    "authored": true,
     "puzzle": {
      "type": "number",
      "prompt": "Three owls each carry 6 letters. How many letters are there altogether?",
      "answer": 18,
-     "hints": [
-      "Add six letters for each of the three owls.",
-      "Try 6 + 6 + 6."
-     ],
-     "solution": "18",
      "fixed": true,
      "activityHints": [
       "Add six letters for each of the three owls.",
@@ -1762,28 +1389,8 @@
      "variants": [
       {
        "type": "number",
-       "prompt": "Three owls each carry 6 letters. How many letters are there altogether?",
-       "answer": 18,
-       "hints": [
-        "Add six letters for each of the three owls.",
-        "Try 6 + 6 + 6."
-       ],
-       "solution": "18",
-       "fixed": true,
-       "activityHints": [
-        "Add six letters for each of the three owls.",
-        "Try 6 + 6 + 6."
-       ]
-      },
-      {
-       "type": "number",
        "prompt": "4 owls each carry 5 letters. How many letters are there altogether?",
        "answer": 20,
-       "hints": [
-        "Add the same number of letters for each owl.",
-        "Try 4 × 5."
-       ],
-       "solution": "20",
        "fixed": true,
        "activityHints": [
         "Add the same number of letters for each owl.",
@@ -1794,11 +1401,6 @@
        "type": "number",
        "prompt": "2 owls each carry 8 letters. How many letters are there altogether?",
        "answer": 16,
-       "hints": [
-        "Add the same number of letters for each owl.",
-        "Try 2 × 8."
-       ],
-       "solution": "16",
        "fixed": true,
        "activityHints": [
         "Add the same number of letters for each owl.",
@@ -1809,11 +1411,6 @@
        "type": "number",
        "prompt": "3 owls each carry 7 letters. How many letters are there altogether?",
        "answer": 21,
-       "hints": [
-        "Add the same number of letters for each owl.",
-        "Try 3 × 7."
-       ],
-       "solution": "21",
        "fixed": true,
        "activityHints": [
         "Add the same number of letters for each owl.",
@@ -1824,11 +1421,6 @@
        "type": "number",
        "prompt": "4 owls each carry 6 letters. How many letters are there altogether?",
        "answer": 24,
-       "hints": [
-        "Add the same number of letters for each owl.",
-        "Try 4 × 6."
-       ],
-       "solution": "24",
        "fixed": true,
        "activityHints": [
         "Add the same number of letters for each owl.",
@@ -1844,8 +1436,6 @@
     "title": "The unity stone",
     "story": "A stone glows when your team works together without speaking. Three shapes appear on the wall. Oliver tries to make a triangle, but his ghostly elbows float through each other.",
     "after": "The unity stone glows brightly. Two stones are yours. A door creaks open to reveal three mysterious passages.",
-    "reward": 1,
-    "authored": true,
     "puzzle": {
      "type": "physical",
      "prompt": "Silently make these three shapes together. Try every shape.",
@@ -1854,11 +1444,6 @@
       "Make a star together.",
       "Make a heart together. Solo? Draw or act out all three shapes without speaking."
      ],
-     "hints": [
-      "Try pointing or using your hands to show your idea.",
-      "Draw the shape if standing or stretching is uncomfortable."
-     ],
-     "solution": "Try each activity, then check its box.",
      "fixed": true,
      "activityHints": [
       "Try pointing or using your hands to show your idea.",
@@ -1875,8 +1460,6 @@
     "title": "The courage stone",
     "story": "A message on the wall says: “To reach the courage stone, pass the clock first, then the bell, without passing the sleeping gargoyle.”\n\nOliver whispers, “That gargoyle snores louder than Grandpa.”",
     "after": "Door C leads to the courage stone. Four keys and three stones shine together. You hear Oliver’s family calling from across the castle moat. A magical platform rises out of the mist.",
-    "reward": 1,
-    "authored": true,
     "puzzle": {
      "type": "choice",
      "prompt": "Which door follows every instruction?",
@@ -1888,11 +1471,6 @@
      "answers": [
       "Door C"
      ],
-     "hints": [
-      "Check which routes pass the clock before the bell.",
-      "A correct route must also avoid the gargoyle."
-     ],
-     "solution": "Door C",
      "factClues": [
       "Door A: Clock → Bell → Gargoyle.",
       "Door B: Bell → Clock → Tower.",
@@ -1914,8 +1492,6 @@
     "title": "The escape bridge",
     "story": "Oliver and three family members need to cross on the magical platform.\n\n“Excellent,” says Grandma. “A flying bathmat!”",
     "after": "Everyone reaches the far bank safely. Grandma admires the platform. “Lovely. Does it come with a tap?”\n\nThree portals shimmer at the end of the passage.",
-    "reward": 1,
-    "authored": true,
     "puzzle": {
      "type": "crossing",
      "prompt": "Help every passenger reach the opposite bank. Select passengers on the platform’s bank, then send it across.",
@@ -1973,8 +1549,6 @@
     "title": "The final portal",
     "story": "Oliver reads the instructions carved into the wall. “Please don't choose the one that turns us into furniture!”\n\nYour four keys and three stones are glowing. One last choice will break the curse.",
     "after": "Portal B swings open. Oliver’s family rushes through, carrying their favorite belongings.\n\n“Grandma! We don't need the bathtub!” cries Oliver.",
-    "reward": 1,
-    "authored": true,
     "puzzle": {
      "type": "choice",
      "prompt": "Which portal can free Oliver’s family?",
@@ -1986,11 +1560,6 @@
      "answers": [
       "Portal B"
      ],
-     "hints": [
-      "Find the portals that match the first clue.",
-      "Check those portals against the second clue."
-     ],
-     "solution": "Portal B",
      "illustration": "portals",
      "portals": {
       "Portal A": [
@@ -2031,15 +1600,11 @@
   "icon": "🤖",
   "color": "#477c9d",
   "rating": "Adventurer",
-  "tier": "Adventurer",
   "guide": "Beta",
-  "history": "“BETA!” shouts the baker. “I ordered strawberries, not muddy boots!”\n\nThe doctor gets a birthday cake. The mayor gets a squeaky rubber duck.\n\nBeta checks his list. “But it says everything was delivered perfectly!”",
   "ending": "Beta puts on his new hat.\n\nQUACK!\n\nA tiny rubber duck pops out of the top.\n\nThe mayor turns around. “Oh no! Another duck?”\n\n“Don’t worry,” says Beta. “This one’s mine!”",
-  "reasoningID": "robot-rescue",
   "scenes": [
    {
     "id": "delivery-clues",
-    "reward": 0,
     "puzzle": {
      "type": "inspection",
      "fixed": true,
@@ -2213,7 +1778,6 @@
     "title": "The Mixed-Up Packages",
     "story": "“BETA!” shouts the baker. “I ordered strawberries, not muddy boots!”\n\nThe doctor gets a birthday cake. The mayor gets a squeaky rubber duck.\n\nBeta checks his list. “But it says everything was delivered perfectly!”",
     "after": "All three wrong packages came from the blue shed.\n\n“Let’s look inside,” says Beta.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "",
@@ -2237,7 +1801,6 @@
     "title": "Beta Can’t Turn Right",
     "story": "Beta’s delivery bag is across a wall at the blue shed.\n\nHis right-turn button squeaks. “Oh dear. Forward and left still work!”",
     "after": "Inside the bag is a note from Pip: “I have the delivery-room key.”\n\n“Pip follows the same route every day,” says Beta. “Let’s find him!”",
-    "reward": 3,
     "puzzle": {
      "type": "reasoning",
      "roomID": "robot-rescue"
@@ -2249,7 +1812,6 @@
      "robotInstruction": "Help Beta reach the delivery bag using as few commands as possible. Beta starts facing right and can only move forward or turn left.",
      "turnQuestion": "How many left turns did Beta need?"
     },
-    "authored": true,
     "generator": {
      "base": {
       "kind": "",
@@ -2273,13 +1835,11 @@
     "title": "Catch That Robot!",
     "story": "Pip follows the same route every day. Beta needs to find him!",
     "after": "“Something strange happened during lunch,” says Pip. “I found some paper scraps on the table. Maybe you should look inside the delivery room.”\n\nHe gives Beta the key.",
-    "reward": 3,
     "puzzle": {
      "type": "reasoning",
      "roomID": "patrol-clock"
     },
     "instruction": "Pip starts at A. He moves one step at a time along this repeating route.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "",
@@ -2307,8 +1867,6 @@
     "title": "Lights in the Delivery Room",
     "story": "The delivery room is dark. Pip points to some toy-like light tiles.\n\n“Turn these until the line from the battery reaches the lamp.”",
     "after": "The lights come on. Beta sees returned parcels behind a locked shelf—and a lunch area beside the packing table.",
-    "authored": true,
-    "reward": 0,
     "puzzle": {
      "type": "rotation",
      "prompt": "Turn the rune tiles to connect IN on the left to OUT on the right. Every touching edge must connect.",
@@ -2371,12 +1929,7 @@
       0,
       0,
       1
-     ],
-     "hints": [
-      "Try a path through tiles 1, 4, 5, 6, and 9.",
-      "Tile 1 needs a path to the left and down. Tile 9 needs a path up and right."
-     ],
-     "solution": "Use the repair spell to arrange a working path, then check it."
+     ]
     },
     "widgetCopy": {
      "circuitIn": "🔋 Battery",
@@ -2422,8 +1975,6 @@
     "title": "The Returned Parcels",
     "story": "Beta finds six returned parcels behind a locked shelf.\n\n“My scanner can read their tracking numbers, but its screen keeps going blank!”\n\nHelp Beta remember the numbers in order so he can unlock the shelf.",
     "after": "The shelf opens. Beta notices an address card with a sticky red stain.\n\n“Another clue!”",
-    "authored": true,
-    "reward": 0,
     "puzzle": {
      "type": "memory",
      "prompt": "Study these travel treasures, then hide them and recall their order. Type or tap the items.",
@@ -2458,11 +2009,6 @@
       "apple",
       "frog",
       "cake"
-     ],
-     "solution": "bandage, bottle, blanket, brush, badge",
-     "hints": [
-      "Group items into pairs.",
-      "Use a silly story."
      ]
     },
     "generator": {
@@ -2495,7 +2041,6 @@
    },
    {
     "id": "sticky-mystery",
-    "reward": 0,
     "puzzle": {
      "type": "inspection",
      "fixed": true,
@@ -2623,7 +2168,6 @@
     "title": "The Sticky Mystery",
     "story": "Beta looks around the delivery room.\n\n“The packages were supposed to go to the right people. What went wrong?”\n\nHelp Beta investigate!",
     "after": "“Oops!” says Pip. “Next time, I’m eating my lunch somewhere else!”",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "",
@@ -2644,7 +2188,6 @@
    },
    {
     "id": "correct-deliveries",
-    "reward": 0,
     "puzzle": {
      "type": "small-assignment",
      "fixed": true,
@@ -2652,7 +2195,6 @@
      "activityVersion": "merger-v1|correct-deliveries",
      "prompt": "Give each customer the package they need.",
      "paletteLabel": "Choose a package",
-     "placementInstruction": "Choose a package, then tap a customer.",
      "pieces": [
       {
        "id": "boots",
@@ -2712,7 +2254,6 @@
     "title": "Special Delivery",
     "story": "“Now we can put everything right!” says Beta.\n\nMatch each package to the customer who needs it.",
     "after": "All five packages finally reach the right people.\n\nThe grateful toy shopkeeper gives Beta a special yellow hat as a thank-you gift.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "",
@@ -2743,25 +2284,17 @@
   "color": "#087fa2",
   "guide": "Coral the octopus",
   "ending": "All five fragments fit! The queen and nine sea creatures are safe, and the sea dragon’s curse dissolves into bubbles.",
-  "history": "Collected five fragments, rescued the queen and all nine sea creatures, and freed the dragon.",
   "scenes": [
    {
     "id": "shells",
     "title": "The shell gates",
     "story": "Coral has eight arms but keeps losing count of her shells.",
-    "reward": 3,
     "puzzle": {
      "type": "number",
      "prompt": "There are 5 rows of 4 shells. How many shells?",
-     "answer": 20,
-     "hints": [
-      "Multiply rows by shells per row.",
-      "5 × 4 = ?"
-     ],
-     "solution": "20"
+     "answer": 20
     },
     "after": "The first fragments glow beneath the gates.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "shells",
@@ -2784,19 +2317,12 @@
     "id": "rescue",
     "title": "Nine little friends",
     "story": "Nine sea creatures are waiting in three rescue bubbles.",
-    "reward": 3,
     "puzzle": {
      "type": "number",
      "prompt": "9 creatures split equally among 3 bubbles. How many in each?",
-     "answer": 3,
-     "hints": [
-      "Think: 3 × what = 9?",
-      "Try 3 in every bubble."
-     ],
-     "solution": "3"
+     "answer": 3
     },
     "after": "All nine creatures reach the queen safely.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "rescue",
@@ -2819,19 +2345,12 @@
     "id": "path",
     "title": "The glowing current",
     "story": "The final current follows five number stones.",
-    "reward": 3,
     "puzzle": {
      "type": "number",
      "prompt": "Add the stones: 5 + 9 + 1 + 7 + 3 = ?",
-     "answer": 25,
-     "hints": [
-      "Pair 9 + 1 and 7 + 3.",
-      "That makes 10 + 10 + 5."
-     ],
-     "solution": "25"
+     "answer": 25
     },
     "after": "Five fragments click into place.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "stone-sum",
@@ -2854,7 +2373,6 @@
     "id": "dragon",
     "title": "The Broken Rescue Rune",
     "story": "A sea dragon is trapped in a magical ribbon. Three broken stones hold the rune that can release it.\n\nCoral lays the fragments beside the ribbon’s number lock.",
-    "reward": 1,
     "puzzle": {
      "type": "fragment-assembly",
      "fixed": true,
@@ -2925,7 +2443,6 @@
      ]
     },
     "after": "The ribbon unravels. The freed dragon snorts happily—and blows an enormous bubble around itself!\n\nIt carries the city toward sunlight, bubble and all.",
-    "authored": true,
     "generator": {
      "fixed": true
     },
@@ -2940,18 +2457,14 @@
   "icon": "🗝️",
   "color": "#497c78",
   "rating": "Adventurer",
-  "tier": "Adventurer",
   "guide": "Professor Pickles",
-  "history": "Detective Whiskers hears a tiny jingle under four overlapping rugs. A hotel guest has lost a key. Work out which rug can lift first without tugging the others.",
   "ending": "The key returns to its owner. Whiskers declares the mystery solved and requests a nap on the least mysterious rug.",
-  "reasoningID": "carpet-clues",
   "scenes": [
    {
     "id": "carpet-clues",
     "title": "The Secret Under the Rugs",
     "story": "Detective Whiskers hears a tiny jingle under four overlapping rugs. A hotel guest has lost a key. Work out which rug can lift first without tugging the others.",
     "after": "The first puzzle is solved. Your new clue leads to the lost-property shelf.",
-    "reward": 3,
     "puzzle": {
      "type": "reasoning",
      "roomID": "carpet-clues"
@@ -2979,8 +2492,6 @@
     "title": "The lost-property shelf",
     "story": "Study the objects found under the rugs before putting them away.",
     "after": "That challenge is complete. One more clue is waiting.",
-    "authored": true,
-    "reward": 0,
     "puzzle": {
      "type": "memory",
      "prompt": "Study these travel treasures, then hide them and recall their order. Type or tap the items.",
@@ -3015,11 +2526,6 @@
       "apple",
       "frog",
       "cake"
-     ],
-     "solution": "spoon, ribbon, button, coin, feather",
-     "hints": [
-      "Group items into pairs.",
-      "Use a silly story."
      ]
     },
     "generator": {
@@ -3055,8 +2561,6 @@
     "title": "The hotel’s signposts",
     "story": "Four signposts must line up according to the caretaker’s clues.",
     "after": "The key returns to its owner. Whiskers declares the mystery solved and requests a nap on the least mysterious rug.",
-    "authored": true,
-    "reward": 0,
     "puzzle": {
      "type": "sequence",
      "fixed": true,
@@ -3066,11 +2570,6 @@
       "Attic",
       "Lobby",
       "Garden"
-     ],
-     "solution": "Kitchen, Attic, Lobby, Garden",
-     "hints": [
-      "Place fixed positions first.",
-      "Treat the neighboring pair as one block."
      ],
      "audit": {
       "kind": "order",
@@ -3127,11 +2626,8 @@
   "icon": "🪸",
   "color": "#75609d",
   "rating": "Adventurer",
-  "tier": "Adventurer",
   "guide": "Coral the octopus",
-  "history": "The queen’s bed, furniture and breakfast are floating!\n\n“My magic wand is missing,” she cries. “It makes things float and leaves tiny silver stars.”\n\nCoral and Inspector Clack use a block model of the palace to find her bedroom from above.",
   "ending": "Everything finally returns to normal.\n\nThe queen sits down for dinner. Tilly’s toy train rolls happily across the floor.\n\n“Where’s my soup?” asks Inspector Clack.\n\nDRIP. DRIP. DRIP.\n\nEveryone looks up.\n\nClack’s hat is still floating on the ceiling — full of soup!",
-  "reasoningID": "sky-castle",
   "scenes": [
    {
     "id": "sky-castle",
@@ -3142,8 +2638,6 @@
      "roomID": "sky-castle"
     },
     "after": "The overhead picture leads them to the queen’s bedroom.\n\nClack ducks under a floating bed. “Breakfast in bed has gone too far!”\n\nTiny silver stars sparkle beside small wheel tracks.",
-    "reward": 3,
-    "authored": true,
     "instruction": "Photograph the palace model from above. Tap every square where a palace block would appear.",
     "widgetCopy": {
      "modelDescription": "Clack’s block model of the palace on a three-by-three floor plan.",
@@ -3208,15 +2702,9 @@
         "Small wheel tracks"
        ]
       ]
-     },
-     "hints": [
-      "Compare the trails with one clue at a time.",
-      "The same trail must match both clues."
-     ]
+     }
     },
     "after": "The stars and wheel tracks lead to a shell-shaped archway.\n\nA secret door blocks the way. Beside it, Coral finds a star chart.",
-    "reward": 0,
-    "authored": true,
     "hints": [
      "Compare the trails with one clue at a time.",
      "The same trail must match both clues."
@@ -3248,8 +2736,6 @@
      "roomID": "star-chart"
     },
     "after": "The SEA door opens.\n\nInside, Tilly the turtle hides a toy train behind her shell.\n\n“I borrowed the wand to make my train fly,” she says. “Oops. I made the whole palace float!”\n\nShe points to a high shelf. “The wand landed up there!”",
-    "reward": 3,
-    "authored": true,
     "instruction": "Use the star chart and coordinates to decode the secret playroom’s door word.",
     "generator": {
      "base": {
@@ -3278,8 +2764,6 @@
      "roomID": "temple-blocks"
     },
     "after": "Tilly climbs the toy steps and reaches the wand.\n\n“Next time, I’ll ask first,” she says.\n\n“Especially before flying the breakfast,” says Clack.",
-    "reward": 3,
-    "authored": true,
     "instruction": "",
     "widgetCopy": {
      "repairHeading": "1. Build the ★ stack",
@@ -3340,15 +2824,9 @@
       "The plates must land on the table.",
       "The food must land on the plates.",
       "Sit down only after the food has landed."
-     ],
-     "hints": [
-      "Look for something that needs a safe place to land.",
-      "Think about what must already be in place before someone can sit down to eat."
      ]
     },
     "after": "Everything finally returns to normal.\n\nThe queen sits down for dinner. Tilly’s toy train rolls happily across the floor.\n\n“Where’s my soup?” asks Inspector Clack.\n\nDRIP. DRIP. DRIP.\n\nEveryone looks up.\n\nClack’s hat is still floating on the ceiling — full of soup!",
-    "reward": 0,
-    "authored": true,
     "hints": [
      "Look for something that needs a safe place to land.",
      "Think about what must already be in place before someone can sit down to eat."
@@ -3371,8 +2849,7 @@
      }
     }
    }
-  ],
-  "storyPilot": true
+  ]
  },
  {
   "id": 5,
@@ -3383,7 +2860,6 @@
   "icon": "🍭",
   "color": "#be557c",
   "guide": "Peppermint Pip",
-  "history": "Collected six Rainbow Candies, rescued Princess Sugar and twelve cookie villagers, and broke the Chocolate King’s curse.",
   "ending": "The rainbow carries you to Princess Sugar. The last lock melts and she steps free! The twelve cookie villagers rush to the palace to celebrate.\n\nThe Chocolate King laughs for the first time in ages. His crown shines, and the curse breaks completely.\n\nProfessor Sourpants tries one last sour spell. POP! He turns into a grumpy little lemon.\n\n“I'm not sour!” he squeaks. “I'm just VERY disappointed!”\n\nLEGENDARY VICTORY — all six magical candies found, Princess Sugar and all twelve cookie villagers safe.",
   "scenes": [
    {
@@ -3391,18 +2867,11 @@
     "title": "The red Rainbow Candy",
     "story": "You step through a sugar gate into a kingdom of candy trees and chocolate rivers. Peppermint Pip runs up to you.\n\n“Professor Sourpants has cursed the Chocolate King’s crown! Princess Sugar and twelve cookie villagers are missing. Find six Rainbow Candies to reach them.”\n\nA red candy glows inside a castle lock.",
     "after": "CLICK! The red Rainbow Candy drops into your hands.\n\n1 of 6 Rainbow Candies found. A secret passage leads into the royal pantry.",
-    "reward": 1,
-    "authored": true,
     "puzzle": {
      "type": "number",
      "fixed": true,
      "prompt": "Open the lock: 6 × 4 + 9 = ?",
      "answer": 33,
-     "solution": "33",
-     "hints": [
-      "Multiply before adding.",
-      "Find 6 × 4 first, then add 9."
-     ],
      "activityHints": [
       "Multiply before adding.",
       "Find 6 × 4 first, then add 9."
@@ -3414,28 +2883,8 @@
       {
        "type": "number",
        "fixed": true,
-       "prompt": "Open the lock: 6 × 4 + 9 = ?",
-       "answer": 33,
-       "solution": "33",
-       "hints": [
-        "Multiply before adding.",
-        "Find 6 × 4 first, then add 9."
-       ],
-       "activityHints": [
-        "Multiply before adding.",
-        "Find 6 × 4 first, then add 9."
-       ]
-      },
-      {
-       "type": "number",
-       "fixed": true,
        "prompt": "Open the lock: 5 × 3 + 7 = ?",
        "answer": 22,
-       "solution": "22",
-       "hints": [
-        "Multiply before adding.",
-        "Find 5 × 3 first, then add 7."
-       ],
        "activityHints": [
         "Multiply before adding.",
         "Find 5 × 3 first, then add 7."
@@ -3446,11 +2895,6 @@
        "fixed": true,
        "prompt": "Open the lock: 4 × 7 + 6 = ?",
        "answer": 34,
-       "solution": "34",
-       "hints": [
-        "Multiply before adding.",
-        "Find 4 × 7 first, then add 6."
-       ],
        "activityHints": [
         "Multiply before adding.",
         "Find 4 × 7 first, then add 6."
@@ -3461,11 +2905,6 @@
        "fixed": true,
        "prompt": "Open the lock: 3 × 8 + 5 = ?",
        "answer": 29,
-       "solution": "29",
-       "hints": [
-        "Multiply before adding.",
-        "Find 3 × 8 first, then add 5."
-       ],
        "activityHints": [
         "Multiply before adding.",
         "Find 3 × 8 first, then add 5."
@@ -3476,11 +2915,6 @@
        "fixed": true,
        "prompt": "Open the lock: 6 × 3 + 8 = ?",
        "answer": 26,
-       "solution": "26",
-       "hints": [
-        "Multiply before adding.",
-        "Find 6 × 3 first, then add 8."
-       ],
        "activityHints": [
         "Multiply before adding.",
         "Find 6 × 3 first, then add 8."
@@ -3495,8 +2929,6 @@
     "title": "The royal pantry",
     "story": "The pantry door will open only for someone who remembers its twelve labels. Pip finds a shelf of jars. “Please don't eat the clues!”",
     "after": "The pantry opens! Two more Rainbow Candies—a blue mint and a green jelly—are hidden behind the jars.\n\n3 of 6 Rainbow Candies found. Pip spots a diary with its pages mixed up.",
-    "reward": 1,
-    "authored": true,
     "puzzle": {
      "type": "memory",
      "prompt": "Study all 12 objects in order. Hide them, then tap the cards in the same order. You can look again whenever you need to.",
@@ -3542,11 +2974,6 @@
       "tea",
       "pie"
      ],
-     "hints": [
-      "Make little groups of three or four objects in your mind.",
-      "Picture the objects together in a silly story, then try again."
-     ],
-     "solution": "apple, cake, pear, mint, plum, bun, lime, jam, fig, nut, tea, pie",
      "fixed": true,
      "activityHints": [
       "Make little groups of three or four objects in your mind.",
@@ -3560,62 +2987,6 @@
        "type": "memory",
        "prompt": "Study all 12 objects in order. Hide them, then tap the cards in the same order. You can look again whenever you need to.",
        "items": [
-        "apple",
-        "cake",
-        "pear",
-        "mint",
-        "plum",
-        "bun",
-        "lime",
-        "jam",
-        "fig",
-        "nut",
-        "tea",
-        "pie"
-       ],
-       "answer": [
-        "apple",
-        "cake",
-        "pear",
-        "mint",
-        "plum",
-        "bun",
-        "lime",
-        "jam",
-        "fig",
-        "nut",
-        "tea",
-        "pie"
-       ],
-       "options": [
-        "apple",
-        "cake",
-        "pear",
-        "mint",
-        "plum",
-        "bun",
-        "lime",
-        "jam",
-        "fig",
-        "nut",
-        "tea",
-        "pie"
-       ],
-       "hints": [
-        "Make little groups of three or four objects in your mind.",
-        "Picture the objects together in a silly story, then try again."
-       ],
-       "solution": "apple, cake, pear, mint, plum, bun, lime, jam, fig, nut, tea, pie",
-       "fixed": true,
-       "activityHints": [
-        "Make little groups of three or four objects in your mind.",
-        "Picture the objects together in a silly story, then try again."
-       ]
-      },
-      {
-       "type": "memory",
-       "prompt": "Study all 12 objects in order. Hide them, then tap the cards in the same order. You can look again whenever you need to.",
-       "items": [
         "tea",
         "mint",
         "apple",
@@ -3657,11 +3028,6 @@
         "tea",
         "pie"
        ],
-       "hints": [
-        "Make little groups of three or four objects in your mind.",
-        "Picture the objects together in a silly story, then try again."
-       ],
-       "solution": "tea, mint, apple, pear, jam, pie, cake, nut, bun, plum, lime, fig",
        "fixed": true,
        "activityHints": [
         "Make little groups of three or four objects in your mind.",
@@ -3713,11 +3079,6 @@
         "tea",
         "pie"
        ],
-       "hints": [
-        "Make little groups of three or four objects in your mind.",
-        "Picture the objects together in a silly story, then try again."
-       ],
-       "solution": "jam, nut, apple, lime, mint, pear, pie, tea, plum, bun, cake, fig",
        "fixed": true,
        "activityHints": [
         "Make little groups of three or four objects in your mind.",
@@ -3769,11 +3130,6 @@
         "tea",
         "pie"
        ],
-       "hints": [
-        "Make little groups of three or four objects in your mind.",
-        "Picture the objects together in a silly story, then try again."
-       ],
-       "solution": "tea, cake, nut, mint, pie, lime, fig, bun, jam, pear, plum, apple",
        "fixed": true,
        "activityHints": [
         "Make little groups of three or four objects in your mind.",
@@ -3825,11 +3181,6 @@
         "tea",
         "pie"
        ],
-       "hints": [
-        "Make little groups of three or four objects in your mind.",
-        "Picture the objects together in a silly story, then try again."
-       ],
-       "solution": "pie, bun, tea, plum, fig, nut, lime, pear, apple, jam, cake, mint",
        "fixed": true,
        "activityHints": [
         "Make little groups of three or four objects in your mind.",
@@ -3881,11 +3232,6 @@
         "tea",
         "pie"
        ],
-       "hints": [
-        "Make little groups of three or four objects in your mind.",
-        "Picture the objects together in a silly story, then try again."
-       ],
-       "solution": "pie, jam, mint, tea, pear, lime, cake, plum, apple, nut, fig, bun",
        "fixed": true,
        "activityHints": [
         "Make little groups of three or four objects in your mind.",
@@ -3901,8 +3247,6 @@
     "title": "The mixed-up royal diary",
     "story": "Four loose pages tumble out of the royal diary. “Someone has scrambled the king’s memories!” says Pip.",
     "after": "The pages glow, revealing a yellow lemon drop.\n\n4 of 6 Rainbow Candies found. The diary also reveals that the king’s birthday guests never arrived. A trail of cookie crumbs leads onward.",
-    "reward": 1,
-    "authored": true,
     "puzzle": {
      "type": "sequence",
      "prompt": "Put the diary pages in time order, from earliest to latest.",
@@ -3918,16 +3262,11 @@
       "C",
       "A"
      ],
-     "solution": "B, D, C, A",
      "factClues": [
       "A — After waiting all evening, the king put his untouched cake away.",
       "B — The royal baker finished making the birthday cake.",
       "C — The king waited for guests after the invitations went out.",
       "D — Once the cake was ready, the invitations went out."
-     ],
-     "hints": [
-      "Look for what had to happen before the invitations were sent.",
-      "The king waited for guests after the invitations went out. What happened after the wait?"
      ],
      "fixed": true,
      "activityHints": [
@@ -3945,8 +3284,6 @@
     "title": "The silent cookie challenge",
     "story": "A tiny cookie guard blocks the passage. “Sourpants enchanted the floor. Talking makes it squeak!”\n\nThe guard holds up an orange candy. Show that your team can communicate quietly.",
     "after": "The guard giggles silently and hands you the orange twist.\n\n5 of 6 Rainbow Candies found. From behind three doors you hear twelve cookie villagers calling for help.",
-    "reward": 1,
-    "authored": true,
     "puzzle": {
      "type": "physical",
      "prompt": "Complete the silent cookie challenge without speaking.",
@@ -3955,11 +3292,6 @@
       "Use gestures to show a teammate which cookie shape you made. Alone? Draw the shape, then act it out.",
       "Silently pretend to share cookies with everyone."
      ],
-     "hints": [
-      "Try circles, stars or hearts.",
-      "Point, draw or gesture instead of speaking."
-     ],
-     "solution": "Try each activity, then check its box.",
      "fixed": true,
      "activityHints": [
       "Try circles, stars or hearts.",
@@ -3976,8 +3308,6 @@
     "title": "The twelve missing villagers",
     "story": "Four cookie villagers are trapped in each of three rooms. Pip finds three keys: Star, Heart and Moon. The room doors have been scrambled by Sourpants’ magic. Place each key in the right lock to free everyone.",
     "after": "The three doors spring open, and all twelve cookie villagers hurry out! They give you the last Rainbow Candy: a purple jellybean.\n\n6 of 6 Rainbow Candies found. 12 of 12 villagers safe.\n\nA villager whispers, “Princess Sugar is beyond the rainbow bridge. The king hasn’t smiled since Sourpants spoiled his birthday.”",
-    "reward": 1,
-    "authored": true,
     "puzzle": {
      "type": "small-assignment",
      "activityVersion": 1,
@@ -4015,7 +3345,6 @@
       "The Star key opens the middle room.",
       "The Heart key opens a room to the right of the Moon key."
      ],
-     "placementInstruction": "Choose a key, then tap a room. Rooms are numbered from left to right.",
      "activityHints": [
       "Place the key whose exact room you know first.",
       "There are two rooms left. Which key must be farther right?"
@@ -4036,8 +3365,6 @@
     "title": "The Chocolate King’s birthday",
     "story": "At the palace, the Chocolate King sits alone. His crown is dark, and a tiny birthday cake has one unlit candle.\n\n“Everyone ran away,” he sighs. “Even my birthday has been cursed.” Pip realizes the crown feeds on the king’s loneliness. Six magical candies are not enough on their own.\n\nLet's make him a birthday party he will remember!",
     "after": "The king laughs and blows out his imaginary candles. His crown lights up, and the six candies float into the air.\n\n“Thank you!” he says. “Now the bridge can wake up. Princess Sugar is waiting!”",
-    "reward": 1,
-    "authored": true,
     "puzzle": {
      "type": "physical",
      "prompt": "Throw the Chocolate King a pretend birthday party. Make up your own ideas!",
@@ -4046,11 +3373,6 @@
       "Sing, say or draw a birthday greeting. You may invent a silly birthday song.",
       "Invite the king and everyone on your team to join the party. Playing alone? Give each pretend guest a welcome."
      ],
-     "hints": [
-      "Any cake shape, greeting or song is fine. Make it yours.",
-      "Think of one thing that would make the king feel included."
-     ],
-     "solution": "Try each activity, then check its box.",
      "fixed": true,
      "activityHints": [
       "Any cake shape, greeting or song is fine. Make it yours.",
@@ -4067,8 +3389,6 @@
     "title": "The rainbow bridge",
     "story": "Professor Sourpants blocks the bridge. “Nobody shall cross my perfectly sour rainbow!”\n\nThe six magical candies float beside six empty lights. Pip finds a royal recipe telling you where to place each color.",
     "after": "The six lights blaze in the right order. The bridge carries you toward Princess Sugar. Professor Sourpants waves his wand wildly, but the rainbow is already stronger than his curse.",
-    "reward": 1,
-    "authored": true,
     "puzzle": {
      "type": "sequence",
      "prompt": "Tap all six colors in the correct order to light the bridge.",
@@ -4101,11 +3421,6 @@
       "Green comes immediately before Red.",
       "Yellow comes immediately before Purple. Purple is last."
      ],
-     "hints": [
-      "Place the first pair and the last pair.",
-      "Fit the remaining pair into the middle."
-     ],
-     "solution": "Orange, Blue, Green, Red, Yellow, Purple",
      "fixed": true,
      "activityHints": [
       "Place the first pair and the last pair.",
@@ -4115,49 +3430,6 @@
     "generator": {
      "fixed": true,
      "variants": [
-      {
-       "type": "sequence",
-       "prompt": "Tap all six colors in the correct order to light the bridge.",
-       "options": [
-        "Orange",
-        "Blue",
-        "Green",
-        "Red",
-        "Yellow",
-        "Purple"
-       ],
-       "answer": [
-        "Orange",
-        "Blue",
-        "Green",
-        "Red",
-        "Yellow",
-        "Purple"
-       ],
-       "optionLabels": {
-        "Orange": "🟠 Orange",
-        "Blue": "🔵 Blue",
-        "Green": "🟢 Green",
-        "Red": "🔴 Red",
-        "Yellow": "🟡 Yellow",
-        "Purple": "🟣 Purple"
-       },
-       "factClues": [
-        "Orange is first. Blue comes immediately after Orange.",
-        "Green comes immediately before Red.",
-        "Yellow comes immediately before Purple. Purple is last."
-       ],
-       "hints": [
-        "Place the first pair and the last pair.",
-        "Fit the remaining pair into the middle."
-       ],
-       "solution": "Orange, Blue, Green, Red, Yellow, Purple",
-       "fixed": true,
-       "activityHints": [
-        "Place the first pair and the last pair.",
-        "Fit the remaining pair into the middle."
-       ]
-      },
       {
        "type": "sequence",
        "prompt": "Tap all six colors in the correct order to light the bridge.",
@@ -4190,11 +3462,6 @@
         "Red comes immediately before Purple.",
         "Orange comes immediately before Green. Green is last."
        ],
-       "hints": [
-        "Place the first pair and the last pair.",
-        "Fit the remaining pair into the middle."
-       ],
-       "solution": "Blue, Yellow, Red, Purple, Orange, Green",
        "fixed": true,
        "activityHints": [
         "Place the first pair and the last pair.",
@@ -4233,11 +3500,6 @@
         "Purple comes immediately before Blue.",
         "Red comes immediately before Yellow. Yellow is last."
        ],
-       "hints": [
-        "Place the first pair and the last pair.",
-        "Fit the remaining pair into the middle."
-       ],
-       "solution": "Green, Orange, Purple, Blue, Red, Yellow",
        "fixed": true,
        "activityHints": [
         "Place the first pair and the last pair.",
@@ -4276,11 +3538,6 @@
         "Orange comes immediately before Green.",
         "Blue comes immediately before Red. Red is last."
        ],
-       "hints": [
-        "Place the first pair and the last pair.",
-        "Fit the remaining pair into the middle."
-       ],
-       "solution": "Yellow, Purple, Orange, Green, Blue, Red",
        "fixed": true,
        "activityHints": [
         "Place the first pair and the last pair.",
@@ -4303,25 +3560,17 @@
   "color": "#be557c",
   "guide": "Peppermint Pip",
   "ending": "The gingerbread soldiers suddenly stop marching.\n\nTheir tiny general salutes the Chocolate King.\n\n“Your Majesty, we surrender!”\n\nThe king smiles. “Excellent. Who would like a cookie?”\n\nEvery gingerbread soldier screams and runs away.\n\n“Ordinary cookies!” calls the king. “I meant ordinary cookies!”\n\nThe general peeks out from behind a teapot. “We’ll just have the milk.”",
-  "history": "Chased the gingerbread army, found the stolen sweets and repaired the Chocolate King’s crown.",
   "scenes": [
    {
     "id": "candies",
     "title": "The Gingerbread Invasion",
     "story": "An army of gingerbread cookies has escaped from the royal kitchen!\n\n“LEFT CRUMB! RIGHT CRUMB!” shouts their tiny general. The soldiers march toward the palace, stealing sweets along the way.\n\nPip must light six candy lanterns to open a shortcut and catch them.",
-    "reward": 2,
     "puzzle": {
      "type": "number",
      "prompt": "There are 18 candies and 6 lanterns. Put the same number in each. How many per lantern?",
-     "answer": 3,
-     "hints": [
-      "18 ÷ 6 = ?",
-      "6 × 3 = 18."
-     ],
-     "solution": "3"
+     "answer": 3
     },
     "after": "The lanterns light a trail of tiny cookie footprints.\n\nOne soldier marches straight into a lamppost. “Watch where you’re standing!” he tells it.\n\nPip follows the crumbs to three passages.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "candies",
@@ -4349,8 +3598,6 @@
     "title": "The Sticky Footprints",
     "story": "The gingerbread army has vanished down one of three passages. Pip must find its route to the palace.\n\nPip examines the entrances. “Even a biscuit leaves clues!”",
     "after": "Pip follows the syrupy, star-shaped trail to the royal pantry.\n\nA cookie boot disappears through the door. CLICK! A password lock snaps shut behind it.",
-    "reward": 1,
-    "authored": true,
     "generator": {
      "fixed": true
     },
@@ -4435,7 +3682,6 @@
     "id": "memory",
     "title": "The Royal Pantry Password",
     "story": "The pantry door needs a secret three-letter word. Its recipe cards hold the clues.\n\nFrom inside comes a tiny voice: “No grown-ups! Or spoons!”",
-    "reward": 3,
     "puzzle": {
      "type": "memory",
      "prompt": "Look at the objects. Say them together, then hide them and recall them in order. You can look again anytime.",
@@ -4466,15 +3712,9 @@
       "nut",
       "tea",
       "pie"
-     ],
-     "hints": [
-      "Group the objects into pairs.",
-      "The first two are apple and cake."
-     ],
-     "solution": "apple, cake, pear, mint, plum, bun, lime, jam, fig, nut, tea, pie"
+     ]
     },
     "after": "Inside, Pip finds a note from the royal baker:\n\n“The cookies stole three magical sweets from the Chocolate King’s crown. The damaged crown is bringing the gingerbread to life! Put the sweets back to stop the enchantment.”\n\nThe army has retreated behind two locked candy vaults. A goblin’s key stall stands outside.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "",
@@ -4507,7 +3747,6 @@
     "title": "The Goblin’s Two Keys",
     "story": "“Two vaults, two keys,” says the goblin. “And absolutely NO paying in crumbs.”\n\nPip opens the expedition’s gem purse. Trade carefully to get both keys.",
     "after": "CLACK! CLACK! Both vaults open.\n\nThe cookies race through a fountain beyond them, leaving it clogged with sticky candy.\n\nA soldier writes WE WERE NEVER HERE in the syrup.",
-    "reward": 3,
     "puzzle": {
      "type": "reasoning",
      "roomID": "goblin-market"
@@ -4535,8 +3774,6 @@
     "title": "The Sticky Candy Fountain",
     "story": "The fountain blocks the way to the royal kitchen. Exactly two litres of water will wash the sticky candy away.\n\nPip finds two unmarked containers. “Let’s clear this without flooding the sweets!”",
     "after": "The measured water washes the fountain clear. Behind it is the entrance to the royal kitchen.\n\nA gingerbread guard stands beside a magical number lock, chewing its instructions.",
-    "authored": true,
-    "reward": 0,
     "puzzle": {
      "type": "jug",
      "fixed": true,
@@ -4562,14 +3799,6 @@
       "Try making a useful leftover.",
       "A full smaller container cannot fill the larger one on its own.",
       "Compare the water left over with the empty space in the other container."
-     ],
-     "solution": [
-      "fill A",
-      "pour A to B",
-      "empty B",
-      "pour A to B",
-      "fill A",
-      "pour A to B"
      ]
     },
     "generator": {
@@ -4582,8 +3811,6 @@
     "title": "The Ridiculous Kitchen Lock",
     "story": "“I thought it was a wafer,” says the guard, spitting out a soggy corner of the instructions.\n\nPip can still read the number cards. Make the lock’s number to enter the kitchen.",
     "after": "The kitchen lock opens! In a mixing bowl, Pip finds the stolen lollipop, gummy bear and chocolate.\n\nOutside, the army is escaping across the rainbow bridge toward the palace. Pip needs to get there first.",
-    "authored": true,
-    "reward": 0,
     "puzzle": {
      "type": "expression",
      "fixed": true,
@@ -4594,11 +3821,7 @@
       4
      ],
      "target": 18,
-     "solution": "(2+4)*3",
-     "hints": [
-      "Try different operation orders.",
-      "Work backward from the target."
-     ]
+     "solution": "(2+4)*3"
     },
     "generator": {
      "base": {
@@ -4622,7 +3845,6 @@
     "id": "rainbow",
     "title": "The Rainbow Escape",
     "story": "The rainbow bridge has a magical shortcut. Pip can light it with the right color recipe and leap ahead of the army.\n\nBelow, the general shouts, “One, two, three, BISCUIT!”",
-    "reward": 3,
     "puzzle": {
      "type": "sequence",
      "prompt": "Type the six colors in recipe order, separated by spaces or commas.",
@@ -4633,15 +3855,9 @@
       "Red",
       "Yellow",
       "Purple"
-     ],
-     "hints": [
-      "Start Orange, Blue, Green.",
-      "Finish Red, Yellow, Purple."
-     ],
-     "solution": "Orange, Blue, Green, Red, Yellow, Purple"
+     ]
     },
     "after": "The colors blaze, carrying Pip over the marching army and straight to the palace.\n\nThe Chocolate King lifts his damaged crown. Three empty spaces glow.\n\n“My emergency snacks!” he cries. “You found them!”",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "rainbow",
@@ -4670,11 +3886,8 @@
     "id": "party",
     "title": "The Chocolate King’s Crown",
     "story": "Pip reaches the king just before the cookies.\n\nThe three magical sweets belong in the crown’s empty spaces. Put them back correctly to end the runaway enchantment.",
-    "reward": 2,
     "puzzle": {
-     "chapterTitle": "The Chocolate King’s Crown",
      "type": "small-assignment",
-     "story": "Pip reaches the king just before the cookies.\n\nThe three magical sweets belong in the crown’s empty spaces. Put them back correctly to end the runaway enchantment.",
      "prompt": "Put each sweet in its correct place to break the spell.",
      "pieces": [
       {
@@ -4707,19 +3920,16 @@
       "The lollipop goes higher than both other sweets.",
       "The chocolate goes to the right of the gummy bear."
      ],
-     "placementInstruction": "Choose a sweet, then tap a space in the crown.",
      "activityHints": [
       "Which space is higher than the other two?",
       "Imagine the remaining sweets sitting beside each other. Check which one belongs on the right."
      ],
-     "after": "The crown shines steadily again. Its magic settles, and every gingerbread soldier stops marching.\n\nTheir tiny general steps forward to speak.",
      "activityVersion": "reflection-a|5:party",
      "fixed": true,
      "placementTarget": "a space in the crown",
      "paletteLabel": "Choose a sweet"
     },
     "after": "The crown shines steadily again. Its magic settles, and every gingerbread soldier stops marching.\n\nTheir tiny general steps forward to speak.",
-    "authored": true,
     "generator": {
      "fixed": true
     }
@@ -4736,13 +3946,11 @@
   "color": "#ad6228",
   "guide": "Mr Hops the rabbit",
   "ending": "Oliver turns the midnight clock. All 24 visitors are free.\n\nMr Hops hangs up a new sign:\n\nTOMORROW’S CARNIVAL — GHOSTS GET IN FREE!",
-  "history": "Found seven golden tickets, rescued 24 visitors, and helped Oliver let a happy day end.",
   "scenes": [
    {
     "id": "wheel",
     "title": "Balance the Ferris wheel",
     "story": "Three empty baskets need weights. Each clue gives its weight.",
-    "reward": 3,
     "puzzle": {
      "type": "sequence",
      "prompt": "Basket A: 2 × 3. Basket B: 18 ÷ 2. Basket C: 12 ÷ 4. Type A, B, C.",
@@ -4750,15 +3958,9 @@
       "6",
       "9",
       "3"
-     ],
-     "hints": [
-      "Solve one basket at a time.",
-      "The first two are 6 and 9."
-     ],
-     "solution": "6, 9, 3"
+     ]
     },
     "after": "The Ferris wheel brings the first visitors down.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "wheel",
@@ -4789,19 +3991,12 @@
     "id": "marbles",
     "title": "The marble booth",
     "story": "Mr Hops has 15 marbles. He gives 3 away, then makes groups of 4.",
-    "reward": 3,
     "puzzle": {
      "type": "number",
      "prompt": "How many groups of 4 can he make from the marbles left?",
-     "answer": 3,
-     "hints": [
-      "15 − 3 = 12.",
-      "12 ÷ 4 = ?"
-     ],
-     "solution": "3"
+     "answer": 3
     },
     "after": "Another golden ticket pops out with a squeak.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "marbles",
@@ -4828,7 +4023,6 @@
     "id": "diary",
     "title": "The mixed-up diary",
     "story": "B: wake up. D: eat breakfast. C: visit the carnival. A: go to sleep.",
-    "reward": 3,
     "puzzle": {
      "type": "sequence",
      "prompt": "Put the diary pages in the order of a normal day. Type the letters.",
@@ -4837,15 +4031,9 @@
       "D",
       "C",
       "A"
-     ],
-     "hints": [
-      "Start with waking up.",
-      "Breakfast comes before visiting the carnival."
-     ],
-     "solution": "B, D, C, A"
+     ]
     },
     "after": "The diary reveals a secret room.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "diary",
@@ -4871,7 +4059,6 @@
     "id": "key",
     "title": "The One-Lie Key",
     "story": "Owl, Fox and Rabbit guard a tiny key. Only one of them has it.\n\n“Let’s hear their stories,” says Mr Hops.",
-    "reward": 3,
     "puzzle": {
      "type": "logic",
      "fixed": true,
@@ -4897,7 +4084,6 @@
      ]
     },
     "after": "Owl lifts a wing and reveals the key. Fox bows so deeply that his hat falls into a popcorn bucket.",
-    "authored": true,
     "generator": {
      "fixed": true
     },
@@ -4907,11 +4093,8 @@
     "id": "friendship",
     "title": "Tomorrow’s ticket",
     "story": "Oliver doesn’t want his favorite day to end.\n\nMr Hops pulls out an empty carnival ticket. “What if tomorrow is even sillier?”",
-    "reward": 3,
     "puzzle": {
-     "chapterTitle": "Tomorrow’s ticket",
      "type": "grouped-choice",
-     "story": "Oliver doesn’t want his favorite day to end.\n\nMr Hops pulls out an empty carnival ticket. “What if tomorrow is even sillier?”",
      "prompt": "Make a carnival ticket for Oliver.",
      "groups": [
       {
@@ -4991,12 +4174,10 @@
       "Now think about how many ride choices there are. Each ride has the same number of possible snack-and-guest combinations."
      ],
      "neutralAfter": "Oliver has a wonderful new carnival day to look forward to.",
-     "after": "Oliver has a wonderful new carnival day to look forward to.",
      "activityVersion": "reflection-a|6:friendship",
      "fixed": true
     },
     "after": "Oliver has a wonderful new carnival day to look forward to.",
-    "authored": true,
     "generator": {
      "fixed": true
     }
@@ -5012,25 +4193,17 @@
   "color": "#527745",
   "guide": "Detective Whiskers",
   "ending": "Madame Sparkle stole the diamond to save everyone from a curse. Pedestal A breaks it! The mansion becomes a magical hotel; Whiskers is paid unlimited tuna.",
-  "history": "Solved ten clues, five suspects, and three secret rooms. Broke the curse; Whiskers became hotel security.",
   "scenes": [
    {
     "id": "books",
     "title": "The secret bookshelf",
     "story": "Whiskers taps a note with one neat paw.",
-    "reward": 3,
     "puzzle": {
      "type": "code",
      "prompt": "The shelves are marked 0, 8, 1, 5, in that order. Type all four digits, including the zero.",
-     "answer": "0815",
-     "hints": [
-      "Do not drop the first zero.",
-      "The code starts 08."
-     ],
-     "solution": "0815"
+     "answer": "0815"
     },
     "after": "A secret room slides open.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "zero-code",
@@ -5059,7 +4232,6 @@
     "id": "cupcakes",
     "title": "Seven cupcake clues",
     "story": "Each box lists its weight. The odd cupcake is the only one heavier than 10 grams.",
-    "reward": 3,
     "puzzle": {
      "type": "choice",
      "prompt": "Boxes 1–6: 10 g each. Box 7: 12 g. Box 8: 10 g. Which box is heavier?",
@@ -5071,15 +4243,9 @@
      ],
      "answers": [
       "7"
-     ],
-     "hints": [
-      "Compare each weight to 10.",
-      "12 is greater than 10."
-     ],
-     "solution": "7"
+     ]
     },
     "after": "Clue seven is a tiny silver star.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "cupcakes",
@@ -5110,7 +4276,6 @@
     "id": "laser",
     "title": "The light maze",
     "story": "The old maze had a broken route. Whiskers has repaired it. These lights only tickle!",
-    "reward": 4,
     "puzzle": {
      "type": "maze",
      "prompt": "Guide Whiskers from the paw to the diamond. Walls are marked with ×. Use the direction buttons or arrow keys.",
@@ -5149,15 +4314,9 @@
        3,
        3
       ]
-     ],
-     "hints": [
-      "The top row is clear.",
-      "Cross the top, then go down the right edge."
-     ],
-     "solution": "Right, right, right, right, down, down, down, down."
+     ]
     },
     "after": "Eight moves bring Whiskers to the diamond.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "",
@@ -5186,7 +4345,6 @@
     "id": "piano",
     "title": "The colorful piano",
     "story": "Read the note, then play its words in order. The melody goes forward and back.",
-    "reward": 3,
     "puzzle": {
      "type": "sequence",
      "prompt": "Red, Green, Blue, Purple, Yellow, Yellow, Purple, Blue, Green, Red. Type that melody.",
@@ -5201,15 +4359,9 @@
       "Blue",
       "Green",
       "Red"
-     ],
-     "hints": [
-      "There are ten notes. The second half mirrors the first.",
-      "Start Red Green Blue Purple Yellow."
-     ],
-     "solution": "Red, Green, Blue, Purple, Yellow, Yellow, Purple, Blue, Green, Red"
+     ]
     },
     "after": "A compartment reveals a signed letter.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "melody",
@@ -5238,7 +4390,6 @@
     "id": "accuse",
     "title": "The kind-hearted thief",
     "story": "You found a silver-star glove, a star-shaped footprint, and a letter signed “Madame Sparkle.” Mr Stone wears plain gloves. Lady Fern wears leaf shoes.",
-    "reward": 3,
     "puzzle": {
      "type": "choice",
      "prompt": "Who took the diamond?",
@@ -5249,15 +4400,9 @@
      ],
      "answers": [
       "Madame Sparkle"
-     ],
-     "hints": [
-      "Match the evidence, not appearances.",
-      "The signed letter is the strongest clue."
-     ],
-     "solution": "Madame Sparkle"
+     ]
     },
     "after": "Sparkle explains that the diamond holds a curse.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "",
@@ -5286,7 +4431,6 @@
     "id": "pedestal",
     "title": "The Hidden Painting",
     "story": "Madame Sparkle cannot remember which pedestal breaks the curse. Her painting names it—but the picture has fallen into six fragments.\n\nWhiskers puts down his tuna fork. “Art first. Lunch immediately afterwards.”",
-    "reward": 2,
     "puzzle": {
      "type": "fragment-assembly",
      "fixed": true,
@@ -5440,7 +4584,6 @@
      ]
     },
     "after": "The diamond flashes on the named pedestal. The curse breaks, and the guardian opens a magical hotel.",
-    "authored": true,
     "generator": {
      "fixed": true
     },
@@ -5450,22 +4593,15 @@
     "id": "charades",
     "title": "The hotel opening",
     "story": "Whiskers has ordered a tuna cake. Everyone gets to be part of the celebration.",
-    "reward": 2,
     "puzzle": {
      "type": "physical",
      "prompt": "Take turns acting like an animal.",
      "tasks": [
       "Everyone acts or describes an animal. Solo: try two.",
       "Give every performer a cheer."
-     ],
-     "hints": [
-      "Stay seated if you prefer. Small hand movements count.",
-      "Work together, or act both parts if you are playing alone."
-     ],
-     "solution": "Check each task when everyone has tried it."
+     ]
     },
     "after": "You are Supreme Legendary Adventurers!",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "",
@@ -5514,18 +4650,14 @@
   "icon": "🎪",
   "color": "#497c78",
   "rating": "Adventurer",
-  "tier": "Adventurer",
   "guide": "Professor Pickles",
-  "history": "Mr Hops has four performers and one very tangled parade plan. Each friend has a clue about where to stand. Help the parade begin with everyone in the right place.",
   "ending": "The midnight parade begins. Even the clock waves its hands, which briefly makes the time rather confusing.",
-  "reasoningID": "carnival-parade",
   "scenes": [
    {
     "id": "carnival-parade",
     "title": "Circular Seating",
     "story": "The parade performers gather round a table before their midnight march. Cat has already claimed a seat.\n\n“Somebody pass the moon-shaped sandwiches!”",
     "after": "The animals settle around the table. Owl discovers a lantern invitation tucked beneath his plate.",
-    "reward": 3,
     "puzzle": {
      "type": "small-assignment",
      "fixed": true,
@@ -5586,7 +4718,6 @@
       "Rabbit sits opposite Owl.",
       "Bat sits next to Cat."
      ],
-     "placementInstruction": "Cat stays in the marked seat. Choose another animal, then tap a seat around the table. Clockwise follows the hands of a clock.",
      "activityHints": [
       "Start with a clue that fixes an exact place.",
       "Consider the pieces whose positions are linked.",
@@ -5612,8 +4743,6 @@
     "title": "The lantern crew",
     "story": "A second group joins the parade. Use every placement clue.",
     "after": "That challenge is complete. One more clue is waiting.",
-    "authored": true,
-    "reward": 0,
     "puzzle": {
      "type": "sequence",
      "fixed": true,
@@ -5623,11 +4752,6 @@
       "Owl",
       "Frog",
       "Fox"
-     ],
-     "solution": "Bat, Owl, Frog, Fox",
-     "hints": [
-      "Place fixed positions first.",
-      "Treat the neighboring pair as one block."
      ],
      "audit": {
       "kind": "order",
@@ -5681,8 +4805,6 @@
     "title": "The costume basket",
     "story": "Study the parade props before the basket lid closes.",
     "after": "The midnight parade begins. Even the clock waves its hands, which briefly makes the time rather confusing.",
-    "authored": true,
-    "reward": 0,
     "puzzle": {
      "type": "memory",
      "prompt": "Study these travel treasures, then hide them and recall their order. Type or tap the items.",
@@ -5716,11 +4838,6 @@
       "apple",
       "frog",
       "cake"
-     ],
-     "solution": "mask, ribbon, drum, hat, flag",
-     "hints": [
-      "Group items into pairs.",
-      "Use a silly story."
      ]
     },
     "generator": {
@@ -5758,18 +4875,14 @@
   "icon": "🫧",
   "color": "#75609d",
   "rating": "Adventurer",
-  "tier": "Adventurer",
   "guide": "Oliver the ghost",
-  "history": "A potion recipe changes its runes with every spell. Pickles needs the final pattern before adding the marshmallow dust. Predict the changes in order, without mixing up the symbols.",
   "ending": "The recipe appears and the potion becomes a trail of friendly bubbles. Every bubble carries a tiny picture of a pickle.",
-  "reasoningID": "color-cauldron",
   "scenes": [
    {
     "id": "color-cauldron",
     "title": "The Cauldron of Changing Runes",
     "story": "A potion recipe changes its runes with every spell. Pickles needs the final pattern before adding the marshmallow dust. Predict the changes in order, without mixing up the symbols.",
     "after": "The first puzzle is solved. Your new clue leads to the recipe’s signal lock.",
-    "reward": 3,
     "puzzle": {
      "type": "reasoning",
      "roomID": "color-cauldron"
@@ -5797,8 +4910,6 @@
     "title": "The recipe’s signal lock",
     "story": "A small clue lock guards the marshmallow dust.",
     "after": "That challenge is complete. One more clue is waiting.",
-    "authored": true,
-    "reward": 0,
     "puzzle": {
      "type": "code",
      "prompt": "Decode the three-digit signal. Digits do not repeat and zero may be first. Every clue gives all of its matching digits.",
@@ -5829,13 +4940,7 @@
        "exact": 0,
        "misplaced": 1
       }
-     ],
-     "hints": [
-      "7, 3, and 8 are absent. The zero must go first.",
-      "The 2 must go third: 0 _ 2.",
-      "4 is the remaining digit: 0 4 2."
-     ],
-     "solution": "042"
+     ]
     },
     "generator": {
      "base": {
@@ -5867,8 +4972,6 @@
     "title": "The twice-swapped bottles",
     "story": "The potion bottles dance between two shelves. Track where one bottle finishes.",
     "after": "The recipe appears and the potion becomes a trail of friendly bubbles. Every bubble carries a tiny picture of a pickle.",
-    "authored": true,
-    "reward": 0,
     "puzzle": {
      "type": "choice",
      "fixed": true,
@@ -5881,11 +4984,6 @@
      ],
      "answers": [
       "Rose"
-     ],
-     "solution": "Rose",
-     "hints": [
-      "Follow the same two seats through every swap.",
-      "Compare what happens after an odd or an even number of swaps."
      ],
      "audit": {
       "kind": "swaps",
@@ -5932,13 +5030,11 @@
   "color": "#6450ae",
   "guide": "Professor Pickles",
   "ending": "All 30 students, all 12 spells and the headmaster are safe.\n\nAt graduation, Pickles receives a diploma. His hat receives one too.\n\nIt graduates in Running Away.",
-  "history": "In progress at the Phoenix code: 15 stars, 26 students rescued, ten spells, five abilities, four classrooms.",
   "scenes": [
    {
     "id": "wand",
     "title": "Welcome to Moonstone Academy",
     "story": "Professor Pickles, a tiny purple dragon in glasses, lands on a magical toothbrush. “My homework turned into a frog!”",
-    "reward": 1,
     "puzzle": {
      "type": "choice",
      "prompt": "Choose any wand. Every wand belongs on this team.",
@@ -5957,15 +5053,9 @@
       "Forest",
       "Moonlight",
       "Crystal"
-     ],
-     "hints": [
-      "Every choice works.",
-      "Pick your favorite."
-     ],
-     "solution": "Any wand"
+     ]
     },
     "after": "Your wand glows. Pickles points toward the garden.",
-    "authored": false,
     "wand": true,
     "generator": {
      "base": {
@@ -5989,15 +5079,9 @@
     "id": "square",
     "title": "The fountain room",
     "story": "Six students are trapped in flower bubbles. A square of numbers can free them.",
-    "reward": 2,
     "puzzle": {
      "type": "grid",
      "prompt": "Use each digit 1–9 once. Every row, column, and diagonal must add to 15.",
-     "hints": [
-      "Put 5 in the center. Opposite numbers add to 10.",
-      "Try the first row 8, 1, 6. The middle row can be 3, 5, 7."
-     ],
-     "solution": "8 1 6 / 3 5 7 / 4 9 2",
      "answer": [
       8,
       1,
@@ -6011,14 +5095,12 @@
      ]
     },
     "after": "Six students are free! Learn Blooming Blossom and Healing Harmony.",
-    "authored": false,
     "students": 6,
     "ability": "Forest",
     "spells": [
      "Blooming Blossom",
      "Healing Harmony"
     ],
-    "room": 1,
     "generator": {
      "base": {
       "kind": "",
@@ -6041,7 +5123,6 @@
     "id": "jug",
     "title": "The bubble laboratory",
     "story": "Four students are trapped behind a bubble wall! Pickles has 8 L of bubble-breaking potion and containers holding 8 L, 5 L and 3 L.\n\nSplit the potion equally between A and B, leaving C empty. No potion may be added or discarded.",
-    "reward": 3,
     "puzzle": {
      "type": "jug",
      "fixed": true,
@@ -6070,19 +5151,9 @@
       "You must keep all eight litres. Use the empty containers as measuring tools.",
       "Notice which smaller leftovers a full pour creates.",
       "Work toward one four-litre portion while keeping track of where the remaining potion goes."
-     ],
-     "solution": [
-      "pour A to B",
-      "pour B to C",
-      "pour C to A",
-      "pour B to C",
-      "pour A to B",
-      "pour B to C",
-      "pour C to A"
      ]
     },
     "after": "Four more students are safe. Learn Frozen Fortress and Bubble Breaker.",
-    "authored": false,
     "students": 4,
     "ability": "Frost",
     "spells": [
@@ -6098,7 +5169,6 @@
     "id": "circuit",
     "title": "The lightning classroom",
     "story": "Pickles’ six tails are full of static! Fix the classroom’s repaired circuit to free five students.",
-    "reward": 3,
     "puzzle": {
      "type": "rotation",
      "prompt": "Turn each tile to connect IN at the left of tile 1 to OUT at the right of tile 9. Paths must touch on both sides. Tap a tile to rotate it clockwise.",
@@ -6161,22 +5231,15 @@
       0,
       0,
       1
-     ],
-     "hints": [
-      "Try a path through tiles 1, 4, 5, 6, and 9.",
-      "Tile 1 needs a path to the left and down. Tile 9 needs a path up and right."
-     ],
-     "solution": "Use the repair spell to arrange a working path, then check it."
+     ]
     },
     "after": "Five students are free. Learn Lightning Strike and Speed of Thunder.",
-    "authored": true,
     "students": 5,
     "ability": "Thunder",
     "spells": [
      "Lightning Strike",
      "Speed of Thunder"
     ],
-    "room": 2,
     "generator": {
      "base": {
       "kind": "",
@@ -6199,7 +5262,6 @@
     "id": "owls",
     "title": "Three owls, one truth",
     "story": "Oliver says “Bella has the key.” Bella says “I do not have the key.” Midnight says “Oliver does not have the key.” Exactly one tells the truth.",
-    "reward": 3,
     "puzzle": {
      "type": "logic",
      "prompt": "Who has the key? Only these three owls can have it.",
@@ -6210,22 +5272,15 @@
      ],
      "answers": [
       "Oliver"
-     ],
-     "hints": [
-      "Oliver and Bella say opposite things, so one must be truthful.",
-      "Midnight must be lying. That means Oliver has the key."
-     ],
-     "solution": "Oliver"
+     ]
     },
     "after": "Six students emerge from the library. Learn Moonlight Revelation and Illusion Breaker.",
-    "authored": false,
     "students": 6,
     "ability": "Moonlight",
     "spells": [
      "Moonlight Revelation",
      "Illusion Breaker"
     ],
-    "room": 3,
     "generator": {
      "base": {
       "kind": "",
@@ -6248,7 +5303,6 @@
     "id": "silent",
     "title": "The Silent Magicians",
     "story": "The crystal room needs teamwork. Pickles promises not to turn anyone’s hair into marshmallows.",
-    "reward": 3,
     "puzzle": {
      "type": "physical",
      "prompt": "Try these together. Seated gestures, drawings, or a solo performance all count.",
@@ -6256,22 +5310,15 @@
       "Arrange yourselves shortest to tallest without talking, or order pretend friends.",
       "Make a giant M with hands, bodies, or a drawing.",
       "Try a still pose for 20 seconds. Laughing is okay; try again if you like."
-     ],
-     "hints": [
-      "Stay seated if you prefer. Small hand movements count.",
-      "Work together, or act both parts if you are playing alone."
-     ],
-     "solution": "Check each task when everyone has tried it."
+     ]
     },
     "after": "Five students are safe. Learn Crystal Levitation and Shattering Curse.",
-    "authored": true,
     "students": 5,
     "ability": "Crystal",
     "spells": [
      "Crystal Levitation",
      "Shattering Curse"
     ],
-    "room": 4,
     "generator": {
      "base": {
       "kind": "",
@@ -6313,7 +5360,6 @@
     "id": "phoenix",
     "title": "The Phoenix gate",
     "story": "A golden Phoenix guards four students and the last two spells. “A clever team will find my code,” it says.",
-    "reward": 3,
     "puzzle": {
      "type": "code",
      "prompt": "The Phoenix needs a three-digit code. Digits do not repeat. Zero can come first. Each clue gives the exact number of matches; all other digits in that clue are absent.",
@@ -6344,23 +5390,15 @@
        "exact": 0,
        "misplaced": 1
       }
-     ],
-     "hints": [
-      "7, 3, and 8 are absent. The zero must go first.",
-      "The 2 must go third: 0 _ 2.",
-      "4 is the remaining digit: 0 4 2."
-     ],
-     "solution": "042"
+     ]
     },
     "after": "The Phoenix spreads its wings. Four students are free! Learn Phoenix Flight and Ember Embrace.",
-    "authored": false,
     "students": 4,
     "ability": "Phoenix",
     "spells": [
      "Phoenix Flight",
      "Ember Embrace"
     ],
-    "continuation": true,
     "generator": {
      "base": {
       "kind": "",
@@ -6383,7 +5421,6 @@
     "id": "wizard",
     "title": "The golden mask",
     "story": "A fresh clue! A library note signed “Professor Quill” says “I wear the golden mask; follow my feather to the secret passage.” Professor Quill’s coat has a missing golden feather. Teacher Moss wears a green cloak and has no mask.",
-    "reward": 3,
     "puzzle": {
      "type": "choice",
      "prompt": "Who is the masked wizard hiding the headmaster?",
@@ -6393,16 +5430,9 @@
      ],
      "answers": [
       "Professor Quill"
-     ],
-     "hints": [
-      "Match the signed note and the feather.",
-      "Quill signed the note and has the missing feather."
-     ],
-     "solution": "Professor Quill"
+     ]
     },
     "after": "Quill admits the spell went wrong. You find the headmaster safe in the secret room.",
-    "authored": true,
-    "headmaster": true,
     "generator": {
      "base": {
       "kind": "",
@@ -6431,19 +5461,12 @@
     "id": "thirteenth",
     "title": "The thirteenth spell",
     "story": "The spell book says “Share light, never hide it.” Thirty students gather around six lanterns.",
-    "reward": 2,
     "puzzle": {
      "type": "number",
      "prompt": "Share 30 light crystals equally among 6 lanterns. How many crystals in each?",
-     "answer": 5,
-     "hints": [
-      "30 ÷ 6 = ?",
-      "6 × 5 = 30."
-     ],
-     "solution": "5"
+     "answer": 5
     },
     "after": "Togetherlight fills the academy. Quill helps undo the last enchantment.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "lanterns",
@@ -6476,11 +5499,8 @@
     "id": "together",
     "title": "The runaway hat",
     "story": "Professor Pickles tries a graduation spell.\n\nHis hat grows legs, runs away and hides behind a magical wall!",
-    "reward": 2,
     "puzzle": {
-     "chapterTitle": "The runaway hat",
      "type": "tower-view",
-     "story": "Professor Pickles tries a graduation spell.\n\nHis hat grows legs, runs away and hides behind a magical wall!",
      "prompt": "Pickles must look at the wall from above. Paint every square where a cube would appear in the view from above.",
      "width": 3,
      "height": 3,
@@ -6525,13 +5545,11 @@
       "Imagine looking straight down from the ceiling.",
       "A tall stack and a short stack each cover one square when viewed from above."
      ],
-     "after": "Pickles flies over the wall and finds his hat.\n\nIt has already put on two tiny shoes and enrolled itself in school.",
      "activityVersion": "reflection-a|8:together",
      "varietyVersion": "reflection-a|8:together",
      "fixed": true
     },
     "after": "Pickles flies over the wall and finds his hat.\n\nIt has already put on two tiny shoes and enrolled itself in school.",
-    "authored": true,
     "generator": {
      "fixed": true
     }
@@ -6547,23 +5565,16 @@
   "color": "#426e9d",
   "rating": "Explorer",
   "guide": "Nia the astronaut mouse",
-  "history": "Deliver the moon mail and help a homesick robot feel welcome.",
   "ending": "Every moon letter reaches its home. The robot opens its friend’s reply.\n\n“Found Nia’s moon boot! We’re using it as a flowerpot. The moon daisies love it.”\n\nNia looks down at her sock. “Could they post it back before lunch?”",
   "scenes": [
    {
     "id": "mailbags",
     "title": "A rocket full of letters",
     "story": "Nia floats past wearing one enormous moon boot. “The other boot is delivering itself!” Help sort the mail.",
-    "reward": 2,
     "puzzle": {
      "type": "number",
      "prompt": "There are 4 mailbags with 6 letters each. How many letters altogether?",
      "answer": 24,
-     "hints": [
-      "Find 4 × 6.",
-      "6 + 6 + 6 + 6 = 24."
-     ],
-     "solution": "24",
      "dynamicMath": {
       "kind": "multiply",
       "noun": "letters",
@@ -6571,7 +5582,6 @@
      }
     },
     "after": "The delivery rocket has room for every letter.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "",
@@ -6594,7 +5604,6 @@
     "id": "cargo",
     "title": "The cargo checklist",
     "story": "A robot wants to remember the cargo before the airlock closes. Study together, then hide the list.",
-    "reward": 2,
     "puzzle": {
      "type": "memory",
      "prompt": "Look at the objects. Say them together, then hide them and recall them in order. You can look again anytime.",
@@ -6610,11 +5619,6 @@
       "flag",
       "star"
      ],
-     "hints": [
-      "Group the objects into pairs.",
-      "The first two are moon and boot."
-     ],
-     "solution": "moon, boot, flag, star",
      "memoryBank": [
       "moon",
       "boot",
@@ -6631,7 +5635,6 @@
      ]
     },
     "after": "The cargo is checked. The robot gives a cheerful beep.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "",
@@ -6663,16 +5666,10 @@
     "id": "snacks",
     "title": "Snacks for the crew",
     "story": "Even an astronaut mouse needs a snack break. Help every crew member get a fair share.",
-    "reward": 2,
     "puzzle": {
      "type": "number",
      "prompt": "Share 24 snacks equally among 6 lunchboxes. How many snacks per group?",
      "answer": 4,
-     "hints": [
-      "Find 24 ÷ 6.",
-      "6 × 4 = 24."
-     ],
-     "solution": "4",
      "dynamicMath": {
       "kind": "divide",
       "noun": "snacks",
@@ -6680,7 +5677,6 @@
      }
     },
     "after": "No astronaut is left out.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "",
@@ -6703,7 +5699,6 @@
     "id": "friend",
     "title": "The Moonbeam Relay",
     "story": "The little robot has a letter for its friend, but the transmitter cannot reach the satellite directly. Nia finds two adjustable reflectors.\n\n“While we’re looking,” she says, “has anyone seen my other moon boot?”",
-    "reward": 2,
     "puzzle": {
      "type": "reflector-relay",
      "fixed": true,
@@ -6747,7 +5742,6 @@
      ]
     },
     "after": "The beam reaches the satellite. The robot slides its letter into the transmitter.\n\n“Ready for the next shared signal!”",
-    "authored": true,
     "generator": {
      "fixed": true
     },
@@ -6757,7 +5751,6 @@
     "id": "launch",
     "title": "Synchronize the Satellites",
     "story": "Both satellites sent a startup test together at beat 1. Now they must send the robot’s letter together on their next shared transmission.",
-    "reward": 2,
     "puzzle": {
      "type": "periodic-sync",
      "fixed": true,
@@ -6789,7 +5782,6 @@
      ]
     },
     "after": "The satellites send together. The robot’s letter reaches its friend!\n\nA reply arrives: “About Nia’s missing moon boot…”",
-    "authored": true,
     "generator": {
      "fixed": true
     },
@@ -6804,18 +5796,14 @@
   "icon": "🕰️",
   "color": "#477c9d",
   "rating": "Explorer",
-  "tier": "Explorer",
   "guide": "Detective Whiskers",
-  "history": "The clockwork picnic portal is running early. Mr Hops knows exactly how far its hands must move. Set the clock so every visitor arrives together.",
   "ending": "The portal opens at the right moment. Nobody misses the picnic, including a very punctual tortoise.",
-  "reasoningID": "clock-portal",
   "scenes": [
    {
     "id": "clock-portal",
     "title": "The Picnic Between the Minutes",
     "story": "The clockwork picnic portal is running early. Mr Hops knows exactly how far its hands must move. Set the clock so every visitor arrives together.",
     "after": "The portal opens at the right moment. Nobody misses the picnic, including a very punctual tortoise.",
-    "reward": 3,
     "puzzle": {
      "type": "reasoning",
      "roomID": "clock-portal"
@@ -6848,23 +5836,16 @@
   "color": "#387d55",
   "rating": "Explorer",
   "guide": "Flick the firefly",
-  "history": "Guide a tiny forest parade home before its picnic gets cold.",
   "ending": "The parade reaches the hollow-tree village. Everyone shares a warm picnic, and Flick lights a tiny lantern just for your team.",
   "scenes": [
    {
     "id": "pattern",
     "title": "The flashing trail",
     "story": "Flick blinks in patterns because talking with a mouth full of pollen is difficult. Follow the next flash.",
-    "reward": 2,
     "puzzle": {
      "type": "number",
      "prompt": "What comes next? 3, 7, 11, 15, 19, __",
      "answer": 23,
-     "hints": [
-      "Add 4 each time.",
-      "19 + 4 = 23."
-     ],
-     "solution": "23",
      "dynamicMath": {
       "kind": "pattern",
       "noun": "lights",
@@ -6872,7 +5853,6 @@
      }
     },
     "after": "The trail lights up between the ferns.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "",
@@ -6895,16 +5875,10 @@
     "id": "seeds",
     "title": "The seed picnic",
     "story": "The beetles brought enough seeds, but their baskets are mixed up. Share the picnic fairly.",
-    "reward": 2,
     "puzzle": {
      "type": "number",
      "prompt": "Share 24 seeds equally among 6 baskets. How many seeds per group?",
      "answer": 4,
-     "hints": [
-      "Find 24 ÷ 6.",
-      "6 × 4 = 24."
-     ],
-     "solution": "4",
      "dynamicMath": {
       "kind": "divide",
       "noun": "seeds",
@@ -6912,7 +5886,6 @@
      }
     },
     "after": "Every little beetle gets a picnic basket.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "",
@@ -6935,7 +5908,6 @@
     "id": "bridge",
     "title": "The leaf bridge",
     "story": "A sign says: “Moss, Oak, Fern, Pine.” Step on the leaf names in that order.",
-    "reward": 2,
     "puzzle": {
      "type": "sequence",
      "prompt": "Type or tap the leaf names in the sign’s order.",
@@ -6944,15 +5916,9 @@
       "Oak",
       "Fern",
       "Pine"
-     ],
-     "hints": [
-      "Start Moss, then Oak.",
-      "Finish Fern, then Pine."
-     ],
-     "solution": "Moss, Oak, Fern, Pine"
+     ]
     },
     "after": "The leaf bridge unfolds without a wobble.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "",
@@ -6981,7 +5947,6 @@
     "id": "path",
     "title": "The River Ferry",
     "story": "A fox, a rabbit and a basket of carrots wait beside the river. Flick pilots a very small ferry.\n\nThe fox keeps starting games of chase. The rabbit keeps unpacking the carrots.",
-    "reward": 2,
     "puzzle": {
      "type": "crossing",
      "fixed": true,
@@ -7039,7 +6004,6 @@
      ]
     },
     "after": "The fox, rabbit and carrots reach the far bank. A sleepy snail points out a shortcut beneath a mushroom.\n\n“No racing on the ferry!” Flick calls after the fox.",
-    "authored": true,
     "generator": {
      "fixed": true
     },
@@ -7049,7 +6013,6 @@
     "id": "parade",
     "title": "The lantern parade",
     "story": "Invent a silent lantern signal for the next group of travelers.",
-    "reward": 2,
     "puzzle": {
      "type": "physical",
      "prompt": "Make a celebration together. Small gestures, drawings, and solo pretend friends all count.",
@@ -7057,15 +6020,9 @@
       "Invent a firefly signal with a finger, wave, or drawing.",
       "Lead a tiny seated or walking parade. Solo: use pretend friends.",
       "Invite the slowest parade member to lead the last step."
-     ],
-     "hints": [
-      "Stay seated if you prefer. Small hand movements count.",
-      "Work together, or act both parts if you are playing alone."
-     ],
-     "solution": "Check each task when everyone has tried it."
+     ]
     },
     "after": "Your signal guides the whole parade home.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "",
@@ -7116,18 +6073,14 @@
   "icon": "❄️",
   "color": "#497c78",
   "rating": "Legendary 🔥🔥",
-  "tier": "Legendary",
   "guide": "Professor Pickles",
-  "history": "A frost sprite folds a sheet of magical paper and punches two holes. The unfolded pattern is the address on a letter to winter. Predict the whole pattern before opening the sheet.",
   "ending": "The snowflake address sparkles across the sky. Winter replies with a soft flurry and a promise to keep every doorstep clear.",
-  "reasoningID": "frost-fold",
   "scenes": [
    {
     "id": "frost-fold",
     "title": "The Snowflake Letter",
     "story": "A frost sprite folds a sheet of magical paper and punches two holes. The unfolded pattern is the address on a letter to winter. Predict the whole pattern before opening the sheet.",
     "after": "The first puzzle is solved. Your new clue leads to the snow-mail trail.",
-    "reward": 3,
     "puzzle": {
      "type": "reasoning",
      "roomID": "frost-fold"
@@ -7155,8 +6108,6 @@
     "title": "The snow-mail trail",
     "story": "The unfolded letter points through a snowy maze. Find a clear path.",
     "after": "That challenge is complete. One more clue is waiting.",
-    "authored": true,
-    "reward": 0,
     "puzzle": {
      "type": "maze",
      "prompt": "Guide the paw to the gem through the clear squares. Use direction buttons or arrow keys. Walls cannot be crossed.",
@@ -7195,12 +6146,7 @@
        3,
        3
       ]
-     ],
-     "hints": [
-      "The top row is clear.",
-      "Cross the top, then go down the right edge."
-     ],
-     "solution": "Right, right, right, right, down, down, down, down."
+     ]
     },
     "generator": {
      "base": {
@@ -7231,8 +6177,6 @@
     "title": "The winter rune seal",
     "story": "Restore the balanced number seal that keeps the letter warm.",
     "after": "The snowflake address sparkles across the sky. Winter replies with a soft flurry and a promise to keep every doorstep clear.",
-    "authored": true,
-    "reward": 0,
     "puzzle": {
      "type": "grid",
      "prompt": "Complete the nine-square rune seal. Use 1–9 once each. Every row, column and diagonal must total 15.",
@@ -7257,11 +6201,6 @@
       0,
       0,
       2
-     ],
-     "solution": "8 1 6 / 3 5 7 / 4 9 2",
-     "hints": [
-      "Consider opposite positions.",
-      "Check the rows and columns."
      ]
     },
     "generator": {
@@ -7298,18 +6237,14 @@
   "icon": "👻",
   "color": "#75609d",
   "rating": "Expert 🔥",
-  "tier": "Expert",
   "guide": "Oliver the ghost",
-  "history": "A playful ghost has shuffled the guests’ seats and forgotten where everyone began. Rewind the swaps to restore the seating plan before the puppet show starts.",
   "ending": "Every guest finds the right seat. The ghost volunteers to shuffle the cushions next time instead of the audience.",
-  "reasoningID": "ghost-swap",
   "scenes": [
    {
     "id": "ghost-swap",
     "title": "The Ghost’s Disappearing Seats",
     "story": "A playful ghost has shuffled the guests’ seats and forgotten where everyone began. Rewind the swaps to restore the seating plan before the puppet show starts.",
     "after": "The first puzzle is solved. Your new clue leads to the puppet-show props.",
-    "reward": 3,
     "puzzle": {
      "type": "reasoning",
      "roomID": "ghost-swap"
@@ -7337,8 +6272,6 @@
     "title": "The puppet-show props",
     "story": "Remember the stage props before the ghost turns off the lantern.",
     "after": "That challenge is complete. One more clue is waiting.",
-    "authored": true,
-    "reward": 0,
     "puzzle": {
      "type": "memory",
      "prompt": "Study these travel treasures, then hide them and recall their order. Type or tap the items.",
@@ -7373,11 +6306,6 @@
       "apple",
       "frog",
       "cake"
-     ],
-     "solution": "puppet, crown, drum, ribbon, wand",
-     "hints": [
-      "Group items into pairs.",
-      "Use a silly story."
      ]
     },
     "generator": {
@@ -7412,8 +6340,6 @@
     "title": "One more seat dance",
     "story": "The ghost repeats the same swap. Follow a guest through the dance.",
     "after": "Every guest finds the right seat. The ghost volunteers to shuffle the cushions next time instead of the audience.",
-    "authored": true,
-    "reward": 0,
     "puzzle": {
      "type": "choice",
      "fixed": true,
@@ -7426,11 +6352,6 @@
      ],
      "answers": [
       "Fox"
-     ],
-     "solution": "Fox",
-     "hints": [
-      "Follow the same two seats through every swap.",
-      "Compare what happens after an odd or an even number of swaps."
      ],
      "audit": {
       "kind": "swaps",
@@ -7486,23 +6407,16 @@
   "color": "#347c94",
   "rating": "Explorer",
   "guide": "Pip the penguin postmaster",
-  "history": "Sort the snow mail and reunite a seal pup with its family.",
   "ending": "The seal family is together again. Pip opens a cozy snow café, where every explorer gets a pretend mug of warm cocoa.",
   "scenes": [
    {
     "id": "stamps",
     "title": "The slippery stamp desk",
     "story": "Pip slides into a pile of envelopes. “Excellent filing system!” Count the stamps before they slide away.",
-    "reward": 2,
     "puzzle": {
      "type": "number",
      "prompt": "There are 4 sheets with 6 stamps each. How many stamps altogether?",
      "answer": 24,
-     "hints": [
-      "Find 4 × 6.",
-      "6 + 6 + 6 + 6 = 24."
-     ],
-     "solution": "24",
      "dynamicMath": {
       "kind": "multiply",
       "noun": "stamps",
@@ -7510,7 +6424,6 @@
      }
     },
     "after": "The letters have all the stamps they need.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "",
@@ -7533,7 +6446,6 @@
     "id": "packing",
     "title": "The sled checklist",
     "story": "Remember the sled supplies so nothing gets left on the ice.",
-    "reward": 2,
     "puzzle": {
      "type": "memory",
      "prompt": "Look at the objects. Say them together, then hide them and recall them in order. You can look again anytime.",
@@ -7551,11 +6463,6 @@
       "bell",
       "map"
      ],
-     "hints": [
-      "Group the objects into pairs.",
-      "The first two are hat and fish."
-     ],
-     "solution": "hat, fish, rope, bell, map",
      "memoryBank": [
       "hat",
       "fish",
@@ -7572,7 +6479,6 @@
      ]
     },
     "after": "The sled is packed snugly.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "",
@@ -7595,16 +6501,10 @@
     "id": "cocoa",
     "title": "Warm cocoa for everyone",
     "story": "A seal family has made pretend cocoa for the helpers. Work out the fair share.",
-    "reward": 2,
     "puzzle": {
      "type": "number",
      "prompt": "Share 24 marshmallows equally among 6 mugs. How many marshmallows per group?",
      "answer": 4,
-     "hints": [
-      "Find 24 ÷ 6.",
-      "6 × 4 = 24."
-     ],
-     "solution": "4",
      "dynamicMath": {
       "kind": "divide",
       "noun": "marshmallows",
@@ -7612,7 +6512,6 @@
      }
     },
     "after": "The helpers are warm and ready to go.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "",
@@ -7635,7 +6534,6 @@
     "id": "sign",
     "title": "The Wobbly Sled",
     "story": "Pip loads six parcels onto a wobbly sled. The seal family is waiting, but the sled keeps leaning sideways.",
-    "reward": 2,
     "puzzle": {
      "type": "equal-distribution",
      "fixed": true,
@@ -7690,7 +6588,6 @@
      }
     },
     "after": "The sled balances perfectly. Pip jumps aboard—and it tilts again.\n\n“Oh. I forgot to weigh the penguin!”",
-    "authored": true,
     "generator": {
      "fixed": true
     },
@@ -7700,7 +6597,6 @@
     "id": "welcome",
     "title": "The Last Delivery",
     "story": "Pip reaches the delivery station with one final parcel. The seal family needs it before their snow café opens.",
-    "reward": 2,
     "puzzle": {
      "type": "timetable",
      "fixed": true,
@@ -7752,7 +6648,6 @@
      ]
     },
     "after": "The final parcel arrives before the café opens. The seal family waves Pip inside, where cocoa is already waiting.",
-    "authored": true,
     "generator": {
      "fixed": true
     },
@@ -7767,18 +6662,14 @@
   "icon": "🏯",
   "color": "#a0753c",
   "rating": "Legendary 🔥🔥",
-  "tier": "Legendary",
   "guide": "Mango the monkey",
-  "history": "Five lantern towers are ready to send a welcome signal. Connected towers must use different runes, and the city has only a small rune supply. Find a clever way to reuse it.",
   "ending": "The towers send their signal with the smallest set of runes. A lost airship sees the lights and sails safely into town.",
-  "reasoningID": "tower-network",
   "scenes": [
    {
     "id": "tower-network",
     "title": "The Lantern Tower Signal",
     "story": "Five lantern towers are ready to send a welcome signal. Connected towers must use different runes, and the city has only a small rune supply. Find a clever way to reuse it.",
     "after": "The first puzzle is solved. Your new clue leads to the airship cable.",
-    "reward": 3,
     "puzzle": {
      "type": "reasoning",
      "roomID": "tower-network"
@@ -7806,8 +6697,6 @@
     "title": "The airship cable",
     "story": "Connect the signal cable so the lost airship can receive the tower message.",
     "after": "That challenge is complete. One more clue is waiting.",
-    "authored": true,
-    "reward": 0,
     "puzzle": {
      "type": "rotation",
      "prompt": "Turn the rune tiles to connect IN on the left to OUT on the right. Every touching edge must connect.",
@@ -7870,12 +6759,7 @@
       0,
       0,
       1
-     ],
-     "hints": [
-      "Try a path through tiles 1, 4, 5, 6, and 9.",
-      "Tile 1 needs a path to the left and down. Tile 9 needs a path up and right."
-     ],
-     "solution": "Use the repair spell to arrange a working path, then check it."
+     ]
     },
     "generator": {
      "base": {
@@ -7900,8 +6784,6 @@
     "title": "The landing-pad seal",
     "story": "Balance the landing-pad numbers before the airship arrives.",
     "after": "The towers send their signal with the smallest set of runes. A lost airship sees the lights and sails safely into town.",
-    "authored": true,
-    "reward": 0,
     "puzzle": {
      "type": "grid",
      "prompt": "Complete the nine-square rune seal. Use 1–9 once each. Every row, column and diagonal must total 15.",
@@ -7926,11 +6808,6 @@
       0,
       0,
       2
-     ],
-     "solution": "8 1 6 / 3 5 7 / 4 9 2",
-     "hints": [
-      "Consider opposite positions.",
-      "Check the rows and columns."
      ]
     },
     "generator": {
@@ -7967,23 +6844,16 @@
   "color": "#a36a35",
   "rating": "Adventurer",
   "guide": "Captain Buttons the otter",
-  "history": "Find the missing kindness map and share the island treasure.",
   "ending": "Captain Buttons folds the three fake treasure maps into paper hats.\n\nA little crab librarian puts one on.\n\n“Shhh! This is a library!”\n\nCaptain Buttons whispers, “Arrr.”",
   "scenes": [
    {
     "id": "supplies",
     "title": "The One-Hour Island",
     "story": "Every morning, a mysterious island rises out of the sea. One hour later, it disappears again.\n\nCaptain Buttons left his favorite treasure chest there yesterday.\n\n“Quick! We need to get it back!”\n\nHelp the captain pack biscuits for the expedition.",
-    "reward": 3,
     "puzzle": {
      "type": "number",
      "prompt": "There are 4 crates with 6 biscuits each, plus 3 extra biscuits. How many altogether?",
      "answer": 27,
-     "hints": [
-      "First multiply 4 × 6.",
-      "Then add 3 to 24."
-     ],
-     "solution": "27",
      "dynamicMath": {
       "kind": "mix",
       "noun": "biscuits",
@@ -7991,7 +6861,6 @@
      }
     },
     "after": "The island rises from the sea. Captain Buttons takes off his hat, and four treasure maps tumble out.\n\n“Oh dear!”",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "",
@@ -8015,7 +6884,6 @@
     "title": "Four Almost-Right Maps",
     "story": "“Oh dear! Only one of these maps is real!”",
     "after": "The real map leads to a shell-shaped chest at the dock.",
-    "reward": 3,
     "puzzle": {
      "type": "reasoning",
      "roomID": "map-forgery"
@@ -8092,7 +6960,6 @@
     "id": "code",
     "title": "The Secret Shell Lock",
     "story": "Captain Buttons finds a locked chest with four numbered shells beside it.\n\n“I remember the numbers, but I’ve forgotten their order!”",
-    "reward": 3,
     "puzzle": {
      "type": "code",
      "fixed": true,
@@ -8117,7 +6984,6 @@
      ]
     },
     "after": "The chest opens, revealing the island trail and a mysterious card:\n\n“The door home remembers the captain’s books.”",
-    "authored": true,
     "generator": {
      "fixed": true
     }
@@ -8126,7 +6992,6 @@
     "id": "trail",
     "title": "The Slippery Island Trail",
     "story": "Captain Buttons steps onto a path covered with magical slippery seaweed.\n\n“Whoa! I can’t stop sliding!”\n\nHelp him reach the treasure door.",
-    "reward": 3,
     "puzzle": {
      "type": "maze",
      "fixed": true,
@@ -8185,7 +7050,6 @@
      ]
     },
     "after": "Captain Buttons slides straight through the doorway and lands headfirst in a pile of books.\n\n“Exactly as I planned!”",
-    "authored": true,
     "generator": {
      "fixed": true
     }
@@ -8194,7 +7058,6 @@
     "id": "treasure",
     "title": "Which Chest Comes Home?",
     "story": "Two chests sit beside each other. Captain Buttons needs to bring back the missing library supplies.",
-    "reward": 3,
     "puzzle": {
      "type": "choice",
      "prompt": "Which chest should the crew bring home?",
@@ -8205,11 +7068,6 @@
      "answers": [
       "Books and art for the whole island"
      ],
-     "hints": [
-      "Your mission is to share.",
-      "Choose the treasure for the whole island."
-     ],
-     "solution": "Books and art for the whole island",
      "fixed": true,
      "illustration": "chests",
      "activityHints": [
@@ -8218,7 +7076,6 @@
      ]
     },
     "after": "The crew loads the chest onto a little cart.\n\nSuddenly, the exit door closes with a click.\n\nDING!\n\nThe dock bell rings a warning. It’s almost time for the island to disappear!",
-    "authored": true,
     "generator": {
      "fixed": true
     }
@@ -8226,7 +7083,6 @@
    {
     "id": "island-escape-clues",
     "title": "The Forgotten Password",
-    "reward": 0,
     "story": "DING! The dock bell rings.\n\nThe exit door is locked!\n\n“Oh no! I set the password yesterday, but I can’t remember it!” says Captain Buttons.\n\nInspect the captain’s belongings to discover the password.",
     "puzzle": {
      "type": "inspection",
@@ -8338,7 +7194,6 @@
     "id": "crew",
     "title": "A Pirate Greeting",
     "story": "Back at the dock, Captain Buttons opens a library for everyone.",
-    "reward": 3,
     "puzzle": {
      "type": "reflection",
      "fixed": true,
@@ -8351,7 +7206,6 @@
      "activityHints": []
     },
     "after": "The first visitors hurry in to choose their books. Captain Buttons has one last use for the spare maps…",
-    "authored": true,
     "generator": {
      "fixed": true
     }
@@ -8366,18 +7220,14 @@
   "icon": "🪨",
   "color": "#477c9d",
   "rating": "Legendary 🔥🔥",
-  "tier": "Legendary",
   "guide": "Detective Whiskers",
-  "history": "Coral finds a river with numbered bridge stones on its bank. Build the longest matching crossing from 1 to 4 so as many stones as possible have a job.",
   "ending": "The bridge reaches the far bank. The sea creatures cross in a grateful procession, with the smallest crab carrying the biggest flag.",
-  "reasoningID": "stone-bridge",
   "scenes": [
    {
     "id": "stone-bridge",
     "title": "The Bridge of Matching Stones",
     "story": "Coral finds a river with numbered bridge stones on its bank. Build the longest matching crossing from 1 to 4 so as many stones as possible have a job.",
     "after": "The first puzzle is solved. Your new clue leads to the riverbank trail.",
-    "reward": 3,
     "puzzle": {
      "type": "reasoning",
      "roomID": "stone-bridge"
@@ -8405,8 +7255,6 @@
     "title": "The riverbank trail",
     "story": "Follow the clear bank trail to carry the bridge’s last flag home.",
     "after": "That challenge is complete. One more clue is waiting.",
-    "authored": true,
-    "reward": 0,
     "puzzle": {
      "type": "maze",
      "prompt": "Guide the paw to the gem through the clear squares. Use direction buttons or arrow keys. Walls cannot be crossed.",
@@ -8445,12 +7293,7 @@
        3,
        3
       ]
-     ],
-     "hints": [
-      "The top row is clear.",
-      "Cross the top, then go down the right edge."
-     ],
-     "solution": "Right, right, right, right, down, down, down, down."
+     ]
     },
     "generator": {
      "base": {
@@ -8481,8 +7324,6 @@
     "title": "The bridge-builder’s cards",
     "story": "Arrange the number cards into a sentence that repairs the bridge sign.",
     "after": "The bridge reaches the far bank. The sea creatures cross in a grateful procession, with the smallest crab carrying the biggest flag.",
-    "authored": true,
-    "reward": 0,
     "puzzle": {
      "type": "expression",
      "fixed": true,
@@ -8493,11 +7334,7 @@
       3
      ],
      "target": 7,
-     "solution": "1+2*3",
-     "hints": [
-      "Try different operation orders.",
-      "Work backward from the target."
-     ]
+     "solution": "1+2*3"
     },
     "generator": {
      "base": {
@@ -8537,23 +7374,16 @@
   "color": "#718b3e",
   "rating": "Adventurer",
   "guide": "Dot the tiny triceratops",
-  "history": "Help a baby dinosaur find its herd and protect the valley’s nests.",
   "ending": "The baby joins its herd. Dot discovers that a tiny triceratops can be a very big helper, and the valley celebrates with a leaf picnic.",
   "scenes": [
    {
     "id": "tracks",
     "title": "The stepping-stone tracks",
     "story": "Dot finds a trail of number stones near the river. Follow the pattern without getting your pretend socks wet.",
-    "reward": 3,
     "puzzle": {
      "type": "number",
      "prompt": "What comes next? 3, 7, 11, 15, 19, __",
      "answer": 23,
-     "hints": [
-      "Add 4 each time.",
-      "19 + 4 = 23."
-     ],
-     "solution": "23",
      "dynamicMath": {
       "kind": "pattern",
       "noun": "tracks",
@@ -8561,7 +7391,6 @@
      }
     },
     "after": "The trail leads to the nursery meadow.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "",
@@ -8590,7 +7419,6 @@
     "id": "nests",
     "title": "The nest inspector",
     "story": "The hatchlings followed their numbered nest trail in the wrong direction. Remember the six numbers, then guide them back from the last nest to the first.",
-    "reward": 3,
     "puzzle": {
      "type": "memory",
      "prompt": "Look at the objects. Say them together, then hide them and recall them in order. You can look again anytime.",
@@ -8610,11 +7438,6 @@
       "shell",
       "seed"
      ],
-     "hints": [
-      "Group the objects into pairs.",
-      "The first two are leaf and rock."
-     ],
-     "solution": "leaf, rock, fern, egg, shell, seed",
      "memoryBank": [
       "leaf",
       "rock",
@@ -8631,7 +7454,6 @@
      ]
     },
     "after": "The hatchlings waddle back to their nests in reverse order. Dot declares it a backwards parade.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "",
@@ -8670,16 +7492,10 @@
     "id": "snacks",
     "title": "A herd-sized picnic",
     "story": "The herd has plenty of leaves. Work out a fair share for the picnic baskets.",
-    "reward": 3,
     "puzzle": {
      "type": "number",
      "prompt": "Share 24 leaves equally among 6 baskets. How many leaves per group?",
      "answer": 4,
-     "hints": [
-      "Find 24 ÷ 6.",
-      "6 × 4 = 24."
-     ],
-     "solution": "4",
      "dynamicMath": {
       "kind": "divide",
       "noun": "leaves",
@@ -8687,7 +7503,6 @@
      }
     },
     "after": "The herd follows the picnic trail toward the baby.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "",
@@ -8710,7 +7525,6 @@
     "id": "keeper",
     "title": "The nursery key",
     "story": "Three friendly valley helpers guard the nursery key. Listen carefully to their clues. Ash says “Birch has the key.” Birch says “I do not have the key.” Cedar says “Ash does not have the key.” Exactly one tells the truth.",
-    "reward": 3,
     "puzzle": {
      "type": "logic",
      "prompt": "Only Ash, Birch, or Cedar has the key. Who has it?",
@@ -8721,15 +7535,9 @@
      ],
      "answers": [
       "Ash"
-     ],
-     "hints": [
-      "Ash and Birch say opposite things, so one must tell the truth.",
-      "Cedar must be lying. Ash has the key."
-     ],
-     "solution": "Ash"
+     ]
     },
     "after": "The nursery gate opens and the baby sees its family.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "",
@@ -8759,7 +7567,6 @@
     "id": "roar",
     "title": "A gentle victory roar",
     "story": "Make a friendly dinosaur welcome. Quiet roars and hand puppets count!",
-    "reward": 3,
     "puzzle": {
      "type": "physical",
      "prompt": "Make a celebration together. Small gestures, drawings, and solo pretend friends all count.",
@@ -8767,15 +7574,9 @@
       "Make a gentle dinosaur gesture or describe a dinosaur.",
       "Welcome the baby dinosaur back to its herd.",
       "Each explorer names one way the team helped. Solo: name two."
-     ],
-     "hints": [
-      "Stay seated if you prefer. Small hand movements count.",
-      "Work together, or act both parts if you are playing alone."
-     ],
-     "solution": "Check each task when everyone has tried it."
+     ]
     },
     "after": "The whole herd welcomes your team.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "",
@@ -8821,23 +7622,16 @@
   "color": "#a26d9d",
   "rating": "Adventurer",
   "guide": "Chef Puff the cloud cat",
-  "history": "Prepare a floating bakery picnic and invite the shy rain cloud.",
   "ending": "The rain cloud brings a gentle rainbow. Chef Puff shares the picnic with every cloud, even the grumbly ones.",
   "scenes": [
    {
     "id": "trays",
     "title": "Buns above the clouds",
     "story": "Chef Puff keeps kneading the clouds instead of the dough. Count the buns on the baking trays.",
-    "reward": 3,
     "puzzle": {
      "type": "number",
      "prompt": "There are 4 trays with 6 buns each. How many buns altogether?",
      "answer": 24,
-     "hints": [
-      "Find 4 × 6.",
-      "6 + 6 + 6 + 6 = 24."
-     ],
-     "solution": "24",
      "dynamicMath": {
       "kind": "multiply",
       "noun": "buns",
@@ -8845,7 +7639,6 @@
      }
     },
     "after": "The sky ovens are ready.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "",
@@ -8868,7 +7661,6 @@
     "id": "oven",
     "title": "The number-card oven",
     "story": "The oven accepts a number sentence instead of a key.",
-    "reward": 3,
     "puzzle": {
      "type": "expression",
      "prompt": "Use 2, 3, 4 once each to make 24.",
@@ -8878,14 +7670,9 @@
       4
      ],
      "target": 24,
-     "solution": "2*3*4",
-     "hints": [
-      "Try multiplication.",
-      "2 × 3 = 6. Then use 4."
-     ]
+     "solution": "2*3*4"
     },
     "after": "The oven opens with a puff of cinnamon-scented steam.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "",
@@ -8914,7 +7701,6 @@
     "id": "recipe",
     "title": "The wandering recipe",
     "story": "Chef Puff’s recipe cards keep floating away. Remember their order before hiding them.",
-    "reward": 3,
     "puzzle": {
      "type": "memory",
      "prompt": "Look at the objects. Say them together, then hide them and recall them in order. You can look again anytime.",
@@ -8934,11 +7720,6 @@
       "pear",
       "mint"
      ],
-     "hints": [
-      "Group the objects into pairs.",
-      "The first two are flour and milk."
-     ],
-     "solution": "flour, milk, egg, jam, pear, mint",
      "memoryBank": [
       "flour",
       "milk",
@@ -8955,7 +7736,6 @@
      ]
     },
     "after": "The recipe is saved from a passing breeze.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "",
@@ -8984,7 +7764,6 @@
     "id": "rainbow",
     "title": "The rainbow icing",
     "story": "The icing card says Blue, Yellow, Red, Green. Follow it so the picnic banner matches.",
-    "reward": 3,
     "puzzle": {
      "type": "sequence",
      "prompt": "Type or tap the icing colors in the card’s order.",
@@ -8993,15 +7772,9 @@
       "Yellow",
       "Red",
       "Green"
-     ],
-     "hints": [
-      "Start Blue, then Yellow.",
-      "Finish Red, then Green."
-     ],
-     "solution": "Blue, Yellow, Red, Green"
+     ]
     },
     "after": "The shy rain cloud peeks out from behind the bakery.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "",
@@ -9030,7 +7803,6 @@
     "id": "invite",
     "title": "A place at the picnic",
     "story": "Make an invitation that tells the shy cloud it belongs.",
-    "reward": 3,
     "puzzle": {
      "type": "physical",
      "prompt": "Make a celebration together. Small gestures, drawings, and solo pretend friends all count.",
@@ -9038,15 +7810,9 @@
       "Make an invitation for the shy rain cloud with words, gestures, or a drawing.",
       "Pretend to serve a cloud picnic.",
       "Give every cloud, including the grumbly one, a friendly welcome."
-     ],
-     "hints": [
-      "Stay seated if you prefer. Small hand movements count.",
-      "Work together, or act both parts if you are playing alone."
-     ],
-     "solution": "Check each task when everyone has tried it."
+     ]
     },
     "after": "The cloud accepts and brings a rainbow.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "",
@@ -9085,18 +7851,14 @@
   "icon": "🚪",
   "color": "#a0753c",
   "rating": "Expert 🔥",
-  "tier": "Expert",
   "guide": "Mango the monkey",
-  "history": "Four friendly creatures have invitations to four magical gates. Each invitation has a different rule. Find a place for everyone without making anyone share a gate.",
   "ending": "Every creature reaches the festival. The gatekeepers hand your team a ribbon woven from four different welcome signs.",
-  "reasoningID": "creature-gates",
   "scenes": [
    {
     "id": "creature-gates",
     "title": "The Four Gate Festival",
     "story": "Four friendly creatures have invitations to four magical gates. Each invitation has a different rule. Find a place for everyone without making anyone share a gate.",
     "after": "The first puzzle is solved. Your new clue leads to the gatekeeper’s compass.",
-    "reward": 3,
     "puzzle": {
      "type": "reasoning",
      "roomID": "creature-gates"
@@ -9124,8 +7886,6 @@
     "title": "The gatekeeper’s compass",
     "story": "A gatekeeper has turned around several times. Work out the final heading.",
     "after": "That challenge is complete. One more clue is waiting.",
-    "authored": true,
-    "reward": 0,
     "puzzle": {
      "type": "choice",
      "fixed": true,
@@ -9138,11 +7898,6 @@
      ],
      "answers": [
       "West"
-     ],
-     "solution": "West",
-     "hints": [
-      "Turn a finger to track its direction.",
-      "A turn changes the heading, not the position."
      ],
      "audit": {
       "kind": "turns",
@@ -9184,8 +7939,6 @@
     "title": "The welcome procession",
     "story": "Line up the festival banners using all the clues.",
     "after": "Every creature reaches the festival. The gatekeepers hand your team a ribbon woven from four different welcome signs.",
-    "authored": true,
-    "reward": 0,
     "puzzle": {
      "type": "sequence",
      "fixed": true,
@@ -9195,11 +7948,6 @@
       "Star",
       "Sun",
       "Moon"
-     ],
-     "solution": "Leaf, Star, Sun, Moon",
-     "hints": [
-      "Place fixed positions first.",
-      "Treat the neighboring pair as one block."
      ],
      "audit": {
       "kind": "order",
@@ -9257,23 +8005,16 @@
   "color": "#657d85",
   "rating": "Expert 🔥",
   "guide": "Cogsworth the clockwork hedgehog",
-  "history": "Restore the festival bell without leaving any little robot behind.",
   "ending": "The festival bell rings a happy tune. Cogsworth replaces the city’s hurry-up signs with “There is time to help a friend.”",
   "scenes": [
    {
     "id": "parts",
     "title": "The missing cog delivery",
     "story": "Cogsworth has a screwdriver for a hat and a picnic fork for a tail. Count the spare parts.",
-    "reward": 4,
     "puzzle": {
      "type": "number",
      "prompt": "There are 4 boxes with 6 cogs each, plus 3 extra cogs. How many altogether?",
      "answer": 27,
-     "hints": [
-      "First multiply 4 × 6.",
-      "Then add 3 to 24."
-     ],
-     "solution": "27",
      "dynamicMath": {
       "kind": "mix",
       "noun": "cogs",
@@ -9281,7 +8022,6 @@
      }
     },
     "after": "The repair cart has every part it needs.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "",
@@ -9303,7 +8043,6 @@
     "id": "power",
     "title": "The festival circuit",
     "story": "The bell’s power lines have turned around. Rotate the tiles to make a safe connection.",
-    "reward": 4,
     "puzzle": {
      "type": "rotation",
      "prompt": "Turn each tile to connect IN at the left of tile 1 to OUT at the right of tile 9. Paths must touch on both sides. Tap a tile to rotate it clockwise.",
@@ -9366,15 +8105,9 @@
       0,
       0,
       1
-     ],
-     "hints": [
-      "Try a path through tiles 1, 4, 5, 6, and 9.",
-      "Tile 1 needs a path to the left and down. Tile 9 needs a path up and right."
-     ],
-     "solution": "Use the repair spell to arrange a working path, then check it."
+     ]
     },
     "after": "The festival lights blink back on.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "",
@@ -9407,7 +8140,6 @@
     "id": "lock",
     "title": "The workshop number lock",
     "story": "Three number cards can open the workshop. Use every card once.",
-    "reward": 4,
     "puzzle": {
      "type": "expression",
      "prompt": "Use 2, 4, 3 once each to make 24.",
@@ -9417,14 +8149,9 @@
       3
      ],
      "target": 24,
-     "solution": "2*4*3",
-     "hints": [
-      "Try multiplying the cards.",
-      "2 × 4 = 8; then use 3."
-     ]
+     "solution": "2*4*3"
     },
     "after": "The workshop door slides open.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "",
@@ -9453,7 +8180,6 @@
     "id": "keeper",
     "title": "The bell key",
     "story": "The workshop helpers disagree about the bell key. Ash says “Birch has the key.” Birch says “I do not have the key.” Cedar says “Ash does not have the key.” Exactly one tells the truth.",
-    "reward": 4,
     "puzzle": {
      "type": "logic",
      "prompt": "Only Ash, Birch, or Cedar has the key. Who has it?",
@@ -9464,15 +8190,9 @@
      ],
      "answers": [
       "Ash"
-     ],
-     "hints": [
-      "Ash and Birch say opposite things, so one must tell the truth.",
-      "Cedar must be lying. Ash has the key."
-     ],
-     "solution": "Ash"
+     ]
     },
     "after": "The right helper hands you the bell key.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "",
@@ -9502,7 +8222,6 @@
     "id": "festival",
     "title": "A festival for every speed",
     "story": "Celebrate slowly enough for the smallest clockwork mouse to join.",
-    "reward": 4,
     "puzzle": {
      "type": "physical",
      "prompt": "Make a celebration together. Small gestures, drawings, and solo pretend friends all count.",
@@ -9510,15 +8229,9 @@
       "Act or describe a slow, friendly robot.",
       "Make a gentle pretend bell sound or a silent bell gesture.",
       "Invent a way the smallest robot can join the festival."
-     ],
-     "hints": [
-      "Stay seated if you prefer. Small hand movements count.",
-      "Work together, or act both parts if you are playing alone."
-     ],
-     "solution": "Check each task when everyone has tried it."
+     ]
     },
     "after": "Cogsworth starts the everyone-is-welcome festival.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "",
@@ -9563,11 +8276,8 @@
   "icon": "🍼",
   "color": "#477c9d",
   "rating": "Expert 🔥",
-  "tier": "Expert",
   "guide": "Professor Pickles",
-  "history": "A dragon keeper needs warm moonstone eggs for a nursery. Trade sparks carefully to bring home as many eggs as you can. Different good trade plans may work.",
   "ending": "Professor Pickles whispers, “Perfectly quiet!”\n\nThen the feather lands on his nose again.\n\n“ACHOO!”\n\nAll five dragons puff out little rings of glitter.\n\nPickles looks for his glasses.\n\nThey’re sitting on top of his hat. He’s been looking through two holes in a blanket!",
-  "reasoningID": "dragon-trade",
   "scenes": [
    {
     "id": "dragon-hiding-clues",
@@ -9650,7 +8360,6 @@
      "displayMode": "single"
     },
     "after": "Pipkin pops out, yawns and sneezes a little puff of glitter.\n\nMeanwhile, the other dragons have rolled all their magical warming eggs out of their beds! The eggs cracked when they hit the floor, so Pickles needs replacements.",
-    "reward": 0,
     "generator": {
      "fixed": true
     }
@@ -9660,7 +8369,6 @@
     "title": "The Warm Egg Shop",
     "story": "The baby dragons need magical warm eggs to keep their beds cozy. These are warming stones shaped like eggs, not living dragon eggs.\n\nProfessor Pickles visits a magical shop with 17 sparks in his pocket.",
     "after": "Pickles brings the eggs home. There is even one spare!\n\nUnfortunately, Ember thinks the spare egg is a ball and starts rolling it around the nursery.",
-    "reward": 3,
     "puzzle": {
      "type": "reasoning",
      "roomID": "dragon-trade"
@@ -9683,7 +8391,6 @@
     "title": "The Feather Shield",
     "story": "The baby dragons are throwing their toys everywhere!\n\nPickles needs to open a magical shield above the nursery. To activate it, the scales must balance.",
     "after": "The shield opens just in time to catch the rolling egg.\n\nBut a loose feather floats down and lands on Pickles’ nose.\n\n“ACHOO!”\n\nThe dragons laugh and race into the bathroom.",
-    "reward": 3,
     "puzzle": {
      "type": "reasoning",
      "roomID": "dragon-scale"
@@ -9807,7 +8514,6 @@
      "engineIcon": "🫧"
     },
     "after": "The magical bubble maker hums into life.\n\n“Bubbles ready!” says Pickles. “Now we need exactly four litres of bath water.”",
-    "reward": 0,
     "generator": {
      "fixed": true
     },
@@ -9842,18 +8548,9 @@
       "Try creating a smaller amount left over after a pour.",
       "Think about empty space as well as water.",
       "Keep track of what remains when a full container fills the other."
-     ],
-     "solution": [
-      "fill A",
-      "pour A to B",
-      "empty B",
-      "pour A to B",
-      "fill A",
-      "pour A to B"
      ]
     },
     "after": "The bath is perfect! The machine produces hundreds of bubbles.\n\nOne dragon disappears inside an enormous bubble and floats gently toward the ceiling.\n\n“Bath time is over!” cries Pickles.",
-    "reward": 0,
     "generator": {
      "fixed": true
     }
@@ -9925,7 +8622,6 @@
      "openText": "🧺 The blanket cupboard is open!"
     },
     "after": "The cupboard bursts open, and five colorful blankets fall directly onto Professor Pickles’ head.\n\n“Where did everybody go?” he asks from underneath the blankets.",
-    "reward": 0,
     "generator": {
      "fixed": true
     },
@@ -9996,7 +8692,6 @@
        "feature": "wings"
       }
      ],
-     "placementInstruction": "Choose a baby dragon, then tap its bed. The beds stay in one line, from red on the left to purple on the right.",
      "factClues": [
       "Pipkin sleeps in the bed farthest to the left.",
       "Dot sleeps in the green bed.",
@@ -10018,7 +8713,6 @@
      "placementTarget": "a bed"
     },
     "after": "All five baby dragons finally fall asleep.",
-    "reward": 0,
     "generator": {
      "fixed": true
     }
@@ -10034,23 +8728,16 @@
   "color": "#287f87",
   "rating": "Expert 🔥",
   "guide": "Conductor Pearl the seahorse",
-  "history": "Repair the underwater train route and bring every passenger home.",
   "ending": "Pearl opens the enormous suitcase.\n\nOne tiny sandwich sits on a velvet cushion.\n\n“It needed the legroom,” explains the passenger.",
   "scenes": [
    {
     "id": "tickets",
     "title": "The ticket puzzle",
     "story": "Pearl has a ticket punch, a tiny hat, and one very confused suitcase. Share the passenger tickets fairly.",
-    "reward": 4,
     "puzzle": {
      "type": "number",
      "prompt": "Share 24 tickets equally among 6 envelopes. How many tickets per group?",
      "answer": 4,
-     "hints": [
-      "Find 24 ÷ 6.",
-      "6 × 4 = 24."
-     ],
-     "solution": "4",
      "dynamicMath": {
       "kind": "divide",
       "noun": "tickets",
@@ -10058,7 +8745,6 @@
      }
     },
     "after": "Every passenger has a ticket.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "",
@@ -10087,7 +8773,6 @@
     "id": "route",
     "title": "The missing track map",
     "story": "A library key opens the route book at the far end of this maze. Guide the paw to it.",
-    "reward": 4,
     "puzzle": {
      "type": "maze",
      "prompt": "Guide the paw from the start to the diamond. Avoid walls marked ×. Use the direction buttons or arrow keys.",
@@ -10126,15 +8811,9 @@
        3,
        3
       ]
-     ],
-     "hints": [
-      "The top row is clear.",
-      "Cross the top, then go down the right edge."
-     ],
-     "solution": "Right, right, right, right, down, down, down, down."
+     ]
     },
     "after": "The train’s route book is safe.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "",
@@ -10163,7 +8842,6 @@
     "id": "signal",
     "title": "The signal cabin",
     "story": "Three station helpers know where the signal key is. Ash says “Birch has the key.” Birch says “I do not have the key.” Cedar says “Ash does not have the key.” Exactly one tells the truth.",
-    "reward": 4,
     "puzzle": {
      "type": "logic",
      "prompt": "Only Ash, Birch, or Cedar has the key. Who has it?",
@@ -10174,15 +8852,9 @@
      ],
      "answers": [
       "Ash"
-     ],
-     "hints": [
-      "Ash and Birch say opposite things, so one must tell the truth.",
-      "Cedar must be lying. Ash has the key."
-     ],
-     "solution": "Ash"
+     ]
     },
     "after": "The signal turns to “safe to travel.”",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "",
@@ -10212,7 +8884,6 @@
     "id": "luggage",
     "title": "The luggage parade",
     "story": "Remember the luggage labels in order. Pearl promises not to put any suitcase on her head again.",
-    "reward": 4,
     "puzzle": {
      "type": "memory",
      "prompt": "Look at the objects. Say them together, then hide them and recall them in order. You can look again anytime.",
@@ -10236,11 +8907,6 @@
       "shell",
       "flag"
      ],
-     "hints": [
-      "Group the objects into pairs.",
-      "The first two are bag and hat."
-     ],
-     "solution": "bag, hat, map, cup, book, bell, shell, flag",
      "memoryBank": [
       "bag",
       "hat",
@@ -10261,7 +8927,6 @@
      ]
     },
     "after": "The luggage reaches the right carriage.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "",
@@ -10300,7 +8965,6 @@
     "id": "welcome",
     "title": "The Missing Connecting Train",
     "story": "One passenger still needs a connecting train. They stagger along with an enormous suitcase.\n\n“That case needs its own ticket!” says Pearl.",
-    "reward": 4,
     "puzzle": {
      "type": "timetable",
      "fixed": true,
@@ -10368,7 +9032,6 @@
      ]
     },
     "after": "The connecting train carries the passenger safely onward. Pearl finally gets a chance to look inside that enormous suitcase.",
-    "authored": true,
     "generator": {
      "fixed": true
     },
@@ -10383,18 +9046,14 @@
   "icon": "💎",
   "color": "#497c78",
   "rating": "Expert 🔥",
-  "tier": "Expert",
   "guide": "Professor Pickles",
-  "history": "The lighthouse needs exactly three crystals to shine with the right energy. Too little leaves the harbor dark; too much makes the keeper’s hat glow. Find a balanced set.",
   "ending": "The lighthouse shines at just the right strength. The keeper’s hat stays ordinary, which is exactly how the keeper likes it.",
-  "reasoningID": "crystal-reactor",
   "scenes": [
    {
     "id": "crystal-reactor",
     "title": "The Three-Crystal Lighthouse",
     "story": "The lighthouse needs exactly three crystals to shine with the right energy. Too little leaves the harbor dark; too much makes the keeper’s hat glow. Find a balanced set.",
     "after": "The first puzzle is solved. Your new clue leads to the lighthouse’s balance seal.",
-    "reward": 3,
     "puzzle": {
      "type": "reasoning",
      "roomID": "crystal-reactor"
@@ -10422,8 +9081,6 @@
     "title": "The lighthouse’s balance seal",
     "story": "The crystals are steady. Restore the lighthouse’s nine-square seal.",
     "after": "That challenge is complete. One more clue is waiting.",
-    "authored": true,
-    "reward": 0,
     "puzzle": {
      "type": "grid",
      "prompt": "Complete the nine-square rune seal. Use 1–9 once each. Every row, column and diagonal must total 15.",
@@ -10448,11 +9105,6 @@
       0,
       0,
       2
-     ],
-     "solution": "8 1 6 / 3 5 7 / 4 9 2",
-     "hints": [
-      "Consider opposite positions.",
-      "Check the rows and columns."
      ]
     },
     "generator": {
@@ -10485,8 +9137,6 @@
     "title": "The Broken Lighthouse Lens",
     "story": "The lighthouse lens has split into three transparent layers. Each carries only part of an activation code.\n\n“Some assembly required,” reads a very unhelpful label.",
     "after": "The lens clicks into place. The activation code wakes the lighthouse, and its beam guides the waiting boat safely home.",
-    "authored": true,
-    "reward": 0,
     "puzzle": {
      "type": "transparent-overlay",
      "fixed": true,
@@ -10637,18 +9287,14 @@
   "icon": "🪟",
   "color": "#75609d",
   "rating": "Expert 🔥",
-  "tier": "Expert",
   "guide": "Oliver the ghost",
-  "history": "A magical window has forgotten some of its runes. Each row and column needs every rune once. Restore the missing panes so the window can finish its welcome song.",
   "ending": "The window sings a warm welcome and opens onto a garden of musical flowers. Your team gets the first concert.",
-  "reasoningID": "rune-security",
   "scenes": [
    {
     "id": "rune-security",
     "title": "The Singing Window",
     "story": "A magical window has forgotten some of its runes. Each row and column needs every rune once. Restore the missing panes so the window can finish its welcome song.",
     "after": "The first puzzle is solved. Your new clue leads to the garden’s music cards.",
-    "reward": 3,
     "puzzle": {
      "type": "reasoning",
      "roomID": "rune-security"
@@ -10676,8 +9322,6 @@
     "title": "The garden’s music cards",
     "story": "The window’s song needs its four music cards in order.",
     "after": "That challenge is complete. One more clue is waiting.",
-    "authored": true,
-    "reward": 0,
     "puzzle": {
      "type": "sequence",
      "fixed": true,
@@ -10687,11 +9331,6 @@
       "Drum",
       "Flute",
       "Harp"
-     ],
-     "solution": "Bell, Drum, Flute, Harp",
-     "hints": [
-      "Place fixed positions first.",
-      "Treat the neighboring pair as one block."
      ],
      "audit": {
       "kind": "order",
@@ -10745,8 +9384,6 @@
     "title": "The flower-bed rune seal",
     "story": "Complete the flower-bed number seal for the first concert.",
     "after": "The window sings a warm welcome and opens onto a garden of musical flowers. Your team gets the first concert.",
-    "authored": true,
-    "reward": 0,
     "puzzle": {
      "type": "grid",
      "prompt": "Complete the nine-square rune seal. Use 1–9 once each. Every row, column and diagonal must total 15.",
@@ -10771,11 +9408,6 @@
       0,
       0,
       2
-     ],
-     "solution": "8 1 6 / 3 5 7 / 4 9 2",
-     "hints": [
-      "Consider opposite positions.",
-      "Check the rows and columns."
      ]
     },
     "generator": {
@@ -10812,14 +9444,12 @@
   "color": "#7661a0",
   "rating": "Expert 🔥",
   "guide": "Bookmark the sleepy owl",
-  "history": "Recover a dream book and give its lost characters a hopeful ending.",
   "ending": "Every dream finds a kind ending. Bookmark falls asleep on the correct page, which is a tremendous improvement over the soup bowl.",
   "scenes": [
    {
     "id": "lock",
     "title": "The whispering book lock",
     "story": "A dream book has locked itself with a three-digit riddle. Every clue gives exact matching counts.",
-    "reward": 4,
     "puzzle": {
      "type": "code",
      "prompt": "This lock needs a three-digit code. Digits do not repeat. Zero can come first. Each clue gives the exact number of matches; all other digits in that clue are absent.",
@@ -10850,16 +9480,9 @@
        "exact": 0,
        "misplaced": 1
       }
-     ],
-     "hints": [
-      "7, 3, and 8 are absent. The zero must go first.",
-      "The 2 must go third: 0 _ 2.",
-      "4 is the remaining digit: 0 4 2."
-     ],
-     "solution": "042"
+     ]
     },
     "after": "The dream book opens one page.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "",
@@ -10891,7 +9514,6 @@
     "id": "pages",
     "title": "The scattered dream pages",
     "story": "Six dream pages float into two rows of three. Remember each page’s number so every dream can return to its own place.",
-    "reward": 4,
     "puzzle": {
      "type": "memory",
      "prompt": "Look at the objects. Say them together, then hide them and recall them in order. You can look again anytime.",
@@ -10915,11 +9537,6 @@
       "boat",
       "ring"
      ],
-     "hints": [
-      "Group the objects into pairs.",
-      "The first two are moon and star."
-     ],
-     "solution": "moon, star, key, bell, leaf, hat, boat, ring",
      "memoryBank": [
       "moon",
       "star",
@@ -10940,7 +9557,6 @@
      ]
     },
     "after": "Every dream returns to its own page. Bookmark’s missing bedtime story stops snoring under the wrong cover.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "",
@@ -10978,7 +9594,6 @@
     "id": "key",
     "title": "The ending room",
     "story": "Three characters guard the key to the ending room. Ash says “Birch has the key.” Birch says “I do not have the key.” Cedar says “Ash does not have the key.” Exactly one tells the truth.",
-    "reward": 4,
     "puzzle": {
      "type": "logic",
      "prompt": "Only Ash, Birch, or Cedar has the key. Who has it?",
@@ -10989,15 +9604,9 @@
      ],
      "answers": [
       "Ash"
-     ],
-     "hints": [
-      "Ash and Birch say opposite things, so one must tell the truth.",
-      "Cedar must be lying. Ash has the key."
-     ],
-     "solution": "Ash"
+     ]
     },
     "after": "A friendly character unlocks the ending room.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "",
@@ -11027,7 +9636,6 @@
     "id": "spell",
     "title": "The binding spell",
     "story": "The book needs a number sentence to hold its pages together.",
-    "reward": 4,
     "puzzle": {
      "type": "expression",
      "prompt": "Use 3, 2, 4 once each to make 24.",
@@ -11037,14 +9645,9 @@
       4
      ],
      "target": 24,
-     "solution": "3*2*4",
-     "hints": [
-      "Try multiplying all three cards.",
-      "3 × 2 = 6, then use 4."
-     ]
+     "solution": "3*2*4"
     },
     "after": "The loose pages become a complete book.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "",
@@ -11073,7 +9676,6 @@
     "id": "ending",
     "title": "Write a kinder ending",
     "story": "Invent a hopeful ending where every character has someone to help them.",
-    "reward": 4,
     "puzzle": {
      "type": "physical",
      "prompt": "Make a celebration together. Small gestures, drawings, and solo pretend friends all count.",
@@ -11081,15 +9683,9 @@
       "Invent a hopeful ending for a lost dream character.",
       "Let every explorer add an idea. Solo: give two characters a voice.",
       "Give your new story a title and celebrate together."
-     ],
-     "hints": [
-      "Stay seated if you prefer. Small hand movements count.",
-      "Work together, or act both parts if you are playing alone."
-     ],
-     "solution": "Check each task when everyone has tried it."
+     ]
     },
     "after": "Bookmark adds your team to the library’s dedication page.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "",
@@ -11129,22 +9725,15 @@
   "color": "#4a5295",
   "rating": "Legendary 🔥🔥",
   "guide": "Nova the astronomer fox",
-  "history": "Restore the observatory and send a welcoming light to a lost star.",
   "ending": "The complete constellation looks like a fox wearing enormous pajamas.\n\nNova adjusts her telescope. “Those are my pajamas!”\n\nShe asks the sky to keep that part quiet.",
   "scenes": [
    {
     "id": "square",
     "title": "The constellation square",
     "story": "Nova’s telescope points at a number constellation. Every line needs the same amount of light.",
-    "reward": 4,
     "puzzle": {
      "type": "grid",
      "prompt": "Use each digit 1–9 once. Every row, column, and diagonal must add to 15.",
-     "hints": [
-      "Put 5 in the center. Opposite numbers add to 10.",
-      "Try the first row 8, 1, 6. The middle row can be 3, 5, 7."
-     ],
-     "solution": "8 1 6 / 3 5 7 / 4 9 2",
      "answer": [
       8,
       1,
@@ -11158,7 +9747,6 @@
      ]
     },
     "after": "The constellation lines shine evenly.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "",
@@ -11181,7 +9769,6 @@
     "id": "circuit",
     "title": "The telescope circuit",
     "story": "Turn the light paths so the telescope can send a signal to the lost star.",
-    "reward": 4,
     "puzzle": {
      "type": "rotation",
      "prompt": "Turn each tile to connect IN at the left of tile 1 to OUT at the right of tile 9. Paths must touch on both sides. Tap a tile to rotate it clockwise.",
@@ -11244,15 +9831,9 @@
       0,
       0,
       1
-     ],
-     "hints": [
-      "Try a path through tiles 1, 4, 5, 6, and 9.",
-      "Tile 1 needs a path to the left and down. Tile 9 needs a path up and right."
-     ],
-     "solution": "Use the repair spell to arrange a working path, then check it."
+     ]
     },
     "after": "The telescope wakes up and hums softly.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "",
@@ -11281,7 +9862,6 @@
     "id": "code",
     "title": "The Three Attempts",
     "story": "Nova finds three earlier attempts on the chart-room lock. The machine only counts digits in the correct position.\n\n“Helpful,” she says. “Though it could try being a little more specific!”",
-    "reward": 4,
     "puzzle": {
      "type": "code",
      "fixed": true,
@@ -11309,7 +9889,6 @@
      ]
     },
     "after": "The chart room opens. Nova unrolls the lost star’s constellation chart. It is almost as long as her telescope.",
-    "authored": true,
     "generator": {
      "fixed": true
     },
@@ -11319,7 +9898,6 @@
     "id": "fraction",
     "title": "The tiny-light lens",
     "story": "This optional expert lens puzzle uses fractions. Hints and the repair spell are always available.",
-    "reward": 4,
     "puzzle": {
      "type": "expression",
      "prompt": "Use 3, 3, 8, 8 once each to make 24. Fractions are allowed.",
@@ -11330,14 +9908,9 @@
       8
      ],
      "target": 24,
-     "solution": "8/(3-8/3)",
-     "hints": [
-      "Try making a small fraction first.",
-      "3 − 8 ÷ 3 = 1/3. Divide the other 8 by that."
-     ]
+     "solution": "8/(3-8/3)"
     },
     "after": "The lens makes one tiny light bright enough to guide a star.",
-    "authored": true,
     "generator": {
      "base": {
       "kind": "",
@@ -11366,7 +9939,6 @@
     "id": "signal",
     "title": "The Flashing Stars",
     "story": "Yellow, Blue and Purple are guiding the lost star home. Their lights follow different patterns.\n\nWhen all three shine together, the lost star will recognize its constellation.",
-    "reward": 4,
     "puzzle": {
      "type": "periodic-sync",
      "fixed": true,
@@ -11406,7 +9978,6 @@
      ]
     },
     "after": "All three stars shine together. The lost star spots its home and slips back into the constellation.",
-    "authored": true,
     "generator": {
      "fixed": true
     },
@@ -11421,18 +9992,14 @@
   "icon": "🏮",
   "color": "#477c9d",
   "rating": "Legendary 🔥🔥",
-  "tier": "Legendary",
   "guide": "Detective Whiskers",
-  "history": "Four families want matching gardens for the lantern festival. Each garden needs one lantern, and no square can be left out. Turn and flip the L shapes to make a fair plan.",
   "ending": "Every family plants a matching lantern garden. At dusk, the four gardens glow together like one enormous welcome sign.",
-  "reasoningID": "kingdom-split",
   "scenes": [
    {
     "id": "kingdom-split",
     "title": "The Lantern Garden Promise",
     "story": "Four families want matching gardens for the lantern festival. Each garden needs one lantern, and no square can be left out. Turn and flip the L shapes to make a fair plan.",
     "after": "The first puzzle is solved. Your new clue leads to the lantern welcome line.",
-    "reward": 3,
     "puzzle": {
      "type": "reasoning",
      "roomID": "kingdom-split"
@@ -11460,8 +10027,6 @@
     "title": "The lantern welcome line",
     "story": "Arrange four welcome signs after the matching gardens are ready.",
     "after": "That challenge is complete. One more clue is waiting.",
-    "authored": true,
-    "reward": 0,
     "puzzle": {
      "type": "sequence",
      "fixed": true,
@@ -11471,11 +10036,6 @@
       "Date",
       "Apple",
       "Berry"
-     ],
-     "solution": "Cherry, Date, Apple, Berry",
-     "hints": [
-      "Place fixed positions first.",
-      "Treat the neighboring pair as one block."
      ],
      "audit": {
       "kind": "order",
@@ -11537,8 +10097,6 @@
     "title": "The festival’s number lantern",
     "story": "Use every number card to switch on the final lantern.",
     "after": "Every family plants a matching lantern garden. At dusk, the four gardens glow together like one enormous welcome sign.",
-    "authored": true,
-    "reward": 0,
     "puzzle": {
      "type": "expression",
      "fixed": true,
@@ -11549,11 +10107,7 @@
       6
      ],
      "target": 16,
-     "solution": "(6-2)*4",
-     "hints": [
-      "Try different operation orders.",
-      "Work backward from the target."
-     ]
+     "solution": "(6-2)*4"
     },
     "generator": {
      "base": {

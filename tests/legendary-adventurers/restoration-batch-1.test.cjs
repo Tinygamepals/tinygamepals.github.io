@@ -66,6 +66,7 @@ test('catalog validator enforces authored variant array contracts',()=>{
   c=>{c.scenes[0].generator.variants='not-an-array';},
   c=>{c.scenes[0].generator.fixed=false;},
   c=>{c.scenes[0].challenge=structuredClone(c.scenes[0].puzzle);},
+  c=>{c.scenes[0].generator.variants.unshift(structuredClone(c.scenes[0].puzzle));},
   c=>{c.scenes[0].generator.variants[1].type='number';},
   c=>{c.scenes[0].generator.variants[1].type='unknown-type';},
   c=>{c.scenes[0].generator.variants[1].prompt='';},
@@ -87,8 +88,9 @@ test('deterministic authored variants are reachable, stable across reload/mode a
   const adventure=byId(id);
   for(const scene of adventure.scenes){
    const before=JSON.stringify(scene);
-   const variants=scene.generator.variants||[scene.puzzle];
-   assert.deepEqual(variants[0],scene.puzzle,`${id}:${scene.id} variants[0] must equal scene.puzzle`);
+   const extras=scene.generator.variants||[];
+   assert(!extras.some(v=>JSON.stringify(v)===JSON.stringify(scene.puzzle)),`${id}:${scene.id} variants must not duplicate scene.puzzle`);
+   const variants=[scene.puzzle,...extras];
    const seen=new Set();
    for(let i=0;i<160;i++){
     const seed='variant-seed-'+i;
@@ -114,13 +116,12 @@ test('all 56 authored puzzle definitions satisfy independent mathematical, logic
  for(const id of [1,3,5]){
   const adventure=byId(id);
   for(const scene of adventure.scenes){
-   const variants=scene.generator.variants||[scene.puzzle];
+   const variants=[scene.puzzle,...(scene.generator.variants||[])];
    for(const variant of variants){
     totalDefinitions++;
     const p=structuredClone(variant);
     const hints=H.hints(p);
     assert(hints.length>=2,`${id}:${scene.id} must expose at least 2 hints`);
-    if(variant.hints)assert.deepEqual(hints,variant.hints);
     if(variant.activityHints)assert.deepEqual(hints,variant.activityHints);
 
     const key=`${id}:${scene.id}`;

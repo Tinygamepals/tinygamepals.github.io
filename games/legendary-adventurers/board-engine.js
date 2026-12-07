@@ -97,5 +97,5 @@ function restore(p,raw){try{const s=JSON.parse(raw);if(!s||!s.state||!Array.isAr
  if(p.mechanic==='restricted_navigation'&&s.leftTurnEntry!==undefined&&(typeof s.leftTurnEntry!=='string'||s.leftTurnEntry.length>64))return null;
  // Saved actions are replayable UI data, never trusted as a completion claim.
  s.solved=s.solved&&validate(p,s.state);if(p.mechanic==='restricted_navigation'&&s.leftTurnEntry!==undefined)s.solved=s.solved&&turnAnswerValid(s.state.commands,s.leftTurnEntry);if(p.mechanic==='voxel_reconstruction'&&s.totalEntry!==undefined)s.solved=s.solved&&/^\d+$/.test(s.totalEntry)&&Number(s.totalEntry)===s.state.total;return s;}catch(_){return null;}}
-const api={turnAnswerValid,initial,apply,solve,validate,session,reduce,restore,safeState,robot,robotShortest,pathInfo,domino,shapes,tilingValid,latinValid,reachableTrades,foldCells};if(typeof module!=='undefined')module.exports=api;root.BonusEngine=api;
+const api={turnAnswerValid,initial,apply,solve,validate,session,reduce,restore,safeState,robot,robotShortest,pathInfo,domino,shapes,tilingValid,latinValid,reachableTrades,foldCells};if(typeof module!=='undefined')module.exports=api;root.BoardEngine=api;
 })(typeof window!=='undefined'?window:globalThis);

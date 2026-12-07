@@ -1,41 +1,41 @@
 # Legendary Adventurers
 
 ## Product and architecture
-- Read ARCHITECTURE.md for current runtime boundaries and paused-work references.
-- P0 is complete. Consolidate only explicitly approved adventures; keep other mergers and the listening pilot paused.
-- Keep unrelated adventures and saved progress unchanged when making targeted product improvements.
-- Keep a static dependency-free game: one app.js controller and shared gameplay shell.
-- Reuse the pure math engines and existing renderers; no framework or speculative abstraction.
-- Author scenes declaratively; avoid adventure-specific branches in controllers or persistence.
+- Read [ARCHITECTURE.md](ARCHITECTURE.md) for runtime boundaries, module roles and authoring contracts.
+- Keep unrelated adventures and saved progress unchanged when making targeted improvements.
+- Keep a static, dependency-free game: one `app.js` controller and shared gameplay shell.
+- Reuse pure puzzle engines (`engine.js`, `board-engine.js` and shared activity modules) and existing renderers; no framework or speculative abstraction.
+- Author scenes declaratively in `adventure-content.js` and board puzzle records in `board-puzzles.js`; avoid adventure-specific or puzzle-ID overrides in controllers, registries or persistence.
 - Use stable active adventure/scene IDs and registered components. Retired adventure IDs are not redirected.
 - Keep linear stories, free retries, one star per completed scene and the existing difficulty vocabulary.
 
 ## Progress
-- P0 authorizes a one-time reset when introducing progress v2; tell the parent clearly.
-- One v2 record per profile; preserve profile IDs/names and leave old v1 bytes unused.
+- Store one v2 progress record per profile; preserve profile IDs and names.
 - Completed scene IDs are the sole completion truth. Cursor and puzzle state do not award credit.
 - Bind writes to the profile selected on page load. Keep unrelated games and profiles isolated.
 - Preserve normalized active-adventure progress with generic validation and adventure/scene versions. Do not add adventure-specific consolidation transfers, migration markers or historical save conversion. Redesign resets must remain scoped to the affected adventure or scene.
 - Keep normal save/reload/reset, profile controls, current single-profile file transfer and manual completion.
 
-## Gameplay and UI
+## Gameplay, puzzle design and UI
 - Keep meaningful independent reasoning; no answer leaks, automatic deductions or correctness hints.
+- Favor visual, spatial, experimental, logic, memory and creative challenges; avoid routine arithmetic drills, dense word problems and consecutive duplicate mechanics.
+- Accept all equivalent valid solutions and certify puzzle definitions with deterministic solvers rather than hardcoding single answers.
+- Provide direct, tap-to-place interactive controls with Undo and Reset; never rely on color alone (label symbols and patterns).
 - Preserve natural experimental feedback, raw numeric/code entry and leading zeros.
-- Hints are requested and progressive. Speech reads only visible/revealed information.
-- Use one active scene lifecycle for timers and speech; cancel on leave/reset/profile change.
-- Reuse shared typography, panels, navigation and component controls. Do not redesign the game.
-- Keep touch targets and readable geometry on representative iPhone/iPad viewports.
-- Preserve useful Undo, physical/creative activities and non-mutating solved-board inspection.
+- Hints are requested and progressive, using non-spoiler strategies. Never penalize retries or add gameplay timers.
+- Speech reads only visible/revealed information. Use one active scene lifecycle for timers and speech; cancel on leave, reset or profile change.
+- Reuse shared typography, panels, navigation and component controls. Keep touch targets and readable geometry on representative iPhone/iPad viewports.
+- Preserve physical/creative activities and non-mutating solved-board inspection.
 
 ## Validation and release
 - Run focused checks during development; use Node math/content checks and representative browser flows.
-- CI: full pure Node checks, streamlined WebKit core and a small Chromium smoke subset in parallel.
+- CI runs full pure Node checks, static build verification, streamlined WebKit core suites and a Chromium smoke subset.
 - No exhaustive consumer/viewport matrices, historical pixel fixtures or duplicated all-adventure playthroughs.
-- Keep the built-in Node runner and Python Playwright. Measure budgets; do not remove essential behavior to meet them.
-- Merge independently safe increments directly when appropriate gates pass. Verify the published revision.
+- Keep the built-in Node test runner and Python Playwright. Measure budgets; do not remove essential behavior to meet them.
+- Merge independently safe increments directly when required checks pass, then verify the published revision.
 - Distinguish browser emulation/WebKit from physical Apple-device verification.
 
-## Permanent communication requirements
+## Communication
 - Keep PR titles short and descriptions concise, using bullets.
 - Report meaningful changes, not implementation narratives.
 - Omit routine passing tests, successful builds and deployment steps.

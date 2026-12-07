@@ -19,7 +19,7 @@ B’s measured CI: Node 19.48s (over initial 15s target); WebKit core 21.15s plu
 
 ## Paused content
 
-The five remaining mergers and listening pilot stay paused until P0 and product review finish. Unfinished work/specifications are preserved on `wip/all-mergers-paused-after-beta` in `paused-mergers/README.md` and `paused-mergers/all-mergers.patch`. Do not apply that archive during P0.
+The pirate merger (#12 + #41) is the only newly approved consolidation. Other mergers and the listening pilot remain paused for product review. Unfinished work/specifications are preserved on `wip/all-mergers-paused-after-beta` in `paused-mergers/README.md` and `paused-mergers/all-mergers.patch`. Do not apply that archive during P0.
 
 ## Adding content
 
@@ -28,3 +28,9 @@ Add an adventure/scene definition to `adventure-content.js`, using a supported o
 Keep story transitions, metadata and puzzle configuration together. Do not restore global ID-based adapter/override chains. Reuse concrete controls and pure math engines before adding components. No remaining merger or listening work resumes automatically after P0.
 
 Latest P0 release-gate measurement (PR #74, run 47711619996): Node 65 checks / 2.24s; WebKit core 18.27s plus Beta 6.45s; Chromium smoke 1.42s. Browser setup/install time is additional. Configuration validation and puzzle math use the same dependency-free runtime functions. Physical iPhone/iPad QA remains with the product owner.
+
+## Pirate consolidation
+
+Current v2 normalization consolidates donor 41 into host 12 once, using stable scene IDs and `pirateIslandVersion: 1`. It preserves host seed/credit/unaffected local state, copies compatible map boards before removing the donor, and discards only obsolete code/trail inputs. Returning players resume at the earliest incomplete chapter. Local loads and current-format imports share this path; no v1 readers, backup registry or separate engine is restored. New/reset host records carry the marker.
+
+The authored `maze` movement mode `slide` reuses pure movement/pathfinding helpers with position and previous direction. Shared code entry accepts available digits with optional single-use selection. Narrative deadlines never create a gameplay timer.

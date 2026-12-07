@@ -14,7 +14,7 @@ class DiversityUI(unittest.TestCase):
     open_checkpoint=mobile.BonusMobileTests.open_checkpoint
     def test_three_jug_instances_and_history(self):
         p=self.page
-        for ident,scene,length in [(38,'dragon-bath-jugs',6),(5,'goblin-market-followup-1',6),(8,'jug',7)]:
+        for ident,scene,length in [(38,'dragon-bath-jugs',6),(43,'goblin-market-followup-1',6),(8,'jug',7)]:
             self.open_scene(ident,scene);path=p.evaluate('AdventureEngine.shortestJug(AdventureProgress.resolved())');self.assertEqual(len(path),length);p.locator('[data-jug-action="'+path[0]+'"]').tap();p.reload();before=p.evaluate('AdventureProgress.snapshot().adventures[AdventureProgress.snapshot().activeAdventure].puzzles[AdventureProgress.snapshot().adventures[AdventureProgress.snapshot().activeAdventure].currentScene].jugs');p.get_by_role('button',name='Undo',exact=True).tap();p.get_by_role('button',name='Reset puzzle',exact=True).tap()
             for action in path:p.locator('[data-jug-action="'+action+'"]').tap()
             p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).to_be_visible();self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
@@ -28,7 +28,7 @@ class DiversityUI(unittest.TestCase):
         p=self.page
         for width,height in [(375,812),(820,1180),(1180,820)]:
             p.set_viewport_size({'width':width,'height':height})
-            for ident,scene in [(38,'dragon-bath-jugs'),(5,'goblin-market-followup-1'),(8,'jug')]:
+            for ident,scene in [(38,'dragon-bath-jugs'),(43,'goblin-market-followup-1'),(8,'jug')]:
                 data=self.open_scene(ident,scene);groups=p.locator('[data-jug-source]');self.assertEqual(groups.count(),len(data['capacities']))
                 centers=p.locator('.jug-vessels>div').evaluate_all('(nodes)=>nodes.map(n=>{const r=n.getBoundingClientRect();return r.x+r.width/2})');top_rows=[]
                 for i in range(groups.count()):
@@ -40,7 +40,7 @@ class DiversityUI(unittest.TestCase):
         p=self.page
         for width,height in [(375,812),(820,1180),(1180,820)]:
             p.set_viewport_size({'width':width,'height':height})
-            for ident,scene in [(38,'dragon-bedrooms'),(19,'rune-floor-followup-1'),(22,'correct-deliveries'),(5,'party'),(27,'carnival-parade')]:
+            for ident,scene in [(38,'dragon-bedrooms'),(19,'rune-floor-followup-1'),(22,'correct-deliveries'),(43,'party'),(27,'carnival-parade')]:
                 data=self.open_scene(ident,scene);palette=p.locator('.assignment-palette');pieces=palette.locator('[data-assignment-piece]');first=pieces.first;label=first.get_attribute('aria-label');expect(p.locator('.assignment-guidance')).to_contain_text('Choose');first.tap();expect(p.locator('.assignment-guidance')).to_have_text('Tap '+data['placementTarget']+' to place '+label+'.');expect(first).to_have_attribute('aria-pressed','true')
                 self.assertTrue(pieces.evaluate_all("nodes=>nodes.every(n=>getComputedStyle(n,'::after').display==='none')"));self.assertTrue(pieces.evaluate_all('nodes=>nodes.every(n=>n.getBoundingClientRect().height>=48&&n.getBoundingClientRect().height<125)'))
                 if data.get('spaceLayout') in ['row','circle']:

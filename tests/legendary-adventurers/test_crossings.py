@@ -12,7 +12,7 @@ class CrossingUI(unittest.TestCase):
     open_checkpoint=mobile.BonusMobileTests.open_checkpoint
     def test_both_crossing_rules_actual_positions_reload_and_undo(self):
         p=self.page
-        for ident,scene in [(3,'friend'),(10,'path')]:
+        for ident,scene in [(3,'escape-bridge'),(10,'path')]:
             data=self.open_scene(ident,scene);route=p.evaluate('PlanningActivities.shortestCrossing(AdventureProgress.resolved())');action=data['actionLabel']
             if ident==3:
                 p.locator('[data-passenger="grandma"]').tap();p.locator('[data-passenger="grandpa"]').tap();p.get_by_role('button',name=action,exact=True).tap();expect(p.locator('#feedback')).to_contain_text('too heavy');expect(p.locator('#next')).not_to_be_visible();p.get_by_role('button',name='Reset puzzle',exact=True).tap()

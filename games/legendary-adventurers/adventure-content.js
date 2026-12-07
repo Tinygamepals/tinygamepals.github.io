@@ -1,127 +1,426 @@
 (function(root){'use strict';const content=[
  {
   "id": 1,
-  "rating": "Explorer",
+  "version": 2,
   "title": "Survival Island",
+  "rating": "Explorer",
   "subtitle": "Three crystals. One dragon-sized escape.",
   "icon": "🏝️",
   "color": "#0c8c79",
   "guide": "Mango the monkey",
-  "ending": "The blue, green, and red crystals shine! A friendly dragon carries you and Mango home.",
-  "history": "Escaped with a monkey on a dragon after collecting all three crystals.",
+  "history": "Shipwrecked explorers escaped a sinking island with three crystals and a monkey on a dragon.",
+  "ending": "The crystals shoot three beams of light into the ocean. The island begins to sink!\n\n“Climb aboard!” roars the dragon. Mango jumps onto its tail, still wearing the golden compass like a medal.\n\nYou fly home just as the last palm tree disappears. The three crystals turn into friendship necklaces—one promise that the explorers will meet again.\n\nTHE DRAGON RIDERS!\n\nMango points the compass at the kitchen. “Next expedition: bananas!”",
   "scenes": [
+   {
+    "id": "chest",
+    "title": "Day 1: The mysterious island",
+    "story": "CRASH! A storm destroys your ship. You wake on a beach that isn't on any map. Your backpack is empty.\n\nWhat would your team do first? Investigate the shipwreck, explore the jungle, open the treasure chest, or build a shelter? Take a moment to vote or imagine your choice.\n\nAfter exploring the beach, you gather beside an ancient locked chest. A note on its lid gives three clues.",
+    "after": "CLICK! Inside are a golden compass, three bottles of water and an ancient map with a red X at a cave.\n\nA monkey swoops down, snatches the compass and disappears into the jungle. “My shiny banana!”",
+    "reward": 1,
+    "authored": true,
+    "puzzle": {
+     "type": "code",
+     "prompt": "Find the three-digit treasure chest code.",
+     "answer": "663",
+     "hints": [
+      "Start with the last digit. The first and middle digits depend on it.",
+      "The first, middle and last digits together are four times the last digit, plus three."
+     ],
+     "solution": "663",
+     "factClues": [
+      "The first digit is twice the last digit.",
+      "The middle digit is three more than the last digit.",
+      "All three digits add up to 15."
+     ],
+     "fixed": true,
+     "activityHints": [
+      "Start with the last digit. The first and middle digits depend on it.",
+      "The first, middle and last digits together are four times the last digit, plus three."
+     ]
+    },
+    "generator": {
+     "fixed": true,
+     "variants": [
+      {
+       "type": "code",
+       "prompt": "Find the three-digit treasure chest code.",
+       "answer": "663",
+       "hints": [
+        "Start with the last digit. The first and middle digits depend on it.",
+        "The first, middle and last digits together are four times the last digit, plus three."
+       ],
+       "solution": "663",
+       "factClues": [
+        "The first digit is twice the last digit.",
+        "The middle digit is three more than the last digit.",
+        "All three digits add up to 15."
+       ],
+       "fixed": true,
+       "activityHints": [
+        "Start with the last digit. The first and middle digits depend on it.",
+        "The first, middle and last digits together are four times the last digit, plus three."
+       ]
+      },
+      {
+       "type": "code",
+       "prompt": "Find the three-digit treasure chest code.",
+       "answer": "241",
+       "hints": [
+        "Start with the last digit. The first and middle digits depend on it.",
+        "The first, middle and last digits together are four times the last digit, plus three."
+       ],
+       "solution": "241",
+       "factClues": [
+        "The first digit is twice the last digit.",
+        "The middle digit is three more than the last digit.",
+        "All three digits add up to 7."
+       ],
+       "fixed": true,
+       "activityHints": [
+        "Start with the last digit. The first and middle digits depend on it.",
+        "The first, middle and last digits together are four times the last digit, plus three."
+       ]
+      },
+      {
+       "type": "code",
+       "prompt": "Find the three-digit treasure chest code.",
+       "answer": "452",
+       "hints": [
+        "Start with the last digit. The first and middle digits depend on it.",
+        "The first, middle and last digits together are four times the last digit, plus three."
+       ],
+       "solution": "452",
+       "factClues": [
+        "The first digit is twice the last digit.",
+        "The middle digit is three more than the last digit.",
+        "All three digits add up to 11."
+       ],
+       "fixed": true,
+       "activityHints": [
+        "Start with the last digit. The first and middle digits depend on it.",
+        "The first, middle and last digits together are four times the last digit, plus three."
+       ]
+      },
+      {
+       "type": "code",
+       "prompt": "Find the three-digit treasure chest code.",
+       "answer": "874",
+       "hints": [
+        "Start with the last digit. The first and middle digits depend on it.",
+        "The first, middle and last digits together are four times the last digit, plus three."
+       ],
+       "solution": "874",
+       "factClues": [
+        "The first digit is twice the last digit.",
+        "The middle digit is three more than the last digit.",
+        "All three digits add up to 19."
+       ],
+       "fixed": true,
+       "activityHints": [
+        "Start with the last digit. The first and middle digits depend on it.",
+        "The first, middle and last digits together are four times the last digit, plus three."
+       ]
+      }
+     ]
+    },
+    "stateVersion": 1
+   },
+   {
+    "id": "shelter",
+    "title": "The storm shelter",
+    "story": "You follow the monkey’s footprints until thunder rumbles. A storm is coming! You need a dry shelter before nightfall.\n\nThree spots are marked on the map. Choose one using all the clues.",
+    "after": "Your shelter survives the storm. The monkey creeps inside to stay dry. You share a little water, and he gives back the compass. His name is Mango.\n\nAt sunrise you find a note: “When the sun rises, the island will begin to sink. Find the three crystals before sunset.”\n\nThe compass points toward the red X.",
+    "reward": 1,
+    "authored": true,
+    "puzzle": {
+     "type": "choice",
+     "prompt": "Where should you build your shelter?",
+     "options": [
+      "A — Low beach",
+      "B — High rocky ledge",
+      "C — Under a loose tree branch"
+     ],
+     "answers": [
+      "B — High rocky ledge"
+     ],
+     "hints": [
+      "The waves will reach the low beach.",
+      "Look for high ground with a solid roof and no loose branches."
+     ],
+     "solution": "B — High rocky ledge",
+     "factClues": [
+      "A: Low beach, no roof, waves reach it.",
+      "B: High rocky ledge, solid overhang, away from loose branches.",
+      "C: High ground, but a loose branch hangs directly above.",
+      "Choose high ground, a solid roof and no loose branch overhead."
+     ],
+     "fixed": true,
+     "activityHints": [
+      "The waves will reach the low beach.",
+      "Look for high ground with a solid roof and no loose branches."
+     ]
+    },
+    "generator": {
+     "fixed": true
+    },
+    "stateVersion": 1
+   },
    {
     "id": "pattern",
     "title": "The blue crystal",
-    "story": "Mango finds stepping-stones that light up in a pattern. “My tail is not a calculator!” he says.",
-    "reward": 2,
+    "story": "Inside the cave, five glowing stepping-stones lead to a blue crystal. The last stone is blank. Far below, you hear water rushing into the cave.\n\n“My tail is not a calculator!” says Mango.",
+    "after": "The missing number glows on the last stone. You collect the blue crystal and hurry out of the cave. A trail of fruit symbols leads to an enchanted orchard.",
+    "reward": 1,
+    "authored": true,
     "puzzle": {
      "type": "number",
-     "prompt": "What comes next? 7, 14, 21, 28, 35, __",
+     "prompt": "Find the next number: 2, 6, 12, 20, 30, __.",
      "answer": 42,
      "hints": [
-      "Add the same amount each time.",
-      "35 + 7 is the next step."
+      "Find the difference between each pair of neighboring numbers.",
+      "The jumps are 4, 6, 8, 10. What should the next jump be?"
      ],
-     "solution": "42"
+     "solution": "42",
+     "fixed": true,
+     "activityHints": [
+      "Find the difference between each pair of neighboring numbers.",
+      "The jumps are 4, 6, 8, 10. What should the next jump be?"
+     ]
     },
-    "after": "The blue crystal joins your backpack.",
-    "authored": true,
     "generator": {
-     "base": {
-      "kind": "pattern",
-      "namespace": "1:0",
-      "guide": "Mango the monkey",
-      "instructionSequence": false
-     },
-     "solo": {},
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "1:pattern",
-      "tier": "Explorer",
-      "guide": "Mango the monkey"
-     }
-    }
+     "fixed": true,
+     "variants": [
+      {
+       "type": "number",
+       "prompt": "Find the next number: 2, 6, 12, 20, 30, __.",
+       "answer": 42,
+       "hints": [
+        "Find the difference between each pair of neighboring numbers.",
+        "The jumps are 4, 6, 8, 10. What should the next jump be?"
+       ],
+       "solution": "42",
+       "fixed": true,
+       "activityHints": [
+        "Find the difference between each pair of neighboring numbers.",
+        "The jumps are 4, 6, 8, 10. What should the next jump be?"
+       ]
+      },
+      {
+       "type": "number",
+       "prompt": "Find the next number: 3, 6, 11, 18, 27, __.",
+       "answer": 38,
+       "hints": [
+        "Find the difference between each pair of neighboring numbers.",
+        "The jumps are 3, 5, 7, 9. What should the next jump be?"
+       ],
+       "solution": "38",
+       "fixed": true,
+       "activityHints": [
+        "Find the difference between each pair of neighboring numbers.",
+        "The jumps are 3, 5, 7, 9. What should the next jump be?"
+       ]
+      },
+      {
+       "type": "number",
+       "prompt": "Find the next number: 1, 6, 13, 22, 33, __.",
+       "answer": 46,
+       "hints": [
+        "Find the difference between each pair of neighboring numbers.",
+        "The jumps are 5, 7, 9, 11. What should the next jump be?"
+       ],
+       "solution": "46",
+       "fixed": true,
+       "activityHints": [
+        "Find the difference between each pair of neighboring numbers.",
+        "The jumps are 5, 7, 9, 11. What should the next jump be?"
+       ]
+      },
+      {
+       "type": "number",
+       "prompt": "Find the next number: 4, 8, 14, 22, 32, __.",
+       "answer": 44,
+       "hints": [
+        "Find the difference between each pair of neighboring numbers.",
+        "The jumps are 4, 6, 8, 10. What should the next jump be?"
+       ],
+       "solution": "44",
+       "fixed": true,
+       "activityHints": [
+        "Find the difference between each pair of neighboring numbers.",
+        "The jumps are 4, 6, 8, 10. What should the next jump be?"
+       ]
+      }
+     ]
+    },
+    "stateVersion": 1
    },
    {
     "id": "fruit",
     "title": "The green crystal",
-    "story": "The dragon needs a picnic before takeoff. Count the fruit together.",
-    "reward": 2,
+    "story": "In the enchanted orchard, a green crystal is trapped inside a tree trunk. A stone tablet gives a number to each kind of fruit. Mango reaches for the apple. “Is this a snack or a password?”",
+    "after": "The tree trunk opens and the green crystal drops into your hands. A shadow passes over the jungle. A dragon lands, holding the final red crystal!\n\nIt asks whether your team knows how to work together.",
+    "reward": 1,
+    "authored": true,
     "puzzle": {
      "type": "number",
-     "prompt": "There are 4 baskets with 6 mangoes each, plus 2 more mangoes. How many mangoes?",
+     "prompt": "Use the fruit values to solve 🍎 + 🍌 × 🍐.",
      "answer": 26,
      "hints": [
-      "First find 4 × 6.",
-      "24 + 2 = ?"
+      "Replace each fruit with its number.",
+      "Multiply the banana and pear values before adding the apple."
      ],
-     "solution": "26"
+     "solution": "26",
+     "factClues": [
+      "🍎 Apple = 6",
+      "🍌 Banana = 4",
+      "🍐 Pear = 5"
+     ],
+     "fixed": true,
+     "activityHints": [
+      "Replace each fruit with its number.",
+      "Multiply the banana and pear values before adding the apple."
+     ]
     },
-    "after": "A well-fed dragon gives you the green crystal.",
-    "authored": true,
     "generator": {
-     "base": {
-      "kind": "fruit",
-      "namespace": "1:1",
-      "guide": "Mango the monkey",
-      "instructionSequence": false
-     },
-     "solo": {},
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "1:fruit",
-      "tier": "Explorer",
-      "guide": "Mango the monkey"
-     }
-    }
+     "fixed": true,
+     "variants": [
+      {
+       "type": "number",
+       "prompt": "Use the fruit values to solve 🍎 + 🍌 × 🍐.",
+       "answer": 26,
+       "hints": [
+        "Replace each fruit with its number.",
+        "Multiply the banana and pear values before adding the apple."
+       ],
+       "solution": "26",
+       "factClues": [
+        "🍎 Apple = 6",
+        "🍌 Banana = 4",
+        "🍐 Pear = 5"
+       ],
+       "fixed": true,
+       "activityHints": [
+        "Replace each fruit with its number.",
+        "Multiply the banana and pear values before adding the apple."
+       ]
+      },
+      {
+       "type": "number",
+       "prompt": "Use the fruit values to solve 🍎 + 🍌 × 🍐.",
+       "answer": 17,
+       "hints": [
+        "Replace each fruit with its number.",
+        "Multiply the banana and pear values before adding the apple."
+       ],
+       "solution": "17",
+       "factClues": [
+        "🍎 Apple = 3",
+        "🍌 Banana = 2",
+        "🍐 Pear = 7"
+       ],
+       "fixed": true,
+       "activityHints": [
+        "Replace each fruit with its number.",
+        "Multiply the banana and pear values before adding the apple."
+       ]
+      },
+      {
+       "type": "number",
+       "prompt": "Use the fruit values to solve 🍎 + 🍌 × 🍐.",
+       "answer": 23,
+       "hints": [
+        "Replace each fruit with its number.",
+        "Multiply the banana and pear values before adding the apple."
+       ],
+       "solution": "23",
+       "factClues": [
+        "🍎 Apple = 5",
+        "🍌 Banana = 3",
+        "🍐 Pear = 6"
+       ],
+       "fixed": true,
+       "activityHints": [
+        "Replace each fruit with its number.",
+        "Multiply the banana and pear values before adding the apple."
+       ]
+      },
+      {
+       "type": "number",
+       "prompt": "Use the fruit values to solve 🍎 + 🍌 × 🍐.",
+       "answer": 24,
+       "hints": [
+        "Replace each fruit with its number.",
+        "Multiply the banana and pear values before adding the apple."
+       ],
+       "solution": "24",
+       "factClues": [
+        "🍎 Apple = 4",
+        "🍌 Banana = 5",
+        "🍐 Pear = 4"
+       ],
+       "fixed": true,
+       "activityHints": [
+        "Replace each fruit with its number.",
+        "Multiply the banana and pear values before adding the apple."
+       ]
+      },
+      {
+       "type": "number",
+       "prompt": "Use the fruit values to solve 🍎 + 🍌 × 🍐.",
+       "answer": 22,
+       "hints": [
+        "Replace each fruit with its number.",
+        "Multiply the banana and pear values before adding the apple."
+       ],
+       "solution": "22",
+       "factClues": [
+        "🍎 Apple = 7",
+        "🍌 Banana = 3",
+        "🍐 Pear = 5"
+       ],
+       "fixed": true,
+       "activityHints": [
+        "Replace each fruit with its number.",
+        "Multiply the banana and pear values before adding the apple."
+       ]
+      }
+     ]
+    },
+    "stateVersion": 1
    },
    {
     "id": "birthday",
     "title": "The red crystal",
-    "story": "A shy crab will share its crystal when you show quiet teamwork.",
+    "story": "The dragon says, “My last crystal belongs to explorers who can help each other without a word.”\n\nMango puts a finger over his mouth, then accidentally puts both hands over his eyes.",
+    "after": "The dragon smiles. “Friendship is more powerful than magic.” It gives you the red crystal.\n\nAll three crystals shine. The ground begins to shake, and the dragon lowers its wings.",
     "reward": 1,
+    "authored": true,
     "puzzle": {
      "type": "physical",
      "prompt": "Make a silent birthday line, from January to December.",
      "tasks": [
-      "Use fingers to show your birthday month, or choose pretend months.",
-      "Arrange yourselves in month order. Solo: arrange two pretend friends."
+      "Without speaking, use your fingers or a drawing to show each person’s birthday month.",
+      "Arrange yourselves from earliest to latest month in the year. Playing alone? Invent two teammates and arrange all three months.",
+      "Silently check everyone is in the right order. Ties may stand together in either order."
      ],
      "hints": [
-      "Stay seated if you prefer. Small hand movements count.",
-      "Work together, or act both parts if you are playing alone."
+      "January comes first, December last.",
+      "For a solo turn, draw three people or use three objects instead."
      ],
-     "solution": "Check each task when everyone has tried it."
+     "solution": "Try each activity, then check its box.",
+     "fixed": true,
+     "activityHints": [
+      "January comes first, December last.",
+      "For a solo turn, draw three people or use three objects instead."
+     ]
     },
-    "after": "The red crystal glows. Time to fly!",
-    "authored": true,
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "1:2",
-      "guide": "Mango the monkey",
-      "instructionSequence": false
-     },
-     "solo": {
-      "namespace": "1:birthday",
-      "kind": "birthday"
-     },
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "1:birthday",
-      "tier": "Explorer",
-      "guide": "Mango the monkey"
-     }
-    }
+     "fixed": true
+    },
+    "stateVersion": 1
    }
-  ]
+  ],
+  "storySequence": true
  },
  {
   "id": 19,
@@ -890,66 +1189,166 @@
  },
  {
   "id": 3,
+  "version": 2,
+  "title": "Haunted Castle",
   "rating": "Adventurer",
-  "title": "The Midnight Castle",
-  "subtitle": "Break a mysterious ghostly curse.",
+  "subtitle": "Three keys, three stones and a ghostly curse.",
   "icon": "🏰",
   "color": "#8055a5",
   "guide": "Oliver the ghost",
-  "ending": "Oliver’s family is free at last. The sorcerer shrinks into a tiny purple frog.\n\nGrandma puts him in the bathtub.\n\n“Ribbit!”",
-  "history": "Freed Oliver and his family, chose portal B, and broke the curse; secret ending found.",
+  "history": "Found four magical keys and three stones, rescued Oliver and his family, and chose Portal B.",
+  "ending": "Oliver and his family float out of the castle as the curse breaks. The sorcerer shrinks into a tiny purple frog!\n\nGrandma puts him in the bathtub. “At least someone will use it.”\n\n“Ribbit!”\n\nSECRET ENDING — THE CURSE OF MIDNIGHT IS BROKEN!",
   "scenes": [
    {
     "id": "bronze",
-    "title": "The bronze door",
-    "story": "Oliver waves a see-through hand. “I left a clue for every digit!”",
+    "title": "The bronze key",
+    "story": "It is nine o’clock at night. You enter a haunted castle and the door slams shut. A voice echoes: “Find my four missing keys before midnight, or remain my guests forever!”\n\nFour doors stand before you. You choose the Forbidden Library, where four symbols guard a locked cabinet.",
+    "after": "The library opens. The Bronze Key floats into your hand! A staircase appears, then disappears beneath your feet. You tumble gently into a secret underground room.",
     "reward": 1,
+    "authored": true,
     "puzzle": {
      "type": "code",
-     "prompt": "Read the digits in order: 3 stars, 9 bats, 7 candles, 2 moons. Type the four-digit password.",
+     "fixed": true,
+     "prompt": "Work out the order of the four symbols. Then use their numbers to enter the four-digit library password.",
      "answer": "3972",
-     "hints": [
-      "Write one digit for each group, in the same order.",
-      "Start with 39, then 72."
+     "solution": "3972",
+     "factClues": [
+      "☀️ SUN comes immediately before 🌙 MOON.",
+      "⭐ STAR comes before ☀️ SUN.",
+      "☁️ CLOUD is last.",
+      "Symbol numbers: 🌙 MOON = 7, ⭐ STAR = 3, ☀️ SUN = 9, ☁️ CLOUD = 2."
      ],
-     "solution": "3972"
+     "hints": [
+      "Treat SUN and MOON as a pair. CLOUD is already fixed at the end.",
+      "Place STAR before the pair, then read the matching numbers."
+     ],
+     "activityHints": [
+      "Treat SUN and MOON as a pair. CLOUD is already fixed at the end.",
+      "Place STAR before the pair, then read the matching numbers."
+     ]
     },
-    "after": "The bronze key floats into your hand.",
-    "authored": true,
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "3:0",
-      "guide": "Oliver the ghost",
-      "instructionSequence": false
-     },
-     "solo": {},
-     "variation": {
-      "family": "escape",
-      "target": [
-       "panels"
-      ],
-      "namespace": "3:bronze",
-      "tier": "Adventurer",
-      "level": 1
-     },
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "3:bronze",
-      "tier": "Adventurer",
-      "guide": "Oliver the ghost"
-     }
-    }
+     "fixed": true,
+     "variants": [
+      {
+       "type": "code",
+       "fixed": true,
+       "prompt": "Work out the order of the four symbols. Then use their numbers to enter the four-digit library password.",
+       "answer": "3972",
+       "solution": "3972",
+       "factClues": [
+        "☀️ SUN comes immediately before 🌙 MOON.",
+        "⭐ STAR comes before ☀️ SUN.",
+        "☁️ CLOUD is last.",
+        "Symbol numbers: 🌙 MOON = 7, ⭐ STAR = 3, ☀️ SUN = 9, ☁️ CLOUD = 2."
+       ],
+       "hints": [
+        "Treat SUN and MOON as a pair. CLOUD is already fixed at the end.",
+        "Place STAR before the pair, then read the matching numbers."
+       ],
+       "activityHints": [
+        "Treat SUN and MOON as a pair. CLOUD is already fixed at the end.",
+        "Place STAR before the pair, then read the matching numbers."
+       ]
+      },
+      {
+       "type": "code",
+       "fixed": true,
+       "prompt": "Work out the order of the four symbols. Then use their numbers to enter the four-digit library password.",
+       "answer": "4816",
+       "solution": "4816",
+       "factClues": [
+        "☀️ SUN comes immediately before 🌙 MOON.",
+        "⭐ STAR comes before ☀️ SUN.",
+        "☁️ CLOUD is last.",
+        "Symbol numbers: 🌙 MOON = 1, ⭐ STAR = 4, ☀️ SUN = 8, ☁️ CLOUD = 6."
+       ],
+       "hints": [
+        "Treat SUN and MOON as a pair. CLOUD is already fixed at the end.",
+        "Place STAR before the pair, then read the matching numbers."
+       ],
+       "activityHints": [
+        "Treat SUN and MOON as a pair. CLOUD is already fixed at the end.",
+        "Place STAR before the pair, then read the matching numbers."
+       ]
+      },
+      {
+       "type": "code",
+       "fixed": true,
+       "prompt": "Work out the order of the four symbols. Then use their numbers to enter the four-digit library password.",
+       "answer": "2593",
+       "solution": "2593",
+       "factClues": [
+        "☀️ SUN comes immediately before 🌙 MOON.",
+        "⭐ STAR comes before ☀️ SUN.",
+        "☁️ CLOUD is last.",
+        "Symbol numbers: 🌙 MOON = 9, ⭐ STAR = 2, ☀️ SUN = 5, ☁️ CLOUD = 3."
+       ],
+       "hints": [
+        "Treat SUN and MOON as a pair. CLOUD is already fixed at the end.",
+        "Place STAR before the pair, then read the matching numbers."
+       ],
+       "activityHints": [
+        "Treat SUN and MOON as a pair. CLOUD is already fixed at the end.",
+        "Place STAR before the pair, then read the matching numbers."
+       ]
+      },
+      {
+       "type": "code",
+       "fixed": true,
+       "prompt": "Work out the order of the four symbols. Then use their numbers to enter the four-digit library password.",
+       "answer": "6184",
+       "solution": "6184",
+       "factClues": [
+        "☀️ SUN comes immediately before 🌙 MOON.",
+        "⭐ STAR comes before ☀️ SUN.",
+        "☁️ CLOUD is last.",
+        "Symbol numbers: 🌙 MOON = 8, ⭐ STAR = 6, ☀️ SUN = 1, ☁️ CLOUD = 4."
+       ],
+       "hints": [
+        "Treat SUN and MOON as a pair. CLOUD is already fixed at the end.",
+        "Place STAR before the pair, then read the matching numbers."
+       ],
+       "activityHints": [
+        "Treat SUN and MOON as a pair. CLOUD is already fixed at the end.",
+        "Place STAR before the pair, then read the matching numbers."
+       ]
+      },
+      {
+       "type": "code",
+       "fixed": true,
+       "prompt": "Work out the order of the four symbols. Then use their numbers to enter the four-digit library password.",
+       "answer": "7325",
+       "solution": "7325",
+       "factClues": [
+        "☀️ SUN comes immediately before 🌙 MOON.",
+        "⭐ STAR comes before ☀️ SUN.",
+        "☁️ CLOUD is last.",
+        "Symbol numbers: 🌙 MOON = 2, ⭐ STAR = 7, ☀️ SUN = 3, ☁️ CLOUD = 5."
+       ],
+       "hints": [
+        "Treat SUN and MOON as a pair. CLOUD is already fixed at the end.",
+        "Place STAR before the pair, then read the matching numbers."
+       ],
+       "activityHints": [
+        "Treat SUN and MOON as a pair. CLOUD is already fixed at the end.",
+        "Place STAR before the pair, then read the matching numbers."
+       ]
+      }
+     ]
+    },
+    "stateVersion": 1
    },
    {
     "id": "silver",
     "title": "Oliver’s keepsakes",
-    "story": "A silver chest asks you to remember Oliver’s favorite things.",
-    "reward": 2,
+    "story": "At the bottom of the disappearing staircase, a little ghost named Oliver is trapped in an enchanted cage. He holds the Silver Key.\n\n“Remember my eight treasures and you can open the cage!”",
+    "after": "The cage opens! Oliver hands you the Silver Key and does a happy loop. Together you enter a hallway with three golden chests.",
+    "reward": 1,
+    "authored": true,
     "puzzle": {
      "type": "memory",
-     "prompt": "Look at the objects. Say them together, then hide them and recall them in order. You can look again anytime.",
+     "prompt": "Study all 8 objects in order. Try remembering them in about 20 seconds, or take longer if you need. Hide them, then tap them in the same order. You can look again anytime.",
      "items": [
       "key",
       "moon",
@@ -970,79 +1369,555 @@
       "star",
       "hat"
      ],
-     "hints": [
-      "Group the objects into pairs.",
-      "The first two are key and moon."
+     "options": [
+      "key",
+      "moon",
+      "book",
+      "bell",
+      "leaf",
+      "cup",
+      "star",
+      "hat"
      ],
-     "solution": "key, moon, book, bell, leaf, cup, star, hat"
+     "hints": [
+      "Make little groups of three or four objects in your mind.",
+      "Picture the objects together in a silly story, then try again."
+     ],
+     "solution": "key, moon, book, bell, leaf, cup, star, hat",
+     "fixed": true,
+     "activityHints": [
+      "Make little groups of three or four objects in your mind.",
+      "Picture the objects together in a silly story, then try again."
+     ]
     },
-    "after": "The silver key appears, and Oliver does a happy loop.",
-    "authored": true,
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "3:1",
-      "guide": "Oliver the ghost",
-      "instructionSequence": false
-     },
-     "solo": {},
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "3:silver",
-      "tier": "Adventurer",
-      "guide": "Oliver the ghost"
-     }
-    }
+     "fixed": true,
+     "variants": [
+      {
+       "type": "memory",
+       "prompt": "Study all 8 objects in order. Try remembering them in about 20 seconds, or take longer if you need. Hide them, then tap them in the same order. You can look again anytime.",
+       "items": [
+        "key",
+        "moon",
+        "book",
+        "bell",
+        "leaf",
+        "cup",
+        "star",
+        "hat"
+       ],
+       "answer": [
+        "key",
+        "moon",
+        "book",
+        "bell",
+        "leaf",
+        "cup",
+        "star",
+        "hat"
+       ],
+       "options": [
+        "key",
+        "moon",
+        "book",
+        "bell",
+        "leaf",
+        "cup",
+        "star",
+        "hat"
+       ],
+       "hints": [
+        "Make little groups of three or four objects in your mind.",
+        "Picture the objects together in a silly story, then try again."
+       ],
+       "solution": "key, moon, book, bell, leaf, cup, star, hat",
+       "fixed": true,
+       "activityHints": [
+        "Make little groups of three or four objects in your mind.",
+        "Picture the objects together in a silly story, then try again."
+       ]
+      },
+      {
+       "type": "memory",
+       "prompt": "Study all 8 objects in order. Try remembering them in about 20 seconds, or take longer if you need. Hide them, then tap them in the same order. You can look again anytime.",
+       "items": [
+        "bell",
+        "moon",
+        "key",
+        "leaf",
+        "cup",
+        "book",
+        "hat",
+        "star"
+       ],
+       "answer": [
+        "bell",
+        "moon",
+        "key",
+        "leaf",
+        "cup",
+        "book",
+        "hat",
+        "star"
+       ],
+       "options": [
+        "key",
+        "moon",
+        "book",
+        "bell",
+        "leaf",
+        "cup",
+        "star",
+        "hat"
+       ],
+       "hints": [
+        "Make little groups of three or four objects in your mind.",
+        "Picture the objects together in a silly story, then try again."
+       ],
+       "solution": "bell, moon, key, leaf, cup, book, hat, star",
+       "fixed": true,
+       "activityHints": [
+        "Make little groups of three or four objects in your mind.",
+        "Picture the objects together in a silly story, then try again."
+       ]
+      },
+      {
+       "type": "memory",
+       "prompt": "Study all 8 objects in order. Try remembering them in about 20 seconds, or take longer if you need. Hide them, then tap them in the same order. You can look again anytime.",
+       "items": [
+        "bell",
+        "hat",
+        "key",
+        "star",
+        "cup",
+        "leaf",
+        "book",
+        "moon"
+       ],
+       "answer": [
+        "bell",
+        "hat",
+        "key",
+        "star",
+        "cup",
+        "leaf",
+        "book",
+        "moon"
+       ],
+       "options": [
+        "key",
+        "moon",
+        "book",
+        "bell",
+        "leaf",
+        "cup",
+        "star",
+        "hat"
+       ],
+       "hints": [
+        "Make little groups of three or four objects in your mind.",
+        "Picture the objects together in a silly story, then try again."
+       ],
+       "solution": "bell, hat, key, star, cup, leaf, book, moon",
+       "fixed": true,
+       "activityHints": [
+        "Make little groups of three or four objects in your mind.",
+        "Picture the objects together in a silly story, then try again."
+       ]
+      },
+      {
+       "type": "memory",
+       "prompt": "Study all 8 objects in order. Try remembering them in about 20 seconds, or take longer if you need. Hide them, then tap them in the same order. You can look again anytime.",
+       "items": [
+        "star",
+        "hat",
+        "leaf",
+        "bell",
+        "moon",
+        "cup",
+        "book",
+        "key"
+       ],
+       "answer": [
+        "star",
+        "hat",
+        "leaf",
+        "bell",
+        "moon",
+        "cup",
+        "book",
+        "key"
+       ],
+       "options": [
+        "key",
+        "moon",
+        "book",
+        "bell",
+        "leaf",
+        "cup",
+        "star",
+        "hat"
+       ],
+       "hints": [
+        "Make little groups of three or four objects in your mind.",
+        "Picture the objects together in a silly story, then try again."
+       ],
+       "solution": "star, hat, leaf, bell, moon, cup, book, key",
+       "fixed": true,
+       "activityHints": [
+        "Make little groups of three or four objects in your mind.",
+        "Picture the objects together in a silly story, then try again."
+       ]
+      },
+      {
+       "type": "memory",
+       "prompt": "Study all 8 objects in order. Try remembering them in about 20 seconds, or take longer if you need. Hide them, then tap them in the same order. You can look again anytime.",
+       "items": [
+        "book",
+        "moon",
+        "leaf",
+        "star",
+        "hat",
+        "cup",
+        "key",
+        "bell"
+       ],
+       "answer": [
+        "book",
+        "moon",
+        "leaf",
+        "star",
+        "hat",
+        "cup",
+        "key",
+        "bell"
+       ],
+       "options": [
+        "key",
+        "moon",
+        "book",
+        "bell",
+        "leaf",
+        "cup",
+        "star",
+        "hat"
+       ],
+       "hints": [
+        "Make little groups of three or four objects in your mind.",
+        "Picture the objects together in a silly story, then try again."
+       ],
+       "solution": "book, moon, leaf, star, hat, cup, key, bell",
+       "fixed": true,
+       "activityHints": [
+        "Make little groups of three or four objects in your mind.",
+        "Picture the objects together in a silly story, then try again."
+       ]
+      },
+      {
+       "type": "memory",
+       "prompt": "Study all 8 objects in order. Try remembering them in about 20 seconds, or take longer if you need. Hide them, then tap them in the same order. You can look again anytime.",
+       "items": [
+        "moon",
+        "bell",
+        "hat",
+        "book",
+        "key",
+        "star",
+        "leaf",
+        "cup"
+       ],
+       "answer": [
+        "moon",
+        "bell",
+        "hat",
+        "book",
+        "key",
+        "star",
+        "leaf",
+        "cup"
+       ],
+       "options": [
+        "key",
+        "moon",
+        "book",
+        "bell",
+        "leaf",
+        "cup",
+        "star",
+        "hat"
+       ],
+       "hints": [
+        "Make little groups of three or four objects in your mind.",
+        "Picture the objects together in a silly story, then try again."
+       ],
+       "solution": "moon, bell, hat, book, key, star, leaf, cup",
+       "fixed": true,
+       "activityHints": [
+        "Make little groups of three or four objects in your mind.",
+        "Picture the objects together in a silly story, then try again."
+       ]
+      }
+     ]
+    },
+    "stateVersion": 1
+   },
+   {
+    "id": "gold",
+    "title": "The golden chest",
+    "story": "One of three chests contains the gold key. A stone sign says exactly ONE of the three chest messages is true. Oliver warns you that the sorcerer loves tricky signs.",
+    "after": "Chest A opens. You have the Gold Key!\n\nA mirror at the end of the hall ripples. A mysterious ghost steps out of it.",
+    "reward": 1,
+    "authored": true,
+    "puzzle": {
+     "type": "choice",
+     "prompt": "Which chest contains the gold key?",
+     "options": [
+      "Chest A",
+      "Chest B",
+      "Chest C"
+     ],
+     "answers": [
+      "Chest A"
+     ],
+     "hints": [
+      "Imagine the key is in one chest at a time. Count how many messages would be true.",
+      "If the key were in Chest B or Chest C, two messages would be true."
+     ],
+     "solution": "Chest A",
+     "illustration": "chests",
+     "factClues": [
+      "Chest A: The key is in B or C.",
+      "Chest B: The key is in A or B.",
+      "Chest C: The key is in C.",
+      "Exactly one message is true."
+     ],
+     "fixed": true,
+     "activityHints": [
+      "Imagine the key is in one chest at a time. Count how many messages would be true.",
+      "If the key were in Chest B or Chest C, two messages would be true."
+     ]
+    },
+    "generator": {
+     "fixed": true
+    },
+    "stateVersion": 1
+   },
+   {
+    "id": "friend",
+    "title": "The ghost in the mirror",
+    "story": "A mysterious ghost steps out of the mirror. “I will give you the Crystal Key if you leave Oliver behind.”\n\nOliver lowers his head. “You could go home now. I would understand.”",
+    "after": "“You’re coming with us!” you tell Oliver. The ghost smiles and reveals herself as the sad queen—Oliver’s mother!\n\nShe gives you the Crystal Key. You have all four keys. Together they open the rooms of the wisdom, unity and courage stones.",
+    "reward": 1,
+    "authored": true,
+    "puzzle": {
+     "type": "choice",
+     "prompt": "What will your team do?",
+     "options": [
+      "Leave Oliver behind",
+      "Bring Oliver with us"
+     ],
+     "answers": [
+      "Bring Oliver with us"
+     ],
+     "hints": [
+      "Remember how Oliver helped you.",
+      "Can you complete the quest without leaving anyone behind?"
+     ],
+     "solution": "Bring Oliver with us",
+     "fixed": true,
+     "activityHints": [
+      "Remember how Oliver helped you.",
+      "Can you complete the quest without leaving anyone behind?"
+     ]
+    },
+    "generator": {
+     "fixed": true
+    },
+    "stateVersion": 2
    },
    {
     "id": "wisdom",
     "title": "The wisdom stone",
-    "story": "The stone wants a little number magic.",
+    "story": "Owls guard a glowing stone. Each owl carries the same number of magical letters. “Please count them,” hoots one. “My glasses are upside down.”",
+    "after": "The wisdom stone lights the hallway. You step into a room whose walls are covered in strange shapes.",
     "reward": 1,
+    "authored": true,
     "puzzle": {
      "type": "number",
-     "prompt": "Three owls carry 6 letters each. How many letters altogether?",
+     "prompt": "Three owls each carry 6 letters. How many letters are there altogether?",
      "answer": 18,
      "hints": [
-      "Find 3 × 6.",
-      "6 + 6 + 6 = ?"
+      "Add six letters for each of the three owls.",
+      "Try 6 + 6 + 6."
      ],
-     "solution": "18"
+     "solution": "18",
+     "fixed": true,
+     "activityHints": [
+      "Add six letters for each of the three owls.",
+      "Try 6 + 6 + 6."
+     ]
     },
-    "after": "The wisdom stone lights the hallway.",
-    "authored": true,
     "generator": {
-     "base": {
-      "kind": "wisdom",
-      "namespace": "3:2",
-      "guide": "Oliver the ghost",
-      "instructionSequence": false
-     },
-     "solo": {},
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "context": [
-       "letters",
-       "owls"
-      ],
-      "candy": false,
-      "namespace": "3:wisdom",
-      "tier": "Adventurer",
-      "guide": "Oliver the ghost"
-     }
-    }
+     "fixed": true,
+     "variants": [
+      {
+       "type": "number",
+       "prompt": "Three owls each carry 6 letters. How many letters are there altogether?",
+       "answer": 18,
+       "hints": [
+        "Add six letters for each of the three owls.",
+        "Try 6 + 6 + 6."
+       ],
+       "solution": "18",
+       "fixed": true,
+       "activityHints": [
+        "Add six letters for each of the three owls.",
+        "Try 6 + 6 + 6."
+       ]
+      },
+      {
+       "type": "number",
+       "prompt": "4 owls each carry 5 letters. How many letters are there altogether?",
+       "answer": 20,
+       "hints": [
+        "Add the same number of letters for each owl.",
+        "Try 4 × 5."
+       ],
+       "solution": "20",
+       "fixed": true,
+       "activityHints": [
+        "Add the same number of letters for each owl.",
+        "Try 4 × 5."
+       ]
+      },
+      {
+       "type": "number",
+       "prompt": "2 owls each carry 8 letters. How many letters are there altogether?",
+       "answer": 16,
+       "hints": [
+        "Add the same number of letters for each owl.",
+        "Try 2 × 8."
+       ],
+       "solution": "16",
+       "fixed": true,
+       "activityHints": [
+        "Add the same number of letters for each owl.",
+        "Try 2 × 8."
+       ]
+      },
+      {
+       "type": "number",
+       "prompt": "3 owls each carry 7 letters. How many letters are there altogether?",
+       "answer": 21,
+       "hints": [
+        "Add the same number of letters for each owl.",
+        "Try 3 × 7."
+       ],
+       "solution": "21",
+       "fixed": true,
+       "activityHints": [
+        "Add the same number of letters for each owl.",
+        "Try 3 × 7."
+       ]
+      },
+      {
+       "type": "number",
+       "prompt": "4 owls each carry 6 letters. How many letters are there altogether?",
+       "answer": 24,
+       "hints": [
+        "Add the same number of letters for each owl.",
+        "Try 4 × 6."
+       ],
+       "solution": "24",
+       "fixed": true,
+       "activityHints": [
+        "Add the same number of letters for each owl.",
+        "Try 4 × 6."
+       ]
+      }
+     ]
+    },
+    "stateVersion": 1
    },
    {
-    "id": "friend",
-    "title": "The Escape Bridge",
-    "story": "A magical floating platform is the only way across the castle moat. Oliver and three family members need to cross.\n\n“Excellent,” says Grandma. “A flying bathmat!”",
+    "id": "unity",
+    "title": "The unity stone",
+    "story": "A stone glows when your team works together without speaking. Three shapes appear on the wall. Oliver tries to make a triangle, but his ghostly elbows float through each other.",
+    "after": "The unity stone glows brightly. Two stones are yours. A door creaks open to reveal three mysterious passages.",
     "reward": 1,
+    "authored": true,
+    "puzzle": {
+     "type": "physical",
+     "prompt": "Silently make these three shapes together. Try every shape.",
+     "tasks": [
+      "Make a triangle together using hands, bodies or a drawing.",
+      "Make a star together.",
+      "Make a heart together. Solo? Draw or act out all three shapes without speaking."
+     ],
+     "hints": [
+      "Try pointing or using your hands to show your idea.",
+      "Draw the shape if standing or stretching is uncomfortable."
+     ],
+     "solution": "Try each activity, then check its box.",
+     "fixed": true,
+     "activityHints": [
+      "Try pointing or using your hands to show your idea.",
+      "Draw the shape if standing or stretching is uncomfortable."
+     ]
+    },
+    "generator": {
+     "fixed": true
+    },
+    "stateVersion": 1
+   },
+   {
+    "id": "courage",
+    "title": "The courage stone",
+    "story": "A message on the wall says: “To reach the courage stone, pass the clock first, then the bell, without passing the sleeping gargoyle.”\n\nOliver whispers, “That gargoyle snores louder than Grandpa.”",
+    "after": "Door C leads to the courage stone. Four keys and three stones shine together. You hear Oliver’s family calling from across the castle moat. A magical platform rises out of the mist.",
+    "reward": 1,
+    "authored": true,
+    "puzzle": {
+     "type": "choice",
+     "prompt": "Which door follows every instruction?",
+     "options": [
+      "Door A",
+      "Door B",
+      "Door C"
+     ],
+     "answers": [
+      "Door C"
+     ],
+     "hints": [
+      "Check which routes pass the clock before the bell.",
+      "A correct route must also avoid the gargoyle."
+     ],
+     "solution": "Door C",
+     "factClues": [
+      "Door A: Clock → Bell → Gargoyle.",
+      "Door B: Bell → Clock → Tower.",
+      "Door C: Clock → Bell → Tower."
+     ],
+     "fixed": true,
+     "activityHints": [
+      "Check which routes pass the clock before the bell.",
+      "A correct route must also avoid the gargoyle."
+     ]
+    },
+    "generator": {
+     "fixed": true
+    },
+    "stateVersion": 1
+   },
+   {
+    "id": "escape-bridge",
+    "title": "The escape bridge",
+    "story": "Oliver and three family members need to cross on the magical platform.\n\n“Excellent,” says Grandma. “A flying bathmat!”",
+    "after": "Everyone reaches the far bank safely. Grandma admires the platform. “Lovely. Does it come with a tap?”\n\nThree portals shimmer at the end of the passage.",
+    "reward": 1,
+    "authored": true,
     "puzzle": {
      "type": "crossing",
-     "fixed": true,
      "prompt": "Help every passenger reach the opposite bank. Select passengers on the platform’s bank, then send it across.",
      "items": [
       {
@@ -1085,87 +1960,23 @@
       "Someone may need to bring the platform back.",
       "Try keeping a lighter passenger available to help with return trips."
      ],
-     "vehicleKind": "platform"
+     "vehicleKind": "platform",
+     "fixed": true
     },
-    "after": "The platform settles on the far bank with everyone safe. A crystal rises from its rails.\n\nGrandma admires the platform. “Lovely. Does it come with a tap?”",
-    "authored": true,
     "generator": {
      "fixed": true
     },
-    "stateVersion": 2
-   },
-   {
-    "id": "unity",
-    "title": "The unity stone",
-    "story": "The walls echo your laughter, not scary noises.",
-    "reward": 1,
-    "puzzle": {
-     "type": "physical",
-     "prompt": "Make three shapes together. Hands or drawings work too.",
-     "tasks": [
-      "Make a triangle.",
-      "Make a star.",
-      "Make a heart."
-     ],
-     "hints": [
-      "Stay seated if you prefer. Small hand movements count.",
-      "Work together, or act both parts if you are playing alone."
-     ],
-     "solution": "Check each task when everyone has tried it."
-    },
-    "after": "The unity stone opens the last room.",
-    "authored": true,
-    "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "3:4",
-      "guide": "Oliver the ghost",
-      "instructionSequence": false
-     },
-     "solo": {
-      "namespace": "3:unity",
-      "kind": "poses",
-      "pool": [
-       "star",
-       "heart",
-       "mountain",
-       "butterfly",
-       "magician",
-       "robot"
-      ]
-     },
-     "variation": {
-      "family": "variety",
-      "kind": "letter",
-      "letters": [
-       "M",
-       "Y",
-       "T"
-      ],
-      "onlyPoses": true,
-      "namespace": "3:unity",
-      "tier": "Adventurer",
-      "level": 1
-     },
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "3:unity",
-      "tier": "Adventurer",
-      "guide": "Oliver the ghost"
-     }
-    }
+    "stateVersion": 1
    },
    {
     "id": "portal",
     "title": "The final portal",
-    "story": "Three portals appear. Oliver reads the escape instructions carved into the wall.\n\n“Please don’t choose the one that turns us into furniture!”",
+    "story": "Oliver reads the instructions carved into the wall. “Please don't choose the one that turns us into furniture!”\n\nYour four keys and three stones are glowing. One last choice will break the curse.",
+    "after": "Portal B swings open. Oliver’s family rushes through, carrying their favorite belongings.\n\n“Grandma! We don't need the bathtub!” cries Oliver.",
     "reward": 1,
+    "authored": true,
     "puzzle": {
-     "chapterTitle": "The final portal",
      "type": "choice",
-     "illustration": "portals",
-     "story": "Three portals appear. Oliver reads the escape instructions carved into the wall.\n\n“Please don’t choose the one that turns us into furniture!”",
      "prompt": "Which portal can free Oliver’s family?",
      "options": [
       "Portal A",
@@ -1175,6 +1986,12 @@
      "answers": [
       "Portal B"
      ],
+     "hints": [
+      "Find the portals that match the first clue.",
+      "Check those portals against the second clue."
+     ],
+     "solution": "Portal B",
+     "illustration": "portals",
      "portals": {
       "Portal A": [
        "Moon",
@@ -1193,21 +2010,19 @@
       "The safe portal has a diamond.",
       "The safe portal does not have a star."
      ],
+     "fixed": true,
      "activityHints": [
       "Find the portals that match the first clue.",
       "Check those portals against the second clue."
-     ],
-     "after": "Portal B swings open. Oliver’s family rushes through, carrying their favorite belongings.\n\n“Grandma! We don’t need the bathtub!” cries Oliver.",
-     "activityVersion": "reflection-a|3:portal",
-     "fixed": true
+     ]
     },
-    "after": "Portal B swings open. Oliver’s family rushes through, carrying their favorite belongings.\n\n“Grandma! We don’t need the bathtub!” cries Oliver.",
-    "authored": true,
     "generator": {
      "fixed": true
-    }
+    },
+    "stateVersion": 1
    }
-  ]
+  ],
+  "storySequence": true
  },
  {
   "id": 22,
@@ -2561,6 +3376,926 @@
  },
  {
   "id": 5,
+  "version": 2,
+  "title": "The Candy Kingdom",
+  "rating": "Adventurer",
+  "subtitle": "Six magical candies. One very lonely king.",
+  "icon": "🍭",
+  "color": "#be557c",
+  "guide": "Peppermint Pip",
+  "history": "Collected six Rainbow Candies, rescued Princess Sugar and twelve cookie villagers, and broke the Chocolate King’s curse.",
+  "ending": "The rainbow carries you to Princess Sugar. The last lock melts and she steps free! The twelve cookie villagers rush to the palace to celebrate.\n\nThe Chocolate King laughs for the first time in ages. His crown shines, and the curse breaks completely.\n\nProfessor Sourpants tries one last sour spell. POP! He turns into a grumpy little lemon.\n\n“I'm not sour!” he squeaks. “I'm just VERY disappointed!”\n\nLEGENDARY VICTORY — all six magical candies found, Princess Sugar and all twelve cookie villagers safe.",
+  "scenes": [
+   {
+    "id": "candies",
+    "title": "The red Rainbow Candy",
+    "story": "You step through a sugar gate into a kingdom of candy trees and chocolate rivers. Peppermint Pip runs up to you.\n\n“Professor Sourpants has cursed the Chocolate King’s crown! Princess Sugar and twelve cookie villagers are missing. Find six Rainbow Candies to reach them.”\n\nA red candy glows inside a castle lock.",
+    "after": "CLICK! The red Rainbow Candy drops into your hands.\n\n1 of 6 Rainbow Candies found. A secret passage leads into the royal pantry.",
+    "reward": 1,
+    "authored": true,
+    "puzzle": {
+     "type": "number",
+     "fixed": true,
+     "prompt": "Open the lock: 6 × 4 + 9 = ?",
+     "answer": 33,
+     "solution": "33",
+     "hints": [
+      "Multiply before adding.",
+      "Find 6 × 4 first, then add 9."
+     ],
+     "activityHints": [
+      "Multiply before adding.",
+      "Find 6 × 4 first, then add 9."
+     ]
+    },
+    "generator": {
+     "fixed": true,
+     "variants": [
+      {
+       "type": "number",
+       "fixed": true,
+       "prompt": "Open the lock: 6 × 4 + 9 = ?",
+       "answer": 33,
+       "solution": "33",
+       "hints": [
+        "Multiply before adding.",
+        "Find 6 × 4 first, then add 9."
+       ],
+       "activityHints": [
+        "Multiply before adding.",
+        "Find 6 × 4 first, then add 9."
+       ]
+      },
+      {
+       "type": "number",
+       "fixed": true,
+       "prompt": "Open the lock: 5 × 3 + 7 = ?",
+       "answer": 22,
+       "solution": "22",
+       "hints": [
+        "Multiply before adding.",
+        "Find 5 × 3 first, then add 7."
+       ],
+       "activityHints": [
+        "Multiply before adding.",
+        "Find 5 × 3 first, then add 7."
+       ]
+      },
+      {
+       "type": "number",
+       "fixed": true,
+       "prompt": "Open the lock: 4 × 7 + 6 = ?",
+       "answer": 34,
+       "solution": "34",
+       "hints": [
+        "Multiply before adding.",
+        "Find 4 × 7 first, then add 6."
+       ],
+       "activityHints": [
+        "Multiply before adding.",
+        "Find 4 × 7 first, then add 6."
+       ]
+      },
+      {
+       "type": "number",
+       "fixed": true,
+       "prompt": "Open the lock: 3 × 8 + 5 = ?",
+       "answer": 29,
+       "solution": "29",
+       "hints": [
+        "Multiply before adding.",
+        "Find 3 × 8 first, then add 5."
+       ],
+       "activityHints": [
+        "Multiply before adding.",
+        "Find 3 × 8 first, then add 5."
+       ]
+      },
+      {
+       "type": "number",
+       "fixed": true,
+       "prompt": "Open the lock: 6 × 3 + 8 = ?",
+       "answer": 26,
+       "solution": "26",
+       "hints": [
+        "Multiply before adding.",
+        "Find 6 × 3 first, then add 8."
+       ],
+       "activityHints": [
+        "Multiply before adding.",
+        "Find 6 × 3 first, then add 8."
+       ]
+      }
+     ]
+    },
+    "stateVersion": 1
+   },
+   {
+    "id": "memory",
+    "title": "The royal pantry",
+    "story": "The pantry door will open only for someone who remembers its twelve labels. Pip finds a shelf of jars. “Please don't eat the clues!”",
+    "after": "The pantry opens! Two more Rainbow Candies—a blue mint and a green jelly—are hidden behind the jars.\n\n3 of 6 Rainbow Candies found. Pip spots a diary with its pages mixed up.",
+    "reward": 1,
+    "authored": true,
+    "puzzle": {
+     "type": "memory",
+     "prompt": "Study all 12 objects in order. Hide them, then tap the cards in the same order. You can look again whenever you need to.",
+     "items": [
+      "apple",
+      "cake",
+      "pear",
+      "mint",
+      "plum",
+      "bun",
+      "lime",
+      "jam",
+      "fig",
+      "nut",
+      "tea",
+      "pie"
+     ],
+     "answer": [
+      "apple",
+      "cake",
+      "pear",
+      "mint",
+      "plum",
+      "bun",
+      "lime",
+      "jam",
+      "fig",
+      "nut",
+      "tea",
+      "pie"
+     ],
+     "options": [
+      "apple",
+      "cake",
+      "pear",
+      "mint",
+      "plum",
+      "bun",
+      "lime",
+      "jam",
+      "fig",
+      "nut",
+      "tea",
+      "pie"
+     ],
+     "hints": [
+      "Make little groups of three or four objects in your mind.",
+      "Picture the objects together in a silly story, then try again."
+     ],
+     "solution": "apple, cake, pear, mint, plum, bun, lime, jam, fig, nut, tea, pie",
+     "fixed": true,
+     "activityHints": [
+      "Make little groups of three or four objects in your mind.",
+      "Picture the objects together in a silly story, then try again."
+     ]
+    },
+    "generator": {
+     "fixed": true,
+     "variants": [
+      {
+       "type": "memory",
+       "prompt": "Study all 12 objects in order. Hide them, then tap the cards in the same order. You can look again whenever you need to.",
+       "items": [
+        "apple",
+        "cake",
+        "pear",
+        "mint",
+        "plum",
+        "bun",
+        "lime",
+        "jam",
+        "fig",
+        "nut",
+        "tea",
+        "pie"
+       ],
+       "answer": [
+        "apple",
+        "cake",
+        "pear",
+        "mint",
+        "plum",
+        "bun",
+        "lime",
+        "jam",
+        "fig",
+        "nut",
+        "tea",
+        "pie"
+       ],
+       "options": [
+        "apple",
+        "cake",
+        "pear",
+        "mint",
+        "plum",
+        "bun",
+        "lime",
+        "jam",
+        "fig",
+        "nut",
+        "tea",
+        "pie"
+       ],
+       "hints": [
+        "Make little groups of three or four objects in your mind.",
+        "Picture the objects together in a silly story, then try again."
+       ],
+       "solution": "apple, cake, pear, mint, plum, bun, lime, jam, fig, nut, tea, pie",
+       "fixed": true,
+       "activityHints": [
+        "Make little groups of three or four objects in your mind.",
+        "Picture the objects together in a silly story, then try again."
+       ]
+      },
+      {
+       "type": "memory",
+       "prompt": "Study all 12 objects in order. Hide them, then tap the cards in the same order. You can look again whenever you need to.",
+       "items": [
+        "tea",
+        "mint",
+        "apple",
+        "pear",
+        "jam",
+        "pie",
+        "cake",
+        "nut",
+        "bun",
+        "plum",
+        "lime",
+        "fig"
+       ],
+       "answer": [
+        "tea",
+        "mint",
+        "apple",
+        "pear",
+        "jam",
+        "pie",
+        "cake",
+        "nut",
+        "bun",
+        "plum",
+        "lime",
+        "fig"
+       ],
+       "options": [
+        "apple",
+        "cake",
+        "pear",
+        "mint",
+        "plum",
+        "bun",
+        "lime",
+        "jam",
+        "fig",
+        "nut",
+        "tea",
+        "pie"
+       ],
+       "hints": [
+        "Make little groups of three or four objects in your mind.",
+        "Picture the objects together in a silly story, then try again."
+       ],
+       "solution": "tea, mint, apple, pear, jam, pie, cake, nut, bun, plum, lime, fig",
+       "fixed": true,
+       "activityHints": [
+        "Make little groups of three or four objects in your mind.",
+        "Picture the objects together in a silly story, then try again."
+       ]
+      },
+      {
+       "type": "memory",
+       "prompt": "Study all 12 objects in order. Hide them, then tap the cards in the same order. You can look again whenever you need to.",
+       "items": [
+        "jam",
+        "nut",
+        "apple",
+        "lime",
+        "mint",
+        "pear",
+        "pie",
+        "tea",
+        "plum",
+        "bun",
+        "cake",
+        "fig"
+       ],
+       "answer": [
+        "jam",
+        "nut",
+        "apple",
+        "lime",
+        "mint",
+        "pear",
+        "pie",
+        "tea",
+        "plum",
+        "bun",
+        "cake",
+        "fig"
+       ],
+       "options": [
+        "apple",
+        "cake",
+        "pear",
+        "mint",
+        "plum",
+        "bun",
+        "lime",
+        "jam",
+        "fig",
+        "nut",
+        "tea",
+        "pie"
+       ],
+       "hints": [
+        "Make little groups of three or four objects in your mind.",
+        "Picture the objects together in a silly story, then try again."
+       ],
+       "solution": "jam, nut, apple, lime, mint, pear, pie, tea, plum, bun, cake, fig",
+       "fixed": true,
+       "activityHints": [
+        "Make little groups of three or four objects in your mind.",
+        "Picture the objects together in a silly story, then try again."
+       ]
+      },
+      {
+       "type": "memory",
+       "prompt": "Study all 12 objects in order. Hide them, then tap the cards in the same order. You can look again whenever you need to.",
+       "items": [
+        "tea",
+        "cake",
+        "nut",
+        "mint",
+        "pie",
+        "lime",
+        "fig",
+        "bun",
+        "jam",
+        "pear",
+        "plum",
+        "apple"
+       ],
+       "answer": [
+        "tea",
+        "cake",
+        "nut",
+        "mint",
+        "pie",
+        "lime",
+        "fig",
+        "bun",
+        "jam",
+        "pear",
+        "plum",
+        "apple"
+       ],
+       "options": [
+        "apple",
+        "cake",
+        "pear",
+        "mint",
+        "plum",
+        "bun",
+        "lime",
+        "jam",
+        "fig",
+        "nut",
+        "tea",
+        "pie"
+       ],
+       "hints": [
+        "Make little groups of three or four objects in your mind.",
+        "Picture the objects together in a silly story, then try again."
+       ],
+       "solution": "tea, cake, nut, mint, pie, lime, fig, bun, jam, pear, plum, apple",
+       "fixed": true,
+       "activityHints": [
+        "Make little groups of three or four objects in your mind.",
+        "Picture the objects together in a silly story, then try again."
+       ]
+      },
+      {
+       "type": "memory",
+       "prompt": "Study all 12 objects in order. Hide them, then tap the cards in the same order. You can look again whenever you need to.",
+       "items": [
+        "pie",
+        "bun",
+        "tea",
+        "plum",
+        "fig",
+        "nut",
+        "lime",
+        "pear",
+        "apple",
+        "jam",
+        "cake",
+        "mint"
+       ],
+       "answer": [
+        "pie",
+        "bun",
+        "tea",
+        "plum",
+        "fig",
+        "nut",
+        "lime",
+        "pear",
+        "apple",
+        "jam",
+        "cake",
+        "mint"
+       ],
+       "options": [
+        "apple",
+        "cake",
+        "pear",
+        "mint",
+        "plum",
+        "bun",
+        "lime",
+        "jam",
+        "fig",
+        "nut",
+        "tea",
+        "pie"
+       ],
+       "hints": [
+        "Make little groups of three or four objects in your mind.",
+        "Picture the objects together in a silly story, then try again."
+       ],
+       "solution": "pie, bun, tea, plum, fig, nut, lime, pear, apple, jam, cake, mint",
+       "fixed": true,
+       "activityHints": [
+        "Make little groups of three or four objects in your mind.",
+        "Picture the objects together in a silly story, then try again."
+       ]
+      },
+      {
+       "type": "memory",
+       "prompt": "Study all 12 objects in order. Hide them, then tap the cards in the same order. You can look again whenever you need to.",
+       "items": [
+        "pie",
+        "jam",
+        "mint",
+        "tea",
+        "pear",
+        "lime",
+        "cake",
+        "plum",
+        "apple",
+        "nut",
+        "fig",
+        "bun"
+       ],
+       "answer": [
+        "pie",
+        "jam",
+        "mint",
+        "tea",
+        "pear",
+        "lime",
+        "cake",
+        "plum",
+        "apple",
+        "nut",
+        "fig",
+        "bun"
+       ],
+       "options": [
+        "apple",
+        "cake",
+        "pear",
+        "mint",
+        "plum",
+        "bun",
+        "lime",
+        "jam",
+        "fig",
+        "nut",
+        "tea",
+        "pie"
+       ],
+       "hints": [
+        "Make little groups of three or four objects in your mind.",
+        "Picture the objects together in a silly story, then try again."
+       ],
+       "solution": "pie, jam, mint, tea, pear, lime, cake, plum, apple, nut, fig, bun",
+       "fixed": true,
+       "activityHints": [
+        "Make little groups of three or four objects in your mind.",
+        "Picture the objects together in a silly story, then try again."
+       ]
+      }
+     ]
+    },
+    "stateVersion": 1
+   },
+   {
+    "id": "diary",
+    "title": "The mixed-up royal diary",
+    "story": "Four loose pages tumble out of the royal diary. “Someone has scrambled the king’s memories!” says Pip.",
+    "after": "The pages glow, revealing a yellow lemon drop.\n\n4 of 6 Rainbow Candies found. The diary also reveals that the king’s birthday guests never arrived. A trail of cookie crumbs leads onward.",
+    "reward": 1,
+    "authored": true,
+    "puzzle": {
+     "type": "sequence",
+     "prompt": "Put the diary pages in time order, from earliest to latest.",
+     "options": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "answer": [
+      "B",
+      "D",
+      "C",
+      "A"
+     ],
+     "solution": "B, D, C, A",
+     "factClues": [
+      "A — After waiting all evening, the king put his untouched cake away.",
+      "B — The royal baker finished making the birthday cake.",
+      "C — The king waited for guests after the invitations went out.",
+      "D — Once the cake was ready, the invitations went out."
+     ],
+     "hints": [
+      "Look for what had to happen before the invitations were sent.",
+      "The king waited for guests after the invitations went out. What happened after the wait?"
+     ],
+     "fixed": true,
+     "activityHints": [
+      "Look for what had to happen before the invitations were sent.",
+      "The king waited for guests after the invitations went out. What happened after the wait?"
+     ]
+    },
+    "generator": {
+     "fixed": true
+    },
+    "stateVersion": 1
+   },
+   {
+    "id": "silent-cookie",
+    "title": "The silent cookie challenge",
+    "story": "A tiny cookie guard blocks the passage. “Sourpants enchanted the floor. Talking makes it squeak!”\n\nThe guard holds up an orange candy. Show that your team can communicate quietly.",
+    "after": "The guard giggles silently and hands you the orange twist.\n\n5 of 6 Rainbow Candies found. From behind three doors you hear twelve cookie villagers calling for help.",
+    "reward": 1,
+    "authored": true,
+    "puzzle": {
+     "type": "physical",
+     "prompt": "Complete the silent cookie challenge without speaking.",
+     "tasks": [
+      "Silently pretend to mix cookie dough and shape one cookie.",
+      "Use gestures to show a teammate which cookie shape you made. Alone? Draw the shape, then act it out.",
+      "Silently pretend to share cookies with everyone."
+     ],
+     "hints": [
+      "Try circles, stars or hearts.",
+      "Point, draw or gesture instead of speaking."
+     ],
+     "solution": "Try each activity, then check its box.",
+     "fixed": true,
+     "activityHints": [
+      "Try circles, stars or hearts.",
+      "Point, draw or gesture instead of speaking."
+     ]
+    },
+    "generator": {
+     "fixed": true
+    },
+    "stateVersion": 1
+   },
+   {
+    "id": "rescue",
+    "title": "The twelve missing villagers",
+    "story": "Four cookie villagers are trapped in each of three rooms. Pip finds three keys: Star, Heart and Moon. The room doors have been scrambled by Sourpants’ magic. Place each key in the right lock to free everyone.",
+    "after": "The three doors spring open, and all twelve cookie villagers hurry out! They give you the last Rainbow Candy: a purple jellybean.\n\n6 of 6 Rainbow Candies found. 12 of 12 villagers safe.\n\nA villager whispers, “Princess Sugar is beyond the rainbow bridge. The king hasn’t smiled since Sourpants spoiled his birthday.”",
+    "reward": 1,
+    "authored": true,
+    "puzzle": {
+     "type": "small-assignment",
+     "activityVersion": 1,
+     "layout": "slots",
+     "spaceLayout": "row",
+     "pieces": [
+      {
+       "id": "star",
+       "label": "Star",
+       "icon": "⭐"
+      },
+      {
+       "id": "heart",
+       "label": "Heart",
+       "icon": "💗"
+      },
+      {
+       "id": "moon",
+       "label": "Moon",
+       "icon": "🌙"
+      }
+     ],
+     "spaces": [
+      "Room 1",
+      "Room 2",
+      "Room 3"
+     ],
+     "answer": [
+      "moon",
+      "star",
+      "heart"
+     ],
+     "prompt": "Use the clues to put one key at each room.",
+     "factClues": [
+      "The Star key opens the middle room.",
+      "The Heart key opens a room to the right of the Moon key."
+     ],
+     "placementInstruction": "Choose a key, then tap a room. Rooms are numbered from left to right.",
+     "activityHints": [
+      "Place the key whose exact room you know first.",
+      "There are two rooms left. Which key must be farther right?"
+     ],
+     "paletteHeading": "Keys",
+     "paletteLabel": "Choose a key",
+     "spacesHeading": "Rooms, left to right",
+     "placementTarget": "a room",
+     "fixed": true
+    },
+    "generator": {
+     "fixed": true
+    },
+    "stateVersion": 1
+   },
+   {
+    "id": "party",
+    "title": "The Chocolate King’s birthday",
+    "story": "At the palace, the Chocolate King sits alone. His crown is dark, and a tiny birthday cake has one unlit candle.\n\n“Everyone ran away,” he sighs. “Even my birthday has been cursed.” Pip realizes the crown feeds on the king’s loneliness. Six magical candies are not enough on their own.\n\nLet's make him a birthday party he will remember!",
+    "after": "The king laughs and blows out his imaginary candles. His crown lights up, and the six candies float into the air.\n\n“Thank you!” he says. “Now the bridge can wake up. Princess Sugar is waiting!”",
+    "reward": 1,
+    "authored": true,
+    "puzzle": {
+     "type": "physical",
+     "prompt": "Throw the Chocolate King a pretend birthday party. Make up your own ideas!",
+     "tasks": [
+      "Pretend to make or draw a birthday cake for the king.",
+      "Sing, say or draw a birthday greeting. You may invent a silly birthday song.",
+      "Invite the king and everyone on your team to join the party. Playing alone? Give each pretend guest a welcome."
+     ],
+     "hints": [
+      "Any cake shape, greeting or song is fine. Make it yours.",
+      "Think of one thing that would make the king feel included."
+     ],
+     "solution": "Try each activity, then check its box.",
+     "fixed": true,
+     "activityHints": [
+      "Any cake shape, greeting or song is fine. Make it yours.",
+      "Think of one thing that would make the king feel included."
+     ]
+    },
+    "generator": {
+     "fixed": true
+    },
+    "stateVersion": 1
+   },
+   {
+    "id": "rainbow",
+    "title": "The rainbow bridge",
+    "story": "Professor Sourpants blocks the bridge. “Nobody shall cross my perfectly sour rainbow!”\n\nThe six magical candies float beside six empty lights. Pip finds a royal recipe telling you where to place each color.",
+    "after": "The six lights blaze in the right order. The bridge carries you toward Princess Sugar. Professor Sourpants waves his wand wildly, but the rainbow is already stronger than his curse.",
+    "reward": 1,
+    "authored": true,
+    "puzzle": {
+     "type": "sequence",
+     "prompt": "Tap all six colors in the correct order to light the bridge.",
+     "options": [
+      "Orange",
+      "Blue",
+      "Green",
+      "Red",
+      "Yellow",
+      "Purple"
+     ],
+     "answer": [
+      "Orange",
+      "Blue",
+      "Green",
+      "Red",
+      "Yellow",
+      "Purple"
+     ],
+     "optionLabels": {
+      "Orange": "🟠 Orange",
+      "Blue": "🔵 Blue",
+      "Green": "🟢 Green",
+      "Red": "🔴 Red",
+      "Yellow": "🟡 Yellow",
+      "Purple": "🟣 Purple"
+     },
+     "factClues": [
+      "Orange is first. Blue comes immediately after Orange.",
+      "Green comes immediately before Red.",
+      "Yellow comes immediately before Purple. Purple is last."
+     ],
+     "hints": [
+      "Place the first pair and the last pair.",
+      "Fit the remaining pair into the middle."
+     ],
+     "solution": "Orange, Blue, Green, Red, Yellow, Purple",
+     "fixed": true,
+     "activityHints": [
+      "Place the first pair and the last pair.",
+      "Fit the remaining pair into the middle."
+     ]
+    },
+    "generator": {
+     "fixed": true,
+     "variants": [
+      {
+       "type": "sequence",
+       "prompt": "Tap all six colors in the correct order to light the bridge.",
+       "options": [
+        "Orange",
+        "Blue",
+        "Green",
+        "Red",
+        "Yellow",
+        "Purple"
+       ],
+       "answer": [
+        "Orange",
+        "Blue",
+        "Green",
+        "Red",
+        "Yellow",
+        "Purple"
+       ],
+       "optionLabels": {
+        "Orange": "🟠 Orange",
+        "Blue": "🔵 Blue",
+        "Green": "🟢 Green",
+        "Red": "🔴 Red",
+        "Yellow": "🟡 Yellow",
+        "Purple": "🟣 Purple"
+       },
+       "factClues": [
+        "Orange is first. Blue comes immediately after Orange.",
+        "Green comes immediately before Red.",
+        "Yellow comes immediately before Purple. Purple is last."
+       ],
+       "hints": [
+        "Place the first pair and the last pair.",
+        "Fit the remaining pair into the middle."
+       ],
+       "solution": "Orange, Blue, Green, Red, Yellow, Purple",
+       "fixed": true,
+       "activityHints": [
+        "Place the first pair and the last pair.",
+        "Fit the remaining pair into the middle."
+       ]
+      },
+      {
+       "type": "sequence",
+       "prompt": "Tap all six colors in the correct order to light the bridge.",
+       "options": [
+        "Orange",
+        "Blue",
+        "Green",
+        "Red",
+        "Yellow",
+        "Purple"
+       ],
+       "answer": [
+        "Blue",
+        "Yellow",
+        "Red",
+        "Purple",
+        "Orange",
+        "Green"
+       ],
+       "optionLabels": {
+        "Orange": "🟠 Orange",
+        "Blue": "🔵 Blue",
+        "Green": "🟢 Green",
+        "Red": "🔴 Red",
+        "Yellow": "🟡 Yellow",
+        "Purple": "🟣 Purple"
+       },
+       "factClues": [
+        "Blue is first. Yellow comes immediately after Blue.",
+        "Red comes immediately before Purple.",
+        "Orange comes immediately before Green. Green is last."
+       ],
+       "hints": [
+        "Place the first pair and the last pair.",
+        "Fit the remaining pair into the middle."
+       ],
+       "solution": "Blue, Yellow, Red, Purple, Orange, Green",
+       "fixed": true,
+       "activityHints": [
+        "Place the first pair and the last pair.",
+        "Fit the remaining pair into the middle."
+       ]
+      },
+      {
+       "type": "sequence",
+       "prompt": "Tap all six colors in the correct order to light the bridge.",
+       "options": [
+        "Orange",
+        "Blue",
+        "Green",
+        "Red",
+        "Yellow",
+        "Purple"
+       ],
+       "answer": [
+        "Green",
+        "Orange",
+        "Purple",
+        "Blue",
+        "Red",
+        "Yellow"
+       ],
+       "optionLabels": {
+        "Orange": "🟠 Orange",
+        "Blue": "🔵 Blue",
+        "Green": "🟢 Green",
+        "Red": "🔴 Red",
+        "Yellow": "🟡 Yellow",
+        "Purple": "🟣 Purple"
+       },
+       "factClues": [
+        "Green is first. Orange comes immediately after Green.",
+        "Purple comes immediately before Blue.",
+        "Red comes immediately before Yellow. Yellow is last."
+       ],
+       "hints": [
+        "Place the first pair and the last pair.",
+        "Fit the remaining pair into the middle."
+       ],
+       "solution": "Green, Orange, Purple, Blue, Red, Yellow",
+       "fixed": true,
+       "activityHints": [
+        "Place the first pair and the last pair.",
+        "Fit the remaining pair into the middle."
+       ]
+      },
+      {
+       "type": "sequence",
+       "prompt": "Tap all six colors in the correct order to light the bridge.",
+       "options": [
+        "Orange",
+        "Blue",
+        "Green",
+        "Red",
+        "Yellow",
+        "Purple"
+       ],
+       "answer": [
+        "Yellow",
+        "Purple",
+        "Orange",
+        "Green",
+        "Blue",
+        "Red"
+       ],
+       "optionLabels": {
+        "Orange": "🟠 Orange",
+        "Blue": "🔵 Blue",
+        "Green": "🟢 Green",
+        "Red": "🔴 Red",
+        "Yellow": "🟡 Yellow",
+        "Purple": "🟣 Purple"
+       },
+       "factClues": [
+        "Yellow is first. Purple comes immediately after Yellow.",
+        "Orange comes immediately before Green.",
+        "Blue comes immediately before Red. Red is last."
+       ],
+       "hints": [
+        "Place the first pair and the last pair.",
+        "Fit the remaining pair into the middle."
+       ],
+       "solution": "Yellow, Purple, Orange, Green, Blue, Red",
+       "fixed": true,
+       "activityHints": [
+        "Place the first pair and the last pair.",
+        "Fit the remaining pair into the middle."
+       ]
+      }
+     ]
+    },
+    "stateVersion": 1
+   }
+  ],
+  "storySequence": true
+ },
+ {
+  "id": 43,
   "rating": "Adventurer",
   "title": "The Gingerbread Army",
   "subtitle": "Stop an army of mischievous cookies before they eat the kingdom.",

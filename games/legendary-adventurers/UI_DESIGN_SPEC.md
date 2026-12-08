@@ -102,3 +102,11 @@ Simplicity is a product requirement.
 - Validate uniqueness across all 169 chapters in `scripts/audit_adventurer_diversity.cjs` by explicitly enumerating every fixed base plus all authored variants and sampling Explorer + Challenge modes across at least 13 deterministic seeds (`3 + 10`), separating **raw exact duplicates**, **normalized structural deduction duplicates**, and **non-fixed generator-pool collisions**. Zero unaddressed exact duplicates or generator-pool collisions are allowed; approved classic-preserved or domain-distinct close relatives (e.g., distinct jug capacities, separate clue mechanics, disjoint charades letter pools) are documented in `approvedCloseRelatives`.
 
 
+
+
+### Family admin profiles
+- Entry is the quiet `Admin code` action inside collapsed home Help only. The four-digit client-side lock is a convenience, not authentication; no cloud sync or automatic imports.
+- Use the shared dialog, secondary-button and confirmation styles. Keep exact permanent names naturally wrapped. Color only `.profile-name.is-admin` dark gold; no additional avatar, crown, badge, label or account roster. Guest treatment remains unchanged.
+- Hide inactive associated accounts in the player picker. A verified association chooser labels locked slots neutrally without exposing saved progress; guest replacement requires confirmation and one local recovery record.
+- Only active admins see Import progress and Manual override. Guard handlers and pending async/confirmation callbacks as well as visibility. Keep guest export and ordinary self-reset.
+- Put admin `Reset all progress` at the bottom of Manual override, using the shared fresh-progress replacement primitive. It affects only the effective active account key and retains identity/association. Export/import is explicit browser-to-browser replacement, never synchronization.

@@ -143,7 +143,7 @@ class RestorationBatch1UI(unittest.TestCase):
         expect(p.locator('#completionAdventure')).to_have_text('🏝️ Survival Island')
         expect(p.locator('#completionStars')).to_have_text('★ 5 / 5')
         expect(p.locator('#completionStory')).to_contain_text('THE DRAGON RIDERS!')
-        expect(p.locator('#maxStars')).to_have_text('178')
+        expect(p.locator('#maxStars')).to_have_text('181')
         p.reload()
         expect(p.locator('#completionStars')).to_have_text('★ 5 / 5')
         p.locator('#completionReplay').tap()
@@ -460,7 +460,7 @@ class RestorationBatch1UI(unittest.TestCase):
         # Catalog adjacency (Candy Kingdom ID 5 followed by Gingerbread ID 43) and unrelated adventure navigation
         p.goto(self.base + '#map')
         ids = p.locator('.world-card').evaluate_all('ns=>ns.map(n=>Number(n.dataset.adventureId))')
-        self.assertEqual(len(ids), 37)
+        self.assertEqual(len(ids), 35)
         self.assertEqual(ids.index(43), ids.index(5) + 1)
         p.locator('[data-adventure-id="43"]').click()
         expect(p.locator('#campaignName')).to_have_text('The Gingerbread Army')

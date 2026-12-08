@@ -1,20 +1,15 @@
 """Mobile Chromium/WebKit checks run in GitHub Actions; no production test hooks."""
-import functools
-import http.server
 import json
 import os
 from pathlib import Path
-import threading
 import unittest
-from playwright.sync_api import sync_playwright, expect
+from playwright.sync_api import expect
+from browser_runtime import BrowserRuntime
 
 
 ROOT = Path(__file__).resolve().parents[2]
 PLANS=json.loads((ROOT/'tests/legendary-adventurers/solution-actions.json').read_text())
 ACTIONS = {'rune-floor':['cell-0'], 'ghost-mirror':['tool-A','cell-0'], 'lava-crossing':['down'], 'robot-rescue':['left'], 'carpet-clues':['pick-leaf'], 'sky-castle':['cell-0'], 'goblin-market':['trade-0'], 'dragon-scale':['plus'], 'carnival-parade':['pick-Cat'], 'color-cauldron':['tool-blue','cell-0'], 'star-chart':['cell-0'], 'clock-portal':['time-60'], 'frost-fold':['cell-0'], 'ghost-swap':['pick-Bat'], 'tower-network':['node-0'], 'stone-bridge':['stone-0'], 'patrol-clock':['station-B'], 'temple-blocks':['cube-plus'], 'creature-gates':['creature-0'], 'dragon-trade':['trade-0'], 'crystal-reactor':['crystal-0'], 'rune-security':['cell-1'], 'map-forgery':['map-A'], 'kingdom-split':['cell-0']}
-
-class QuietHandler(http.server.SimpleHTTPRequestHandler):
-    def log_message(self,*args): pass
 
 def settle_layout(page):
     page.evaluate('()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)))')
@@ -22,15 +17,13 @@ def settle_layout(page):
 class BonusMobileTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(QuietHandler,directory=ROOT))
-        threading.Thread(target=cls.server.serve_forever,daemon=True).start()
-        cls.base=f'http://127.0.0.1:{cls.server.server_port}/games/legendary-adventurers/'
-        cls.pw=sync_playwright().start()
-        cls.browser=getattr(cls.pw,os.environ.get('GAME_BROWSER','chromium')).launch(headless=True)
+        cls._runtime,cls._owns_runtime=BrowserRuntime.acquire()
+        cls.server=cls._runtime.server;cls.base=cls._runtime.base
+        cls.pw=cls._runtime.pw;cls.browser=cls._runtime.browser
 
     @classmethod
     def tearDownClass(cls):
-        cls.browser.close();cls.pw.stop();cls.server.shutdown();cls.server.server_close()
+        if cls._owns_runtime:cls._runtime.close()
 
     def setUp(self):
         self.context=self.browser.new_context(viewport={'width':390,'height':844},has_touch=True)

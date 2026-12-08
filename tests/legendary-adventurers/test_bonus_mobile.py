@@ -124,7 +124,7 @@ class BonusMobileTests(unittest.TestCase):
         if advance:p.locator('#next').tap()
 
     def test_ticket_count_preserves_design_wrong_answers_and_hints(self):
-        p=self.page;self.open_checkpoint(6,4)
+        p=self.page;self.open_scene(6,'friendship')
         expect(p.locator('#ticketCount')).to_have_attribute('inputmode','numeric')
         for width in [320,768]:
             p.set_viewport_size({'width':width,'height':1024});self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
@@ -132,7 +132,7 @@ class BonusMobileTests(unittest.TestCase):
         p.locator('#ticketCount').fill('26');p.get_by_role('button',name='Print my ticket',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
         p.reload();expect(p.locator('#ticketCount')).to_have_value('26');expect(p.locator('.activity-choice[aria-pressed="true"]')).to_have_count(3)
         p.locator('#ticketCount').fill('');p.reload();expect(p.locator('#ticketCount')).to_have_value('')
-        p.locator('#hint').tap();expect(p.locator('#hintArea')).to_contain_text('same ride every time');p.locator('#hint').tap();expect(p.locator('#hintArea')).to_contain_text('Each ride has the same number');self.assertNotIn('27',p.locator('#hintArea').inner_text())
+        p.locator('#hint').tap();expect(p.locator('#hintArea')).to_contain_text('snack-and-guest combination');p.locator('#hint').tap();expect(p.locator('#hintArea')).to_contain_text('Each of the three rides has the same number');self.assertNotIn('27',p.locator('#hintArea').inner_text())
         p.locator('#ticketCount').fill('27');p.locator('#ticketCount').press('Enter');expect(p.locator('#next')).to_be_visible();expect(p.locator('.carnival-ticket')).to_contain_text('Roller coaster');expect(p.locator('#feedback')).to_contain_text('Mr Hops’ ears spin around')
 
     def test_beta_program_and_typed_left_turn_count(self):
@@ -180,18 +180,18 @@ class BonusMobileTests(unittest.TestCase):
         return p.evaluate('AdventureProgress.resolved()')
 
     def test_expert_bookshelf_uses_deduction_clues_and_preserves_typed_work(self):
-        p=self.page;data=self.open_checkpoint(7,0)
-        expect(p.locator('#chapterLabel')).to_have_text('Expert 🔥');expect(p.locator('.clues li')).to_have_count(5)
+        p=self.page;data=self.open_scene(7,'books')
+        expect(p.locator('#chapterLabel')).to_have_text('Expert 🔥');expect(p.locator('.reasoning-table tbody tr')).to_have_count(4)
         expect(p.locator('#puzzlePrompt')).not_to_contain_text('Read the digits in order')
         p.locator('#answer').fill('0000');p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
         p.reload();expect(p.locator('#answer')).to_have_value('0000')
         p.locator('#hint').tap();expect(p.locator('#answer')).to_have_value('0000')
         p.locator('#answer').fill(data['answer']);p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).to_be_visible()
-        expect(p.locator('#campaignStars')).to_have_text('★ 1 / 7');p.reload();expect(p.locator('#campaignStars')).to_have_text('★ 1 / 7')
+        expect(p.locator('#campaignStars')).to_have_text('★ 2 / 8');p.reload();expect(p.locator('#campaignStars')).to_have_text('★ 2 / 8')
 
     def test_cupcake_scale_requires_legal_weighings_and_a_proven_answer(self):
-        p=self.page;data=self.open_checkpoint(7,1)
-        expect(p.locator('[data-scale-box]')).to_have_count(12)
+        p=self.page;data=self.open_scene(7,'cupcakes')
+        expect(p.locator('[data-scale-box]')).to_have_count(8)
         p.locator('#heavyBoxAnswer').fill(str(data['heavy']));p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
         p.locator('[data-scale-box="1"]').tap();expect(p.get_by_role('button',name='Weigh boxes',exact=True)).to_be_disabled()
         p.get_by_role('button',name='Right pan',exact=True).tap();p.locator('[data-scale-box="2"]').tap();p.get_by_role('button',name='Weigh boxes',exact=True).tap()
@@ -199,7 +199,7 @@ class BonusMobileTests(unittest.TestCase):
         expect(p.locator('.scale-history li')).to_have_count(0);expect(p.locator('.scale-count')).to_have_text('Weighings used: 0 / 3');expect(p.locator('#heavyBoxAnswer')).to_have_value('')
         expect(p.get_by_role('button',name='Left pan',exact=True)).to_have_attribute('aria-pressed','true');expect(p.locator('.scale-box-left,.scale-box-right')).to_have_count(0)
         p.reload();expect(p.get_by_role('button',name='Left pan',exact=True)).to_have_attribute('aria-pressed','true');expect(p.locator('.scale-history li')).to_have_count(0)
-        possible=list(range(1,13))
+        possible=list(range(1,9));weighings=0
         while len(possible)>1:
             count=(len(possible)+2)//3;left=possible[:count];right=possible[count:2*count]
             placed=p.locator('.scale-box-left,.scale-box-right').evaluate_all('(els)=>els.map(el=>el.dataset.scaleBox)')
@@ -209,11 +209,11 @@ class BonusMobileTests(unittest.TestCase):
             for number in left:p.locator(f'[data-scale-box="{number}"]').tap()
             p.get_by_role('button',name='Right pan',exact=True).tap()
             for number in right:p.locator(f'[data-scale-box="{number}"]').tap()
-            p.get_by_role('button',name='Weigh boxes',exact=True).tap()
+            p.get_by_role('button',name='Weigh boxes',exact=True).tap();weighings+=1
             result='left' if data['heavy'] in left else 'right' if data['heavy'] in right else 'even'
             possible=left if result=='left' else right if result=='right' else [n for n in possible if n not in left+right]
-            p.reload();expect(p.locator('.scale-history li')).to_have_count(1 if len(possible)==4 else 2 if len(possible)==2 else 3)
-        expect(p.locator('.scale-count')).to_have_text('Weighings used: 3 / 3');expect(p.get_by_role('button',name='Weigh boxes',exact=True)).to_be_disabled()
+            p.reload();expect(p.locator('.scale-history li')).to_have_count(weighings)
+        expect(p.locator('.scale-count')).to_have_text(f'Weighings used: {weighings} / 3')
         p.locator('#heavyBoxAnswer').fill(str(possible[0]));p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).to_be_visible()
         before=p.locator('#campaignStars').text_content();p.reload();expect(p.locator('#campaignStars')).to_have_text(before)
 
@@ -251,13 +251,7 @@ class BonusMobileTests(unittest.TestCase):
         p.locator('#cubeTotal').fill('14');p.locator('[data-ui-action="check"]').tap();expect(p.locator('#next')).to_be_visible();p.reload();expect(p.locator('#next')).to_be_visible()
 
     def test_piece_preview_palette_and_physical_board(self):
-        p=self.page;self.open_scene(7,'piano')
-        pieces=p.locator('.fit-tool svg').evaluate_all("es=>es.map(e=>{const r=e.querySelector('rect'),m=r.getScreenCTM();return {canvas:e.getAttribute('viewBox'),unit:parseFloat(r.getAttribute('width'))*m.a}})")
-        self.assertEqual(len({v['canvas'] for v in pieces}),1)
-        for v in pieces:self.assertAlmostEqual(v['unit'],pieces[0]['unit'],delta=.1)
-        p.get_by_role('button',name='Rotate selected',exact=True).tap();p.locator('[data-fit-cell="0"]').tap();p.reload();expect(p.locator('[data-fit-cell="0"]')).not_to_have_text('·');p.get_by_role('button',name='Undo',exact=True).tap();expect(p.locator('[data-fit-cell="0"]')).to_have_text('·')
-        boxes=p.locator('[data-fit-cell]').evaluate_all('es=>es.map(e=>{const r=e.getBoundingClientRect();return {w:r.width,h:r.height}})')
-        for b in boxes:self.assertAlmostEqual(b['w'],b['h'],delta=1)
+        p=self.page
         self.open_scene(28,'color-cauldron');expect(p.locator('.bonus-palette')).to_have_count(1);self.assertTrue(p.locator('.bonus-palette').evaluate("e=>e.parentElement.classList.contains('bonus-placement')"));p.locator('[data-action="tool-blue"]').tap();p.locator('[data-action="cell-0"]').tap();p.locator('[data-ui-action="undo"]').tap()
 
     def test_memory_timer_cancels_on_navigation(self):

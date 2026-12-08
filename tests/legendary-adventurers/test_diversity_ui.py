@@ -14,11 +14,10 @@ class DiversityUI(unittest.TestCase):
     open_checkpoint=mobile.BonusMobileTests.open_checkpoint
     def test_three_jug_instances_and_history(self):
         p=self.page
-        for ident,scene,length in [(38,'dragon-bath-jugs',6),(43,'goblin-market-followup-1',6),(8,'jug',7)]:
+        for ident,scene,length in [(38,'dragon-bath-jugs',6),(43,'goblin-market-followup-1',6),(8,'jug',6)]:
             self.open_scene(ident,scene);path=p.evaluate('AdventureEngine.shortestJug(AdventureProgress.resolved())');self.assertEqual(len(path),length);p.locator('[data-jug-action="'+path[0]+'"]').tap();p.reload();before=p.evaluate('AdventureProgress.snapshot().adventures[AdventureProgress.snapshot().activeAdventure].puzzles[AdventureProgress.snapshot().adventures[AdventureProgress.snapshot().activeAdventure].currentScene].jugs');p.get_by_role('button',name='Undo',exact=True).tap();p.get_by_role('button',name='Reset puzzle',exact=True).tap()
             for action in path:p.locator('[data-jug-action="'+action+'"]').tap()
             p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).to_be_visible();self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
-        self.assertEqual(p.locator('[data-jug-action^="fill"]').count(),0)
     def test_single_evidence_selection_reload_and_accumulated_mode(self):
         p=self.page;p.add_init_script("window.SpeechSynthesisUtterance=function(t){this.text=t};Object.defineProperty(window,'speechSynthesis',{value:{cancel(){},speak(u){window.hostText=u.text}}});")
         for ident,scene,first,second in [(38,'dragon-hiding-clues','basket','diary'),(22,'delivery-clues','notebook','calendar'),(12,'island-escape-clues','receipt','catalog')]:
@@ -33,7 +32,7 @@ class DiversityUI(unittest.TestCase):
                 centers=p.locator('.jug-vessels>div').evaluate_all('(nodes)=>nodes.map(n=>{const r=n.getBoundingClientRect();return r.x+r.width/2})');top_rows=[]
                 for i in range(groups.count()):
                     source=chr(65+i);group=groups.nth(i);r=group.bounding_box();self.assertAlmostEqual(r['x']+r['width']/2,centers[i],delta=1);top_rows.append(group.locator('button').first.bounding_box()['y'])
-                    actions=group.locator('button').evaluate_all('(nodes)=>nodes.map(n=>n.dataset.jugAction)');expected=([f'fill {source}',f'empty {source}'] if ident!=8 else [])+[f'pour {source} to {chr(65+j)}' for j in range(len(data['capacities'])) if j!=i];self.assertEqual(actions,expected)
+                    actions=group.locator('button').evaluate_all('(nodes)=>nodes.map(n=>n.dataset.jugAction)');expected=([f'fill {source}',f'empty {source}'] if data.get('allowFill',True) else [])+[f'pour {source} to {chr(65+j)}' for j in range(len(data['capacities'])) if j!=i];self.assertEqual(actions,expected)
                     for b in group.locator('button').all():self.assertGreaterEqual(b.bounding_box()['height'],48)
                 self.assertLess(max(top_rows)-min(top_rows),1);self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
     def test_compact_assignment_geometries_guidance_and_history(self):

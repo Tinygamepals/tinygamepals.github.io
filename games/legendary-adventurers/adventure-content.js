@@ -9,7 +9,7 @@ const campaigns=[
   "icon": "🏝️",
   "color": "#0c8c79",
   "guide": "Mango the monkey",
-  "ending": "The crystals shoot three beams of light into the ocean. The island begins to sink!\n\n“Climb aboard!” roars the dragon. Mango jumps onto its tail, still wearing the golden compass like a medal.\n\nYou fly home just as the last palm tree disappears. The three crystals turn into friendship necklaces—one promise that the explorers will meet again.\n\nTHE DRAGON RIDERS!\n\nMango points the compass at the kitchen. “Next expedition: bananas!”",
+  "ending": "The three crystals shoot beams into the ocean, and the island begins to sink! “Climb aboard!” roars the dragon. Mango jumps onto its tail, wearing the golden compass like a medal.\n\nYou fly home just as the last palm tree disappears. The crystals become friendship necklaces, promising another adventure together. THE DRAGON RIDERS! Mango points the compass at the kitchen. “Next expedition: bananas!”",
   "scenes": [
    {
     "id": "chest",
@@ -87,7 +87,7 @@ const campaigns=[
     "id": "shelter",
     "title": "The storm shelter",
     "story": "You follow the monkey’s footprints until thunder rumbles. A storm is coming!\n\nFour possible shelters are marked on an old map. An explorer’s notebook contains important information about tonight’s storm.",
-    "after": "Your shelter survives the storm. The monkey creeps inside to stay dry. You share a little water, and he gives back the compass. His name is Mango.\n\nAt sunrise you find a note: “When the sun rises, the island will begin to sink. Find the three crystals before sunset.”\n\nThe compass points toward the red X.",
+    "after": "Your shelter survives the storm. The monkey creeps inside to stay dry. You share a little water, and he gives back the compass. His name is Mango.\n\nAt sunrise you find a note: “When the sun rises, the island will begin to sink. Find the three crystals before sunset.” The compass points toward the red X.",
     "puzzle": {
      "type": "choice",
      "prompt": "Choose the shelter that will keep you safe and dry tonight.",
@@ -850,7 +850,7 @@ const campaigns=[
   "color": "#75609d",
   "rating": "Adventurer",
   "guide": "Oliver the ghost",
-  "ending": "POOF!\n\nWisp disappears, but his enormous purple glitter scarf stays floating in the air.\n\nNib grabs his stamp and stamps the scarf:\n\nGUEST OF HONOUR’S SCARF.\n\nOliver laughs.\n\n“Next time, let’s make the washing-up disappear!”\n\nThe purple scarf dances across the room all by itself.\n\nTHE MIDNIGHT PARTY MYSTERY IS SOLVED!",
+  "ending": "POOF! Wisp disappears, but his enormous purple glitter scarf floats in the air. Nib stamps it: GUEST OF HONOUR’S SCARF.\n\nOliver laughs. “Next time, let’s make the washing-up disappear!” The scarf dances across the room all by itself. THE MIDNIGHT PARTY MYSTERY IS SOLVED!",
   "scenes": [
    {
     "id": "ghost-mirror",
@@ -1035,7 +1035,7 @@ const campaigns=[
       "Do a tiny robot shuffle."
      ]
     },
-    "after": "Bat, Cat, Owl and Frog tumble into the party. Nib stamps his own invitation: GUEST OF HONOUR. Everyone tries the birthday dance. Oliver blows at the candles—but his ghost breath goes straight through them! Nib waves a tiny envelope fan. The candles go out, the cake floats up, and Frog has to eat dessert from the ceiling.\n\nJust as everyone reaches for a cupcake, the doorbell rings.\n\nNobody is there.\n\nThen the chairs start moving!",
+    "after": "Bat, Cat, Owl and Frog tumble into the party. Nib stamps his invitation: GUEST OF HONOUR. Everyone tries the birthday dance. Oliver’s ghost breath goes straight through the candles, so Nib blows them out with an envelope fan. The cake floats up, and Frog eats dessert from the ceiling!\n\nJust as everyone reaches for a cupcake, the doorbell rings. Nobody is there. Then the chairs start moving!",
     "generator": {
      "fixed": true
     }
@@ -1043,8 +1043,8 @@ const campaigns=[
    {
     "id": "party-crasher-clues",
     "title": "The Uninvited Guest",
-    "story": "WHOOSH!\n\nThe chairs slide across the room. Presents disappear from the table, and someone has taken tiny bites out of the birthday cake.\n\nOliver hears a quiet jingle.\n\n“Is someone else at our party?”\n\nNib helps look for clues.",
-    "after": "Wisp peeks out from behind the chairs.\n\n“I was trying to do a party trick!”\n\nHe had been practicing his magic and accidentally shuffled all the seats.\n\nJust then Fox arrives, carrying a late birthday present.\n\nThe other guests stand aside while the four animals help Wisp fix the shuffled chairs.",
+    "story": "WHOOSH! Chairs slide across the room, presents disappear, and someone has taken tiny bites out of the birthday cake.\n\nOliver hears a quiet jingle. “Is someone else at our party?” Nib helps look for clues.",
+    "after": "Wisp peeks out from behind the chairs. “I was trying to do a party trick!” His magic accidentally shuffled all the seats.\n\nJust then Fox arrives with a late birthday present. The other guests stand aside while the four animals help Wisp fix the chairs.",
     "puzzle": {
      "type": "inspection",
      "fixed": true,
@@ -1139,14 +1139,14 @@ const campaigns=[
    {
     "id": "ghost-swap",
     "title": "The Disappearing Seats",
-    "story": "Wisp remembers every magical seat swap, but he cannot remember where the guests originally sat.\n\n“Maybe I should have practiced with cushions instead.”\n\nHe shows you the final arrangement and the three swaps.",
+    "story": "Wisp remembers every magical seat swap, but not where the guests originally sat. “Maybe I should have practiced with cushions instead.” He shows you the final arrangement and the three swaps.",
     "instruction": "Work backward to restore the original seating order.",
     "hints": [
      "Which swap happened last?",
      "Undo the swaps in reverse order.",
      "Repeating a swap between the same two seats reverses it."
     ],
-    "after": "The chairs return to their original places.\n\nWisp pulls a tiny bag from behind the stage.\n\n“Here are the missing party props! I was trying to make them magically appear during the puppet show.”\n\nHe was not trying to steal the presents.\n\nUnfortunately, the props’ numbered tickets have become mixed up.",
+    "after": "The chairs return to their places. Wisp pulls out a bag. “Here are the missing party props! I wanted to make them appear during the puppet show.”\n\nHe wasn't trying to steal the presents, but the props’ numbered tickets are now mixed up.",
     "puzzle": {
      "type": "reasoning",
      "roomID": "ghost-swap"
@@ -1158,8 +1158,8 @@ const campaigns=[
    {
     "id": "ghost-swap-followup-1",
     "title": "The Missing Party Props",
-    "story": "Wisp wants to put the props back in order before the puppet show begins.\n\nEach prop has a numbered ticket.\n\nThe tickets will disappear when the magical curtain closes.",
-    "after": "The props return to their places.\n\nBehind the last prop is the missing cake plate.\n\nWisp blushes.\n\n“I only tasted a tiny bit of the cake. Well… maybe three tiny bits.”\n\nEveryone laughs.\n\nOliver invites Wisp to perform one final chair trick.",
+    "story": "Wisp wants to put the props back in order before the puppet show begins. Each prop has a numbered ticket, but the tickets will disappear when the magical curtain closes.",
+    "after": "The props return to their places, revealing the missing cake plate. Wisp blushes. “I only tasted a tiny bit of the cake. Well… maybe three tiny bits.”\n\nEveryone laughs, and Oliver invites Wisp to perform one final chair trick.",
     "puzzle": {
      "type": "memory",
      "prompt": "Study the six ticket numbers in order. Hide them, then recall them in the same order.",
@@ -1202,8 +1202,8 @@ const campaigns=[
    {
     "id": "ghost-swap-followup-2",
     "title": "One Last Chair Trick",
-    "story": "“Watch carefully!” says Wisp.\n\nThis time, he explains his entire trick before trying it.\n\nThe guests sit in a row, and Wisp prepares to swap two of the seats several times.\n\nCan you predict who will finish in the selected seat?",
-    "after": "Wisp performs the trick perfectly!\n\nEveryone applauds.\n\nThen he bows and tries to make himself disappear.",
+    "story": "“Watch carefully!” says Wisp. This time, he explains his trick before trying it. The guests sit in a row, and he prepares to swap two seats several times. Can you predict who will finish in the selected seat?",
+    "after": "Wisp performs the trick perfectly! Everyone applauds. Then he bows and tries to make himself disappear.",
     "puzzle": {
      "type": "choice",
      "fixed": true,
@@ -1996,7 +1996,7 @@ const campaigns=[
   "icon": "🏰",
   "color": "#8055a5",
   "guide": "Oliver the ghost",
-  "ending": "Oliver and his family float out of the castle as the curse breaks. The sorcerer shrinks into a tiny purple frog!\n\nGrandma puts him in the bathtub. “At least someone will use it.”\n\n“Ribbit!”\n\nSECRET ENDING — THE CURSE OF MIDNIGHT IS BROKEN!",
+  "ending": "Oliver and his family float out of the castle as the curse breaks. The sorcerer shrinks into a tiny purple frog!\n\nGrandma puts him in the bathtub. “At least someone will use it.” “Ribbit!” SECRET ENDING — THE CURSE OF MIDNIGHT IS BROKEN!",
   "scenes": [
    {
     "id": "bronze",
@@ -2833,7 +2833,7 @@ const campaigns=[
   "color": "#477c9d",
   "rating": "Adventurer",
   "guide": "Beta",
-  "ending": "Beta puts on his new hat.\n\nQUACK!\n\nA tiny rubber duck pops out of the top.\n\nThe mayor turns around. “Oh no! Another duck?”\n\n“Don’t worry,” says Beta. “This one’s mine!”",
+  "ending": "Beta puts on his new hat. QUACK! A tiny rubber duck pops out of the top.\n\nThe mayor turns around. “Oh no! Another duck?” “Don’t worry,” says Beta. “This one’s mine!”",
   "scenes": [
    {
     "id": "delivery-clues",
@@ -3008,7 +3008,7 @@ const campaigns=[
      "displayMode": "single"
     },
     "title": "The Mixed-Up Packages",
-    "story": "“BETA!” shouts the baker. “I ordered strawberries, not muddy boots!”\n\nThe doctor gets a birthday cake. The mayor gets a squeaky rubber duck.\n\nBeta checks his list. “But it says everything was delivered perfectly!”",
+    "story": "“BETA!” shouts the baker. “I ordered strawberries, not muddy boots!” The doctor gets a birthday cake, and the mayor gets a squeaky rubber duck.\n\nBeta checks his list. “But it says everything was delivered perfectly!”",
     "after": "All three wrong packages came from the blue shed.\n\n“Let’s look inside,” says Beta.",
     "generator": {
      "base": {
@@ -3205,7 +3205,7 @@ const campaigns=[
    {
     "id": "robot-rescue-followup-2",
     "title": "The Returned Parcels",
-    "story": "Beta finds six returned parcels behind a locked shelf.\n\n“My scanner can read their tracking numbers, but its screen keeps going blank!”\n\nHelp Beta remember the numbers in order so he can unlock the shelf.",
+    "story": "Beta finds six returned parcels behind a locked shelf. “My scanner can read their tracking numbers, but its screen keeps going blank!” Help Beta remember the numbers in order to unlock the shelf.",
     "after": "The shelf opens. Beta notices an address card with a sticky red stain.\n\n“Another clue!”",
     "puzzle": {
      "type": "memory",
@@ -3398,7 +3398,7 @@ const campaigns=[
      ]
     },
     "title": "The Sticky Mystery",
-    "story": "Beta looks around the delivery room.\n\n“The packages were supposed to go to the right people. What went wrong?”\n\nHelp Beta investigate!",
+    "story": "Beta looks around the delivery room. “The packages were supposed to go to the right people. What went wrong?” Help Beta investigate!",
     "after": "“Oops!” says Pip. “Next time, I’m eating my lunch somewhere else!”",
     "generator": {
      "base": {
@@ -3859,17 +3859,17 @@ const campaigns=[
   "color": "#75609d",
   "rating": "Adventurer",
   "guide": "Coral the octopus",
-  "ending": "Everything finally returns to normal.\n\nThe queen sits down for dinner. Tilly’s toy train rolls happily across the floor.\n\n“Where’s my soup?” asks Inspector Clack.\n\nDRIP. DRIP. DRIP.\n\nEveryone looks up.\n\nClack’s hat is still floating on the ceiling — full of soup!",
+  "ending": "Everything returns to normal. The queen sits down for dinner, and Tilly’s toy train rolls across the floor. “Where’s my soup?” asks Inspector Clack.\n\nDRIP. DRIP. DRIP. Everyone looks up. Clack’s hat is still floating on the ceiling — full of soup!",
   "scenes": [
    {
     "id": "sky-castle",
     "title": "A Bed on the Ceiling",
-    "story": "The queen’s bed, furniture and breakfast are floating!\n\n“My magic wand is missing,” she cries. “It makes things float and leaves tiny silver stars.”\n\nCoral and Inspector Clack use a block model of the palace to find her bedroom from above.",
+    "story": "The queen’s bed, furniture and breakfast are floating! “My magic wand is missing,” she cries. “It makes things float and leaves tiny silver stars.”\n\nCoral and Inspector Clack use a block model of the palace to find her bedroom from above.",
     "puzzle": {
      "type": "reasoning",
      "roomID": "sky-castle"
     },
-    "after": "The overhead picture leads them to the queen’s bedroom.\n\nClack ducks under a floating bed. “Breakfast in bed has gone too far!”\n\nTiny silver stars sparkle beside small wheel tracks.",
+    "after": "The overhead picture leads them to the queen’s bedroom. Clack ducks under a floating bed. “Breakfast in bed has gone too far!”\n\nTiny silver stars sparkle beside small wheel tracks.",
     "instruction": "Photograph the palace model from above. Tap every square where a palace block would appear.",
     "widgetCopy": {
      "modelDescription": "Clack’s block model of the palace on a three-by-three floor plan.",
@@ -3967,7 +3967,7 @@ const campaigns=[
      "type": "reasoning",
      "roomID": "star-chart"
     },
-    "after": "The SEA door opens.\n\nInside, Tilly the turtle hides a toy train behind her shell.\n\n“I borrowed the wand to make my train fly,” she says. “Oops. I made the whole palace float!”\n\nShe points to a high shelf. “The wand landed up there!”",
+    "after": "The SEA door opens. Inside, Tilly the turtle hides a toy train behind her shell. “I borrowed the wand to make my train fly,” she says. “Oops. I made the whole palace float!”\n\nShe points to a high shelf. “The wand landed up there!”",
     "instruction": "Use the star chart and coordinates to decode the secret playroom’s door word.",
     "generator": {
      "base": {
@@ -3995,7 +3995,7 @@ const campaigns=[
      "type": "reasoning",
      "roomID": "temple-blocks"
     },
-    "after": "Tilly climbs the toy steps and reaches the wand.\n\n“Next time, I’ll ask first,” she says.\n\n“Especially before flying the breakfast,” says Clack.",
+    "after": "Tilly climbs the toy steps and reaches the wand. “Next time, I’ll ask first,” she says. “Especially before flying the breakfast,” says Clack.",
     "instruction": "",
     "widgetCopy": {
      "repairHeading": "1. Build the ★ stack",
@@ -4058,7 +4058,7 @@ const campaigns=[
       "Sit down only after the food has landed."
      ]
     },
-    "after": "Everything finally returns to normal.\n\nThe queen sits down for dinner. Tilly’s toy train rolls happily across the floor.\n\n“Where’s my soup?” asks Inspector Clack.\n\nDRIP. DRIP. DRIP.\n\nEveryone looks up.\n\nClack’s hat is still floating on the ceiling — full of soup!",
+    "after": "Everything returns to normal. The queen sits down for dinner, and Tilly’s toy train rolls across the floor. “Where’s my soup?” asks Inspector Clack.\n\nDRIP. DRIP. DRIP. Everyone looks up. Clack’s hat is still floating on the ceiling — full of soup!",
     "hints": [
      "Look for something that needs a safe place to land.",
      "Think about what must already be in place before someone can sit down to eat."
@@ -4092,12 +4092,12 @@ const campaigns=[
   "icon": "🍭",
   "color": "#be557c",
   "guide": "Peppermint Pip",
-  "ending": "The rainbow carries you to Princess Sugar. The last lock melts and she steps free! The twelve cookie villagers rush to the palace to celebrate.\n\nThe Chocolate King laughs again. His crown shines, and the curse breaks completely.\n\nProfessor Sourpants tries one last sour spell. POP! He turns into a grumpy little lemon.\n\n“I'm not sour!” he squeaks. “I'm just VERY disappointed!”\n\nLEGENDARY VICTORY — all six magical candies found, Princess Sugar and all twelve cookie villagers safe.",
+  "ending": "The rainbow carries you to Princess Sugar. The last lock melts, and she steps free! All twelve cookie villagers rush to the palace. The Chocolate King laughs again, his crown shines, and the curse breaks.\n\nProfessor Sourpants tries one last sour spell. POP! He turns into a grumpy lemon. “I'm not sour!” he squeaks. “I'm just VERY disappointed!” LEGENDARY VICTORY — all six Rainbow Candies found, Princess Sugar and all twelve villagers safe.",
   "scenes": [
    {
     "id": "candies",
     "title": "The red Rainbow Candy",
-    "story": "You step through a sugar gate into a kingdom of candy trees and chocolate rivers. Peppermint Pip runs up to you.\n\n“Professor Sourpants has cursed the Chocolate King’s crown! Princess Sugar and twelve cookie villagers are missing. Find six Rainbow Candies to reach them.”\n\nA red candy glows inside a castle lock.",
+    "story": "You step through a sugar gate into a kingdom of candy trees and chocolate rivers. Peppermint Pip runs up to you.\n\n“Professor Sourpants has cursed the Chocolate King’s crown! Princess Sugar and twelve cookie villagers are missing. Find six Rainbow Candies to reach them.” A red candy glows inside a castle lock.",
     "after": "CLICK! The red Rainbow Candy drops into your hands.\n\n1 of 6 Rainbow Candies found. A secret passage leads into the royal pantry.",
     "puzzle": {
      "type": "number",
@@ -4639,7 +4639,7 @@ const campaigns=[
     "id": "rescue",
     "title": "The twelve missing villagers",
     "story": "Four cookie villagers are trapped in each of three rooms. Pip finds three keys: Star, Heart and Moon. The room doors have been scrambled by Sourpants’ magic. Place each key in the right lock to free everyone.",
-    "after": "The three doors spring open, and all twelve cookie villagers hurry out! They give you the last Rainbow Candy: a purple jellybean.\n\n6 of 6 Rainbow Candies found. 12 of 12 villagers safe.\n\nA villager whispers, “Princess Sugar is beyond the rainbow bridge. The king hasn’t smiled since Sourpants spoiled his birthday.”",
+    "after": "The three doors spring open, and all twelve cookie villagers hurry out! They give you the last Rainbow Candy: a purple jellybean. 6 of 6 Rainbow Candies found. 12 of 12 villagers safe.\n\nA villager whispers, “Princess Sugar is beyond the rainbow bridge. The king hasn’t smiled since Sourpants spoiled his birthday.”",
     "puzzle": {
      "type": "small-assignment",
      "activityVersion": 1,
@@ -4696,7 +4696,7 @@ const campaigns=[
     "id": "party",
     "title": "The Chocolate King’s birthday",
     "story": "The Chocolate King hasn’t had a birthday party in ages. Pip brings out a giant chocolate cake and invites some guests to the table.\n\nThe king wants everyone at the table, including himself, to get an equal slice.",
-    "after": "The king blows out the candles and shares the cake with his guests.\n\n“I wish every day could be this happy!”\n\nHe takes a huge bite and accidentally gets frosting on his crown. Everyone bursts out laughing. His crown lights up, and the six candies float into the air.",
+    "after": "The king blows out the candles and shares the cake with his guests. “I wish every day could be this happy!”\n\nHe takes a huge bite and gets frosting on his crown. Everyone bursts out laughing. His crown lights up, and the six candies float into the air.",
     "puzzle": {
      "type": "equal-sector",
      "slices": 6,
@@ -4887,18 +4887,18 @@ const campaigns=[
   "icon": "🍭",
   "color": "#be557c",
   "guide": "Peppermint Pip",
-  "ending": "The gingerbread soldiers suddenly stop marching.\n\nTheir tiny general salutes the Chocolate King.\n\n“Your Majesty, we surrender!”\n\nThe king smiles. “Excellent. Who would like a cookie?”\n\nEvery gingerbread soldier screams and runs away.\n\n“Ordinary cookies!” calls the king. “I meant ordinary cookies!”\n\nThe general peeks out from behind a teapot. “We’ll just have the milk.”",
+  "ending": "The gingerbread soldiers stop marching. Their tiny general salutes the Chocolate King. “Your Majesty, we surrender!” The king smiles. “Excellent. Who would like a cookie?”\n\nEvery soldier screams and runs away. “Ordinary cookies!” calls the king. “I meant ordinary cookies!” The general peeks out from behind a teapot. “We’ll just have the milk.”",
   "scenes": [
    {
     "id": "candies",
     "title": "The Gingerbread Invasion",
-    "story": "An army of gingerbread cookies has escaped from the royal kitchen!\n\n“LEFT CRUMB! RIGHT CRUMB!” shouts their tiny general. The soldiers march toward the palace, stealing sweets along the way.\n\nPip must light six candy lanterns to open a shortcut and catch them.",
+    "story": "An army of gingerbread cookies has escaped from the royal kitchen! “LEFT CRUMB! RIGHT CRUMB!” shouts their tiny general. The soldiers march toward the palace, stealing sweets along the way.\n\nPip must light six candy lanterns to open a shortcut and catch them.",
     "puzzle": {
      "type": "number",
      "prompt": "There are 18 candies and 6 lanterns. Put the same number in each. How many per lantern?",
      "answer": 3
     },
-    "after": "The lanterns light a trail of tiny cookie footprints.\n\nOne soldier marches straight into a lamppost. “Watch where you’re standing!” he tells it.\n\nPip follows the crumbs to three passages.",
+    "after": "The lanterns light a trail of tiny cookie footprints. One soldier marches straight into a lamppost. “Watch where you’re standing!” he tells it. Pip follows the crumbs to three passages.",
     "generator": {
      "base": {
       "kind": "candies",
@@ -5038,7 +5038,7 @@ const campaigns=[
       "nut"
      ]
     },
-    "after": "Inside, Pip finds a note from the royal baker:\n\n“The cookies stole three magical sweets from the Chocolate King’s crown. The damaged crown is bringing the gingerbread to life! Put the sweets back to stop the enchantment.”\n\nThe army has retreated behind two locked candy vaults. A goblin’s key stall stands outside.",
+    "after": "Inside, Pip finds a note from the royal baker: “The cookies stole three magical sweets from the Chocolate King’s crown. The damaged crown is bringing the gingerbread to life! Put the sweets back to stop the enchantment.”\n\nThe army has retreated behind two locked candy vaults. A goblin’s key stall stands outside.",
     "generator": {
      "base": {
       "kind": "",
@@ -5070,7 +5070,7 @@ const campaigns=[
     "id": "goblin-market",
     "title": "The Goblin’s Two Keys",
     "story": "“Two vaults, two keys,” says the goblin. “And absolutely NO paying in crumbs.”\n\nPip opens the expedition’s gem purse. Trade carefully to get both keys.",
-    "after": "CLACK! CLACK! Both vaults open.\n\nThe cookies race through a fountain beyond them, leaving it clogged with sticky candy.\n\nA soldier writes WE WERE NEVER HERE in the syrup.",
+    "after": "CLACK! CLACK! Both vaults open. The cookies race through a fountain, leaving it clogged with sticky candy. A soldier writes WE WERE NEVER HERE in the syrup.",
     "puzzle": {
      "type": "reasoning",
      "roomID": "goblin-market"
@@ -5181,7 +5181,7 @@ const campaigns=[
       "Purple"
      ]
     },
-    "after": "The colors blaze, carrying Pip over the marching army and straight to the palace.\n\nThe Chocolate King lifts his damaged crown. Three empty spaces glow.\n\n“My emergency snacks!” he cries. “You found them!”",
+    "after": "The colors blaze, carrying Pip over the marching army and straight to the palace. The Chocolate King lifts his damaged crown. Three empty spaces glow. “My emergency snacks!” he cries. “You found them!”",
     "generator": {
      "base": {
       "kind": "rainbow",
@@ -5271,12 +5271,12 @@ const campaigns=[
   "color": "#ad6228",
   "guide": "Mr Hops the rabbit",
   "storySequence": true,
-  "ending": "Oliver turns the clock. DONG! Midnight finally arrives, and all 24 visitors can go home.\n\nThe seven golden tickets shine as the carnival clock starts moving again. Mr Hops hangs up a sign: TOMORROW’S CARNIVAL — GHOSTS GET IN FREE!\n\nOliver smiles. “Tomorrow might be even better.”\n\nMr Hops tries to ring the bell with his ears. He accidentally rings the popcorn machine instead. Popcorn rains all over the carnival!",
+  "ending": "Oliver turns the clock. DONG! Midnight arrives, all 24 visitors can go home, and the seven golden tickets shine. Mr Hops hangs up a sign: TOMORROW’S CARNIVAL — GHOSTS GET IN FREE! Oliver smiles. “Tomorrow might be even better.”\n\nMr Hops tries to ring the bell with his ears, but accidentally rings the popcorn machine instead. Popcorn rains all over the carnival!",
   "scenes": [
    {
     "id": "mirror",
     "title": "The Hall of Mirrors",
-    "story": "You arrive at a carnival that never closes. The clock says 11:59, but it has said that for hours! Twenty-four visitors cannot leave.\n\nA talking rabbit in a top hat bounds over. “I’m Mr Hops. Someone stole midnight! Find seven golden tickets and we can open the clock tower.”\n\nThe first ticket is trapped behind a mirror.",
+    "story": "You arrive at a carnival that never closes. The clock says 11:59, but it has said that for hours! Twenty-four visitors cannot leave.\n\nA talking rabbit in a top hat bounds over. “I’m Mr Hops. Someone stole midnight! Find seven golden tickets and we can open the clock tower.” The first ticket is trapped behind a mirror.",
     "after": "The reflection clicks into place. Ticket 1 of 7 appears. A little girl waves from the stopped Ferris wheel.",
     "puzzle": {
      "type": "choice",
@@ -6147,7 +6147,7 @@ const campaigns=[
   "color": "#527745",
   "guide": "Detective Whiskers",
   "storySequence": true,
-  "ending": "The guardian of Blackwood Mansion bows. “You broke a hundred-year curse—and discovered why the diamond was taken.”\n\nThe mansion becomes a magical hotel. You may stay free whenever you visit. Madame Sparkle becomes its magician, and Detective Whiskers becomes head of security. His salary? Unlimited tuna!\n\nMASTER DETECTIVES! SUPREME LEGENDARY ADVENTURERS!\n\nWhiskers puts on his security badge, then sniffs the kitchen. “My first investigation: who ate my tuna?” He looks down at his own whiskers. “Oh.”",
+  "ending": "The guardian bows. “You broke a hundred-year curse—and discovered why the diamond was taken.” Blackwood Mansion becomes a magical hotel, where you can stay for free. Madame Sparkle becomes its magician, and Detective Whiskers runs security for unlimited tuna.\n\nMASTER DETECTIVES! SUPREME LEGENDARY ADVENTURERS! Whiskers puts on his badge. “My first investigation: who ate my tuna?” He looks down at his own whiskers. “Oh.”",
   "scenes": [
    {
     "id": "memory",
@@ -7335,13 +7335,13 @@ const campaigns=[
   "color": "#497c78",
   "rating": "Adventurer",
   "guide": "Mr Hops",
-  "ending": "The bells finally ring at the right times.\n\nThe baker stops making midnight pancakes. The parade performers put away their pajamas, and everyone goes back to bed.\n\nA very punctual turtle arrives at the parade carrying a pillow.\n\n“Am I early for tomorrow?”\n\nMr Hops discovers he is still wearing his pajama hat.\n\n“Oh dear. I think I’ll march straight back to bed!”\n\nTHE TOWN CLOCK MYSTERY IS SOLVED!",
+  "ending": "The bells ring at the right times again. The baker stops making midnight pancakes, the parade performers put away their pajamas, and everyone goes back to bed.\n\nA very punctual turtle arrives at the parade with a pillow. “Am I early for tomorrow?” Mr Hops notices his pajama hat. “Oh dear. I think I’ll march straight back to bed!” THE TOWN CLOCK MYSTERY IS SOLVED!",
   "scenes": [
    {
     "id": "time-mystery",
     "title": "Breakfast at Bedtime",
-    "story": "DING-DONG!\n\nMr Hops jumps out of bed.\n\n“Breakfast already?”\n\nBut the moon is still shining! Outside, the parade band is marching in pajamas, and the baker is making pancakes in the middle of the night.\n\nSomething is terribly wrong.",
-    "after": "“The town clock!” cries Mr Hops.\n\nThe clock caretaker rushes over in slippers.\n\n“Someone moved its hands! We must get inside the clock room.”\n\nHe points toward a small practice clock beside the locked door.",
+    "story": "DING-DONG! Mr Hops jumps out of bed. “Breakfast already?” But the moon is still shining!\n\nOutside, the parade band marches in pajamas, and the baker makes midnight pancakes. Something is terribly wrong.",
+    "after": "“The town clock!” cries Mr Hops. The clock caretaker rushes over in slippers. “Someone moved its hands! We must get inside the clock room.” He points to a small practice clock beside the locked door.",
     "puzzle": {
      "type": "inspection",
      "fixed": true,
@@ -7430,13 +7430,13 @@ const campaigns=[
    {
     "id": "clock-portal",
     "title": "Set the Clock",
-    "story": "The clock room has a little practice clock on its door.\n\nThe caretaker explains that the door opens when the practice clock reaches the time described on its instruction card.\n\n“This one controls the door, not the town bells.”",
+    "story": "The clock room has a little practice clock on its door. The caretaker explains that the door opens when the practice clock reaches the time on its instruction card. “This one controls the door, not the town bells.”",
     "instruction": "The practice clock shows 7:00. Move it forward by 90 minutes to open the door.",
     "hints": [
      "How much later is one hour after seven o’clock?",
      "Split 90 minutes into an hour and another half hour."
     ],
-    "after": "CLICK!\n\nThe clock room opens.\n\nInside, six parade performers are arguing about where they should sit.\n\nCat is wearing pajamas. Owl is holding a breakfast plate.\n\n“We saw someone near the clock last night,” says Cat. “But first, help us sort out this mess!”",
+    "after": "CLICK! The clock room opens. Inside, six parade performers argue about where to sit. Cat wears pajamas, and Owl holds a breakfast plate.\n\n“We saw someone near the clock last night,” says Cat. “But first, help us sort out this mess!”",
     "puzzle": {
      "type": "reasoning",
      "roomID": "clock-portal"
@@ -7448,8 +7448,8 @@ const campaigns=[
    {
     "id": "carnival-parade",
     "title": "The Pajama Parade",
-    "story": "The six parade performers gather around a circular table.\n\nCat has already claimed a seat.\n\n“Somebody pass the moon-shaped sandwiches!”\n\nHelp the performers sit in their correct places so they can explain what happened.",
-    "after": "Everyone finally sits down.\n\nCat remembers seeing a little rabbit carrying a birthday card into the clock room.\n\n“Perhaps the rabbit saw something?”\n\nMr Hops notices that the inside of the giant clock is very dark.\n\n“We’ll need the lantern crew!”",
+    "story": "Six parade performers gather around a circular table. Cat has already claimed a seat. “Somebody pass the moon-shaped sandwiches!” Help everyone find their seats so they can explain what happened.",
+    "after": "Everyone sits down. Cat remembers a little rabbit carrying a birthday card into the clock room. “Perhaps the rabbit saw something?”\n\nMr Hops notices how dark it is inside the giant clock. “We’ll need the lantern crew!”",
     "puzzle": {
      "type": "small-assignment",
      "fixed": true,
@@ -7533,8 +7533,8 @@ const campaigns=[
    {
     "id": "carnival-parade-followup-1",
     "title": "The Lantern Crew",
-    "story": "Four animals arrive carrying lanterns.\n\nThey need to stand in the correct order to light the inside of the clock.\n\nOne lantern is so large that Frog has disappeared behind it.",
-    "after": "The lanterns illuminate a tiny cupboard inside the clock.\n\nIts door has three picture-password slots.\n\nThe caretaker remembers leaving a clue note underneath the parade costume basket.",
+    "story": "Four animals arrive carrying lanterns. They must stand in the correct order to light the inside of the clock. One lantern is so large that Frog has disappeared behind it.",
+    "after": "The lanterns illuminate a tiny cupboard inside the clock. Its door has three picture-password slots. The caretaker remembers leaving a clue note underneath the parade costume basket.",
     "puzzle": {
      "type": "sequence",
      "presentation": "lineup",
@@ -7616,8 +7616,8 @@ const campaigns=[
    {
     "id": "carnival-parade-followup-2",
     "title": "The Costume Basket",
-    "story": "The costume helper lifts the lid of a basket.\n\nInside are parade props piled on top of the caretaker’s note.\n\n“We must put them back in the same order, or the costumes will get mixed up again!”",
-    "after": "The helper removes the last prop and discovers a folded note.\n\nIt reads:\n\n“My birthday comes tomorrow. I wish it were today!”\n\nMr Hops looks at the cupboard.\n\n“Perhaps the person who wrote this note knows where the clock key is.”\n\nThe three password pictures begin to glow.",
+    "story": "The costume helper lifts the lid of a basket. Inside are parade props piled on top of the caretaker’s note. “We must put them back in the same order, or the costumes will get mixed up again!”",
+    "after": "Under the last prop, the helper discovers a folded note: “My birthday comes tomorrow. I wish it were today!”\n\nMr Hops looks at the cupboard. “Perhaps the writer knows where the clock key is.” Three password pictures begin to glow.",
     "puzzle": {
      "type": "memory",
      "fixed": true,
@@ -7777,8 +7777,8 @@ const campaigns=[
    {
     "id": "clock-password",
     "title": "The Clock Keeper’s Secret",
-    "story": "The cupboard has a secret password.\n\nA small sign reads:\n\n“My favorite breakfast, my favorite pet, and my birthday day.”\n\nThe birthday day means the number on the birthday calendar, not the weekday or the hour.\n\nMr Hops investigates the objects around the cupboard.",
-    "after": "CLICK!\n\nThe cupboard opens.\n\nInside sits Milo, holding the big clock’s key.\n\n“I wanted my birthday to come sooner,” he whispers. “So I moved the hands!”\n\nThe caretaker smiles.\n\n“Moving the clock hands doesn’t make tomorrow arrive any faster.”\n\nTogether, they return the key and set the town clock correctly.",
+    "story": "A sign on the cupboard reads: “My favorite breakfast, my favorite pet, and my birthday day.” The birthday day means the number on the birthday calendar, not the weekday or hour.\n\nMr Hops investigates the objects around the cupboard.",
+    "after": "CLICK! The cupboard opens. Inside sits Milo, holding the big clock’s key. “I wanted my birthday to come sooner,” he whispers. “So I moved the hands!”\n\nThe caretaker smiles. “Moving the clock hands doesn’t make tomorrow arrive any faster.” Together, they return the key and set the clock correctly.",
     "puzzle": {
      "type": "inspection",
      "fixed": true,
@@ -8061,12 +8061,12 @@ const campaigns=[
   "guide": "Professor Pickles",
   "storySequence": true,
   "milestoneSummary": "academy",
-  "ending": "All thirty students are safe, all twelve spells are restored, and the headmaster is back. The forbidden thirteenth spell has become a promise: magic works best when it is shared.\n\nAt graduation, the headmaster names you the Legendary Magicians of Moonstone Academy. Professor Pickles gets a diploma. His hat gets one too.\n\nIt graduates in Running Away.\n\nPickles sighs. “At least SOMEBODY finished their homework.” The hat bows, puts on its tiny shoes and runs off again!",
+  "ending": "All thirty students are safe, twelve spells are restored, and the headmaster is back. The forbidden thirteenth spell becomes a promise: magic works best when it is shared. At graduation, you become the Legendary Magicians of Moonstone Academy.\n\nProfessor Pickles gets a diploma. His hat gets one too — in Running Away! “At least SOMEBODY finished their homework,” sighs Pickles. The hat bows, puts on its tiny shoes and runs off again!",
   "scenes": [
    {
     "id": "wand",
     "title": "Welcome to Moonstone Academy",
-    "story": "Once every hundred years, Moonstone Academy appears. Tonight its headmaster has vanished, twelve spells have been stolen, and thirty students have been transformed. Four forbidden classrooms are sealed.\n\nA tiny purple dragon with glasses lands on a magical toothbrush. “Professor Pickles! My homework turned into a frog!”\n\nChoose your wand. Every wand can learn all six abilities.",
+    "story": "Once every hundred years, Moonstone Academy appears. Tonight its headmaster has vanished, twelve spells have been stolen, and thirty students have been transformed. Four forbidden classrooms are sealed.\n\nA tiny purple dragon with glasses lands on a magical toothbrush. “Professor Pickles! My homework turned into a frog!” Choose your wand. Every wand can learn all six abilities.",
     "after": "Your chosen wand glows. Pickles points to the garden fountain. “First classroom! Try not to turn me into a pickle.”",
     "puzzle": {
      "type": "choice",
@@ -8997,7 +8997,7 @@ const campaigns=[
   "color": "#426e9d",
   "rating": "Explorer",
   "guide": "Nia the astronaut mouse",
-  "ending": "Every moon letter reaches its home. The robot opens its friend’s reply.\n\n“Found Nia’s moon boot! We’re using it as a flowerpot. The moon daisies love it.”\n\nNia looks down at her sock. “Could they post it back before lunch?”",
+  "ending": "Every moon letter reaches its home. The robot opens its friend’s reply: “Found Nia’s moon boot! We’re using it as a flowerpot. The moon daisies love it.”\n\nNia looks down at her sock. “Could they post it back before lunch?”",
   "scenes": [
    {
     "id": "mailbags",
@@ -10068,12 +10068,12 @@ const campaigns=[
   "color": "#a36a35",
   "rating": "Adventurer",
   "guide": "Captain Buttons the otter",
-  "ending": "Captain Buttons folds the three fake treasure maps into paper hats.\n\nA little crab librarian puts one on.\n\n“Shhh! This is a library!”\n\nCaptain Buttons whispers, “Arrr.”",
+  "ending": "Captain Buttons folds the three fake treasure maps into paper hats. A little crab librarian puts one on.\n\n“Shhh! This is a library!” Captain Buttons whispers, “Arrr.”",
   "scenes": [
    {
     "id": "supplies",
     "title": "The One-Hour Island",
-    "story": "Every morning, a mysterious island rises out of the sea. One hour later, it disappears again.\n\nCaptain Buttons left his favorite treasure chest there yesterday.\n\n“Quick! We need to get it back!”\n\nHelp the captain pack biscuits for the expedition.",
+    "story": "Every morning, a mysterious island rises from the sea and disappears an hour later. Captain Buttons left his favorite treasure chest there yesterday.\n\n“Quick! We need to get it back!” Help the captain pack biscuits for the expedition.",
     "puzzle": {
      "type": "number",
      "prompt": "There are 4 crates with 6 biscuits each, plus 3 extra biscuits. How many altogether?",
@@ -10215,7 +10215,7 @@ const campaigns=[
    {
     "id": "trail",
     "title": "The Slippery Island Trail",
-    "story": "Captain Buttons steps onto a path covered with magical slippery seaweed.\n\n“Whoa! I can’t stop sliding!”\n\nHelp him reach the treasure door.",
+    "story": "Captain Buttons steps onto a path covered with magical slippery seaweed. “Whoa! I can’t stop sliding!” Help him reach the treasure door.",
     "puzzle": {
      "type": "maze",
      "fixed": true,
@@ -10299,7 +10299,7 @@ const campaigns=[
       "Read both chest labels and compare them with your mission."
      ]
     },
-    "after": "The crew loads the chest onto a little cart.\n\nSuddenly, the exit door closes with a click.\n\nDING!\n\nThe dock bell rings a warning. It’s almost time for the island to disappear!",
+    "after": "The crew loads the chest onto a little cart, but the exit door clicks shut. DING! The dock bell rings a warning. It’s almost time for the island to disappear!",
     "generator": {
      "fixed": true
     }
@@ -10307,7 +10307,7 @@ const campaigns=[
    {
     "id": "island-escape-clues",
     "title": "The Forgotten Password",
-    "story": "DING! The dock bell rings.\n\nThe exit door is locked!\n\n“Oh no! I set the password yesterday, but I can’t remember it!” says Captain Buttons.\n\nInspect the captain’s belongings to discover the password.",
+    "story": "DING! The dock bell rings. The exit door is locked! “Oh no! I set the password yesterday, but I can’t remember it!” says Captain Buttons. Inspect his belongings to discover the password.",
     "puzzle": {
      "type": "inspection",
      "fixed": true,
@@ -10411,7 +10411,7 @@ const campaigns=[
     "generator": {
      "fixed": true
     },
-    "after": "CLICK! The door swings open!\n\n“That’s it!” cries Captain Buttons. “Let’s get back to the ship!”\n\nThe crew escapes as the island gently sinks beneath the waves.",
+    "after": "CLICK! The door swings open! “That’s it!” cries Captain Buttons. “Let’s get back to the ship!” The crew escapes as the island gently sinks beneath the waves.",
     "stateVersion": 2
    },
    {
@@ -11501,12 +11501,12 @@ const campaigns=[
   "color": "#477c9d",
   "rating": "Expert 🔥",
   "guide": "Professor Pickles",
-  "ending": "Professor Pickles whispers, “Perfectly quiet!”\n\nThen the feather lands on his nose again.\n\n“ACHOO!”\n\nAll five dragons puff out little rings of glitter.\n\nPickles looks for his glasses.\n\nThey’re sitting on top of his hat. He’s been looking through two holes in a blanket!",
+  "ending": "“Perfectly quiet!” whispers Professor Pickles. Then the feather lands on his nose again. “ACHOO!” All five dragons puff out little rings of glitter.\n\nPickles looks for his glasses. They’re on top of his hat. He’s been looking through two holes in a blanket!",
   "scenes": [
    {
     "id": "dragon-hiding-clues",
     "title": "Where Is Pipkin?",
-    "story": "Professor Pickles looks after five baby dragons. But today, everything is going wrong!\n\nOne dragon is trying to wear his glasses case. Another is chewing his slippers. Two are chasing each other around the nursery.\n\nAnd the smallest dragon has disappeared!\n\n“Pipkin! Where are you?” cries Professor Pickles.\n\nHelp Pickles figure out where to look.",
+    "story": "Professor Pickles looks after five baby dragons, but today everything is going wrong! One tries to wear his glasses case, another chews his slippers, and two chase each other around the nursery.\n\nThe smallest dragon has disappeared! “Pipkin! Where are you?” cries Pickles. Help him figure out where to look.",
     "puzzle": {
      "type": "inspection",
      "fixed": true,
@@ -11614,7 +11614,7 @@ const campaigns=[
     "id": "dragon-scale",
     "title": "The Feather Shield",
     "story": "The baby dragons are throwing their toys everywhere!\n\nPickles needs to open a magical shield above the nursery. To activate it, the scales must balance.",
-    "after": "The shield opens just in time to catch the rolling egg.\n\nBut a loose feather floats down and lands on Pickles’ nose.\n\n“ACHOO!”\n\nThe dragons laugh and race into the bathroom.",
+    "after": "The shield opens just in time to catch the rolling egg. A loose feather lands on Pickles’ nose. “ACHOO!” The dragons laugh and race into the bathroom.",
     "puzzle": {
      "type": "reasoning",
      "roomID": "dragon-scale"
@@ -11774,7 +11774,7 @@ const campaigns=[
       "Keep track of what remains when a full container fills the other."
      ]
     },
-    "after": "The bath is perfect! The machine produces hundreds of bubbles.\n\nOne dragon disappears inside an enormous bubble and floats gently toward the ceiling.\n\n“Bath time is over!” cries Pickles.",
+    "after": "The bath is perfect! The machine produces hundreds of bubbles. One dragon disappears inside an enormous bubble and floats toward the ceiling. “Bath time is over!” cries Pickles.",
     "generator": {
      "fixed": true
     }
@@ -11952,7 +11952,7 @@ const campaigns=[
   "color": "#287f87",
   "rating": "Expert 🔥",
   "guide": "Conductor Pearl the seahorse",
-  "ending": "Pearl opens the enormous suitcase.\n\nOne tiny sandwich sits on a velvet cushion.\n\n“It needed the legroom,” explains the passenger.",
+  "ending": "Pearl opens the enormous suitcase. One tiny sandwich sits on a velvet cushion. “It needed the legroom,” explains the passenger.",
   "scenes": [
    {
     "id": "tickets",
@@ -12949,7 +12949,7 @@ const campaigns=[
   "color": "#4a5295",
   "rating": "Legendary 🔥🔥",
   "guide": "Nova the astronomer fox",
-  "ending": "The complete constellation looks like a fox wearing enormous pajamas.\n\nNova adjusts her telescope. “Those are my pajamas!”\n\nShe asks the sky to keep that part quiet.",
+  "ending": "The complete constellation looks like a fox wearing enormous pajamas. Nova adjusts her telescope. “Those are my pajamas!” She asks the sky to keep that part quiet.",
   "scenes": [
    {
     "id": "square",
@@ -13362,13 +13362,13 @@ const campaigns=[
   "color": "#2e6b7e",
   "rating": "Adventurer",
   "guide": "Agent Hoot",
-  "ending": "Agent Hoot gives you a shiny badge.\n\n“Congratulations! You are now a SUPER SPY.”\n\nHe blows the golden whistle.\n\nSQUEAK!\n\nAgent Duck runs over, holding a rubber duck.\n\n“Oh! I thought that was my toy.”\n\nAgent Hoot tries to look very serious.\n\nHis sunglasses fall into his soup.\n\nSUPER SPY MISSION COMPLETE!",
+  "ending": "Agent Hoot gives you a shiny SUPER SPY badge and blows the golden whistle. SQUEAK! Agent Duck runs over holding a rubber duck. “Oh! I thought that was my toy.”\n\nAgent Hoot tries to look very serious, but his sunglasses fall into his soup. SUPER SPY MISSION COMPLETE!",
   "scenes": [
    {
     "id": "spy-entrance",
     "title": "The Secret Entrance",
-    "story": "You discover a tiny door behind the school library.\n\nA very serious owl wearing sunglasses peers through the letterbox.\n\n“Agent Hoot. Secret School for Super Spies. Can you follow secret instructions?”",
-    "after": "The door opens.\n\nAgent Hoot whispers, “Excellent. You have passed the first test.”\n\nHe walks into the doorframe because his sunglasses are too dark.",
+    "story": "You discover a tiny door behind the school library. A very serious owl wearing sunglasses peers through the letterbox. “Agent Hoot. Secret School for Super Spies. Can you follow secret instructions?”",
+    "after": "The door opens. Agent Hoot whispers, “Excellent. You have passed the first test.” He walks into the doorframe because his sunglasses are too dark.",
     "hints": [
      "Tap Play to listen closely, or switch to Slower speed to hear each step clearly.",
      "You need three buttons in the exact order Agent Hoot says."
@@ -13574,8 +13574,8 @@ const campaigns=[
    {
     "id": "spy-sounds",
     "title": "The Sound Laboratory",
-    "story": "Three little machines make different secret sounds.\n\nOne sounds like a sleepy robot. One sounds like a cheerful bird. The third sounds like a very confused doorbell.\n\nAgent Hoot asks you to remember their signals.",
-    "after": "The machines beep together.\n\nA hidden drawer opens, revealing a note.\n\nThe school’s golden signal whistle has disappeared!\n\nWithout it, nobody can begin the graduation ceremony.",
+    "story": "Three little machines make different secret sounds: a sleepy robot, a cheerful bird and a very confused doorbell. Agent Hoot asks you to remember their signals.",
+    "after": "The machines beep together, and a hidden drawer opens. A note reveals that the school’s golden signal whistle has disappeared! Without it, nobody can begin the graduation ceremony.",
     "hints": [
      "Use the test buttons to compare Low, Middle and High before answering.",
      "The same sound can appear more than once in the four-tone pattern."
@@ -13697,8 +13697,8 @@ const campaigns=[
    {
     "id": "spy-hallway",
     "title": "The Whispering Hallway",
-    "story": "Agent Hoot discovers a message left by the school’s security guard.\n\nThe hallway is full of identical doors.\n\nListen carefully to find where the guard saw the missing whistle.",
-    "after": "You reach a tiny security office.\n\nThe guard is asleep with his hat over his eyes.\n\nBeside him is a secret radio message.",
+    "story": "Agent Hoot discovers a message left by the school’s security guard. The hallway is full of identical doors. Listen carefully to find where the guard saw the missing whistle.",
+    "after": "You reach a tiny security office. The guard is asleep with his hat over his eyes. Beside him is a secret radio message.",
     "hints": [
      "Follow one movement instruction at a time, using Replay or Slower speed if needed.",
      "If you make a wrong turn, use Undo to step back without starting over."
@@ -13805,7 +13805,7 @@ const campaigns=[
    {
     "id": "spy-radio",
     "title": "The Radio Code",
-    "story": "The security radio crackles.\n\nA message explains how to open the locker containing the next clue.\n\nAgent Hoot hands you a number pad.",
+    "story": "The security radio crackles. A message explains how to open the locker containing the next clue. Agent Hoot asks you to enter the code.",
     "after": "The locker opens.\n\nInside are three photographs of trainee spies and a recording from the lost-whistle investigation.",
     "hints": [
      "Start by listening for the first digit, then use it to calculate the second digit.",
@@ -13864,8 +13864,8 @@ const campaigns=[
    {
     "id": "spy-investigation",
     "title": "The Missing Whistle",
-    "story": "Three trainee spies were near the music room when the whistle disappeared.\n\nSomeone heard an unusual sound and noticed a piece of clothing.\n\nListen to the witnesses, then compare the suspects.",
-    "after": "Agent Fox explains:\n\n“I found the whistle on the floor. I put it somewhere safe.”\n\nHe did not steal it.\n\nUnfortunately, he cannot remember which hiding place he used.\n\nHe left himself two voice reminders.",
+    "story": "Three trainee spies were near the music room when the whistle disappeared. Someone heard an unusual sound and noticed a piece of clothing. Listen to the witnesses, then compare the suspects.",
+    "after": "“I found the whistle on the floor and put it somewhere safe,” explains Agent Fox. He did not steal it, but he cannot remember his hiding place.\n\nLuckily, he left himself two voice reminders.",
     "hints": [
      "Listen to both Witness 1 and Witness 2 — each clue matches two spies.",
      "Only one trainee spy matches both witness clues at the same time."
@@ -14216,13 +14216,13 @@ const campaigns=[
   "rating": "Adventurer",
   "guide": "Lily",
   "attribution": "Inspired by an original story by Shirley Qi.",
-  "ending": "Ordinary rain begins to fall.\n\nThe last syrup washes away, and everyone in town can move again.\n\nThe inventor gives Lily a giant plate of pancakes.\n\n“Fixed forever!” he announces.\n\nHe presses one last button.\n\nPOOF!\n\nPowdered sugar begins to fall from the clouds.\n\nThe inventor quietly puts his screwdriver away.\n\nLily laughs.\n\n“At least this rain isn’t sticky!”\n\nTHE STICKY TOWN IS SAVED!",
+  "ending": "Ordinary rain washes away the last syrup, and everyone can move again. The inventor gives Lily a giant plate of pancakes. “Fixed forever!” he announces, pressing one last button.\n\nPOOF! Powdered sugar falls from the clouds. The inventor quietly puts his screwdriver away. Lily laughs. “At least this rain isn’t sticky!” THE STICKY TOWN IS SAVED!",
   "scenes": [
    {
     "id": "syrup-flour",
     "title": "The Stickiest Place on Earth",
-    "story": "Lily jumps into a puddle and lands in a strange town.\n\nSomething brown and sweet is falling from the sky.\n\nMaple syrup!\n\nThe mailman is stuck to a mailbox. The baker is stuck to his own door. Even a dog is stuck halfway through chasing its tail.\n\nLily’s shoes will not move.\n\nA magic flour bag has a recipe that can loosen the syrup.",
-    "after": "POP!\n\nLily’s shoes come free.\n\nShe discovers a little rescue cart beside the bakery.",
+    "story": "Lily jumps into a puddle and lands in a town where maple syrup rains from the sky! The mailman is stuck to a mailbox, the baker to his door, and a dog halfway through chasing its tail.\n\nNow Lily’s shoes are stuck too! A magic flour recipe might help her break free.",
+    "after": "POP! Lily’s shoes come free. She discovers a little rescue cart beside the bakery.",
     "hints": [
      "Find two numbers whose sum is 8 and whose difference is 2.",
      "Once you know Moon and Star, work out Sun, then add Moon + Moon + Star + Sun."
@@ -14265,8 +14265,8 @@ const campaigns=[
    {
     "id": "syrup-cart",
     "title": "The Sticky Rescue Cart",
-    "story": "Lily sprinkles magic flour around four trapped townspeople.\n\nThey can move again, but the streets are still too sticky to cross on foot.\n\nA remote-controlled rescue cart can carry them across.",
-    "after": "Everyone reaches the dry platform.\n\n“My pancakes are getting cold!” cries the baker.\n\nLily looks around.\n\n“I think your entire town is becoming a pancake.”\n\nThe mayor points toward a giant vacuum in the workshop.",
+    "story": "Lily sprinkles magic flour around four trapped townspeople. They can move again, but the streets are still too sticky to cross on foot. A remote-controlled rescue cart can carry them across.",
+    "after": "Everyone reaches the dry platform. “My pancakes are getting cold!” cries the baker. Lily looks around. “I think your entire town is becoming a pancake.”\n\nThe mayor points toward a giant vacuum in the workshop.",
     "hints": [
      "The cart holds at most 2 passengers and at most 7 total weight points.",
      "Because the cart is remote-controlled, you can drive it back across the sticky street empty!"
@@ -14318,8 +14318,8 @@ const campaigns=[
    {
     "id": "syrup-energy",
     "title": "The Super Syrup Sucker 3000",
-    "story": "The workshop contains an enormous vacuum cleaner.\n\nIt has a long hose, four battery packs and a label:\n\nSUPER SYRUP SUCKER 3000.\n\nThe vacuum needs exactly 40 units of energy.",
-    "after": "VRRRRRR!\n\nThe vacuum sucks up syrup, a sock, three pancakes and the mayor’s mustache.\n\n“MY MUSTACHE!”\n\nLily switches off the vacuum and gives it back.\n\nThe vacuum’s syrup tank is now full.",
+    "story": "Inside the workshop is an enormous vacuum with a long hose, four battery packs and a label: SUPER SYRUP SUCKER 3000. It needs exactly 40 units of energy.",
+    "after": "VRRRRRR! The vacuum sucks up syrup, a sock, three pancakes and the mayor’s mustache. “MY MUSTACHE!”\n\nLily switches it off and gives the mustache back. The syrup tank is now full.",
     "hints": [
      "Count the cells in each battery pack by multiplying rows times columns.",
      "Find the group of battery packs whose cells add up to exactly 40."
@@ -14367,7 +14367,7 @@ const campaigns=[
     "id": "syrup-barrels",
     "title": "The Great Syrup Traffic Jam",
     "story": "The vacuum cannot collect more syrup until its tank is emptied.\n\nThere are three barrels, and the town’s syrup-recycling machine needs exactly two liters in each barrel.",
-    "after": "The barrels are ready, and Lily clears the remaining streets.\n\nEveryone cheers.\n\nSPLAT!\n\nA fresh blob of syrup lands on the mayor’s head.\n\nLily realizes that clearing the streets is not enough.\n\nThey must stop the syrup rain.",
+    "after": "The barrels are ready, and Lily clears the remaining streets. Everyone cheers. SPLAT! A fresh blob of syrup lands on the mayor’s head.\n\nLily realizes that clearing the streets is not enough. They must stop the syrup rain.",
     "hints": [
      "Start by pouring from the 6-liter barrel into the 4-liter barrel.",
      "Once barrel B has 4 liters, pour from B into the 2-liter barrel C."
@@ -14404,8 +14404,8 @@ const campaigns=[
    {
     "id": "syrup-investigation",
     "title": "Mystery Above the Clouds",
-    "story": "Lily follows the falling syrup to a floating weather workshop.\n\nAn inventor has connected a rain machine to his enormous breakfast machine.\n\nSomething has gone very wrong.",
-    "after": "“The pipes are mixed up!” says Lily.\n\nThe inventor looks at his breakfast plate.\n\n“That explains why my pancakes are swimming.”\n\nLily opens the machine’s repair panel.",
+    "story": "Lily follows the falling syrup to a floating weather workshop. An inventor has connected a rain machine to his enormous breakfast machine. Something has gone very wrong!",
+    "after": "“The pipes are mixed up!” says Lily. The inventor looks at his breakfast plate. “That explains why my pancakes are swimming.” Lily opens the machine’s repair panel.",
     "hints": [
      "Compare what the Weather machine manual says with the Pipe connection diagram.",
      "Check the Water tank too — does it rule out running out of water?"
@@ -14627,13 +14627,13 @@ const campaigns=[
   "rating": "Adventurer",
   "guide": "Max",
   "attribution": "Inspired by an original story by Bella Qi.",
-  "ending": "MEOW!\n\nMax opens his eyes.\n\nHe is sitting at his desk.\n\nHis papers are scattered all over the room.\n\nIt was a dream!\n\nHis cat is sleeping on the missing homework, using it as a pillow.\n\nMax gently pulls the homework out.\n\nThe cat pulls it back.\n\nThe next morning, Max tells his teacher:\n\n“I did my homework. My cat slept on it.”\n\nThe teacher looks at the little paw print.\n\n“Well, at least somebody rested.”\n\nTHE HOMEWORK MYSTERY IS SOLVED!",
+  "ending": "MEOW! Max wakes at his desk, surrounded by scattered papers. It was a dream! His cat is using the missing homework as a pillow. Max gently pulls it out, but the cat pulls it back.\n\nThe next morning, Max tells his teacher, “I did my homework. My cat slept on it.” The teacher looks at the little paw print. “Well, at least somebody rested.” THE HOMEWORK MYSTERY IS SOLVED!",
   "scenes": [
    {
     "id": "homework-footprints",
     "title": "The Empty Desk",
-    "story": "Max finishes his homework and reaches for his pencil.\n\nWhen he looks back, the homework is gone!\n\nThe window is closed, and the door has not opened.\n\nBehind the bookshelf, Max discovers a tiny footprint shaped like folded paper.",
-    "after": "The paper footprints lead to the bookshelf.\n\nA book swings open like a tiny door.\n\nMax steps through and falls into a mountain of worksheets.",
+    "story": "Max finishes his homework and reaches for his pencil. When he looks back, the homework is gone! The window is closed, and the door hasn’t opened.\n\nBehind the bookshelf, Max discovers a tiny footprint shaped like folded paper.",
+    "after": "The paper footprints lead to the bookshelf, where a book swings open like a tiny door. Max steps through and falls into a mountain of worksheets.",
     "hints": [
      "Begin at the START square and follow only the folded-paper marks along the edges.",
      "At intersections, ignore the paw prints and shoe prints — stay on the folded-paper trail to its end."
@@ -14762,8 +14762,8 @@ const campaigns=[
    {
     "id": "homework-note",
     "title": "The Land of Lost Papers",
-    "story": "Worksheets flutter through the air like birds.\n\n“Have you checked your spelling?” asks a passing spelling test.\n\nMax spots a torn note on the floor.",
-    "after": "The completed note points toward a giant pencil.\n\nThe pencil has two little shoes.\n\nUnfortunately, it walks backward and has forgotten where it started.",
+    "story": "Worksheets flutter through the air like birds. “Have you checked your spelling?” asks a passing spelling test. Max spots a torn note on the floor.",
+    "after": "The completed note points toward a giant pencil with two little shoes. Unfortunately, it walks backward and has forgotten where it started.",
     "hints": [
      "Rotate each torn fragment until the border lines and letters sit upright.",
      "Once all four pieces are placed in the 2 × 2 frame, read the message and pick the object it names."
@@ -14886,8 +14886,8 @@ const campaigns=[
    {
     "id": "homework-reverse-route",
     "title": "The Pencil That Walks Backward",
-    "story": "The pencil remembers its footsteps, but not its original hiding place.\n\nIt shows you where it finished.\n\nMax must work backward to find the starting square.",
-    "after": "Max finds the pencil’s original hiding place.\n\nIt is a little box of erasers.\n\nOne eraser opens a secret door into the Homework Factory.",
+    "story": "The pencil remembers its footsteps, but not its original hiding place. It shows you where it finished. Max must work backward to find the starting square.",
+    "after": "Max finds the pencil’s original hiding place: a little box of erasers. One eraser opens a secret door into the Homework Factory.",
     "hints": [
      "Begin at the place where the pencil finished.",
      "Undo its last movement first, stepping in the opposite direction each time."
@@ -14967,8 +14967,8 @@ const campaigns=[
    {
     "id": "homework-gears",
     "title": "The Homework Factory",
-    "story": "The Homework Factory produces the strangest assignments Max has ever seen.\n\nOne worksheet asks why socks disappear.\n\nAnother asks how many hairs a hamster has.\n\nA third asks why bananas cannot be used as telephones.\n\nThree connected gears control the factory’s sorting machine.",
-    "after": "The gears turn correctly.\n\nThe factory stops.\n\nMax grabs a worksheet.\n\n“Oh no! This is somebody else’s homework!”\n\nFour suspicious worksheets slide out of the sorting machine.",
+    "story": "The Homework Factory makes the strangest assignments: Why do socks disappear? How many hairs does a hamster have? Why can’t bananas be used as telephones?\n\nThree connected gears control the factory’s sorting machine.",
+    "after": "The gears turn correctly, and the factory stops. Max grabs a worksheet. “Oh no! This is somebody else’s homework!” Four suspicious worksheets slide out of the sorting machine.",
     "hints": [
      "Think about how many teeth move past the point where two gears meet.",
      "The first and third gears turn in the same direction."
@@ -15005,8 +15005,8 @@ const campaigns=[
    {
     "id": "homework-investigation",
     "title": "The Great Homework Detective",
-    "story": "Four worksheets claim to belong to Max.\n\nThey look almost identical.\n\nMax remembers three little details about his real homework.",
-    "after": "“That’s mine!” cries Max.\n\nHe reaches for the worksheet.\n\nSuddenly, it grows two little paper legs and runs away.",
+    "story": "Four worksheets claim to belong to Max, and they look almost identical. Max remembers three little details about his real homework.",
+    "after": "“That’s mine!” cries Max, reaching for the worksheet. Suddenly, it grows two little paper legs and runs away.",
     "hints": [
      "Check the Homework diary, Teacher’s reward note, and Memory of the desk.",
      "All three details — subject, sticker, and corner mark — must match the same worksheet."
@@ -15094,8 +15094,8 @@ const campaigns=[
    {
     "id": "homework-bells",
     "title": "The Door That Never Opens",
-    "story": "The homework runs through a giant door.\n\nTwo strange bells control its lock.\n\nThe door will open only when both bells ring on the same beat.",
-    "after": "DING!\n\nBoth bells ring together, and the door opens.\n\nMax sees his homework resting on an enormous throne.\n\nHe rushes toward it.\n\nThe throne begins to purr.\n\nThe room shakes.\n\nMax tries to grab the homework, but it slips away again.\n\nHe becomes so upset that he starts crying.",
+    "story": "The homework runs through a giant door. Two strange bells control its lock. The door will open only when both bells ring on the same beat.",
+    "after": "DING! Both bells ring together, and the door opens. Max sees his homework on an enormous throne and rushes toward it.\n\nThe throne begins to purr, and the room shakes. Max tries to grab his homework, but it slips away again. He becomes so upset that he starts crying.",
     "hints": [
      "Count forward by 4s from beat 2 for Bell A, and by 3s from beat 5 for Bell B.",
      "Find the very first beat number that appears in both lists."

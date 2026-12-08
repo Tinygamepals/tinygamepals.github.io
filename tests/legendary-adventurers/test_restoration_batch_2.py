@@ -294,7 +294,7 @@ class RestorationBatch2UI(unittest.TestCase):
 
         expect(p.locator('#completionAdventure')).to_have_text('🔎 The Mystery Mansion')
         expect(p.locator('#completionStars')).to_have_text('★ 8 / 8')
-        expect(p.locator('#completionStory')).to_contain_text('Unlimited tuna!')
+        expect(p.locator('#completionStory')).to_contain_text('unlimited tuna.')
 
     def test_school_of_forbidden_magic_full_playthrough_and_milestones(self):
         p = self.page

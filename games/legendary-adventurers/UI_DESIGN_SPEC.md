@@ -58,3 +58,11 @@ This specification is the authoritative component-level UI reference for Legenda
 ### 9. Board and reasoning puzzles
 - Never display automatic running sums or computed deductions (e.g., `subset_sum` shows selected count and target, never the current sum).
 - Use direct tap-to-place controls, labeled non-color-only symbols, Undo/Reset, and explicit checking.
+
+## Story writing and visual density
+- Count paragraphs **and** words, evaluating vertical density on iPhone portrait (`390×844`) and iPad rather than word count alone.
+- Prefer one or two compact, meaningful paragraphs per chapter story, success message, and adventure ending. Use a third only when a real narrative transition or exceptional ending needs it; avoid four or more unless deliberately approved.
+- Typical chapter stories run roughly 25–55 words (with shorter success transitions where appropriate) as guidance rather than a rigid cap; preserve longer passages when essential for comprehension or a key story moment.
+- Integrate standalone sound effects, short dialogue lines, and tiny action fragments into nearby prose instead of giving each its own blank-line paragraph. Use punctuation—and a deliberate paragraph break before a punchline when helpful—to preserve comedic timing.
+- Preserve humor, suspense, concrete events, names, quantities, causes, motives, rewards, and memorable endings. Never remove necessary puzzle clues from story text unless equivalent information is already presented in the challenge, and keep challenge instructions concise and separate.
+

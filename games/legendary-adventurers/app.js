@@ -101,7 +101,7 @@ function renderSubsetSum(p,box){
   const on=selected.includes(item.id),b=button('',()=>commit(on?selected.filter(x=>x!==item.id):[...selected,item.id]),'secondary battery-pack'+(on?' is-selected':''));
   b.dataset.subsetItem=item.id;b.setAttribute('aria-pressed',String(on));
   b.setAttribute('aria-label',`${item.label}: ${item.rows} rows of ${item.cols} cells${on?', selected':''}`);
-  const header=node('div',undefined,'battery-pack-head');header.append(node('strong',item.label),node('span',`${item.rows} × ${item.cols}`,'battery-dims'));
+  const header=node('div',undefined,'battery-pack-head');header.append(node('strong',item.label));
   const stage=node('div',undefined,'battery-cells-stage');
   const cells=node('div',undefined,'battery-cells');cells.style.setProperty('--cols',String(item.cols));
   for(let k=0;k<item.rows*item.cols;k++)cells.append(node('span','','battery-cell'));
@@ -129,7 +129,7 @@ function renderGridSelect(p,box){
   for(let x=0;x<w;x++){const t=svgEl('text',{x:mL+x*cellSize+cellSize/2,y:16,'text-anchor':'middle','font-size':13,'font-weight':800,fill:'#355962'},svg);t.textContent=String(x+1);}
   for(let y=0;y<h;y++){const t=svgEl('text',{x:11,y:mT+y*cellSize+cellSize/2+5,'text-anchor':'middle','font-size':13,'font-weight':800,fill:'#355962'},svg);t.textContent=String(y+1);}
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-   const isStart=p.start&&p.start[0]===x&&p.start[1]===y,isFinish=p.finish&&p.finish[0]===x&&p.finish[1]===y;
+   const isStart=p.showStart!==false&&p.start&&p.start[0]===x&&p.start[1]===y,isFinish=p.finish&&p.finish[0]===x&&p.finish[1]===y;
    svgEl('rect',{x:mL+x*cellSize+2,y:mT+y*cellSize+2,width:cellSize-4,height:cellSize-4,rx:6,fill:isFinish?'#fff2cc':isStart?'#e8f3f8':'#fafcfb',stroke:'#c3d4d1','stroke-width':1.5},svg);
    if(isStart){const t=svgEl('text',{x:mL+x*cellSize+cellSize/2,y:mT+y*cellSize+15,'text-anchor':'middle','font-size':9.5,'font-weight':800,fill:'#1c4a58'},svg);t.textContent=p.startLabel||'START';}
    if(isFinish){const t=svgEl('text',{x:mL+x*cellSize+cellSize/2,y:mT+y*cellSize+cellSize/2+9,'text-anchor':'middle','font-size':24},svg);t.textContent=p.finishIcon||'✏️';}

@@ -17,6 +17,7 @@ Simplicity is a product requirement.
 
 ## Primary devices and testing priorities
 - **Primary targets:** iPhone portrait (`390×844`), iPad portrait (`820×1180`), and iPad landscape (`1180×820`), plus desktop side-by-side (`1280px+`).
+- **Mandatory visual QA before publish:** Capture actual WebKit screenshots of modified UI states (`390×844` full set + representative iPad portrait/landscape) into gitignored `artifacts/adventurers-visual/` using the shared Playwright runtime, open and visually inspect every captured PNG before merge, fix defects and re-capture, and back key geometry contracts with automated computed-layout invariant tests (not pixel-diff goldens).
 - **Automated verification:** Prioritize Playwright WebKit core suites plus a Chromium smoke subset, alongside pure Node math/catalog tests. WebKit/Chromium emulation is not physical iPhone/iPad Safari verification.
 - **Developer preview:** Open `reference/ui-preview.html` locally to inspect representative shared components across iPhone, iPad, and desktop frames with isolated in-memory state (excluded from production builds by `scripts/build_adventurers.mjs`).
 
@@ -24,6 +25,8 @@ Simplicity is a product requirement.
 - **Story panel padding:** `16px` horizontal padding on mobile; `24px` on tablet and desktop, applied consistently to chapter titles and story paragraphs.
 - **Single instruction source:** Render the primary puzzle instruction once in `#puzzlePrompt`. Individual renderers must not duplicate `p.prompt` or `p.instruction`.
 - **Action hierarchy:** Place secondary reset/undo actions above or beside secondary controls, with the full-width primary action (`Check answer`, etc.) underneath. Maintain ≥ 44px touch targets.
+- **One ordinary selected-state contract:** Ordinary selectable answer cards, direction toggles, battery packs, and editing tools inside `.adventure-challenge` share one light-green selected style (`var(--adventure-selected)`, `var(--green)` border, readable dark-green text `#104e44`, non-shifting inset ring) without geometry shifts. Reserve solid green + white text for primary action buttons.
+- **Stable container geometry:** Interactive containers (such as crossing banks) must reserve capacity-based space independent of current game state so heights and downstream control Y positions never jump during moves, splits, undo, or reset.
 - **Read aloud:** Narrate only visible, revealed content. Deduplicate identical phrases and exclude secret targets (`.performance-secret`), hidden memory items, uninspected evidence, and hidden listening clues.
 
 ## Component contracts
@@ -49,6 +52,7 @@ Simplicity is a product requirement.
 
 ### 5. Logic and deduction (`logic` quote cards and `one-liar`)
 - When a logic puzzle presents speaker statements/quotes, render the clues in a compact non-selectable `.logic-clue-list` (`.logic-clue-card` items) above explicit answer buttons (`.choices`) without repeating quotes inside the answer buttons or duplicating the question heading.
+- Speaker names (`.logic-clue-speaker`) must inherit body font size, line height, and normal letter spacing (bold inline only, never oversized or wide-tracked).
 - Keep visual/route/portal/shelter choices as direct selectable cards.
 
 ### 6. Physical and charades activities (`letter-charades`, `performance`)
@@ -58,6 +62,7 @@ Simplicity is a product requirement.
 - For `letter-charades`, provide both a partner completion button (`My friend guessed the letter`) and a solo completion button (`I practiced the letter myself`).
 
 ### 7. Inspection and investigation (`inspection`)
+- **All inspection modes** (single, grouped, accumulating, one-field, multi-field, choice, visual cards, code/number) follow one hierarchy: concise investigation instruction at top (`#puzzlePrompt`) → `.inspection-investigation` (clue grids, audio, evidence panel) → `<hr class="inspection-divider">` (`12px` above, `12px` below) → `.answer-form.inspection-answers` with explicit body-size bold question(s) (`8px` above choices or associated `<label for>` input). Never duplicate the question above clues or rely on heuristic suppression.
 - Use `groups` when evidence and suspects are conceptually distinct, placing evidence above the central panel and suspects below.
 - Allow concise `shortLabel` text on suspect buttons while preserving full names in evidence text, answer options, and `aria-label`.
 - Keep button grids balanced: `data-count="3"` uses 3 columns; `data-count="4"` uses 2×2 on iPhone portrait (`<640px`) and 4 columns on iPad/desktop (`>=640px`).
@@ -80,14 +85,14 @@ Simplicity is a product requirement.
 
 ## Interaction states, visual scale, and puzzle integrity
 - Use shared green focus indicators (`:focus-visible` on buttons/links/interactive SVGs; neutral 2px border turning green on focused inputs/selects without brown outer outlines). Gate cosmetic hover rules under `@media (hover: hover) and (pointer: fine)` and avoid `button:active` layout shifts or unnecessary purple tool outlines. Keep focus, selected, disabled, and correct/incorrect states distinct without resizing elements.
-- Preserve consistent visual scale across comparable diagrams within a puzzle (same unit = same rendered dimensions, such as battery array cells, folded vs. unfolded paper grids, and proportional shoe silhouettes). Use equal-width single-row icon/name layouts for four short reference items on phone and tablet, with accessible narrow-screen wrapping.
+- Preserve consistent visual scale across comparable diagrams within a puzzle (same unit = same rendered dimensions, such as compact side-by-side 3×2 battery arrays with container-derived common unit scale, folded vs. unfolded paper grids, and proportional shoe silhouettes). Use equal-width single-row icon/name layouts for four short reference items on phone and tablet, with accessible narrow-screen wrapping.
 - Maximize usable board width: use compact icon-only row-aligned endpoint indicators with accessible labels instead of wide text badges, place compact legends outside boards, and leave 24px visible separation before the action area.
 - Keep realistic units and quantities consistent across prose, cards, validation, and feedback; never reveal an optimum or computed answer when discovering it is the puzzle.
 - Enforce complete connected-diagram semantics (all reciprocal openings, designated external ports only, full active-tile coverage, no leaks, mixing, or misleading overlaps).
 - Use clean continuous colored lines alone for trail-following maps when sufficient; keep shared segments laterally separated and crossings independently traceable with subtle neutral halos.
-- Reuse a numbered read-only grid paired with a single direct numeric code input for secret-position puzzles, demonstrating the convention with one example code in the prompt rather than prose coordinate explanations.
-- Use direct tap-to-rotate cards without an assembly frame or multi-step placement controls when rotation alone is the reading aid.
-- Use concise, accurate visual choice cards with consistent dimensions and full accessible descriptions when comparing visual attributes (e.g., illustrated worksheets), and keep gear diagrams free of decorative non-functional markers while reusing lightweight post-answer animation.
+- Reuse a numbered read-only grid paired with a single direct numeric code input for secret-position puzzles, demonstrating the convention with one example code in the prompt rather than prose coordinate explanations; omit unnecessary start markers or cell highlights when locating a code on the grid is the challenge.
+- Use direct tap-to-rotate true cropped fragments with minimal legible text (no assembly frame or multi-step placement controls when rotation alone is the reading aid).
+- Use concise, accurate visual choice cards with consistent dimensions and full accessible descriptions when comparing visual attributes (e.g., illustrated worksheets), and keep countable diagrams (such as gears) free of redundant text labels (upright hub labels only, no tooth-count captions) while reusing lightweight post-answer animation.
 
 
 

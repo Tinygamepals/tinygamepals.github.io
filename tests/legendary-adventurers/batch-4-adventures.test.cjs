@@ -193,16 +193,20 @@ test('ID 45 Maple Syrup — flour, rescue cart, battery subset, syrup barrels, i
  assert.deepEqual(validSubsets,['A,D,F']);
  assert(E.validate(bat,['F','A','D']),'must accept any selection order');
 
- // Ch 4: Three-barrel pouring conserves 6L and reaches [2,2,2] with pour-only
+ // Ch 4: Three-barrel pouring ([5,4,2] starting [5,0,1]) conserves 6L and reaches [2,2,2] in min 3 moves
  const jug=syrup.scenes[3].puzzle;
+ assert.deepEqual(jug.capacities,[5,4,2]);
+ assert.deepEqual(jug.initial,[5,0,1]);
+ assert.equal(syrup.scenes[3].stateVersion,2);
  assert.deepEqual(jug.operations,['pour']);
  assert(!J.actions(jug).some(a=>a.startsWith('fill')||a.startsWith('empty')));
  const path=J.shortest(jug);
- assert(path&&path.length===2);
+ assert.deepEqual(path,['pour A to B','pour C to A','pour B to C']);
  let v=[...jug.initial];
  for(const act of path){v=J.move(jug,v,act);assert.equal(v.reduce((a,b)=>a+b,0),6,'syrup volume must be conserved');}
  assert.deepEqual(v,[2,2,2]);
  assert(J.validate(jug,v));
+ assert(!J.validate(jug,[2,2,1]));
 
  // Ch 5: Weather workshop inspection
  const inv=syrup.scenes[4].puzzle;

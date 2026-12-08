@@ -9,15 +9,21 @@ function history(box,s,apply){const undo=button('Undo',()=>apply({kind:'undo'}))
 function crossing(p,box,api,s,apply){
  const bankNames=p.bankLabels||['Left bank','Right bank'],vLabel=p.vehicleLabel||(p.vehicleKind==='cart'?'Rescue cart':p.vehicleKind==='platform'?'Floating platform':'Ferry'),unit=p.weightUnit||'',isCart=p.vehicleKind==='cart'||p.objective==='fewestLoadedOutboundTrips';
  const banks=el('div',undefined,'crossing-banks'+(isCart?' crossing-banks--compact':''));
+ banks.style.setProperty('--crossing-rows',String(p.items.length));
  for(let side=0;side<2;side++){
   const bank=el('section',undefined,'crossing-bank'+(side===s.side&&isCart?' is-active-side':''));
-  if(!isCart)bank.style.minHeight=Math.max(200,p.items.length*60+64)+'px';
   const head=el('div',undefined,'crossing-bank-head');
   head.append(el('h3',bankNames[side]));
-  if(isCart&&side===s.side){const cartIcon=el('span','🛒','crossing-side-cart');cartIcon.setAttribute('role','img');cartIcon.setAttribute('aria-label',vLabel+' is here');head.append(cartIcon);}
+  if(isCart){
+   const cartSlot=el('span',side===s.side?'🛒':'','crossing-side-cart');
+   if(side===s.side){cartSlot.setAttribute('role','img');cartSlot.setAttribute('aria-label',vLabel+' is here');}
+   else cartSlot.setAttribute('aria-hidden','true');
+   head.append(cartSlot);
+  }
   bank.append(head);
+  const list=el('div',undefined,'crossing-bank-list');
   const here=p.items.filter((_,i)=>s.banks[i]===side);
-  if(!here.length)bank.append(el('p',isCart?'Empty':'Nobody here.','crossing-empty'));
+  if(!here.length)list.append(el('p',isCart?'Empty':'Nobody here.','crossing-empty'));
   for(const item of here){
    const b=button('',()=>apply({kind:'select',id:item.id}),'secondary crossing-passenger');
    b.disabled=side!==s.side;b.dataset.passenger=item.id;b.setAttribute('aria-pressed',String(s.selected.includes(item.id)));
@@ -26,8 +32,9 @@ function crossing(p,box,api,s,apply){
    b.append(el('span',item.icon||'👻','passenger-icon'));
    if(isCart){const meta=el('span',undefined,'passenger-meta');meta.append(el('span',item.label,'passenger-name'),...(wText?[el('span',wText,'passenger-weight')]:[]));b.append(meta);}
    else b.append(el('span',item.label+(p.maxWeight!==undefined?(unit?' · '+item.weight+' '+unit:' · '+item.weight):'')));
-   bank.append(b);
+   list.append(b);
   }
+  bank.append(list);
   banks.append(bank);
  }
  box.append(banks);

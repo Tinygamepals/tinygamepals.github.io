@@ -957,7 +957,7 @@ const campaigns=[
      "type": "inspection",
      "fixed": true,
      "displayMode": "single",
-     "prompt": "Inspect the clues. Which ghost should Oliver and Nib look for?",
+     "prompt": "Inspect the clues.",
      "objects": [
       {
        "id": "birthday-cake",
@@ -2323,7 +2323,7 @@ const campaigns=[
     "puzzle": {
      "type": "inspection",
      "fixed": true,
-     "prompt": "Where should Beta look for more clues?",
+     "prompt": "Inspect the evidence to find where the packages came from.",
      "objects": [
       {
        "id": "boots-box",
@@ -2759,7 +2759,7 @@ const campaigns=[
     "puzzle": {
      "type": "inspection",
      "fixed": true,
-     "prompt": "Work out both parts of the mystery.",
+     "prompt": "Inspect the evidence to work out both parts of the mystery.",
      "objects": [
       {
        "id": "lunchbox",
@@ -4247,7 +4247,7 @@ const campaigns=[
      "type": "inspection",
      "fixed": true,
      "displayMode": "single",
-     "prompt": "Which passage did the gingerbread army take?",
+     "prompt": "Inspect the clues.",
      "objects": [
       {
        "id": "floor-sample",
@@ -4292,7 +4292,7 @@ const campaigns=[
      "fields": [
       {
        "id": "passage",
-       "label": "Choose a passage",
+       "label": "Which passage did the gingerbread army take?",
        "kind": "choice",
        "options": [
         {
@@ -6208,7 +6208,7 @@ const campaigns=[
     "puzzle": {
      "type": "inspection",
      "fixed": true,
-     "prompt": "Inspect the evidence and all five suspects. Who fits all three clues found along the escape route? Which clue rules out Mr Stone?",
+     "prompt": "Inspect the evidence and all five suspects.",
      "displayMode": "single",
      "objects": [
       {
@@ -6285,7 +6285,7 @@ const campaigns=[
      "fields": [
       {
        "id": "suspect",
-       "label": "Who took the diamond?",
+       "label": "Who fits all three clues found along the escape route?",
        "kind": "choice",
        "options": [
         {
@@ -6663,7 +6663,7 @@ const campaigns=[
      "type": "inspection",
      "fixed": true,
      "displayMode": "single",
-     "prompt": "Inspect the clues. Which clock or bell should Mr Hops investigate first?",
+     "prompt": "Inspect the clues.",
      "objects": [
       {
        "id": "bakery-note",
@@ -7100,7 +7100,7 @@ const campaigns=[
      "type": "inspection",
      "fixed": true,
      "displayMode": "single",
-     "prompt": "Discover all three parts of the cupboard password.",
+     "prompt": "Inspect the objects to discover the cupboard password.",
      "objects": [
       {
        "id": "diary",
@@ -7709,7 +7709,7 @@ const campaigns=[
     "puzzle": {
      "type": "inspection",
      "fixed": true,
-     "prompt": "Inspect the golden mask, the feather and the secret-passage record. Which teacher fits every clue?",
+     "prompt": "Inspect the golden mask, the feather and the secret-passage record.",
      "displayMode": "single",
      "objects": [
       {
@@ -7770,7 +7770,7 @@ const campaigns=[
       {
        "id": "teacher",
        "kind": "choice",
-       "label": "Who is the masked wizard?",
+       "label": "Which teacher fits every clue?",
        "options": [
         {
          "id": "quill",
@@ -9475,7 +9475,7 @@ const campaigns=[
     "puzzle": {
      "type": "inspection",
      "fixed": true,
-     "prompt": "What is the door’s four-digit password?",
+     "prompt": "Inspect the clues to discover the password.",
      "objects": [
       {
        "id": "diary",
@@ -9560,7 +9560,8 @@ const campaigns=[
        "id": "password",
        "kind": "code",
        "length": 4,
-       "label": "Four-digit password"
+       "label": "What is the door’s four-digit password?",
+       "inputLabel": "What is the door’s four-digit password?"
       }
      ],
      "answer": {
@@ -10522,7 +10523,7 @@ const campaigns=[
     "puzzle": {
      "type": "inspection",
      "fixed": true,
-     "prompt": "Where should Professor Pickles look for Pipkin? Choose the most promising place to look.",
+     "prompt": "Inspect the clues.",
      "objects": [
       {
        "id": "basket",
@@ -10565,7 +10566,7 @@ const campaigns=[
       {
        "id": "hiding",
        "kind": "choice",
-       "label": "The most promising hiding place",
+       "label": "Where should Professor Pickles look for Pipkin?",
        "options": [
         {
          "id": "cupboard",
@@ -12886,7 +12887,7 @@ const campaigns=[
      "type": "inspection",
      "fixed": true,
      "displayMode": "single",
-     "prompt": "Listen to both witnesses, inspect the three trainee spies, and decide which spy to talk to first.",
+     "prompt": "Listen to both witnesses and inspect the three trainee spies.",
      "listening": {
       "heading": "🎧 Witness Recordings",
       "clips": [
@@ -13401,24 +13402,24 @@ const campaigns=[
    {
     "id": "syrup-barrels",
     "title": "The Great Syrup Traffic Jam",
-    "story": "The vacuum cannot collect more syrup until its tank is emptied.\n\nThere are three barrels, and the town’s syrup-recycling machine needs exactly two liters in each barrel.",
+    "story": "The vacuum cannot collect more syrup until its tank is emptied.\n\nThere are three barrels — Barrel A is full, Barrel C already holds one liter, and the town’s syrup-recycling machine needs exactly two liters in each barrel.",
     "after": "The barrels are ready, and Lily clears the remaining streets. Everyone cheers. SPLAT! A fresh blob of syrup lands on the mayor’s head.\n\nLily realizes that clearing the streets is not enough. They must stop the syrup rain.",
     "hints": [
-     "Start by pouring from the 6-liter barrel into the 4-liter barrel.",
-     "Once barrel B has 4 liters, pour from B into the 2-liter barrel C."
+     "The total amount of syrup stays the same. Think about how much space is left in each barrel.",
+     "Try filling Barrel B from Barrel A first."
     ],
     "puzzle": {
      "type": "jug",
      "theme": "syrup",
      "capacities": [
-      6,
+      5,
       4,
       2
      ],
      "initial": [
-      6,
+      5,
       0,
-      0
+      1
      ],
      "operations": [
       "pour"
@@ -13430,11 +13431,12 @@ const campaigns=[
        2
       ]
      },
-     "prompt": "Barrel A holds 6 liters, barrel B holds 4 liters, and barrel C holds 2 liters. Your goal is to end with exactly 2 liters of syrup in each barrel.\n\nYou may pour syrup from one barrel into another. When pouring, continue until the first barrel is empty or the other is full."
+     "prompt": "Barrel A holds 5 liters, Barrel B holds 4 liters, and Barrel C holds 2 liters. Your goal is to end with exactly 2 liters of syrup in each barrel.\n\nYou may pour syrup from one barrel into another. When pouring, continue until the first barrel is empty or the other is full."
     },
     "generator": {
      "fixed": true
-    }
+    },
+    "stateVersion": 2
    },
    {
     "id": "syrup-investigation",
@@ -13449,7 +13451,7 @@ const campaigns=[
      "type": "inspection",
      "fixed": true,
      "displayMode": "single",
-     "prompt": "Inspect the evidence in the workshop and discover why maple syrup is falling from the sky.",
+     "prompt": "Inspect the evidence in the workshop.",
      "objects": [
       {
        "id": "weather-manual",
@@ -13709,8 +13711,8 @@ const campaigns=[
     "story": "Max finishes his homework and reaches for his pencil. When he looks back, the homework is gone! The window is closed, and the door hasn’t opened.\n\nBehind the bookshelf, Max discovers a tiny footprint shaped like folded paper.",
     "after": "The paper footprints lead to the bookshelf, where a book swings open like a tiny door. Max steps through and falls into a mountain of worksheets.",
     "hints": [
-     "Start at START (code 13) and follow only the green paper line.",
-     "At crossings, stay on the continuous green line until it stops, then read its column number followed by its row number."
+     "Use code 13 to find the beginning of the green trail.",
+     "Read the column number across the top first, then the row number down the left, and stay on the continuous green line to its end."
     ],
     "puzzle": {
      "type": "grid-select",
@@ -13725,7 +13727,7 @@ const campaigns=[
       4,
       1
      ],
-     "gridAria": "5 by 5 numbered map with green paper, orange paw, and blue shoe trails starting from column 1, row 3",
+     "gridAria": "5 by 5 numbered map with green paper, orange paw, and blue shoe trails",
      "trails": [
       {
        "kind": "paper",
@@ -13829,7 +13831,8 @@ const campaigns=[
      ],
      "prompt": "The green paper trail begins at code 13. Follow the trail to discover the secret end code.",
      "codeInput": true,
-     "placeholder": "Enter end code"
+     "placeholder": "Enter end code",
+     "showStart": false
     },
     "generator": {
      "fixed": true
@@ -13848,13 +13851,12 @@ const campaigns=[
      "type": "fragment-rotate",
      "noteArt": {
       "hidePencil": true,
+      "layout": "four-line-riddle",
       "lines": [
-       "I HAVE A HEAD",
-       "BUT NO BRAIN.",
-       "MY HAT ERASES.",
-       "I GET SHORTER",
-       "AS I WORK.",
-       "WHO AM I?"
+       "I have a head but no brain.",
+       "My hat is an eraser.",
+       "I get shorter as I work.",
+       "Who am I?"
       ]
      },
      "pieces": [
@@ -13869,13 +13871,12 @@ const campaigns=[
        "row": 0,
        "noteArt": {
         "hidePencil": true,
+        "layout": "four-line-riddle",
         "lines": [
-         "I MEASURE",
-         "IN INCHES",
-         "AND DRAW",
-         "STRAIGHT",
-         "LINES ON",
-         "YOUR PAGE."
+         "I measure things.",
+         "I have little marks.",
+         "I draw straight lines.",
+         "Who am I?"
         ]
        }
       },
@@ -13900,13 +13901,12 @@ const campaigns=[
        "row": 1,
        "noteArt": {
         "hidePencil": true,
+        "layout": "four-line-riddle",
         "lines": [
-         "I HAVE TWO",
-         "SHARP BLADES",
-         "THAT SNIP",
-         "AND CUT",
-         "COLORED",
-         "PAPER."
+         "I have two blades.",
+         "I open and close.",
+         "I cut through paper.",
+         "Who am I?"
         ]
        }
       }
@@ -14126,7 +14126,7 @@ const campaigns=[
      "type": "inspection",
      "fixed": true,
      "displayMode": "single",
-     "prompt": "Inspect the evidence and identify which worksheet belongs to Max.",
+     "prompt": "Tap the objects to discover clues.",
      "objects": [
       {
        "id": "homework-diary",

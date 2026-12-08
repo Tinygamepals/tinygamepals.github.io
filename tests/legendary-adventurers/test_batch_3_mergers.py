@@ -241,15 +241,16 @@ class Batch3MergersUI(unittest.TestCase):
         self.assert_no_overflow()
         p.locator('#next').tap()
 
-        # Ch 8: One Last Chair Trick (seatStrip + repeated swap)
+        # Ch 8: One Last Chair Trick (single clickable compact-card row in initial seating order)
         expect(p.locator('#sceneTitle')).to_have_text('One Last Chair Trick')
-        expect(p.locator('.seat-strip')).to_have_count(1)
+        expect(p.locator('.seat-strip')).to_have_count(0)
+        expect(p.locator('.compact-card-row .compact-card')).to_have_count(4)
         data = p.evaluate('AdventureProgress.resolved()')
         ans = data['answers'][0]
         wrong = [o for o in data['options'] if o != ans][0]
-        p.get_by_role('button', name=wrong, exact=True).tap()
+        p.locator(f'button[data-choice-value="{wrong}"]').tap()
         expect(p.locator('#next')).not_to_be_visible()
-        p.get_by_role('button', name=ans, exact=True).tap()
+        p.locator(f'button[data-choice-value="{ans}"]').tap()
         expect(p.locator('#next')).to_be_visible()
         self.assert_no_overflow()
         p.locator('#next').tap()

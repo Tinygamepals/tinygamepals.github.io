@@ -6,13 +6,14 @@ This specification is the authoritative component-level UI reference for Legenda
 
 ## Design principles
 Simplicity is a product requirement.
-- Use text when sufficient; add visuals only when they improve understanding or interaction.
-- Decorative illustrations can be simple emojis.
-- Remove misleading illustrations rather than making them unnecessarily elaborate.
+- A UI defect requires a component-family audit and shared root-cause fix, not an adventure-specific patch.
+- One interaction pattern uses one shared implementation across engines. Same objects use matching card dimensions, typography, icon size, and spacing in reference and interactive views; selection must not change geometry.
+- Present each instruction, clue, or choice once. Use text when sufficient; add visuals only when they improve understanding or interaction. Compact ordered answers use one display, not unnecessary slots or simulations.
+- Shared action styling and placement: selection → answer display → Undo/Reset → Check answer. Maintain consistent board/palette alignment, stable inspection panels, and intentional spacing around movement controls.
+- Inspect resolved/generated puzzles and representative consumers on iPhone/iPad before publishing; preserve existing working UI and puzzle semantics.
+- Decorative illustrations can be simple emojis; remove misleading illustrations rather than making them unnecessarily elaborate.
 - Functional diagrams must accurately represent information needed to solve the puzzle.
-- Use the minimum number of controls necessary for an intuitive interaction.
 - Evaluate visual length using paragraph count, content density, and scrolling, not word count alone.
-- Reuse existing shared components before introducing new ones.
 
 ## Primary devices and testing priorities
 - **Primary targets:** iPhone portrait (`390×844`), iPad portrait (`820×1180`), and iPad landscape (`1180×820`), plus desktop side-by-side (`1280px+`).
@@ -46,8 +47,8 @@ Simplicity is a product requirement.
 ### 4. Jug and barrel instructions
 - Write capacities and goals in natural prose without parenthesized capacities (e.g., *"Jug A holds 5 liters, and jug B holds 3 liters. Your goal is to get exactly 4 liters in jug A."*), followed by the allowed operations and pouring stop rule.
 
-### 5. Logic and deduction (`logic` quote cards)
-- When a `logic` puzzle presents speaker statements/quotes, render the clues in non-selectable `.logic-clue-cards` above explicit answer buttons (`.choices`) without repeating the quotes inside the answer buttons.
+### 5. Logic and deduction (`logic` quote cards and `one-liar`)
+- When a logic puzzle presents speaker statements/quotes, render the clues in a compact non-selectable `.logic-clue-list` (`.logic-clue-card` items) above explicit answer buttons (`.choices`) without repeating quotes inside the answer buttons or duplicating the question heading.
 - Keep visual/route/portal/shelter choices as direct selectable cards.
 
 ### 6. Physical and charades activities (`letter-charades`, `performance`)

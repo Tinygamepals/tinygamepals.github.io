@@ -40,7 +40,9 @@ class CatalogPolishUI(unittest.TestCase):
             heading=p.locator('.inspection-evidence h3').first;expect(heading).to_have_css('margin-top','0px');expect(heading).to_have_css('margin-bottom','8px');expect(heading.locator('.evidence-heading-icon')).to_have_count(1)
             panel=p.locator('.inspection-central') if ident!=22 or scene!='sticky-mystery' else p.locator('.inspection-evidence').first
             for prop,value in [('padding-top','12px'),('padding-left','12px'),('padding-right','12px'),('padding-bottom','20px'),('background-color','rgb(245, 248, 246)')]:expect(panel).to_have_css(prop,value)
-            self.assertIn(panel.evaluate('n=>getComputedStyle(n).minHeight'),['auto','0px']);self.assertTrue(panel.evaluate('n=>n.scrollHeight<=n.clientHeight+1'));self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
+            if ident!=22 or scene!='sticky-mystery':self.assertEqual(panel.evaluate('n=>getComputedStyle(n).minHeight'),'120px')
+            else:self.assertIn(panel.evaluate('n=>getComputedStyle(n).minHeight'),['auto','0px'])
+            self.assertTrue(panel.evaluate('n=>n.scrollHeight<=n.clientHeight+1'));self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
     def test_maze_board_fills_mobile_width(self):
         p=self.page;self.open_scene(19,'rune-floor-followup-2')
         p.set_viewport_size({'width':390,'height':844});maze=p.locator('.maze').bounding_box();parent=p.locator('#puzzleControls').bounding_box()
@@ -59,10 +61,8 @@ class CatalogPolishUI(unittest.TestCase):
         self.open_scene(20,'ghost-mirror-followup-2')
         for width,height in [(375,812),(390,844)]:
             p.set_viewport_size({'width':width,'height':height})
-            boxes=p.evaluate("()=>[...document.querySelectorAll('.lineup-palette button')].map(b=>b.getBoundingClientRect().toJSON())")
+            boxes=p.evaluate("()=>[...document.querySelectorAll('.compact-card-row .compact-card')].map(b=>b.getBoundingClientRect().toJSON())")
             self.assertEqual(len(boxes),4)
-            rows={}
-            for b in boxes:rows.setdefault(round(b['y']),[]).append(b)
-            self.assertEqual(sorted(len(v) for v in rows.values()),[2,2])
+            self.assertEqual(len({round(b['y']) for b in boxes}),1)
             self.assertAlmostEqual(boxes[0]['width'],boxes[1]['width'],delta=2)
             self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))

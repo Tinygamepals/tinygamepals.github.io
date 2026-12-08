@@ -55,7 +55,6 @@ function svgEl(tag,attrs,parent){const n=document.createElementNS('http://www.w3
 function renderVisualFacts(p,box){
  if(p.illustratedBooks){const shelf=node('div',undefined,'illustrated-books');shelf.setAttribute('role','group');shelf.setAttribute('aria-label','Books on the shelf: '+p.illustratedBooks.map(b=>b.name+' book, '+b.heightCm+' cm, spine digit '+b.digit).join('; '));const maxH=Math.max(...p.illustratedBooks.map(b=>b.heightCm));for(const b of p.illustratedBooks){const col=node('div',undefined,'illustrated-book'),stage=node('div',undefined,'book-stage'),spine=node('div',undefined,'book-spine');spine.style.setProperty('--book-h',Math.round((b.heightCm/maxH)*120)+'px');spine.style.setProperty('--book-color',b.color);spine.append(node('strong',String(b.digit),'book-digit'),node('span',b.name,'book-name'));stage.append(spine);col.append(stage,node('span',b.heightCm+' cm','book-height'));shelf.append(col);}box.append(shelf);}
  if(p.mirrorRow){const wrap=node('div',undefined,'mirror-prompt');wrap.setAttribute('role','img');wrap.setAttribute('aria-label','Original arrows: '+p.mirrorRow.join(', ')+', with a vertical mirror on the right');const arrows=node('div',undefined,'arrow-row');for(const a of p.mirrorRow)arrows.append(node('span',a,'arrow-card'));const mirror=node('div',undefined,'mirror-line');mirror.append(node('span','Mirror','mirror-tag'));wrap.append(arrows,mirror);box.append(wrap);}
- if(p.seatStrip){const strip=node('div',undefined,'seat-strip');const seatsToShow=isSolved()&&p.seatStrip.afterSeats?p.seatStrip.afterSeats:p.seatStrip.seats;strip.setAttribute('role','group');strip.setAttribute('aria-label',(isSolved()&&p.seatStrip.afterSeats?'Final seats: ':'Starting seats: ')+seatsToShow.map((s,i)=>`Seat ${i+1} ${s.name}`).join(', ')+`. Swap seats ${p.seatStrip.swapPair[0]} and ${p.seatStrip.swapPair[1]}, ${p.seatStrip.times} times.`);const row=node('div',undefined,'seat-strip-row');seatsToShow.forEach((s,i)=>{const num=i+1,isSwap=p.seatStrip.swapPair.includes(num),cell=node('div',undefined,'seat-card'+(isSwap?' is-swapped':''));cell.append(node('span','Seat '+num,'seat-num'),node('span',s.icon,'seat-icon'),node('strong',s.name,'seat-name'));row.append(cell);});const badge=node('p',isSolved()&&p.seatStrip.afterSeats?`After ${p.seatStrip.times} swaps of seats ${p.seatStrip.swapPair[0]} ↔ ${p.seatStrip.swapPair[1]}:`:`Swap seats ${p.seatStrip.swapPair[0]} ↔ ${p.seatStrip.swapPair[1]} · ${p.seatStrip.times} times`,'seat-swap-badge');strip.append(badge,row);box.append(strip);}
  if(p.scoopRecipe){const wrap=node('div',undefined,'scoop-recipe');const row=node('div',undefined,'scoop-cards');row.setAttribute('role','group');row.setAttribute('aria-label','Recipe scoops: '+p.scoopRecipe.recipe.map(r=>r.label).join(', '));for(const r of p.scoopRecipe.recipe){const card=node('div',undefined,'scoop-card');card.append(node('span',r.icon,'scoop-icon'),node('strong',r.label,'scoop-label'));row.append(card);}wrap.append(node('p',p.scoopRecipe.heading||'Magic flour recipe:','scoop-heading'),row);box.append(wrap);}
 }
 function chestSvg(){const s=svgEl('svg',{viewBox:'0 0 160 100','aria-hidden':'true',class:'chest-illustration'});for(const [tag,attrs]of [['path',{d:'M16 42 Q16 12 80 12 Q144 12 144 42 V88 H16 Z',fill:'#b97c45',stroke:'#704726','stroke-width':5}],['path',{d:'M16 42 H144 M42 18 V88 M118 18 V88',fill:'none',stroke:'#e8bc55','stroke-width':8}],['rect',{x:68,y:38,width:24,height:24,rx:4,fill:'#f4cf65',stroke:'#704726','stroke-width':3}],['circle',{cx:80,cy:49,r:3.5,fill:'#704726'}]])svgEl(tag,attrs,s);return s;}
@@ -72,6 +71,11 @@ function renderChoiceCards(p,box){
   }
   const choices=window.PuzzleControls.choices(cards,{label:c=>c.label||String(c.value),select:c=>check(c.value),decorate:(b,c)=>{b.dataset.choiceValue=String(c.value);}});
   box.append(clues,choices);
+  return;
+ }
+ if(p.compactChoices){
+  const choices=window.PuzzleControls.choices(cards,{compact:true,icon:c=>c.icon||'',label:c=>c.label||String(c.value),select:c=>check(c.value),decorate:(b,c)=>{b.dataset.choiceValue=String(c.value);if(c.ariaLabel)b.setAttribute('aria-label',c.ariaLabel);}});
+  box.append(choices);
   return;
  }
  const grid=node('div',undefined,'choices illustrated-choices'+(cards.length===3?' illustrated-choices--3':cards.length===4?' illustrated-choices--4':''));
@@ -367,25 +371,6 @@ function renderPianoKeys(p,box){
  const reset=button('Reset puzzle',()=>{setLocal('cardTokens',[]);renderPlay();});reset.disabled=!tokens.length;
  box.append(ref,halves,keys,undo,reset,button('Check answer',()=>check(tokens.join(' ')),'primary'));
 }
-function renderLineup(p,box){
- const items=seededShuffle(p.lineupItems,'lineup-palette-v1');if(items.every((it,i)=>it.id===p.answer[i])&&items.length>1)[items[0],items[1]]=[items[1],items[0]];
- const validIds=items.map(it=>it.id),tokens=Array.isArray(local().cardTokens)?local().cardTokens.filter((x,i,a)=>validIds.includes(x)&&a.indexOf(x)===i).slice(0,p.answer.length):[];
- const slots=node('div',undefined,'lineup-slots');slots.setAttribute('role','group');slots.setAttribute('aria-label',p.slotsAria||'Ordered positions from left to right');
- for(let i=0;i<p.answer.length;i++){
-  const item=items.find(it=>it.id===tokens[i]),slot=node('div',undefined,'lineup-slot'+(item?' is-filled':''));slot.dataset.slotIndex=String(i);
-  slot.append(node('span',(p.slotPrefix||'#')+(i+1),'lineup-slot-num'),node('span',item?item.icon:'·','lineup-slot-icon'),node('span',item?item.label:'Empty','lineup-slot-label'));
-  slot.setAttribute('aria-label',`${p.slotLabel||'Position'} ${i+1}: ${item?item.label:'empty'}`);slots.append(slot);
- }
- const pad=node('div',undefined,'sequence-pad visual-order-palette lineup-palette');pad.setAttribute('role','group');pad.setAttribute('aria-label',p.paletteAria||'Choices');
- for(const item of items){
-  const used=tokens.includes(item.id),b=button('',()=>{if(!used&&tokens.length<p.answer.length){setLocal('cardTokens',[...tokens,item.id]);renderPlay();}},'secondary lineup-card');
-  b.dataset.cardValue=item.id;b.disabled=used;b.setAttribute('aria-pressed',String(used));
-  b.append(node('span',item.icon,'lineup-card-icon'),node('span',item.label,'lineup-card-label'));pad.append(b);
- }
- const undo=button('Undo',()=>{setLocal('cardTokens',tokens.slice(0,-1));renderPlay();});undo.disabled=!tokens.length;
- const reset=button('Reset puzzle',()=>{setLocal('cardTokens',[]);renderPlay();});reset.disabled=!tokens.length;
- box.append(slots,pad,undo,reset,button('Check answer',()=>check(tokens.join(' ')),'primary'));
-}
 function renderTonePad(p,box){
  const tones=['Low','Middle','High'],tokens=Array.isArray(local().cardTokens)?local().cardTokens.filter(x=>tones.includes(x)).slice(0,p.answer.length):[];
  const slots=node('div',undefined,'tone-slots');slots.setAttribute('role','group');slots.setAttribute('aria-label','Your tone pattern');
@@ -414,8 +399,18 @@ function renderTokenCards(p,box){
  if(p.type==='sequence'&&p.presentation==='page-order'){renderPageOrder(p,box);return;}
  if(p.type==='sequence'&&p.presentation==='rainbow-bridge'){renderRainbowBridge(p,box);return;}
  if(p.type==='sequence'&&p.presentation==='piano-keys'){renderPianoKeys(p,box);return;}
- if(p.type==='sequence'&&p.presentation==='lineup'){renderLineup(p,box);return;}
  if(p.type==='sequence'&&p.presentation==='tone-pad'){renderTonePad(p,box);return;}
+ if(p.type==='sequence'&&p.presentation==='lineup'){
+  const items=seededShuffle(p.lineupItems,'lineup-palette-v1');if(items.every((it,i)=>it.id===p.answer[i])&&items.length>1)[items[0],items[1]]=[items[1],items[0]];
+  const validIds=items.map(it=>it.id),tokens=Array.isArray(local().cardTokens)?local().cardTokens.filter((x,i,a)=>validIds.includes(x)&&a.indexOf(x)===i).slice(0,p.answer.length):[];
+  const pad=window.PuzzleControls.ordered(items,tokens.map(id=>items.find(it=>it.id===id)),{compact:true,icon:it=>it.icon,label:it=>it.label,select:it=>{if(!tokens.includes(it.id)&&tokens.length<p.answer.length){setLocal('cardTokens',[...tokens,it.id]);renderPlay();}},decorate:(b,it)=>{b.dataset.cardValue=it.id;}});
+  pad.classList.add('lineup-palette');pad.setAttribute('role','group');pad.setAttribute('aria-label',p.paletteAria||'Choices');
+  const answer=window.PuzzleControls.orderedAnswer(tokens,{emptyText:'Tap the cards in order.',label:id=>items.find(it=>it.id===id)?.label||id});
+  const undo=button('Undo',()=>{setLocal('cardTokens',tokens.slice(0,-1));renderPlay();});undo.disabled=!tokens.length;
+  const reset=button('Reset puzzle',()=>{setLocal('cardTokens',[]);renderPlay();});reset.disabled=!tokens.length;
+  box.append(pad,answer,undo,reset,button('Check answer',()=>check(tokens.join(' ')),'primary'));
+  return;
+ }
  if(p.recallKind==='numbers'&&local().recallVersion!==p.recallVersion){local().recallVersion=p.recallVersion;local().hidden=false;local().cardTokens=[];}
  const isWordMemory=p.type==='memory'&&p.recallKind!=='numbers';
  if(p.type==='memory'){
@@ -432,12 +427,12 @@ function renderTokenCards(p,box){
  const pad=window.PuzzleControls.ordered(options,tokens,{allowRepeat:!uniqueMemory,label:x=>p.optionLabels?.[x]||String(x),cls:isWordMemory?'secondary memory-word-card':'secondary',select:x=>{if(tokens.length<p.answer.length&&(!uniqueMemory||!tokens.includes(x))){setLocal('cardTokens',[...tokens,x]);renderPlay();}},decorate:(card,x)=>{card.dataset.cardValue=String(x);if(p.recallKind==='numbers')card.classList.add('memory-number-card');if(isWordMemory&&tokens.includes(x))card.classList.add('is-used');if(p.icingTray)card.append(node('span',undefined,'icing-swatch icing-'+String(x).toLowerCase()));}});
  pad.className=(p.optionLabels?'sequence-pad labeled-sequence':'sequence-pad')+(p.recallKind==='numbers'?' memory-number-cards':isWordMemory?' memory-word-cards':'');
  const undo=button('Undo',()=>{setLocal('cardTokens',tokens.slice(0,-1));renderPlay();});undo.disabled=!tokens.length;
+ const answer=window.PuzzleControls.orderedAnswer(tokens,{emptyText:isWordMemory?'Tap each word in order.':'Your answer will appear here.',label:x=>p.optionLabels?.[x]||String(x)});
  if(isWordMemory){
   const reset=button('Reset puzzle',()=>{setLocal('cardTokens',[]);renderPlay();});reset.disabled=!tokens.length;
-  box.append(pad,node('p',tokens.length?tokens.join(' → '):'Tap each word in order.','card-answer'),undo,reset,button('Check answer',()=>check(tokens.join(' ')),'primary'));
+  box.append(pad,answer,undo,reset,button('Check answer',()=>check(tokens.join(' ')),'primary'));
  }else{
-  pad.append(undo);
-  box.append(...(p.optionLabels?[]:[node('p','Tap the cards to build your answer.','map-note')]),pad,node('p',tokens.length?tokens.map(x=>p.optionLabels?.[x]||String(x)).join(' → '):'Your answer will appear here.','card-answer'),button('Check answer',()=>check(tokens.join(' ')),'primary'));
+  box.append(pad,answer,undo,button('Check answer',()=>check(tokens.join(' ')),'primary'));
  }
 }
 function renderNumberMemory(p,box){
@@ -468,7 +463,7 @@ function renderHints(p){const hints=hintTexts(p),n=Math.min(local().hintsShown||
 $('hint').addEventListener('click',()=>{local().hintsShown=Math.min((local().hintsShown||0)+1,hintTexts(puzzle()).length);save();renderHints(puzzle());});
 function continueStory(){if(!isSolved())return;const c=campaign(),next=index()+1;if(next<c.scenes.length)goScene(next);else if(P.isComplete(state,c.id)){record().currentScene=null;save();showCompletion(c);}else{goScene(c.scenes.findIndex(s=>!record().completedScenes.includes(s.id)));}}
 $('next').addEventListener('click',continueStory);
-const spoken='.signal-schedule,.signal-lamp,.timetable-board,.pulse-clock,.crossing-passenger,.parcel-piece,.parcel-slot,.planning-facts,.image-frame-label,.image-piece,.dream-page,.mechanical-note,.water-clock,.flow-arrivals,.release-control,.linked-switch,.linked-light,.assignment-space,.treasure-map-choice,.shell-digit,.cycle-question,.patrol-loop,.maze-stuck,.inspection-evidence,.inspection-choice-selected,.inspection-question,.inspection-reveal,.clues li,.logic-clue-card,.puzzle-facts,.illustrated-books,.mirror-prompt,.seat-strip,.scoop-recipe,.compass-bar,.performance-instruction,.performance-target:not(.performance-secret),.performance-note,.sector-status,.page-order-card,.piano-reference,.carnival-ticket,.activity-group-label,.activity-choice,.crown-space,.activity-instruction,.choice,.pose-card,.birthday-line,.birthday-story,.task label,.memory-items:not([hidden]) span,.bonus-rules li,.support-instructions,.placement-instruction,.robot-instructions';
+const spoken='.signal-schedule,.signal-lamp,.timetable-board,.pulse-clock,.crossing-passenger,.parcel-piece,.parcel-slot,.planning-facts,.image-frame-label,.image-piece,.dream-page,.mechanical-note,.water-clock,.flow-arrivals,.release-control,.linked-switch,.linked-light,.assignment-space,.treasure-map-choice,.shell-digit,.cycle-question,.patrol-loop,.maze-stuck,.inspection-evidence,.inspection-choice-selected,.inspection-question,.inspection-reveal,.clues li,.logic-clue-card,.puzzle-facts,.illustrated-books,.mirror-prompt,.compact-card-ref,.scoop-recipe,.compass-bar,.performance-instruction,.performance-target:not(.performance-secret),.performance-note,.sector-status,.page-order-card,.piano-reference,.carnival-ticket,.activity-group-label,.activity-choice,.crown-space,.activity-instruction,.choice,.pose-card,.birthday-line,.birthday-story,.task label,.memory-items:not([hidden]) span,.bonus-rules li,.support-instructions,.placement-instruction,.robot-instructions';
 $('readAloud').addEventListener('click',()=>{const raw=[$('sceneTitle').textContent,$('storyText').textContent,$('puzzlePrompt').hidden?'':$('puzzlePrompt').textContent,...[...$('puzzleControls').querySelectorAll(spoken),...$('hintArea').querySelectorAll('p')].map(n=>n.getAttribute('aria-label')||n.textContent),isSolved()?$('feedback').textContent:''];const parts=[];for(const item of raw){const clean=String(item||'').trim();if(clean&&!parts.includes(clean))parts.push(clean);}window.AdventureSpeech.speak(parts.join('. '));});
 $('completionRead').addEventListener('click',()=>window.AdventureSpeech.speak([campaign().title,$('completionStory').textContent].join('. ')));
 window.addEventListener('pagehide',()=>{cancelMemoryTurn();stopVoice();});window.addEventListener('pageshow',e=>{if(e.persisted&&!$('playScreen').hidden)renderPlay();});

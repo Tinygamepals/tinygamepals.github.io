@@ -14,7 +14,8 @@ function puzzle(){const c=campaign(),a=record(),s=current(),id=a.seed+'|'+c.id+'
 function setLocal(name,value){local()[name]=value;save();}
 function arrayValue(name,fallback){const v=local()[name];return Array.isArray(v)&&v.length===fallback.length&&v.every(Number.isInteger)?v:[...fallback];}
 function cancelMemoryTurn(){token++;if(mazeAnimation){mazeAnimation.cancel();mazeAnimation=null;}if(memoryTimer!==null)clearTimeout(memoryTimer);if(varietyTimer!==null)clearTimeout(varietyTimer);memoryTimer=varietyTimer=null;}
-function stopVoice(){window.AdventureSpeech.stop();}
+function stopVoice(){window.AdventureSpeech.stop();window.AdventureListening?.stop();}
+function setAttribution(parent,afterEl,id,text){let el=$(id);if(!text){if(el)el.remove();return;}if(!el){el=node('p',text,'story-attribution');el.id=id;afterEl.insertAdjacentElement('afterend',el);}else el.textContent=text;}
 function focusControl(text){[...$('puzzleControls').querySelectorAll('button')].find(n=>n.textContent===text)?.focus({preventScroll:true});}
 function say(text,success=false){$('feedback').textContent=text;$('feedback').className=success?'success':'';}
 function ask(title,text,action){$('confirmDialog').returnValue='';pending=action;$('confirmTitle').textContent=title;$('confirmText').textContent=text;$('confirmDialog').showModal();}
@@ -33,7 +34,7 @@ function context(){const mine=token;return{local,save,render:renderPlay,check,fe
 function successText(p){if(p.type==='grouped-choice')return window.ReflectionActivities.success(p,local().activityState?.choices);return p.after||current().after;}
 function renderCurrent(){cancelMemoryTurn();hideScreens();if(!current()){if(P.isComplete(state,state.activeAdventure))return showCompletion(campaign());record().currentScene=campaign().scenes.find(s=>!record().completedScenes.includes(s.id)).id;save();} $('playScreen').hidden=false;renderPlay();}
 function renderPlay(){cancelMemoryTurn();if(!current())return renderCurrent();const c=campaign(),s=current(),p=puzzle(),solved=isSolved();refreshStars();$('campaignName').textContent=c.title;$('campaignStars').textContent=`★ ${P.stars(state,c.id)} / ${c.scenes.length}`;$('regularProgressBar').setAttribute('aria-valuemax',String(c.scenes.length));$('regularProgressBar').setAttribute('aria-valuenow',String(P.stars(state,c.id)));$('progressFill').style.width=`${100*P.stars(state,c.id)/c.scenes.length}%`;$('chapterLabel').replaceChildren(difficultyBadge(c.rating));$('readAloud').hidden=!('speechSynthesis'in window);$('milestones').textContent=`${P.stars(state,c.id)} / ${c.scenes.length} challenges complete`;if(c.milestoneSummary==='academy'){const a=academyStats();$('milestones').textContent=`${a.students}/30 students safe · ${a.spells.length}/12 spells · ${a.abilities.length}/6 abilities`;}
-$('sceneTitle').textContent=s.title;$('storyText').textContent=p.story||s.story;$('puzzleHeading').textContent='YOUR CHALLENGE';$('rewardLabel').textContent='+1 ★';let instruction=s.instruction??p.instruction??p.prompt;$('puzzlePrompt').textContent=window.AdventureUI.copy(instruction);$('puzzlePrompt').hidden=!instruction;window.AdventureUI.layout($('regularLayout'),p);$('feedback').textContent='';$('feedback').className='';
+$('sceneTitle').textContent=s.title;$('storyText').textContent=p.story||s.story;setAttribution($('storyText').parentElement,$('storyText'),'storyAttribution',index()===0?c.attribution:'');$('puzzleHeading').textContent='YOUR CHALLENGE';$('rewardLabel').textContent='+1 ★';let instruction=s.instruction??p.instruction??p.prompt;$('puzzlePrompt').textContent=window.AdventureUI.copy(instruction);$('puzzlePrompt').hidden=!instruction;window.AdventureUI.layout($('regularLayout'),p);$('feedback').textContent='';$('feedback').className='';
 const controls=$('puzzleControls');controls.replaceChildren();if(p.mechanic){window.BoardUI.initialize(p,local());window.BoardUI.render(p,controls,context());}else{const field=node('fieldset');field.style.cssText='border:0;padding:0;margin:0;min-width:0';field.disabled=solved&&p.type!=='inspection';controls.append(field);renderPuzzle(p,field);window.AdventureUI.prepare(field);}renderHints(p);$('next').hidden=!solved;if(solved){say(successText(p),true);$('helpControls').hidden=true;$('next').textContent=index()===c.scenes.length-1?'See your ending':'Continue the story';}}
 function goScene(i){cancelMemoryTurn();stopVoice();record().currentScene=campaign().scenes[i]?.id??null;save();renderCurrent();focusChapter();}
 function check(value,incorrect){if(isSolved())return;const p=puzzle(),valid=p.mechanic?window.BoardUI.validate(p,value):E.validate(p,value);if(valid){if(current().wand)local().wand=String(value);P.complete(state,state.activeAdventure,current().id);save();stopVoice();renderPlay();$('feedback').focus({preventScroll:true});}else{save();const custom=p.wrongFeedback&&(typeof p.wrongFeedback==='string'?p.wrongFeedback:p.wrongFeedback[String(value)]);say(incorrect||custom||window.PuzzleFeedback.fallback);}}
@@ -41,7 +42,7 @@ function restartCampaign(){ask('Reset this adventure?','This resets only this ad
 $('newPlaythrough').addEventListener('click',restartCampaign);$('completionReplay').addEventListener('click',restartCampaign);
 $('resetAll').addEventListener('click',()=>ask('Reset this profile?',`This clears ${profiles.current().name}’s adventure stars and puzzles. Other profiles and games are unaffected.`,()=>{cancelMemoryTurn();stopVoice();state=P.fresh();cache=null;save();showHome();}));
 $('backMap').addEventListener('click',()=>showHome());$('backHome').addEventListener('click',()=>showHome());
-function showCompletion(c){cancelMemoryTurn();stopVoice();hideScreens();$('completionScreen').hidden=false;refreshStars();$('completionTitle').textContent='Adventure complete!';$('completionAdventure').textContent=c.icon+' '+c.title;$('completionStars').textContent=`★ ${P.stars(state,c.id)} / ${c.scenes.length}`;$('completionStory').textContent=c.ending;const next=nextAdventure();$('completionNext').hidden=!next;$('completionNextTitle').textContent=next?'Next: '+next.title:'All challenges are complete. Choose an adventure to play again.';$('completionRead').hidden=!('speechSynthesis'in window);$('completionTitle').focus({preventScroll:true});window.scrollTo({top:0});}
+function showCompletion(c){cancelMemoryTurn();stopVoice();hideScreens();$('completionScreen').hidden=false;refreshStars();$('completionTitle').textContent='Adventure complete!';$('completionAdventure').textContent=c.icon+' '+c.title;$('completionStars').textContent=`★ ${P.stars(state,c.id)} / ${c.scenes.length}`;$('completionStory').textContent=c.ending;setAttribution($('completionStory').parentElement,$('completionStory'),'completionAttribution',c.attribution||'');const next=nextAdventure();$('completionNext').hidden=!next;$('completionNextTitle').textContent=next?'Next: '+next.title:'All challenges are complete. Choose an adventure to play again.';$('completionRead').hidden=!('speechSynthesis'in window);$('completionTitle').focus({preventScroll:true});window.scrollTo({top:0});}
 function nextAdventure(){const start=campaigns.indexOf(campaign());for(let n=1;n<campaigns.length;n++){const c=campaigns[(start+n)%campaigns.length];if(!P.isComplete(state,c.id))return c;}return null;}
 $('completionNext').addEventListener('click',()=>{const c=nextAdventure();if(c)openCampaign(c.id);});$('completionChoose').addEventListener('click',()=>showMap());
 function answerForm(p,box){if(p.type==='code'&&p.availableDigits){renderShellCode(p,box);return;}const form=node('form',undefined,'answer-form'),label=node('label',p.type==='expression'?'Your number sentence':p.type==='memory'||p.type==='sequence'?'Your answer, in order':'Your answer');label.htmlFor='answer';const input=window.PuzzleControls.input();input.id='answer';input.autocomplete='off';input.maxLength=240;input.setAttribute('aria-describedby','puzzlePrompt feedback');input.value=typeof local().text==='string'?local().text:'';
@@ -59,15 +60,18 @@ function renderVisualFacts(p,box){
  if(p.illustratedBooks){const shelf=node('div',undefined,'illustrated-books');shelf.setAttribute('role','group');shelf.setAttribute('aria-label','Books on the shelf: '+p.illustratedBooks.map(b=>b.name+' book, '+b.heightCm+' cm, spine digit '+b.digit).join('; '));const maxH=Math.max(...p.illustratedBooks.map(b=>b.heightCm));for(const b of p.illustratedBooks){const col=node('div',undefined,'illustrated-book'),spine=node('div',undefined,'book-spine');spine.style.setProperty('--book-pct',Math.round(52+(b.heightCm/maxH)*48)+'%');spine.style.setProperty('--book-color',b.color);spine.append(node('strong',String(b.digit),'book-digit'),node('span',b.name,'book-name'));col.append(spine,node('span',b.heightCm+' cm','book-height'));shelf.append(col);}box.append(shelf);}
  if(p.mirrorRow){const wrap=node('div',undefined,'mirror-prompt');wrap.setAttribute('role','img');wrap.setAttribute('aria-label','Original arrows: '+p.mirrorRow.join(', ')+', with a vertical mirror on the right');const arrows=node('div',undefined,'arrow-row');for(const a of p.mirrorRow)arrows.append(node('span',a,'arrow-card'));const mirror=node('div',undefined,'mirror-line');mirror.append(node('span','Mirror','mirror-tag'));wrap.append(arrows,mirror);box.append(wrap);}
  if(p.seatStrip){const strip=node('div',undefined,'seat-strip');const seatsToShow=isSolved()&&p.seatStrip.afterSeats?p.seatStrip.afterSeats:p.seatStrip.seats;strip.setAttribute('role','group');strip.setAttribute('aria-label',(isSolved()&&p.seatStrip.afterSeats?'Final seats: ':'Starting seats: ')+seatsToShow.map((s,i)=>`Seat ${i+1} ${s.name}`).join(', ')+`. Swap seats ${p.seatStrip.swapPair[0]} and ${p.seatStrip.swapPair[1]}, ${p.seatStrip.times} times.`);const row=node('div',undefined,'seat-strip-row');seatsToShow.forEach((s,i)=>{const num=i+1,isSwap=p.seatStrip.swapPair.includes(num),cell=node('div',undefined,'seat-card'+(isSwap?' is-swapped':''));cell.append(node('span','Seat '+num,'seat-num'),node('span',s.icon,'seat-icon'),node('strong',s.name,'seat-name'));row.append(cell);});const badge=node('p',isSolved()&&p.seatStrip.afterSeats?`After ${p.seatStrip.times} swaps of seats ${p.seatStrip.swapPair[0]} ↔ ${p.seatStrip.swapPair[1]}:`:`Swap seats ${p.seatStrip.swapPair[0]} ↔ ${p.seatStrip.swapPair[1]} · ${p.seatStrip.times} times`,'seat-swap-badge');strip.append(badge,row);box.append(strip);}
+ if(p.scoopRecipe){const wrap=node('div',undefined,'scoop-recipe');const row=node('div',undefined,'scoop-cards');row.setAttribute('role','group');row.setAttribute('aria-label','Recipe scoops: '+p.scoopRecipe.recipe.map(r=>r.label).join(', '));for(const r of p.scoopRecipe.recipe){const card=node('div',undefined,'scoop-card');card.append(node('span',r.icon,'scoop-icon'),node('strong',r.label,'scoop-label'));row.append(card);}wrap.append(node('p',p.scoopRecipe.heading||'Magic flour recipe:','scoop-heading'),row);box.append(wrap);}
 }
 function chestSvg(){const s=svgEl('svg',{viewBox:'0 0 160 100','aria-hidden':'true',class:'chest-illustration'});for(const [tag,attrs]of [['path',{d:'M16 42 Q16 12 80 12 Q144 12 144 42 V88 H16 Z',fill:'#b97c45',stroke:'#704726','stroke-width':5}],['path',{d:'M16 42 H144 M42 18 V88 M118 18 V88',fill:'none',stroke:'#e8bc55','stroke-width':8}],['rect',{x:68,y:38,width:24,height:24,rx:4,fill:'#f4cf65',stroke:'#704726','stroke-width':3}],['circle',{cx:80,cy:49,r:3.5,fill:'#704726'}]])svgEl(tag,attrs,s);return s;}
 function shelterSvg(card){const s=svgEl('svg',{viewBox:'0 0 160 92','aria-hidden':'true',class:'shelter-illustration'});svgEl('rect',{x:0,y:0,width:160,height:92,rx:10,fill:'#eaf4fb'},s);const waveY=74;svgEl('path',{d:`M0 ${waveY} Q20 ${waveY-5} 40 ${waveY} T80 ${waveY} T120 ${waveY} T160 ${waveY} V92 H0 Z`,fill:'#77b8dc'},s);const y=card.high?36:60;svgEl('rect',{x:28,y,width:104,height:waveY-y+4,rx:4,fill:'#b59f84',stroke:'#6d5a43','stroke-width':2},s);if(card.roof){svgEl('path',{d:`M36 ${y} L80 ${y-20} L124 ${y} Z`,fill:'#6d5a43',stroke:'#4c3d2d','stroke-width':2},s);}const doorX=card.facing==='east'?92:48;if(card.roof)svgEl('rect',{x:doorX,y:y-2,width:20,height:16,rx:3,fill:'#273d47'},s);else svgEl('path',{d:`M64 ${y} V${y-14} M80 ${y} V${y-18} M96 ${y} V${y-14}`,stroke:'#3d7d52','stroke-width':4,'stroke-linecap':'round'},s);const arrow=card.facing==='east'?'E →':card.facing==='west'?'← W':'•';const t=svgEl('text',{x:148,y:18,'text-anchor':'end','font-size':13,'font-weight':800,fill:'#254a5c'},s);t.textContent=arrow;return s;}
+function hidingBoxSvg(card){const s=svgEl('svg',{viewBox:'0 0 120 84','aria-hidden':'true',class:'hiding-box-svg'});svgEl('rect',{x:0,y:0,width:120,height:84,rx:10,fill:'#f4f8f7'},s);const sym=svgEl('text',{x:60,y:26,'text-anchor':'middle','font-size':22,fill:'#d68a1c'},s);sym.textContent=card.symbol==='moon'?'🌙':'⭐';const fill=card.boxColor==='red'?'#d95f5f':'#4a88c7',stroke=card.boxColor==='red'?'#8a2d2d':'#234f7a';svgEl('rect',{x:30,y:38,width:60,height:36,rx:6,fill,stroke,'stroke-width':3},s);svgEl('line',{x1:30,y1:50,x2:90,y2:50,stroke,'stroke-width':2.5},s);svgEl('circle',{cx:60,cy:56,r:3.5,fill:'#fff4cc'},s);return s;}
 function renderChoiceCards(p,box){
- const cards=p.choiceCards,grid=node('div',undefined,'choices illustrated-choices'+(cards.length===3?' illustrated-choices--3':cards.length===4?' illustrated-choices--4':''));
+ const cards=p.shuffleChoices?seededShuffle(p.choiceCards,'choice-cards-v1'):p.choiceCards,grid=node('div',undefined,'choices illustrated-choices'+(cards.length===3?' illustrated-choices--3':cards.length===4?' illustrated-choices--4':''));
  for(const card of cards){
   const b=button('',()=>check(card.value),'choice illustrated-choice'+(card.arrows?' arrow-choice':''));b.dataset.choiceValue=String(card.value);
   if(card.illustration==='chest')b.append(chestSvg());
   else if(card.illustration==='shelter')b.append(shelterSvg(card));
+  else if(card.illustration==='hiding-box')b.append(hidingBoxSvg(card));
   else if(card.icon)b.append(node('span',card.icon,'choice-card-icon'));
   if(card.label)b.append(node('strong',card.label,'choice-card-title'));
   if(card.arrows){const row=node('div',undefined,'arrow-row');for(const a of card.arrows)row.append(node('span',a,'arrow-card'));b.append(row);b.setAttribute('aria-label',(card.label?card.label+': ':'')+card.arrows.join(', '));}
@@ -77,6 +81,128 @@ function renderChoiceCards(p,box){
   grid.append(b);
  }
  box.append(grid);
+}
+function renderSubsetSum(p,box){
+ const validIds=p.items.map(x=>x.id),selected=Array.isArray(local().subset)?local().subset.filter((x,i,a)=>validIds.includes(x)&&a.indexOf(x)===i):[],history=Array.isArray(local().subsetUndo)?local().subsetUndo:[];
+ const commit=next=>{local().subsetUndo=[...history,[...selected]].slice(-50);local().subset=next;save();renderPlay();};
+ const grid=node('div',undefined,'battery-grid');grid.setAttribute('role','group');grid.setAttribute('aria-label','Battery packs');
+ for(const item of p.items){
+  const on=selected.includes(item.id),b=button('',()=>commit(on?selected.filter(x=>x!==item.id):[...selected,item.id]),'secondary battery-pack'+(on?' is-selected':''));
+  b.dataset.subsetItem=item.id;b.setAttribute('aria-pressed',String(on));
+  b.setAttribute('aria-label',`${item.label}: ${item.rows} rows of ${item.cols} cells${on?', selected':''}`);
+  const header=node('div',undefined,'battery-pack-head');header.append(node('strong',item.label),node('span',`${item.rows} × ${item.cols}`,'battery-dims'));
+  const cells=node('div',undefined,'battery-cells');cells.style.gridTemplateColumns=`repeat(${item.cols},1fr)`;
+  for(let k=0;k<item.rows*item.cols;k++)cells.append(node('span','','battery-cell'));
+  b.append(header,cells);grid.append(b);
+ }
+ const undo=button('Undo',()=>{if(!history.length)return;local().subset=history.at(-1);local().subsetUndo=history.slice(0,-1);save();renderPlay();});undo.disabled=!history.length;
+ const reset=button('Reset puzzle',()=>{local().subset=[];local().subsetUndo=[];save();renderPlay();});reset.disabled=!selected.length&&!history.length;
+ box.append(grid,node('p',selected.length?'Selected: '+selected.map(id=>p.items.find(x=>x.id===id).label).join(', '):'Tap battery packs to select them.','card-answer'),undo,reset,button('Check answer',()=>check(selected),'primary'));
+}
+function footprintMarkSvg(parent,kind,x,y,angleDeg){
+ const g=svgEl('g',{transform:`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${angleDeg.toFixed(0)})`},parent);
+ if(kind==='paper'){
+  svgEl('polygon',{points:'-6,-4 6,-4 6,4 -6,4',fill:'#fffdf4',stroke:'#2b4652','stroke-width':1.5},g);
+  svgEl('polyline',{points:'-6,-4 0,0 6,-4',fill:'none',stroke:'#2b4652','stroke-width':1.2},g);
+ }else if(kind==='paw'){
+  svgEl('circle',{cx:0,cy:2,r:3.2,fill:'#2b4652'},g);
+  for(const [tx,ty]of [[-3.5,-2.5],[0,-3.8],[3.5,-2.5]])svgEl('circle',{cx:tx,cy:ty,r:1.5,fill:'#2b4652'},g);
+ }else{
+  svgEl('rect',{x:-5.5,y:-2.8,width:7,height:5.6,rx:2.5,fill:'#2b4652'},g);
+  svgEl('rect',{x:2.5,y:-2.5,width:3.2,height:5,rx:1.2,fill:'#2b4652'},g);
+ }
+}
+function renderGridSelect(p,box){
+ const picked=Array.isArray(local().gridPick)&&local().gridPick.length===2?local().gridPick:null,history=Array.isArray(local().gridUndo)?local().gridUndo:[];
+ const commit=pt=>{local().gridUndo=[...history,picked].slice(-50);local().gridPick=pt;save();renderPlay();};
+ if(p.compass){const comp=node('p','↑ North (up) · ↓ South (down) · ← West (left) · → East (right)','compass-bar');box.append(comp);}
+ if(p.steps&&p.steps.length){const ul=node('ul',undefined,'clues reasoning-facts');for(const st of p.steps)ul.append(node('li',st));box.append(ul);}
+ const w=p.width,h=p.height,cellSize=56,W=w*cellSize,H=h*cellSize;
+ const wrap=node('div',undefined,'grid-select-wrap');
+ const svg=svgEl('svg',{viewBox:`0 0 ${W} ${H}`,role:'group',class:'grid-select-svg','aria-label':p.gridAria||`${w} by ${h} floor map`},wrap);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const isSel=picked&&picked[0]===x&&picked[1]===y,isStart=p.start&&p.start[0]===x&&p.start[1]===y,isFinish=p.finish&&p.finish[0]===x&&p.finish[1]===y;
+  const g=svgEl('g',{'data-grid-cell':`${x},${y}`,role:'button',tabindex:isSolved()?-1:0,'aria-pressed':String(!!isSel),'aria-label':`Column ${x+1}, row ${y+1}${isStart?', start':''}${isFinish?', finish':''}${isSel?', selected':''}`},svg);
+  svgEl('rect',{x:x*cellSize+2,y:y*cellSize+2,width:cellSize-4,height:cellSize-4,rx:6,fill:isSel?'#d5ebdf':isFinish?'#fff2cc':isStart?'#e8f3f8':'#fafcfb',stroke:isSel?'#156b5d':'#c3d4d1','stroke-width':isSel?3:1.5},g);
+  if(isStart){const t=svgEl('text',{x:x*cellSize+cellSize/2,y:y*cellSize+16,'text-anchor':'middle','font-size':10,'font-weight':800,fill:'#24505e'},g);t.textContent=p.startLabel||'START';}
+  if(isFinish){const t=svgEl('text',{x:x*cellSize+cellSize/2,y:y*cellSize+cellSize/2+8,'text-anchor':'middle','font-size':22},g);t.textContent=p.finishIcon||'✏️';}
+  g.addEventListener('click',()=>{if(!isSolved())commit([x,y]);});
+  g.addEventListener('keydown',e=>{if(!isSolved()&&['Enter',' '].includes(e.key)){e.preventDefault();commit([x,y]);}});
+ }
+ if(p.trails){
+  const offsets={paper:0,paw:-7,shoe:7};
+  for(const tr of p.trails){
+   const off=offsets[tr.kind]||0;
+   for(let i=0;i<tr.points.length-1;i++){
+    const [x1,y1]=tr.points[i],[x2,y2]=tr.points[i+1];
+    const px1=x1*cellSize+cellSize/2+off,py1=y1*cellSize+cellSize/2+off,px2=x2*cellSize+cellSize/2+off,py2=y2*cellSize+cellSize/2+off;
+    svgEl('line',{x1:px1,y1:py1,x2:px2,y2:py2,stroke:'#8aa0a6','stroke-width':1.5,'stroke-dasharray':'3 3','pointer-events':'none'},svg);
+    const angle=Math.atan2(py2-py1,px2-px1)*180/Math.PI;
+    footprintMarkSvg(svg,tr.kind,(px1+px2)/2,(py1+py2)/2,angle);
+   }
+  }
+  const legend=node('div',undefined,'trail-legend');
+  for(const [k,txt]of [['paper','Folded paper (target)'],['paw','Paw print'],['shoe','Shoe print']]){
+   const chip=node('span',undefined,'trail-chip');
+   const mini=svgEl('svg',{viewBox:'-10 -8 20 16','aria-hidden':'true',class:'trail-chip-icon'},chip);
+   footprintMarkSvg(mini,k,0,0,0);chip.append(node('span',txt));legend.append(chip);
+  }
+  wrap.append(legend);
+ }
+ box.append(wrap);
+ const undo=button('Undo',()=>{if(!history.length)return;local().gridPick=history.at(-1);local().gridUndo=history.slice(0,-1);save();renderPlay();});undo.disabled=!history.length;
+ const reset=button('Reset puzzle',()=>{local().gridPick=null;local().gridUndo=[];save();renderPlay();});reset.disabled=!picked&&!history.length;
+ box.append(node('p',picked?`Selected square: column ${picked[0]+1}, row ${picked[1]+1}`:'Tap a square on the map to choose it.','card-answer'),undo,reset,button('Check answer',()=>check(picked||[-1,-1]),'primary'));
+}
+function renderNetworkPipes(p,box){
+ const w=p.width||4,h=p.height||4,blocked=new Set(p.blocked||[]),rotations=arrayValue('rotations',p.initial).map(n=>(n%4+4)%4),history=Array.isArray(local().pipeUndo)?local().pipeUndo:[];
+ const trace=local().pipeChecked||isSolved()?E.circuitNetworks(p,rotations):null;
+ const frame=node('div',undefined,'pipe-network-frame');
+ const leftCol=node('div',undefined,'pipe-endpoints');const rightCol=node('div',undefined,'pipe-endpoints');
+ for(let row=0;row<h;row++){
+  const en=p.networks.find(n=>Math.floor(n.entry.cell/w)===row);
+  leftCol.append(en?node('span',en.entryLabel,'pipe-badge pipe-badge-'+en.id):node('span','','pipe-badge-spacer'));
+  const ex=p.networks.find(n=>Math.floor(n.exit.cell/w)===row);
+  rightCol.append(ex?node('span',ex.exitLabel,'pipe-badge pipe-badge-'+ex.id+(trace?.reached[ex.id]&&!trace?.leaks[ex.id]&&!trace?.mixed?' is-lit':'')):node('span','','pipe-badge-spacer'));
+ }
+ const grid=node('div',undefined,'circuit-board pipe-grid-4');grid.style.gridTemplateColumns=`repeat(${w},minmax(0,1fr))`;
+ const directions=['up','right','down','left'];
+ rotations.forEach((r,i)=>{
+  if(blocked.has(i)){const blk=node('div','🧱','tile tile-blocked');blk.setAttribute('aria-label',`Tile ${i+1}: blocked`);grid.append(blk);return;}
+  const ports=p.ports[i].map(n=>(n+r)%4),netId=trace?trace.cells[i]:'';
+  const stroke=netId==='water'?'#2c86c9':netId==='syrup'?'#c97b22':netId==='mixed'?'#9b4da8':'#3d5a63';
+  const b=button('',()=>{local().pipeUndo=[...history,[...rotations]].slice(-100);rotations[i]=(r+1)%4;local().rotations=rotations;local().pipeChecked=false;save();renderPlay();$('puzzleControls').querySelectorAll('button.tile')[i]?.focus({preventScroll:true});},'tile'+(netId?' pipe-'+netId:''));
+  b.dataset.pipeTile=String(i);b.setAttribute('aria-label',`Tile ${i+1}: ${ports.map(n=>directions[n]).join(' and ')}. Rotate clockwise.`);
+  const svg=svgEl('svg',{viewBox:'0 0 80 80','aria-hidden':'true'});
+  for(const d of ports)svgEl('path',{d:`M40 40 L${[40,80,40,0][d]} ${[0,40,80,40][d]}`,stroke,'stroke-width':11,'stroke-linecap':'round'},svg);
+  svgEl('circle',{cx:40,cy:40,r:6,fill:stroke},svg);
+  b.append(svg,node('small',String(i+1)));grid.append(b);
+ });
+ frame.append(leftCol,grid,rightCol);box.append(frame);
+ const undo=button('Undo',()=>{if(!history.length)return;local().rotations=history.at(-1);local().pipeUndo=history.slice(0,-1);local().pipeChecked=false;save();renderPlay();});undo.disabled=!history.length;
+ const reset=button('Reset puzzle',()=>{local().rotations=[...p.initial];local().pipeUndo=[];local().pipeChecked=false;save();renderPlay();});reset.disabled=!history.length;
+ box.append(undo,reset,button('Check the pipes',()=>{local().pipeChecked=true;const res=E.circuitNetworks(p,rotations);if(res.valid){check(rotations);return;}save();renderPlay();say(res.mixed?'The water and maple syrup pipes mixed together! Keep the two paths separate.':'Check that both liquids reach their outlets with no open leaks.');},'primary'));
+}
+function renderOrderedMaze(p,box){
+ const moves=Array.isArray(local().orderedMoves)?local().orderedMoves.filter(d=>['up','down','left','right'].includes(d)):[];
+ const trail=[[...p.start]];let pos=[...p.start];
+ for(const d of moves){const next=E.mazeMove(pos,d,p);if(next[0]!==pos[0]||next[1]!==pos[1]){pos=next;trail.push([...pos]);}}
+ const grid=node('div',undefined,'maze ordered-maze');grid.style.gridTemplateColumns=`repeat(${p.width},minmax(0,1fr))`;
+ grid.setAttribute('role','img');grid.setAttribute('aria-label',`Floor map. You are at column ${pos[0]+1}, row ${pos[1]+1}. ${moves.length} steps taken.`);
+ for(let y=0;y<p.height;y++)for(let x=0;x<p.width;x++){
+  const wall=p.walls.some(w=>w[0]===x&&w[1]===y),here=pos[0]===x&&pos[1]===y,visited=trail.some(t=>t[0]===x&&t[1]===y),isStart=p.start[0]===x&&p.start[1]===y;
+  const cell=node('span',wall?'×':here?(p.actor||'🕵️'):isStart?'🚩':visited?'•':'·','maze-cell'+(wall?' wall':visited?' is-trail':''));
+  grid.append(cell);
+ }
+ box.append(grid);
+ const controls=node('div',undefined,'directions');
+ for(const [d,label,col,row]of [['up','Up',2,1],['left','Left',1,2],['down','Down',2,2],['right','Right',3,2]]){
+  const b=button(label,()=>{const next=E.mazeMove(pos,d,p);if(next[0]===pos[0]&&next[1]===pos[1]){say('The hallway wall blocks that move.');return;}setLocal('orderedMoves',[...moves,d]);renderPlay();focusControl(label);});
+  b.style.gridColumn=String(col);b.style.gridRow=String(row);controls.append(b);
+ }
+ const undo=button('Undo',()=>{setLocal('orderedMoves',moves.slice(0,-1));renderPlay();});undo.disabled=!moves.length;
+ const reset=button('Reset puzzle',()=>{setLocal('orderedMoves',[]);renderPlay();});reset.disabled=!moves.length;
+ box.append(controls,node('p',`Steps taken: ${moves.length}`,'card-answer'),undo,reset,button('Check our destination',()=>check({position:pos,moves}),'primary'));
 }
 function renderPerformance(p,box){
  const card=node('div',undefined,'performance-card');
@@ -120,6 +246,8 @@ function renderEqualSector(p,box){
  box.append(svg,status,controls,undo,reset,button('Check answer',()=>check(selected),'primary'));
 }
 function renderPuzzle(p,box){
+ if(p.listening&&window.AdventureListening)window.AdventureListening.render(p.listening,box,context());
+ if(window.GearUI&&window.GearUI.render(p,box,context()))return;
  if(window.ImageUI.render(p,box,context()))return;
  if(window.JugUI.render(p,box,context()))return;
  if(window.MechanicalUI.render(p,box,context()))return;
@@ -134,6 +262,8 @@ function renderPuzzle(p,box){
  if(window.PlanningUI.render(p,box,context()))return;
  if(window.ActivityUI.render(p,box,context()))return;
  if(window.VarietyUI.supports(p.type)){window.VarietyUI.render(p,box,context());return;}
+ if(p.type==='subset-sum'){renderSubsetSum(p,box);return;}
+ if(p.type==='grid-select'){renderGridSelect(p,box);return;}
  if(p.type==='performance'){renderPerformance(p,box);return;}
  if(p.type==='equal-sector'){renderEqualSector(p,box);return;}
  if(p.type==='number-memory'){renderNumberMemory(p,box);return;}
@@ -149,7 +279,9 @@ function renderPuzzle(p,box){
  if(p.type==='choice'||p.type==='logic'){if(p.options.every(x=>/^\d+$/.test(String(x)))){answerForm(p,box);return;}box.append(window.PuzzleControls.choices(p.options,{select:check}));return;}
  if(p.type==='physical'){const checked=Array.isArray(local().checked)?local().checked:[];p.tasks.forEach((text,i)=>{const row=node('div',undefined,'task'),input=window.PuzzleControls.input(),label=node('label',text);input.type='checkbox';input.id='task-'+i;label.htmlFor=input.id;input.checked=checked.includes(i);input.addEventListener('change',()=>setLocal('checked',[...box.querySelectorAll('input')].flatMap((n,j)=>n.checked?[j]:[])));row.append(input,label);box.append(row);});box.append(button('We did it together',()=>check(local().checked||[]),'primary'));return;}
  if(p.type==='grid'){const values=arrayValue('grid',p.givens||Array(9).fill(0)),grid=node('div',undefined,'grid-board');values.forEach((v,i)=>{const input=window.PuzzleControls.input();input.type='text';input.inputMode='numeric';input.maxLength=1;input.value=v?String(v):'';if(p.givens?.[i]){input.value=String(p.givens[i]);values[i]=p.givens[i];input.readOnly=true;}input.setAttribute('aria-label',`Row ${Math.floor(i/3)+1}, column ${i%3+1}${p.givens?.[i]?', given '+p.givens[i]:''}`);input.addEventListener('input',()=>{values[i]=Number(input.value);setLocal('grid',values);});grid.append(input);});box.append(grid,button('Check the magic square',()=>check(values),'primary'));return;}
+ if(p.type==='rotation'&&p.networks){renderNetworkPipes(p,box);return;}
  if(p.type==='rotation'){const rotations=arrayValue('rotations',p.initial).map(n=>(n%4+4)%4),ep=p.endpoints||(current().widgetCopy?.showCircuitEndpoints?{startIcon:'🔋',startAria:'Battery entrance, left of tile 1',endIcon:'💡',endAria:'Lamp exit, right of tile 9',endOnAria:'Lamp on, right of tile 9'}:null),caption=node('div',undefined,'board-caption');caption.append(node('span',ep?.captionIn||current().widgetCopy?.circuitIn||'IN · tile 1'),node('span',isSolved()?(ep?.captionOutOn||ep?.captionOut||current().widgetCopy?.circuitOutOn||current().widgetCopy?.circuitOut||'OUT · tile 9'):(ep?.captionOut||current().widgetCopy?.circuitOut||'OUT · tile 9')));if(!ep?.hideCaption)box.append(caption);const grid=node('div',undefined,'circuit-board'+(p.trackStyle==='coaster'?' coaster-board':'')),directions=['up','right','down','left'],stroke=p.trackStyle==='coaster'?'#b55d3c':'#267e6e';rotations.forEach((r,i)=>{const ports=p.ports[i].map(n=>(n+r)%4),b=button('',()=>{rotations[i]=(r+1)%4;setLocal('rotations',rotations);renderPlay();$('puzzleControls').querySelectorAll('.tile')[i].focus({preventScroll:true});},'tile');b.setAttribute('aria-label',`Tile ${i+1}: ${ports.map(n=>directions[n]).join(' and ')}. Rotate clockwise.`);const svg=svgEl('svg',{viewBox:'0 0 80 80','aria-hidden':'true'});for(const d of ports)svgEl('path',{d:`M40 40 L${[40,80,40,0][d]} ${[0,40,80,40][d]}`,stroke,'stroke-width':10,'stroke-linecap':'round'},svg);b.append(svg,node('small',String(i+1)));grid.append(b);});if(ep){const frame=node('div',undefined,'circuit-frame'+(ep.startLabel?' circuit-frame--labeled':'')),start=node('span',ep.startLabel||ep.startIcon,'circuit-source'+(ep.startLabel?' circuit-badge':'')),end=node('span',ep.endLabel||(isSolved()&&ep.endOnIcon?ep.endOnIcon:ep.endIcon),'circuit-lamp'+(ep.endLabel?' circuit-badge':'')+(isSolved()?' is-lit':''));start.setAttribute('aria-label',ep.startAria||'Entrance, left of tile 1');end.setAttribute('aria-label',isSolved()?(ep.endOnAria||ep.endAria||'Exit, right of tile 9'):(ep.endAria||'Exit, right of tile 9'));frame.append(start,grid,end);box.append(frame);}else box.append(grid);box.append(button('Check the connection',()=>check(rotations),'primary'));return;}
+ if(p.type==='maze'&&p.orderedPath){renderOrderedMaze(p,box);return;}
  if(p.type==='maze'&&p.movement==='slide'){renderSlidingMaze(p,box);return;}
  if(p.type==='maze'){let v=arrayValue('position',p.start);if(v[0]<0||v[1]<0||v[0]>=p.width||v[1]>=p.height||p.walls.some(w=>w[0]===v[0]&&w[1]===v[1]))v=[...p.start];const grid=node('div',undefined,'maze');grid.setAttribute('role','img');grid.setAttribute('aria-label',`Maze. You are at column ${v[0]+1}, row ${v[1]+1}. Goal is column ${p.end[0]+1}, row ${p.end[1]+1}. Walls: ${p.walls.map(w=>'column '+(w[0]+1)+' row '+(w[1]+1)).join('; ')}.`);for(let y=0;y<p.height;y++)for(let x=0;x<p.width;x++){const wall=p.walls.some(w=>w[0]===x&&w[1]===y);grid.append(node('span',wall?'×':v[0]===x&&v[1]===y?'🐾':p.end[0]===x&&p.end[1]===y?(p.goalIcon||'💎'):'·','maze-cell'+(wall?' wall':'')));}box.append(grid);const controls=node('div',undefined,'directions');for(const [d,label,col,row]of [['up','Up',2,1],['left','Left',1,2],['down','Down',2,2],['right','Right',3,2]]){const b=button(label,()=>moveMaze(d));b.style.gridColumn=String(col);b.style.gridRow=String(row);controls.append(b);}box.append(controls,button('Check our destination',()=>check(v),'primary'));}
 }
@@ -242,11 +374,36 @@ function renderLineup(p,box){
  const reset=button('Reset puzzle',()=>{setLocal('cardTokens',[]);renderPlay();});reset.disabled=!tokens.length;
  box.append(slots,pad,undo,reset,button('Check answer',()=>check(tokens.join(' ')),'primary'));
 }
+function renderTonePad(p,box){
+ const tones=['Low','Middle','High'],tokens=Array.isArray(local().cardTokens)?local().cardTokens.filter(x=>tones.includes(x)).slice(0,p.answer.length):[];
+ const slots=node('div',undefined,'tone-slots');slots.setAttribute('role','group');slots.setAttribute('aria-label','Your tone pattern');
+ for(let i=0;i<p.answer.length;i++){
+  const t=tokens[i],slot=node('div',undefined,'tone-slot'+(t?' is-filled tone-'+t.toLowerCase():''));
+  slot.append(node('span',String(i+1),'tone-slot-num'),node('strong',t||'·','tone-slot-label'));
+  slots.append(slot);
+ }
+ const pad=node('div',undefined,'tone-pad');pad.setAttribute('role','group');pad.setAttribute('aria-label','Choose a tone');
+ for(const t of tones){
+  const b=button('',()=>{window.AdventureListening?.previewTone(t);if(tokens.length<p.answer.length){setLocal('cardTokens',[...tokens,t]);renderPlay();}},'secondary tone-btn tone-'+t.toLowerCase());
+  b.dataset.cardValue=t;b.setAttribute('aria-label',`${t} tone`);
+  b.append(node('span',t==='Low'?'🔉':t==='Middle'?'🔊':'🔔','tone-icon'),node('strong',t));
+  pad.append(b);
+ }
+ const previewRow=node('div',undefined,'tone-preview-row');previewRow.append(node('span','Test each sound:','tone-preview-label'));
+ for(const t of tones){
+  const pb=button('♪ '+t,()=>window.AdventureListening?.previewTone(t),'secondary tone-preview-btn');
+  pb.dataset.tonePreview=t;previewRow.append(pb);
+ }
+ const undo=button('Undo',()=>{setLocal('cardTokens',tokens.slice(0,-1));renderPlay();});undo.disabled=!tokens.length;
+ const reset=button('Reset puzzle',()=>{setLocal('cardTokens',[]);renderPlay();});reset.disabled=!tokens.length;
+ box.append(previewRow,slots,pad,undo,reset,button('Check answer',()=>check(tokens.join(' ')),'primary'));
+}
 function renderTokenCards(p,box){
  if(p.type==='sequence'&&p.presentation==='page-order'){renderPageOrder(p,box);return;}
  if(p.type==='sequence'&&p.presentation==='rainbow-bridge'){renderRainbowBridge(p,box);return;}
  if(p.type==='sequence'&&p.presentation==='piano-keys'){renderPianoKeys(p,box);return;}
  if(p.type==='sequence'&&p.presentation==='lineup'){renderLineup(p,box);return;}
+ if(p.type==='sequence'&&p.presentation==='tone-pad'){renderTonePad(p,box);return;}
  if(p.recallKind==='numbers'&&local().recallVersion!==p.recallVersion){local().recallVersion=p.recallVersion;local().hidden=false;local().cardTokens=[];}
  const isWordMemory=p.type==='memory'&&p.recallKind!=='numbers';
  if(p.type==='memory'){
@@ -291,7 +448,7 @@ function renderShellCode(p,box){const text=typeof local().text==='string'&&[...l
 function slidingState(p){return E.slideStateValid(p,local().sliding)?local().sliding:{position:[...p.start]};}
 function renderSlidingMaze(p,box){const state=slidingState(p),history=Array.isArray(local().mazeUndo)?local().mazeUndo.filter(s=>E.slideStateValid(p,s)).slice(-100):[],grid=node('div',undefined,'maze sliding-maze');grid.style.gridTemplateColumns=`repeat(${p.width},minmax(0,1fr))`;grid.setAttribute('role','img');grid.setAttribute('aria-label',`Slippery island. Captain at column ${state.position[0]+1}, row ${state.position[1]+1}. Treasure door at column ${p.end[0]+1}, row ${p.end[1]+1}. Rocks stop sliding.`);for(let y=0;y<p.height;y++)for(let x=0;x<p.width;x++){const wall=p.walls.some(w=>w[0]===x&&w[1]===y),cell=node('span',wall?'🪨':x===p.end[0]&&y===p.end[1]?p.goalIcon||'🚪':'·','maze-cell'+(wall?' wall':''));cell.dataset.mazeCell=String(y*p.width+x);if(x===state.position[0]&&y===state.position[1]){cell.textContent='';cell.append(node('span',p.actor||'🦦','sliding-captain'));}grid.append(cell);}box.append(grid);const controls=node('div',undefined,'directions');for(const [d,label,col,row]of [['up','Up',2,1],['left','Left',1,2],['down','Down',2,2],['right','Right',3,2]]){const b=button(label,()=>moveSlidingMaze(d));b.dataset.slideDirection=d;b.style.gridColumn=String(col);b.style.gridRow=String(row);controls.append(b);}box.append(controls);const possible=['up','right','down','left'].some(d=>E.slideMove(state,d,p)!==state);if(!possible&&!E.slideFinished(p,state))box.append(node('p','Captain Buttons is stuck. Use Undo to try another turn.','maze-stuck'));const undo=button('Undo',()=>{if(!history.length)return;local().sliding=history.at(-1);local().mazeUndo=history.slice(0,-1);save();renderPlay();focusControl('Undo');});undo.disabled=!history.length;box.append(undo,button('Reset puzzle',()=>{local().sliding={position:[...p.start]};local().mazeUndo=[];save();renderPlay();}),button('Check answer',()=>check(slidingState(p)),'primary'));}
 function moveSlidingMaze(d){if(isSolved()||mazeAnimation?.playState==='running')return;const p=puzzle(),old=slidingState(p),next=E.slideMove(old,d,p);if(next===old){say('A rock or the edge blocks that direction. Try another direction.');return;}const history=Array.isArray(local().mazeUndo)?local().mazeUndo.filter(s=>E.slideStateValid(p,s)):[];local().mazeUndo=[...history,structuredClone(old)].slice(-100);local().sliding=next;save();renderPlay();focusControl(d[0].toUpperCase()+d.slice(1));const cells=$('puzzleControls').querySelectorAll('[data-maze-cell]'),from=cells[old.position[1]*p.width+old.position[0]].getBoundingClientRect(),to=cells[next.position[1]*p.width+next.position[0]].getBoundingClientRect(),actor=$('puzzleControls').querySelector('.sliding-captain');if(actor.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const mine=token;mazeAnimation=actor.animate([{transform:`translate(${from.x-to.x}px,${from.y-to.y}px)`},{transform:'translate(0,0)'}],{duration:Math.min(500,160+(Math.abs(old.position[0]-next.position[0])+Math.abs(old.position[1]-next.position[1]))*55),easing:'linear'});for(const b of $('puzzleControls').querySelectorAll('[data-slide-direction]'))b.disabled=true;mazeAnimation.onfinish=()=>{if(mine!==token)return;mazeAnimation=null;for(const b of $('puzzleControls').querySelectorAll('[data-slide-direction]'))b.disabled=false;};}}
-function moveMaze(d){if($('playScreen').hidden||!current()||puzzle().type!=='maze'||isSolved())return;const p=puzzle();if(p.movement==='slide'){moveSlidingMaze(d);return;}const v=arrayValue('position',p.start),next=E.mazeMove(v,d,p);if(next[0]===v[0]&&next[1]===v[1]){say('A wall or the edge blocks that move. Try another direction.');return;}setLocal('position',next);renderPlay();focusControl(d[0].toUpperCase()+d.slice(1));}
+function moveMaze(d){if($('playScreen').hidden||!current()||puzzle().type!=='maze'||isSolved())return;const p=puzzle();if(p.movement==='slide'){moveSlidingMaze(d);return;}if(p.orderedPath){const moves=Array.isArray(local().orderedMoves)?local().orderedMoves:[];let pos=[...p.start];for(const m of moves)pos=E.mazeMove(pos,m,p);const next=E.mazeMove(pos,d,p);if(next[0]===pos[0]&&next[1]===pos[1]){say('The hallway wall blocks that move.');return;}setLocal('orderedMoves',[...moves,d]);renderPlay();focusControl(d[0].toUpperCase()+d.slice(1));return;}const v=arrayValue('position',p.start),next=E.mazeMove(v,d,p);if(next[0]===v[0]&&next[1]===v[1]){say('A wall or the edge blocks that move. Try another direction.');return;}setLocal('position',next);renderPlay();focusControl(d[0].toUpperCase()+d.slice(1));}
 window.addEventListener('keydown',event=>{if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName)||$('confirmDialog').open)return;const d={ArrowUp:'up',ArrowRight:'right',ArrowDown:'down',ArrowLeft:'left'}[event.key];if(d&&!$('playScreen').hidden&&current()&&puzzle().type==='maze'&&!isSolved()){event.preventDefault();moveMaze(d);}});
 
 const hintTexts=p=>current()?.hints??window.HintPolicy.hints(p);
@@ -299,7 +456,7 @@ function renderHints(p){const hints=hintTexts(p),n=Math.min(local().hintsShown||
 $('hint').addEventListener('click',()=>{local().hintsShown=Math.min((local().hintsShown||0)+1,hintTexts(puzzle()).length);save();renderHints(puzzle());});
 function continueStory(){if(!isSolved())return;const c=campaign(),next=index()+1;if(next<c.scenes.length)goScene(next);else if(P.isComplete(state,c.id)){record().currentScene=null;save();showCompletion(c);}else{goScene(c.scenes.findIndex(s=>!record().completedScenes.includes(s.id)));}}
 $('next').addEventListener('click',continueStory);
-const spoken='.signal-schedule,.signal-lamp,.timetable-board,.pulse-clock,.crossing-passenger,.parcel-piece,.parcel-slot,.planning-facts,.image-frame-label,.image-piece,.dream-page,.mechanical-note,.water-clock,.flow-arrivals,.release-control,.linked-switch,.linked-light,.assignment-space,.treasure-map-choice,.shell-digit,.cycle-question,.patrol-loop,.maze-stuck,.inspection-evidence,.inspection-choice-selected,.inspection-question,.inspection-reveal,.clues li,.puzzle-facts,.stepping-stones,.visual-equation,.symbol-cards,.illustrated-books,.mirror-prompt,.seat-strip,.performance-instruction,.performance-target:not(.performance-secret),.performance-note,.sector-status,.page-order-card,.piano-reference,.carnival-ticket,.activity-group-label,.activity-choice,.crown-space,.activity-instruction,.choice,.pose-card,.birthday-line,.birthday-story,.task label,.memory-items:not([hidden]) span,.bonus-rules li,.support-instructions,.placement-instruction,.robot-instructions';
+const spoken='.signal-schedule,.signal-lamp,.timetable-board,.pulse-clock,.crossing-passenger,.parcel-piece,.parcel-slot,.planning-facts,.image-frame-label,.image-piece,.dream-page,.mechanical-note,.water-clock,.flow-arrivals,.release-control,.linked-switch,.linked-light,.assignment-space,.treasure-map-choice,.shell-digit,.cycle-question,.patrol-loop,.maze-stuck,.inspection-evidence,.inspection-choice-selected,.inspection-question,.inspection-reveal,.clues li,.puzzle-facts,.stepping-stones,.visual-equation,.symbol-cards,.illustrated-books,.mirror-prompt,.seat-strip,.scoop-recipe,.compass-bar,.performance-instruction,.performance-target:not(.performance-secret),.performance-note,.sector-status,.page-order-card,.piano-reference,.carnival-ticket,.activity-group-label,.activity-choice,.crown-space,.activity-instruction,.choice,.pose-card,.birthday-line,.birthday-story,.task label,.memory-items:not([hidden]) span,.bonus-rules li,.support-instructions,.placement-instruction,.robot-instructions';
 $('readAloud').addEventListener('click',()=>{const text=[$('sceneTitle').textContent,$('storyText').textContent,$('puzzlePrompt').hidden?'':$('puzzlePrompt').textContent,...[...$('puzzleControls').querySelectorAll(spoken),...$('hintArea').querySelectorAll('p')].map(n=>n.getAttribute('aria-label')||n.textContent),isSolved()?$('feedback').textContent:''].join('. ');window.AdventureSpeech.speak(text);});
 $('completionRead').addEventListener('click',()=>window.AdventureSpeech.speak([campaign().title,$('completionStory').textContent].join('. ')));
 window.addEventListener('pagehide',()=>{cancelMemoryTurn();stopVoice();});window.addEventListener('pageshow',e=>{if(e.persisted&&!$('playScreen').hidden)renderPlay();});

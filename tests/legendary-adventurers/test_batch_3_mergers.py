@@ -149,7 +149,7 @@ class Batch3MergersUI(unittest.TestCase):
 
         expect(p.locator('#completionAdventure')).to_have_text('🕰️ The Town Where Time Went Crazy')
         expect(p.locator('#completionStars')).to_have_text('★ 6 / 6')
-        expect(p.locator('#maxStars')).to_have_text('181')
+        expect(p.locator('#maxStars')).to_have_text('199')
         self.assert_no_overflow()
 
     def test_ghost_party_full_eight_chapter_playthrough_and_catalog_isolation(self):
@@ -256,12 +256,12 @@ class Batch3MergersUI(unittest.TestCase):
 
         expect(p.locator('#completionAdventure')).to_have_text('👻 The Ghost Who Crashed the Party')
         expect(p.locator('#completionStars')).to_have_text('★ 8 / 8')
-        expect(p.locator('#maxStars')).to_have_text('181')
+        expect(p.locator('#maxStars')).to_have_text('199')
         self.assert_no_overflow()
 
-        # Verify catalog has 35 cards and retired donor IDs 30 & 32 are absent
+        # Verify catalog has 38 cards and retired donor IDs 30 & 32 are absent
         p.goto(self.base + '#map')
-        expect(p.locator('.world-card')).to_have_count(35)
+        expect(p.locator('.world-card')).to_have_count(38)
         expect(p.locator('[data-adventure-id="30"]')).to_have_count(0)
         expect(p.locator('[data-adventure-id="32"]')).to_have_count(0)
         expect(p.locator('[data-adventure-id="27"]')).to_have_count(1)

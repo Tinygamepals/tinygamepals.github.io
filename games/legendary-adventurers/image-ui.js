@@ -3,12 +3,55 @@ function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefine
 function shape(parent,tag,attrs){const n=document.createElementNS(NS,tag);for(const [k,v]of Object.entries(attrs))n.setAttribute(k,v);parent.append(n);return n;}
 function pixels(parent,rows,colors,offsetX=0,offsetY=0){rows.forEach((row,y)=>[...row].forEach((ink,x)=>{if(ink!=='.')shape(parent,'rect',{x:offsetX+x,y:offsetY+y,width:1.01,height:1.01,fill:colors?.[ink]||'#244c66'});}));}
 function art(rows,p,label,cls='image-art'){const s=document.createElementNS(NS,'svg');s.setAttribute('viewBox',`0 0 ${rows[0].length} ${rows.length}`);s.setAttribute('role','img');s.setAttribute('aria-label',label);s.classList.add(cls);if(cls==='assembly-art'){s.style.maxWidth=Math.min(480,360*rows[0].length/rows.length)+'px';s.style.height='auto';}shape(s,'rect',{x:0,y:0,width:rows[0].length,height:rows.length,fill:p.type==='transparent-overlay'?'#eaf6f7':'#e9e7e1'});pixels(s,rows,p.colors);return s;}
+function drawNoteMaster(parent,note){
+ shape(parent,'rect',{x:6,y:6,width:228,height:228,rx:8,fill:'#fffdf4',stroke:'#c49a6c','stroke-width':4});
+ shape(parent,'rect',{x:16,y:16,width:208,height:208,rx:4,fill:'none',stroke:'#e3c79b','stroke-width':2,'stroke-dasharray':'6 4'});
+ for(let y=56;y<=186;y+=32)shape(parent,'line',{x1:22,y1:y,x2:218,y2:y,stroke:'#e8eef0','stroke-width':1.5});
+ // Small decorative pencil crossing the bottom center seam
+ shape(parent,'rect',{x:76,y:186,width:78,height:14,rx:2,fill:'#f2c14e',stroke:'#2c4650','stroke-width':2});
+ shape(parent,'polygon',{points:'154,186 172,193 154,200',fill:'#f5dfc0',stroke:'#2c4650','stroke-width':2});
+ shape(parent,'polygon',{points:'166,190.5 172,193 166,195.5',fill:'#2c4650'});
+ shape(parent,'rect',{x:66,y:186,width:10,height:14,rx:2,fill:'#e38b8b',stroke:'#2c4650','stroke-width':2});
+ // Crisp readable lettering crossing horizontal & vertical seams
+ (note.lines||[]).forEach((line,i)=>{
+  const t=document.createElementNS(NS,'text');
+  t.setAttribute('x','120');t.setAttribute('y',String(54+i*32));
+  t.setAttribute('text-anchor','middle');t.setAttribute('font-size','20');t.setAttribute('font-weight','800');
+  t.setAttribute('font-family','system-ui, -apple-system, sans-serif');t.setAttribute('fill','#183d48');
+  t.textContent=line;parent.append(t);
+ });
+}
+let noteClipSeq=0;
+function notePieceSvg(piece,turn,note,label){
+ const s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','0 0 120 120');s.setAttribute('role','img');s.setAttribute('aria-label',label);s.classList.add('image-art');
+ const cid='nc-'+ ++noteClipSeq,defs=shape(s,'defs',{}),cp=shape(defs,'clipPath',{id:cid});shape(cp,'rect',{x:0,y:0,width:120,height:120});
+ const outer=shape(s,'g',{'clip-path':`url(#${cid})`}),rot=shape(outer,'g',{transform:`rotate(${(turn%4+4)%4*90} 60 60)`}),shift=shape(rot,'g',{transform:`translate(${-piece.col*120} ${-piece.row*120})`});
+ drawNoteMaster(shift,note);return s;
+}
+function noteFrameSvg(p,s,api,apply){
+ const frame=document.createElementNS(NS,'svg');frame.setAttribute('viewBox','0 0 240 240');frame.setAttribute('role','group');frame.setAttribute('aria-label','Assembly frame. Combine the torn note fragments.');frame.classList.add('assembly-art','fragment-frame');frame.style.maxWidth='360px';frame.style.height='auto';
+ shape(frame,'rect',{x:0,y:0,width:240,height:240,fill:'#e9e7e1'});
+ const defs=shape(frame,'defs',{});
+ for(let i=0;i<p.pieces.length;i++){
+  const x=(i%p.columns)*120,y=Math.floor(i/p.columns)*120,pid=s.cells[i];
+  if(pid){
+   const piece=p.pieces.find(q=>q.id===pid),cid='nf-'+ ++noteClipSeq,cp=shape(defs,'clipPath',{id:cid});shape(cp,'rect',{x,y,width:120,height:120});
+   const clipped=shape(frame,'g',{'clip-path':`url(#${cid})`}),atSlot=shape(clipped,'g',{transform:`translate(${x} ${y})`}),rot=shape(atSlot,'g',{transform:`rotate(${(s.turns[pid]%4+4)%4*90} 60 60)`}),shift=shape(rot,'g',{transform:`translate(${-piece.col*120} ${-piece.row*120})`});
+   drawNoteMaster(shift,p.noteArt);
+  }
+  const g=shape(frame,'g',{'data-image-slot':i,role:'button',tabindex:api.solved?-1:0,'aria-label':'Frame section '+(i+1)+': '+(pid||'empty')});
+  shape(g,'rect',{x,y,width:120,height:120,fill:'transparent',stroke:'#718989','stroke-width':1.5,'stroke-dasharray':'6 4'});
+  g.addEventListener('click',()=>apply({kind:'place',index:i}));
+  g.addEventListener('keydown',e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();apply({kind:'place',index:i});}});
+ }
+ return frame;
+}
 function render(p,box,api){if(!['transparent-overlay','fragment-assembly'].includes(p.type))return false;const local=api.local();if(!I.validState(p,local.image))local.image=I.initial(p);const s=local.image,button=root.PuzzleControls.button,apply=a=>{if(api.solved)return;local.image=I.reduce(p,local.image,a);api.save();api.render();};
-if(api.solved&&!I.validate(p,s)){box.append(art(p.targetRows,p,'Completed picture','assembly-art'),el('p','This chapter was already completed.','activity-instruction'));return true;}
+if(api.solved&&!I.validate(p,s)){if(p.noteArt){const full=document.createElementNS(NS,'svg');full.setAttribute('viewBox','0 0 240 240');full.classList.add('assembly-art');full.style.maxWidth='360px';drawNoteMaster(full,p.noteArt);box.append(full,el('p','This chapter was already completed.','activity-instruction'));return true;}box.append(art(p.targetRows,p,'Completed picture','assembly-art'),el('p','This chapter was already completed.','activity-instruction'));return true;}
 box.append(el('p',p.type==='transparent-overlay'?'Choose a lens. Rotate it, then place it in the shared frame.':'Choose a fragment. Rotate it, then tap a section of the frame.','activity-instruction'));
-const palette=el('div',undefined,'image-palette');for(const piece of p.pieces){const b=button('',()=>apply({kind:'select',id:piece.id}),'secondary image-piece');b.dataset.imagePiece=piece.id;b.setAttribute('aria-label',piece.label);b.setAttribute('aria-pressed',String(s.tool===piece.id));b.append(art(I.rotate(piece.pixels,s.turns[piece.id]),p,piece.label+' partial markings'),el('span',piece.label));if(p.type==='transparent-overlay')b.append(el('small',s.placed.includes(piece.id)?'In frame':'','image-layer-status'));palette.append(b);}box.append(palette);
+const palette=el('div',undefined,'image-palette');for(const piece of p.pieces){const b=button('',()=>apply({kind:'select',id:piece.id}),'secondary image-piece');b.dataset.imagePiece=piece.id;b.setAttribute('aria-label',piece.label);b.setAttribute('aria-pressed',String(s.tool===piece.id));b.append(p.noteArt?notePieceSvg(piece,s.turns[piece.id],p.noteArt,piece.label+' torn note piece'):art(I.rotate(piece.pixels,s.turns[piece.id]),p,piece.label+' partial markings'),el('span',piece.label));if(p.type==='transparent-overlay')b.append(el('small',s.placed.includes(piece.id)?'In frame':'','image-layer-status'));palette.append(b);}box.append(palette);
 const actions=el('div',undefined,'puzzle-button-group');const rotate=button('Rotate selected',()=>apply({kind:'rotate'}));rotate.disabled=!s.tool;rotate.dataset.imageAction='rotate';actions.append(rotate);if(p.type==='transparent-overlay'){const place=button('Place selected lens',()=>apply({kind:'place'}));place.dataset.imageAction='place';place.disabled=!s.tool||s.placed.includes(s.tool);actions.append(place);}const remove=button('Remove selected',()=>apply({kind:'remove'}));remove.dataset.imageAction='remove';remove.disabled=!s.tool;actions.append(remove);box.append(actions);
-if(p.frameLabel)box.append(el('p',p.frameLabel,'image-frame-label'));const composite=I.composite(p,s),frame=art(composite,p,'Assembly frame. Combine the partial markings.','assembly-art');if(p.type==='fragment-assembly'){frame.classList.add('fragment-frame');frame.setAttribute('role','group');for(let i=0;i<p.pieces.length;i++){const x=i%p.columns*I.tileWidth(p),y=Math.floor(i/p.columns)*I.tileHeight(p),g=shape(frame,'g',{'data-image-slot':i,role:'button',tabindex:api.solved?-1:0,'aria-label':'Frame section '+(i+1)+': '+(s.cells[i]||'empty')});shape(g,'rect',{x,y,width:I.tileWidth(p),height:I.tileHeight(p),fill:'transparent',stroke:'#718989','stroke-width':.07,'stroke-dasharray':'.2 .15'});g.addEventListener('click',()=>apply({kind:'place',index:i}));g.addEventListener('keydown',e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();apply({kind:'place',index:i});}});}}box.append(frame);
+if(p.frameLabel)box.append(el('p',p.frameLabel,'image-frame-label'));const frame=p.noteArt?noteFrameSvg(p,s,api,apply):(()=>{const composite=I.composite(p,s),f=art(composite,p,'Assembly frame. Combine the partial markings.','assembly-art');if(p.type==='fragment-assembly'){f.classList.add('fragment-frame');f.setAttribute('role','group');for(let i=0;i<p.pieces.length;i++){const x=i%p.columns*I.tileWidth(p),y=Math.floor(i/p.columns)*I.tileHeight(p),g=shape(f,'g',{'data-image-slot':i,role:'button',tabindex:api.solved?-1:0,'aria-label':'Frame section '+(i+1)+': '+(s.cells[i]||'empty')});shape(g,'rect',{x,y,width:I.tileWidth(p),height:I.tileHeight(p),fill:'transparent',stroke:'#718989','stroke-width':.07,'stroke-dasharray':'.2 .15'});g.addEventListener('click',()=>apply({kind:'place',index:i}));g.addEventListener('keydown',e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();apply({kind:'place',index:i});}});}}return f;})();box.append(frame);
 const form=el('form',undefined,'answer-form');let undo;if(p.responseOptions){const choices=root.PuzzleControls.choices(p.responseOptions,{label:q=>q.label,icon:q=>q.icon,textual:true,select:q=>apply({kind:'answer',value:q.id}),selected:q=>s.text===q.id,decorate:(b,q)=>b.dataset.imageAnswer=q.id});form.append(choices);}else{const label=el('label',p.answerLabel||'What does the image reveal?'),input=root.PuzzleControls.input({id:'imageAnswer',mode:p.answerMode==='numeric'?'numeric':'text',value:s.text,maxLength:Math.max(p.answer.length,1)});label.htmlFor=input.id;input.addEventListener('input',()=>{local.image=I.reduce(p,local.image,{kind:'answer',value:input.value});api.save();if(undo)undo.disabled=!local.image.history.length;});form.append(label,input);}const check=button('Check answer',()=>api.check(local.image),'primary');form.append(check);form.addEventListener('submit',event=>{event.preventDefault();api.check(local.image);});box.append(form);undo=button('Undo',()=>apply({kind:'undo'}));undo.disabled=!s.history.length;box.append(undo,button('Reset puzzle',()=>apply({kind:'reset'})));return true;
 }
 root.ImageUI={render};})(window);

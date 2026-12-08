@@ -1,0 +1,275 @@
+const test=require('node:test'),assert=require('node:assert/strict');
+const C=require('../../games/legendary-adventurers/adventure-catalog.js');
+const G=require('../../games/legendary-adventurers/generator.js');
+const E=require('../../games/legendary-adventurers/engine.js');
+const P=require('../../games/legendary-adventurers/planning-activities.js');
+const J=require('../../games/legendary-adventurers/jug-activities.js');
+const I=require('../../games/legendary-adventurers/inspection-activities.js');
+const Img=require('../../games/legendary-adventurers/image-activities.js');
+const Gear=require('../../games/legendary-adventurers/gear-activities.js');
+const Listen=require('../../games/legendary-adventurers/listening-audio.js');
+const Store=require('../../games/legendary-adventurers/progress.js');
+
+const byId=id=>C.campaigns.find(c=>c.id===id);
+
+test('Batch 4 catalog totals, IDs 44-46, chapter counts, attribution and save preservation',()=>{
+ assert(C.validate());
+ assert.equal(C.campaigns.length,38);
+ assert.equal(C.campaigns.reduce((n,c)=>n+c.scenes.length,0),199);
+ assert.equal(new Set(C.campaigns.map(c=>c.id)).size,38);
+
+ const spy=byId(44),syrup=byId(45),hw=byId(46);
+ assert.equal(spy.title,'The Secret School for Super Spies');
+ assert.equal(spy.icon,'🕵️');
+ assert.equal(spy.rating,'Adventurer');
+ assert.equal(spy.scenes.length,6);
+
+ assert.equal(syrup.title,'The Day It Rained Maple Syrup');
+ assert.equal(syrup.icon,'🍁');
+ assert.equal(syrup.rating,'Adventurer');
+ assert.equal(syrup.attribution,'Inspired by an original story by Shirley Qi.');
+ assert.equal(syrup.scenes.length,6);
+
+ assert.equal(hw.title,'The Homework That Ran Away');
+ assert.equal(hw.icon,'📚');
+ assert.equal(hw.rating,'Adventurer');
+ assert.equal(hw.attribution,'Inspired by an original story by Bella Qi.');
+ assert.equal(hw.scenes.length,6);
+
+ // Bella's dream reveal must NOT leak before the ending
+ const preEnding=(hw.subtitle+' '+hw.scenes.map(s=>s.title+' '+s.story+' '+s.after+' '+(s.puzzle.prompt||'')).join(' ')).toLowerCase();
+ for(const spoiler of ['dream','wakes','pillow','cat slept','was a dream'])assert(!preEnding.includes(spoiler),`spoiler leaked: ${spoiler}`);
+ assert(hw.ending.toLowerCase().includes('it was a dream')&&hw.ending.toLowerCase().includes('pillow'));
+
+ // Existing saves survive untouched when Batch 4 adventures are added
+ const saved=Store.fresh();
+ saved.adventures['27']={version:2,seed:'keep-27',currentScene:'clock-portal',completedScenes:['time-mystery'],puzzles:{}};
+ const norm=Store.normalize(saved);
+ assert.deepEqual(norm.adventures['27'].completedScenes,['time-mystery']);
+});
+
+test('ID 44 Spy School — spoken clues match answers, tones use 330/550/880 Hz, variants stay valid',()=>{
+ assert.deepEqual(Listen.TONES,{Low:330,Middle:550,High:880});
+ // Audio failure fallback never throws
+ let errCode='';
+ assert.equal(Listen.speakClip('test',{onError:c=>{errCode=c;}}),false);
+ assert.equal(errCode,'unavailable');
+
+ const spy=byId(44);
+ // Ch 1: spy-entrance base + variants spoken text matches answer order
+ const ch1=spy.scenes[0];
+ for(const p of [ch1.puzzle,...ch1.generator.variants]){
+  assert.equal(p.answer.length,3);
+  const t=p.listening.text.toLowerCase();
+  const i0=t.indexOf(p.answer[0].toLowerCase()),i1=t.indexOf(p.answer[1].toLowerCase()),i2=t.indexOf(p.answer[2].toLowerCase());
+  assert(i0>=0&&i1>i0&&i2>i1,`spoken order mismatch: ${p.listening.text}`);
+  assert(E.validate(p,p.answer.join(' ')));
+  assert(!E.validate(p,[...p.answer].reverse().join(' ')));
+ }
+
+ // Ch 2: spy-sounds 4-tone patterns with repeats
+ const ch2=spy.scenes[1];
+ for(const p of [ch2.puzzle,...ch2.generator.variants]){
+  assert.equal(p.listening.kind,'tones');
+  assert.equal(p.listening.tones.length,4);
+  assert.deepEqual(p.answer,p.listening.tones);
+  assert(E.validate(p,p.answer.join(' ')));
+ }
+
+ // Ch 3: spy-hallway ordered movement stays in 5x5 board and reaches exact end
+ const ch3=spy.scenes[2];
+ for(const p of [ch3.puzzle,...ch3.generator.variants]){
+  let pos=[...p.start];
+  for(const d of p.expectedMoves){
+   const next=E.mazeMove(pos,d,p);
+   assert.notDeepEqual(next,pos,'move must stay inside 5x5 board');
+   pos=next;
+  }
+  assert.deepEqual(pos,p.end);
+  assert(E.validate(p,{position:pos,moves:p.expectedMoves}));
+  assert(!E.validate(p,{position:pos,moves:['right']}));
+ }
+
+ // Ch 4: spy-radio digits match spoken clues and hints do not leak hidden numbers
+ const ch4=spy.scenes[3];
+ const numWord={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9};
+ for(const p of [ch4.puzzle,...ch4.generator.variants]){
+  const m=p.listening.text.match(/first digit is (\w+)\. The second digit is (\w+) more than the first\. The last digit is half of the first\./i);
+  assert(m,`unexpected radio clue format: ${p.listening.text}`);
+  const d1=numWord[m[1].toLowerCase()],d2=d1+numWord[m[2].toLowerCase()],d3=d1/2;
+  assert.equal(p.answer,`${d1}${d2}${d3}`);
+  assert(E.validate(p,p.answer));
+ }
+ assert(!ch4.hints.join(' ').includes('462'));
+
+ // Ch 5: spy-investigation intersection uniquely identifies Fox
+ const ch5=spy.scenes[4].puzzle;
+ assert.equal(ch5.listening.clips.length,2);
+ assert(I.validate(ch5,{spy:'fox'}));
+ assert(!I.validate(ch5,{spy:'rabbit'}));
+ assert(!I.validate(ch5,{spy:'duck'}));
+
+ // Ch 6: spy-final all 4 color+symbol combinations uniquely identify one box
+ const ch6=spy.scenes[5];
+ const seenAns=new Set();
+ for(const p of [ch6.puzzle,...ch6.generator.variants]){
+  const ans=p.answers[0],card=p.choiceCards.find(c=>c.value===ans);
+  assert(p.listening.clips[0].text.toLowerCase().includes(card.boxColor));
+  assert(p.listening.clips[1].text.toLowerCase().includes(card.symbol));
+  assert(E.validate(p,ans));
+  seenAns.add(ans);
+ }
+ assert.deepEqual([...seenAns].sort(),['A','B','C','D']);
+});
+
+test('ID 45 Maple Syrup — flour, rescue cart, battery subset, syrup barrels, inspection, dual-network pipes',()=>{
+ const syrup=byId(45);
+
+ // Ch 1: Flour equation unique solution = 15
+ const sols=[];
+ for(let moon=1;moon<20;moon++)for(let star=1;star<20;star++)for(let sun=1;sun<20;sun++){
+  if(moon+star===8&&star-moon===2&&sun-moon===1)sols.push(2*moon+star+sun);
+ }
+ assert.deepEqual(sols,[15]);
+ assert(E.validate(syrup.scenes[0].puzzle,'15'));
+
+ // Ch 2: Rescue cart allows empty return and accepts any legal rescue
+ const cart=syrup.scenes[1].puzzle;
+ assert.equal(cart.allowEmpty,true);
+ assert(P.shortestCrossing(cart).length>=3);
+ let st=P.initial(cart);
+ st=P.reduce(cart,st,{kind:'select',id:'dog'});
+ st=P.reduce(cart,st,{kind:'select',id:'mayor'});
+ st=P.reduce(cart,st,{kind:'cross'});
+ assert.equal(st.side,1);
+ // Empty return is legal!
+ assert.equal(P.crossingMove(cart,st,[]).valid,true);
+ st=P.reduce(cart,st,{kind:'cross'});
+ assert.equal(st.side,0);
+ // Overweight (baker 4 + mayor 5 = 9 > 7) rejected
+ assert.equal(P.crossingMove(cart,P.initial(cart),['baker','mayor']).valid,false);
+ // Finish with mailman + baker
+ st=P.reduce(cart,st,{kind:'select',id:'mailman'});
+ st=P.reduce(cart,st,{kind:'select',id:'baker'});
+ st=P.reduce(cart,st,{kind:'cross'});
+ assert(P.validate(cart,st));
+
+ // Ch 3: Battery subset-sum has EXACTLY ONE valid subset {A, B, D}
+ const bat=syrup.scenes[2].puzzle;
+ const validSubsets=[];
+ for(let mask=1;mask<(1<<bat.items.length);mask++){
+  const pick=bat.items.filter((_,i)=>mask&(1<<i)).map(x=>x.id);
+  if(E.validate(bat,pick))validSubsets.push(pick.sort().join(','));
+ }
+ assert.deepEqual(validSubsets,['A,B,D']);
+ assert(E.validate(bat,['D','A','B']),'must accept any selection order');
+
+ // Ch 4: Three-barrel pouring conserves 6L and reaches [2,2,2] with pour-only
+ const jug=syrup.scenes[3].puzzle;
+ assert.deepEqual(jug.operations,['pour']);
+ assert(!J.actions(jug).some(a=>a.startsWith('fill')||a.startsWith('empty')));
+ const path=J.shortest(jug);
+ assert(path&&path.length===2);
+ let v=[...jug.initial];
+ for(const act of path){v=J.move(jug,v,act);assert.equal(v.reduce((a,b)=>a+b,0),6,'syrup volume must be conserved');}
+ assert.deepEqual(v,[2,2,2]);
+ assert(J.validate(jug,v));
+
+ // Ch 5: Weather workshop inspection
+ const inv=syrup.scenes[4].puzzle;
+ assert(I.validate(inv,{cause:'mixed-pipes'}));
+ assert(!I.validate(inv,{cause:'no-water'}));
+ assert(!I.validate(inv,{cause:'spilled-syrup'}));
+
+ // Ch 6: Multi-network 4x4 pipe routing
+ const pipes=syrup.scenes[5].puzzle;
+ const solvedRot=Array(16).fill(0);
+ assert(E.validate(pipes,solvedRot),'unrotated base board must solve both networks');
+ assert(!E.validate(pipes,pipes.initial),'initial scrambled board must not be solved');
+ // Reject missing/leaking tile
+ const leak=[...solvedRot];leak[7]=1;
+ assert(!E.validate(pipes,leak),'leaking exit must be rejected');
+ // Reject mixing: connect tile 5 south into tile 9
+ const mixPuzzle=structuredClone(pipes);
+ mixPuzzle.ports[5]=[0,1,2];mixPuzzle.ports[9]=[0,1,2];
+ const mixRes=E.circuitNetworks(mixPuzzle,solvedRot);
+ assert.equal(mixRes.mixed,true);
+ assert.equal(mixRes.valid,false);
+});
+
+test('ID 46 Homework — footprints, fragment assembly, reverse route, gears, detective clues, bells',()=>{
+ const hw=byId(46);
+
+ // Ch 1: Footprint trails contiguous and unambiguous
+ const fp=hw.scenes[0].puzzle;
+ for(const tr of fp.trails){
+  for(let i=0;i<tr.points.length-1;i++){
+   const [x1,y1]=tr.points[i],[x2,y2]=tr.points[i+1];
+   assert.equal(Math.abs(x1-x2)+Math.abs(y1-y2),1,'trail steps must be contiguous');
+  }
+ }
+ const paper=fp.trails.find(t=>t.kind==='paper');
+ assert.deepEqual(paper.points[0],[0,2]);
+ assert.deepEqual(paper.points.at(-1),[4,1]);
+ assert(E.validate(fp,[4,1]));
+ assert(!E.validate(fp,[4,3]));
+
+ // Ch 2: Fragment assembly reconstructs note and reveals Pencil
+ const note=hw.scenes[1].puzzle;
+ assert(Img.definition(note));
+ const assembled={version:1,turns:{p1:0,p2:0,p3:0,p4:0},placed:[],cells:['p1','p2','p3','p4'],tool:'',text:'pencil',history:[]};
+ assert(Img.validate(note,assembled));
+ assert(!Img.validate(note,{...assembled,text:'eraser'}));
+
+ // Ch 3: Reverse navigation forward simulation matches finish for base + variants
+ const rev=hw.scenes[2];
+ const stepDelta={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
+ const numWord={one:1,two:2,three:3};
+ for(const p of [rev.puzzle,...rev.generator.variants]){
+  let [x,y]=p.answer;
+  for(const line of p.steps){
+   const m=line.match(/(one|two|three) squares? (up|down|left|right)/i);
+   assert(m,`step parse failed: ${line}`);
+   const count=numWord[m[1].toLowerCase()],[dx,dy]=stepDelta[m[2].toLowerCase()];
+   for(let k=0;k<count;k++){x+=dx;y+=dy;assert(x>=0&&x<5&&y>=0&&y<5,'path must stay on 5x5 board');}
+  }
+  assert.deepEqual([x,y],p.finish);
+  assert(E.validate(p,p.answer));
+ }
+
+ // Ch 4: Gear train arithmetic and interlocking geometry
+ const gears=hw.scenes[3].puzzle;
+ assert.deepEqual(Gear.expected(gears),{turns:6,direction:'clockwise'});
+ assert(Gear.validate(gears,{version:1,turns:'6',direction:'clockwise',history:[]}));
+ assert(!Gear.validate(gears,{version:1,turns:'6',direction:'counterclockwise',history:[]}));
+ assert(!Gear.validate(gears,{version:1,turns:'7',direction:'clockwise',history:[]}));
+ const geom=Gear.geometry(gears,6.5);
+ assert.equal(geom.gears[0].sign,1);
+ assert.equal(geom.gears[1].sign,-1);
+ assert.equal(geom.gears[2].sign,1);
+ for(let i=0;i<geom.gears.length-1;i++){
+  const dist=geom.gears[i+1].cx-geom.gears[i].cx;
+  assert(Math.abs(dist-(geom.gears[i].pitchRadius+geom.gears[i+1].pitchRadius))<1e-6,'adjacent gears must mesh at pitch circles');
+ }
+
+ // Ch 5: Homework investigation — every one of the 3 clues is strictly necessary
+ const det=hw.scenes[4].puzzle;
+ const sheets=[
+  {id:'A',subject:'math',sticker:'star',mark:'coffee'},
+  {id:'B',subject:'spelling',sticker:'star',mark:'paw'},
+  {id:'C',subject:'math',sticker:'moon',mark:'paw'},
+  {id:'D',subject:'math',sticker:'star',mark:'paw'}
+ ];
+ assert.equal(sheets.filter(s=>s.subject==='math'&&s.sticker==='star'&&s.mark==='paw').length,1);
+ assert(sheets.filter(s=>s.sticker==='star'&&s.mark==='paw').length>1,'subject clue is necessary');
+ assert(sheets.filter(s=>s.subject==='math'&&s.mark==='paw').length>1,'sticker clue is necessary');
+ assert(sheets.filter(s=>s.subject==='math'&&s.sticker==='star').length>1,'mark clue is necessary');
+ assert(I.validate(det,{worksheet:'D'}));
+ assert(!I.validate(det,{worksheet:'A'}));
+
+ // Ch 6: Bell synchronization first joint beat = 14
+ const bells=hw.scenes[5].puzzle;
+ assert.equal(P.firstJoint(bells),14);
+ assert(P.validate(bells,{version:1,prediction:'14',history:[]}));
+ assert(!P.validate(bells,{version:1,prediction:'12',history:[]}));
+});

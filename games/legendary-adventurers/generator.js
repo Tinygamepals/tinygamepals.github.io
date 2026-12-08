@@ -49,12 +49,12 @@ function make(base,config,seed){
   let board=[8,1,6,3,5,7,4,9,2];for(let i=0,n=int(0,3);i<n;i++)board=[board[6],board[3],board[0],board[7],board[4],board[1],board[8],board[5],board[2]];if(rng()<.5)board=[board[2],board[1],board[0],board[5],board[4],board[3],board[8],board[7],board[6]];
   p.answer=board;p.givens=Array(9).fill(0);for(const i of shuffle([0,1,2,3,4,5,6,7,8]).slice(0,3))p.givens[i]=board[i];p.solution=[0,3,6].map(i=>board.slice(i,i+3).join(' ')).join(' / ');p.prompt+=' Three starter numbers are fixed for this puzzle.';p.hints=['Put 5 in the center. Opposite numbers add to 10.',`One working first row is ${board.slice(0,3).join(', ')}.`];
  }
- else if(p.type==='rotation'){
+ else if(p.type==='rotation'&&!p.networks){
   const moves=shuffle([1,1,3,3]),path=[0];for(const move of moves)path.push(path.at(-1)+move);p.ports=Array.from({length:9},()=>pick([[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]]));
   const direction=(a,b)=>b-a===1?1:b-a===-1?3:b-a===3?2:0;
   path.forEach((tile,i)=>p.ports[tile]=[i===0?3:direction(tile,path[i-1]),i===path.length-1?1:direction(tile,path[i+1])]);p.answer=Array(9).fill(0);do{p.initial=Array.from({length:9},()=>int(0,3));}while(E.circuit(p,p.initial));p.hints=[`Try a path through tiles ${path.map(n=>n+1).join(', ')}.`,`Tile 1 needs a path left and ${path[1]===1?'right':'down'}. Tile 9 needs a path ${path.at(-2)===7?'left':'up'} and right.`];p.solution=`Connect tiles ${path.map(n=>n+1).join(', ')}. Show a solution arranges a working path.`;
  }
- else if(p.type==='maze'){
+ else if(p.type==='maze'&&!p.orderedPath){
   const moves=shuffle(['right','right','right','right','down','down','down','down']),path=[[0,0]];for(const move of moves){const [x,y]=path.at(-1);path.push(move==='right'?[x+1,y]:[x,y+1]);}const candidates=[];for(let y=0;y<5;y++)for(let x=0;x<5;x++)if(!path.some(v=>v[0]===x&&v[1]===y))candidates.push([x,y]);p.walls=shuffle(candidates).slice(0,int(6,10));const route=E.shortestMaze(p);p.solution=route.join(', ');p.hints=[`Try ${route.slice(0,3).join(', ')} first.`,`A working route is ${route.join(', ')}.`];
  }
  // Vary presentation for fixed, evidence-based decisions without changing their meaning.

@@ -1,9 +1,9 @@
 (function(){
 'use strict';
-const E=window.AdventureEngine,G=window.AdventureGenerator,P=window.AdventureStore,C=window.AdventureCatalog,campaigns=C.visibleCampaigns,$=id=>document.getElementById(id),profiles=window.AdventureProfiles,profileID=profiles.bound;
+const E=window.AdventureEngine,G=window.AdventureGenerator,P=window.AdventureStore,C=window.AdventureCatalog,campaigns=C.visibleCampaigns,$=id=>document.getElementById(id),profiles=window.AdventureProfiles,profileID=profiles.effectiveKey();
 const loaded=P.load(profileID,profiles.storage);let state=loaded.state,pending=null,memoryTimer=null,varietyTimer=null,mazeAnimation=null,token=0,cache=null;
 $('storageNotice').textContent=loaded.notice;
-function save(){try{P.save(profileID,state,profiles.storage);}catch(_){$('storageNotice').textContent='Progress cannot be saved in this browser right now. You can still play until you leave the page.';}}
+function save(){try{if(!profiles.isCurrent())throw Error('Profile changed. Reload to continue.');P.save(profileID,state,profiles.storage);}catch(_){$('storageNotice').textContent='Progress cannot be saved in this browser right now. You can still play until you leave the page.';}}
 function node(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
 function button(text,action,cls='secondary'){return window.PuzzleControls.button(text,action,cls);}
 function difficultyBadge(rating,extra=''){const b=node('span',rating,('difficulty-badge '+extra).trim());b.dataset.tier=rating.split(' ')[0].toLowerCase();return b;}
@@ -40,7 +40,12 @@ function goScene(i){cancelMemoryTurn();stopVoice();record().currentScene=campaig
 function check(value,incorrect){if(isSolved())return;const p=puzzle(),valid=p.mechanic?window.BoardUI.validate(p,value):E.validate(p,value);if(valid){if(current().wand)local().wand=String(value);P.complete(state,state.activeAdventure,current().id);save();stopVoice();renderPlay();$('feedback').focus({preventScroll:true});}else{save();const custom=p.wrongFeedback&&(typeof p.wrongFeedback==='string'?p.wrongFeedback:p.wrongFeedback[String(value)]);say(incorrect||custom||window.PuzzleFeedback.fallback);}}
 function restartCampaign(){ask('Reset this adventure?','This resets only this adventure’s stars and puzzles. Your other adventures stay safe.',()=>{cancelMemoryTurn();stopVoice();P.resetAdventure(state,state.activeAdventure);cache=null;save();renderCurrent();focusChapter();});}
 $('newPlaythrough').addEventListener('click',restartCampaign);$('completionReplay').addEventListener('click',restartCampaign);
-$('resetAll').addEventListener('click',()=>ask('Reset this profile?',`This clears ${profiles.current().name}’s adventure stars and puzzles. Other profiles and games are unaffected.`,()=>{cancelMemoryTurn();stopVoice();state=P.fresh();cache=null;save();showHome();}));
+function replaceProgress(next){if(!profiles.isCurrent())throw Error('Profile changed. Reload to continue.');const valid=P.normalize(next),key=P.KEY+profileID,previous=profiles.storage.getItem(key);try{P.save(profileID,valid,profiles.storage);if(profiles.storage.getItem(key)!==JSON.stringify(valid))throw Error('Progress could not be saved.');}catch(error){try{if(previous===null)profiles.storage.removeItem(key);else profiles.storage.setItem(key,previous);}catch(_){}throw error;}cancelMemoryTurn();stopVoice();state=valid;cache=null;showHome();}
+function resetProgress(){replaceProgress(P.fresh());}
+$('resetAll').addEventListener('click',()=>{if(profiles.isAdmin())return;ask('Reset this profile?',`This clears ${profiles.current().name}’s adventure stars and puzzles. Other profiles and games are unaffected.`,()=>{try{resetProgress();}catch(e){$('storageNotice').textContent=e.message;}});});
+function invalidateProfile(){cancelMemoryTurn();stopVoice();pending=null;if($('confirmDialog').open)$('confirmDialog').close();}
+window.addEventListener('adventure-profile-change',invalidateProfile);
+window.addEventListener('storage',event=>{if(event.key=== 'legendary-adventurers-profiles-v1')invalidateProfile();});
 $('backMap').addEventListener('click',()=>showHome());$('backHome').addEventListener('click',()=>showHome());
 function showCompletion(c){cancelMemoryTurn();stopVoice();hideScreens();$('completionScreen').hidden=false;refreshStars();$('completionTitle').textContent='Adventure complete!';$('completionAdventure').textContent=c.icon+' '+c.title;$('completionStars').textContent=`★ ${P.stars(state,c.id)} / ${c.scenes.length}`;$('completionStory').textContent=c.ending;setAttribution($('completionStory').parentElement,$('completionStory'),'completionAttribution',c.attribution||'');const next=nextAdventure();$('completionNext').hidden=!next;$('completionNextTitle').textContent=next?'Next: '+next.title:'All challenges are complete. Choose an adventure to play again.';$('completionRead').hidden=!('speechSynthesis'in window);$('completionTitle').focus({preventScroll:true});window.scrollTo({top:0});}
 function nextAdventure(){const start=campaigns.indexOf(campaign());for(let n=1;n<campaigns.length;n++){const c=campaigns[(start+n)%campaigns.length];if(!P.isComplete(state,c.id))return c;}return null;}
@@ -539,7 +544,7 @@ $('completionRead').addEventListener('click',()=>window.AdventureSpeech.speak([c
 window.addEventListener('pagehide',()=>{cancelMemoryTurn();stopVoice();});window.addEventListener('pageshow',e=>{if(e.persisted&&!$('playScreen').hidden)renderPlay();});
 function route(){const old=location.hash.match(/^#bonus\/([a-z0-9-]+)$/);if(old){const c=C.byRoom(old[1]);history.replaceState(null,'',c?'#adventure-'+c.id:'#map');if(c)openCampaign(c.id,false);else showMap(false);return;}const m=location.hash.match(/^#adventure-(\d+)$/);if(m)openCampaign(Number(m[1]),false);else if(location.hash==='#map')showMap(false);else showHome(false);}
 window.addEventListener('popstate',route);window.addEventListener('hashchange',route);
-window.AdventureProgress={snapshot:()=>structuredClone(state),replace(next){const valid=P.normalize(next);state=valid;cache=null;cancelMemoryTurn();stopVoice();save();showHome();},resolved:puzzle};
+window.AdventureProgress={snapshot:()=>structuredClone(state),replace:replaceProgress,reset:resetProgress,confirm:ask,resolved:puzzle};
 if('scrollRestoration'in history)history.scrollRestoration='manual';
 route();
 })();

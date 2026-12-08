@@ -22,7 +22,18 @@ function circuitNetworks(puzzle,rotations){
  const w=puzzle.width||3,h=puzzle.height||3,total=w*h,blocked=new Set(puzzle.blocked||[]);
  const ports=puzzle.ports.map((ps,i)=>blocked.has(i)?[]:ps.map(p=>(p+(rotations[i]||0))%4));
  const delta=[-w,1,w,-1],cells=Array(total).fill(''),reached={},leaks={};
- let mixed=false;
+ const extAllowed=new Set();
+ for(const net of puzzle.networks){extAllowed.add(net.entry.cell+':'+net.entry.dir);extAllowed.add(net.exit.cell+':'+net.exit.dir);}
+ let mixed=false,sealed=true;
+ for(let i=0;i<total;i++){
+  if(blocked.has(i))continue;
+  const x=i%w,y=Math.floor(i/w);
+  for(const d of ports[i]){
+   const out=(d===0&&y===0)||(d===1&&x===w-1)||(d===2&&y===h-1)||(d===3&&x===0);
+   if(out){if(!extAllowed.has(i+':'+d))sealed=false;}
+   else{const n=i+delta[d];if(blocked.has(n)||!ports[n].includes((d+2)%4))sealed=false;}
+  }
+ }
  for(const net of puzzle.networks){
   const start=net.entry.cell,seen=new Set(),queue=[];
   reached[net.id]=false;leaks[net.id]=false;
@@ -42,8 +53,10 @@ function circuitNetworks(puzzle,rotations){
    }
   }
  }
- const valid=!mixed&&puzzle.networks.every(net=>reached[net.id]&&!leaks[net.id]);
- return{valid,cells,mixed,reached,leaks};
+ let allCovered=true;
+ for(let i=0;i<total;i++)if(!blocked.has(i)&&!cells[i])allCovered=false;
+ const valid=sealed&&!mixed&&allCovered&&puzzle.networks.every(net=>reached[net.id]&&!leaks[net.id]);
+ return{valid,cells,mixed,reached,leaks,sealed,allCovered};
 }
 function circuit(puzzle,rotations){if(puzzle.networks)return circuitNetworks(puzzle,rotations).valid;const ports=puzzle.ports.map((ps,i)=>ps.map(p=>(p+(rotations[i]||0))%4));if(!ports[0].includes(3)||!ports[8].includes(1))return false;const seen=new Set([0]),queue=[0],delta=[-3,1,3,-1];while(queue.length){const i=queue.shift();for(const d of ports[i]){if(d===1&&i%3===2||d===3&&i%3===0)continue;const n=i+delta[d];if(n>=0&&n<9&&ports[n].includes((d+2)%4)&&!seen.has(n)){seen.add(n);queue.push(n);}}}return seen.has(8);}
 function mazeMove(position,direction,p){if(p.movement==='slide')return slideMove(position,direction,p);const [x,y]=position;const delta={up:[0,-1],right:[1,0],down:[0,1],left:[-1,0]}[direction];if(!delta)return position;const n=[x+delta[0],y+delta[1]];return n[0]>=0&&n[1]>=0&&n[0]<p.width&&n[1]<p.height&&!p.walls.some(w=>eq(w,n))?n:position;}

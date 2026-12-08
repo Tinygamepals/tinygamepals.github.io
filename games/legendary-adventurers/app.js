@@ -34,7 +34,7 @@ function context(){const mine=token;return{local,save,render:renderPlay,check,fe
 function successText(p){if(p.type==='grouped-choice')return window.ReflectionActivities.success(p,local().activityState?.choices);return p.after||current().after;}
 function renderCurrent(){cancelMemoryTurn();hideScreens();if(!current()){if(P.isComplete(state,state.activeAdventure))return showCompletion(campaign());record().currentScene=campaign().scenes.find(s=>!record().completedScenes.includes(s.id)).id;save();} $('playScreen').hidden=false;renderPlay();}
 function renderPlay(){cancelMemoryTurn();if(!current())return renderCurrent();const c=campaign(),s=current(),p=puzzle(),solved=isSolved();refreshStars();$('campaignName').textContent=c.title;$('campaignStars').textContent=`★ ${P.stars(state,c.id)} / ${c.scenes.length}`;$('regularProgressBar').setAttribute('aria-valuemax',String(c.scenes.length));$('regularProgressBar').setAttribute('aria-valuenow',String(P.stars(state,c.id)));$('progressFill').style.width=`${100*P.stars(state,c.id)/c.scenes.length}%`;$('chapterLabel').replaceChildren(difficultyBadge(c.rating));$('readAloud').hidden=!('speechSynthesis'in window);$('milestones').textContent=`${P.stars(state,c.id)} / ${c.scenes.length} challenges complete`;if(c.milestoneSummary==='academy'){const a=academyStats();$('milestones').textContent=`${a.students}/30 students safe · ${a.spells.length}/12 spells · ${a.abilities.length}/6 abilities`;}
-$('sceneTitle').textContent=s.title;$('storyText').textContent=p.story||s.story;setAttribution($('storyText').parentElement,$('storyText'),'storyAttribution',index()===0?c.attribution:'');$('puzzleHeading').textContent='YOUR CHALLENGE';$('rewardLabel').textContent='+1 ★';let instruction=s.instruction??p.instruction??p.prompt;$('puzzlePrompt').textContent=window.AdventureUI.copy(instruction);$('puzzlePrompt').hidden=!instruction;window.AdventureUI.layout($('regularLayout'),p);$('feedback').textContent='';$('feedback').className='';
+$('sceneTitle').textContent=s.title;$('storyText').textContent=p.story||s.story;setAttribution($('storyText').parentElement,$('storyText'),'storyAttribution','');$('puzzleHeading').textContent='YOUR CHALLENGE';$('rewardLabel').textContent='+1 ★';let instruction=s.instruction??p.instruction??p.prompt;$('puzzlePrompt').textContent=window.AdventureUI.copy(instruction);$('puzzlePrompt').hidden=!instruction;window.AdventureUI.layout($('regularLayout'),p);$('feedback').textContent='';$('feedback').className='';
 const controls=$('puzzleControls');controls.replaceChildren();if(p.mechanic){window.BoardUI.initialize(p,local());window.BoardUI.render(p,controls,context());}else{const field=node('fieldset');field.style.cssText='border:0;padding:0;margin:0;min-width:0';field.disabled=solved&&p.type!=='inspection';controls.append(field);renderPuzzle(p,field);window.AdventureUI.prepare(field);}renderHints(p);$('next').hidden=!solved;if(solved){say(successText(p),true);$('helpControls').hidden=true;$('next').textContent=index()===c.scenes.length-1?'See your ending':'Continue the story';}}
 function goScene(i){cancelMemoryTurn();stopVoice();record().currentScene=campaign().scenes[i]?.id??null;save();renderCurrent();focusChapter();}
 function check(value,incorrect){if(isSolved())return;const p=puzzle(),valid=p.mechanic?window.BoardUI.validate(p,value):E.validate(p,value);if(valid){if(current().wand)local().wand=String(value);P.complete(state,state.activeAdventure,current().id);save();stopVoice();renderPlay();$('feedback').focus({preventScroll:true});}else{save();const custom=p.wrongFeedback&&(typeof p.wrongFeedback==='string'?p.wrongFeedback:p.wrongFeedback[String(value)]);say(incorrect||custom||window.PuzzleFeedback.fallback);}}
@@ -94,15 +94,18 @@ function renderChoiceCards(p,box){
 function renderSubsetSum(p,box){
  const validIds=p.items.map(x=>x.id),selected=Array.isArray(local().subset)?local().subset.filter((x,i,a)=>validIds.includes(x)&&a.indexOf(x)===i):[],history=Array.isArray(local().subsetUndo)?local().subsetUndo:[];
  const commit=next=>{local().subsetUndo=[...history,[...selected]].slice(-50);local().subset=next;save();renderPlay();};
+ const maxCols=Math.max(...p.items.map(x=>x.cols)),maxRows=Math.max(...p.items.map(x=>x.rows));
  const grid=node('div',undefined,'battery-grid');grid.setAttribute('role','group');grid.setAttribute('aria-label','Battery packs');
+ grid.style.setProperty('--battery-max-cols',String(maxCols));grid.style.setProperty('--battery-max-rows',String(maxRows));
  for(const item of p.items){
   const on=selected.includes(item.id),b=button('',()=>commit(on?selected.filter(x=>x!==item.id):[...selected,item.id]),'secondary battery-pack'+(on?' is-selected':''));
   b.dataset.subsetItem=item.id;b.setAttribute('aria-pressed',String(on));
   b.setAttribute('aria-label',`${item.label}: ${item.rows} rows of ${item.cols} cells${on?', selected':''}`);
   const header=node('div',undefined,'battery-pack-head');header.append(node('strong',item.label),node('span',`${item.rows} × ${item.cols}`,'battery-dims'));
-  const cells=node('div',undefined,'battery-cells');cells.style.gridTemplateColumns=`repeat(${item.cols},1fr)`;
+  const stage=node('div',undefined,'battery-cells-stage');
+  const cells=node('div',undefined,'battery-cells');cells.style.setProperty('--cols',String(item.cols));
   for(let k=0;k<item.rows*item.cols;k++)cells.append(node('span','','battery-cell'));
-  b.append(header,cells);grid.append(b);
+  stage.append(cells);b.append(header,stage);grid.append(b);
  }
  const undo=button('Undo',()=>{if(!history.length)return;local().subset=history.at(-1);local().subsetUndo=history.slice(0,-1);save();renderPlay();});undo.disabled=!history.length;
  const reset=button('Reset puzzle',()=>{local().subset=[];local().subsetUndo=[];save();renderPlay();});reset.disabled=!selected.length&&!history.length;
@@ -171,32 +174,39 @@ function renderGridSelect(p,box){
 }
 function renderNetworkPipes(p,box){
  const w=p.width||4,h=p.height||4,blocked=new Set(p.blocked||[]),rotations=arrayValue('rotations',p.initial).map(n=>(n%4+4)%4),history=Array.isArray(local().pipeUndo)?local().pipeUndo:[];
- const trace=local().pipeChecked||isSolved()?E.circuitNetworks(p,rotations):null;
+ const trace=isSolved()?E.circuitNetworks(p,rotations):null;
  const frame=node('div',undefined,'pipe-network-frame');
- const leftCol=node('div',undefined,'pipe-endpoints');const rightCol=node('div',undefined,'pipe-endpoints');
+ const leftCol=node('div',undefined,'pipe-endpoints');leftCol.style.gridTemplateRows=`repeat(${h},1fr)`;
+ const rightCol=node('div',undefined,'pipe-endpoints');rightCol.style.gridTemplateRows=`repeat(${h},1fr)`;
+ const splitLabel=txt=>{const parts=String(txt||'').trim().split(/\s+/);return{icon:parts[0]||'',name:parts.slice(1).join(' ')||txt};};
  for(let row=0;row<h;row++){
   const en=p.networks.find(n=>Math.floor(n.entry.cell/w)===row);
-  leftCol.append(en?node('span',en.entryLabel,'pipe-badge pipe-badge-'+en.id):node('span','','pipe-badge-spacer'));
+  if(en){const info=splitLabel(en.entryLabel),ep=node('span',info.icon,'pipe-endpoint-icon');ep.setAttribute('role','img');ep.setAttribute('aria-label',`${info.name} inlet, row ${row+1}`);ep.dataset.pipeEndpoint=`entry-${en.id}`;ep.dataset.row=String(row+1);leftCol.append(ep);}
+  else leftCol.append(node('span','','pipe-endpoint-spacer'));
   const ex=p.networks.find(n=>Math.floor(n.exit.cell/w)===row);
-  rightCol.append(ex?node('span',ex.exitLabel,'pipe-badge pipe-badge-'+ex.id+(trace?.reached[ex.id]&&!trace?.leaks[ex.id]&&!trace?.mixed?' is-lit':'')):node('span','','pipe-badge-spacer'));
+  if(ex){const info=splitLabel(ex.exitLabel),ep=node('span',info.icon,'pipe-endpoint-icon');ep.setAttribute('role','img');ep.setAttribute('aria-label',`${info.name} outlet, row ${row+1}`);ep.dataset.pipeEndpoint=`exit-${ex.id}`;ep.dataset.row=String(row+1);rightCol.append(ep);}
+  else rightCol.append(node('span','','pipe-endpoint-spacer'));
  }
- const grid=node('div',undefined,'circuit-board pipe-grid-4');grid.style.gridTemplateColumns=`repeat(${w},minmax(0,1fr))`;
+ const grid=node('div',undefined,'circuit-board pipe-grid');grid.style.gridTemplateColumns=`repeat(${w},minmax(0,1fr))`;
  const directions=['up','right','down','left'];
  rotations.forEach((r,i)=>{
-  if(blocked.has(i)){const blk=node('div','🧱','tile tile-blocked');blk.setAttribute('aria-label',`Tile ${i+1}: blocked`);grid.append(blk);return;}
+  if(blocked.has(i)){const blk=node('div','🧱','tile tile-blocked');blk.setAttribute('aria-label',`Row ${Math.floor(i/w)+1}, column ${i%w+1}: blocked`);grid.append(blk);return;}
   const ports=p.ports[i].map(n=>(n+r)%4),netId=trace?trace.cells[i]:'';
   const stroke=netId==='water'?'#2c86c9':netId==='syrup'?'#c97b22':netId==='mixed'?'#9b4da8':'#3d5a63';
-  const b=button('',()=>{local().pipeUndo=[...history,[...rotations]].slice(-100);rotations[i]=(r+1)%4;local().rotations=rotations;local().pipeChecked=false;save();renderPlay();$('puzzleControls').querySelectorAll('button.tile')[i]?.focus({preventScroll:true});},'tile'+(netId?' pipe-'+netId:''));
-  b.dataset.pipeTile=String(i);b.setAttribute('aria-label',`Tile ${i+1}: ${ports.map(n=>directions[n]).join(' and ')}. Rotate clockwise.`);
+  const b=button('',()=>{if(p.ports[i].length===4)return;local().pipeUndo=[...history,[...rotations]].slice(-100);rotations[i]=(r+1)%4;local().rotations=rotations;save();renderPlay();$('puzzleControls').querySelector(`button[data-pipe-tile="${i}"]`)?.focus({preventScroll:true});},'tile'+(netId?' pipe-'+netId:''));
+  b.dataset.pipeTile=String(i);b.setAttribute('aria-label',`Row ${Math.floor(i/w)+1}, column ${i%w+1}: ${ports.map(n=>directions[n]).join(' and ')}. Rotate clockwise.`);
   const svg=svgEl('svg',{viewBox:'0 0 80 80','aria-hidden':'true'});
   for(const d of ports)svgEl('path',{d:`M40 40 L${[40,80,40,0][d]} ${[0,40,80,40][d]}`,stroke,'stroke-width':11,'stroke-linecap':'round'},svg);
   svgEl('circle',{cx:40,cy:40,r:6,fill:stroke},svg);
-  b.append(svg,node('small',String(i+1)));grid.append(b);
+  b.append(svg);grid.append(b);
  });
- frame.append(leftCol,grid,rightCol);box.append(frame);
- const undo=button('Undo',()=>{if(!history.length)return;local().rotations=history.at(-1);local().pipeUndo=history.slice(0,-1);local().pipeChecked=false;save();renderPlay();});undo.disabled=!history.length;
- const reset=button('Reset puzzle',()=>{local().rotations=[...p.initial];local().pipeUndo=[];local().pipeChecked=false;save();renderPlay();});reset.disabled=!history.length;
- box.append(undo,reset,button('Check the pipes',()=>{local().pipeChecked=true;const res=E.circuitNetworks(p,rotations);if(res.valid){check(rotations);return;}save();renderPlay();say(res.mixed?'The water and maple syrup pipes mixed together! Keep the two paths separate.':'Check that both liquids reach their outlets with no open leaks.');},'primary'));
+ frame.append(leftCol,grid,rightCol);
+ const legend=node('p',undefined,'pipe-legend');
+ for(const net of p.networks)legend.append(node('span',`${net.entryLabel} → ${net.exitLabel}`,'pipe-legend-item'));
+ box.append(frame,legend);
+ const undo=button('Undo',()=>{if(!history.length)return;local().rotations=history.at(-1);local().pipeUndo=history.slice(0,-1);save();renderPlay();});undo.disabled=!history.length;
+ const reset=button('Reset puzzle',()=>{local().rotations=[...p.initial];local().pipeUndo=[];save();renderPlay();});reset.disabled=!history.length;
+ box.append(undo,reset,button('Check the pipes',()=>{const res=E.circuitNetworks(p,rotations);if(res.valid){check(rotations);return;}say(res.mixed?'The water and maple syrup pipes mixed together! Keep the two paths separate.':!res.sealed?'Some pipe openings are leaking. Make sure every opening connects cleanly.':!res.allCovered?'Connect every pipe tile into the water or maple syrup network with no unused loops.':'Check that Water reaches Rain and Syrup reaches Pancakes with no leaks.');},'primary'));
 }
 function renderOrderedMaze(p,box){
  const moves=Array.isArray(local().orderedMoves)?local().orderedMoves.filter(d=>['up','down','left','right'].includes(d)):[];

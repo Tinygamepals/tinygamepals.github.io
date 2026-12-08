@@ -13243,9 +13243,9 @@ const campaigns=[
      "type": "number",
      "prompt": "How many units of magic flour are needed?",
      "factClues": [
-      "A Moon scoop and a Star scoop together hold 8 units.",
-      "A Star scoop holds 2 more units than a Moon scoop.",
-      "A Sun scoop holds 1 more unit than a Moon scoop."
+      "🌙 Moon + ⭐ Star = 8 units",
+      "⭐ Star holds 2 more units than 🌙 Moon.",
+      "☀️ Sun holds 1 more unit than 🌙 Moon."
      ],
      "scoopRecipe": {
       "heading": "Magic flour recipe:",
@@ -13277,60 +13277,68 @@ const campaigns=[
    {
     "id": "syrup-cart",
     "title": "The Sticky Rescue Cart",
-    "story": "Lily sprinkles magic flour around four trapped townspeople. They can move again, but the streets are still too sticky to cross on foot. A remote-controlled rescue cart can carry them across.",
-    "after": "Everyone reaches the dry platform. “My pancakes are getting cold!” cries the baker. Lily looks around. “I think your entire town is becoming a pancake.”\n\nThe mayor points toward a giant vacuum in the workshop.",
+    "story": "Lily sprinkles magic flour around four trapped townspeople. They can move again, and she also needs to transport a barrel of magic flour, but the streets are still too sticky to cross on foot. A remote-controlled rescue cart can carry them across.",
+    "after": "Everyone and the magic flour barrel reach the dry platform safely. “My pancakes are getting cold!” cries the baker. Lily looks around. “I think your entire town is becoming a pancake.”\n\nThe mayor points toward a giant vacuum in the workshop.",
     "hints": [
-     "The cart holds at most 2 passengers and at most 7 total weight points.",
-     "Because the cart is remote-controlled, you can drive it back across the sticky street empty!"
+     "The cart carries at most 2 passengers or objects and at most 300 lbs per trip, and it can return empty.",
+     "Try pairing a heavier passenger with a lighter one so no load goes over 300 lbs, and see if anything must ride alone."
     ],
     "puzzle": {
      "type": "crossing",
      "allowEmpty": true,
      "maxPassengers": 2,
-     "maxWeight": 7,
+     "maxWeight": 300,
+     "weightUnit": "lbs",
+     "objective": "fewestLoadedOutboundTrips",
      "vehicleKind": "cart",
      "vehicleLabel": "Rescue cart",
      "bankLabels": [
       "Sticky street",
       "Dry platform"
      ],
-     "actionLabel": "Drive the rescue cart",
-     "prompt": "Rescue all four townspeople using the remote-controlled cart. At most 2 passengers and 7 total weight points per trip. The cart can cross empty.",
+     "prompt": "Can you transport everyone and the magic flour to the dry platform in the fewest trips possible?\n\nThe cart can carry up to 2 passengers or objects with a combined weight of no more than 300 lbs. It can return empty.",
      "items": [
       {
        "id": "dog",
        "label": "Dog",
        "icon": "🐕",
-       "weight": 2
+       "weight": 40
       },
       {
        "id": "mailman",
        "label": "Mailman",
        "icon": "📬",
-       "weight": 3
+       "weight": 130
       },
       {
        "id": "baker",
        "label": "Baker",
        "icon": "👨‍🍳",
-       "weight": 4
+       "weight": 160
       },
       {
        "id": "mayor",
        "label": "Mayor",
        "icon": "🎩",
-       "weight": 5
+       "weight": 190
+      },
+      {
+       "id": "flour",
+       "label": "Flour barrel",
+       "icon": "🛢️",
+       "weight": 280
       }
      ]
     },
     "generator": {
      "fixed": true
-    }
+    },
+    "stateVersion": 2
    },
    {
     "id": "syrup-energy",
     "title": "The Super Syrup Sucker 3000",
-    "story": "Inside the workshop is an enormous vacuum with a long hose, four battery packs and a label: SUPER SYRUP SUCKER 3000. It needs exactly 40 units of energy.",
+    "story": "Inside the workshop is an enormous vacuum with a long hose, six battery packs and a label: SUPER SYRUP SUCKER 3000. It needs exactly 40 units of energy.",
     "after": "VRRRRRR! The vacuum sucks up syrup, a sock, three pancakes and the mayor’s mustache. “MY MUSTACHE!”\n\nLily switches it off and gives the mustache back. The syrup tank is now full.",
     "hints": [
      "Count the cells in each battery pack by multiplying rows times columns.",
@@ -13365,15 +13373,30 @@ const campaigns=[
       {
        "id": "D",
        "label": "Pack D",
-       "rows": 1,
-       "cols": 2,
-       "value": 2
+       "rows": 2,
+       "cols": 4,
+       "value": 8
+      },
+      {
+       "id": "E",
+       "label": "Pack E",
+       "rows": 3,
+       "cols": 5,
+       "value": 15
+      },
+      {
+       "id": "F",
+       "label": "Pack F",
+       "rows": 2,
+       "cols": 6,
+       "value": 12
       }
      ]
     },
     "generator": {
      "fixed": true
-    }
+    },
+    "stateVersion": 2
    },
    {
     "id": "syrup-barrels",
@@ -13506,93 +13529,128 @@ const campaigns=[
     "story": "The inventor has disconnected the incorrectly attached pipes.\n\nLily must reconnect the water tank to the rain outlet and the syrup tank to the pancake outlet.",
     "after": "CLUNK! WHOOSH!\n\nPure water flows to the rain clouds, and sweet maple syrup flows neatly to the pancake plates.",
     "hints": [
-     "Trace the Water path from the left of Row 1 to the Rain outlet on the right of Row 2, avoiding the blocked bricks.",
-     "Keep the Syrup path from the left of Row 4 to the Pancakes outlet on the right of Row 3 completely separate so the liquids never mix."
+     "Start from the edges and corners: every pipe opening must connect cleanly with no leaks on the outside border.",
+     "Trace Water from Row 1 left to Row 2 right, and Syrup from Row 5 left to Row 4 right, using every pipe tile without mixing the two liquids."
     ],
     "puzzle": {
      "type": "rotation",
      "width": 4,
-     "height": 4,
-     "blocked": [
-      4,
-      8
-     ],
+     "height": 5,
+     "blocked": [],
      "ports": [
       [
-       3,
-       1
+       1,
+       2,
+       3
       ],
       [
-       3,
+       2,
+       3
+      ],
+      [
+       1,
        2
       ],
       [
        2,
-       1
-      ],
-      [
-       3,
-       2
-      ],
-      [],
-      [
-       0,
-       1
-      ],
-      [
-       3,
-       0
-      ],
-      [
-       0,
-       1
-      ],
-      [],
-      [
-       2,
-       1
-      ],
-      [
-       3,
-       2
-      ],
-      [
-       2,
-       1
-      ],
-      [
-       3,
-       1
-      ],
-      [
-       3,
-       0
+       3
       ],
       [
        0,
        1
       ],
       [
-       3,
-       0
+       0,
+       1,
+       3
+      ],
+      [
+       0,
+       1,
+       3
+      ],
+      [
+       0,
+       1,
+       3
+      ],
+      [
+       1,
+       2
+      ],
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       2,
+       3
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2,
+       3
+      ],
+      [
+       0,
+       1,
+       2
+      ],
+      [
+       0,
+       1,
+       2,
+       3
+      ],
+      [
+       1,
+       3
+      ],
+      [
+       0,
+       1,
+       3
+      ],
+      [
+       0,
+       1,
+       3
+      ],
+      [
+       0,
+       3
       ]
      ],
      "initial": [
       1,
+      3,
+      3,
       2,
+      3,
+      3,
       1,
+      1,
+      2,
+      2,
+      2,
+      3,
+      2,
+      2,
       3,
       0,
       1,
       2,
-      1,
-      0,
-      3,
-      1,
       2,
-      1,
-      2,
-      3,
       1
      ],
      "networks": [
@@ -13612,22 +13670,23 @@ const campaigns=[
       {
        "id": "syrup",
        "entry": {
-        "cell": 12,
+        "cell": 16,
         "dir": 3
        },
        "exit": {
-        "cell": 11,
+        "cell": 15,
         "dir": 1
        },
        "entryLabel": "🍁 Syrup",
        "exitLabel": "🥞 Pancakes"
       }
      ],
-     "prompt": "Rotate the pipe tiles so Water reaches the Rain outlet and Syrup reaches the Pancakes outlet without mixing or leaking."
+     "prompt": "Rotate the pipes to connect Water to Rain and Syrup to Pancakes. Connect every pipe opening so nothing leaks. The two liquids must never cross or mix."
     },
     "generator": {
      "fixed": true
-    }
+    },
+    "stateVersion": 2
    }
   ]
  },

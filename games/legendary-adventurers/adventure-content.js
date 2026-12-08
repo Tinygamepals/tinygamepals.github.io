@@ -416,14 +416,6 @@ const campaigns=[
      "activityHints": [
       "Find the difference between each pair of neighboring numbers.",
       "The jumps are 4, 6, 8, 10. What should the next jump be?"
-     ],
-     "steppingStones": [
-      2,
-      6,
-      12,
-      20,
-      30,
-      "?"
      ]
     },
     "generator": {
@@ -437,14 +429,6 @@ const campaigns=[
        "activityHints": [
         "Find the difference between each pair of neighboring numbers.",
         "The jumps are 3, 5, 7, 9. What should the next jump be?"
-       ],
-       "steppingStones": [
-        3,
-        6,
-        11,
-        18,
-        27,
-        "?"
        ]
       },
       {
@@ -455,14 +439,6 @@ const campaigns=[
        "activityHints": [
         "Find the difference between each pair of neighboring numbers.",
         "The jumps are 5, 7, 9, 11. What should the next jump be?"
-       ],
-       "steppingStones": [
-        1,
-        6,
-        13,
-        22,
-        33,
-        "?"
        ]
       },
       {
@@ -473,14 +449,6 @@ const campaigns=[
        "activityHints": [
         "Find the difference between each pair of neighboring numbers.",
         "The jumps are 4, 6, 8, 10. What should the next jump be?"
-       ],
-       "steppingStones": [
-        4,
-        8,
-        14,
-        22,
-        32,
-        "?"
        ]
       }
      ]
@@ -501,23 +469,11 @@ const campaigns=[
       "Replace each fruit with its number.",
       "Multiply the banana and pear values before adding the apple."
      ],
-     "visualEquation": {
-      "legend": [
-       {
-        "icon": "🍎",
-        "label": "Apple = 6"
-       },
-       {
-        "icon": "🍌",
-        "label": "Banana = 4"
-       },
-       {
-        "icon": "🍐",
-        "label": "Pear = 5"
-       }
-      ],
-      "expression": "🍎 + 🍌 × 🍐 = ?"
-     }
+     "factClues": [
+      "🍎 Apple = 6",
+      "🍌 Banana = 4",
+      "🍐 Pear = 5"
+     ]
     },
     "generator": {
      "fixed": true,
@@ -531,23 +487,11 @@ const campaigns=[
         "Replace each fruit with its number.",
         "Multiply the banana and pear values before adding the apple."
        ],
-       "visualEquation": {
-        "legend": [
-         {
-          "icon": "🍎",
-          "label": "Apple = 3"
-         },
-         {
-          "icon": "🍌",
-          "label": "Banana = 2"
-         },
-         {
-          "icon": "🍐",
-          "label": "Pear = 7"
-         }
-        ],
-        "expression": "🍎 + 🍌 × 🍐 = ?"
-       }
+       "factClues": [
+        "🍎 Apple = 3",
+        "🍌 Banana = 2",
+        "🍐 Pear = 7"
+       ]
       },
       {
        "type": "number",
@@ -558,23 +502,11 @@ const campaigns=[
         "Replace each fruit with its number.",
         "Multiply the banana and pear values before adding the apple."
        ],
-       "visualEquation": {
-        "legend": [
-         {
-          "icon": "🍎",
-          "label": "Apple = 5"
-         },
-         {
-          "icon": "🍌",
-          "label": "Banana = 3"
-         },
-         {
-          "icon": "🍐",
-          "label": "Pear = 6"
-         }
-        ],
-        "expression": "🍎 + 🍌 × 🍐 = ?"
-       }
+       "factClues": [
+        "🍎 Apple = 5",
+        "🍌 Banana = 3",
+        "🍐 Pear = 6"
+       ]
       },
       {
        "type": "number",
@@ -585,23 +517,11 @@ const campaigns=[
         "Replace each fruit with its number.",
         "Multiply the banana and pear values before adding the apple."
        ],
-       "visualEquation": {
-        "legend": [
-         {
-          "icon": "🍎",
-          "label": "Apple = 4"
-         },
-         {
-          "icon": "🍌",
-          "label": "Banana = 5"
-         },
-         {
-          "icon": "🍐",
-          "label": "Pear = 4"
-         }
-        ],
-        "expression": "🍎 + 🍌 × 🍐 = ?"
-       }
+       "factClues": [
+        "🍎 Apple = 4",
+        "🍌 Banana = 5",
+        "🍐 Pear = 4"
+       ]
       },
       {
        "type": "number",
@@ -612,23 +532,11 @@ const campaigns=[
         "Replace each fruit with its number.",
         "Multiply the banana and pear values before adding the apple."
        ],
-       "visualEquation": {
-        "legend": [
-         {
-          "icon": "🍎",
-          "label": "Apple = 7"
-         },
-         {
-          "icon": "🍌",
-          "label": "Banana = 3"
-         },
-         {
-          "icon": "🍐",
-          "label": "Pear = 5"
-         }
-        ],
-        "expression": "🍎 + 🍌 × 🍐 = ?"
-       }
+       "factClues": [
+        "🍎 Apple = 7",
+        "🍌 Banana = 3",
+        "🍐 Pear = 5"
+       ]
       }
      ]
     },
@@ -1858,33 +1766,12 @@ const campaigns=[
      "factClues": [
       "☀️ SUN comes immediately before 🌙 MOON.",
       "⭐ STAR comes before ☀️ SUN.",
-      "☁️ CLOUD is last."
+      "☁️ CLOUD is last.",
+      "Symbol numbers: 🌙 MOON = 7, ⭐ STAR = 3, ☀️ SUN = 9, ☁️ CLOUD = 2."
      ],
      "activityHints": [
       "Treat SUN and MOON as a pair. CLOUD is already fixed at the end.",
       "Place STAR before the pair, then read the matching numbers."
-     ],
-     "symbolCards": [
-      {
-       "symbol": "🌙",
-       "name": "Moon",
-       "digit": "7"
-      },
-      {
-       "symbol": "⭐",
-       "name": "Star",
-       "digit": "3"
-      },
-      {
-       "symbol": "☀️",
-       "name": "Sun",
-       "digit": "9"
-      },
-      {
-       "symbol": "☁️",
-       "name": "Cloud",
-       "digit": "2"
-      }
      ]
     },
     "generator": {
@@ -1898,33 +1785,12 @@ const campaigns=[
        "factClues": [
         "☀️ SUN comes immediately before 🌙 MOON.",
         "⭐ STAR comes before ☀️ SUN.",
-        "☁️ CLOUD is last."
+        "☁️ CLOUD is last.",
+        "Symbol numbers: 🌙 MOON = 1, ⭐ STAR = 4, ☀️ SUN = 8, ☁️ CLOUD = 6."
        ],
        "activityHints": [
         "Treat SUN and MOON as a pair. CLOUD is already fixed at the end.",
         "Place STAR before the pair, then read the matching numbers."
-       ],
-       "symbolCards": [
-        {
-         "symbol": "🌙",
-         "name": "Moon",
-         "digit": "1"
-        },
-        {
-         "symbol": "⭐",
-         "name": "Star",
-         "digit": "4"
-        },
-        {
-         "symbol": "☀️",
-         "name": "Sun",
-         "digit": "8"
-        },
-        {
-         "symbol": "☁️",
-         "name": "Cloud",
-         "digit": "6"
-        }
        ]
       },
       {
@@ -1935,33 +1801,12 @@ const campaigns=[
        "factClues": [
         "☀️ SUN comes immediately before 🌙 MOON.",
         "⭐ STAR comes before ☀️ SUN.",
-        "☁️ CLOUD is last."
+        "☁️ CLOUD is last.",
+        "Symbol numbers: 🌙 MOON = 9, ⭐ STAR = 2, ☀️ SUN = 5, ☁️ CLOUD = 3."
        ],
        "activityHints": [
         "Treat SUN and MOON as a pair. CLOUD is already fixed at the end.",
         "Place STAR before the pair, then read the matching numbers."
-       ],
-       "symbolCards": [
-        {
-         "symbol": "🌙",
-         "name": "Moon",
-         "digit": "9"
-        },
-        {
-         "symbol": "⭐",
-         "name": "Star",
-         "digit": "2"
-        },
-        {
-         "symbol": "☀️",
-         "name": "Sun",
-         "digit": "5"
-        },
-        {
-         "symbol": "☁️",
-         "name": "Cloud",
-         "digit": "3"
-        }
        ]
       },
       {
@@ -1972,33 +1817,12 @@ const campaigns=[
        "factClues": [
         "☀️ SUN comes immediately before 🌙 MOON.",
         "⭐ STAR comes before ☀️ SUN.",
-        "☁️ CLOUD is last."
+        "☁️ CLOUD is last.",
+        "Symbol numbers: 🌙 MOON = 8, ⭐ STAR = 6, ☀️ SUN = 1, ☁️ CLOUD = 4."
        ],
        "activityHints": [
         "Treat SUN and MOON as a pair. CLOUD is already fixed at the end.",
         "Place STAR before the pair, then read the matching numbers."
-       ],
-       "symbolCards": [
-        {
-         "symbol": "🌙",
-         "name": "Moon",
-         "digit": "8"
-        },
-        {
-         "symbol": "⭐",
-         "name": "Star",
-         "digit": "6"
-        },
-        {
-         "symbol": "☀️",
-         "name": "Sun",
-         "digit": "1"
-        },
-        {
-         "symbol": "☁️",
-         "name": "Cloud",
-         "digit": "4"
-        }
        ]
       },
       {
@@ -2009,33 +1833,12 @@ const campaigns=[
        "factClues": [
         "☀️ SUN comes immediately before 🌙 MOON.",
         "⭐ STAR comes before ☀️ SUN.",
-        "☁️ CLOUD is last."
+        "☁️ CLOUD is last.",
+        "Symbol numbers: 🌙 MOON = 2, ⭐ STAR = 7, ☀️ SUN = 3, ☁️ CLOUD = 5."
        ],
        "activityHints": [
         "Treat SUN and MOON as a pair. CLOUD is already fixed at the end.",
         "Place STAR before the pair, then read the matching numbers."
-       ],
-       "symbolCards": [
-        {
-         "symbol": "🌙",
-         "name": "Moon",
-         "digit": "2"
-        },
-        {
-         "symbol": "⭐",
-         "name": "Star",
-         "digit": "7"
-        },
-        {
-         "symbol": "☀️",
-         "name": "Sun",
-         "digit": "3"
-        },
-        {
-         "symbol": "☁️",
-         "name": "Cloud",
-         "digit": "5"
-        }
        ]
       }
      ]
@@ -2295,7 +2098,7 @@ const campaigns=[
     "after": "Chest A opens. You have the Gold Key!\n\nA mirror at the end of the hall ripples. A mysterious ghost steps out of it.",
     "puzzle": {
      "type": "choice",
-     "prompt": "Exactly one chest message is true. Which chest contains the gold key?",
+     "prompt": "Which chest contains the gold key?",
      "options": [
       "Chest A",
       "Chest B",
@@ -2304,30 +2107,16 @@ const campaigns=[
      "answers": [
       "Chest A"
      ],
-     "choiceCards": [
-      {
-       "value": "Chest A",
-       "label": "Chest A",
-       "illustration": "chest",
-       "quote": "“The key is in B or C.”"
-      },
-      {
-       "value": "Chest B",
-       "label": "Chest B",
-       "illustration": "chest",
-       "quote": "“The key is in A or B.”"
-      },
-      {
-       "value": "Chest C",
-       "label": "Chest C",
-       "illustration": "chest",
-       "quote": "“The key is in C.”"
-      }
-     ],
      "fixed": true,
      "activityHints": [
       "Imagine the key is in one chest at a time. Count how many messages would be true.",
       "If the key were in Chest B or Chest C, two messages would be true."
+     ],
+     "factClues": [
+      "Chest A: The key is in B or C.",
+      "Chest B: The key is in A or B.",
+      "Chest C: The key is in C.",
+      "Exactly one message is true."
      ]
     },
     "generator": {
@@ -2499,66 +2288,15 @@ const campaigns=[
      "answers": [
       "Door C"
      ],
-     "choiceCards": [
-      {
-       "value": "Door A",
-       "label": "Door A",
-       "route": [
-        {
-         "icon": "🕰️",
-         "label": "Clock"
-        },
-        {
-         "icon": "🔔",
-         "label": "Bell"
-        },
-        {
-         "icon": "🗿",
-         "label": "Gargoyle"
-        }
-       ]
-      },
-      {
-       "value": "Door B",
-       "label": "Door B",
-       "route": [
-        {
-         "icon": "🔔",
-         "label": "Bell"
-        },
-        {
-         "icon": "🕰️",
-         "label": "Clock"
-        },
-        {
-         "icon": "🗼",
-         "label": "Tower"
-        }
-       ]
-      },
-      {
-       "value": "Door C",
-       "label": "Door C",
-       "route": [
-        {
-         "icon": "🕰️",
-         "label": "Clock"
-        },
-        {
-         "icon": "🔔",
-         "label": "Bell"
-        },
-        {
-         "icon": "🗼",
-         "label": "Tower"
-        }
-       ]
-      }
-     ],
      "fixed": true,
      "activityHints": [
       "Check which routes pass the clock before the bell.",
       "A correct route must also avoid the gargoyle."
+     ],
+     "factClues": [
+      "Door A: Clock → Bell → Gargoyle.",
+      "Door B: Bell → Clock → Tower.",
+      "Door C: Clock → Bell → Tower."
      ]
     },
     "generator": {

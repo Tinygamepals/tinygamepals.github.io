@@ -400,7 +400,7 @@ function renderTonePad(p,box){
  }
  const pad=node('div',undefined,'tone-pad');pad.setAttribute('role','group');pad.setAttribute('aria-label','Choose a tone');
  for(const t of tones){
-  const b=button('',()=>{window.AdventureListening?.previewTone(t);if(tokens.length<p.answer.length){setLocal('cardTokens',[...tokens,t]);renderPlay();}},'secondary tone-btn tone-'+t.toLowerCase());
+  const b=button('',()=>{if(tokens.length<p.answer.length){setLocal('cardTokens',[...tokens,t]);renderPlay();}},'secondary tone-btn tone-'+t.toLowerCase());
   b.dataset.cardValue=t;b.setAttribute('aria-label',`${t} tone`);
   b.append(node('span',t==='Low'?'🔉':t==='Middle'?'🔊':'🔔','tone-icon'),node('strong',t));
   pad.append(b);

@@ -9947,15 +9947,17 @@ const campaigns=[
    {
     "id": "dragon-bath-jugs",
     "title": "The Perfect Bath",
-    "story": "The bubble maker is ready, but the bath needs exactly 4 L of water.\n\n“Not a teaspoon more!” says Pickles, standing well back from the dragons.",
+    "story": "The bubble maker is ready, and the twin dragons need two baths of exactly 4 liters each. Container C is a small helper jug.\n\n“Not a teaspoon more!” says Pickles, standing well back from the dragons.",
     "puzzle": {
      "type": "jug",
      "fixed": true,
      "capacities": [
+      7,
       5,
       3
      ],
      "initial": [
+      0,
       0,
       0
      ],
@@ -9965,20 +9967,23 @@ const campaigns=[
       "pour"
      ],
      "goal": {
-      "container": 0,
-      "amount": 4
+      "amounts": [
+       4,
+       4,
+       0
+      ]
      },
-     "prompt": "Container A holds 5 liters, and container B holds 3 liters. Your goal is to get exactly 4 liters of bath water in container A.\n\nYou may fill either container, empty it, or pour water from one container into the other. When pouring, continue until one container is empty or the other is full.",
+     "prompt": "Container A holds 7 liters, B holds 5 liters, and C holds 3 liters. Get exactly 4 liters in A and 4 liters in B, with C empty. You may fill, empty or pour between containers. Pour until the source is empty or the destination is full.",
      "activityHints": [
-      "Try creating a smaller amount left over after a pour.",
-      "Think about empty space as well as water.",
-      "Keep track of what remains when a full container fills the other."
+      "Start by collecting eight liters using two of the jugs.",
+      "Try using the 7-liter jug to leave one liter behind in the 5-liter jug."
      ]
     },
-    "after": "The bath is perfect! The machine produces hundreds of bubbles. One dragon disappears inside an enormous bubble and floats toward the ceiling. “Bath time is over!” cries Pickles.",
+    "after": "Both baths are perfect! The machine produces hundreds of bubbles. One dragon disappears inside an enormous bubble and floats toward the ceiling. “Bath time is over!” cries Pickles.",
     "generator": {
      "fixed": true
-    }
+    },
+    "stateVersion": 2
    },
    {
     "id": "dragon-trade-followup-2",

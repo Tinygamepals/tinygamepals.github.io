@@ -70,21 +70,25 @@ class RestorationBatch2UI(unittest.TestCase):
         p.set_viewport_size({'width': 375, 'height': 812})
         self.seed_adventure(6, 'carnival-run-1')
 
-        # 1. mirror
+        # 1. mirror (visual arrow row + vertical mirror)
         expect(p.locator('#sceneTitle')).to_have_text('The Hall of Mirrors')
+        expect(p.locator('.mirror-prompt .arrow-card')).to_have_count(4)
+        expect(p.locator('.mirror-line')).to_have_count(1)
         data = p.evaluate('AdventureProgress.resolved()')
         wrong = [o for o in data['options'] if o not in data['answers']][0]
-        p.get_by_role('button', name=wrong, exact=True).tap()
+        p.locator(f'[data-choice-value="{wrong}"]').tap()
         expect(p.locator('#next')).not_to_be_visible()
         p.locator('#hint').tap()
         expect(p.locator('#hintArea p')).to_have_count(1)
-        p.get_by_role('button', name=data['answers'][0], exact=True).tap()
+        p.locator(f'[data-choice-value="{data["answers"][0]}"]').tap()
         expect(p.locator('#next')).to_be_visible()
         self.assert_no_overflow()
         p.locator('#next').tap()
 
-        # 2. wheel (small-assignment) + reload persistence
+        # 2. wheel (small-assignment with weight/basket illustrations) + reload persistence
         expect(p.locator('#sceneTitle')).to_have_text('The stranded Ferris wheel')
+        expect(p.locator('.weight-icon')).to_have_count(3)
+        expect(p.locator('.assignment-basket-art')).to_have_count(3)
         data = p.evaluate('AdventureProgress.resolved()')
         p.locator(f'[data-assignment-piece="{data["answer"][0]}"]').tap()
         p.locator('[data-space="0"]').tap()
@@ -98,18 +102,21 @@ class RestorationBatch2UI(unittest.TestCase):
         self.assert_no_overflow()
         p.locator('#next').tap()
 
-        # 3. performance (physical)
+        # 3. performance (secret character card, Read aloud does not leak secret)
         expect(p.locator('#sceneTitle')).to_have_text('The stage that forgot how to laugh')
-        boxes = p.locator('.task input[type="checkbox"]')
-        expect(boxes).to_have_count(3)
-        for i in range(3):
-            boxes.nth(i).check()
-        p.get_by_role('button', name='We did it together', exact=True).tap()
+        expect(p.locator('.performance-card')).to_have_count(1)
+        secret_char = p.locator('.performance-label').inner_text()
+        p.locator('#readAloud').tap()
+        self.assertNotIn(secret_char, p.evaluate('window.lastSpoken || ""'))
+        p.locator('#readAloud').tap()
+        p.get_by_role('button', name='Challenge complete!', exact=True).tap()
         expect(p.locator('#next')).to_be_visible()
         p.locator('#next').tap()
 
-        # 4. coaster (rotation)
+        # 4. coaster (rotation with START/FINISH badges)
         expect(p.locator('#sceneTitle')).to_have_text('The twisted roller coaster')
+        expect(p.locator('.circuit-source')).to_have_text('START')
+        expect(p.locator('.circuit-lamp')).to_have_text('FINISH')
         self.solve_rotation_in_ui()
         p.get_by_role('button', name='Check answer', exact=True).tap()
         expect(p.locator('#next')).to_be_visible()
@@ -124,17 +131,20 @@ class RestorationBatch2UI(unittest.TestCase):
         expect(p.locator('#next')).to_be_visible()
         p.locator('#next').tap()
 
-        # 6. diary (sequence)
+        # 6. diary (direct page ordering)
         expect(p.locator('#sceneTitle')).to_have_text('The mixed-up diary')
-        for card in ['B', 'D', 'C', 'A']:
-            p.locator(f'.sequence-pad button[data-card-value="{card}"]').tap()
+        expect(p.locator('.page-order-card')).to_have_count(4)
+        for pid in ['arrive', 'wheel', 'lantern', 'midnight']:
+            p.locator(f'.page-order-card[data-page-id="{pid}"]').tap()
         p.get_by_role('button', name='Check answer', exact=True).tap()
         expect(p.locator('#next')).to_be_visible()
         p.locator('#next').tap()
 
-        # 7. key (logic)
+        # 7. key (logic speaker cards, no duplicate clue list)
         expect(p.locator('#sceneTitle')).to_have_text('The last golden ticket')
-        p.get_by_role('button', name='Owl', exact=True).tap()
+        expect(p.locator('.illustrated-choice')).to_have_count(3)
+        expect(p.locator('.reasoning-facts')).to_have_count(0)
+        p.locator('[data-choice-value="Owl"]').tap()
         expect(p.locator('#next')).to_be_visible()
         p.locator('#next').tap()
 
@@ -164,9 +174,10 @@ class RestorationBatch2UI(unittest.TestCase):
         p.set_viewport_size({'width': 375, 'height': 812})
         self.seed_adventure(7, 'mansion-run-1')
 
-        # 1. memory (5 words) + read-aloud privacy
+        # 1. memory (5 words) + read-aloud privacy + shared word-card styling
         expect(p.locator('#sceneTitle')).to_have_text('The missing Diamond of Destiny')
         data = p.evaluate('AdventureProgress.resolved()')
+        expect(p.locator('.memory-items .memory-word-card')).to_have_count(5)
         p.get_by_role('button', name='Hide and recall', exact=True).tap()
         p.locator('#readAloud').tap()
         spoken = p.evaluate('window.lastSpoken || ""')
@@ -177,8 +188,9 @@ class RestorationBatch2UI(unittest.TestCase):
         expect(p.locator('#next')).to_be_visible()
         p.locator('#next').tap()
 
-        # 2. books (code with leading zero)
+        # 2. books (4 illustrated books with proportional heights + leading zero)
         expect(p.locator('#sceneTitle')).to_have_text('The secret bookshelf')
+        expect(p.locator('.illustrated-book')).to_have_count(4)
         data = p.evaluate('AdventureProgress.resolved()')
         p.locator('#answer').fill(data['answer'])
         p.get_by_role('button', name='Check answer', exact=True).tap()
@@ -213,8 +225,10 @@ class RestorationBatch2UI(unittest.TestCase):
         self.assert_no_overflow()
         p.locator('#next').tap()
 
-        # 4. laser (5x5 maze)
+        # 4. laser (5x5 maze + blocked move feedback)
         expect(p.locator('#sceneTitle')).to_have_text('The repaired light maze')
+        p.get_by_role('button', name='Up', exact=True).tap()
+        expect(p.locator('#feedback')).to_contain_text('blocks that move')
         route = p.evaluate('AdventureEngine.shortestMaze(AdventureProgress.resolved())')
         for step in route:
             p.get_by_role('button', name=step.capitalize(), exact=True).tap()
@@ -223,19 +237,23 @@ class RestorationBatch2UI(unittest.TestCase):
         self.assert_no_overflow()
         p.locator('#next').tap()
 
-        # 5. piano (10-note mirrored melody)
+        # 5. piano (10-note visual piano keys, repeated notes allowed)
         expect(p.locator('#sceneTitle')).to_have_text('The colorful piano')
+        expect(p.locator('.piano-slot')).to_have_count(10)
+        expect(p.locator('.piano-key')).to_have_count(5)
         data = p.evaluate('AdventureProgress.resolved()')
         for note in data['answer']:
-            p.locator(f'.sequence-pad button[data-card-value="{note}"]').tap()
+            p.locator(f'.piano-keys button[data-card-value="{note}"]').tap()
         p.get_by_role('button', name='Check answer', exact=True).tap()
         expect(p.locator('#next')).to_be_visible()
         self.assert_no_overflow()
         p.locator('#next').tap()
 
-        # 6. accuse (10-card single-evidence inspection)
+        # 6. accuse (10-card grouped single-evidence inspection with Mr Sage)
         expect(p.locator('#sceneTitle')).to_have_text('The ten pieces of evidence')
         expect(p.locator('[data-inspect]')).to_have_count(10)
+        expect(p.locator('.inspection-group-heading')).to_have_count(2)
+        expect(p.locator('[data-inspect="sage"]')).to_have_count(1)
         p.locator('#readAloud').tap()
         spoken = p.evaluate('window.lastSpoken || ""')
         self.assertNotIn('crescent-shaped heel', spoken)
@@ -262,13 +280,14 @@ class RestorationBatch2UI(unittest.TestCase):
         expect(p.locator('#next')).to_be_visible()
         p.locator('#next').tap()
 
-        # 8. charades (physical)
+        # 8. charades (secret animal performance)
         expect(p.locator('#sceneTitle')).to_have_text('The hotel opening')
-        boxes = p.locator('.task input[type="checkbox"]')
-        expect(boxes).to_have_count(3)
-        for i in range(3):
-            boxes.nth(i).check()
-        p.get_by_role('button', name='We did it together', exact=True).tap()
+        expect(p.locator('.performance-card')).to_have_count(1)
+        secret_animal = p.locator('.performance-label').inner_text()
+        p.locator('#readAloud').tap()
+        self.assertNotIn(secret_animal, p.evaluate('window.lastSpoken || ""'))
+        p.locator('#readAloud').tap()
+        p.get_by_role('button', name='Challenge complete!', exact=True).tap()
         expect(p.locator('#next')).to_have_text('See your ending')
         p.locator('#next').tap()
 
@@ -281,9 +300,12 @@ class RestorationBatch2UI(unittest.TestCase):
         p.set_viewport_size({'width': 820, 'height': 1180})
         self.seed_adventure(8, 'school-run-1')
 
-        # 1. wand
+        # 1. wand (neutral feedback, 0/6 abilities earned on wand selection!)
         expect(p.locator('#sceneTitle')).to_have_text('Welcome to Moonstone Academy')
         p.get_by_role('button', name='Phoenix', exact=True).tap()
+        expect(p.locator('#feedback')).to_contain_text('Your chosen wand glows.')
+        self.assertNotIn('Forest magic', p.locator('#feedback').inner_text())
+        expect(p.locator('#milestones')).to_have_text('0/30 students safe · 0/12 spells · 0/6 abilities')
         expect(p.locator('#next')).to_be_visible()
         p.locator('#next').tap()
 
@@ -293,6 +315,7 @@ class RestorationBatch2UI(unittest.TestCase):
         for idx, val in enumerate([8, 1, 6, 3, 5, 7, 4, 9, 2]):
             inputs.nth(idx).fill(str(val))
         p.get_by_role('button', name='Check answer', exact=True).tap()
+        expect(p.locator('#milestones')).to_have_text('6/30 students safe · 2/12 spells · 1/6 abilities')
         expect(p.locator('#next')).to_be_visible()
         p.locator('#next').tap()
 
@@ -304,26 +327,27 @@ class RestorationBatch2UI(unittest.TestCase):
         expect(p.locator('#next')).to_be_visible()
         p.locator('#next').tap()
 
-        # 4. circuit (repaired 3x3 rotation)
+        # 4. circuit (repaired 3x3 rotation with battery & lamp endpoints)
         expect(p.locator('#sceneTitle')).to_have_text('The lightning classroom')
+        expect(p.locator('.circuit-source')).to_have_text('🔋')
+        expect(p.locator('.circuit-lamp')).to_have_text('💡')
         self.solve_rotation_in_ui()
         p.get_by_role('button', name='Check answer', exact=True).tap()
         expect(p.locator('#next')).to_be_visible()
         p.locator('#next').tap()
 
-        # 5. owls (logic)
+        # 5. owls (logic speaker cards, no duplicate clue list)
         expect(p.locator('#sceneTitle')).to_have_text('Three owls, one truth')
-        p.get_by_role('button', name='Oliver', exact=True).tap()
+        expect(p.locator('.illustrated-choice')).to_have_count(3)
+        expect(p.locator('.reasoning-facts')).to_have_count(0)
+        p.locator('[data-choice-value="Oliver"]').tap()
         expect(p.locator('#next')).to_be_visible()
         p.locator('#next').tap()
 
-        # 6. silent (physical) -> checkpoint 26/30, 10/12, 5/6
+        # 6. silent (M pose performance) -> checkpoint 26/30, 10/12, 5/6
         expect(p.locator('#sceneTitle')).to_have_text('The Silent Magicians')
-        boxes = p.locator('.task input[type="checkbox"]')
-        expect(boxes).to_have_count(3)
-        for i in range(3):
-            boxes.nth(i).check()
-        p.get_by_role('button', name='We did it together', exact=True).tap()
+        expect(p.locator('.performance-card')).to_have_count(1)
+        p.get_by_role('button', name='Challenge complete!', exact=True).tap()
         expect(p.locator('#milestones')).to_have_text('26/30 students safe · 10/12 spells · 5/6 abilities')
         p.locator('#next').tap()
 
@@ -335,8 +359,10 @@ class RestorationBatch2UI(unittest.TestCase):
         expect(p.locator('#milestones')).to_have_text('30/30 students safe · 12/12 spells · 6/6 abilities')
         p.locator('#next').tap()
 
-        # 8. wizard (inspection)
+        # 8. wizard (inspection — Professor Quill has neutral icon, no feather)
         expect(p.locator('#sceneTitle')).to_have_text('The golden mask')
+        self.assertNotIn('🪶', p.locator('[data-inspect="quill"]').inner_text())
+        self.assertNotIn('🪶', p.locator('[data-evidence-field="teacher"][data-evidence-choice="quill"]').inner_text())
         p.locator('[data-evidence-field="teacher"][data-evidence-choice="quill"]').tap()
         p.get_by_role('button', name='Check answer', exact=True).tap()
         expect(p.locator('#next')).to_be_visible()

@@ -181,7 +181,7 @@ class BonusMobileTests(unittest.TestCase):
 
     def test_expert_bookshelf_uses_deduction_clues_and_preserves_typed_work(self):
         p=self.page;data=self.open_scene(7,'books')
-        expect(p.locator('#chapterLabel')).to_have_text('Expert 🔥');expect(p.locator('.reasoning-table tbody tr')).to_have_count(4)
+        expect(p.locator('#chapterLabel')).to_have_text('Expert 🔥');expect(p.locator('.illustrated-book')).to_have_count(4)
         expect(p.locator('#puzzlePrompt')).not_to_contain_text('Read the digits in order')
         p.locator('#answer').fill('0000');p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
         p.reload();expect(p.locator('#answer')).to_have_value('0000')

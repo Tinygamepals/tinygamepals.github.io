@@ -61,6 +61,8 @@ function hints(p){if(p.activityHints)return [...p.activityHints];if(p.review)ret
  case'rotation':return ['Start at an entrance and inspect which tile edges need to meet.','Corners turn a path; straight pieces carry it across. Trace a possible connection and work one tile at a time.'];
  case'maze':return ['Look for a route around the walls before moving.','Use a landmark or a clear edge to break the route into smaller parts.'];
  case'physical':return ['Small seated gestures, drawings, or pretend friends count too.','Take turns and make sure everyone gets to participate.'];
+ case'performance':return ['Simple seated gestures or drawings count too.','Take your time, then tap Challenge complete! when you are ready.'];
+ case'equal-sector':return ['Every slice needs to be the same size all the way around the cake.','Compare the spaces between neighboring cuts so none are wider or narrower than the others.'];
  default:return ['Try a smaller part of the puzzle first.','Check one rule at a time, then combine what you learned.'];
  }}
 const api={hints};if(typeof module!=='undefined')module.exports=api;root.HintPolicy=api;

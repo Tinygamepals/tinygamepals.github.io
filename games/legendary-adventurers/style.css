@@ -89,7 +89,7 @@ html,body{touch-action:manipulation}
 .adventure-header .journey-title h1{font:800 1rem/1.3 var(--adventure-body-family);letter-spacing:normal;margin:0;overflow-wrap:anywhere}
 .adventure-screen .adventure-layout{margin:0 0 var(--space-4);display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:var(--space-5);align-items:start}
 .adventure-screen .adventure-layout--wide{grid-template-columns:minmax(0,1fr);gap:var(--space-4)}
-.adventure-screen .adventure-story{padding:0;min-width:0}
+.adventure-screen .adventure-story{padding:0 var(--space-5);min-width:0}
 .adventure-chapter-title{font:800 1.6rem/1.25 var(--adventure-body-family);letter-spacing:normal;margin:0 0 var(--space-4);overflow-wrap:anywhere}
 .adventure-story p{margin:0;white-space:pre-line}
 .adventure-screen .adventure-challenge{display:flex;flex-direction:column;gap:var(--space-3);background:#fff;border:1px solid var(--line);border-radius:20px;padding:var(--space-5);box-shadow:var(--adventure-panel-shadow);min-width:0}
@@ -103,16 +103,17 @@ html,body{touch-action:manipulation}
 .adventure-challenge :is(.bonus-actions,.bonus-palette,.bonus-token-row,.scale-tools,.fit-palette,.sequence-pad,.digit-pad,.expression-pad,.birthday-cards,.puzzle-button-group){gap:var(--space-2)}
 .puzzle-action-area{display:flex;flex-direction:column;gap:var(--space-3);min-width:0;margin:0}
 .adventure-challenge .puzzle-button-group{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);padding:0;border:0;margin:0}
-.adventure-screen :is(button,a.secondary):not(.bonus-cell,.fit-cell,.path-cell,.tile,.scale-box),#completionScreen :is(button,a.secondary){font:700 1rem/1.3 var(--adventure-body-family);min-height:48px;border-radius:12px;padding:12px 16px;white-space:normal;overflow-wrap:anywhere;max-width:100%;text-decoration:none}
+.adventure-screen :is(button,a.secondary):not(.bonus-cell,.fit-cell,.path-cell,.tile,.scale-box,.memory-word-card),#completionScreen :is(button,a.secondary){font:700 1rem/1.3 var(--adventure-body-family);min-height:48px;border-radius:12px;padding:12px 16px;white-space:normal;overflow-wrap:anywhere;max-width:100%;text-decoration:none}
 .adventure-screen .bonus-palette{gap:6px}
 .adventure-screen .bonus-palette button.bonus-tool{padding:10px 8px;min-width:44px;white-space:nowrap}
-@media(max-width:520px){.adventure-screen .sequence-pad:not(.memory-number-cards){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.adventure-screen .sequence-pad:not(.memory-number-cards):not(.memory-word-cards):not(.visual-order-palette):not(.page-order-cards){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
 .adventure-screen a.secondary{display:inline-flex;align-items:center;justify-content:center}
 .adventure-challenge .ui-check,.adventure-challenge .ui-continue{display:block;width:100%;margin:0;box-sizing:border-box}
 .adventure-challenge .answer-form{gap:var(--space-2);margin:0;min-width:0}
 .adventure-challenge .answer-form label{font:700 1rem/1.3 var(--adventure-body-family)}
 .adventure-challenge .answer-form input:not(.code){font:400 1rem/1.65 var(--adventure-body-family);min-height:48px;padding:12px 16px;border-radius:12px;width:100%;box-sizing:border-box}
 .adventure-challenge :is(.map-note,.scale-pans,.scale-history,.scale-history li,.path-legend,.pose-instruction,.liar-claim p,.bonus-token,.layer-order,.memory-status,.scale-result,.scale-count,.date-format,.wheel-turns,.wheel-turns li,.birthday-story,.birthday-line){font-family:var(--adventure-body-family);font-size:1rem;font-weight:400;line-height:1.65}
+.adventure-challenge :is(.map-note,.birthday-story,.birthday-line,.activity-instruction,.card-answer,.sector-status){margin:0}
 .adventure-challenge :is(#feedback){padding:var(--space-4);border-radius:12px;margin:0;background:#fff2d3;color:var(--ink);white-space:pre-line}
 .adventure-challenge :is(#feedback):empty{display:none}
 .adventure-challenge :is(#feedback).success{background:#e0f3e6;color:#1e593d}
@@ -126,7 +127,7 @@ html,body{touch-action:manipulation}
 .adventure-challenge button[aria-pressed]:not(.bonus-cell,.bonus-tool,.fit-tool,.fit-cell,.tile,.path-cell,.scale-box)::after{content:'';display:inline-block;width:.9em;height:.9em;margin-inline-start:8px;vertical-align:middle;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 8l4 4 8-9' fill='none' stroke='%23156b5d' stroke-width='3'/%3E%3C/svg%3E") center/contain no-repeat;opacity:0}.adventure-challenge button[aria-pressed=true]:not(.bonus-cell,.bonus-tool,.fit-tool,.fit-cell,.tile,.path-cell,.scale-box)::after{opacity:1}
 @media(hover:hover){.adventure-screen .secondary:not(:disabled):hover{border-color:var(--green);background:#eaf4ef}}
 @media(max-width:800px){.adventure-screen .adventure-layout{grid-template-columns:minmax(0,1fr);gap:var(--space-4)}}
-@media(max-width:650px){.adventure-screen .adventure-challenge{padding:var(--space-4)}.adventure-header{padding:var(--space-4)}}
+@media(max-width:650px){.adventure-screen .adventure-story{padding:0 var(--space-4)}.adventure-screen .adventure-challenge{padding:var(--space-4)}.adventure-header{padding:var(--space-4)}}
 
 .adventure-challenge .puzzle-label{display:flex;justify-content:space-between;gap:var(--space-2);font-size:.85rem;line-height:1.3;font-weight:800}.adventure-header .difficulty-badge{font-size:.9rem}
 
@@ -138,8 +139,9 @@ html,body{touch-action:manipulation}
 .bonus-placement .bonus-actions{display:flex;flex-wrap:wrap;gap:var(--space-2)}
 
 /* Configuration-driven portal, small assignment and creative grouped-choice activities. */
-.portal-choices{grid-template-columns:repeat(3,minmax(0,1fr))}.portal-choice{display:flex;flex-direction:column;align-items:center;gap:var(--space-2)}.portal-choice svg{width:100%;max-width:160px;aspect-ratio:1}.activity-palette{display:flex;flex-wrap:wrap;gap:var(--space-2)}.activity-palette button{display:flex;flex:1 1 90px;flex-direction:column;align-items:center;gap:var(--space-2);min-width:0}.activity-icon{display:inline-block;width:48px;height:48px;font-size:2rem;line-height:48px;text-align:center;vertical-align:middle;flex-shrink:0}.crown-placement{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-2);max-width:520px;width:100%;margin:auto;padding:var(--space-3)}.crown-placement>svg{position:absolute;inset:0;width:100%;height:100%;z-index:0}.crown-space{z-index:1;display:flex;flex-direction:column;align-items:center;gap:var(--space-1);min-width:0;background:#fffdf5}.crown-top{grid-column:2;grid-row:1}.crown-left{grid-column:1;grid-row:2}.crown-right{grid-column:3;grid-row:2}.ticket-choice-group{display:flex;flex-direction:column;gap:var(--space-2)}.carnival-ticket{border:2px dashed var(--green);border-radius:20px;padding:var(--space-4);background:#f1f8f3}.carnival-ticket p{display:flex;align-items:center;gap:var(--space-2)}
-@media(max-width:450px){.portal-choices{grid-template-columns:1fr}.portal-choice svg{max-width:120px}.crown-placement{padding:4px;gap:4px}.crown-space{padding:8px 4px!important}}
+.portal-choices{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}.portal-choice{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:var(--space-2);padding:10px 8px}.portal-choice svg{width:100%;max-width:110px;aspect-ratio:1}.activity-palette{display:flex;flex-wrap:wrap;gap:var(--space-2)}.activity-palette button{display:flex;flex:1 1 90px;flex-direction:column;align-items:center;gap:var(--space-2);min-width:0}.activity-icon{display:inline-block;width:48px;height:48px;font-size:2rem;line-height:48px;text-align:center;vertical-align:middle;flex-shrink:0}.crown-placement{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-2);max-width:520px;width:100%;margin:auto;padding:var(--space-3)}.crown-placement>svg{position:absolute;inset:0;width:100%;height:100%;z-index:0}.crown-space{z-index:1;display:flex;flex-direction:column;align-items:center;gap:var(--space-1);min-width:0;background:#fffdf5}.crown-top{grid-column:2;grid-row:1}.crown-left{grid-column:1;grid-row:2}.crown-right{grid-column:3;grid-row:2}.ticket-choice-group{display:flex;flex-direction:column;gap:var(--space-2)}.carnival-ticket{border:2px dashed var(--green);border-radius:20px;padding:var(--space-4);background:#f1f8f3}.carnival-ticket p{display:flex;align-items:center;gap:var(--space-2)}
+@media(max-width:340px){.portal-choices{grid-template-columns:1fr}.portal-choice svg{max-width:110px}}
+@media(max-width:450px){.crown-placement{padding:4px;gap:4px}.crown-space{padding:8px 4px!important}}
 
 .adventure-challenge :is(.portal-choice,.crown-space,.activity-palette button):disabled{opacity:1}
 
@@ -275,3 +277,88 @@ html,body{touch-action:manipulation}
 .evidence-heading-icon{flex:none}.evidence-heading-icon::before{content:attr(data-icon)}.inspection-evidence p+p{margin-top:8px}
 .world-status svg{display:block;width:26px;height:26px;fill:none;stroke:#287451;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.world-status circle{fill:#fff;stroke:none}
 .world-card .difficulty-badge{font-size:.8rem}.world-footer>span:last-child{text-align:right;margin-left:auto}
+
+/* Shared polish components: helper spacing, memory word cards, visual ordering, illustrated choices, performance, equal-sector. */
+.adventure-challenge form h3,.adventure-challenge .inspection-group-heading{margin:var(--space-2) 0 0;font:800 1rem/1.3 var(--adventure-body-family);color:var(--ink)}
+.adventure-challenge .birthday-form{display:flex;flex-direction:column;gap:var(--space-2);margin:0}
+.memory-word-cards{display:flex;flex-wrap:wrap;gap:8px;padding:12px;background:#eaf4ef;border:1px solid #cde2d7;border-radius:12px;margin:0}
+.adventure-screen .adventure-challenge .memory-word-cards .memory-word-card{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:auto;min-height:44px;padding:10px 14px;background:#fff;border:1px solid var(--line);border-radius:8px;font:700 1rem/1.3 var(--adventure-body-family);color:var(--ink);text-align:center;margin:0;white-space:normal}
+.adventure-screen .adventure-challenge .memory-word-cards .memory-word-card::after{content:none;display:none}
+.adventure-screen .adventure-challenge .memory-word-cards .memory-word-card.is-used,.adventure-screen .adventure-challenge .memory-word-cards .memory-word-card:disabled{background:var(--adventure-selected);border-color:var(--green);opacity:.72}
+.page-order-cards{display:grid;gap:8px}
+.adventure-screen .adventure-challenge button.page-order-card{display:flex;align-items:flex-start;gap:12px;text-align:left;padding:12px 14px;background:#fff;border:1.5px solid var(--line);border-radius:12px}
+.adventure-screen .adventure-challenge button.page-order-card::after{content:none;display:none}
+.adventure-screen .adventure-challenge button.page-order-card.is-selected{background:var(--adventure-selected);border-color:var(--green);opacity:1}
+.page-order-badge{display:inline-grid;place-items:center;flex:0 0 28px;width:28px;height:28px;border-radius:50%;border:2px solid #9ab6ab;background:#f5faf7;font:800 .9rem/1 var(--adventure-body-family);color:#175c4f}
+.page-order-card.is-selected .page-order-badge{background:var(--green);border-color:var(--green);color:#fff}
+.page-order-text{flex:1;min-width:0;font:400 1rem/1.5 var(--adventure-body-family);color:var(--ink)}
+.rainbow-bridge{position:relative;padding:12px 8px 8px;background:#f4faf7;border:1px solid #d2e4db;border-radius:16px}
+.rainbow-arch{display:block;width:100%;max-width:380px;height:auto;margin:0 auto -22px}
+.rainbow-slots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;align-items:end;position:relative;z-index:1}
+.rainbow-slot{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.rainbow-slot[data-slot-index="1"],.rainbow-slot[data-slot-index="4"]{transform:translateY(-10px)}
+.rainbow-slot[data-slot-index="2"],.rainbow-slot[data-slot-index="3"]{transform:translateY(-18px)}
+.rainbow-dot{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:2px dashed #7f9d95;background:#fff;font:800 .85rem/1 var(--adventure-body-family);color:#486560}
+.rainbow-slot.is-filled .rainbow-dot{border-style:solid;border-color:#264653}
+.rainbow-slot-label{font:700 .72rem/1.2 var(--adventure-body-family);color:var(--ink);text-align:center;overflow-wrap:anywhere}
+.visual-order-palette{display:flex;flex-wrap:wrap;gap:8px}
+.adventure-screen .adventure-challenge button.color-order-btn,.adventure-screen .adventure-challenge button.piano-key{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:1 1 96px;min-height:48px;padding:10px 12px}
+.adventure-screen .adventure-challenge button.color-order-btn::after,.adventure-screen .adventure-challenge button.piano-key::after{content:none;display:none}
+.color-order-swatch{display:inline-block;width:18px;height:18px;border-radius:50%;border:2px solid #264653;flex:none}
+.piano-reference{display:flex;flex-direction:column;gap:6px;padding:10px 12px;background:#f5f8fb;border:1px solid var(--line);border-radius:12px}
+.piano-ref-notes{display:flex;flex-wrap:wrap;gap:6px}
+.piano-ref-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#fff;border:1px solid var(--line);font:700 .85rem/1.2 var(--adventure-body-family)}
+.piano-slots{display:grid;gap:10px}
+.piano-half{display:grid;gap:6px}
+.piano-half-label{font:800 .8rem/1.2 var(--adventure-body-family);color:#43606c;text-transform:uppercase;letter-spacing:.03em}
+.piano-slot-strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.piano-slot{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 2px;border-radius:10px;border:1px solid var(--line);background:#f9fbfa;min-width:0}
+.piano-slot-dot{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1.5px dashed #8aa0a8;background:#fff;font:800 .78rem/1 var(--adventure-body-family);color:#4f6870}
+.piano-slot.is-filled .piano-slot-dot{border-style:solid;border-color:#264653}
+.piano-slot-name{font:700 .72rem/1.1 var(--adventure-body-family);text-align:center;overflow-wrap:anywhere}
+.adventure-screen .adventure-challenge button.piano-key{flex-direction:column;gap:6px;flex:1 1 64px;padding:12px 6px;border-bottom:4px solid var(--key-color,#264653);background:#fff}
+.stepping-stones{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px;background:#eef6f8;border-radius:12px}
+.stepping-stone{display:grid;place-items:center;min-width:44px;height:44px;padding:0 10px;border-radius:50%;background:#fff;border:2px solid #79a7b8;font:800 1.05rem/1 var(--adventure-body-family);color:#173b4a}
+.stepping-stone.is-blank{border-style:dashed;background:#fff9e4;border-color:#c79634}
+.visual-equation{display:grid;gap:8px;padding:12px;background:#f4f9f2;border:1px solid #d1e3cf;border-radius:12px}
+.equation-legend{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.equation-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;background:#fff;border:1px solid var(--line);border-radius:999px;font:700 .95rem/1.2 var(--adventure-body-family)}
+.equation-prompt{margin:0;text-align:center;font:800 1.2rem/1.4 var(--adventure-body-family);color:#173b4a}
+.symbol-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px}
+.symbol-card{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 8px;background:#f7f4fb;border:1px solid #d8d0e8;border-radius:12px}
+.symbol-glyph{font-size:1.5rem;line-height:1.2}.symbol-name{font:600 .82rem/1.2 var(--adventure-body-family);color:#4f5f68}.symbol-digit{font:800 1.2rem/1.1 var(--adventure-body-family);color:#2c2559}
+.illustrated-books{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:end;padding:12px 10px 8px;background:#f5f2eb;border:1px solid #dcd3c1;border-radius:12px;min-height:164px}
+.illustrated-book{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:142px;min-width:0}
+.book-spine{width:100%;max-width:68px;height:var(--book-pct,75%);background:var(--book-color,#5c85b8);color:#fff;border-radius:6px 6px 2px 2px;border:2px solid rgba(0,0,0,.22);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:8px 4px;box-sizing:border-box;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.book-digit{font:800 1.25rem/1 var(--adventure-body-family)}.book-name{font:700 .78rem/1.1 var(--adventure-body-family);text-align:center}.book-height{font:700 .8rem/1.1 var(--adventure-body-family);color:#3a4a52}
+.mirror-prompt{display:flex;align-items:center;justify-content:center;gap:12px;padding:12px;background:#f3f7fa;border:1px solid #cfe0ea;border-radius:12px}
+.arrow-row{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:nowrap}
+.arrow-card{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:8px;background:#fff;border:1.5px solid #96b4c4;font:800 1.25rem/1 var(--adventure-body-family);color:#173b4a}
+.mirror-line{display:flex;flex-direction:column;align-items:center;justify-content:center;padding-left:10px;border-left:4px solid #4e8fb8;min-height:48px}
+.mirror-tag{font:800 .75rem/1.1 var(--adventure-body-family);color:#2d6689;text-transform:uppercase}
+.illustrated-choices{display:grid;gap:10px;align-items:stretch}
+.illustrated-choices--3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.illustrated-choices--4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.adventure-screen .adventure-challenge button.illustrated-choice{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;padding:12px 10px;text-align:center;background:#fff;min-width:0}
+.adventure-screen .adventure-challenge button.arrow-choice{flex-direction:row;justify-content:space-between;padding:10px 12px}
+.choice-card-icon{font-size:1.75rem;line-height:1.1}.choice-card-title{font:800 .95rem/1.25 var(--adventure-body-family);color:var(--ink)}.choice-card-quote{font:400 .9rem/1.45 var(--adventure-body-family);color:#26404a}
+.choice-card-details{list-style:none;padding:0;margin:0;display:grid;gap:4px;font:400 .85rem/1.35 var(--adventure-body-family);color:#2f4c56;text-align:left;width:100%}
+.shelter-illustration{display:block;width:100%;max-width:140px;height:auto;border-radius:8px}
+.route-steps{display:grid;gap:4px;width:100%}
+.route-step{display:flex;align-items:center;justify-content:center;gap:4px;padding:4px 6px;border-radius:8px;background:#f3f8f6;font:600 .8rem/1.2 var(--adventure-body-family);color:#23444e}
+.performance-card{display:grid;gap:12px;padding:16px;background:#f4f9f5;border:1px solid #cbe0d3;border-radius:16px;text-align:center}
+.performance-instruction{margin:0;font:400 1rem/1.55 var(--adventure-body-family);color:var(--ink)}
+.performance-target{display:grid;gap:6px;justify-items:center;padding:14px;background:#fff;border:2px solid #9dc6b3;border-radius:14px}
+.performance-icon{font-size:2.4rem;line-height:1.1}.performance-label{font:800 1.25rem/1.25 var(--adventure-body-family);color:#17473e}.performance-detail{margin:0;font:400 .95rem/1.45 var(--adventure-body-family);color:#325158}
+.performance-note{margin:0;font:400 .9rem/1.45 var(--adventure-body-family);color:#426068;background:#eef6f2;padding:10px 12px;border-radius:10px}
+.sector-cake{display:block;width:100%;max-width:260px;height:auto;margin:0 auto}
+.sector-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:8px}
+.adventure-screen .adventure-challenge button.sector-cut-btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 12px;min-height:48px}
+.sector-cut-icon{width:24px;height:24px;flex:none}
+.circuit-frame--labeled{grid-template-columns:auto minmax(0,300px) auto;gap:8px}
+.circuit-badge{display:inline-flex;align-items:center;justify-content:center;padding:6px 8px;border-radius:8px;background:#eef5f2;border:1.5px solid #8eb1a4;font:800 .72rem/1.1 var(--adventure-body-family);color:#1b4b43;letter-spacing:.03em;filter:none!important;opacity:1!important}
+.circuit-lamp.circuit-badge.is-lit{background:#dff3e5;border-color:var(--green);color:#15583a;border-radius:8px;box-shadow:none}
+.assignment-basket-art{width:34px;height:34px;flex:none}.weight-icon{width:38px;height:38px}
+@media(max-width:340px){.illustrated-choices--3,.illustrated-choices--4{grid-template-columns:1fr}}
+@media(max-width:440px){.rainbow-slots{gap:3px}.rainbow-dot{width:30px;height:30px}.arrow-card{width:32px;height:32px;font-size:1.1rem}.circuit-frame--labeled{gap:4px}.circuit-badge{padding:5px 5px;font-size:.66rem}}
+

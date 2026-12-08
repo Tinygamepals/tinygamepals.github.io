@@ -99,7 +99,7 @@ test('deterministic authored variants are reachable, stable across reload/mode a
     const expReload=G.puzzle(scene,{seed,sceneId:scene.id,mode:'explorer',adventure});
     assert.deepEqual(exp,ch,`${id}:${scene.id} must match across modes`);
     assert.deepEqual(exp,expReload,`${id}:${scene.id} must be stable across reload`);
-    const matchIndex=variants.findIndex(v=>v.prompt===exp.prompt&&JSON.stringify(v.answer)===JSON.stringify(exp.answer)&&JSON.stringify(v.items)===JSON.stringify(exp.items)&&JSON.stringify(v.factClues)===JSON.stringify(exp.factClues));
+    const matchIndex=variants.findIndex(v=>v.prompt===exp.prompt&&JSON.stringify(v.answer)===JSON.stringify(exp.answer)&&JSON.stringify(v.answers)===JSON.stringify(exp.answers)&&JSON.stringify(v.items)===JSON.stringify(exp.items)&&JSON.stringify(v.factClues)===JSON.stringify(exp.factClues)&&JSON.stringify(v.target)===JSON.stringify(exp.target)&&v.slices===exp.slices);
     assert(matchIndex>=0,`${id}:${scene.id} resolved puzzle must match an authored variant`);
     seen.add(matchIndex);
     exp.prompt='MUTATED';
@@ -111,7 +111,7 @@ test('deterministic authored variants are reachable, stable across reload/mode a
  }
 });
 
-test('all 56 authored puzzle definitions satisfy independent mathematical, logic, memory, sequence and crossing checks',()=>{
+test('all 71 Batch 1 authored puzzle definitions satisfy independent mathematical, logic, memory, sequence, performance and equal-sector checks',()=>{
  let totalDefinitions=0;
  for(const id of [1,3,5]){
   const adventure=byId(id);
@@ -136,13 +136,24 @@ test('all 56 authored puzzle definitions satisfy independent mathematical, logic
      assert(!E.validate(p,p.answer+'0'));
      assert(!hints.join(' ').includes(p.answer));
     }else if(key==='1:shelter'){
-     assert.equal(p.factClues,undefined);
-     assert.deepEqual(p.answers,['High rocky ledge — solid overhang, away from loose branches']);
-     assert(E.validate(p,'High rocky ledge — solid overhang, away from loose branches'));
-     assert(!E.validate(p,'Low beach — no roof, waves reach it'));
-     assert(!E.validate(p,'High ground — a loose branch hangs directly above'));
+     assert.equal(p.choiceCards.length,4);
+     const seaRise=Number(p.factClues[0].match(/\d+/)[0]);
+     const protectedDir=p.factClues[1].includes('east-facing entrances are protected')?'east':'west';
+     const valid=p.choiceCards.filter(c=>c.high&&c.roof&&c.facing===protectedDir);
+     assert.equal(valid.length,1,'each shelter variant must have exactly one valid shelter');
+     assert.deepEqual(p.answers,[valid[0].value]);
+     const failures=p.choiceCards.filter(c=>c.value!==valid[0].value).map(c=>{
+      const h=Number(c.details[0].match(/\d+/)[0]);
+      if(h<=seaRise)return 'height';
+      if(!c.roof)return 'roof';
+      if(c.facing!==protectedDir)return 'wind';
+      return 'none';
+     });
+     assert.equal(new Set(failures).size,3,'each incorrect shelter must fail a different requirement');
+     for(const c of p.choiceCards)assert.equal(E.validate(p,c.value),c.value===valid[0].value);
     }else if(key==='1:pattern'){
      const nums=p.prompt.match(/\d+/g).map(Number);
+     assert.deepEqual(p.steppingStones,[...nums,'?']);
      const seq=[...nums,p.answer];
      const diffs=seq.slice(1).map((v,i)=>v-seq[i]);
      assert(diffs.slice(1).every((d,i)=>d-diffs[i]===2));
@@ -152,7 +163,7 @@ test('all 56 authored puzzle definitions satisfy independent mathematical, logic
      assert(!E.validate(p,String(nums.at(-1)+diffs[3])));
      assert(!hints.join(' ').includes(String(p.answer)));
     }else if(key==='1:fruit'){
-     const [x,y,z]=p.factClues.map(c=>Number(c.match(/\d+/)[0]));
+     const [x,y,z]=p.visualEquation.legend.map(item=>Number(item.label.match(/\d+/)[0]));
      assert.equal(x+y*z,p.answer);
      assert(E.validate(p,String(p.answer)));
      assert(!E.validate(p,String((x+y)*z)));
@@ -166,7 +177,7 @@ test('all 56 authored puzzle definitions satisfy independent mathematical, logic
      assert(!E.validate(p,String(p.answer-1)));
      assert(!hints.join(' ').includes(String(p.answer)));
     }else if(p.type==='memory'){
-     const expectedCount=id===5?12:8;
+     const expectedCount=id===5?10:8;
      assert.equal(p.items.length,expectedCount);
      assert.equal(new Set(p.items).size,expectedCount);
      assert.deepEqual(p.answer,p.items);
@@ -177,12 +188,11 @@ test('all 56 authored puzzle definitions satisfy independent mathematical, logic
      assert(!E.validate(p,p.items.slice(0,6).join(' ')));
      assert(!E.validate(p,[p.items[0],...p.items.slice(0,-1)].join(' ')));
     }else if(key==='5:diary'){
-     const sols=permutations(p.options).filter(v=>v.indexOf('B')<v.indexOf('D')&&v.indexOf('D')<v.indexOf('C')&&v.indexOf('C')<v.indexOf('A'));
-     assert.deepEqual(sols,[p.answer]);
+     assert.equal(p.presentation,'page-order');
+     assert.deepEqual(p.answer,['cake','invites','waited','untouched']);
      assert(E.validate(p,p.answer.join(' ')));
-     assert(!E.validate(p,'A B C D'));
-     assert(!E.validate(p,'B D C C'));
-     assert(!E.validate(p,'B D C'));
+     assert(!E.validate(p,[...p.answer].reverse().join(' ')));
+     assert(!E.validate(p,'cake invites waited'));
     }else if(key==='5:rescue'){
      assert.equal(p.spaceLayout,'row');
      const sols=permutations(p.pieces.map(x=>x.id)).filter(v=>v[1]==='star'&&v.indexOf('heart')>v.indexOf('moon'));
@@ -192,6 +202,7 @@ test('all 56 authored puzzle definitions satisfy independent mathematical, logic
       assert.equal(E.validate(p,order),JSON.stringify(order)===JSON.stringify(p.answer));
      }
     }else if(key==='5:rainbow'){
+     assert.equal(p.presentation,'rainbow-bridge');
      const c=p.factClues;
      const first=c[0].match(/(\w+) is first\. (\w+) comes immediately after (\w+)\./).slice(1);
      const pair=c[1].match(/(\w+) comes immediately before (\w+)\./).slice(1);
@@ -202,16 +213,17 @@ test('all 56 authored puzzle definitions satisfy independent mathematical, logic
      assert(!E.validate(p,[...p.answer].reverse().join(' ')));
      assert(!E.validate(p,[p.answer[0],p.answer[0],...p.answer.slice(2)].join(' ')));
      assert(!E.validate(p,p.answer.slice(0,5).join(' ')));
-     for(const color of p.options)assert(p.optionLabels[color]&&p.optionLabels[color].includes(color));
     }else if(key==='3:bronze'){
      const orders=permutations(['STAR','SUN','MOON','CLOUD']).filter(x=>x.indexOf('SUN')+1===x.indexOf('MOON')&&x.indexOf('STAR')<x.indexOf('SUN')&&x.at(-1)==='CLOUD');
      assert.equal(orders.length,1);
-     const mapping=Object.fromEntries([...p.factClues.at(-1).matchAll(/(MOON|STAR|SUN|CLOUD) = (\d)/g)].map(m=>[m[1],m[2]]));
+     const mapping=Object.fromEntries(p.symbolCards.map(c=>[c.name.toUpperCase(),c.digit]));
+     assert.notEqual(p.symbolCards.map(c=>c.digit).join(''),p.answer,'symbol cards must not be in solution order');
      assert.equal(orders[0].map(x=>mapping[x]).join(''),p.answer);
      assert(E.validate(p,p.answer));
      assert(!E.validate(p,p.answer.split('').reverse().join('')));
      assert(!hints.join(' ').includes(p.answer));
     }else if(key==='3:gold'){
+     assert.equal(p.choiceCards.length,3);
      const sols=['A','B','C'].filter(x=>Number(['B','C'].includes(x))+Number(['A','B'].includes(x))+Number(x==='C')===1);
      assert.deepEqual(sols.map(x=>'Chest '+x),p.answers);
      assert(E.validate(p,'Chest A'));
@@ -221,6 +233,7 @@ test('all 56 authored puzzle definitions satisfy independent mathematical, logic
      assert.deepEqual(p.answers,['Bring Oliver with us']);
      assert(E.validate(p,'Bring Oliver with us'));
      assert(!E.validate(p,'Leave Oliver behind'));
+     assert(p.wrongFeedback && p.wrongFeedback['Leave Oliver behind']);
     }else if(key==='3:wisdom'){
      const ns=p.prompt.match(/\d+/g).map(Number);
      const [x,y]=ns.length===2?ns:[3,6];
@@ -230,11 +243,10 @@ test('all 56 authored puzzle definitions satisfy independent mathematical, logic
      assert(!E.validate(p,String(p.answer+1)));
      assert(!hints.join(' ').includes(String(p.answer)));
     }else if(key==='3:courage'){
-     const sols=p.factClues.flatMap(clue=>{
-      const [door,route]=clue.split(': ');
-      const events=route.replace(/\.$/,'').split(' → ');
-      return events.indexOf('Clock')<events.indexOf('Bell')&&!events.includes('Gargoyle')?[door]:[];
-     });
+     const sols=p.choiceCards.filter(card=>{
+      const events=card.route.map(step=>step.label);
+      return events.indexOf('Clock')<events.indexOf('Bell')&&!events.includes('Gargoyle');
+     }).map(card=>card.value);
      assert.deepEqual(sols,p.answers);
      assert(E.validate(p,'Door C'));
      assert(!E.validate(p,'Door A'));
@@ -252,7 +264,6 @@ test('all 56 authored puzzle definitions satisfy independent mathematical, logic
      let s=M.initial(p);
      for(const load of route)s=step(s,load);
      assert(E.validate(p,s));
-     // Longer alternate valid route (e.g., extra round-trip) must also be accepted.
      let alt=step(step(M.initial(p),route[0]),route[0]);
      for(const load of route)alt=step(alt,load);
      assert(E.validate(p,alt));
@@ -271,16 +282,23 @@ test('all 56 authored puzzle definitions satisfy independent mathematical, logic
      assert(E.validate(p,{month:2,number:'2',order:[2,2,3]}));
      assert(!E.validate(p,{month:5,number:'6',order:[2,3,5]}));
      assert(!E.validate(p,{month:5,number:'5',order:[5,3,2]}));
-    }else if(p.type==='physical'){
-     assert.equal(p.tasks.length,3);
-     assert(!E.validate(p,[]));
-     assert(!E.validate(p,[0,1]));
-     assert(E.validate(p,[0,1,2]));
+    }else if(p.type==='performance'){
+     assert(p.target && p.target.label);
+     assert(E.validate(p,{completed:true}));
+     assert(!E.validate(p,{completed:false}));
+     assert(!E.validate(p,null));
+    }else if(p.type==='equal-sector'){
+     const even=Array.from({length:p.cuts},(_,i)=>i*2);
+     const odd=Array.from({length:p.cuts},(_,i)=>i*2+1);
+     assert(E.validate(p,even),'even orientation must be accepted');
+     assert(E.validate(p,odd),'odd orientation must be accepted');
+     assert(!E.validate(p,even.slice(0,-1)),'too few cuts rejected');
+     assert(!E.validate(p,Array.from({length:p.cuts},(_,i)=>i)),'uneven adjacent cuts rejected');
     }else{
      assert.fail('Unhandled scene in Batch 1: '+key);
     }
    }
   }
  }
- assert.equal(totalDefinitions,56);
+ assert.equal(totalDefinitions,71);
 });

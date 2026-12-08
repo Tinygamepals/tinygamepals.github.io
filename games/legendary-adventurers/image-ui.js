@@ -6,18 +6,20 @@ function art(rows,p,label,cls='image-art'){const s=document.createElementNS(NS,'
 function drawNoteMaster(parent,note){
  shape(parent,'rect',{x:6,y:6,width:228,height:228,rx:8,fill:'#fffdf4',stroke:'#c49a6c','stroke-width':4});
  shape(parent,'rect',{x:16,y:16,width:208,height:208,rx:4,fill:'none',stroke:'#e3c79b','stroke-width':2,'stroke-dasharray':'6 4'});
- const lines=note.lines||[],six=lines.length>=6;
- for(let y=(six?54:56);y<=(six?214:186);y+=32)shape(parent,'line',{x1:22,y1:y,x2:218,y2:y,stroke:'#e8eef0','stroke-width':1.5});
+ const lines=note.lines||[],four=note.layout==='four-line-riddle',six=!four&&lines.length>=6;
+ const ruleYs=four?[60,104,152,196]:Array.from({length:six?6:5},(_,i)=>(six?54:56)+i*32);
+ for(const y of ruleYs)shape(parent,'line',{x1:22,y1:y,x2:218,y2:y,stroke:'#e8eef0','stroke-width':1.5});
  if(!note.hidePencil){
   shape(parent,'rect',{x:76,y:186,width:78,height:14,rx:2,fill:'#f2c14e',stroke:'#2c4650','stroke-width':2});
   shape(parent,'polygon',{points:'154,186 172,193 154,200',fill:'#f5dfc0',stroke:'#2c4650','stroke-width':2});
   shape(parent,'polygon',{points:'166,190.5 172,193 166,195.5',fill:'#2c4650'});
   shape(parent,'rect',{x:66,y:186,width:10,height:14,rx:2,fill:'#e38b8b',stroke:'#2c4650','stroke-width':2});
  }
+ const textYs=four?[52,96,144,188]:lines.map((_,i)=>(six?46:54)+i*32);
  lines.forEach((line,i)=>{
   const t=document.createElementNS(NS,'text');
-  t.setAttribute('x','120');t.setAttribute('y',String((six?46:54)+i*32));
-  t.setAttribute('text-anchor','middle');t.setAttribute('font-size',six?'19':'20');t.setAttribute('font-weight','800');
+  t.setAttribute('x','120');t.setAttribute('y',String(textYs[i]));
+  t.setAttribute('text-anchor','middle');t.setAttribute('font-size',four?'13':six?'19':'20');t.setAttribute('font-weight','800');
   t.setAttribute('font-family','system-ui, -apple-system, sans-serif');t.setAttribute('fill','#183d48');
   t.textContent=line;parent.append(t);
  });

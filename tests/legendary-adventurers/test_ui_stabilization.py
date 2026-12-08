@@ -330,20 +330,36 @@ class UIStabilizationTests(unittest.TestCase):
         self.assertLessEqual(mirror['trackDiff'], 2.0)
         self.assertEqual(mirror['legendCount'], 0)
 
-        # 5. Inspection central min-height >= 120px, centered empty state, duplicate question suppressed
+        # 5. Inspection central min-height >= 120px, centered empty state, divider + explicit question below
         for adv_id, scene_id in [(20, 'party-crasher-clues'), (27, 'time-mystery'), (46, 'homework-investigation')]:
             self.open_scene(adv_id, scene_id)
-            expect(p.locator('.inspection-question')).to_have_count(0)
+            expect(p.locator('.inspection-divider')).to_have_count(1)
+            expect(p.locator('.inspection-question')).to_have_count(1)
             info = p.evaluate(
                 """() => {
                     const el = document.querySelector('.inspection-central');
                     const cs = getComputedStyle(el);
-                    return { h: el.getBoundingClientRect().height, isEmpty: el.classList.contains('is-empty'), jc: cs.justifyContent };
+                    const inv = document.querySelector('.inspection-investigation').getBoundingClientRect();
+                    const div = document.querySelector('.inspection-divider').getBoundingClientRect();
+                    const form = document.querySelector('.inspection-answers').getBoundingClientRect();
+                    const q = document.querySelector('.inspection-question').getBoundingClientRect();
+                    const ch = document.querySelector('.inspection-choices').getBoundingClientRect();
+                    return {
+                        h: el.getBoundingClientRect().height,
+                        isEmpty: el.classList.contains('is-empty'),
+                        jc: cs.justifyContent,
+                        aboveDiv: div.top - inv.bottom,
+                        belowDiv: form.top - div.bottom,
+                        qToCh: ch.top - q.bottom
+                    };
                 }"""
             )
             self.assertGreaterEqual(info['h'], 119.5)
             self.assertTrue(info['isEmpty'])
             self.assertEqual(info['jc'], 'center')
+            self.assertAlmostEqual(info['aboveDiv'], 12.0, delta=2.0)
+            self.assertAlmostEqual(info['belowDiv'], 12.0, delta=2.0)
+            self.assertAlmostEqual(info['qToCh'], 8.0, delta=2.0)
 
         # 6. Direction pad centered max-width <= 250px with ~24px visible vertical separation
         self.open_scene(19, 'rune-floor-followup-2')
@@ -475,6 +491,130 @@ class UIStabilizationTests(unittest.TestCase):
                 }"""
             )
             self.assertAlmostEqual(scale['refW'], scale['ansW'], delta=1.5)
+
+    def test_shared_polish_visual_invariants(self):
+        p = self.page
+        p.set_viewport_size({'width': 390, 'height': 844})
+
+        # 1. Crossing bank heights & trips Y stable across before / split / empty return / undo
+        self.open_scene(45, 'syrup-cart')
+        snap = lambda: p.evaluate("""() => ({
+            banks: [...document.querySelectorAll('.crossing-bank')].map(e => Math.round(e.getBoundingClientRect().height)),
+            tripsY: Math.round(document.querySelector('.crossing-trips').getBoundingClientRect().top + window.scrollY),
+            overflow: document.documentElement.scrollWidth > innerWidth + 1
+        })""")
+        s0 = snap()
+        self.assertFalse(s0['overflow'])
+        p.locator('[data-passenger="dog"]').tap()
+        p.locator('[data-passenger="mailman"]').tap()
+        p.get_by_role('button', name='Cross to dry platform', exact=True).tap()
+        s1 = snap()
+        self.assertEqual(s0['banks'], s1['banks'])
+        self.assertEqual(s0['tripsY'], s1['tripsY'])
+        p.get_by_role('button', name='Return to sticky street', exact=True).tap()
+        s2 = snap()
+        self.assertEqual(s0['banks'], s2['banks'])
+        self.assertEqual(s0['tripsY'], s2['tripsY'])
+        p.get_by_role('button', name='Undo', exact=True).tap()
+        s3 = snap()
+        self.assertEqual(s0['banks'], s3['banks'])
+
+        # 2. Batteries 3x2 grid, identical card rects, no header overflow, unchanged geometry + shared selection on select
+        for vw, vh in [(390, 844), (375, 812)]:
+            p.set_viewport_size({'width': vw, 'height': vh})
+            self.open_scene(45, 'syrup-energy')
+            before = p.evaluate("""() => [...document.querySelectorAll('.battery-pack')].map(e => {
+                const r = e.getBoundingClientRect();
+                const h = e.querySelector('.battery-pack-head');
+                return { x: Math.round(r.x), y: Math.round(r.y), w: r.width, h: r.height, headOverflow: h.scrollWidth > h.clientWidth + 1 };
+            })""")
+            self.assertEqual(len({b['x'] for b in before}), 3)
+            self.assertEqual(len({b['y'] for b in before}), 2)
+            self.assertFalse(any(b['headOverflow'] for b in before))
+            p.locator('[data-subset-item="A"]').tap()
+            sel = p.evaluate("""() => {
+                const b = document.querySelector('[data-subset-item="A"]');
+                const cs = getComputedStyle(b);
+                const r = b.getBoundingClientRect();
+                return { w: r.width, h: r.height, bg: cs.backgroundColor, color: cs.color };
+            }""")
+            self.assertAlmostEqual(sel['w'], before[0]['w'], delta=0.5)
+            self.assertAlmostEqual(sel['h'], before[0]['h'], delta=0.5)
+            self.assertEqual(sel['bg'], 'rgb(213, 235, 223)')
+            self.assertEqual(sel['color'], 'rgb(16, 78, 68)')
+
+        # 3. Gears: hub labels A/B/C only, no tooth counts, single-line direction labels at 390 and 375, dark selected text, >=44px
+        for vw, vh in [(390, 844), (375, 812)]:
+            p.set_viewport_size({'width': vw, 'height': vh})
+            self.open_scene(46, 'homework-gears')
+            p.locator('[data-gear-direction="counterclockwise"]').tap()
+            gear_info = p.evaluate("""() => {
+                const labels = [...document.querySelectorAll('.gear-svg text')].map(t => t.textContent.trim());
+                const btns = [...document.querySelectorAll('.gear-dir-btn')].map(b => {
+                    const r = b.getBoundingClientRect();
+                    const cs = getComputedStyle(b);
+                    return { h: r.height, overflow: b.scrollWidth > b.clientWidth + 1, bg: cs.backgroundColor, color: cs.color, pressed: b.getAttribute('aria-pressed') };
+                });
+                return { labels, btns };
+            }""")
+            self.assertEqual(gear_info['labels'], ['A', 'B', 'C'])
+            for b in gear_info['btns']:
+                self.assertGreaterEqual(b['h'], 44.0)
+                self.assertFalse(b['overflow'])
+            pressed = [b for b in gear_info['btns'] if b['pressed'] == 'true'][0]
+            self.assertEqual(pressed['bg'], 'rgb(213, 235, 223)')
+            self.assertEqual(pressed['color'], 'rgb(16, 78, 68)')
+
+        # 4. Trail no START highlight; torn note 6 same-size scraps + Scissors single-line
+        p.set_viewport_size({'width': 390, 'height': 844})
+        self.open_scene(46, 'homework-footprints')
+        self.assertNotIn('START', p.locator('.grid-code-svg').text_content() or '')
+        self.open_scene(46, 'homework-note')
+        note_info = p.evaluate("""() => {
+            const scraps = [...document.querySelectorAll('.rotate-fragment-card')].map(e => {
+                const r = e.getBoundingClientRect();
+                return [Math.round(r.width), Math.round(r.height)];
+            });
+            const labels = [...document.querySelectorAll('.compact-card-label')].map(e => ({
+                text: e.textContent.trim(),
+                overflow: e.scrollWidth > e.clientWidth + 1
+            }));
+            return { scraps, labels };
+        }""")
+        self.assertEqual(len(note_info['scraps']), 6)
+        self.assertEqual(len({tuple(s) for s in note_info['scraps']}), 1)
+        self.assertFalse(any(l['overflow'] for l in note_info['labels']))
+
+        # 5. Multi-field grouped (accuse) & code inspection (island-escape-clues) divider & associated labels
+        self.open_scene(7, 'accuse')
+        expect(p.locator('.inspection-divider')).to_have_count(1)
+        expect(p.locator('.inspection-question')).to_have_count(2)
+        self.open_scene(12, 'island-escape-clues')
+        expect(p.locator('.inspection-divider')).to_have_count(1)
+        self.assertTrue(p.evaluate("() => { const l = document.querySelector('.inspection-answers label'); return !!l && !!document.getElementById(l.getAttribute('for')); }"))
+
+        # 6. Logic clue speaker computed font-size & line-height equal body text on authored owls and generated one-liar
+        for adv_id, scene_id in [(8, 'owls'), (13, 'keeper')]:
+            self.open_scene(adv_id, scene_id)
+            typo = p.evaluate("""() => {
+                const li = document.querySelector('.clues.logic-clue-list li');
+                const sp = li.querySelector('.logic-clue-speaker');
+                const lcs = getComputedStyle(li), scs = getComputedStyle(sp);
+                return { liSize: lcs.fontSize, spSize: scs.fontSize, liLh: lcs.lineHeight, spLh: scs.lineHeight, spWeight: parseInt(scs.fontWeight, 10) };
+            }""")
+            self.assertEqual(typo['liSize'], typo['spSize'])
+            self.assertEqual(typo['liLh'], typo['spLh'])
+            self.assertGreaterEqual(typo['spWeight'], 700)
+
+        # 7. Shared selection contract on mirror .bonus-tool
+        self.open_scene(20, 'ghost-mirror')
+        tool_sel = p.evaluate("""() => {
+            const t = document.querySelector('.bonus-tool[aria-pressed="true"]');
+            const cs = getComputedStyle(t);
+            return { bg: cs.backgroundColor, color: cs.color };
+        }""")
+        self.assertEqual(tool_sel['bg'], 'rgb(213, 235, 223)')
+        self.assertEqual(tool_sel['color'], 'rgb(16, 78, 68)')
 
 
 

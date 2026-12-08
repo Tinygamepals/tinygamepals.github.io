@@ -523,3 +523,6 @@ html,body{touch-action:manipulation}
 .small-assignment .assignment-palette--line button.activity-choice{min-width:0;padding:10px 4px;font-size:1.05rem;font-weight:800;min-height:48px}
 @media(max-width:330px){.small-assignment .assignment-palette--line{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .directions button{white-space:nowrap;padding-inline:4px;font-size:.95rem}
+
+/* Permanent profile names use text color alone; keep emoji names naturally wrapped. */
+.profile-name{min-width:0;overflow-wrap:anywhere;white-space:normal}.profile-name.is-admin{color:#8a5a0b;font-weight:750}.profile-choice .profile-name{flex:1}.profile-choice-status{flex-shrink:0}.admin-help-actions{display:flex;gap:8px;flex-wrap:wrap}.admin-reset{margin-top:24px;padding-top:16px;border-top:1px solid var(--line)}#adminCode{display:block;width:100%;letter-spacing:.2em}#adminAssociateChoices{margin:16px 0;display:grid;gap:8px}#adminAssociateChoices button{white-space:normal;text-align:left;overflow-wrap:anywhere}#adminAssociateName{overflow-wrap:anywhere}

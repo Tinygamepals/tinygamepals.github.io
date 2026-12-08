@@ -74,6 +74,7 @@ function renderVisualFacts(p,box){
  if(p.mirrorRow){const wrap=node('div',undefined,'mirror-prompt');wrap.setAttribute('role','img');wrap.setAttribute('aria-label','Original arrows: '+p.mirrorRow.join(', ')+', with a vertical mirror on the right');const arrows=node('div',undefined,'arrow-row');for(const a of p.mirrorRow)arrows.append(node('span',a,'arrow-card'));const mirror=node('div',undefined,'mirror-line');mirror.append(node('span','Mirror','mirror-tag'));wrap.append(arrows,mirror);box.append(wrap);}
  if(p.scoopRecipe){const wrap=node('div',undefined,'scoop-recipe');const row=node('div',undefined,'scoop-cards');row.setAttribute('role','group');row.setAttribute('aria-label','Recipe scoops: '+p.scoopRecipe.recipe.map(r=>r.label).join(', '));for(const r of p.scoopRecipe.recipe){const card=node('div',undefined,'scoop-card');card.append(node('span',r.icon,'scoop-icon'),node('strong',r.label,'scoop-label'));row.append(card);}wrap.append(node('p',p.scoopRecipe.heading||'Magic flour recipe:','scoop-heading'),row);box.append(wrap);}
  if(p.visualGroups){const wrap=node('div',undefined,'visual-groups');for(const g of p.visualGroups){const sec=node('div',undefined,'visual-group');if(g.heading)sec.append(node('p',g.heading,'visual-group-heading'));sec.append(window.PuzzleControls.cardRow(g.items,{icon:x=>x.icon||'',label:x=>x.label||String(x),ariaLabel:(g.heading?g.heading+': ':'')+g.items.map(x=>x.label||String(x)).join(', '),cls:'visual-group-row'+(g.tone?' visual-group-row--'+g.tone:'')}));wrap.append(sec);}box.append(wrap);}
+ if(p.lever){const L=p.lever,max=L.max||4,step=36,cx=180,by=54,wrap=node('div',undefined,'lever-visual'),s=svgEl('svg',{viewBox:'0 0 360 132',class:'lever-svg',role:'img','aria-label':`Level lever balanced on a center pivot with equal-spaced ticks 1 to ${max} units on each side. A ${L.left.kg} kg weight hangs ${L.left.at} units left of the pivot. A ${L.right.kg} kg counterweight can hang ${L.right.min} to ${max} units right of the pivot.`});svgEl('rect',{x:22,y:by-4,width:316,height:8,rx:4,fill:'#4e6f68'},s);svgEl('polygon',{points:`${cx},${by+4} ${cx-16},${by+32} ${cx+16},${by+32}`,fill:'#104e44'},s);svgEl('text',{x:cx,y:by+46,'text-anchor':'middle','font-size':11,'font-weight':800,fill:'#104e44'},s).textContent='Pivot';for(let d=-max;d<=max;d++){const x=cx+d*step;if(d!==0){svgEl('line',{x1:x,y1:by-6,x2:x,y2:by+6,stroke:'#234840','stroke-width':2},s);svgEl('text',{x,y:by-13,'text-anchor':'middle','font-size':11,'font-weight':700,fill:'#3b5e56'},s).textContent=String(Math.abs(d));}if(d===-L.left.at){svgEl('line',{x1:x,y1:by+4,x2:x,y2:by+28,stroke:'#157d60','stroke-width':3},s);svgEl('rect',{x:x-22,y:by+28,width:44,height:26,rx:6,fill:'#157d60',stroke:'#104e44','stroke-width':2},s);svgEl('text',{x,y:by+45,'text-anchor':'middle','font-size':12,'font-weight':800,fill:'#fff'},s).textContent=L.left.kg+' kg';}else if(d>=L.right.min&&d<=max){svgEl('line',{x1:x,y1:by+4,x2:x,y2:by+22,stroke:'#8aa59d','stroke-width':2,'stroke-dasharray':'3 3'},s);svgEl('circle',{cx:x,cy:by+32,r:10,fill:'#f2f7f5',stroke:'#7b9990','stroke-width':1.5},s);svgEl('text',{x,y:by+36,'text-anchor':'middle','font-size':11,'font-weight':800,fill:'#3b5e56'},s).textContent='?';}}wrap.append(s,node('p',`Left side: ${L.left.kg} kg at ${L.left.at} units · Right side: ${L.right.kg} kg placed at 1, 2, 3, or 4 units.`,'lever-caption'));box.append(wrap);}
  if(p.visualCards){const grid=node('div',undefined,'visual-fact-cards');grid.style.setProperty('--fact-cols',String(p.visualCards.length));grid.setAttribute('role','group');grid.setAttribute('aria-label',p.visualCardsAria||'Reference facts');for(const c of p.visualCards){const card=node('div',undefined,'visual-fact-card');if(c.icon)card.append(node('span',c.icon,'visual-fact-icon'));if(c.label)card.append(node('span',c.label,'visual-fact-label'));if(c.value)card.append(node('strong',c.value,'visual-fact-value'));if(c.detail)card.append(node('span',c.detail,'visual-fact-detail'));grid.append(card);}box.append(grid);}
  if(p.starGrid){const wrap=node('div',undefined,'star-grid-reference');if(p.starGrid.caption)wrap.append(node('p',p.starGrid.caption,'star-grid-caption'));wrap.append(starGridSvg(p.starGrid.size||3,p.starGrid.stars,p.starGrid.ariaLabel||'Original sky card'));box.append(wrap);}
 }
@@ -111,6 +112,18 @@ function renderChoiceCards(p,box){
   grid.append(b);
  }
  box.append(grid);
+}
+function renderToggleLogic(p,box){
+ const valid=p.toggleOptions.map(o=>o.id||o),selected=Array.isArray(local().toggled)?local().toggled.filter((x,i,a)=>valid.includes(x)&&a.indexOf(x)===i):[];
+ const group=node('div',undefined,'switch-toggle-group');group.setAttribute('role','group');group.setAttribute('aria-label',p.toggleGroupLabel||'Switch settings');
+ for(const opt of p.toggleOptions){
+  const id=opt.id||opt,label=opt.label||String(opt),on=selected.includes(id);
+  const b=button('',()=>{const next=on?selected.filter(x=>x!==id):[...selected,id];setLocal('toggled',next);renderPlay();},'secondary switch-toggle'+(on?' is-selected':''));
+  b.dataset.switchToggle=id;b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',`${label}: ${on?'on':'off'}`);
+  b.append(node('strong',label,'switch-toggle-label'),node('span',on?'On':'Off','switch-toggle-state'));group.append(b);
+ }
+ const reset=button('Reset puzzle',()=>{setLocal('toggled',[]);renderPlay();});reset.disabled=!selected.length;
+ box.append(group,reset,button('Check answer',()=>check(selected),'primary'));
 }
 function renderSubsetSum(p,box){
  const validIds=p.items.map(x=>x.id),selected=Array.isArray(local().subset)?local().subset.filter((x,i,a)=>validIds.includes(x)&&a.indexOf(x)===i):[],history=Array.isArray(local().subsetUndo)?local().subsetUndo:[];
@@ -214,8 +227,8 @@ function renderNetworkPipes(p,box){
   const en=p.networks.find(n=>Math.floor(n.entry.cell/w)===row);
   if(en){const info=splitLabel(en.entryLabel),ep=node('span',info.icon,'pipe-endpoint-icon');ep.setAttribute('role','img');ep.setAttribute('aria-label',`${info.name} inlet, row ${row+1}`);ep.dataset.pipeEndpoint=`entry-${en.id}`;ep.dataset.row=String(row+1);leftCol.append(ep);}
   else leftCol.append(node('span','','pipe-endpoint-spacer'));
-  const ex=p.networks.find(n=>Math.floor(n.exit.cell/w)===row);
-  if(ex){const info=splitLabel(ex.exitLabel),ep=node('span',info.icon,'pipe-endpoint-icon');ep.setAttribute('role','img');ep.setAttribute('aria-label',`${info.name} outlet, row ${row+1}`);ep.dataset.pipeEndpoint=`exit-${ex.id}`;ep.dataset.row=String(row+1);rightCol.append(ep);}
+  const exMatch=p.networks.flatMap(n=>(n.exits||[n.exit]).map((e,k)=>({n,e,k}))).find(m=>Math.floor(m.e.cell/w)===row),ex=exMatch&&exMatch.n;
+  if(ex){const info=splitLabel(exMatch.e.label||ex.exitLabel),ep=node('span',info.icon,'pipe-endpoint-icon');ep.setAttribute('role','img');ep.setAttribute('aria-label',`${info.name} outlet, row ${row+1}`);ep.dataset.pipeEndpoint=`exit-${ex.id}`+(ex.exits?`-${exMatch.k+1}`:'');ep.dataset.row=String(row+1);rightCol.append(ep);}
   else rightCol.append(node('span','','pipe-endpoint-spacer'));
  }
  const grid=node('div',undefined,'circuit-board pipe-grid');grid.style.gridTemplateColumns=`repeat(${w},minmax(0,1fr))`;
@@ -223,7 +236,7 @@ function renderNetworkPipes(p,box){
  rotations.forEach((r,i)=>{
   if(blocked.has(i)){const blk=node('div','🧱','tile tile-blocked');blk.setAttribute('aria-label',`Row ${Math.floor(i/w)+1}, column ${i%w+1}: blocked`);grid.append(blk);return;}
   const ports=p.ports[i].map(n=>(n+r)%4),netId=trace?trace.cells[i]:'';
-  const stroke=netId==='water'?'#2c86c9':netId==='syrup'?'#c97b22':netId==='mixed'?'#9b4da8':'#3d5a63';
+  const stroke=netId==='water'?'#2c86c9':netId==='syrup'?'#c97b22':netId==='mixed'?'#9b4da8':netId?'#157d60':'#3d5a63';
   const b=button('',()=>{if(p.ports[i].length===4)return;local().pipeUndo=[...history,[...rotations]].slice(-100);rotations[i]=(r+1)%4;local().rotations=rotations;save();renderPlay();$('puzzleControls').querySelector(`button[data-pipe-tile="${i}"]`)?.focus({preventScroll:true});},'tile'+(netId?' pipe-'+netId:''));
   b.dataset.pipeTile=String(i);b.setAttribute('aria-label',`Row ${Math.floor(i/w)+1}, column ${i%w+1}: ${ports.map(n=>directions[n]).join(' and ')}. Rotate clockwise.`);
   const svg=svgEl('svg',{viewBox:'0 0 80 80','aria-hidden':'true'});
@@ -233,11 +246,11 @@ function renderNetworkPipes(p,box){
  });
  frame.append(leftCol,grid,rightCol);
  const legend=node('p',undefined,'pipe-legend');
- for(const net of p.networks)legend.append(node('span',`${net.entryLabel} → ${net.exitLabel}`,'pipe-legend-item'));
+ for(const net of p.networks)legend.append(node('span',net.legend||(net.exits?`${net.entryLabel} → ${net.exits.map(e=>e.label||net.exitLabel).join(' & ')}`:`${net.entryLabel} → ${net.exitLabel}`),'pipe-legend-item'));
  box.append(frame,legend);
  const undo=button('Undo',()=>{if(!history.length)return;local().rotations=history.at(-1);local().pipeUndo=history.slice(0,-1);save();renderPlay();});undo.disabled=!history.length;
  const reset=button('Reset puzzle',()=>{local().rotations=[...p.initial];local().pipeUndo=[];save();renderPlay();});reset.disabled=!history.length;
- box.append(undo,reset,button('Check the pipes',()=>{const res=E.circuitNetworks(p,rotations);if(res.valid){check(rotations);return;}say(res.mixed?'The water and maple syrup pipes mixed together! Keep the two paths separate.':!res.sealed?'Some pipe openings are leaking. Make sure every opening connects cleanly.':!res.allCovered?'Connect every pipe tile into the water or maple syrup network with no unused loops.':'Check that Water reaches Rain and Syrup reaches Pancakes with no leaks.');},'primary'));
+ box.append(undo,reset,button(p.checkLabel||'Check the pipes',()=>{const res=E.circuitNetworks(p,rotations);if(res.valid){check(rotations);return;}const msg=p.networkMessages||{};say(res.mixed?(msg.mixed||'The water and maple syrup pipes mixed together! Keep the two paths separate.'):!res.sealed?(msg.leak||'Some pipe openings are leaking. Make sure every opening connects cleanly.'):!res.allCovered?(msg.uncovered||'Connect every pipe tile into the water or maple syrup network with no unused loops.'):(p.networkHint||'Check that Water reaches Rain and Syrup reaches Pancakes with no leaks.'));},'primary'));
 }
 function renderOrderedMaze(p,box){
  const moves=Array.isArray(local().orderedMoves)?local().orderedMoves.filter(d=>['up','down','left','right'].includes(d)):[];
@@ -339,6 +352,7 @@ function renderPuzzle(p,box){
  if(p.type==='birthday'){renderBirthday(p,box);return;}
  if(p.type==='poses'){renderPoses(p,box);return;}
  if(p.type==='reflection'){box.append(window.PuzzleControls.choices(p.options,{select:check}));return;}
+ if((p.type==='choice'||p.type==='logic')&&Array.isArray(p.toggleOptions)){renderToggleLogic(p,box);return;}
  if((p.type==='choice'||p.type==='logic')&&p.choiceCards){renderChoiceCards(p,box);return;}
  if(p.type==='choice'&&p.illustration==='chests'){const choices=window.PuzzleControls.choices(p.options,{select:check,cls:'choice chest-choice',textual:false,decorate:(b)=>{const text=node('span',b.textContent);b.replaceChildren(chestSvg(),text);}});choices.classList.add('chest-choices');box.append(choices);return;}
  if(p.type==='choice'||p.type==='logic'){if(p.options.every(x=>/^\d+$/.test(String(x)))){answerForm(p,box);return;}box.append(window.PuzzleControls.choices(p.options,{select:check}));return;}
@@ -378,7 +392,8 @@ function renderPageOrder(p,box){
 }
 function renderRainbowBridge(p,box){
  const options=seededShuffle(p.options||p.answer,'rainbow-palette-v1');if(options.every((c,i)=>c===p.answer[i])&&options.length>1)[options[0],options[1]]=[options[1],options[0]];
- const tokens=Array.isArray(local().cardTokens)?local().cardTokens.filter((x,i,a)=>options.includes(x)&&a.indexOf(x)===i).slice(0,p.answer.length):[];
+ const rep=!!p.allowRepeat,tokens=Array.isArray(local().cardTokens)?local().cardTokens.filter((x,i,a)=>options.includes(x)&&(rep||a.indexOf(x)===i)).slice(0,p.answer.length):[];
+ if(p.startColors){const start=node('div',undefined,'rainbow-start');start.append(node('strong','Starting row'));const row=node('div',undefined,'rainbow-start-row');row.setAttribute('role','group');row.setAttribute('aria-label','Starting row: '+p.startColors.join(', '));for(const c of p.startColors){const chip=node('span',undefined,'rainbow-start-chip');const sw=node('span',undefined,'color-order-swatch');sw.style.background=colorHex[c]||'#ccc';chip.append(sw,node('span',c));row.append(chip);}start.append(row);const rules=node('ol',undefined,'clues reasoning-facts');for(const r of p.rules||[])rules.append(node('li',r));start.append(rules);box.append(start);}
  const bridge=node('div',undefined,'rainbow-bridge'),arch=svgEl('svg',{viewBox:'0 0 360 110','aria-hidden':'true',class:'rainbow-arch'});
  svgEl('path',{d:'M20 96 Q180 4 340 96',fill:'none',stroke:'#d7e8e0','stroke-width':18,'stroke-linecap':'round'},arch);bridge.append(arch);
  const slots=node('div',undefined,'rainbow-slots');slots.setAttribute('role','group');slots.setAttribute('aria-label','Rainbow bridge light slots');
@@ -390,8 +405,8 @@ function renderRainbowBridge(p,box){
  bridge.append(slots);
  const pad=node('div',undefined,'sequence-pad visual-order-palette rainbow-palette');pad.setAttribute('role','group');pad.setAttribute('aria-label','Bridge light colors');
  for(const color of options){
-  const used=tokens.includes(color),b=button('',()=>{if(!used&&tokens.length<p.answer.length){setLocal('cardTokens',[...tokens,color]);renderPlay();}},'secondary color-order-btn');
-  b.dataset.cardValue=color;b.disabled=used;b.setAttribute('aria-pressed',String(used));
+  const used=!rep&&tokens.includes(color),full=tokens.length>=p.answer.length,b=button('',()=>{if(!used&&!full){setLocal('cardTokens',[...tokens,color]);renderPlay();}},'secondary color-order-btn');
+  b.dataset.cardValue=color;b.disabled=used||full;b.setAttribute('aria-pressed',String(used));
   const sw=node('span',undefined,'color-order-swatch');sw.style.background=colorHex[color]||'#ccc';b.append(sw,node('span',color));pad.append(b);
  }
  const undo=button('Undo',()=>{setLocal('cardTokens',tokens.slice(0,-1));renderPlay();});undo.disabled=!tokens.length;
@@ -538,7 +553,7 @@ function renderHints(p){const hints=hintTexts(p),n=Math.min(local().hintsShown||
 $('hint').addEventListener('click',()=>{local().hintsShown=Math.min((local().hintsShown||0)+1,hintTexts(puzzle()).length);save();renderHints(puzzle());});
 function continueStory(){if(!isSolved())return;const c=campaign(),next=index()+1;if(next<c.scenes.length)goScene(next);else if(P.isComplete(state,c.id)){record().currentScene=null;save();showCompletion(c);}else{goScene(c.scenes.findIndex(s=>!record().completedScenes.includes(s.id)));}}
 $('next').addEventListener('click',continueStory);
-const spoken='.signal-schedule,.signal-lamp,.timetable-board,.pulse-clock,.crossing-passenger,.parcel-piece,.parcel-slot,.planning-facts,.image-frame-label,.image-piece,.dream-page,.mechanical-note,.water-clock,.flow-arrivals,.release-control,.linked-switch,.linked-light,.assignment-space,.treasure-map-choice,.shell-digit,.cycle-question,.patrol-loop,.maze-stuck,.inspection-inline-clue,.inspection-evidence,.inspection-choice-selected,.inspection-question,.inspection-reveal,.clues li,.logic-clue-card,.puzzle-facts,.illustrated-books,.mirror-prompt,.compact-card-ref,.scoop-recipe,.compass-bar,.performance-instruction,.performance-target:not(.performance-secret),.performance-note,.sector-status,.page-order-card,.piano-reference,.carnival-ticket,.activity-group-label,.activity-choice,.crown-space,.activity-instruction,.choice,.pose-card,.birthday-line,.birthday-story,.task label,.memory-items:not([hidden]) span,.memory-remaining span,.memory-missing-choices button,.visual-group-heading,.visual-fact-card,.star-grid-caption,.memory-section-label,.triangle-side-total,.bonus-rules li,.support-instructions,.placement-instruction,.robot-instructions';
+const spoken='.signal-schedule,.signal-lamp,.timetable-board,.pulse-clock,.crossing-passenger,.parcel-piece,.parcel-slot,.planning-facts,.image-frame-label,.image-piece,.dream-page,.mechanical-note,.water-clock,.flow-arrivals,.release-control,.linked-switch,.linked-light,.assignment-space,.treasure-map-choice,.shell-digit,.cycle-question,.patrol-loop,.maze-stuck,.inspection-inline-clue,.inspection-evidence,.inspection-choice-selected,.inspection-question,.inspection-reveal,.clues li,.logic-clue-card,.puzzle-facts,.illustrated-books,.mirror-prompt,.compact-card-ref,.scoop-recipe,.compass-bar,.performance-instruction,.performance-target:not(.performance-secret),.performance-note,.sector-status,.page-order-card,.piano-reference,.carnival-ticket,.activity-group-label,.activity-choice,.crown-space,.activity-instruction,.choice,.pose-card,.birthday-line,.birthday-story,.task label,.memory-items:not([hidden]) span,.memory-remaining span,.memory-missing-choices button,.visual-group-heading,.visual-fact-card,.star-grid-caption,.memory-section-label,.triangle-side-total,.lever-svg,.lever-caption,.rainbow-start-row,.railway-diagram,.railway-switch,.switch-toggle,.path-legend,.path-points,.bonus-rules li,.support-instructions,.placement-instruction,.robot-instructions';
 $('readAloud').addEventListener('click',()=>{const raw=[$('sceneTitle').textContent,$('storyText').textContent,$('puzzlePrompt').hidden?'':$('puzzlePrompt').textContent,...[...$('puzzleControls').querySelectorAll(spoken),...$('hintArea').querySelectorAll('p')].map(n=>n.getAttribute('aria-label')||n.textContent),isSolved()?$('feedback').textContent:''];const parts=[];for(const item of raw){const clean=String(item||'').trim();if(clean&&!parts.includes(clean))parts.push(clean);}window.AdventureSpeech.speak(parts.join('. '));});
 $('completionRead').addEventListener('click',()=>window.AdventureSpeech.speak([campaign().title,$('completionStory').textContent].join('. ')));
 window.addEventListener('pagehide',()=>{cancelMemoryTurn();stopVoice();});window.addEventListener('pageshow',e=>{if(e.persisted&&!$('playScreen').hidden)renderPlay();});

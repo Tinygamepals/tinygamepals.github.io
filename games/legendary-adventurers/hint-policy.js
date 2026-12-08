@@ -31,6 +31,7 @@ function hints(p){if(p.activityHints)return [...p.activityHints];if(p.review)ret
  if(p.type==='inspection')return p.hints||['Inspect each clue carefully and compare what they tell you.','Find the one option that fits every clue together.'];
  switch(p.type){
  case'gear-train':return ['Think about how many teeth move past the point where two gears meet.','Adjacent gears turn in opposite directions.'];
+ case'railway-switches':return ['Trace one train at a time from its starting switch to the end of the track.','Keep both trains off the sidings first, then check whether S3 should be straight or crossed.'];
  case'subset-sum':return ['Find the value of each option first, then look for a combination that hits the exact target.','Try swapping one item out if your total is a little too high or too low.'];
  case'grid-select':return ['Trace carefully one square at a time on the grid.','Double-check the direction of each step before confirming your square.'];
  case'escape-wheel':return ['Keep your place after each turn; do not return to the start between turns.','Eight basket steps make a full circle. A counterclockwise turn moves against the clock arrow.'];
@@ -45,7 +46,7 @@ function hints(p){if(p.activityHints)return [...p.activityHints];if(p.review)ret
  case'word-detective':return ['A clue with no matching letters rules out every letter in that word.','Keep track of letters and positions separately. Check a possible word against every clue.'];
  case'date-sort':return ['Compare the years first. Only compare months when the years match.','When the year and month are the same, compare the day numbers.'];
  case'one-liar':return ['Try assuming one friend is lying and every other statement is true.','Check whether exactly one possible key-holder fits that assumption. Two false statements would break the rule.'];
- case'score-path':return ['Compare the points earned by different routes, not just the number of steps.','A pear adds three points, but a wall takes away six. Undo a move to compare another branch while avoiding the water.'];
+ case'score-path':if(Number.isInteger(p.budget))return ['Try routes through the cheaper tiles, but remember you must spend all of the stones.','Avoid spending too much too early. Undo a move and compare another route to the finish.'];return ['Compare the points earned by different routes, not just the number of steps.','A pear adds three points, but a wall takes away six. Undo a move to compare another branch while avoiding the water.'];
  case'letter-charades':return ['Think about the straight or slanted lines in the letter.','Try changing the angle of your arms or legs. Look at the whole shape.'];
  case'balance-pose':return ['Look at one still spot and move into the pose slowly.','Try the seated version or a hand on a steady chair. Restart the timer whenever you need another try.'];
  case'number-memory':return [];

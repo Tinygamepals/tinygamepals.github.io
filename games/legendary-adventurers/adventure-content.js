@@ -4092,43 +4092,51 @@ const campaigns=[
    {
     "id": "rainbow",
     "title": "The Rainbow Escape",
-    "story": "The rainbow bridge has a magical shortcut. Pip can light it with the right color recipe and leap ahead of the army.\n\nBelow, the general shouts, “One, two, three, BISCUIT!”",
+    "story": "The enchanted shortcut rearranges the rainbow’s lights. Pip must predict the new order before the army reaches the palace.\n\nBelow, the general shouts, “One, two, three, BISCUIT!”",
     "puzzle": {
      "type": "sequence",
-     "prompt": "Type the six colors in recipe order, separated by spaces or commas.",
-     "answer": [
+     "fixed": true,
+     "presentation": "rainbow-bridge",
+     "allowRepeat": true,
+     "prompt": "The rainbow shortcut applies the rules in order. Tap the six colors that will light the bridge.",
+     "startColors": [
       "Orange",
       "Blue",
       "Green",
       "Red",
       "Yellow",
       "Purple"
+     ],
+     "rules": [
+      "Reverse the row.",
+      "Change every Blue to Yellow. Leave every other color alone."
+     ],
+     "options": [
+      "Orange",
+      "Blue",
+      "Green",
+      "Red",
+      "Yellow",
+      "Purple"
+     ],
+     "answer": [
+      "Purple",
+      "Yellow",
+      "Red",
+      "Green",
+      "Yellow",
+      "Orange"
+     ],
+     "activityHints": [
+      "Apply Rule 1 first: write the starting row backward from Purple to Orange.",
+      "Apply Rule 2 to that reversed row: replace every Blue with Yellow and leave every other color alone."
      ]
     },
     "after": "The colors blaze, carrying Pip over the marching army and straight to the palace. The Chocolate King lifts his damaged crown. Three empty spaces glow. “My emergency snacks!” he cries. “You found them!”",
     "generator": {
-     "base": {
-      "kind": "rainbow",
-      "namespace": "5:2",
-      "guide": "Peppermint Pip",
-      "instructionSequence": false
-     },
-     "solo": {},
-     "variation": {
-      "family": "variety",
-      "kind": "rainbow",
-      "namespace": "5:rainbow",
-      "tier": "Adventurer",
-      "level": 1
-     },
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "5:rainbow",
-      "tier": "Adventurer",
-      "guide": "Peppermint Pip"
-     }
-    }
+     "fixed": true
+    },
+    "stateVersion": 2
    },
    {
     "id": "party",
@@ -8212,9 +8220,9 @@ const campaigns=[
       "family": "variety",
       "kind": "letter",
       "letters": [
-       "T",
-       "Y",
-       "X"
+       "I",
+       "L",
+       "V"
       ],
       "onlyPoses": true,
       "namespace": "10:parade",
@@ -8228,7 +8236,8 @@ const campaigns=[
       "tier": "Explorer",
       "guide": "Flick the firefly"
      }
-    }
+    },
+    "stateVersion": 2
    }
   ]
  },
@@ -8678,90 +8687,110 @@ const campaigns=[
    },
    {
     "id": "tower-network-followup-1",
-    "title": "The airship cable",
-    "story": "Connect the signal cable so the lost airship can receive the tower message.",
-    "after": "That challenge is complete. One more clue is waiting.",
+    "title": "The two airship signals",
+    "story": "One signal tower must reach both lost airships at the same time. Rotate the cable tiles so the signal branches to each airship.",
+    "after": "Both airships receive the tower message at once.",
     "puzzle": {
      "type": "rotation",
-     "prompt": "Turn the rune tiles to connect IN on the left to OUT on the right. Every touching edge must connect.",
+     "fixed": true,
+     "width": 3,
+     "height": 3,
+     "blocked": [
+      0,
+      5,
+      6
+     ],
      "ports": [
-      [
-       1,
-       2
-      ],
+      [],
       [
        2,
-       3
+       1
       ],
       [
-       1,
-       2
+       3,
+       1
       ],
       [
-       2,
-       3
+       3,
+       1
       ],
       [
+       3,
        0,
        2
       ],
+      [],
+      [],
       [
        0,
        1
       ],
       [
-       0,
+       3,
        1
-      ],
-      [
-       1,
-       3
-      ],
-      [
-       0,
-       3
       ]
      ],
      "initial": [
-      2,
+      0,
       1,
-      3,
-      2,
       1,
-      3,
       1,
+      1,
+      0,
+      0,
       2,
       1
      ],
      "answer": [
-      1,
       0,
       0,
-      2,
-      1,
-      2,
       0,
       0,
-      1
-     ]
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "networks": [
+      {
+       "id": "signal",
+       "entry": {
+        "cell": 3,
+        "dir": 3
+       },
+       "exits": [
+        {
+         "cell": 2,
+         "dir": 1,
+         "label": "🛩️ Airship 1"
+        },
+        {
+         "cell": 8,
+         "dir": 1,
+         "label": "🚁 Airship 2"
+        }
+       ],
+       "entryLabel": "📡 Tower signal",
+       "exitLabel": "🛩️ Airships"
+      }
+     ],
+     "networkHint": "Check that the tower signal reaches both airships and that every cable opening connects with no leaks.",
+     "checkLabel": "Check answer",
+     "networkMessages": {
+      "leak": "Some cable openings are unconnected. Make sure every opening connects cleanly.",
+      "uncovered": "Connect every cable tile into the tower signal network with no unused loops."
+     },
+     "activityHints": [
+      "Start with the three-way cable piece in the middle so the signal can split upward and downward.",
+      "Make sure every open end connects cleanly to another cable, the tower, or one of the two airships."
+     ],
+     "prompt": "Turn the cable tiles so the tower signal reaches both airships. Every opening must connect to another tile or to the tower or an airship, and every cable tile must be part of the network."
     },
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "33:1",
-      "guide": "Mango the monkey",
-      "instructionSequence": true
-     },
-     "solo": {},
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "33:tower-network-followup-1",
-      "tier": "Legendary",
-      "guide": "Mango the monkey"
-     }
-    }
+     "fixed": true
+    },
+    "stateVersion": 2
    },
    {
     "id": "tower-network-followup-2",
@@ -9238,77 +9267,92 @@ const campaigns=[
    },
    {
     "id": "stone-bridge-followup-1",
-    "title": "The riverbank trail",
-    "story": "Follow the clear bank trail to carry the bridge’s last flag home.",
+    "title": "The stone supply route",
+    "story": "Build a route across the bridge plans using all of the remaining stone supplies.",
     "after": "That challenge is complete. One more clue is waiting.",
     "puzzle": {
-     "type": "maze",
-     "prompt": "Guide the paw to the gem through the clear squares. Use direction buttons or arrow keys. Walls cannot be crossed.",
-     "width": 5,
-     "height": 5,
-     "start": [
-      0,
-      0
+     "type": "score-path",
+     "fixed": true,
+     "width": 4,
+     "height": 4,
+     "budget": 12,
+     "grid": [
+      {
+       "kind": "stone",
+       "value": 0
+      },
+      {
+       "kind": "stone",
+       "value": 2
+      },
+      {
+       "kind": "stone",
+       "value": 4
+      },
+      {
+       "kind": "stone",
+       "value": 1
+      },
+      {
+       "kind": "stone",
+       "value": 3
+      },
+      {
+       "kind": "stone",
+       "value": 5
+      },
+      {
+       "kind": "stone",
+       "value": 1
+      },
+      {
+       "kind": "stone",
+       "value": 4
+      },
+      {
+       "kind": "stone",
+       "value": 1
+      },
+      {
+       "kind": "stone",
+       "value": 2
+      },
+      {
+       "kind": "stone",
+       "value": 6
+      },
+      {
+       "kind": "stone",
+       "value": 2
+      },
+      {
+       "kind": "stone",
+       "value": 4
+      },
+      {
+       "kind": "stone",
+       "value": 3
+      },
+      {
+       "kind": "stone",
+       "value": 1
+      },
+      {
+       "kind": "stone",
+       "value": 0
+      }
      ],
-     "end": [
-      4,
-      4
-     ],
-     "walls": [
-      [
-       1,
-       1
-      ],
-      [
-       2,
-       1
-      ],
-      [
-       3,
-       1
-      ],
-      [
-       1,
-       3
-      ],
-      [
-       2,
-       3
-      ],
-      [
-       3,
-       3
-      ]
-     ]
+     "prompt": "Move only right or down from the upper-left Start to the lower-right Finish. Entering a tile spends that many stone units. You carry exactly 12 stone units and must spend exactly 12 by the Finish."
     },
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "34:1",
-      "guide": "Detective Whiskers",
-      "instructionSequence": true
-     },
-     "solo": {},
-     "variation": {
-      "family": "variety",
-      "kind": "path",
-      "namespace": "34:stone-bridge-followup-1",
-      "tier": "Legendary",
-      "level": 3
-     },
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "34:stone-bridge-followup-1",
-      "tier": "Legendary",
-      "guide": "Detective Whiskers"
-     }
-    }
+     "fixed": true
+    },
+    "stateVersion": 2
    },
    {
     "id": "stone-bridge-followup-2",
-    "title": "The bridge-builder’s cards",
-    "story": "Arrange the number cards into a sentence that repairs the bridge sign.",
+    "title": "The bridge-builder’s markers",
+    "story": "Overlapping construction markers cover the last gap in the bridge. Lift the top marker first to uncover the keystone below.",
     "after": "The bridge reaches the far bank. The sea creatures cross in a grateful procession, with the smallest crab carrying the biggest flag.",
     "puzzle": {
      "type": "expression",
@@ -9335,7 +9379,11 @@ const campaigns=[
       "kind": "layers",
       "args": [
        7,
-       false
+       false,
+       {
+        "noun": "construction markers",
+        "story": "Overlapping construction markers lie across the bridge plans. The lost keystone is underneath."
+       }
       ],
       "namespace": "34:stone-bridge-followup-2",
       "tier": "Legendary",
@@ -9348,7 +9396,8 @@ const campaigns=[
       "tier": "Legendary",
       "guide": "Detective Whiskers"
      }
-    }
+    },
+    "stateVersion": 2
    }
   ]
  },
@@ -9396,8 +9445,8 @@ const campaigns=[
    },
    {
     "id": "power",
-    "title": "The festival circuit",
-    "story": "The bell’s power lines have turned around. Rotate the tiles to make a safe connection.",
+    "title": "The stacked plates",
+    "story": "Overlapping clockwork plates hide a small panel. Lift them in the right order without tugging anything underneath.",
     "puzzle": {
      "type": "rotation",
      "prompt": "Turn each tile to connect IN at the left of tile 1 to OUT at the right of tile 9. Paths must touch on both sides. Tap a tile to rotate it clockwise.",
@@ -9462,7 +9511,7 @@ const campaigns=[
       1
      ]
     },
-    "after": "The festival lights blink back on.",
+    "after": "With the stacked plates lifted clear, the clockwork panel underneath opens smoothly.",
     "generator": {
      "base": {
       "kind": "",
@@ -9476,7 +9525,11 @@ const campaigns=[
       "kind": "layers",
       "args": [
        6,
-       true
+       true,
+       {
+        "noun": "plates",
+        "story": "Overlapping patterned plates hide a small clockwork panel. Lift them without tugging anything underneath."
+       }
       ],
       "namespace": "15:power",
       "tier": "Expert",
@@ -9489,89 +9542,127 @@ const campaigns=[
       "tier": "Expert",
       "guide": "Cogsworth the clockwork hedgehog"
      }
-    }
+    },
+    "stateVersion": 2
    },
    {
     "id": "lock",
-    "title": "The workshop number lock",
-    "story": "Three number cards can open the workshop. Use every card once.",
+    "title": "The workshop counterweight",
+    "story": "The workshop door opens when its lever is balanced. Set the counterweight at the right distance from the pivot.",
     "puzzle": {
-     "type": "expression",
-     "prompt": "Use 2, 4, 3 once each to make 24.",
-     "operands": [
-      2,
-      4,
-      3
+     "type": "choice",
+     "fixed": true,
+     "compactChoices": true,
+     "prompt": "At which distance from the pivot will the lever balance?",
+     "lever": {
+      "left": {
+       "kg": 6,
+       "at": 2
+      },
+      "right": {
+       "kg": 4,
+       "min": 1,
+       "max": 4
+      }
+     },
+     "options": [
+      "1 unit",
+      "2 units",
+      "3 units",
+      "4 units"
      ],
-     "target": 24,
-     "solution": "2*4*3"
+     "choiceCards": [
+      {
+       "value": "1 unit",
+       "label": "1 unit"
+      },
+      {
+       "value": "2 units",
+       "label": "2 units"
+      },
+      {
+       "value": "3 units",
+       "label": "3 units"
+      },
+      {
+       "value": "4 units",
+       "label": "4 units"
+      }
+     ],
+     "answers": [
+      "3 units"
+     ],
+     "activityHints": [
+      "Compare weight × distance on each side of the pivot.",
+      "The left side is 6 × 2. Find the distance where 4 kg gives the same number."
+     ]
     },
-    "after": "The workshop door slides open.",
+    "after": "The counterweight settles and the workshop door slides open.",
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "15:2",
-      "guide": "Cogsworth the clockwork hedgehog",
-      "instructionSequence": true
-     },
-     "solo": {},
-     "variation": {
-      "family": "reasoning",
-      "kind": "expression",
-      "namespace": "15:lock",
-      "tier": "Expert",
-      "level": 2
-     },
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "15:lock",
-      "tier": "Expert",
-      "guide": "Cogsworth the clockwork hedgehog"
-     }
-    }
+     "fixed": true
+    },
+    "stateVersion": 2
    },
    {
     "id": "keeper",
-    "title": "The bell key",
-    "story": "The workshop helpers disagree about the bell key. Ash says “Birch has the key.” Birch says “I do not have the key.” Cedar says “Ash does not have the key.” Exactly one tells the truth.",
+    "title": "The switch panel",
+    "story": "Three switches, A, B and C, control the workshop lamps. Use the lamp clues to diagnose which switches are on.",
     "puzzle": {
      "type": "logic",
-     "prompt": "Only Ash, Birch, or Cedar has the key. Who has it?",
-     "options": [
-      "Ash",
-      "Birch",
-      "Cedar"
+     "fixed": true,
+     "prompt": "Set switches A, B and C to match the three fixed lamp clues.",
+     "factClues": [
+      "The Green lamp is on exactly when both A and B are on.",
+      "The Amber lamp is on when B or C (or both) is on.",
+      "The Red lamp is on exactly when C is on."
      ],
-     "answers": [
-      "Ash"
+     "visualCardsAria": "Lamp clues: Green on, Amber on, Red off",
+     "visualCards": [
+      {
+       "icon": "🟢",
+       "label": "Green lamp",
+       "value": "On"
+      },
+      {
+       "icon": "🟠",
+       "label": "Amber lamp",
+       "value": "On"
+      },
+      {
+       "icon": "🔴",
+       "label": "Red lamp",
+       "value": "Off"
+      }
+     ],
+     "toggleGroupLabel": "Workshop switches",
+     "toggleOptions": [
+      {
+       "id": "A",
+       "label": "Switch A"
+      },
+      {
+       "id": "B",
+       "label": "Switch B"
+      },
+      {
+       "id": "C",
+       "label": "Switch C"
+      }
+     ],
+     "answerSet": [
+      "A",
+      "B"
+     ],
+     "activityHints": [
+      "Begin with the Red lamp: it tells you about switch C.",
+      "Green on means A and B are both on. Check that Amber agrees."
      ]
     },
-    "after": "The right helper hands you the bell key.",
+    "after": "The panel hums. You found the right switch settings.",
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "15:3",
-      "guide": "Cogsworth the clockwork hedgehog",
-      "instructionSequence": true
-     },
-     "solo": {},
-     "variation": {
-      "family": "variety",
-      "kind": "liar",
-      "speakers": 4,
-      "namespace": "15:keeper",
-      "tier": "Expert",
-      "level": 2
-     },
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "15:keeper",
-      "tier": "Expert",
-      "guide": "Cogsworth the clockwork hedgehog"
-     }
-    }
+     "fixed": true
+    },
+    "stateVersion": 2
    },
    {
     "id": "festival",
@@ -10242,84 +10333,80 @@ const campaigns=[
    },
    {
     "id": "luggage",
-    "title": "The luggage parade",
-    "story": "Remember the luggage labels in order. Pearl promises not to put any suitcase on her head again.",
+    "title": "The luggage switches",
+    "story": "Pearl needs to send both luggage trains to the matching platforms. Red and Blue each start at their own switch.",
     "puzzle": {
-     "type": "memory",
-     "prompt": "Look at the objects. Say them together, then hide them and recall them in order. You can look again anytime.",
-     "items": [
-      "bag",
-      "hat",
-      "map",
-      "cup",
-      "book",
-      "bell",
-      "shell",
-      "flag"
+     "type": "railway-switches",
+     "fixed": true,
+     "prompt": "Set the switches so both trains reach their own station.",
+     "switches": [
+      {
+       "id": "S1",
+       "states": [
+        "left",
+        "right"
+       ],
+       "routes": {
+        "left": "S3.upper",
+        "right": "siding"
+       }
+      },
+      {
+       "id": "S2",
+       "states": [
+        "left",
+        "right"
+       ],
+       "routes": {
+        "left": "siding",
+        "right": "S3.lower"
+       }
+      },
+      {
+       "id": "S3",
+       "states": [
+        "straight",
+        "crossed"
+       ],
+       "routes": {
+        "straight": {
+         "upper": "Red Station",
+         "lower": "Blue Station"
+        },
+        "crossed": {
+         "upper": "Blue Station",
+         "lower": "Red Station"
+        }
+       }
+      }
      ],
-     "answer": [
-      "bag",
-      "hat",
-      "map",
-      "cup",
-      "book",
-      "bell",
-      "shell",
-      "flag"
+     "trains": [
+      {
+       "id": "Red",
+       "start": "S1",
+       "station": "Red Station"
+      },
+      {
+       "id": "Blue",
+       "start": "S2",
+       "station": "Blue Station"
+      }
      ],
-     "memoryBank": [
-      "bag",
-      "hat",
-      "map",
-      "cup",
-      "book",
-      "bell",
-      "shell",
-      "flag",
-      "rope",
-      "coin",
-      "sock",
-      "drum",
-      "ring",
-      "lamp",
-      "fish",
-      "star"
+     "initial": {
+      "S1": "right",
+      "S2": "left",
+      "S3": "crossed"
+     },
+     "activityHints": [
+      "Follow the Red train first: it must leave S1 toward the junction.",
+      "Then send Blue to the lower side of S3 and check which way S3 sends each input."
      ]
     },
-    "after": "The luggage reaches the right carriage.",
+    "after": "Both luggage trains reach the right platforms and Pearl waves her flag.",
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "16:3",
-      "guide": "Conductor Pearl the seahorse",
-      "instructionSequence": true
-     },
-     "solo": {
-      "namespace": "16:luggage",
-      "kind": "number-recall",
-      "story": "Pearl’s suitcases carry number tags. Remember their order so the luggage reaches the right carriage.",
-      "level": {
-       "count": 6,
-       "min": 10,
-       "max": 49
-      }
-     },
-     "variation": {
-      "family": "reasoning",
-      "kind": "luggage",
-      "baseNamespace": "16:3",
-      "namespace": "16:luggage",
-      "tier": "Expert",
-      "level": 2
-     },
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "16:luggage",
-      "tier": "Expert",
-      "guide": "Conductor Pearl the seahorse"
-     }
-    }
+     "fixed": true
+    },
+    "stateVersion": 2
    },
    {
     "id": "welcome",

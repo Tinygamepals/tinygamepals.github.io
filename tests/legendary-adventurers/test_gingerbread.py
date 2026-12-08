@@ -35,7 +35,7 @@ class GingerbreadUI(unittest.TestCase):
                 if i==4:
                     p.locator('[data-jug-action="fill A"]').tap();p.reload();p.get_by_role('button',name='Undo',exact=True).tap();expect(p.locator('.jug-vessels .jug strong').first).to_have_text('0 L');expect(p.locator('[data-jug-source]')).to_have_count(2)
                 if i==6:
-                    self.assertIn(' before ',data['prompt']);self.assertEqual(len(data['answer']),6)
+                    self.assertTrue(data.get('allowRepeat'));self.assertEqual(data['startColors'],['Orange','Blue','Green','Red','Yellow','Purple']);self.assertEqual(len(data['rules']),2);self.assertEqual(data['answer'],['Purple','Yellow','Red','Green','Yellow','Orange'])
                 if i==7:
                     p.locator('[data-assignment-piece="chocolate"]').tap();p.locator('[data-space="0"]').tap();p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible();p.get_by_role('button',name='Reset puzzle',exact=True).tap()
                 self.solve_followup(False);expect(p.locator('#feedback')).to_have_text(scene['after']);self.assertNotIn('Who would like a cookie?',p.locator('#feedback').inner_text());p.locator('#next').tap()

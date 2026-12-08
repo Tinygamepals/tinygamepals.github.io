@@ -48,7 +48,7 @@ function makePath(seed,tier){
  }
  throw Error('No valid scored path generated.');
 }
-const letterInstructions={T:'Stand tall with feet together and stretch both arms straight out to the sides.',Y:'Stand tall with feet together and reach both arms up and out like a fork.',X:'Stand with feet apart and stretch both arms up and out to make four wide points.',M:'Bend both elbows up and out. Point your hands toward the middle to make the zigzag of an M.',K:'Stand tall. Reach one arm up diagonally and stretch one leg gently out to the same side.'};
+const letterInstructions={T:'Stand tall with feet together and stretch both arms straight out to the sides.',Y:'Stand tall with feet together and reach both arms up and out like a fork.',X:'Stand with feet apart and stretch both arms up and out to make four wide points.',M:'Bend both elbows up and out. Point your hands toward the middle to make the zigzag of an M.',K:'Stand tall. Reach one arm up diagonally and stretch one leg gently out to the same side.',I:'Stand tall with feet together and stretch both arms straight up, close together.',L:'Stand tall with one arm straight up and the other arm pointing straight out to the side.',V:'Stand with feet apart and stretch both arms up and out to make a V.'};
 const balanceInstructions={flamingo:{name:'Flamingo balance',instruction:'Stand on one foot and bend the other knee gently. Stretch your arms out. Hold for 10 seconds.',seated:'Sit tall on a steady chair, stretch your arms out and gently lift one foot. Hold for 10 seconds.'},airplane:{name:'Airplane balance',instruction:'Lean forward a little, stretch both arms out and lift one leg gently behind you. Hold for 10 seconds.',seated:'Sit tall on a steady chair, stretch both arms like wings and lift one foot slightly. Hold for 10 seconds.'},star:{name:'Star balance',instruction:'Stand on one foot, lift the other foot gently to the side and spread your arms into a star. Hold for 10 seconds.',seated:'Sit tall on a steady chair, spread your arms and stretch one leg gently to the side. Hold for 10 seconds.'}};
 function makeBooks(seed){
  const rng=random(String(seed)+'|bookshelf-v1'),digits=shuffle('0123456789'.split(''),rng),map=code=>[...code].map(n=>digits[Number(n)]).join('');
@@ -79,11 +79,22 @@ function validate(p,value){
  if(p.type==='word-detective')return W.validate(p,value);
  if(p.type==='date-sort'){if(!Array.isArray(value)||value.length!==p.cards.length||new Set(value).size!==value.length)return false;const cards=value.map(id=>p.cards.find(card=>card.id===id));return cards.every(Boolean)&&cards.every((card,i)=>!i||dateKey(cards[i-1])<dateKey(card));}
  if(p.type==='one-liar'){const solutions=liarSolutions(p);return solutions.length===1&&String(value)===solutions[0].liar;}
- if(p.type==='score-path'){const result=scorePath(p,value);return result.valid&&result.finished&&result.score===pathOptimum(p).score;}
+ if(p.type==='score-path'){const result=scorePath(p,value);return result.valid&&result.finished&&result.score===(Number.isInteger(p.budget)?p.budget:pathOptimum(p).score);}
  if(p.type==='letter-charades')return !!value&&value.tried===true;
  if(p.type==='balance-pose')return !!value&&value.tried===true&&Number.isFinite(value.heldSeconds)&&value.heldSeconds>=10;
  return false;
 }
-const api={generate,validate,makeBooks,makeDates,dateKey,makeLiar,liarSolutions,predicateTrue,makePath,pathOptimum,scorePath};
+function budgetRoute(p){
+ const target=Number.isInteger(p.budget)?p.budget:pathOptimum(p).score;
+ let found=null;
+ const visit=(at,route)=>{
+  if(found)return;
+  if(at===p.grid.length-1){if(scorePath(p,route).score===target)found=route;return;}
+  const x=at%p.width,y=Math.floor(at/p.width);
+  for(const next of [x+1<p.width?at+1:-1,y+1<p.height?at+p.width:-1])if(next>=0&&p.grid[next].kind!=='water')visit(next,[...route,next]);
+ };
+ visit(0,[0]);return found;
+}
+const api={generate,validate,makeBooks,makeDates,dateKey,makeLiar,liarSolutions,predicateTrue,makePath,pathOptimum,scorePath,budgetRoute};
 if(typeof module!=='undefined')module.exports=api;else root.VarietyPuzzles=api;
 })(typeof window!=='undefined'?window:globalThis);

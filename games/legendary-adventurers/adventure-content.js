@@ -3936,135 +3936,507 @@
  },
  {
   "id": 6,
+  "version": 2,
   "rating": "Expert 🔥",
   "title": "The Cursed Carnival",
   "subtitle": "Someone has stolen midnight!",
   "icon": "🎡",
   "color": "#ad6228",
   "guide": "Mr Hops the rabbit",
-  "ending": "Oliver turns the midnight clock. All 24 visitors are free.\n\nMr Hops hangs up a new sign:\n\nTOMORROW’S CARNIVAL — GHOSTS GET IN FREE!",
+  "storySequence": true,
+  "ending": "Oliver turns the clock. DONG! Midnight finally arrives, and all 24 visitors can go home.\n\nThe seven golden tickets shine as the carnival clock starts moving again. Mr Hops hangs up a sign: TOMORROW’S CARNIVAL — GHOSTS GET IN FREE!\n\nOliver smiles. “Tomorrow might be even better.”\n\nMr Hops tries to ring the bell with his ears. He accidentally rings the popcorn machine instead. Popcorn rains all over the carnival!",
   "scenes": [
    {
-    "id": "wheel",
-    "title": "Balance the Ferris wheel",
-    "story": "Three empty baskets need weights. Each clue gives its weight.",
+    "id": "mirror",
+    "title": "The Hall of Mirrors",
+    "story": "You arrive at a carnival that never closes. The clock says 11:59, but it has said that for hours! Twenty-four visitors cannot leave.\n\nA talking rabbit in a top hat bounds over. “I’m Mr Hops. Someone stole midnight! Find seven golden tickets and we can open the clock tower.”\n\nThe first ticket is trapped behind a mirror.",
+    "after": "The reflection clicks into place. Ticket 1 of 7 appears. A little girl waves from the stopped Ferris wheel.",
     "puzzle": {
-     "type": "sequence",
-     "prompt": "Basket A: 2 × 3. Basket B: 18 ÷ 2. Basket C: 12 ÷ 4. Type A, B, C.",
+     "type": "choice",
+     "prompt": "The mirror stands to the right of the arrow card. Which row is its exact reflection?",
+     "activityHints": [
+      "The arrow nearest the mirror stays nearest the mirror on the other side.",
+      "Reverse the order and flip each arrow left to right. Up and down do not change."
+     ],
+     "fixed": true,
+     "options": [
+      "A — →  ↑  ←  ↙",
+      "B — ←  ↑  →  ↘",
+      "C — ↙  ←  ↑  →",
+      "D — ↘  →  ↑  ←"
+     ],
+     "answers": [
+      "A — →  ↑  ←  ↙"
+     ],
+     "factClues": [
+      "Original card, left to right: ↘  →  ↑  ←  | MIRROR"
+     ]
+    },
+    "generator": {
+     "fixed": true,
+     "variants": [
+      {
+       "type": "choice",
+       "prompt": "The mirror stands to the right of the arrow card. Which row is its exact reflection?",
+       "activityHints": [
+        "The arrow nearest the mirror stays nearest the mirror on the other side.",
+        "Reverse the order and flip each arrow left to right. Up and down do not change."
+       ],
+       "fixed": true,
+       "options": [
+        "A — ←  ↓  ↗  ↑",
+        "B — ↑  ↖  ↓  →",
+        "C — →  ↓  ↖  ↑",
+        "D — ↑  ↗  ↓  ←"
+       ],
+       "answers": [
+        "C — →  ↓  ↖  ↑"
+       ],
+       "factClues": [
+        "Original card, left to right: ↑  ↗  ↓  ←  | MIRROR"
+       ]
+      },
+      {
+       "type": "choice",
+       "prompt": "The mirror stands to the right of the arrow card. Which row is its exact reflection?",
+       "activityHints": [
+        "The arrow nearest the mirror stays nearest the mirror on the other side.",
+        "Reverse the order and flip each arrow left to right. Up and down do not change."
+       ],
+       "fixed": true,
+       "options": [
+        "A — →  ↑  ↙  ←",
+        "B — ←  ↑  ↘  →",
+        "C — →  ↘  ↑  ←",
+        "D — ←  ↙  ↑  →"
+       ],
+       "answers": [
+        "B — ←  ↑  ↘  →"
+       ],
+       "factClues": [
+        "Original card, left to right: ←  ↙  ↑  →  | MIRROR"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "wheel",
+    "title": "The stranded Ferris wheel",
+    "story": "Three baskets are stuck in the air. Their counterweights have fallen into a pile. Mr Hops opens a repair note.",
+    "after": "The wheel turns slowly and the visitors step down. Ticket 2 of 7 drops into Mr Hops’ hat. “My hat is an excellent filing cabinet!”",
+    "puzzle": {
+     "type": "small-assignment",
+     "prompt": "Put the correct weight in each Ferris wheel basket.",
+     "activityHints": [
+      "Use the clue about the heaviest and lightest baskets first.",
+      "Check the differences between the weights after placing all three."
+     ],
+     "fixed": true,
+     "pieces": [
+      {
+       "id": "3",
+       "label": "3 kg",
+       "icon": "⚖️"
+      },
+      {
+       "id": "6",
+       "label": "6 kg",
+       "icon": "⚖️"
+      },
+      {
+       "id": "9",
+       "label": "9 kg",
+       "icon": "⚖️"
+      }
+     ],
+     "spaces": [
+      "Basket A",
+      "Basket B",
+      "Basket C"
+     ],
      "answer": [
       "6",
       "9",
       "3"
+     ],
+     "factClues": [
+      "Basket B is 3 kg heavier than basket A.",
+      "Basket A is twice as heavy as basket C."
+     ],
+     "layout": "slots",
+     "spaceLayout": "row",
+     "paletteHeading": "Weights",
+     "paletteLabel": "Choose a weight",
+     "spacesHeading": "Baskets",
+     "placementTarget": "a basket",
+     "activityVersion": "batch2-wheel-v1"
+    },
+    "generator": {
+     "fixed": true,
+     "variants": [
+      {
+       "type": "small-assignment",
+       "prompt": "Put the correct weight in each Ferris wheel basket.",
+       "activityHints": [
+        "Use the clue about the heaviest and lightest baskets first.",
+        "Check the differences between the weights after placing all three."
+       ],
+       "fixed": true,
+       "pieces": [
+        {
+         "id": "2",
+         "label": "2 kg",
+         "icon": "⚖️"
+        },
+        {
+         "id": "4",
+         "label": "4 kg",
+         "icon": "⚖️"
+        },
+        {
+         "id": "7",
+         "label": "7 kg",
+         "icon": "⚖️"
+        }
+       ],
+       "spaces": [
+        "Basket A",
+        "Basket B",
+        "Basket C"
+       ],
+       "answer": [
+        "4",
+        "7",
+        "2"
+       ],
+       "factClues": [
+        "Basket B is 3 kg heavier than basket A.",
+        "Basket A is twice as heavy as basket C."
+       ],
+       "layout": "slots",
+       "spaceLayout": "row",
+       "paletteHeading": "Weights",
+       "paletteLabel": "Choose a weight",
+       "spacesHeading": "Baskets",
+       "placementTarget": "a basket",
+       "activityVersion": "batch2-wheel-v1"
+      },
+      {
+       "type": "small-assignment",
+       "prompt": "Put the correct weight in each Ferris wheel basket.",
+       "activityHints": [
+        "Use the clue about the heaviest and lightest baskets first.",
+        "Check the differences between the weights after placing all three."
+       ],
+       "fixed": true,
+       "pieces": [
+        {
+         "id": "4",
+         "label": "4 kg",
+         "icon": "⚖️"
+        },
+        {
+         "id": "8",
+         "label": "8 kg",
+         "icon": "⚖️"
+        },
+        {
+         "id": "11",
+         "label": "11 kg",
+         "icon": "⚖️"
+        }
+       ],
+       "spaces": [
+        "Basket A",
+        "Basket B",
+        "Basket C"
+       ],
+       "answer": [
+        "8",
+        "11",
+        "4"
+       ],
+       "factClues": [
+        "Basket B is 3 kg heavier than basket A.",
+        "Basket A is twice as heavy as basket C."
+       ],
+       "layout": "slots",
+       "spaceLayout": "row",
+       "paletteHeading": "Weights",
+       "paletteLabel": "Choose a weight",
+       "spacesHeading": "Baskets",
+       "placementTarget": "a basket",
+       "activityVersion": "batch2-wheel-v1"
+      }
+     ]
+    }
+   },
+   {
+    "id": "performance",
+    "title": "The stage that forgot how to laugh",
+    "story": "A curtain blocks the next path. A sign reads: THIS STAGE OPENS ONLY FOR A VERY SILLY SHOW. The audience has been waiting all evening.",
+    "after": "The curtain shakes with laughter. Ticket 3 of 7 tumbles from the stage. A tiny stagehand whispers, “The ringmaster hasn’t smiled all night.”",
+    "puzzle": {
+     "type": "physical",
+     "prompt": "Put on a quick carnival performance.",
+     "activityHints": [
+      "Take turns and help one another.",
+      "A seated gesture, drawing or pretend teammate works too."
+     ],
+     "fixed": true,
+     "tasks": [
+      "Each adventurer chooses a silly carnival character and acts it out. Solo: play two characters.",
+      "Make up one funny sound or movement for each character.",
+      "Give every performer a cheer or a silent clap."
      ]
     },
-    "after": "The Ferris wheel brings the first visitors down.",
     "generator": {
-     "base": {
-      "kind": "wheel",
-      "namespace": "6:0",
-      "guide": "Mr Hops the rabbit",
-      "instructionSequence": false
-     },
-     "solo": {},
-     "variation": {
-      "family": "escape",
-      "target": [
-       "wheel"
+     "fixed": true
+    }
+   },
+   {
+    "id": "coaster",
+    "title": "The twisted roller coaster",
+    "story": "The roller-coaster rails have twisted into a jumble. A carriage waits at the entrance. No one can ride until the rails connect.",
+    "after": "The empty carriage rolls through the repaired track and delivers Ticket 4 of 7. Under its seat is a scrap of a diary.",
+    "puzzle": {
+     "type": "rotation",
+     "prompt": "Rotate the track tiles so the carriage can travel from START at tile 1 to FINISH at tile 9. Both ends of each connected rail must meet.",
+     "activityHints": [
+      "Start at the entrance and follow the rail one tile at a time.",
+      "A corner changes direction; a straight rail continues in the same direction."
+     ],
+     "fixed": true,
+     "ports": [
+      [
+       3,
+       1
       ],
-      "namespace": "6:wheel",
-      "tier": "Expert",
-      "level": 2
-     },
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "6:wheel",
-      "tier": "Expert",
-      "guide": "Mr Hops the rabbit"
-     }
+      [
+       3,
+       1
+      ],
+      [
+       3,
+       2
+      ],
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       3
+      ],
+      [
+       0,
+       2
+      ],
+      [
+       2,
+       3
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       1
+      ]
+     ],
+     "initial": [
+      1,
+      2,
+      1,
+      0,
+      1,
+      2,
+      3,
+      0,
+      1
+     ]
+    },
+    "generator": {
+     "fixed": true,
+     "variants": [
+      {
+       "type": "rotation",
+       "prompt": "Rotate the track tiles so the carriage can travel from START at tile 1 to FINISH at tile 9. Both ends of each connected rail must meet.",
+       "activityHints": [
+        "Start at the entrance and follow the rail one tile at a time.",
+        "A corner changes direction; a straight rail continues in the same direction."
+       ],
+       "fixed": true,
+       "ports": [
+        [
+         3,
+         2
+        ],
+        [
+         1,
+         2
+        ],
+        [
+         2,
+         3
+        ],
+        [
+         0,
+         1
+        ],
+        [
+         3,
+         2
+        ],
+        [
+         0,
+         1
+        ],
+        [
+         2,
+         3
+        ],
+        [
+         0,
+         1
+        ],
+        [
+         3,
+         1
+        ]
+       ],
+       "initial": [
+        2,
+        1,
+        0,
+        3,
+        1,
+        0,
+        2,
+        1,
+        3
+       ]
+      }
+     ]
+    },
+    "widgetCopy": {
+     "circuitIn": "START · tile 1",
+     "circuitOut": "FINISH · tile 9",
+     "circuitOutOn": "FINISH · track connected"
     }
    },
    {
     "id": "marbles",
     "title": "The marble booth",
-    "story": "Mr Hops has 15 marbles. He gives 3 away, then makes groups of 4.",
+    "story": "A booth keeper has lost the golden ticket among her prize bags. Help Mr Hops pack the marbles fairly.",
+    "after": "One prize bag squeaks. Ticket 5 of 7 is inside! The keeper hands you four loose diary pages.",
     "puzzle": {
      "type": "number",
-     "prompt": "How many groups of 4 can he make from the marbles left?",
+     "prompt": "Mr Hops has 15 marbles. Set 3 aside for the tiny rabbit. Put the rest into groups of 4. How many complete groups can he make?",
+     "activityHints": [
+      "Take away the marbles for the rabbit first.",
+      "Divide the remaining marbles into equal groups."
+     ],
+     "fixed": true,
      "answer": 3
     },
-    "after": "Another golden ticket pops out with a squeak.",
     "generator": {
-     "base": {
-      "kind": "marbles",
-      "namespace": "6:1",
-      "guide": "Mr Hops the rabbit",
-      "instructionSequence": false
-     },
-     "solo": {},
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "context": [
-       "marbles",
-       "bags"
-      ],
-      "candy": false,
-      "namespace": "6:marbles",
-      "tier": "Expert",
-      "guide": "Mr Hops the rabbit"
-     }
+     "fixed": true,
+     "variants": [
+      {
+       "type": "number",
+       "prompt": "Mr Hops has 23 marbles. Set 3 aside for the tiny rabbit. Put the rest into groups of 4. How many complete groups can he make?",
+       "activityHints": [
+        "Take away the marbles for the rabbit first.",
+        "Divide the remaining marbles into equal groups."
+       ],
+       "fixed": true,
+       "answer": 5
+      },
+      {
+       "type": "number",
+       "prompt": "Mr Hops has 22 marbles. Set 2 aside for the tiny rabbit. Put the rest into groups of 5. How many complete groups can he make?",
+       "activityHints": [
+        "Take away the marbles for the rabbit first.",
+        "Divide the remaining marbles into equal groups."
+       ],
+       "fixed": true,
+       "answer": 4
+      },
+      {
+       "type": "number",
+       "prompt": "Mr Hops has 27 marbles. Set 3 aside for the tiny rabbit. Put the rest into groups of 6. How many complete groups can he make?",
+       "activityHints": [
+        "Take away the marbles for the rabbit first.",
+        "Divide the remaining marbles into equal groups."
+       ],
+       "fixed": true,
+       "answer": 4
+      }
+     ]
     }
    },
    {
     "id": "diary",
     "title": "The mixed-up diary",
-    "story": "B: wake up. D: eat breakfast. C: visit the carnival. A: go to sleep.",
+    "story": "The pages belong to a child who once visited the carnival. The ink glows at the mention of midnight.",
+    "after": "The pages reveal a name: Oliver. The writer loved the carnival so much that he wished the day would never end. Ticket 6 of 7 slips out. The clock tower is just ahead.",
     "puzzle": {
      "type": "sequence",
-     "prompt": "Put the diary pages in the order of a normal day. Type the letters.",
+     "prompt": "Arrange the diary pages from earliest to latest. Tap the page letters in order.",
+     "activityHints": [
+      "Which page tells how the day began?",
+      "The lantern parade comes after the daytime rides; midnight is last."
+     ],
+     "fixed": true,
      "answer": [
       "B",
       "D",
       "C",
       "A"
-     ]
-    },
-    "after": "The diary reveals a secret room.",
-    "generator": {
-     "base": {
-      "kind": "diary",
-      "namespace": "6:2",
-      "guide": "Mr Hops the rabbit",
-      "instructionSequence": false
-     },
-     "solo": {
-      "namespace": "6:diary",
-      "kind": "diary"
-     },
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "6:diary",
-      "tier": "Expert",
-      "guide": "Mr Hops the rabbit"
+     ],
+     "options": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "factClues": [
+      "A — I wished the day would never end. Then the midnight bell began to ring.",
+      "B — My first visit! We arrived before the rides opened.",
+      "C — We watched the lantern parade after the afternoon rides.",
+      "D — After arriving, I rode the Ferris wheel while the sun was still high."
+     ],
+     "optionLabels": {
+      "A": "Page A",
+      "B": "Page B",
+      "C": "Page C",
+      "D": "Page D"
      }
+    },
+    "generator": {
+     "fixed": true
     }
    },
    {
     "id": "key",
-    "title": "The One-Lie Key",
-    "story": "Owl, Fox and Rabbit guard a tiny key. Only one of them has it.\n\n“Let’s hear their stories,” says Mr Hops.",
+    "title": "The last golden ticket",
+    "story": "Three animal guards protect the tower. The last ticket and the tower key are together. One guard is lying about who has the key.",
+    "after": "Owl lifts a wing. Ticket 7 of 7 and the key are underneath! Fox told the truth. Mr Hops opens the tower door.",
     "puzzle": {
      "type": "logic",
+     "prompt": "Who has the key? Exactly one of the three animals is lying.",
+     "activityHints": [
+      "Try each animal as the key holder.",
+      "For each possibility, count how many statements are false."
+     ],
      "fixed": true,
-     "prompt": "Who has the key?",
      "factClues": [
       "Owl: “Either Owl or Fox has the key.”",
       "Fox: “Rabbit does not have the key.”",
-      "Rabbit: “Fox has the key.”",
-      "Exactly one of these statements is a lie."
+      "Rabbit: “Fox has the key.”"
      ],
      "options": [
       "Owl",
@@ -4073,26 +4445,25 @@
      ],
      "answers": [
       "Owl"
-     ],
-     "activityHints": [
-      "Try each animal as the key holder.",
-      "For each possibility, check every statement.",
-      "Look for a possibility with exactly one false statement."
      ]
     },
-    "after": "Owl lifts a wing and reveals the key. Fox bows so deeply that his hat falls into a popcorn bucket.",
     "generator": {
      "fixed": true
-    },
-    "stateVersion": 2
+    }
    },
    {
     "id": "friendship",
     "title": "Tomorrow’s ticket",
-    "story": "Oliver doesn’t want his favorite day to end.\n\nMr Hops pulls out an empty carnival ticket. “What if tomorrow is even sillier?”",
+    "story": "Inside the tower, the ringmaster is a small ghost named Oliver. “That was my happiest day,” he says, pointing at the diary. “If midnight comes, it will be gone forever.”\n\nMr Hops sits beside him. “A wonderful memory doesn’t disappear just because the day ends. Let’s make a new one tomorrow.”",
+    "after": "Oliver has a wonderful new carnival day to look forward to.",
     "puzzle": {
      "type": "grouped-choice",
-     "prompt": "Make a carnival ticket for Oliver.",
+     "prompt": "Make a new carnival ticket for Oliver.",
+     "activityHints": [
+      "Keep the ride fixed and count every snack-and-guest combination.",
+      "Each of the three rides has the same number of snack-and-guest combinations."
+     ],
+     "fixed": true,
      "groups": [
       {
        "id": "ride",
@@ -4159,22 +4530,16 @@
       }
      ],
      "actionLabel": "Print my ticket",
-     "designHeading": "Step 1: Design your favorite ticket",
+     "designHeading": "Step 1: Design tomorrow’s ticket",
      "designInstruction": "Choose one ride, one snack and one special guest.",
      "countTask": {
       "heading": "Step 2: Count the possibilities",
       "prompt": "If every ticket has one ride, one snack and one special guest, how many different tickets could you make?",
       "answer": 27
      },
-     "activityHints": [
-      "Imagine choosing the same ride every time. How many different tickets could you make with that ride?",
-      "Now think about how many ride choices there are. Each ride has the same number of possible snack-and-guest combinations."
-     ],
-     "neutralAfter": "Oliver has a wonderful new carnival day to look forward to.",
-     "activityVersion": "reflection-a|6:friendship",
-     "fixed": true
+     "neutralAfter": "Oliver has a wonderful new day to look forward to.",
+     "activityVersion": "batch2-friendship-v1"
     },
-    "after": "Oliver has a wonderful new carnival day to look forward to.",
     "generator": {
      "fixed": true
     }
@@ -4183,99 +4548,390 @@
  },
  {
   "id": 7,
+  "version": 2,
   "rating": "Expert 🔥",
   "title": "The Mystery Mansion",
-  "subtitle": "A diamond, a detective, and unlimited tuna.",
+  "subtitle": "A missing diamond and a hundred-year secret.",
   "icon": "🔎",
   "color": "#527745",
   "guide": "Detective Whiskers",
-  "ending": "Madame Sparkle stole the diamond to save everyone from a curse. Pedestal A breaks it! The mansion becomes a magical hotel; Whiskers is paid unlimited tuna.",
+  "storySequence": true,
+  "ending": "The guardian of Blackwood Mansion bows. “You broke a hundred-year curse—and discovered why the diamond was taken.”\n\nThe mansion becomes a magical hotel. You may stay free whenever you visit. Madame Sparkle becomes its magician, and Detective Whiskers becomes head of security. His salary? Unlimited tuna!\n\nMASTER DETECTIVES! SUPREME LEGENDARY ADVENTURERS!\n\nWhiskers puts on his security badge, then sniffs the kitchen. “My first investigation: who ate my tuna?” He looks down at his own whiskers. “Oh.”",
   "scenes": [
+   {
+    "id": "memory",
+    "title": "The missing Diamond of Destiny",
+    "story": "At Blackwood Mansion, the famous $100 million Diamond of Destiny has vanished! A talking cat in a detective hat opens the door. “Detective Whiskers, at your service.”\n\nFive suspects were inside. Before entering the crime scene, train your detective memory with his evidence tray.",
+    "after": "Whiskers nods. “Excellent memory! You’ll need it. The thief left more than one clue.” A strange mark beside the bookshelf catches your eye.",
+    "puzzle": {
+     "type": "memory",
+     "prompt": "Study these 5 objects. Hide them, then tap the objects in their original order. You may look again at any time.",
+     "activityHints": [
+      "Make a funny little story that links the objects.",
+      "Try remembering them in groups, then join the groups in order."
+     ],
+     "fixed": true,
+     "items": [
+      "key",
+      "glove",
+      "bell",
+      "feather",
+      "ribbon"
+     ],
+     "answer": [
+      "key",
+      "glove",
+      "bell",
+      "feather",
+      "ribbon"
+     ],
+     "options": [
+      "bell",
+      "feather",
+      "glove",
+      "key",
+      "ribbon"
+     ]
+    },
+    "generator": {
+     "fixed": true,
+     "variants": [
+      {
+       "type": "memory",
+       "prompt": "Study these 5 objects. Hide them, then tap the objects in their original order. You may look again at any time.",
+       "activityHints": [
+        "Make a funny little story that links the objects.",
+        "Try remembering them in groups, then join the groups in order."
+       ],
+       "fixed": true,
+       "items": [
+        "coin",
+        "hat",
+        "lantern",
+        "shell",
+        "book"
+       ],
+       "answer": [
+        "coin",
+        "hat",
+        "lantern",
+        "shell",
+        "book"
+       ],
+       "options": [
+        "book",
+        "coin",
+        "hat",
+        "lantern",
+        "shell"
+       ]
+      },
+      {
+       "type": "memory",
+       "prompt": "Study these 5 objects. Hide them, then tap the objects in their original order. You may look again at any time.",
+       "activityHints": [
+        "Make a funny little story that links the objects.",
+        "Try remembering them in groups, then join the groups in order."
+       ],
+       "fixed": true,
+       "items": [
+        "button",
+        "leaf",
+        "ring",
+        "spoon",
+        "clock"
+       ],
+       "answer": [
+        "button",
+        "leaf",
+        "ring",
+        "spoon",
+        "clock"
+       ],
+       "options": [
+        "button",
+        "clock",
+        "leaf",
+        "ring",
+        "spoon"
+       ]
+      },
+      {
+       "type": "memory",
+       "prompt": "Study these 5 objects. Hide them, then tap the objects in their original order. You may look again at any time.",
+       "activityHints": [
+        "Make a funny little story that links the objects.",
+        "Try remembering them in groups, then join the groups in order."
+       ],
+       "fixed": true,
+       "items": [
+        "star",
+        "cup",
+        "scarf",
+        "rose",
+        "envelope"
+       ],
+       "answer": [
+        "star",
+        "cup",
+        "scarf",
+        "rose",
+        "envelope"
+       ],
+       "options": [
+        "cup",
+        "envelope",
+        "rose",
+        "scarf",
+        "star"
+       ]
+      }
+     ]
+    }
+   },
    {
     "id": "books",
     "title": "The secret bookshelf",
-    "story": "Whiskers taps a note with one neat paw.",
+    "story": "A library shelf hides a door. Four books carry tiny digits. A note tells you to arrange the books by height.",
+    "after": "The shelf slides open: secret room 1 of 3. Inside is a silver-star glove caught on a hidden latch. Whiskers puts it in the evidence bag.",
     "puzzle": {
      "type": "code",
-     "prompt": "The shelves are marked 0, 8, 1, 5, in that order. Type all four digits, including the zero.",
-     "answer": "0815"
-    },
-    "after": "A secret room slides open.",
-    "generator": {
-     "base": {
-      "kind": "zero-code",
-      "namespace": "7:0",
-      "guide": "Detective Whiskers",
-      "instructionSequence": false
-     },
-     "solo": {},
-     "variation": {
-      "family": "variety",
-      "kind": "books",
-      "namespace": "7:books",
-      "tier": "Expert",
-      "level": 2
-     },
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "7:books",
-      "tier": "Expert",
-      "guide": "Detective Whiskers"
+     "prompt": "Arrange the books from shortest to tallest in your head. Read their spine digits in that order to open the bookshelf. Keep any zero.",
+     "activityHints": [
+      "Start with the book with the smallest height.",
+      "Read the spine digits only after you have worked out the height order."
+     ],
+     "fixed": true,
+     "answer": "0815",
+     "clueTable": {
+      "caption": "Books on the shelf",
+      "headers": [
+       "Book",
+       "Height",
+       "Spine digit"
+      ],
+      "rows": [
+       [
+        "Blue",
+        "20 cm",
+        "1"
+       ],
+       [
+        "Green",
+        "12 cm",
+        "0"
+       ],
+       [
+        "Purple",
+        "24 cm",
+        "5"
+       ],
+       [
+        "Red",
+        "16 cm",
+        "8"
+       ]
+      ]
      }
+    },
+    "generator": {
+     "fixed": true,
+     "variants": [
+      {
+       "type": "code",
+       "prompt": "Arrange the books from shortest to tallest in your head. Read their spine digits in that order to open the bookshelf. Keep any zero.",
+       "activityHints": [
+        "Start with the book with the smallest height.",
+        "Read the spine digits only after you have worked out the height order."
+       ],
+       "fixed": true,
+       "answer": "3072",
+       "clueTable": {
+        "caption": "Books on the shelf",
+        "headers": [
+         "Book",
+         "Height",
+         "Spine digit"
+        ],
+        "rows": [
+         [
+          "Blue",
+          "20 cm",
+          "7"
+         ],
+         [
+          "Green",
+          "12 cm",
+          "3"
+         ],
+         [
+          "Purple",
+          "24 cm",
+          "2"
+         ],
+         [
+          "Red",
+          "16 cm",
+          "0"
+         ]
+        ]
+       }
+      },
+      {
+       "type": "code",
+       "prompt": "Arrange the books from shortest to tallest in your head. Read their spine digits in that order to open the bookshelf. Keep any zero.",
+       "activityHints": [
+        "Start with the book with the smallest height.",
+        "Read the spine digits only after you have worked out the height order."
+       ],
+       "fixed": true,
+       "answer": "4196",
+       "clueTable": {
+        "caption": "Books on the shelf",
+        "headers": [
+         "Book",
+         "Height",
+         "Spine digit"
+        ],
+        "rows": [
+         [
+          "Blue",
+          "20 cm",
+          "9"
+         ],
+         [
+          "Green",
+          "12 cm",
+          "4"
+         ],
+         [
+          "Purple",
+          "24 cm",
+          "6"
+         ],
+         [
+          "Red",
+          "16 cm",
+          "1"
+         ]
+        ]
+       }
+      },
+      {
+       "type": "code",
+       "prompt": "Arrange the books from shortest to tallest in your head. Read their spine digits in that order to open the bookshelf. Keep any zero.",
+       "activityHints": [
+        "Start with the book with the smallest height.",
+        "Read the spine digits only after you have worked out the height order."
+       ],
+       "fixed": true,
+       "answer": "0628",
+       "clueTable": {
+        "caption": "Books on the shelf",
+        "headers": [
+         "Book",
+         "Height",
+         "Spine digit"
+        ],
+        "rows": [
+         [
+          "Blue",
+          "20 cm",
+          "2"
+         ],
+         [
+          "Green",
+          "12 cm",
+          "0"
+         ],
+         [
+          "Purple",
+          "24 cm",
+          "8"
+         ],
+         [
+          "Red",
+          "16 cm",
+          "6"
+         ]
+        ]
+       }
+      }
+     ]
     }
    },
    {
     "id": "cupcakes",
-    "title": "Seven cupcake clues",
-    "story": "Each box lists its weight. The odd cupcake is the only one heavier than 10 grams.",
+    "title": "The cupcake clue",
+    "story": "Behind the bookshelf, a kitchen passage leads to eight identical-looking cupcake boxes. One is heavier because a small brass key is inside.\n\n“Not a taste test,” Whiskers tells himself.",
+    "after": "You find the brass key. It opens secret room 2 of 3. On the dusty floor is a star-shaped shoe print.",
     "puzzle": {
-     "type": "choice",
-     "prompt": "Boxes 1–6: 10 g each. Box 7: 12 g. Box 8: 10 g. Which box is heavier?",
-     "options": [
-      "1",
-      "4",
-      "7",
-      "8"
+     "type": "escape-balance",
+     "prompt": "Exactly one of these eight cupcake boxes is heavier. Use the balance scale (at most three weighings) to prove which one it is. Then enter its box number.",
+     "activityHints": [
+      "Weigh equal-sized groups. A balanced scale also tells you something.",
+      "Keep track of which boxes could still be heavier, then separate them with another weighing."
      ],
-     "answers": [
-      "7"
-     ]
+     "fixed": true,
+     "boxes": 8,
+     "heavy": 7,
+     "varietyVersion": "batch2-balance-v1"
     },
-    "after": "Clue seven is a tiny silver star.",
     "generator": {
-     "base": {
-      "kind": "cupcakes",
-      "namespace": "7:1",
-      "guide": "Detective Whiskers",
-      "instructionSequence": false
-     },
-     "solo": {},
-     "variation": {
-      "family": "escape",
-      "target": [
-       "balance"
-      ],
-      "namespace": "7:cupcakes",
-      "tier": "Expert",
-      "level": 2
-     },
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "7:cupcakes",
-      "tier": "Expert",
-      "guide": "Detective Whiskers"
-     }
+     "fixed": true,
+     "variants": [
+      {
+       "type": "escape-balance",
+       "prompt": "Exactly one of these eight cupcake boxes is heavier. Use the balance scale (at most three weighings) to prove which one it is. Then enter its box number.",
+       "activityHints": [
+        "Weigh equal-sized groups. A balanced scale also tells you something.",
+        "Keep track of which boxes could still be heavier, then separate them with another weighing."
+       ],
+       "fixed": true,
+       "boxes": 8,
+       "heavy": 2,
+       "varietyVersion": "batch2-balance-v1"
+      },
+      {
+       "type": "escape-balance",
+       "prompt": "Exactly one of these eight cupcake boxes is heavier. Use the balance scale (at most three weighings) to prove which one it is. Then enter its box number.",
+       "activityHints": [
+        "Weigh equal-sized groups. A balanced scale also tells you something.",
+        "Keep track of which boxes could still be heavier, then separate them with another weighing."
+       ],
+       "fixed": true,
+       "boxes": 8,
+       "heavy": 5,
+       "varietyVersion": "batch2-balance-v1"
+      },
+      {
+       "type": "escape-balance",
+       "prompt": "Exactly one of these eight cupcake boxes is heavier. Use the balance scale (at most three weighings) to prove which one it is. Then enter its box number.",
+       "activityHints": [
+        "Weigh equal-sized groups. A balanced scale also tells you something.",
+        "Keep track of which boxes could still be heavier, then separate them with another weighing."
+       ],
+       "fixed": true,
+       "boxes": 8,
+       "heavy": 8,
+       "varietyVersion": "batch2-balance-v1"
+      }
+     ]
     }
    },
    {
     "id": "laser",
-    "title": "The light maze",
-    "story": "The old maze had a broken route. Whiskers has repaired it. These lights only tickle!",
+    "title": "The repaired light maze",
+    "story": "The passage is protected by a maze of magical light beams. Whiskers spots a broken tile and repairs it before you begin.\n\n“Now there really is a way through.”",
+    "after": "You reach the marker and enter secret room 3 of 3: the music room. The diamond is not here, but someone has left a message on the piano.",
     "puzzle": {
      "type": "maze",
-     "prompt": "Guide Whiskers from the paw to the diamond. Walls are marked with ×. Use the direction buttons or arrow keys.",
+     "prompt": "Guide Whiskers from the paw to the diamond marker. The marked squares are walls. Use the direction buttons, then check your destination.",
+     "activityHints": [
+      "Plan your path around the walls before moving.",
+      "Look for an open corridor leading toward the bottom-right corner."
+     ],
+     "fixed": true,
      "width": 5,
      "height": 5,
      "start": [
@@ -4288,11 +4944,11 @@
      ],
      "walls": [
       [
-       1,
-       1
+       4,
+       0
       ],
       [
-       2,
+       1,
        1
       ],
       [
@@ -4300,51 +4956,212 @@
        1
       ],
       [
+       4,
+       1
+      ],
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       0,
+       3
+      ],
+      [
        1,
        3
       ],
       [
+       0,
+       4
+      ],
+      [
+       1,
+       4
+      ],
+      [
        2,
-       3
+       4
       ],
       [
        3,
-       3
+       4
       ]
      ]
     },
-    "after": "Eight moves bring Whiskers to the diamond.",
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "7:2",
-      "guide": "Detective Whiskers",
-      "instructionSequence": false
-     },
-     "solo": {},
-     "variation": {
-      "family": "variety",
-      "kind": "path",
-      "namespace": "7:laser",
-      "tier": "Expert",
-      "level": 2
-     },
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "7:laser",
-      "tier": "Expert",
-      "guide": "Detective Whiskers"
-     }
+     "fixed": true,
+     "variants": [
+      {
+       "type": "maze",
+       "prompt": "Guide Whiskers from the paw to the diamond marker. The marked squares are walls. Use the direction buttons, then check your destination.",
+       "activityHints": [
+        "Plan your path around the walls before moving.",
+        "Look for an open corridor leading toward the bottom-right corner."
+       ],
+       "fixed": true,
+       "width": 5,
+       "height": 5,
+       "start": [
+        0,
+        0
+       ],
+       "end": [
+        4,
+        4
+       ],
+       "walls": [
+        [
+         2,
+         0
+        ],
+        [
+         3,
+         0
+        ],
+        [
+         4,
+         0
+        ],
+        [
+         2,
+         1
+        ],
+        [
+         3,
+         1
+        ],
+        [
+         0,
+         2
+        ],
+        [
+         4,
+         2
+        ],
+        [
+         1,
+         3
+        ],
+        [
+         2,
+         3
+        ],
+        [
+         4,
+         3
+        ],
+        [
+         0,
+         4
+        ],
+        [
+         1,
+         4
+        ],
+        [
+         2,
+         4
+        ]
+       ]
+      },
+      {
+       "type": "maze",
+       "prompt": "Guide Whiskers from the paw to the diamond marker. The marked squares are walls. Use the direction buttons, then check your destination.",
+       "activityHints": [
+        "Plan your path around the walls before moving.",
+        "Look for an open corridor leading toward the bottom-right corner."
+       ],
+       "fixed": true,
+       "width": 5,
+       "height": 5,
+       "start": [
+        0,
+        0
+       ],
+       "end": [
+        4,
+        4
+       ],
+       "walls": [
+        [
+         3,
+         0
+        ],
+        [
+         4,
+         0
+        ],
+        [
+         0,
+         1
+        ],
+        [
+         2,
+         1
+        ],
+        [
+         3,
+         1
+        ],
+        [
+         4,
+         1
+        ],
+        [
+         0,
+         2
+        ],
+        [
+         1,
+         3
+        ],
+        [
+         2,
+         3
+        ],
+        [
+         0,
+         4
+        ],
+        [
+         1,
+         4
+        ],
+        [
+         2,
+         4
+        ],
+        [
+         3,
+         4
+        ]
+       ]
+      }
+     ]
     }
    },
    {
     "id": "piano",
     "title": "The colorful piano",
-    "story": "Read the note, then play its words in order. The melody goes forward and back.",
+    "story": "Five colored notes glow on the piano. The message says the melody must return the way it came.\n\nWhiskers tries to play with his tail. It sounds like a sneezing elephant.",
+    "after": "A secret compartment opens. Inside is a torn signed letter. Put the letter with the glove, the footprint and your other evidence.",
     "puzzle": {
      "type": "sequence",
-     "prompt": "Red, Green, Blue, Purple, Yellow, Yellow, Purple, Blue, Green, Red. Type that melody.",
+     "prompt": "Play ten notes. The first five follow the music card; the last five retrace them backward, including the middle note again.",
+     "activityHints": [
+      "Play the first five notes in order.",
+      "For the return journey, begin with the fifth note again, then work backward."
+     ],
+     "fixed": true,
      "answer": [
       "Red",
       "Green",
@@ -4356,82 +5173,322 @@
       "Blue",
       "Green",
       "Red"
-     ]
+     ],
+     "options": [
+      "Red",
+      "Green",
+      "Blue",
+      "Purple",
+      "Yellow"
+     ],
+     "factClues": [
+      "First half: Red → Green → Blue → Purple → Yellow",
+      "The second half is the exact reverse of the first."
+     ],
+     "optionLabels": {
+      "Red": "🔴 Red",
+      "Green": "🟢 Green",
+      "Blue": "🔵 Blue",
+      "Purple": "🟣 Purple",
+      "Yellow": "🟡 Yellow"
+     },
+     "sequenceVersion": "batch2-piano-v1"
     },
-    "after": "A compartment reveals a signed letter.",
     "generator": {
-     "base": {
-      "kind": "melody",
-      "namespace": "7:3",
-      "guide": "Detective Whiskers",
-      "instructionSequence": false
-     },
-     "solo": {},
-     "variation": {
-      "family": "variety",
-      "kind": "tiles",
-      "namespace": "7:piano",
-      "tier": "Expert",
-      "level": 2
-     },
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "7:piano",
-      "tier": "Expert",
-      "guide": "Detective Whiskers"
-     }
+     "fixed": true,
+     "variants": [
+      {
+       "type": "sequence",
+       "prompt": "Play ten notes. The first five follow the music card; the last five retrace them backward, including the middle note again.",
+       "activityHints": [
+        "Play the first five notes in order.",
+        "For the return journey, begin with the fifth note again, then work backward."
+       ],
+       "fixed": true,
+       "answer": [
+        "Blue",
+        "Yellow",
+        "Red",
+        "Green",
+        "Purple",
+        "Purple",
+        "Green",
+        "Red",
+        "Yellow",
+        "Blue"
+       ],
+       "options": [
+        "Red",
+        "Green",
+        "Blue",
+        "Purple",
+        "Yellow"
+       ],
+       "factClues": [
+        "First half: Blue → Yellow → Red → Green → Purple",
+        "The second half is the exact reverse of the first."
+       ],
+       "optionLabels": {
+        "Red": "🔴 Red",
+        "Green": "🟢 Green",
+        "Blue": "🔵 Blue",
+        "Purple": "🟣 Purple",
+        "Yellow": "🟡 Yellow"
+       },
+       "sequenceVersion": "batch2-piano-v1"
+      },
+      {
+       "type": "sequence",
+       "prompt": "Play ten notes. The first five follow the music card; the last five retrace them backward, including the middle note again.",
+       "activityHints": [
+        "Play the first five notes in order.",
+        "For the return journey, begin with the fifth note again, then work backward."
+       ],
+       "fixed": true,
+       "answer": [
+        "Purple",
+        "Red",
+        "Yellow",
+        "Blue",
+        "Green",
+        "Green",
+        "Blue",
+        "Yellow",
+        "Red",
+        "Purple"
+       ],
+       "options": [
+        "Red",
+        "Green",
+        "Blue",
+        "Purple",
+        "Yellow"
+       ],
+       "factClues": [
+        "First half: Purple → Red → Yellow → Blue → Green",
+        "The second half is the exact reverse of the first."
+       ],
+       "optionLabels": {
+        "Red": "🔴 Red",
+        "Green": "🟢 Green",
+        "Blue": "🔵 Blue",
+        "Purple": "🟣 Purple",
+        "Yellow": "🟡 Yellow"
+       },
+       "sequenceVersion": "batch2-piano-v1"
+      },
+      {
+       "type": "sequence",
+       "prompt": "Play ten notes. The first five follow the music card; the last five retrace them backward, including the middle note again.",
+       "activityHints": [
+        "Play the first five notes in order.",
+        "For the return journey, begin with the fifth note again, then work backward."
+       ],
+       "fixed": true,
+       "answer": [
+        "Yellow",
+        "Green",
+        "Purple",
+        "Red",
+        "Blue",
+        "Blue",
+        "Red",
+        "Purple",
+        "Green",
+        "Yellow"
+       ],
+       "options": [
+        "Red",
+        "Green",
+        "Blue",
+        "Purple",
+        "Yellow"
+       ],
+       "factClues": [
+        "First half: Yellow → Green → Purple → Red → Blue",
+        "The second half is the exact reverse of the first."
+       ],
+       "optionLabels": {
+        "Red": "🔴 Red",
+        "Green": "🟢 Green",
+        "Blue": "🔵 Blue",
+        "Purple": "🟣 Purple",
+        "Yellow": "🟡 Yellow"
+       },
+       "sequenceVersion": "batch2-piano-v1"
+      }
+     ]
     }
    },
    {
     "id": "accuse",
-    "title": "The kind-hearted thief",
-    "story": "You found a silver-star glove, a star-shaped footprint, and a letter signed “Madame Sparkle.” Mr Stone wears plain gloves. Lady Fern wears leaf shoes.",
+    "title": "The ten pieces of evidence",
+    "story": "You gather the ten evidence cards, including the five suspects’ descriptions. Whiskers spreads them on a table. “A good detective needs more than a guess.”",
+    "after": "Madame Sparkle lowers her head. “Yes, I took it. But not for money! Every hundred years, the diamond awakens a curse. I was trying to save everyone.”\n\nShe leads you to the diamond and a broken painting. “Help me find the safe pedestal.”",
     "puzzle": {
-     "type": "choice",
-     "prompt": "Who took the diamond?",
-     "options": [
-      "Mr Stone",
-      "Lady Fern",
-      "Madame Sparkle"
+     "type": "inspection",
+     "fixed": true,
+     "prompt": "Inspect the evidence and all five suspects. Who fits all three clues found along the escape route? Which clue rules out Mr Stone?",
+     "displayMode": "single",
+     "objects": [
+      {
+       "id": "glove",
+       "label": "Lost glove",
+       "icon": "🧤",
+       "text": "A silver-star glove was snagged on the hidden latch of the escape passage."
+      },
+      {
+       "id": "footprint",
+       "label": "Dusty footprint",
+       "icon": "👣",
+       "text": "A star-shaped shoe print leads away from the case."
+      },
+      {
+       "id": "letter",
+       "label": "Torn letter",
+       "icon": "✉️",
+       "text": "“I must move the diamond before midnight. Nobody must be hurt.” Signed M.S."
+      },
+      {
+       "id": "clock",
+       "label": "Stopped clock",
+       "icon": "🕰️",
+       "text": "The clock stopped just before midnight. The theft was recent."
+      },
+      {
+       "id": "case",
+       "label": "Diamond case",
+       "icon": "💎",
+       "text": "The lock is intact. Someone used a secret entrance rather than breaking the glass."
+      },
+      {
+       "id": "sparkle",
+       "label": "Madame Sparkle",
+       "icon": "🎩",
+       "text": "Silver-star gloves; star-shaped shoe soles; initials M.S."
+      },
+      {
+       "id": "stone",
+       "label": "Mr Stone",
+       "icon": "🧥",
+       "text": "Silver-star gloves; square shoe soles; initials M.S."
+      },
+      {
+       "id": "fern",
+       "label": "Lady Fern",
+       "icon": "🌿",
+       "text": "Silver-star gloves; leaf-shaped shoe soles; initials L.F."
+      },
+      {
+       "id": "comet",
+       "label": "Lord Comet",
+       "icon": "☄️",
+       "text": "Plain gloves; star-shaped shoe soles; initials L.C."
+      },
+      {
+       "id": "plum",
+       "label": "Chef Plum",
+       "icon": "🧁",
+       "text": "Plain gloves; round shoe soles; initials C.P."
+      }
      ],
-     "answers": [
-      "Madame Sparkle"
+     "fields": [
+      {
+       "id": "suspect",
+       "label": "Who took the diamond?",
+       "kind": "choice",
+       "options": [
+        {
+         "id": "sparkle",
+         "label": "Madame Sparkle",
+         "icon": "🎩"
+        },
+        {
+         "id": "stone",
+         "label": "Mr Stone",
+         "icon": "🧥"
+        },
+        {
+         "id": "fern",
+         "label": "Lady Fern",
+         "icon": "🌿"
+        },
+        {
+         "id": "comet",
+         "label": "Lord Comet",
+         "icon": "☄️"
+        },
+        {
+         "id": "plum",
+         "label": "Chef Plum",
+         "icon": "🧁"
+        }
+       ]
+      },
+      {
+       "id": "proof",
+       "label": "Which clue rules out Mr Stone?",
+       "kind": "choice",
+       "options": [
+        {
+         "id": "glove",
+         "label": "Silver-star glove",
+         "icon": "🧤"
+        },
+        {
+         "id": "footprint",
+         "label": "Star-shaped footprint",
+         "icon": "👣"
+        },
+        {
+         "id": "letter",
+         "label": "Signed letter",
+         "icon": "✉️"
+        }
+       ]
+      }
+     ],
+     "answer": {
+      "suspect": "sparkle",
+      "proof": "footprint"
+     },
+     "hints": [
+      "Compare the glove, footprint and initials with each suspect. Do not rely on only one clue.",
+      "Two suspects have the right initials and gloves. Compare their shoe soles."
+     ],
+     "reveal": [
+      {
+       "icon": "🧤",
+       "text": "The glove snagged on the latch as the thief hurried through the passage."
+      },
+      {
+       "icon": "👣",
+       "text": "The star-shaped footprint marked the escape route."
+      },
+      {
+       "icon": "✉️",
+       "text": "The signed letter explained that the thief wanted to prevent harm."
+      }
      ]
     },
-    "after": "Sparkle explains that the diamond holds a curse.",
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "7:4",
-      "guide": "Detective Whiskers",
-      "instructionSequence": false
-     },
-     "solo": {},
-     "variation": {
-      "family": "reasoning",
-      "kind": "suspects",
-      "namespace": "7:accuse",
-      "tier": "Expert",
-      "level": 2
-     },
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "7:accuse",
-      "tier": "Expert",
-      "guide": "Detective Whiskers"
-     }
+     "fixed": true
     }
    },
    {
     "id": "pedestal",
     "title": "The Hidden Painting",
-    "story": "Madame Sparkle cannot remember which pedestal breaks the curse. Her painting names it—but the picture has fallen into six fragments.\n\nWhiskers puts down his tuna fork. “Art first. Lunch immediately afterwards.”",
+    "story": "Three pedestals wait in the guardian’s hall. Madame Sparkle’s painting shows which one can break the curse, but it has fallen into six fragments.\n\n“Art first,” says Whiskers. “Lunch immediately afterwards.”",
+    "after": "You place the diamond on Pedestal A. A bright light washes over the mansion. The guardian wakes, and the curse is broken!",
     "puzzle": {
      "type": "fragment-assembly",
-     "fixed": true,
      "prompt": "Rebuild Madame Sparkle’s painting. Its hidden letter identifies the curse-breaking pedestal. Then choose that pedestal.",
+     "activityHints": [
+      "Start with frame edges and the curtains.",
+      "Look for parts of the picture that continue across a cut.",
+      "Read the mark in the rebuilt painting before choosing a pedestal."
+     ],
+     "fixed": true,
      "columns": 3,
      "rows": 2,
      "tileSize": 8,
@@ -4573,14 +5630,8 @@
       "f": "#94704e",
       "m": "#eecb58",
       "i": "#203845"
-     },
-     "activityHints": [
-      "Start with frame edges and the curtains.",
-      "Look for parts of the picture that continue across a cut.",
-      "Read the mark in the rebuilt painting before choosing a pedestal."
-     ]
+     }
     },
-    "after": "The diamond flashes on the named pedestal. The curse breaks, and the guardian opens a magical hotel.",
     "generator": {
      "fixed": true
     },
@@ -4589,53 +5640,24 @@
    {
     "id": "charades",
     "title": "The hotel opening",
-    "story": "Whiskers has ordered a tuna cake. Everyone gets to be part of the celebration.",
+    "story": "The guardian invites everyone to celebrate. Madame Sparkle pulls a rabbit out of a teacup. Whiskers has ordered a giant tuna cake.",
+    "after": "Everyone laughs and cheers. The first guests arrive at the new hotel.",
     "puzzle": {
      "type": "physical",
-     "prompt": "Take turns acting like an animal.",
+     "prompt": "Celebrate with animal charades.",
+     "activityHints": [
+      "Take turns and help one another.",
+      "A seated gesture, drawing or pretend teammate works too."
+     ],
+     "fixed": true,
      "tasks": [
-      "Everyone acts or describes an animal. Solo: try two.",
+      "Each adventurer acts out an animal without saying its name. Solo: act out two animals or draw them.",
+      "Let the other adventurers guess each animal.",
       "Give every performer a cheer."
      ]
     },
-    "after": "You are Supreme Legendary Adventurers!",
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "7:6",
-      "guide": "Detective Whiskers",
-      "instructionSequence": false
-     },
-     "solo": {
-      "namespace": "7:charades",
-      "kind": "poses",
-      "pool": [
-       "cat",
-       "owl",
-       "crab",
-       "butterfly"
-      ]
-     },
-     "variation": {
-      "family": "variety",
-      "kind": "letter",
-      "letters": [
-       "M",
-       "X",
-       "K"
-      ],
-      "onlyPoses": true,
-      "namespace": "7:charades",
-      "tier": "Expert",
-      "level": 2
-     },
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "7:charades",
-      "tier": "Expert",
-      "guide": "Detective Whiskers"
-     }
+     "fixed": true
     }
    }
   ]
@@ -5020,21 +6042,30 @@
  },
  {
   "id": 8,
+  "version": 2,
   "rating": "Legendary 🔥🔥",
   "title": "The School of Forbidden Magic",
-  "subtitle": "Save a school full of magical secrets.",
+  "subtitle": "Thirty students, twelve spells, one forbidden secret.",
   "icon": "🐉",
   "color": "#6450ae",
   "guide": "Professor Pickles",
-  "ending": "All 30 students, all 12 spells and the headmaster are safe.\n\nAt graduation, Pickles receives a diploma. His hat receives one too.\n\nIt graduates in Running Away.",
+  "storySequence": true,
+  "milestoneSummary": "academy",
+  "ending": "All thirty students are safe, all twelve spells are restored, and the headmaster is back. The forbidden thirteenth spell has become a promise: magic works best when it is shared.\n\nAt graduation, the headmaster names you the Legendary Magicians of Moonstone Academy. Professor Pickles gets a diploma. His hat gets one too.\n\nIt graduates in Running Away.\n\nPickles sighs. “At least SOMEBODY finished their homework.” The hat bows, puts on its tiny shoes and runs off again!",
   "scenes": [
    {
     "id": "wand",
     "title": "Welcome to Moonstone Academy",
-    "story": "Professor Pickles, a tiny purple dragon in glasses, lands on a magical toothbrush. “My homework turned into a frog!”",
+    "story": "Once every hundred years, Moonstone Academy appears. Tonight its headmaster has vanished, twelve spells have been stolen, and thirty students have been transformed. Four forbidden classrooms are sealed.\n\nA tiny purple dragon with glasses lands on a magical toothbrush. “Professor Pickles! My homework turned into a frog!”\n\nChoose your wand. Every wand can learn all six abilities.",
+    "after": "Your wand glows with Forest magic. Pickles points to the garden fountain. “First classroom! Try not to turn me into a pickle.”",
     "puzzle": {
      "type": "choice",
-     "prompt": "Choose any wand. Every wand belongs on this team.",
+     "prompt": "Choose any wand. Every wand belongs on the team.",
+     "activityHints": [
+      "Choose the kind of magic you like best.",
+      "Any wand can learn the other abilities as you progress."
+     ],
+     "fixed": true,
      "options": [
       "Phoenix",
       "Frost",
@@ -5052,33 +6083,24 @@
       "Crystal"
      ]
     },
-    "after": "Your wand glows. Pickles points toward the garden.",
-    "wand": true,
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "8:0",
-      "guide": "Professor Pickles",
-      "instructionSequence": false
-     },
-     "solo": {},
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "8:wand",
-      "tier": "Legendary",
-      "guide": "Professor Pickles"
-     }
-    }
+     "fixed": true
+    },
+    "wand": true
    },
    {
     "id": "square",
     "title": "The fountain room",
-    "story": "Six students are trapped in flower bubbles. A square of numbers can free them.",
+    "story": "Behind the garden fountain, six students float inside flower bubbles. A magic square controls the first classroom’s lock.",
+    "after": "The fountain opens. Six students are safe! Forest magic awakens Blooming Blossom and Healing Harmony. Pickles follows a trail of bubbles.",
     "puzzle": {
      "type": "grid",
-     "prompt": "Use each digit 1–9 once. Every row, column, and diagonal must add to 15.",
+     "prompt": "Use each digit 1–9 once. Every row, column and diagonal must add to 15.",
+     "activityHints": [
+      "The center belongs to 5.",
+      "Numbers opposite each other across the center must add to 10."
+     ],
+     "fixed": true,
      "answer": [
       8,
       1,
@@ -5091,84 +6113,70 @@
       2
      ]
     },
-    "after": "Six students are free! Learn Blooming Blossom and Healing Harmony.",
+    "generator": {
+     "fixed": true
+    },
     "students": 6,
     "ability": "Forest",
     "spells": [
      "Blooming Blossom",
      "Healing Harmony"
-    ],
-    "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "8:1",
-      "guide": "Professor Pickles",
-      "instructionSequence": false
-     },
-     "solo": {},
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "8:square",
-      "tier": "Legendary",
-      "guide": "Professor Pickles"
-     }
-    }
+    ]
    },
    {
     "id": "jug",
     "title": "The bubble laboratory",
-    "story": "Four students are trapped behind a bubble wall! Pickles has 8 L of bubble-breaking potion and containers holding 8 L, 5 L and 3 L.\n\nSplit the potion equally between A and B, leaving C empty. No potion may be added or discarded.",
+    "story": "Four students are trapped inside giant bubbles. Pickles finds two measuring jugs. The bubble-breaking spell needs exactly four litres.",
+    "after": "POP! Four more students are free. Learn Frost, Frozen Fortress and Bubble Breaker. Pickles sneezes a tiny snowflake.",
     "puzzle": {
      "type": "jug",
+     "prompt": "Measure exactly 4 L in jug A (5 L) using jug B (3 L). You may fill, empty or pour between jugs. A pour stops when the source is empty or the other jug is full.",
+     "activityHints": [
+      "Use the 3 L jug to create a leftover in the 5 L jug.",
+      "After getting 2 L into the small jug, think how much more it can hold."
+     ],
      "fixed": true,
      "capacities": [
-      8,
       5,
       3
      ],
      "initial": [
-      8,
       0,
       0
      ],
      "operations": [
+      "fill",
+      "empty",
       "pour"
      ],
      "goal": {
-      "amounts": [
-       4,
-       4,
-       0
-      ]
-     },
-     "prompt": "Pour between the containers until A holds 4 L, B holds 4 L and C is empty. Each pour continues until the source is empty or the destination is full.",
-     "activityHints": [
-      "You must keep all eight litres. Use the empty containers as measuring tools.",
-      "Notice which smaller leftovers a full pour creates.",
-      "Work toward one four-litre portion while keeping track of where the remaining potion goes."
-     ]
+      "container": 0,
+      "amount": 4
+     }
     },
-    "after": "Four more students are safe. Learn Frozen Fortress and Bubble Breaker.",
+    "generator": {
+     "fixed": true
+    },
     "students": 4,
     "ability": "Frost",
     "spells": [
      "Frozen Fortress",
      "Bubble Breaker"
-    ],
-    "generator": {
-     "fixed": true
-    },
-    "stateVersion": 2
+    ]
    },
    {
     "id": "circuit",
     "title": "The lightning classroom",
-    "story": "Pickles’ six tails are full of static! Fix the classroom’s repaired circuit to free five students.",
+    "story": "The second forbidden classroom is dark. Pickles’ six tails are full of static.\n\nHe notices tile 6 is broken and casts a repair spell. It is now a working corner tile. Connect the circuit to switch on the classroom.",
+    "after": "The circuit lights up! Five students are safe. Learn Thunder, Lightning Strike and Speed of Thunder. Pickles’ hair stands straight up.",
     "puzzle": {
      "type": "rotation",
-     "prompt": "Turn each tile to connect IN at the left of tile 1 to OUT at the right of tile 9. Paths must touch on both sides. Tap a tile to rotate it clockwise.",
+     "prompt": "Rotate each tile to connect IN at the left of tile 1 to OUT at the right of tile 9. Paths must touch on both sides.",
+     "activityHints": [
+      "Start with the tile at IN. Find the next edge that can connect.",
+      "Trace a continuous path. The repaired corner can turn the path toward another tile."
+     ],
+     "fixed": true,
      "ports": [
       [
        1,
@@ -5217,51 +6225,42 @@
       1,
       2,
       1
-     ],
-     "answer": [
-      1,
-      0,
-      0,
-      2,
-      1,
-      2,
-      0,
-      0,
-      1
      ]
     },
-    "after": "Five students are free. Learn Lightning Strike and Speed of Thunder.",
+    "generator": {
+     "fixed": true
+    },
     "students": 5,
     "ability": "Thunder",
     "spells": [
      "Lightning Strike",
      "Speed of Thunder"
     ],
-    "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "8:3",
-      "guide": "Professor Pickles",
-      "instructionSequence": false
-     },
-     "solo": {},
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "8:circuit",
-      "tier": "Legendary",
-      "guide": "Professor Pickles"
-     }
+    "widgetCopy": {
+     "showCircuitEndpoints": true,
+     "circuitIn": "IN · tile 1",
+     "circuitOut": "OUT · tile 9",
+     "circuitOutOn": "OUT · connected"
     }
    },
    {
     "id": "owls",
     "title": "Three owls, one truth",
-    "story": "Oliver says “Bella has the key.” Bella says “I do not have the key.” Midnight says “Oliver does not have the key.” Exactly one tells the truth.",
+    "story": "The third classroom is hidden behind the library. Three owls guard its key. Pickles spots a golden feather outside the door. “A strange teacher has been here.”",
+    "after": "Oliver reveals the key. Six students emerge! Learn Moonlight, Moonlight Revelation and Illusion Breaker. You keep the golden feather as evidence.",
     "puzzle": {
      "type": "logic",
-     "prompt": "Who has the key? Only these three owls can have it.",
+     "prompt": "Exactly one owl tells the truth. Who has the key? Only these three owls can have it.",
+     "activityHints": [
+      "Oliver and Bella make opposite statements about Bella having the key. One must be true.",
+      "Now think about whether Midnight’s statement can be true as well."
+     ],
+     "fixed": true,
+     "factClues": [
+      "Oliver: “Bella has the key.”",
+      "Bella: “I do not have the key.”",
+      "Midnight: “Oliver does not have the key.”"
+     ],
      "options": [
       "Oliver",
       "Bella",
@@ -5271,95 +6270,59 @@
       "Oliver"
      ]
     },
-    "after": "Six students emerge from the library. Learn Moonlight Revelation and Illusion Breaker.",
+    "generator": {
+     "fixed": true
+    },
     "students": 6,
     "ability": "Moonlight",
     "spells": [
      "Moonlight Revelation",
      "Illusion Breaker"
-    ],
-    "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "8:4",
-      "guide": "Professor Pickles",
-      "instructionSequence": false
-     },
-     "solo": {},
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "8:owls",
-      "tier": "Legendary",
-      "guide": "Professor Pickles"
-     }
-    }
+    ]
    },
    {
     "id": "silent",
     "title": "The Silent Magicians",
-    "story": "The crystal room needs teamwork. Pickles promises not to turn anyone’s hair into marshmallows.",
+    "story": "The fourth forbidden classroom will open only for a team that can cooperate silently. Pickles promises not to turn anyone’s hair into marshmallows.",
+    "after": "The crystal door opens. Five students are free. Learn Crystal, Crystal Levitation and Shattering Curse. Twenty-six students are safe. Four are still missing.",
     "puzzle": {
      "type": "physical",
-     "prompt": "Try these together. Seated gestures, drawings, or a solo performance all count.",
+     "prompt": "Complete the Silent Magicians challenge.",
+     "activityHints": [
+      "Take turns and help one another.",
+      "A seated gesture, drawing or pretend teammate works too."
+     ],
+     "fixed": true,
      "tasks": [
-      "Arrange yourselves shortest to tallest without talking, or order pretend friends.",
-      "Make a giant M with hands, bodies, or a drawing.",
-      "Try a still pose for 20 seconds. Laughing is okay; try again if you like."
+      "Without talking, arrange yourselves from shortest to tallest. Solo: arrange three pretend friends.",
+      "Together make a giant M using hands, bodies or a drawing.",
+      "Try freezing for 20 seconds without laughing. Seated is fine. If you laugh, try again or finish with a quiet pose."
      ]
     },
-    "after": "Five students are safe. Learn Crystal Levitation and Shattering Curse.",
+    "generator": {
+     "fixed": true
+    },
     "students": 5,
     "ability": "Crystal",
     "spells": [
      "Crystal Levitation",
      "Shattering Curse"
-    ],
-    "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "8:5",
-      "guide": "Professor Pickles",
-      "instructionSequence": false
-     },
-     "solo": {
-      "namespace": "8:silent",
-      "kind": "poses",
-      "pool": [
-       "star",
-       "heart",
-       "mountain",
-       "butterfly",
-       "magician",
-       "robot"
-      ]
-     },
-     "variation": {
-      "family": "variety",
-      "kind": "balance",
-      "pose": "star",
-      "onlyPoses": true,
-      "namespace": "8:silent",
-      "tier": "Legendary",
-      "level": 3
-     },
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "8:silent",
-      "tier": "Legendary",
-      "guide": "Professor Pickles"
-     }
-    }
+    ]
    },
    {
     "id": "phoenix",
     "title": "The Phoenix gate",
-    "story": "A golden Phoenix guards four students and the last two spells. “A clever team will find my code,” it says.",
+    "story": "A golden Phoenix guards the last four students and the last two spells. “You cannot guess your way through,” it says. “Read my clues carefully.”",
+    "after": "The Phoenix spreads its wings. Four students are free! Learn Phoenix Flight and Ember Embrace. All thirty students and twelve spells are restored. But where is the headmaster?",
     "puzzle": {
      "type": "code",
-     "prompt": "The Phoenix needs a three-digit code. Digits do not repeat. Zero can come first. Each clue gives the exact number of matches; all other digits in that clue are absent.",
+     "prompt": "Find the Phoenix’s three-digit code. Digits do not repeat; zero may come first. Every clue gives exact counts of right-spot and wrong-spot matches. All other digits in that clue are absent.",
+     "activityHints": [
+      "Start with the clue that contains no correct digits. Cross them out mentally.",
+      "Compare the clues that share a digit. A digit in the wrong spot must move to another position.",
+      "Use the remaining possible digits and check every clue against your complete code."
+     ],
+     "fixed": true,
      "answer": "042",
      "clues": [
       {
@@ -5389,116 +6352,515 @@
       }
      ]
     },
-    "after": "The Phoenix spreads its wings. Four students are free! Learn Phoenix Flight and Ember Embrace.",
+    "generator": {
+     "fixed": true,
+     "variants": [
+      {
+       "type": "code",
+       "prompt": "Find the Phoenix’s three-digit code. Digits do not repeat; zero may come first. Every clue gives exact counts of right-spot and wrong-spot matches. All other digits in that clue are absent.",
+       "activityHints": [
+        "Start with the clue that contains no correct digits. Cross them out mentally.",
+        "Compare the clues that share a digit. A digit in the wrong spot must move to another position.",
+        "Use the remaining possible digits and check every clue against your complete code."
+       ],
+       "fixed": true,
+       "answer": "042",
+       "clues": [
+        {
+         "guess": "682",
+         "exact": 1,
+         "misplaced": 0
+        },
+        {
+         "guess": "634",
+         "exact": 0,
+         "misplaced": 1
+        },
+        {
+         "guess": "206",
+         "exact": 0,
+         "misplaced": 2
+        },
+        {
+         "guess": "718",
+         "exact": 0,
+         "misplaced": 0
+        },
+        {
+         "guess": "780",
+         "exact": 0,
+         "misplaced": 1
+        }
+       ]
+      },
+      {
+       "type": "code",
+       "prompt": "Find the Phoenix’s three-digit code. Digits do not repeat; zero may come first. Every clue gives exact counts of right-spot and wrong-spot matches. All other digits in that clue are absent.",
+       "activityHints": [
+        "Start with the clue that contains no correct digits. Cross them out mentally.",
+        "Compare the clues that share a digit. A digit in the wrong spot must move to another position.",
+        "Use the remaining possible digits and check every clue against your complete code."
+       ],
+       "fixed": true,
+       "answer": "204",
+       "clues": [
+        {
+         "guess": "894",
+         "exact": 1,
+         "misplaced": 0
+        },
+        {
+         "guess": "870",
+         "exact": 0,
+         "misplaced": 1
+        },
+        {
+         "guess": "428",
+         "exact": 0,
+         "misplaced": 2
+        },
+        {
+         "guess": "169",
+         "exact": 0,
+         "misplaced": 0
+        },
+        {
+         "guess": "192",
+         "exact": 0,
+         "misplaced": 1
+        }
+       ]
+      },
+      {
+       "type": "code",
+       "prompt": "Find the Phoenix’s three-digit code. Digits do not repeat; zero may come first. Every clue gives exact counts of right-spot and wrong-spot matches. All other digits in that clue are absent.",
+       "activityHints": [
+        "Start with the clue that contains no correct digits. Cross them out mentally.",
+        "Compare the clues that share a digit. A digit in the wrong spot must move to another position.",
+        "Use the remaining possible digits and check every clue against your complete code."
+       ],
+       "fixed": true,
+       "answer": "537",
+       "clues": [
+        {
+         "guess": "947",
+         "exact": 1,
+         "misplaced": 0
+        },
+        {
+         "guess": "903",
+         "exact": 0,
+         "misplaced": 1
+        },
+        {
+         "guess": "759",
+         "exact": 0,
+         "misplaced": 2
+        },
+        {
+         "guess": "814",
+         "exact": 0,
+         "misplaced": 0
+        },
+        {
+         "guess": "845",
+         "exact": 0,
+         "misplaced": 1
+        }
+       ]
+      }
+     ]
+    },
     "students": 4,
     "ability": "Phoenix",
     "spells": [
      "Phoenix Flight",
      "Ember Embrace"
-    ],
-    "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "8:6",
-      "guide": "Professor Pickles",
-      "instructionSequence": false
-     },
-     "solo": {},
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "8:phoenix",
-      "tier": "Legendary",
-      "guide": "Professor Pickles"
-     }
-    }
+    ]
    },
    {
     "id": "wizard",
     "title": "The golden mask",
-    "story": "A fresh clue! A library note signed “Professor Quill” says “I wear the golden mask; follow my feather to the secret passage.” Professor Quill’s coat has a missing golden feather. Teacher Moss wears a green cloak and has no mask.",
+    "story": "The golden feather leads you back to the library. A discarded mask and the secret-passage record are waiting. Only a teacher who knows the hidden passages could have trapped the headmaster.",
+    "after": "Professor Quill takes off his mask. “I tried to cast the thirteenth spell alone. It went wrong, and I hid the headmaster to conceal my mistake.”\n\nHe opens the secret door. The headmaster is safe. “Help us put this right,” the headmaster says.",
     "puzzle": {
-     "type": "choice",
-     "prompt": "Who is the masked wizard hiding the headmaster?",
-     "options": [
-      "Professor Quill",
-      "Teacher Moss"
+     "type": "inspection",
+     "fixed": true,
+     "prompt": "Inspect the golden mask, the feather and the secret-passage record. Which teacher fits every clue?",
+     "displayMode": "single",
+     "objects": [
+      {
+       "id": "mask",
+       "label": "Golden mask",
+       "icon": "🎭",
+       "text": "The mask has a crescent-shaped clasp."
+      },
+      {
+       "id": "feather",
+       "label": "Dropped feather",
+       "icon": "🪶",
+       "text": "A golden feather fell from the wizard’s cloak outside the library."
+      },
+      {
+       "id": "passage",
+       "label": "Passage record",
+       "icon": "📜",
+       "text": "Only a teacher with a silver passage seal could enter the headmaster’s hidden room."
+      },
+      {
+       "id": "quill",
+       "label": "Professor Quill",
+       "icon": "🪶",
+       "text": "Crescent clasp, golden-feather cloak, silver passage seal."
+      },
+      {
+       "id": "moss",
+       "label": "Teacher Moss",
+       "icon": "🌿",
+       "text": "Crescent clasp, green-leaf cloak, silver passage seal."
+      },
+      {
+       "id": "ember",
+       "label": "Professor Ember",
+       "icon": "🔥",
+       "text": "Sun-shaped clasp, golden-feather cloak, silver passage seal."
+      },
+      {
+       "id": "mist",
+       "label": "Professor Mist",
+       "icon": "🌫️",
+       "text": "Crescent clasp, golden-feather cloak, bronze passage seal."
+      }
      ],
-     "answers": [
-      "Professor Quill"
+     "fields": [
+      {
+       "id": "teacher",
+       "kind": "choice",
+       "label": "Who is the masked wizard?",
+       "options": [
+        {
+         "id": "quill",
+         "label": "Professor Quill",
+         "icon": "🪶"
+        },
+        {
+         "id": "moss",
+         "label": "Teacher Moss",
+         "icon": "🌿"
+        },
+        {
+         "id": "ember",
+         "label": "Professor Ember",
+         "icon": "🔥"
+        },
+        {
+         "id": "mist",
+         "label": "Professor Mist",
+         "icon": "🌫️"
+        }
+       ]
+      }
+     ],
+     "answer": {
+      "teacher": "quill"
+     },
+     "hints": [
+      "Look at the mask’s clasp, the cloak material and the passage seal separately.",
+      "A teacher who matches two clues might still fail the third. Compare all three."
      ]
     },
-    "after": "Quill admits the spell went wrong. You find the headmaster safe in the secret room.",
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "8:7",
-      "guide": "Professor Pickles",
-      "instructionSequence": false
-     },
-     "solo": {},
-     "variation": {
-      "family": "reasoning",
-      "kind": "mask",
-      "namespace": "8:wizard",
-      "tier": "Legendary",
-      "level": 3
-     },
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "8:wizard",
-      "tier": "Legendary",
-      "guide": "Professor Pickles"
-     }
+     "fixed": true
     }
    },
    {
     "id": "thirteenth",
     "title": "The thirteenth spell",
-    "story": "The spell book says “Share light, never hide it.” Thirty students gather around six lanterns.",
+    "story": "The headmaster opens the forbidden spellbook. “Togetherlight was never meant for one wizard to keep. All six abilities must share their light.”\n\nSix spell lanterns flicker. Quill helps you reach the switches.",
+    "after": "All six lanterns shine together. Togetherlight sweeps through the academy. Quill apologizes to the students and helps repair the classrooms.",
     "puzzle": {
-     "type": "number",
-     "prompt": "Share 30 light crystals equally among 6 lanterns. How many crystals in each?",
-     "answer": 5
+     "type": "linked-switches",
+     "prompt": "Light all six spell lanterns. Each switch toggles its linked lights: on becomes off, and off becomes on. Use the connections to plan your moves.",
+     "activityHints": [
+      "Look for a lantern that only one switch can change.",
+      "A switch can turn some lights on while turning others off. Track the effects together."
+     ],
+     "fixed": true,
+     "initial": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      false
+     ],
+     "target": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "switches": [
+      {
+       "id": "A",
+       "affects": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "id": "B",
+       "affects": [
+        1,
+        3
+       ]
+      },
+      {
+       "id": "C",
+       "affects": [
+        2,
+        4
+       ]
+      },
+      {
+       "id": "D",
+       "affects": [
+        3,
+        4,
+        5
+       ]
+      },
+      {
+       "id": "E",
+       "affects": [
+        0,
+        4
+       ]
+      }
+     ],
+     "closedText": "The Togetherlight spell is waiting.",
+     "openText": "All six lanterns shine! Togetherlight is awake!"
     },
-    "after": "Togetherlight fills the academy. Quill helps undo the last enchantment.",
     "generator": {
-     "base": {
-      "kind": "lanterns",
-      "namespace": "8:8",
-      "guide": "Professor Pickles",
-      "instructionSequence": false
-     },
-     "solo": {},
-     "variation": {
-      "family": "reasoning",
-      "kind": "mixture",
-      "namespace": "8:thirteenth",
-      "tier": "Legendary",
-      "level": 3
-     },
-     "arithmetic": {
-      "kind": "math",
-      "context": [
-       "light crystals",
-       "lanterns"
-      ],
-      "candy": false,
-      "namespace": "8:thirteenth",
-      "tier": "Legendary",
-      "guide": "Professor Pickles"
-     }
+     "fixed": true,
+     "variants": [
+      {
+       "type": "linked-switches",
+       "prompt": "Light all six spell lanterns. Each switch toggles its linked lights: on becomes off, and off becomes on. Use the connections to plan your moves.",
+       "activityHints": [
+        "Look for a lantern that only one switch can change.",
+        "A switch can turn some lights on while turning others off. Track the effects together."
+       ],
+       "fixed": true,
+       "initial": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        true
+       ],
+       "target": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+       ],
+       "switches": [
+        {
+         "id": "A",
+         "affects": [
+          0,
+          1,
+          2
+         ]
+        },
+        {
+         "id": "B",
+         "affects": [
+          1,
+          3
+         ]
+        },
+        {
+         "id": "C",
+         "affects": [
+          2,
+          4
+         ]
+        },
+        {
+         "id": "D",
+         "affects": [
+          3,
+          4,
+          5
+         ]
+        },
+        {
+         "id": "E",
+         "affects": [
+          0,
+          4
+         ]
+        }
+       ],
+       "closedText": "The Togetherlight spell is waiting.",
+       "openText": "All six lanterns shine! Togetherlight is awake!"
+      },
+      {
+       "type": "linked-switches",
+       "prompt": "Light all six spell lanterns. Each switch toggles its linked lights: on becomes off, and off becomes on. Use the connections to plan your moves.",
+       "activityHints": [
+        "Look for a lantern that only one switch can change.",
+        "A switch can turn some lights on while turning others off. Track the effects together."
+       ],
+       "fixed": true,
+       "initial": [
+        false,
+        false,
+        true,
+        false,
+        true,
+        false
+       ],
+       "target": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+       ],
+       "switches": [
+        {
+         "id": "A",
+         "affects": [
+          0,
+          1,
+          2
+         ]
+        },
+        {
+         "id": "B",
+         "affects": [
+          1,
+          3
+         ]
+        },
+        {
+         "id": "C",
+         "affects": [
+          2,
+          4
+         ]
+        },
+        {
+         "id": "D",
+         "affects": [
+          3,
+          4,
+          5
+         ]
+        },
+        {
+         "id": "E",
+         "affects": [
+          0,
+          4
+         ]
+        }
+       ],
+       "closedText": "The Togetherlight spell is waiting.",
+       "openText": "All six lanterns shine! Togetherlight is awake!"
+      },
+      {
+       "type": "linked-switches",
+       "prompt": "Light all six spell lanterns. Each switch toggles its linked lights: on becomes off, and off becomes on. Use the connections to plan your moves.",
+       "activityHints": [
+        "Look for a lantern that only one switch can change.",
+        "A switch can turn some lights on while turning others off. Track the effects together."
+       ],
+       "fixed": true,
+       "initial": [
+        false,
+        true,
+        false,
+        false,
+        false,
+        false
+       ],
+       "target": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+       ],
+       "switches": [
+        {
+         "id": "A",
+         "affects": [
+          0,
+          1,
+          2
+         ]
+        },
+        {
+         "id": "B",
+         "affects": [
+          1,
+          3
+         ]
+        },
+        {
+         "id": "C",
+         "affects": [
+          2,
+          4
+         ]
+        },
+        {
+         "id": "D",
+         "affects": [
+          3,
+          4,
+          5
+         ]
+        },
+        {
+         "id": "E",
+         "affects": [
+          0,
+          4
+         ]
+        }
+       ],
+       "closedText": "The Togetherlight spell is waiting.",
+       "openText": "All six lanterns shine! Togetherlight is awake!"
+      }
+     ]
     }
    },
    {
     "id": "together",
     "title": "The runaway hat",
-    "story": "Professor Pickles tries a graduation spell.\n\nHis hat grows legs, runs away and hides behind a magical wall!",
+    "story": "At graduation, Pickles tries a celebration spell. His hat grows legs, runs away and hides behind a magical wall!\n\n“Not again!” He needs a view from above to find the hat.",
+    "after": "Pickles flies above the wall. The hat has put on two tiny shoes and enrolled itself in school.",
     "puzzle": {
      "type": "tower-view",
      "prompt": "Pickles must look at the wall from above. Paint every square where a cube would appear in the view from above.",
+     "activityHints": [
+      "Imagine looking straight down from the ceiling.",
+      "A tall stack and a short stack each cover one square when viewed from above."
+     ],
+     "fixed": true,
      "width": 3,
      "height": 3,
      "maxHeight": 2,
@@ -5538,21 +6900,14 @@
        0
       ]
      ],
-     "activityHints": [
-      "Imagine looking straight down from the ceiling.",
-      "A tall stack and a short stack each cover one square when viewed from above."
-     ],
      "activityVersion": "reflection-a|8:together",
-     "varietyVersion": "reflection-a|8:together",
-     "fixed": true
+     "varietyVersion": "reflection-a|8:together"
     },
-    "after": "Pickles flies over the wall and finds his hat.\n\nIt has already put on two tiny shoes and enrolled itself in school.",
     "generator": {
      "fixed": true
     }
    }
-  ],
-  "milestoneSummary": "academy"
+  ]
  },
  {
   "id": 9,

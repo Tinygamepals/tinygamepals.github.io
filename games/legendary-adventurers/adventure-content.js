@@ -109,54 +109,54 @@ const campaigns=[
       {
        "value": "A",
        "label": "A. Beach cave",
-       "illustration": "shelter",
-       "high": false,
-       "roof": true,
-       "facing": "east",
        "details": [
         "2 meters above usual sea level",
         "Rock roof",
         "Entrance faces east"
-       ]
+       ],
+       "icon": "🏠",
+       "high": false,
+       "roof": true,
+       "facing": "east"
       },
       {
        "value": "B",
        "label": "B. Mountain cave",
-       "illustration": "shelter",
-       "high": true,
-       "roof": true,
-       "facing": "west",
        "details": [
         "5 meters above usual sea level",
         "Rock roof",
         "Entrance faces west"
-       ]
+       ],
+       "icon": "🏠",
+       "high": true,
+       "roof": true,
+       "facing": "west"
       },
       {
        "value": "C",
        "label": "C. Forest clearing",
-       "illustration": "shelter",
-       "high": true,
-       "roof": false,
-       "facing": "east",
        "details": [
         "6 meters above usual sea level",
         "No roof",
         "Sheltered from wind"
-       ]
+       ],
+       "icon": "🏠",
+       "high": true,
+       "roof": false,
+       "facing": "east"
       },
       {
        "value": "D",
        "label": "D. Rocky hideout",
-       "illustration": "shelter",
-       "high": true,
-       "roof": true,
-       "facing": "east",
        "details": [
         "4 meters above usual sea level",
         "Rock roof",
         "Entrance faces east"
-       ]
+       ],
+       "icon": "🏠",
+       "high": true,
+       "roof": true,
+       "facing": "east"
       }
      ],
      "fixed": true,
@@ -189,54 +189,54 @@ const campaigns=[
         {
          "value": "A",
          "label": "A. Cliff ledge",
-         "illustration": "shelter",
-         "high": true,
-         "roof": false,
-         "facing": "west",
          "details": [
           "7 meters above usual sea level",
           "No roof",
           "Sheltered from wind"
-         ]
+         ],
+         "icon": "🏠",
+         "high": true,
+         "roof": false,
+         "facing": "west"
         },
         {
          "value": "B",
          "label": "B. Stone hollow",
-         "illustration": "shelter",
-         "high": true,
-         "roof": true,
-         "facing": "west",
          "details": [
           "6 meters above usual sea level",
           "Rock roof",
           "Entrance faces west"
-         ]
+         ],
+         "icon": "🏠",
+         "high": true,
+         "roof": true,
+         "facing": "west"
         },
         {
          "value": "C",
          "label": "C. Tide cave",
-         "illustration": "shelter",
-         "high": false,
-         "roof": true,
-         "facing": "west",
          "details": [
           "3 meters above usual sea level",
           "Rock roof",
           "Entrance faces west"
-         ]
+         ],
+         "icon": "🏠",
+         "high": false,
+         "roof": true,
+         "facing": "west"
         },
         {
          "value": "D",
          "label": "D. Ridge den",
-         "illustration": "shelter",
-         "high": true,
-         "roof": true,
-         "facing": "east",
          "details": [
           "5 meters above usual sea level",
           "Rock roof",
           "Entrance faces east"
-         ]
+         ],
+         "icon": "🏠",
+         "high": true,
+         "roof": true,
+         "facing": "east"
         }
        ],
        "fixed": true,
@@ -266,54 +266,54 @@ const campaigns=[
         {
          "value": "A",
          "label": "A. Driftwood cove",
-         "illustration": "shelter",
-         "high": false,
-         "roof": true,
-         "facing": "east",
          "details": [
           "1 meters above usual sea level",
           "Rock roof",
           "Entrance faces east"
-         ]
+         ],
+         "icon": "🏠",
+         "high": false,
+         "roof": true,
+         "facing": "east"
         },
         {
          "value": "B",
          "label": "B. Pine glade",
-         "illustration": "shelter",
-         "high": true,
-         "roof": false,
-         "facing": "east",
          "details": [
           "5 meters above usual sea level",
           "No roof",
           "Sheltered from wind"
-         ]
+         ],
+         "icon": "🏠",
+         "high": true,
+         "roof": false,
+         "facing": "east"
         },
         {
          "value": "C",
          "label": "C. Granite nook",
-         "illustration": "shelter",
-         "high": true,
-         "roof": true,
-         "facing": "east",
          "details": [
           "4 meters above usual sea level",
           "Rock roof",
           "Entrance faces east"
-         ]
+         ],
+         "icon": "🏠",
+         "high": true,
+         "roof": true,
+         "facing": "east"
         },
         {
          "value": "D",
          "label": "D. Windy cavern",
-         "illustration": "shelter",
-         "high": true,
-         "roof": true,
-         "facing": "west",
          "details": [
           "6 meters above usual sea level",
           "Rock roof",
           "Entrance faces west"
-         ]
+         ],
+         "icon": "🏠",
+         "high": true,
+         "roof": true,
+         "facing": "west"
         }
        ],
        "fixed": true,
@@ -343,54 +343,54 @@ const campaigns=[
         {
          "value": "A",
          "label": "A. High alcove",
-         "illustration": "shelter",
-         "high": true,
-         "roof": true,
-         "facing": "west",
          "details": [
           "7 meters above usual sea level",
           "Rock roof",
           "Entrance faces west"
-         ]
+         ],
+         "icon": "🏠",
+         "high": true,
+         "roof": true,
+         "facing": "west"
         },
         {
          "value": "B",
          "label": "B. Sea grotto",
-         "illustration": "shelter",
-         "high": false,
-         "roof": true,
-         "facing": "west",
          "details": [
           "4 meters above usual sea level",
           "Rock roof",
           "Entrance faces west"
-         ]
+         ],
+         "icon": "🏠",
+         "high": false,
+         "roof": true,
+         "facing": "west"
         },
         {
          "value": "C",
          "label": "C. Sunrise cave",
-         "illustration": "shelter",
-         "high": true,
-         "roof": true,
-         "facing": "east",
          "details": [
           "8 meters above usual sea level",
           "Rock roof",
           "Entrance faces east"
-         ]
+         ],
+         "icon": "🏠",
+         "high": true,
+         "roof": true,
+         "facing": "east"
         },
         {
          "value": "D",
          "label": "D. Meadow overlook",
-         "illustration": "shelter",
-         "high": true,
-         "roof": false,
-         "facing": "west",
          "details": [
           "9 meters above usual sea level",
           "No roof",
           "Sheltered from wind"
-         ]
+         ],
+         "icon": "🏠",
+         "high": true,
+         "roof": false,
+         "facing": "west"
         }
        ],
        "fixed": true,
@@ -1073,7 +1073,8 @@ const campaigns=[
        "id": "ghost-picture",
        "label": "Picture of three ghosts",
        "icon": "🖼️",
-       "text": "Wisp wears a purple glitter scarf with a bell. Puff wears a purple glitter scarf with buttons. Boo wears a blue scarf with a bell."
+       "text": "Wisp wears a purple glitter scarf with a bell. Puff wears a purple glitter scarf with buttons. Boo wears a blue scarf with a bell.",
+       "shortLabel": "Ghost picture"
       },
       {
        "id": "window",
@@ -4951,19 +4952,22 @@ const campaigns=[
        "id": "royal-pantry",
        "label": "Royal pantry entrance",
        "icon": "🚪",
-       "text": "Sticky golden syrup and star-shaped footprints."
+       "text": "Sticky golden syrup and star-shaped footprints.",
+       "shortLabel": "Royal pantry"
       },
       {
        "id": "sugar-shed",
        "label": "Sugar shed entrance",
        "icon": "🏚️",
-       "text": "Sticky golden syrup and round footprints."
+       "text": "Sticky golden syrup and round footprints.",
+       "shortLabel": "Sugar shed"
       },
       {
        "id": "flour-mill",
        "label": "Flour mill entrance",
        "icon": "🌾",
-       "text": "Dry flour and star-shaped footprints."
+       "text": "Dry flour and star-shaped footprints.",
+       "shortLabel": "Flour mill"
       },
       {
        "id": "kitchen-bell",
@@ -10351,7 +10355,8 @@ const campaigns=[
        "id": "letter",
        "label": "Letter from a friend",
        "icon": "✉️",
-       "text": "Thanks for lending me Shells yesterday! I still have it at my house."
+       "text": "Thanks for lending me Shells yesterday! I still have it at my house.",
+       "shortLabel": "Friend’s letter"
       },
       {
        "id": "catalog",
@@ -14420,19 +14425,22 @@ const campaigns=[
        "id": "weather-manual",
        "label": "Weather machine manual",
        "icon": "📘",
-       "text": "“The rain machine sends whatever liquid enters its Rain pipe into the clouds.”"
+       "text": "“The rain machine sends whatever liquid enters its Rain pipe into the clouds.”",
+       "shortLabel": "Machine manual"
       },
       {
        "id": "breakfast-manual",
        "label": "Breakfast machine manual",
        "icon": "📗",
-       "text": "“The Pancake pipe sends its liquid onto breakfast plates.”"
+       "text": "“The Pancake pipe sends its liquid onto breakfast plates.”",
+       "shortLabel": "Breakfast manual"
       },
       {
        "id": "pipe-diagram",
        "label": "Pipe connection diagram",
        "icon": "🗺️",
-       "text": "The Rain pipe is attached to the tank marked Maple Syrup. The Pancake pipe is attached to the tank marked Water."
+       "text": "The Rain pipe is attached to the tank marked Maple Syrup. The Pancake pipe is attached to the tank marked Water.",
+       "shortLabel": "Pipe diagram"
       },
       {
        "id": "water-tank",
@@ -15027,7 +15035,8 @@ const campaigns=[
        "id": "reward-note",
        "label": "Teacher’s reward note",
        "icon": "⭐",
-       "text": "“Max earned a star sticker on his homework today.”"
+       "text": "“Max earned a star sticker on his homework today.”",
+       "shortLabel": "Reward note"
       },
       {
        "id": "desk-memory",
@@ -15062,23 +15071,47 @@ const campaigns=[
        "options": [
         {
          "id": "A",
-         "label": "A · Math · ⭐ Star · ☕ Coffee stain",
-         "icon": "📄"
+         "icon": "📄",
+         "title": "Worksheet A",
+         "label": "Worksheet A: Math, Star sticker, Coffee stain",
+         "details": [
+          "📘 Math",
+          "⭐ Star sticker",
+          "☕ Coffee stain"
+         ]
         },
         {
          "id": "B",
-         "label": "B · Spelling · ⭐ Star · 🐾 Paw print",
-         "icon": "📄"
+         "icon": "📄",
+         "title": "Worksheet B",
+         "label": "Worksheet B: Spelling, Star sticker, Paw print",
+         "details": [
+          "📝 Spelling",
+          "⭐ Star sticker",
+          "🐾 Paw print"
+         ]
         },
         {
          "id": "C",
-         "label": "C · Math · 🌙 Moon · 🐾 Paw print",
-         "icon": "📄"
+         "icon": "📄",
+         "title": "Worksheet C",
+         "label": "Worksheet C: Math, Moon sticker, Paw print",
+         "details": [
+          "📘 Math",
+          "🌙 Moon sticker",
+          "🐾 Paw print"
+         ]
         },
         {
          "id": "D",
-         "label": "D · Math · ⭐ Star · 🐾 Paw print",
-         "icon": "📄"
+         "icon": "📄",
+         "title": "Worksheet D",
+         "label": "Worksheet D: Math, Star sticker, Paw print",
+         "details": [
+          "📘 Math",
+          "⭐ Star sticker",
+          "🐾 Paw print"
+         ]
         }
        ]
       }

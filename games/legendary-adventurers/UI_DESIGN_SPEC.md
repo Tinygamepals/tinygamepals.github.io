@@ -4,6 +4,15 @@ This specification is the authoritative component-level UI reference for Legenda
 
 **Permanent requirement:** Before adding new UI, restoring or redesigning adventures, or modifying shared puzzle layouts, inspect the shared components (`controls.js`, `app.js`, `style.css`, and the `*-ui.js` modules) and follow this specification. Keep interactions unified through shared declarative configurations—never add adventure-ID-specific UI overrides.
 
+## Design principles
+Simplicity is a product requirement.
+- Decorative illustrations can be simple emojis.
+- Remove misleading illustrations rather than making them unnecessarily elaborate.
+- Functional diagrams must accurately represent information needed to solve the puzzle.
+- Use the minimum number of controls necessary for an intuitive interaction.
+- Evaluate visual length using paragraph count, content density, and scrolling, not word count alone.
+- Reuse existing shared components before introducing new ones.
+
 ## Primary devices and testing priorities
 - **Primary targets:** iPhone portrait (`390×844`), iPad portrait (`820×1180`), and iPad landscape (`1180×820`), plus desktop side-by-side (`1280px+`).
 - **Automated verification:** Prioritize Playwright WebKit core suites plus a Chromium smoke subset, alongside pure Node math/catalog tests. WebKit/Chromium emulation is not physical iPhone/iPad Safari verification.

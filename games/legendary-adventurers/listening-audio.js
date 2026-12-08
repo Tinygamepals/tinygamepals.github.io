@@ -1,7 +1,7 @@
 (function(root){
 'use strict';
 const TONES={Low:330,Middle:550,High:880};
-let token=0,timers=[],nodes=[],ctx=null;
+let token=0,timers=[],nodes=[],ctx=null,onStopCallback=null;
 
 function audioContext(){
  const AC=root.AudioContext||root.webkitAudioContext;
@@ -18,6 +18,9 @@ function stop(){
  for(const n of nodes){try{n.stop?.();n.disconnect?.();}catch(_){}}
  nodes=[];
  if(root.speechSynthesis){try{root.speechSynthesis.cancel();}catch(_){}}
+ const cb=onStopCallback;
+ onStopCallback=null;
+ if(cb)cb();
 }
 
 function playSingleTone(freq,durationMs,gainLevel=.22){
@@ -45,16 +48,16 @@ function previewTone(name){
  return playSingleTone(freq,240,.2);
 }
 
-function playTones(sequence,{slow=false,onStep,onEnd,onError}={}){
+function playTones(sequence,{onStep,onEnd,onError}={}){
  stop();
- const mine=token,toneMs=slow?440:280,gapMs=slow?240:180;
+ const mine=token,toneMs=300,gapMs=190;
  if(!audioContext()){onError?.('unavailable');return false;}
  let i=0;
  function next(){
   if(mine!==token)return;
-  if(i>=sequence.length){onEnd?.();return;}
+  if(i>=sequence.length){onStopCallback=null;onEnd?.();return;}
   const name=sequence[i],freq=TONES[name];
-  if(!freq||!playSingleTone(freq,toneMs,.22)){onError?.('failed');return;}
+  if(!freq||!playSingleTone(freq,toneMs,.22)){onStopCallback=null;onError?.('failed');return;}
   onStep?.(i,name);
   i++;
   timers.push(setTimeout(next,toneMs+gapMs));
@@ -63,16 +66,16 @@ function playTones(sequence,{slow=false,onStep,onEnd,onError}={}){
  return true;
 }
 
-function speakClip(text,{slow=false,onStart,onEnd,onError}={}){
+function speakClip(text,{onStart,onEnd,onError}={}){
  stop();
  const mine=token;
  if(!root.speechSynthesis||typeof root.SpeechSynthesisUtterance!=='function'){onError?.('unavailable');return false;}
  try{
   const u=new root.SpeechSynthesisUtterance(text);
   u.lang='en-US';
-  u.rate=slow?0.68:0.95;
-  u.onend=()=>{if(mine===token)onEnd?.();};
-  u.onerror=()=>{if(mine===token)onError?.('failed');};
+  u.rate=0.9;
+  u.onend=()=>{if(mine===token){onStopCallback=null;onEnd?.();}};
+  u.onerror=()=>{if(mine===token){onStopCallback=null;onError?.('failed');}};
   onStart?.();
   root.speechSynthesis.speak(u);
   return true;
@@ -84,81 +87,81 @@ function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefine
 function render(listening,box,api){
  if(!listening)return;
  const local=api.local();
- if(!local.listening||typeof local.listening!=='object')local.listening={slow:false,transcript:{},played:{}};
+ if(!local.listening||typeof local.listening!=='object')local.listening={transcript:{}};
+ if(!local.listening.transcript||typeof local.listening.transcript!=='object')local.listening.transcript={};
  const state=local.listening,btn=root.PuzzleControls.button;
- const panel=el('section',undefined,'listening-panel');
- panel.setAttribute('aria-label',listening.heading||'Audio clues');
+ const clips=Array.isArray(listening.clips)?listening.clips:[{id:'main',label:listening.label||'',kind:listening.kind||'speech',text:listening.text,tones:listening.tones}];
+ const list=el('div',undefined,'listening-list');
+ list.setAttribute('role','group');
+ list.setAttribute('aria-label',listening.heading||'Audio clues');
 
- const header=el('div',undefined,'listening-header');
- header.append(el('span',listening.heading||'🎧 Listen carefully','listening-title'));
- const speedGroup=el('div',undefined,'listening-speed');
- speedGroup.setAttribute('role','group');speedGroup.setAttribute('aria-label','Playback speed');
- const normalBtn=btn('Normal speed',()=>{state.slow=false;api.save();api.render();},'secondary listening-speed-btn');
- normalBtn.setAttribute('aria-pressed',String(!state.slow));normalBtn.dataset.listeningSpeed='normal';
- const slowBtn=btn('Slower',()=>{state.slow=true;api.save();api.render();},'secondary listening-speed-btn');
- slowBtn.setAttribute('aria-pressed',String(!!state.slow));slowBtn.dataset.listeningSpeed='slow';
- speedGroup.append(normalBtn,slowBtn);
- header.append(speedGroup);
- panel.append(header);
+ let playingId=null;
+ const playButtons=new Map();
 
- const status=el('p','','listening-status');
- status.setAttribute('role','status');status.setAttribute('aria-live','polite');
-
- const clips=Array.isArray(listening.clips)?listening.clips:[{id:'main',label:listening.label||'Secret message',kind:listening.kind||'speech',text:listening.text,tones:listening.tones}];
- const list=el('div',undefined,'listening-clips'+(clips.length>1?' is-multi':''));
+ function setPlaying(id){
+  playingId=id;
+  for(const [cid,b]of playButtons){
+   const active=cid===id;
+   b.textContent=active?'Stop':'Listen';
+   b.setAttribute('aria-pressed',String(active));
+   b.classList.toggle('is-playing',active);
+  }
+ }
 
  for(const clip of clips){
-  const card=el('div',undefined,'listening-clip');
-  card.dataset.listeningClip=clip.id;
-  if(clips.length>1||clip.label)card.append(el('p',clip.label,'listening-clip-label'));
-  const controls=el('div',undefined,'listening-controls');
-  const played=!!state.played[clip.id];
-  const playBtn=btn(played?'🔁 Replay':'▶ Play',()=>{
+  const item=el('div',undefined,'listening-item');
+  item.dataset.listeningClip=clip.id;
+  const row=el('div',undefined,'listening-row');
+
+  const playBtn=btn('Listen',()=>{
+   if(playingId===clip.id){stop();return;}
    if(root.AdventureSpeech)root.AdventureSpeech.stop();
-   state.played[clip.id]=true;api.save();
-   playBtn.textContent='🔁 Replay';
-   status.textContent=clip.kind==='tones'?'Playing tone pattern…':'Playing message…';
    const fail=()=>{
-    status.textContent='Audio playback is unavailable on this browser. Showing the text fallback below.';
+    setPlaying(null);
     state.transcript[clip.id]=true;api.save();
-    transcriptBox.hidden=false;toggleBtn.textContent=clip.kind==='tones'?'Hide sound pattern':'Hide transcript';toggleBtn.setAttribute('aria-expanded','true');
+    transcriptBox.hidden=false;
+    toggleBtn.textContent=clip.kind==='tones'?'Hide sound pattern':'Hide transcript';
+    toggleBtn.setAttribute('aria-expanded','true');
    };
-   if(clip.kind==='tones'){
-    playTones(clip.tones,{slow:!!state.slow,onEnd:()=>{status.textContent='Tone pattern finished. Tap Replay to hear it again.';},onError:fail});
-   }else{
-    speakClip(clip.text,{slow:!!state.slow,onEnd:()=>{status.textContent='Message finished. Tap Replay to hear it again.';},onError:fail});
-   }
-  },'primary listening-play');
+   const finish=()=>setPlaying(null);
+   setPlaying(clip.id);
+   onStopCallback=()=>setPlaying(null);
+   const ok=clip.kind==='tones'
+    ?playTones(clip.tones,{onEnd:finish,onError:fail})
+    :speakClip(clip.text,{onEnd:finish,onError:fail});
+   if(ok){setPlaying(clip.id);onStopCallback=()=>setPlaying(null);}
+  },'secondary listening-play');
   playBtn.dataset.listeningPlay=clip.id;
+  playBtn.setAttribute('aria-pressed','false');
+  if(clip.label)playBtn.setAttribute('aria-label',`Listen: ${clip.label}`);
+  playButtons.set(clip.id,playBtn);
 
   const show=!!state.transcript[clip.id];
-  const toggleBtn=btn(show?(clip.kind==='tones'?'Hide sound pattern':'Hide transcript'):(clip.kind==='tones'?'Show sound pattern':'Show transcript'),()=>{
+  const toggleBtn=btn(show?(clip.kind==='tones'?'Hide sound pattern':'Hide transcript'):(clip.kind==='tones'?'Sound pattern':'Transcript'),()=>{
    state.transcript[clip.id]=!state.transcript[clip.id];api.save();api.render();
-  },'secondary listening-transcript-toggle');
+  },'text-button listening-transcript-toggle');
   toggleBtn.dataset.listeningTranscript=clip.id;
   toggleBtn.setAttribute('aria-expanded',String(show));
-  controls.append(playBtn,toggleBtn);
-  card.append(controls);
+
+  if(clip.label)row.append(el('span',clip.label,'listening-clip-label'));
+  row.append(playBtn,toggleBtn);
+  item.append(row);
 
   const transcriptBox=el('div',undefined,'listening-transcript');
   transcriptBox.hidden=!show;
   if(clip.kind==='tones'){
    const bars=el('div',undefined,'tone-pattern-fallback');
    bars.setAttribute('aria-label','Visual sound pattern');
-   for(const t of clip.tones){
-    const bar=el('span',t,'tone-bar tone-bar-'+t.toLowerCase());
-    bars.append(bar);
-   }
+   for(const t of clip.tones)bars.append(el('span',t,'tone-bar tone-bar-'+t.toLowerCase()));
    transcriptBox.append(bars);
   }else{
    transcriptBox.append(el('p',clip.text));
   }
-  card.append(transcriptBox);
-  list.append(card);
+  item.append(transcriptBox);
+  list.append(item);
  }
 
- panel.append(list,status);
- box.append(panel);
+ box.append(list);
 }
 
 const api={TONES,stop,previewTone,playTones,speakClip,render};

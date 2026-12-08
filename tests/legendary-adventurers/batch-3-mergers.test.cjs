@@ -126,24 +126,25 @@ test('ID 27 Time Town — all 6 chapters validate uniquely across seeds and mode
   const validCircles=permutations(others).filter(perm=>E.validate(ch3.p,['cat',...perm]));
   assert.deepEqual(validCircles,[['owl','frog','fox','rabbit','bat']]);
 
-  // Ch 4: carnival-parade-followup-1 (lineup sequence, unique Bat/Owl/Frog/Fox, no shoe override)
+  // Ch 4: carnival-parade-followup-1 (lineup sequence, unique Frog/Bat/Fox/Owl, no shoe override)
   const ch4=gen(27,'carnival-parade-followup-1','tt-4',mode);
   assert.equal(ch4.p.type,'sequence');
   assert.equal(ch4.p.presentation,'lineup');
   assert(!ch4.p.prompt.toLowerCase().includes('shoe'));
-  const validLineups=permutations(['Bat','Owl','Frog','Fox']).filter(perm=>E.validate(ch4.p,perm));
-  assert.deepEqual(validLineups,[['Bat','Owl','Frog','Fox']]);
+  const validLineups=permutations(['Bat','Owl','Fox','Frog']).filter(perm=>E.validate(ch4.p,perm));
+  assert.deepEqual(validLineups,[['Frog','Bat','Fox','Owl']]);
 
-  // Ch 5: carnival-parade-followup-2 (5 parade props memory, deterministic variants, no paper-punch)
+  // Ch 5: carnival-parade-followup-2 (5 parade props backward memory, deterministic variants, no paper-punch)
   const seenSets=new Set();
   for(let i=0;i<30;i++){
    const ch5=gen(27,'carnival-parade-followup-2','tt-mem-'+i,mode);
    assert.equal(ch5.p.type,'memory');
+   assert.equal(ch5.p.recallMode,'backward');
    assert.equal(ch5.p.items.length,5);
    assert.equal(new Set(ch5.p.items).size,5);
    assert(!ch5.p.prompt.toLowerCase().includes('paper'));
-   assert(E.validate(ch5.p,ch5.p.items));
-   assert(!E.validate(ch5.p,[...ch5.p.items].reverse()));
+   assert(E.validate(ch5.p,[...ch5.p.items].reverse()));
+   assert(!E.validate(ch5.p,ch5.p.items));
    seenSets.add(ch5.p.items.join(','));
   }
   assert.equal(seenSets.size,5,'all 5 parade-prop memory variants should be reachable');

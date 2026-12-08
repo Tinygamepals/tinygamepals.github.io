@@ -288,6 +288,8 @@ html,body{touch-action:manipulation}
 .adventure-screen .adventure-challenge .memory-word-cards .memory-word-card{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:auto;min-height:44px;padding:10px 14px;background:#fff;border:1px solid var(--line);border-radius:8px;font:700 1rem/1.3 var(--adventure-body-family);color:var(--ink);text-align:center;margin:0;white-space:normal}
 .adventure-screen .adventure-challenge .memory-word-cards .memory-word-card::after{content:none;display:none}
 .adventure-screen .adventure-challenge .memory-word-cards .memory-word-card.is-used,.adventure-screen .adventure-challenge .memory-word-cards .memory-word-card:disabled{background:var(--adventure-selected);border-color:var(--green);opacity:.72}
+.memory-section-label{margin:0;font-weight:750;font-size:.94rem;color:var(--ink)}
+.adventure-screen .adventure-challenge .memory-missing-choices .memory-word-card[aria-pressed=true]{background:var(--adventure-selected);border-color:var(--green);color:var(--adventure-selected-ink);box-shadow:inset 0 0 0 1px var(--green);opacity:1}
 .page-order-cards{display:grid;gap:8px}
 .adventure-screen .adventure-challenge button.page-order-card{display:flex;align-items:flex-start;gap:12px;text-align:left;padding:12px 14px;background:#fff;border:1.5px solid var(--line);border-radius:12px}
 .adventure-screen .adventure-challenge button.page-order-card::after{content:none;display:none}
@@ -490,3 +492,34 @@ html,body{touch-action:manipulation}
 
 /* Authoritative shared selection and transient active-playback contract for ordinary controls. */
 .adventure-screen .adventure-challenge button:is([aria-pressed=true],.is-playing,[data-playing=true]):not(.primary,.bonus-cell,.fit-cell,.tile,.path-cell,.scale-box){background:var(--adventure-selected);border-color:var(--green);color:var(--adventure-selected-ink);box-shadow:inset 0 0 0 1px var(--green)}
+
+/* PR 2 shared extensions: canal maze currents, compact visual facts, constellation star grids, triangle assignment */
+.canal-maze .maze-cell.is-current{background:#dff0fb;border-color:#7fb4d4;position:relative}
+.canal-maze .maze-cell.is-trail:not(.is-current){background:#e3f3ec}
+.maze-current-arrow{font-size:1.35rem;font-weight:900;color:#14597c;line-height:1}
+.maze-current-badge{position:absolute;right:2px;bottom:1px;font-size:.78rem;font-weight:900;color:#14597c;line-height:1}
+.visual-groups{display:grid;gap:10px;margin:0}
+.visual-group-heading{margin:0 0 6px;font-weight:800;font-size:.9rem;color:var(--ink)}
+.visual-group-row--red .compact-card-ref{background:#fff6f5;border-color:#dfb6b2}
+.visual-group-row--blue .compact-card-ref{background:#f3f9fd;border-color:#b2cde0}
+.visual-fact-cards{display:grid;grid-template-columns:repeat(var(--fact-cols,3),minmax(0,1fr));gap:8px;margin:0}
+.visual-fact-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:10px 8px;background:#f7fbf9;border:1.5px solid #c3d9d2;border-radius:12px;text-align:center;min-width:0}
+.visual-fact-icon{font-size:1.45rem;line-height:1}
+.visual-fact-label{font-size:.86rem;line-height:1.25;color:var(--ink)}
+.visual-fact-value{font-size:1.18rem;font-weight:850;color:var(--green);line-height:1.2}
+.visual-fact-detail{font-size:.8rem;color:var(--muted);line-height:1.2}
+@media(max-width:320px){.visual-fact-cards{grid-template-columns:1fr}}
+.star-grid-reference{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px;background:#f6faf7;border:1px solid #cfe0da;border-radius:12px;margin:0}
+.star-grid-caption{margin:0;font-size:.9rem;font-weight:750;color:var(--ink);text-align:center}
+.star-grid-svg{display:block;width:112px;height:112px;max-width:100%}
+.star-grid-choice{gap:6px;align-items:center;justify-content:center;padding:10px 8px}
+.star-grid-choice .star-grid-svg{width:96px;height:96px}
+.assignment-placement--triangle{position:relative;display:block;width:100%;max-width:360px;aspect-ratio:100/94;margin:8px auto}
+.triangle-board-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.adventure-screen .adventure-challenge .assignment-placement--triangle button.assignment-space{position:absolute;transform:translate(-50%,-50%);width:58px;height:54px;min-width:48px;min-height:48px;padding:4px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:1.2rem;font-weight:850}
+.assignment-placement--triangle .assignment-space::after{display:none!important}
+.triangle-side-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0}
+.triangle-side-total{padding:6px 8px;border-radius:10px;background:#f3f7f6;border:1px solid #c5d8d2;color:var(--ink);font-size:.84rem;font-weight:700;text-align:center}
+.small-assignment .assignment-palette--line button.activity-choice{min-width:0;padding:10px 4px;font-size:1.05rem;font-weight:800;min-height:48px}
+@media(max-width:330px){.small-assignment .assignment-palette--line{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.directions button{white-space:nowrap;padding-inline:4px;font-size:.95rem}

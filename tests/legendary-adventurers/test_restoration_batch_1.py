@@ -205,17 +205,14 @@ class RestorationBatch1UI(unittest.TestCase):
         expect(p.locator('#feedback')).to_contain_text('3 of 6 Rainbow Candies found')
         p.locator('#next').tap()
 
-        # Chapter 3: diary direct text-page ordering
+        # Chapter 3: diary missing-event choice deduction
         expect(p.locator('#sceneTitle')).to_have_text('The mixed-up royal diary')
-        expect(p.locator('.page-order-card')).to_have_count(4)
-        for pid in ['untouched', 'waited', 'invites', 'cake']:
-            p.locator(f'.page-order-card[data-page-id="{pid}"]').tap()
-        p.get_by_role('button', name='Check answer', exact=True).tap()
+        expect(p.locator('.page-order-card')).to_have_count(0)
+        expect(p.locator('.clues li')).to_have_count(3)
+        expect(p.locator('#puzzleControls .choice')).to_have_count(4)
+        p.locator('#puzzleControls').get_by_role('button', name='The king ate every slice of cake.', exact=True).tap()
         expect(p.locator('#next')).not_to_be_visible()
-        p.get_by_role('button', name='Reset puzzle', exact=True).tap()
-        for pid in ['cake', 'invites', 'waited', 'untouched']:
-            p.locator(f'.page-order-card[data-page-id="{pid}"]').tap()
-        p.get_by_role('button', name='Check answer', exact=True).tap()
+        p.locator('#puzzleControls').get_by_role('button', name='The king waited for his guests.', exact=True).tap()
         expect(p.locator('#feedback')).to_contain_text('4 of 6 Rainbow Candies found')
         p.locator('#next').tap()
 

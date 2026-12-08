@@ -662,7 +662,7 @@ class UIStabilizationTests(unittest.TestCase):
         assert_shared_contract('button.battery-pack[aria-pressed="false"]', 'button.battery-pack[aria-pressed="false"]', 'button.battery-pack[aria-pressed="true"]')
         self.assertEqual(measure_rect_and_style('button.battery-pack[aria-pressed="true"] .battery-pack-head')['color'], 'rgb(16, 78, 68)')
 
-        self.open_scene(5, 'diary')
+        self.open_scene(6, 'diary')
         assert_shared_contract('button.page-order-card[aria-pressed="false"]', 'button.page-order-card[aria-pressed="false"]', 'button.page-order-card[aria-pressed="true"]')
         self.assertEqual(measure_rect_and_style('button.page-order-card[aria-pressed="true"] .page-order-text')['color'], 'rgb(16, 78, 68)')
         badge = measure_rect_and_style('button.page-order-card[aria-pressed="true"] .page-order-badge')

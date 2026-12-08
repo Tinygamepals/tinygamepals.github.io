@@ -8,9 +8,13 @@ test('storage failure leaves an in-memory record usable',()=>{const storage={get
 test('active records normalize without consolidation metadata, mutation or lost work across profiles and exports',()=>{
  const source=P.fresh();source.difficulty='challenge';source.preference={sound:false};
  for(const c of C.visibleCampaigns){const a=P.getAdventure(source,c),scene=c.scenes[0];a.seed='stable-'+c.id;a.currentScene=scene.id;a.completedScenes=[scene.id];a.puzzles[scene.id]={stateVersion:scene.stateVersion,text:'player work',hintsShown:2,attempts:3,board:{state:{cells:['A']},undo:[{cells:[]}]}};if(!scene.stateVersion)delete a.puzzles[scene.id].stateVersion;a.obsoleteMetadata=1;}
+ source.adventures[2]={version:1,seed:'retired-2',completedScenes:['cure'],puzzles:{}};
+ source.adventures[4]={version:1,seed:'retired-4',completedScenes:['shells'],puzzles:{}};
+ source.adventures[13]={version:1,seed:'retired-13',completedScenes:['tracks'],puzzles:{}};
+ source.adventures[14]={version:1,seed:'retired-14',completedScenes:['trays'],puzzles:{}};
  source.adventures[999]={version:1,seed:'retired',completedScenes:['old'],puzzles:{}};
  const before=structuredClone(source),normalized=P.normalize(source);
- assert.deepEqual(source,before);assert.equal(Object.keys(normalized.adventures).length,34);assert.equal(C.visibleCampaigns.reduce((n,c)=>n+c.scenes.length,0),187);
+ assert.deepEqual(source,before);assert.equal(Object.keys(normalized.adventures).length,30);assert.equal(C.visibleCampaigns.reduce((n,c)=>n+c.scenes.length,0),169);
  for(const c of C.visibleCampaigns){const expected=structuredClone(source.adventures[c.id]);delete expected.obsoleteMetadata;for(const scene of c.scenes)if(scene.stateVersion&&expected.puzzles[scene.id]?.stateVersion!==scene.stateVersion)expected.puzzles[scene.id]={stateVersion:scene.stateVersion};assert.deepEqual(normalized.adventures[c.id],expected);}
  assert.deepEqual(P.normalize(normalized),normalized);
  const storage=memory();for(const id of ['p1','p2','p3']){P.save(id,normalized,storage);assert.deepEqual(P.load(id,storage).state,normalized);assert.deepEqual(T.validate(JSON.stringify(T.pack(P.load(id,storage).state,id))),normalized);}

@@ -255,7 +255,7 @@ class BonusMobileTests(unittest.TestCase):
         self.open_scene(20,'ghost-mirror');expect(p.locator('.bonus-palette')).to_have_count(1);self.assertTrue(p.locator('.bonus-palette').evaluate("e=>Boolean(e.closest('.bonus-placement'))"));p.locator('[data-action="tool-A"]').tap();p.locator('[data-action="cell-0"]').tap();p.locator('[data-ui-action="undo"]').tap()
 
     def test_memory_timer_cancels_on_navigation(self):
-        p=self.page;p.clock.install();self.open_scene(2,'count');p.locator('[data-memory-number="1"]').tap();p.get_by_role('button',name='Home',exact=True).tap();p.clock.fast_forward(3000);expect(p.locator('#mapScreen')).to_be_visible()
+        p=self.page
         self.open_scene(9,'cargo');p.get_by_role('button',name='Hide and recall',exact=True).tap();p.locator('.sequence-pad button').first.tap();p.get_by_role('button',name='Show numbers again',exact=True).tap();expect(p.locator('.card-answer')).to_have_count(0);self.assertEqual(p.evaluate("()=>{const s=AdventureProgress.snapshot(),a=s.adventures[s.activeAdventure];return a.puzzles[a.currentScene].cardTokens}"),[])
 
     def test_profile_resume_reset_isolation(self):

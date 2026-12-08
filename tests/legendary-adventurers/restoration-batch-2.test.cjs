@@ -27,9 +27,9 @@ function solveRotation(p){
 
 test('catalog totals, chapter counts, versions and isolation match Batch 2',()=>{
  assert(C.validate());
- assert.equal(C.campaigns.length,34);
- assert.equal(C.campaigns.reduce((n,c)=>n+c.scenes.length,0),187);
- assert.equal(new Set(C.campaigns.map(c=>c.id)).size,34);
+ assert.equal(C.campaigns.length,30);
+ assert.equal(C.campaigns.reduce((n,c)=>n+c.scenes.length,0),169);
+ assert.equal(new Set(C.campaigns.map(c=>c.id)).size,30);
 
  const carnival=byId(6),mansion=byId(7),school=byId(8);
  assert.equal(carnival.version,2);
@@ -45,8 +45,8 @@ test('catalog totals, chapter counts, versions and isolation match Batch 2',()=>
 test('versioned resets affect only Batch 2 redesigned adventures and preserve unrelated saves',()=>{
  const saved=P.fresh();
  saved.difficulty='challenge';
- saved.activeAdventure=2;
- for(const id of [1,2,6,7,8,43]){
+ saved.activeAdventure=15;
+ for(const id of [1,15,6,7,8,43]){
   const c=byId(id);
   const a=P.getAdventure(saved,c);
   a.version=[6,7,8].includes(id)?1:(c.version||1);
@@ -62,7 +62,7 @@ test('versioned resets affect only Batch 2 redesigned adventures and preserve un
   assert.deepEqual(normalized.adventures[id].completedScenes,[]);
   assert.notEqual(normalized.adventures[id].seed,'saved-'+id);
  }
- for(const id of [1,2,43])assert.deepEqual(normalized.adventures[id],saved.adventures[id]);
+ for(const id of [1,15,43])assert.deepEqual(normalized.adventures[id],saved.adventures[id]);
  assert.equal(normalized.difficulty,'challenge');
 });
 

@@ -11,9 +11,9 @@ const permutations=a=>a.length?a.flatMap((v,i)=>permutations(a.filter((_,j)=>j!=
 
 test('catalog totals, adjacency, scene counts and Gingerbread isolation match Batch 1',()=>{
  assert(C.validate());
- assert.equal(C.campaigns.length,34);
- assert.equal(C.campaigns.reduce((n,c)=>n+c.scenes.length,0),187);
- assert.equal(new Set(C.campaigns.map(c=>c.id)).size,34);
+ assert.equal(C.campaigns.length,30);
+ assert.equal(C.campaigns.reduce((n,c)=>n+c.scenes.length,0),169);
+ assert.equal(new Set(C.campaigns.map(c=>c.id)).size,30);
  assert(!byId(25));
  const survival=byId(1),castle=byId(3),candy=byId(5),gingerbread=byId(43);
  assert.equal(survival.title,'Survival Island');
@@ -43,8 +43,8 @@ test('versioned resets affect only redesigned adventures; donor IDs are not rema
   saved.adventures[id]={version:1,seed:'old-'+id,currentScene:byId(id).scenes[0].id,completedScenes:['old-scene'],puzzles:{'old-scene':{text:'stale'}}};
  }
  saved.adventures[25]={version:1,seed:'retired-25',currentScene:'goblin-market',completedScenes:['goblin-market'],puzzles:{}};
- const unrelated=byId(2),uScene=unrelated.scenes[0].id;
- saved.adventures[2]={version:unrelated.version||1,seed:'keep-2',currentScene:uScene,completedScenes:[uScene],puzzles:{[uScene]:{text:'12',hintsShown:1}}};
+ const unrelated=byId(15),uScene=unrelated.scenes[0].id;
+ saved.adventures[15]={version:unrelated.version||1,seed:'keep-15',currentScene:uScene,completedScenes:[uScene],puzzles:{[uScene]:{text:'12',hintsShown:1}}};
  const normalized=P.normalize(saved);
  for(const id of [1,3,5]){
   assert.equal(normalized.adventures[id].version,2);
@@ -54,7 +54,7 @@ test('versioned resets affect only redesigned adventures; donor IDs are not rema
  }
  assert.equal(normalized.adventures[25],undefined);
  assert.equal(normalized.adventures[43],undefined);
- assert.deepEqual(normalized.adventures[2],saved.adventures[2]);
+ assert.deepEqual(normalized.adventures[15],saved.adventures[15]);
  assert.equal(normalized.difficulty,'challenge');
 });
 

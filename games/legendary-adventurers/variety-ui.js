@@ -92,7 +92,12 @@ function render(p,box,api){
   box.children[box.children.length-1].append(down,right);box.append(undo,button('Start path again',()=>{state.path=[0];refresh();}),check);return;
  }
  if(p.type==='letter-charades'){
-  box.append(el('h3','Your letter: '+p.letter),art(p),el('p',p.instruction,'pose-instruction'),button('My friend guessed the letter',()=>api.check({tried:true}),'primary'));return;
+  const poseTip=p.poseTip||(p.instruction&&p.instruction!==p.prompt?p.instruction:'');
+  const secret=el('div',undefined,'performance-target performance-secret charades-secret');
+  secret.setAttribute('aria-label',`Secret letter: ${p.letter}.${poseTip?' '+poseTip:''}`);
+  secret.append(el('h3','Your secret letter: '+p.letter),art(p));
+  if(poseTip)secret.append(el('p',poseTip,'pose-instruction'));
+  box.append(secret,el('p','Seated gestures, drawings, and solo practice all count.','performance-note'),button('My friend guessed the letter',()=>api.check({tried:true}),'primary'),button('I practiced the letter myself',()=>api.check({tried:true}),'secondary'));return;
  }
  if(p.type==='balance-pose'){
   const seated=state.posture==='seated',choose=posture=>{state.posture=posture;state.startedAt=null;refresh();};

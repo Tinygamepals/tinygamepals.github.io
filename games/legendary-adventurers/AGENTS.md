@@ -24,7 +24,7 @@
 - Preserve natural experimental feedback, raw numeric/code entry and leading zeros.
 - Hints are requested and progressive, using non-spoiler strategies. Never penalize retries or add gameplay timers.
 - Speech reads only visible/revealed information. Use one active scene lifecycle for timers and speech; cancel on leave, reset or profile change.
-- Reuse shared typography, panels, navigation and component controls. Keep touch targets and readable geometry on representative iPhone/iPad viewports.
+- Read [UI_DESIGN_SPEC.md](UI_DESIGN_SPEC.md) and inspect shared components before adding UI, restoring adventures or changing puzzle layouts. Reuse shared typography, panels, navigation and component controls; keep touch targets and readable geometry on representative iPhone/iPad viewports.
 - Preserve physical/creative activities and non-mutating solved-board inspection.
 
 ## Validation and release

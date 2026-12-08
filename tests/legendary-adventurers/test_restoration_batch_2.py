@@ -140,9 +140,10 @@ class RestorationBatch2UI(unittest.TestCase):
         expect(p.locator('#next')).to_be_visible()
         p.locator('#next').tap()
 
-        # 7. key (logic speaker cards, no duplicate clue list)
+        # 7. key (separate logic clue cards + answer buttons, no duplicate clue list)
         expect(p.locator('#sceneTitle')).to_have_text('The last golden ticket')
-        expect(p.locator('.illustrated-choice')).to_have_count(3)
+        expect(p.locator('.logic-clue-card')).to_have_count(3)
+        expect(p.locator('.choices .choice')).to_have_count(3)
         expect(p.locator('.reasoning-facts')).to_have_count(0)
         p.locator('[data-choice-value="Owl"]').tap()
         expect(p.locator('#next')).to_be_visible()
@@ -336,18 +337,19 @@ class RestorationBatch2UI(unittest.TestCase):
         expect(p.locator('#next')).to_be_visible()
         p.locator('#next').tap()
 
-        # 5. owls (logic speaker cards, no duplicate clue list)
+        # 5. owls (separate logic clue cards + answer buttons, no duplicate clue list)
         expect(p.locator('#sceneTitle')).to_have_text('Three owls, one truth')
-        expect(p.locator('.illustrated-choice')).to_have_count(3)
+        expect(p.locator('.logic-clue-card')).to_have_count(3)
+        expect(p.locator('.choices .choice')).to_have_count(3)
         expect(p.locator('.reasoning-facts')).to_have_count(0)
         p.locator('[data-choice-value="Oliver"]').tap()
         expect(p.locator('#next')).to_be_visible()
         p.locator('#next').tap()
 
-        # 6. silent (M pose performance) -> checkpoint 26/30, 10/12, 5/6
+        # 6. silent (letter-charades) -> checkpoint 26/30, 10/12, 5/6
         expect(p.locator('#sceneTitle')).to_have_text('The Silent Magicians')
-        expect(p.locator('.performance-card')).to_have_count(1)
-        p.get_by_role('button', name='Challenge complete!', exact=True).tap()
+        expect(p.locator('.charades-secret')).to_have_count(1)
+        p.get_by_role('button', name='My friend guessed the letter', exact=True).tap()
         expect(p.locator('#milestones')).to_have_text('26/30 students safe · 10/12 spells · 5/6 abilities')
         p.locator('#next').tap()
 

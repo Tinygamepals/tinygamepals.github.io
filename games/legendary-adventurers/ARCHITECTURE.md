@@ -13,7 +13,7 @@
 - `progress-tools.js` and Help support current-format single-profile export/import and manual completion. Import explicitly replaces current progress.
 - `speech.js` uses one utterance token; scene timers and speech cancel on navigation/reset. Never narrate hidden solutions.
 - `controls.js` shares raw inputs, accessible choices, ordered cards and action semantics. `ActivityUI` supplies the shared one-to-one placement component for crown, bedroom, key and package assignments. Distinct spatial/experimental algorithms stay separate.
-- Shared CSS, typography, navigation and puzzle renderers retain the approved appearance. No framework, bundler or speculative geometry abstraction.
+- Shared CSS, typography, navigation and puzzle renderers follow [UI_DESIGN_SPEC.md](UI_DESIGN_SPEC.md) (previewable locally via `reference/ui-preview.html`, which is excluded from production builds). Inspect shared components and the UI spec before adding UI or restoring adventures. No framework, bundler or speculative geometry abstraction.
 
 ## Build and validation
 

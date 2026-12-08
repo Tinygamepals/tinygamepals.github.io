@@ -1,0 +1,60 @@
+# Legendary Adventurers — UI Design Specification
+
+This specification is the authoritative component-level UI reference for Legendary Adventurers.
+
+**Permanent requirement:** Before adding new UI, restoring or redesigning adventures, or modifying shared puzzle layouts, inspect the shared components (`controls.js`, `app.js`, `style.css`, and the `*-ui.js` modules) and follow this specification. Keep interactions unified through shared declarative configurations—never add adventure-ID-specific UI overrides.
+
+## Primary devices and testing priorities
+- **Primary targets:** iPhone portrait (`390×844`), iPad portrait (`820×1180`), and iPad landscape (`1180×820`), plus desktop side-by-side (`1280px+`).
+- **Automated verification:** Prioritize Playwright WebKit core suites plus a Chromium smoke subset, alongside pure Node math/catalog tests. WebKit/Chromium emulation is not physical iPhone/iPad Safari verification.
+- **Developer preview:** Open `reference/ui-preview.html` locally to inspect representative shared components across iPhone, iPad, and desktop frames with isolated in-memory state (excluded from production builds by `scripts/build_adventurers.mjs`).
+
+## Shared shell, spacing, and actions
+- **Story panel padding:** `16px` horizontal padding on mobile; `24px` on tablet and desktop, applied consistently to chapter titles and story paragraphs.
+- **Single instruction source:** Render the primary puzzle instruction once in `#puzzlePrompt`. Individual renderers must not duplicate `p.prompt` or `p.instruction`.
+- **Action hierarchy:** Place secondary reset/undo actions above or beside secondary controls, with the full-width primary action (`Check answer`, etc.) underneath. Maintain ≥ 44px touch targets.
+- **Read aloud:** Narrate only visible, revealed content. Deduplicate identical phrases and exclude secret targets (`.performance-secret`), hidden memory items, uninspected evidence, and hidden listening clues.
+
+## Component contracts
+
+### 1. Numeric and code inputs
+- Use direct typing only for ordinary numeric answers and numeric passwords (`inputMode="numeric"` to open the native numeric keyboard).
+- Do not render redundant on-screen `0–9` keypads or `Delete digit` buttons.
+- Preserve leading zeros in codes and support native form submission (`Enter` / keyboard Go).
+- Keep interactive number cards only when selecting or arranging cards is essential to the puzzle mechanic (e.g., `number-memory`, `expression`, `small-assignment`, or shell-digit selection).
+
+### 2. Code deduction clues
+- Display each guess with aligned tabular digits (`.clue-guess`).
+- Render exact and misplaced counts as separate semantic `.clue-phrase` spans inside `.clue-counts` with no isolated bullet/dot separators, so narrow viewports wrap cleanly between phrases rather than mid-phrase.
+
+### 3. Magic square (`grid`)
+- Left-align `.grid-board` with `max-width: 252px` and nine equal square cells (`aspect-ratio: 1 / 1`).
+- Use one standard input border per cell (no nested boxes), centered digits, and direct numeric entry.
+- Clear stale incorrect feedback immediately on edit or reset.
+- Provide `Reset puzzle` (clears editable cells, preserves givens, persists cleared state) and full-width `Check answer` underneath. Accept every mathematically valid magic square.
+
+### 4. Jug and barrel instructions
+- Write capacities and goals in natural prose without parenthesized capacities (e.g., *"Jug A holds 5 liters, and jug B holds 3 liters. Your goal is to get exactly 4 liters in jug A."*), followed by the allowed operations and pouring stop rule.
+
+### 5. Logic and deduction (`logic` quote cards)
+- When a `logic` puzzle presents speaker statements/quotes, render the clues in non-selectable `.logic-clue-cards` above explicit answer buttons (`.choices`) without repeating the quotes inside the answer buttons.
+- Keep visual/route/portal/shelter choices as direct selectable cards.
+
+### 6. Physical and charades activities (`letter-charades`, `performance`)
+- Show a single clear instruction, pose illustration (`art(p)`), and an inclusive note that seated gestures, drawings, and solo practice count.
+- Do not add countdown timers or group height-ordering requirements.
+- Wrap secret targets (such as a secret charades letter) in `.performance-secret` so general Read aloud skips them while preserving accessible labels.
+- For `letter-charades`, provide both a partner completion button (`My friend guessed the letter`) and a solo completion button (`I practiced the letter myself`).
+
+### 7. Inspection and investigation (`inspection`)
+- Use `groups` when evidence and suspects are conceptually distinct, placing evidence above the central panel and suspects below.
+- Allow concise `shortLabel` text on suspect buttons while preserving full names in evidence text, answer options, and `aria-label`.
+- Keep button grids balanced: `data-count="3"` uses 3 columns; `data-count="4"` uses 2×2 on iPhone portrait (`<640px`) and 4 columns on iPad/desktop (`>=640px`).
+
+### 8. Memory activities (`memory`, `number-memory`)
+- Share one word-card component across study and recall screens: natural content-based width, flexible wrapping, ≥ 44px height, `10px 14px` padding, `8px` gap, white card with neutral border and `8px` radius inside a light green container.
+- Cap base word-memory item lists at ≤ 10 items.
+
+### 9. Board and reasoning puzzles
+- Never display automatic running sums or computed deductions (e.g., `subset_sum` shows selected count and target, never the current sum).
+- Use direct tap-to-place controls, labeled non-color-only symbols, Undo/Reset, and explicit checking.

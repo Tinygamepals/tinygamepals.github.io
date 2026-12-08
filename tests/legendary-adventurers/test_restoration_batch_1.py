@@ -76,9 +76,8 @@ class RestorationBatch1UI(unittest.TestCase):
         p.reload()
         expect(p.locator('#answer')).to_have_value('123')
         expect(p.locator('#hintArea p')).to_have_count(1)
-        p.locator('#answer').fill('')
-        for digit in '663':
-            p.locator('.digit-pad button', has_text=digit).first.tap()
+        expect(p.locator('.digit-pad')).to_have_count(0)
+        p.locator('#answer').fill('663')
         expect(p.locator('#answer')).to_have_value('663')
         p.get_by_role('button', name='Check answer', exact=True).tap()
         expect(p.locator('#next')).to_be_visible()

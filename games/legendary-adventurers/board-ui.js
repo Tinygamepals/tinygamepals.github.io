@@ -81,7 +81,7 @@ function renderWidget(p,s,box){checkButton.disabled=false;const d=p.data,m=p.mec
   form.append(label,input);form.addEventListener('submit',event=>{event.preventDefault();checkButton.click();});box.append(form);return;
  }
  if(m==='constraint_assignment'){palette(p,box);const controls=el('div',undefined,'bonus-actions');d.creatures.forEach((name,i)=>controls.append(control(`${name}: ${s.assignments[i]||'choose gate'}`,{kind:'paint',index:i,value:tool},'creature-'+i)));box.append(controls);return;}
- if(m==='subset_sum'){const controls=el('div',undefined,'bonus-actions');d.values.forEach((value,i)=>{const b=control(`◇ ${value}`,{kind:'toggle',index:i},'crystal-'+i);b.setAttribute('aria-pressed',String(s.selected.includes(i)));controls.append(b);});box.append(controls);summary(box,`${s.selected.length} of ${d.count} crystals on · ${s.selected.reduce((n,i)=>n+d.values[i],0)} of ${d.target} energy.`);return;}
+ if(m==='subset_sum'){const controls=el('div',undefined,'bonus-actions');d.values.forEach((value,i)=>{const b=control(`◇ ${value}`,{kind:'toggle',index:i},'crystal-'+i);b.setAttribute('aria-pressed',String(s.selected.includes(i)));controls.append(b);});box.append(controls);summary(box,`${s.selected.length} of ${d.count} crystals selected. Target: ${d.target} energy.`);return;}
  if(m==='latin_grid'){palette(p,box);board(box,d.symbols.length,s.cells.length,i=>{const given=!!d.grid.flat()[i],b=cell(label(s.cells[i]||'·'),{kind:'paint',index:i,value:tool},i,`Row ${Math.floor(i/4)+1}, column ${i%4+1}: ${s.cells[i]||'empty'}${given?', etched and fixed':''}`,!!s.cells[i]);b.disabled=given;return b;});return;}
  if(m==='set_deduction'&&copy.mapLandmarks){
   const landmarks=copy.mapLandmarks;

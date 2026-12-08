@@ -13692,9 +13692,9 @@ const campaigns=[
  },
  {
   "id": 46,
-  "version": 1,
+  "version": 2,
   "storySequence": true,
-  "title": "The Homework That Ran Away",
+  "title": "My Homework Grew Wings!",
   "subtitle": "Where does homework go when nobody is looking?",
   "icon": "📚",
   "color": "#5a5b94",
@@ -13709,8 +13709,8 @@ const campaigns=[
     "story": "Max finishes his homework and reaches for his pencil. When he looks back, the homework is gone! The window is closed, and the door hasn’t opened.\n\nBehind the bookshelf, Max discovers a tiny footprint shaped like folded paper.",
     "after": "The paper footprints lead to the bookshelf, where a book swings open like a tiny door. Max steps through and falls into a mountain of worksheets.",
     "hints": [
-     "Begin at the START square and follow only the folded-paper marks along the edges.",
-     "At intersections, ignore the paw prints and shoe prints — stay on the folded-paper trail to its end."
+     "Start at START (code 13) and follow only the green paper line.",
+     "At crossings, stay on the continuous green line until it stops, then read its column number followed by its row number."
     ],
     "puzzle": {
      "type": "grid-select",
@@ -13725,7 +13725,7 @@ const campaigns=[
       4,
       1
      ],
-     "gridAria": "5 by 5 floor map with crossing folded-paper, paw and shoe footprint trails",
+     "gridAria": "5 by 5 numbered map with green paper, orange paw, and blue shoe trails starting from column 1, row 3",
      "trails": [
       {
        "kind": "paper",
@@ -13827,7 +13827,9 @@ const campaigns=[
        ]
       }
      ],
-     "prompt": "Follow the folded-paper footprints from START through the crossing trails and tap the square where they end."
+     "prompt": "The green paper trail begins at code 13. Follow the trail to discover the secret end code.",
+     "codeInput": true,
+     "placeholder": "Enter end code"
     },
     "generator": {
      "fixed": true
@@ -13837,89 +13839,85 @@ const campaigns=[
     "id": "homework-note",
     "title": "The Land of Lost Papers",
     "story": "Worksheets flutter through the air like birds. “Have you checked your spelling?” asks a passing spelling test. Max spots a torn note on the floor.",
-    "after": "The completed note points toward a giant pencil with two little shoes. Unfortunately, it walks backward and has forgotten where it started.",
+    "after": "The note’s riddle points toward a giant pencil with two little shoes. Unfortunately, it walks backward and has forgotten where it started.",
     "hints": [
-     "Rotate each torn fragment until the border lines and letters sit upright.",
-     "Once all four pieces are placed in the 2 × 2 frame, read the message and pick the object it names."
+     "Tap each paper scrap to rotate it upright, then look for four scraps whose words fit together across the torn edges.",
+     "Two scraps belong to other notes! Read the real four-piece riddle and choose the object it describes."
     ],
     "puzzle": {
-     "type": "fragment-assembly",
-     "columns": 2,
-     "rows": 2,
-     "tileSize": 4,
+     "type": "fragment-rotate",
      "noteArt": {
+      "hidePencil": true,
       "lines": [
-       "THE PENCIL",
-       "KNOWS",
-       "WHERE",
-       "TO GO."
+       "I HAVE A HEAD",
+       "BUT NO BRAIN.",
+       "MY HAT ERASES.",
+       "I GET SHORTER",
+       "AS I WORK.",
+       "WHO AM I?"
       ]
      },
-     "targetRows": [
-      "AA..BB..",
-      "A....B..",
-      "..A...B.",
-      "....B..B",
-      "CC..DD..",
-      "C..C.D..",
-      "..C...DD",
-      "C....D.."
-     ],
      "pieces": [
       {
        "id": "p3",
-       "label": "Piece A",
        "col": 0,
-       "row": 1,
-       "pixels": [
-        "CC..",
-        "C..C",
-        "..C.",
-        "C..."
-       ]
+       "row": 1
       },
       {
-       "id": "p1",
-       "label": "Piece B",
+       "id": "d1",
        "col": 0,
        "row": 0,
-       "pixels": [
-        "AA..",
-        "A...",
-        "..A.",
-        "...."
-       ]
-      },
-      {
-       "id": "p4",
-       "label": "Piece C",
-       "col": 1,
-       "row": 1,
-       "pixels": [
-        "DD..",
-        ".D..",
-        "..DD",
-        ".D.."
-       ]
+       "noteArt": {
+        "hidePencil": true,
+        "lines": [
+         "I MEASURE",
+         "IN INCHES",
+         "AND DRAW",
+         "STRAIGHT",
+         "LINES ON",
+         "YOUR PAGE."
+        ]
+       }
       },
       {
        "id": "p2",
-       "label": "Piece D",
        "col": 1,
-       "row": 0,
-       "pixels": [
-        "BB..",
-        ".B..",
-        "..B.",
-        "B..B"
-       ]
+       "row": 0
+      },
+      {
+       "id": "p4",
+       "col": 1,
+       "row": 1
+      },
+      {
+       "id": "p1",
+       "col": 0,
+       "row": 0
+      },
+      {
+       "id": "d2",
+       "col": 1,
+       "row": 1,
+       "noteArt": {
+        "hidePencil": true,
+        "lines": [
+         "I HAVE TWO",
+         "SHARP BLADES",
+         "THAT SNIP",
+         "AND CUT",
+         "COLORED",
+         "PAPER."
+        ]
+       }
       }
      ],
      "initialTurns": {
       "p1": 1,
-      "p2": 2,
-      "p3": 3,
-      "p4": 1
+      "p2": 3,
+      "p3": 2,
+      "p4": 1,
+      "d1": 1,
+      "d2": 3
      },
      "allowedTurns": [
       0,
@@ -13927,7 +13925,7 @@ const campaigns=[
       2,
       3
      ],
-     "frameLabel": "Torn note frame (2 × 2)",
+     "question": "Which object is the note describing?",
      "responseOptions": [
       {
        "id": "pencil",
@@ -13935,23 +13933,23 @@ const campaigns=[
        "icon": "✏️"
       },
       {
-       "id": "eraser",
-       "label": "Eraser",
-       "icon": "🩹"
-      },
-      {
        "id": "ruler",
        "label": "Ruler",
        "icon": "📏"
       },
       {
-       "id": "book",
-       "label": "Book",
-       "icon": "📘"
+       "id": "scissors",
+       "label": "Scissors",
+       "icon": "✂️"
+      },
+      {
+       "id": "crayon",
+       "label": "Crayon",
+       "icon": "🖍️"
       }
      ],
      "answer": "pencil",
-     "prompt": "Reassemble the four pieces of the torn note, read its message, and choose the object that knows where to go."
+     "prompt": "Rotate the pieces of the torn note, find the real message, and solve its riddle. Beware of extra scraps!"
     },
     "generator": {
      "fixed": true
@@ -13963,77 +13961,116 @@ const campaigns=[
     "story": "The pencil remembers its footsteps, but not its original hiding place. It shows you where it finished. Max must work backward to find the starting square.",
     "after": "Max finds the pencil’s original hiding place: a little box of erasers. One eraser opens a secret door into the Homework Factory.",
     "hints": [
-     "Begin at the place where the pencil finished.",
-     "Undo its last movement first, stepping in the opposite direction each time."
+     "Start at the pencil’s finish square and undo the last move first.",
+     "Reverse each arrow direction one step at a time, then enter the starting square’s code (column number then row number)."
     ],
     "puzzle": {
      "type": "grid-select",
+     "codeInput": true,
      "width": 5,
      "height": 5,
-     "compass": true,
      "finish": [
       4,
       2
      ],
      "finishIcon": "✏️",
-     "steps": [
-      "One square down.",
-      "Two squares right.",
-      "One square down."
+     "moves": [
+      {
+       "dir": "down",
+       "arrow": "↓",
+       "count": 1
+      },
+      {
+       "dir": "right",
+       "arrow": "→",
+       "count": 2
+      },
+      {
+       "dir": "down",
+       "arrow": "↓",
+       "count": 1
+      }
      ],
      "answer": [
       2,
       0
      ],
-     "gridAria": "5 by 5 map showing the pencil finish square at column 5, row 3",
-     "prompt": "The pencil followed these steps and finished at the marked square. Where did the pencil start?"
+     "placeholder": "Enter starting code",
+     "gridAria": "5 by 5 numbered map showing the pencil finish square at code 53",
+     "prompt": "The pencil made these moves and stopped at code 53. Can you discover its starting code?"
     },
     "generator": {
      "fixed": true,
      "variants": [
       {
        "type": "grid-select",
+       "codeInput": true,
        "width": 5,
        "height": 5,
-       "compass": true,
        "finish": [
         3,
         4
        ],
        "finishIcon": "✏️",
-       "steps": [
-        "Two squares down.",
-        "One square right.",
-        "One square down."
+       "moves": [
+        {
+         "dir": "down",
+         "arrow": "↓",
+         "count": 2
+        },
+        {
+         "dir": "right",
+         "arrow": "→",
+         "count": 1
+        },
+        {
+         "dir": "down",
+         "arrow": "↓",
+         "count": 1
+        }
        ],
        "answer": [
         2,
         1
        ],
-       "gridAria": "5 by 5 map showing the pencil finish square at column 4, row 5",
-       "prompt": "The pencil followed these steps and finished at the marked square. Where did the pencil start?"
+       "placeholder": "Enter starting code",
+       "gridAria": "5 by 5 numbered map showing the pencil finish square at code 45",
+       "prompt": "The pencil made these moves and stopped at code 45. Can you discover its starting code?"
       },
       {
        "type": "grid-select",
+       "codeInput": true,
        "width": 5,
        "height": 5,
-       "compass": true,
        "finish": [
         1,
         3
        ],
        "finishIcon": "✏️",
-       "steps": [
-        "One square left.",
-        "Two squares down.",
-        "One square left."
+       "moves": [
+        {
+         "dir": "left",
+         "arrow": "←",
+         "count": 1
+        },
+        {
+         "dir": "down",
+         "arrow": "↓",
+         "count": 2
+        },
+        {
+         "dir": "left",
+         "arrow": "←",
+         "count": 1
+        }
        ],
        "answer": [
         3,
         1
        ],
-       "gridAria": "5 by 5 map showing the pencil finish square at column 2, row 4",
-       "prompt": "The pencil followed these steps and finished at the marked square. Where did the pencil start?"
+       "placeholder": "Enter starting code",
+       "gridAria": "5 by 5 numbered map showing the pencil finish square at code 24",
+       "prompt": "The pencil made these moves and stopped at code 24. Can you discover its starting code?"
       }
      ]
     }
@@ -14053,24 +14090,24 @@ const campaigns=[
       {
        "id": "A",
        "label": "Gear A",
-       "teeth": 12
+       "teeth": 8
       },
       {
        "id": "B",
        "label": "Gear B",
-       "teeth": 10
+       "teeth": 6
       },
       {
        "id": "C",
        "label": "Gear C",
-       "teeth": 14
+       "teeth": 4
       }
      ],
      "driverIndex": 0,
      "targetIndex": 2,
-     "driverTurns": 7,
+     "driverTurns": 3,
      "driverDirection": "clockwise",
-     "prompt": "Gear A has 12 teeth, Gear B has 10 teeth, and Gear C has 14 teeth. If Gear A makes 7 full turns clockwise, how many full turns does Gear C make, and in which direction?"
+     "prompt": "Gear A makes 3 full turns clockwise. How many full turns does Gear C make, and in which direction?"
     },
     "generator": {
      "fixed": true
@@ -14137,47 +14174,43 @@ const campaigns=[
        "options": [
         {
          "id": "A",
-         "icon": "📄",
-         "title": "Worksheet A",
-         "label": "Worksheet A: Math, Star sticker, Coffee stain",
-         "details": [
-          "📘 Math",
-          "⭐ Star sticker",
-          "☕ Coffee stain"
-         ]
+         "title": "A",
+         "label": "Worksheet A: Math (2 + 3 = ?), Star sticker, Coffee ring",
+         "worksheetArt": {
+          "subject": "2 + 3 = ?",
+          "sticker": "⭐",
+          "mark": "coffee"
+         }
         },
         {
          "id": "B",
-         "icon": "📄",
-         "title": "Worksheet B",
-         "label": "Worksheet B: Spelling, Star sticker, Paw print",
-         "details": [
-          "📝 Spelling",
-          "⭐ Star sticker",
-          "🐾 Paw print"
-         ]
+         "title": "B",
+         "label": "Worksheet B: Spelling (ABC), Star sticker, Paw print",
+         "worksheetArt": {
+          "subject": "ABC",
+          "sticker": "⭐",
+          "mark": "paw"
+         }
         },
         {
          "id": "C",
-         "icon": "📄",
-         "title": "Worksheet C",
-         "label": "Worksheet C: Math, Moon sticker, Paw print",
-         "details": [
-          "📘 Math",
-          "🌙 Moon sticker",
-          "🐾 Paw print"
-         ]
+         "title": "C",
+         "label": "Worksheet C: Math (2 + 3 = ?), Moon sticker, Paw print",
+         "worksheetArt": {
+          "subject": "2 + 3 = ?",
+          "sticker": "🌙",
+          "mark": "paw"
+         }
         },
         {
          "id": "D",
-         "icon": "📄",
-         "title": "Worksheet D",
-         "label": "Worksheet D: Math, Star sticker, Paw print",
-         "details": [
-          "📘 Math",
-          "⭐ Star sticker",
-          "🐾 Paw print"
-         ]
+         "title": "D",
+         "label": "Worksheet D: Math (2 + 3 = ?), Star sticker, Paw print",
+         "worksheetArt": {
+          "subject": "2 + 3 = ?",
+          "sticker": "⭐",
+          "mark": "paw"
+         }
         }
        ]
       }

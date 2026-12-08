@@ -5,7 +5,7 @@ const opposite=d=>d==='clockwise'?'counterclockwise':'clockwise';
 
 function definition(p){
  if(!p||p.type!=='gear-train'||!Array.isArray(p.gears)||p.gears.length<2||p.gears.length>5)throw Error('Invalid gear train');
- if(p.gears.some(g=>!g.id||!g.label||!Number.isInteger(g.teeth)||g.teeth<6||g.teeth>40))throw Error('Invalid gear teeth');
+ if(p.gears.some(g=>!g.id||!g.label||!Number.isInteger(g.teeth)||g.teeth<4||g.teeth>40))throw Error('Invalid gear teeth');
  if(!Number.isInteger(p.driverIndex)||p.driverIndex<0||p.driverIndex>=p.gears.length)throw Error('Invalid driver gear');
  if(!Number.isInteger(p.targetIndex)||p.targetIndex<0||p.targetIndex>=p.gears.length||p.targetIndex===p.driverIndex)throw Error('Invalid target gear');
  if(!Number.isInteger(p.driverTurns)||p.driverTurns<1||!['clockwise','counterclockwise'].includes(p.driverDirection))throw Error('Invalid driver motion');

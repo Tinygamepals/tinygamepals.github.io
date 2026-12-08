@@ -382,4 +382,99 @@ class UIStabilizationTests(unittest.TestCase):
             self.open_scene(20, 'ghost-swap')
             self.assertFalse(p.evaluate('document.documentElement.scrollWidth > innerWidth + 1'))
 
+    def test_ui_and_puzzle_polish(self):
+        p = self.page
+        # 1. Input focus styling: neutral border -> green border on focus, no brown outer outline
+        self.open_scene(45, 'syrup-flour')
+        p.locator('#answer').focus()
+        focus_css = p.evaluate(
+            """() => {
+                const cs = getComputedStyle(document.querySelector('#answer'));
+                return { outlineStyle: cs.outlineStyle, borderColor: cs.borderTopColor };
+            }"""
+        )
+        self.assertEqual(focus_css['outlineStyle'], 'none')
+        self.assertEqual(focus_css['borderColor'], 'rgb(21, 107, 93)')
+
+        # 2. Suboptimal rescue cart completion (4 trips) shows retry feedback, persists on reload, Undo recovers
+        self.open_scene(45, 'syrup-cart')
+        for grp in [['dog', 'mailman'], ['baker'], ['mayor'], ['flour']]:
+            for pid in grp:
+                p.locator(f'[data-passenger="{pid}"]').tap()
+            p.get_by_role('button', name='Cross to dry platform', exact=True).tap()
+            if grp != ['flour']:
+                p.get_by_role('button', name='Return to sticky street', exact=True).tap()
+        expect(p.locator('.crossing-trips')).to_have_text('Trips taken: 4')
+        expect(p.locator('#next')).not_to_be_visible()
+        expect(p.locator('#feedback')).to_contain_text('fewer trips')
+        p.reload()
+        expect(p.locator('.crossing-trips')).to_have_text('Trips taken: 4')
+        p.get_by_role('button', name='Undo', exact=True).tap()
+        expect(p.locator('.crossing-trips')).to_have_text('Trips taken: 3')
+
+        # 3. 4x5 Pipe network endpoint row alignment, legend spacing, and responsive fit across iPhone & iPad
+        for vw, vh in [(390, 844), (820, 1180), (1180, 820)]:
+            p.set_viewport_size({'width': vw, 'height': vh})
+            self.open_scene(45, 'syrup-pipes')
+            pipe_metrics = p.evaluate(
+                """() => {
+                    const rowCenter = r => {
+                        const t = document.querySelector(`[data-pipe-tile="${r * 4}"]`).getBoundingClientRect();
+                        return t.top + t.height / 2;
+                    };
+                    const epCenter = sel => {
+                        const r = document.querySelector(sel).getBoundingClientRect();
+                        return r.top + r.height / 2;
+                    };
+                    const legend = document.querySelector('.pipe-legend');
+                    const lb = legend.getBoundingClientRect();
+                    const nextEl = legend.nextElementSibling.getBoundingClientRect();
+                    const legendItems = [...legend.querySelectorAll('.pipe-legend-item')].map(e => e.getBoundingClientRect());
+                    return {
+                        dWater: Math.abs(epCenter('[data-pipe-endpoint="entry-water"]') - rowCenter(0)),
+                        dSyrup: Math.abs(epCenter('[data-pipe-endpoint="entry-syrup"]') - rowCenter(4)),
+                        dRain: Math.abs(epCenter('[data-pipe-endpoint="exit-water"]') - rowCenter(1)),
+                        dPancakes: Math.abs(epCenter('[data-pipe-endpoint="exit-syrup"]') - rowCenter(3)),
+                        gapBelowLegend: nextEl.top - (lb.bottom - parseFloat(getComputedStyle(legend).paddingBottom)),
+                        legendRows: new Set(legendItems.map(b => Math.round(b.y))).size,
+                        overflow: document.documentElement.scrollWidth > innerWidth + 1
+                    };
+                }"""
+            )
+            self.assertLessEqual(pipe_metrics['dWater'], 4.0)
+            self.assertLessEqual(pipe_metrics['dSyrup'], 4.0)
+            self.assertLessEqual(pipe_metrics['dRain'], 4.0)
+            self.assertLessEqual(pipe_metrics['dPancakes'], 4.0)
+            self.assertGreaterEqual(pipe_metrics['gapBelowLegend'], 22.0)
+            self.assertEqual(pipe_metrics['legendRows'], 1)
+            self.assertFalse(pipe_metrics['overflow'])
+
+        # 4. fold_unfold visual scale: folded reference cells match unfolded answer grid cell width
+        p.set_viewport_size({'width': 390, 'height': 844})
+        p.goto(self.base + '#home')
+        fold_target = p.evaluate(
+            """() => {
+                for (const c of AdventureCatalog.visibleCampaigns) {
+                    for (const s of c.scenes) {
+                        if (s.puzzle && s.puzzle.type === 'reasoning') {
+                            const bp = BoardPuzzles.find(b => b.id === s.puzzle.roomID);
+                            if (bp && bp.mechanic === 'fold_unfold') return [c.id, s.id];
+                        }
+                    }
+                }
+                return null;
+            }"""
+        )
+        if fold_target:
+            self.open_scene(fold_target[0], fold_target[1])
+            scale = p.evaluate(
+                """() => {
+                    const refCell = document.querySelector('.bonus-board--scaled .bonus-reference-cell').getBoundingClientRect();
+                    const ansCell = document.querySelector('.bonus-board:not(.bonus-board--scaled) .bonus-cell').getBoundingClientRect();
+                    return { refW: refCell.width, ansW: ansCell.width };
+                }"""
+            )
+            self.assertAlmostEqual(scale['refW'], scale['ansW'], delta=1.5)
+
+
 

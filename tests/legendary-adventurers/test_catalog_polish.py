@@ -26,7 +26,7 @@ class CatalogPolishUI(unittest.TestCase):
                 for _ in range(10):
                     p.keyboard.press('Tab')
                     if p.evaluate('document.activeElement?.dataset?.adventureId==="1"'):break
-                expect(done).to_be_focused();expect(done).to_have_css('outline-width','3px');expect(done).to_have_css('outline-style','solid');expect(done).to_have_css('outline-color','rgb(184, 117, 24)')
+                expect(done).to_be_focused();expect(done).to_have_css('outline-width','2px');expect(done).to_have_css('outline-style','solid');expect(done).to_have_css('outline-color','rgb(21, 107, 93)')
             expect(done.locator('.difficulty-badge')).to_have_css('color','rgb(57, 121, 92)');expect(p.locator('[data-adventure-id="2"] .difficulty-badge')).to_have_css('color','rgb(57, 115, 141)');self.assertEqual(p.locator('.world-cover').first.bounding_box()['height'],52);self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'));self.assertEqual(len(p.locator('#campaignGrid').evaluate('n=>getComputedStyle(n).gridTemplateColumns').split()),2 if width<1001 else 4)
             metrics=cards.evaluate_all('nodes=>nodes.map(n=>{const r=n.getBoundingClientRect(),f=n.querySelector(".world-footer").getBoundingClientRect();return {y:r.y,h:r.height,b:f.bottom,clip:n.scrollWidth>n.clientWidth+1}})')
             for i in range(0,len(metrics),2 if width<1001 else 4):

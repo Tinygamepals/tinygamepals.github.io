@@ -133,36 +133,61 @@ test('ID 45 Maple Syrup — flour, rescue cart, battery subset, syrup barrels, i
  assert.deepEqual(sols,[15]);
  assert(E.validate(syrup.scenes[0].puzzle,'15'));
 
- // Ch 2: Rescue cart allows empty return and accepts any legal rescue
+ // Ch 2: Rescue cart — opt-in fewestLoadedOutboundTrips objective (min 3 trips), all 6 valid permutations, suboptimal rejection, overweight rejection
  const cart=syrup.scenes[1].puzzle;
  assert.equal(cart.allowEmpty,true);
- assert(P.shortestCrossing(cart).length>=3);
- let st=P.initial(cart);
- st=P.reduce(cart,st,{kind:'select',id:'dog'});
- st=P.reduce(cart,st,{kind:'select',id:'mayor'});
- st=P.reduce(cart,st,{kind:'cross'});
- assert.equal(st.side,1);
- // Empty return is legal!
- assert.equal(P.crossingMove(cart,st,[]).valid,true);
- st=P.reduce(cart,st,{kind:'cross'});
- assert.equal(st.side,0);
- // Overweight (baker 4 + mayor 5 = 9 > 7) rejected
+ assert.equal(cart.maxWeight,300);
+ assert.equal(cart.weightUnit,'lbs');
+ assert.equal(cart.objective,'fewestLoadedOutboundTrips');
+ assert.equal(P.optimalCrossingCost(cart),3);
+ // Overweight rejections (including flour 280 + dog 40 = 320 > 300)
+ assert.equal(P.crossingMove(cart,P.initial(cart),['flour','dog']).valid,false);
  assert.equal(P.crossingMove(cart,P.initial(cart),['baker','mayor']).valid,false);
- // Finish with mailman + baker
- st=P.reduce(cart,st,{kind:'select',id:'mailman'});
- st=P.reduce(cart,st,{kind:'select',id:'baker'});
- st=P.reduce(cart,st,{kind:'cross'});
- assert(P.validate(cart,st));
+ assert.equal(P.crossingMove(cart,P.initial(cart),['mailman','mayor']).valid,false);
+ // Invalid cross does not increment trips
+ let bad=P.initial(cart);
+ bad=P.reduce(cart,bad,{kind:'select',id:'flour'});
+ bad=P.reduce(cart,bad,{kind:'select',id:'dog'});
+ bad=P.reduce(cart,bad,{kind:'cross'});
+ assert.equal(bad.trips,0);
+ assert.equal(bad.side,0);
+ // Legal but suboptimal 4-trip completion must NOT validate
+ const runPlan=groups=>{
+  let s=P.initial(cart);
+  groups.forEach((grp,idx)=>{
+   for(const id of grp)s=P.reduce(cart,s,{kind:'select',id});
+   s=P.reduce(cart,s,{kind:'cross'});
+   if(idx<groups.length-1)s=P.reduce(cart,s,{kind:'cross'}); // empty return
+  });
+  return s;
+ };
+ const subopt=runPlan([['dog','mailman'],['baker'],['mayor'],['flour']]);
+ assert.equal(P.crossingGoal(subopt),true);
+ assert.equal(subopt.trips,4);
+ assert.equal(P.validate(cart,subopt),false,'suboptimal 4-trip completion must be rejected');
+ const undone=P.reduce(cart,subopt,{kind:'undo'});
+ assert.equal(undone.trips,3);
+ assert.equal(P.crossingGoal(undone),false);
+ // All 6 permutations of the unique optimal grouping must validate with trips === 3
+ const optGroups=[['dog','mayor'],['mailman','baker'],['flour']];
+ const perms=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
+ for(const perm of perms){
+  const st=runPlan(perm.map(i=>optGroups[i]));
+  assert.equal(st.trips,3);
+  assert.equal(P.validate(cart,st),true,'every optimal permutation must validate');
+ }
 
- // Ch 3: Battery subset-sum has EXACTLY ONE valid subset {A, B, D}
+ // Ch 3: Battery subset-sum (6 packs A-F) has EXACTLY ONE valid subset {A, D, F} across all 63 nonempty subsets
  const bat=syrup.scenes[2].puzzle;
+ assert.equal(bat.items.length,6);
+ for(const item of bat.items)assert.equal(item.value,item.rows*item.cols);
  const validSubsets=[];
  for(let mask=1;mask<(1<<bat.items.length);mask++){
   const pick=bat.items.filter((_,i)=>mask&(1<<i)).map(x=>x.id);
   if(E.validate(bat,pick))validSubsets.push(pick.sort().join(','));
  }
- assert.deepEqual(validSubsets,['A,B,D']);
- assert(E.validate(bat,['D','A','B']),'must accept any selection order');
+ assert.deepEqual(validSubsets,['A,D,F']);
+ assert(E.validate(bat,['F','A','D']),'must accept any selection order');
 
  // Ch 4: Three-barrel pouring conserves 6L and reaches [2,2,2] with pour-only
  const jug=syrup.scenes[3].puzzle;
@@ -181,20 +206,49 @@ test('ID 45 Maple Syrup — flour, rescue cart, battery subset, syrup barrels, i
  assert(!I.validate(inv,{cause:'no-water'}));
  assert(!I.validate(inv,{cause:'spilled-syrup'}));
 
- // Ch 6: Multi-network 4x4 pipe routing
+ // Ch 6: Multi-network 4x5 pipe routing — exhaustive backtracking solver modulo symmetric rotations
  const pipes=syrup.scenes[5].puzzle;
- const solvedRot=Array(16).fill(0);
- assert(E.validate(pipes,solvedRot),'unrotated base board must solve both networks');
+ assert.equal(pipes.width,4);assert.equal(pipes.height,5);assert.deepEqual(pipes.blocked,[]);
+ const solvedRot=Array(20).fill(0);
+ assert(E.validate(pipes,solvedRot),'all-zero base board must solve both networks');
  assert(!E.validate(pipes,pipes.initial),'initial scrambled board must not be solved');
- // Reject missing/leaking tile
- const leak=[...solvedRot];leak[7]=1;
- assert(!E.validate(pipes,leak),'leaking exit must be rejected');
- // Reject mixing: connect tile 5 south into tile 9
- const mixPuzzle=structuredClone(pipes);
- mixPuzzle.ports[5]=[0,1,2];mixPuzzle.ports[9]=[0,1,2];
- const mixRes=E.circuitNetworks(mixPuzzle,solvedRot);
- assert.equal(mixRes.mixed,true);
- assert.equal(mixRes.valid,false);
+ // Exhaustively find all sealed layouts modulo symmetric port orientations
+ const extAllowed=new Set();
+ for(const net of pipes.networks){extAllowed.add(net.entry.cell+':'+net.entry.dir);extAllowed.add(net.exit.cell+':'+net.exit.dir);}
+ const uniqueRots=pipes.ports.map(ps=>{
+  const seen=new Set(),out=[];
+  for(let r=0;r<4;r++){
+   const p=ps.map(d=>(d+r)%4).sort((a,b)=>a-b),k=p.join(',');
+   if(!seen.has(k)){seen.add(k);out.push({r,mask:p.reduce((m,d)=>m|(1<<d),0)});}
+  }
+  return out;
+ });
+ const chosen=Array(20).fill(0),masks=Array(20).fill(0),sealedLayouts=[];
+ function dfs(idx){
+  if(idx===20){sealedLayouts.push([...chosen]);return;}
+  const x=idx%4,y=Math.floor(idx/4);
+  for(const opt of uniqueRots[idx]){
+   const m=opt.mask;
+   // Check boundary ports against extAllowed
+   if(y===0&&((m&1)!==0)!==extAllowed.has(idx+':0'))continue;
+   if(x===3&&((m&2)!==0)!==extAllowed.has(idx+':1'))continue;
+   if(y===4&&((m&4)!==0)!==extAllowed.has(idx+':2'))continue;
+   if(x===0&&((m&8)!==0)!==extAllowed.has(idx+':3'))continue;
+   // Check reciprocal connections with already-placed top and left neighbors
+   if(y>0&&Boolean(m&1)!==Boolean(masks[idx-4]&4))continue;
+   if(x>0&&Boolean(m&8)!==Boolean(masks[idx-1]&2))continue;
+   chosen[idx]=opt.r;masks[idx]=m;
+   dfs(idx+1);
+  }
+ }
+ dfs(0);
+ assert.equal(sealedLayouts.length,3,'exact 4x5 board must have exactly 3 sealed layouts');
+ const validLayouts=sealedLayouts.filter(rot=>E.validate(pipes,rot));
+ assert.equal(validLayouts.length,1,'only 1 of the 3 sealed layouts satisfies full two-network rules');
+ assert.deepEqual(validLayouts[0],solvedRot);
+ for(const invalidLayout of sealedLayouts.filter(rot=>!E.validate(pipes,rot))){
+  assert.equal(E.circuitNetworks(pipes,invalidLayout).valid,false);
+ }
 });
 
 test('ID 46 Homework — footprints, fragment assembly, reverse route, gears, detective clues, bells',()=>{

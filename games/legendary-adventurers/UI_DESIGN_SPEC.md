@@ -76,4 +76,13 @@ Simplicity is a product requirement.
 - Typical chapter stories run roughly 25–55 words (with shorter success transitions where appropriate) as guidance rather than a rigid cap; preserve longer passages when essential for comprehension or a key story moment.
 - Integrate standalone sound effects, short dialogue lines, and tiny action fragments into nearby prose instead of giving each its own blank-line paragraph. Use punctuation—and a deliberate paragraph break before a punchline when helpful—to preserve comedic timing.
 - Preserve humor, suspense, concrete events, names, quantities, causes, motives, rewards, and memorable endings. Never remove necessary puzzle clues from story text unless equivalent information is already presented in the challenge, and keep challenge instructions concise and separate.
+- Show story credits (`.story-attribution`) only after the final ending story on the completion screen, with 24px visible top separation and no duplicate credits in chapter 1.
+
+## Interaction states, visual scale, and puzzle integrity
+- Use shared green focus indicators (`:focus-visible` on buttons/links/interactive SVGs; neutral 2px border turning green on focused inputs/selects without brown outer outlines). Gate cosmetic hover rules under `@media (hover: hover) and (pointer: fine)` and avoid `button:active` layout shifts or unnecessary purple tool outlines. Keep focus, selected, disabled, and correct/incorrect states distinct without resizing elements.
+- Preserve consistent visual scale across comparable diagrams within a puzzle (same unit = same rendered dimensions, such as battery array cells, folded vs. unfolded paper grids, and proportional shoe silhouettes). Use equal-width single-row icon/name layouts for four short reference items on phone and tablet, with accessible narrow-screen wrapping.
+- Maximize usable board width: use compact icon-only row-aligned endpoint indicators with accessible labels instead of wide text badges, place compact legends outside boards, and leave 24px visible separation before the action area.
+- Keep realistic units and quantities consistent across prose, cards, validation, and feedback; never reveal an optimum or computed answer when discovering it is the puzzle.
+- Enforce complete connected-diagram semantics (all reciprocal openings, designated external ports only, full active-tile coverage, no leaks, mixing, or misleading overlaps).
+
 

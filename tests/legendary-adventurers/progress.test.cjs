@@ -10,7 +10,7 @@ test('active records normalize without consolidation metadata, mutation or lost 
  for(const c of C.visibleCampaigns){const a=P.getAdventure(source,c),scene=c.scenes[0];a.seed='stable-'+c.id;a.currentScene=scene.id;a.completedScenes=[scene.id];a.puzzles[scene.id]={stateVersion:scene.stateVersion,text:'player work',hintsShown:2,attempts:3,board:{state:{cells:['A']},undo:[{cells:[]}]}};if(!scene.stateVersion)delete a.puzzles[scene.id].stateVersion;a.obsoleteMetadata=1;}
  source.adventures[999]={version:1,seed:'retired',completedScenes:['old'],puzzles:{}};
  const before=structuredClone(source),normalized=P.normalize(source);
- assert.deepEqual(source,before);assert.equal(Object.keys(normalized.adventures).length,37);assert.equal(C.visibleCampaigns.reduce((n,c)=>n+c.scenes.length,0),178);
+ assert.deepEqual(source,before);assert.equal(Object.keys(normalized.adventures).length,35);assert.equal(C.visibleCampaigns.reduce((n,c)=>n+c.scenes.length,0),181);
  for(const c of C.visibleCampaigns){const expected=structuredClone(source.adventures[c.id]);delete expected.obsoleteMetadata;for(const scene of c.scenes)if(scene.stateVersion&&expected.puzzles[scene.id]?.stateVersion!==scene.stateVersion)expected.puzzles[scene.id]={stateVersion:scene.stateVersion};assert.deepEqual(normalized.adventures[c.id],expected);}
  assert.deepEqual(P.normalize(normalized),normalized);
  const storage=memory();for(const id of ['p1','p2','p3']){P.save(id,normalized,storage);assert.deepEqual(P.load(id,storage).state,normalized);assert.deepEqual(T.validate(JSON.stringify(T.pack(P.load(id,storage).state,id))),normalized);}

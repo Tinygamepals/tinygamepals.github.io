@@ -843,13 +843,15 @@ const campaigns=[
  },
  {
   "id": 20,
-  "title": "The Ghost Post Office",
-  "subtitle": "Who took Oliver’s birthday invitations?",
-  "icon": "🪞",
+  "version": 2,
+  "storySequence": true,
+  "title": "The Ghost Who Crashed the Party",
+  "subtitle": "Find the missing invitations, then solve a mysterious party prank.",
+  "icon": "👻",
   "color": "#75609d",
-  "rating": "Explorer",
+  "rating": "Adventurer",
   "guide": "Oliver the ghost",
-  "ending": "Bat, Cat, Owl and Frog tumble into the party. Nib stamps his own invitation: GUEST OF HONOUR. Everyone tries the birthday dance. Oliver blows at the candles—but his ghost breath goes straight through them! Nib waves a tiny envelope fan. The candles go out, the cake floats up, and Frog has to eat dessert from the ceiling.",
+  "ending": "POOF!\n\nWisp disappears, but his enormous purple glitter scarf stays floating in the air.\n\nNib grabs his stamp and stamps the scarf:\n\nGUEST OF HONOUR’S SCARF.\n\nOliver laughs.\n\n“Next time, let’s make the washing-up disappear!”\n\nThe purple scarf dances across the room all by itself.\n\nTHE MIDNIGHT PARTY MYSTERY IS SOLVED!",
   "scenes": [
    {
     "id": "ghost-mirror",
@@ -948,7 +950,7 @@ const campaigns=[
     "puzzle": {
      "type": "sequence",
      "fixed": true,
-     "prompt": "Deliver Bat’s envelope first. Owl’s goes immediately after Cat’s. Frog’s cannot go next to Bat’s. Tap the guest cards in delivery order.",
+     "prompt": "Tap the guest envelopes in delivery order.",
      "answer": [
       "Bat",
       "Cat",
@@ -975,25 +977,49 @@ const campaigns=[
        ]
       }
      },
-     "pilotDelivery": true
+     "pilotDelivery": true,
+     "presentation": "lineup",
+     "factClues": [
+      "Bat’s envelope goes first.",
+      "Owl’s goes immediately after Cat’s.",
+      "Frog’s cannot go next to Bat’s."
+     ],
+     "lineupItems": [
+      {
+       "id": "Bat",
+       "label": "Bat",
+       "icon": "🦇"
+      },
+      {
+       "id": "Cat",
+       "label": "Cat",
+       "icon": "🐱"
+      },
+      {
+       "id": "Owl",
+       "label": "Owl",
+       "icon": "🦉"
+      },
+      {
+       "id": "Frog",
+       "label": "Frog",
+       "icon": "🐸"
+      }
+     ],
+     "slotPrefix": "Tube ",
+     "slotLabel": "Mail tube",
+     "slotsAria": "Mail tubes in delivery order",
+     "paletteAria": "Guest invitations",
+     "options": [
+      "Bat",
+      "Cat",
+      "Owl",
+      "Frog"
+     ]
     },
     "after": "Whoosh! The tubes send the invitations home. Bat brings candles, Cat brings confetti, Owl brings a cake, and Frog brings a ladder—“You never know.” Nib peeks out. “Will they know how to say hello to a little ghost?”",
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "20:2",
-      "guide": "Oliver the ghost",
-      "instructionSequence": true
-     },
-     "solo": {},
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "20:ghost-mirror-followup-2",
-      "tier": "Explorer",
-      "guide": "Oliver the ghost"
-     }
+     "fixed": true
     }
    },
    {
@@ -1010,23 +1036,641 @@ const campaigns=[
       "Do a tiny robot shuffle."
      ]
     },
-    "after": "Bat, Cat, Owl and Frog tumble into the party. Nib stamps his own invitation: GUEST OF HONOUR. Everyone tries the birthday dance. Oliver blows at the candles—but his ghost breath goes straight through them! Nib waves a tiny envelope fan. The candles go out, the cake floats up, and Frog has to eat dessert from the ceiling.",
+    "after": "Bat, Cat, Owl and Frog tumble into the party. Nib stamps his own invitation: GUEST OF HONOUR. Everyone tries the birthday dance. Oliver blows at the candles—but his ghost breath goes straight through them! Nib waves a tiny envelope fan. The candles go out, the cake floats up, and Frog has to eat dessert from the ceiling.\n\nJust as everyone reaches for a cupcake, the doorbell rings.\n\nNobody is there.\n\nThen the chairs start moving!",
+    "generator": {
+     "fixed": true
+    }
+   },
+   {
+    "id": "party-crasher-clues",
+    "title": "The Uninvited Guest",
+    "story": "WHOOSH!\n\nThe chairs slide across the room. Presents disappear from the table, and someone has taken tiny bites out of the birthday cake.\n\nOliver hears a quiet jingle.\n\n“Is someone else at our party?”\n\nNib helps look for clues.",
+    "after": "Wisp peeks out from behind the chairs.\n\n“I was trying to do a party trick!”\n\nHe had been practicing his magic and accidentally shuffled all the seats.\n\nJust then Fox arrives, carrying a late birthday present.\n\nThe other guests stand aside while the four animals help Wisp fix the shuffled chairs.",
+    "puzzle": {
+     "type": "inspection",
+     "fixed": true,
+     "displayMode": "single",
+     "prompt": "Inspect the clues. Which ghost should Oliver and Nib look for?",
+     "objects": [
+      {
+       "id": "birthday-cake",
+       "label": "Birthday cake",
+       "icon": "🎂",
+       "text": "Tiny bites and purple glitter."
+      },
+      {
+       "id": "chair-seat",
+       "label": "Chair seat",
+       "icon": "🪑",
+       "text": "Purple glitter and a tiny jingle bell."
+      },
+      {
+       "id": "guest-list",
+       "label": "Guest list",
+       "icon": "📋",
+       "text": "Bat, Cat, Owl, Frog and Nib."
+      },
+      {
+       "id": "ghost-picture",
+       "label": "Picture of three ghosts",
+       "icon": "🖼️",
+       "text": "Wisp wears a purple glitter scarf with a bell. Puff wears a purple glitter scarf with buttons. Boo wears a blue scarf with a bell."
+      },
+      {
+       "id": "window",
+       "label": "Window",
+       "icon": "🪟",
+       "text": "Closed, with the moon outside."
+      },
+      {
+       "id": "plate",
+       "label": "Plate",
+       "icon": "🍽️",
+       "text": "Ordinary cupcake crumbs."
+      },
+      {
+       "id": "gift-tag",
+       "label": "Gift tag",
+       "icon": "🏷️",
+       "text": "Blue ribbon."
+      },
+      {
+       "id": "dance-card",
+       "label": "Nib’s dance card",
+       "icon": "💃",
+       "text": "Lists the original welcome dances."
+      }
+     ],
+     "fields": [
+      {
+       "id": "ghost",
+       "kind": "choice",
+       "label": "Which ghost should Oliver and Nib look for?",
+       "options": [
+        {
+         "id": "wisp",
+         "label": "Wisp",
+         "icon": "👻"
+        },
+        {
+         "id": "puff",
+         "label": "Puff",
+         "icon": "👻"
+        },
+        {
+         "id": "boo",
+         "label": "Boo",
+         "icon": "👻"
+        }
+       ]
+      }
+     ],
+     "answer": {
+      "ghost": "wisp"
+     },
+     "hints": [
+      "Look for objects or marks left behind in the room.",
+      "Which ghost matches both the glitter and the bell?"
+     ]
+    },
+    "generator": {
+     "fixed": true
+    }
+   },
+   {
+    "id": "ghost-swap",
+    "title": "The Disappearing Seats",
+    "story": "Wisp remembers every magical seat swap, but he cannot remember where the guests originally sat.\n\n“Maybe I should have practiced with cushions instead.”\n\nHe shows you the final arrangement and the three swaps.",
+    "instruction": "Work backward to restore the original seating order.",
+    "hints": [
+     "Which swap happened last?",
+     "Undo the swaps in reverse order.",
+     "Repeating a swap between the same two seats reverses it."
+    ],
+    "after": "The chairs return to their original places.\n\nWisp pulls a tiny bag from behind the stage.\n\n“Here are the missing party props! I was trying to make them magically appear during the puppet show.”\n\nHe was not trying to steal the presents.\n\nUnfortunately, the props’ numbered tickets have become mixed up.",
+    "puzzle": {
+     "type": "reasoning",
+     "roomID": "ghost-swap"
+    },
+    "generator": {
+     "fixed": true
+    }
+   },
+   {
+    "id": "ghost-swap-followup-1",
+    "title": "The Missing Party Props",
+    "story": "Wisp wants to put the props back in order before the puppet show begins.\n\nEach prop has a numbered ticket.\n\nThe tickets will disappear when the magical curtain closes.",
+    "after": "The props return to their places.\n\nBehind the last prop is the missing cake plate.\n\nWisp blushes.\n\n“I only tasted a tiny bit of the cake. Well… maybe three tiny bits.”\n\nEveryone laughs.\n\nOliver invites Wisp to perform one final chair trick.",
+    "puzzle": {
+     "type": "memory",
+     "prompt": "Study the six ticket numbers in order. Hide them, then recall them in the same order.",
+     "items": [
+      "12",
+      "24",
+      "31",
+      "38",
+      "42",
+      "47"
+     ],
+     "answer": [
+      "12",
+      "24",
+      "31",
+      "38",
+      "42",
+      "47"
+     ]
+    },
     "generator": {
      "base": {
       "kind": "",
-      "namespace": "20:3",
-      "guide": "Oliver the ghost",
-      "instructionSequence": true
-     },
-     "solo": {},
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "20:ghost-mirror-followup-3",
-      "tier": "Explorer",
+      "namespace": "20:6",
       "guide": "Oliver the ghost"
-     }
+     },
+     "solo": {
+      "namespace": "20:ghost-swap-followup-1",
+      "kind": "number-recall",
+      "story": "Wisp wants to put the props back in order before the puppet show begins.\n\nEach prop has a numbered ticket.\n\nThe tickets will disappear when the magical curtain closes.",
+      "level": {
+       "count": 6,
+       "min": 10,
+       "max": 49
+      }
+     },
+     "variation": null
+    }
+   },
+   {
+    "id": "ghost-swap-followup-2",
+    "title": "One Last Chair Trick",
+    "story": "“Watch carefully!” says Wisp.\n\nThis time, he explains his entire trick before trying it.\n\nThe guests sit in a row, and Wisp prepares to swap two of the seats several times.\n\nCan you predict who will finish in the selected seat?",
+    "after": "Wisp performs the trick perfectly!\n\nEveryone applauds.\n\nThen he bows and tries to make himself disappear.",
+    "puzzle": {
+     "type": "choice",
+     "fixed": true,
+     "prompt": "Swap seats 2 and 4 3 times. Who finishes in seat 2?",
+     "seatStrip": {
+      "seats": [
+       {
+        "name": "Bat",
+        "icon": "🦇"
+       },
+       {
+        "name": "Cat",
+        "icon": "🐱"
+       },
+       {
+        "name": "Owl",
+        "icon": "🦉"
+       },
+       {
+        "name": "Fox",
+        "icon": "🦊"
+       }
+      ],
+      "afterSeats": [
+       {
+        "name": "Bat",
+        "icon": "🦇"
+       },
+       {
+        "name": "Fox",
+        "icon": "🦊"
+       },
+       {
+        "name": "Owl",
+        "icon": "🦉"
+       },
+       {
+        "name": "Cat",
+        "icon": "🐱"
+       }
+      ],
+      "swapPair": [
+       2,
+       4
+      ],
+      "times": 3,
+      "querySeat": 2
+     },
+     "options": [
+      "Fox",
+      "Owl",
+      "Cat",
+      "Bat"
+     ],
+     "answers": [
+      "Fox"
+     ],
+     "audit": {
+      "kind": "swaps",
+      "items": [
+       "Bat",
+       "Cat",
+       "Owl",
+       "Fox"
+      ],
+      "pair": [
+       1,
+       3
+      ],
+      "times": 3,
+      "seat": 1
+     },
+     "activityHints": [
+      "What happens after one swap?",
+      "What happens when you swap the same two seats again?"
+     ]
+    },
+    "generator": {
+     "fixed": true,
+     "variants": [
+      {
+       "type": "choice",
+       "fixed": true,
+       "prompt": "Swap seats 2 and 4 4 times. Who finishes in seat 4?",
+       "seatStrip": {
+        "seats": [
+         {
+          "name": "Bat",
+          "icon": "🦇"
+         },
+         {
+          "name": "Cat",
+          "icon": "🐱"
+         },
+         {
+          "name": "Owl",
+          "icon": "🦉"
+         },
+         {
+          "name": "Fox",
+          "icon": "🦊"
+         }
+        ],
+        "afterSeats": [
+         {
+          "name": "Bat",
+          "icon": "🦇"
+         },
+         {
+          "name": "Cat",
+          "icon": "🐱"
+         },
+         {
+          "name": "Owl",
+          "icon": "🦉"
+         },
+         {
+          "name": "Fox",
+          "icon": "🦊"
+         }
+        ],
+        "swapPair": [
+         2,
+         4
+        ],
+        "times": 4,
+        "querySeat": 4
+       },
+       "options": [
+        "Fox",
+        "Owl",
+        "Cat",
+        "Bat"
+       ],
+       "answers": [
+        "Fox"
+       ],
+       "audit": {
+        "kind": "swaps",
+        "items": [
+         "Bat",
+         "Cat",
+         "Owl",
+         "Fox"
+        ],
+        "pair": [
+         1,
+         3
+        ],
+        "times": 4,
+        "seat": 3
+       },
+       "activityHints": [
+        "What happens after one swap?",
+        "What happens when you swap the same two seats again?"
+       ]
+      },
+      {
+       "type": "choice",
+       "fixed": true,
+       "prompt": "Swap seats 1 and 3 5 times. Who finishes in seat 1?",
+       "seatStrip": {
+        "seats": [
+         {
+          "name": "Bat",
+          "icon": "🦇"
+         },
+         {
+          "name": "Cat",
+          "icon": "🐱"
+         },
+         {
+          "name": "Owl",
+          "icon": "🦉"
+         },
+         {
+          "name": "Fox",
+          "icon": "🦊"
+         }
+        ],
+        "afterSeats": [
+         {
+          "name": "Owl",
+          "icon": "🦉"
+         },
+         {
+          "name": "Cat",
+          "icon": "🐱"
+         },
+         {
+          "name": "Bat",
+          "icon": "🦇"
+         },
+         {
+          "name": "Fox",
+          "icon": "🦊"
+         }
+        ],
+        "swapPair": [
+         1,
+         3
+        ],
+        "times": 5,
+        "querySeat": 1
+       },
+       "options": [
+        "Fox",
+        "Owl",
+        "Cat",
+        "Bat"
+       ],
+       "answers": [
+        "Owl"
+       ],
+       "audit": {
+        "kind": "swaps",
+        "items": [
+         "Bat",
+         "Cat",
+         "Owl",
+         "Fox"
+        ],
+        "pair": [
+         0,
+         2
+        ],
+        "times": 5,
+        "seat": 0
+       },
+       "activityHints": [
+        "What happens after one swap?",
+        "What happens when you swap the same two seats again?"
+       ]
+      },
+      {
+       "type": "choice",
+       "fixed": true,
+       "prompt": "Swap seats 1 and 3 6 times. Who finishes in seat 3?",
+       "seatStrip": {
+        "seats": [
+         {
+          "name": "Bat",
+          "icon": "🦇"
+         },
+         {
+          "name": "Cat",
+          "icon": "🐱"
+         },
+         {
+          "name": "Owl",
+          "icon": "🦉"
+         },
+         {
+          "name": "Fox",
+          "icon": "🦊"
+         }
+        ],
+        "afterSeats": [
+         {
+          "name": "Bat",
+          "icon": "🦇"
+         },
+         {
+          "name": "Cat",
+          "icon": "🐱"
+         },
+         {
+          "name": "Owl",
+          "icon": "🦉"
+         },
+         {
+          "name": "Fox",
+          "icon": "🦊"
+         }
+        ],
+        "swapPair": [
+         1,
+         3
+        ],
+        "times": 6,
+        "querySeat": 3
+       },
+       "options": [
+        "Fox",
+        "Owl",
+        "Cat",
+        "Bat"
+       ],
+       "answers": [
+        "Owl"
+       ],
+       "audit": {
+        "kind": "swaps",
+        "items": [
+         "Bat",
+         "Cat",
+         "Owl",
+         "Fox"
+        ],
+        "pair": [
+         0,
+         2
+        ],
+        "times": 6,
+        "seat": 2
+       },
+       "activityHints": [
+        "What happens after one swap?",
+        "What happens when you swap the same two seats again?"
+       ]
+      },
+      {
+       "type": "choice",
+       "fixed": true,
+       "prompt": "Swap seats 1 and 4 7 times. Who finishes in seat 4?",
+       "seatStrip": {
+        "seats": [
+         {
+          "name": "Bat",
+          "icon": "🦇"
+         },
+         {
+          "name": "Cat",
+          "icon": "🐱"
+         },
+         {
+          "name": "Owl",
+          "icon": "🦉"
+         },
+         {
+          "name": "Fox",
+          "icon": "🦊"
+         }
+        ],
+        "afterSeats": [
+         {
+          "name": "Fox",
+          "icon": "🦊"
+         },
+         {
+          "name": "Cat",
+          "icon": "🐱"
+         },
+         {
+          "name": "Owl",
+          "icon": "🦉"
+         },
+         {
+          "name": "Bat",
+          "icon": "🦇"
+         }
+        ],
+        "swapPair": [
+         1,
+         4
+        ],
+        "times": 7,
+        "querySeat": 4
+       },
+       "options": [
+        "Fox",
+        "Owl",
+        "Cat",
+        "Bat"
+       ],
+       "answers": [
+        "Bat"
+       ],
+       "audit": {
+        "kind": "swaps",
+        "items": [
+         "Bat",
+         "Cat",
+         "Owl",
+         "Fox"
+        ],
+        "pair": [
+         0,
+         3
+        ],
+        "times": 7,
+        "seat": 3
+       },
+       "activityHints": [
+        "What happens after one swap?",
+        "What happens when you swap the same two seats again?"
+       ]
+      },
+      {
+       "type": "choice",
+       "fixed": true,
+       "prompt": "Swap seats 2 and 3 8 times. Who finishes in seat 2?",
+       "seatStrip": {
+        "seats": [
+         {
+          "name": "Bat",
+          "icon": "🦇"
+         },
+         {
+          "name": "Cat",
+          "icon": "🐱"
+         },
+         {
+          "name": "Owl",
+          "icon": "🦉"
+         },
+         {
+          "name": "Fox",
+          "icon": "🦊"
+         }
+        ],
+        "afterSeats": [
+         {
+          "name": "Bat",
+          "icon": "🦇"
+         },
+         {
+          "name": "Cat",
+          "icon": "🐱"
+         },
+         {
+          "name": "Owl",
+          "icon": "🦉"
+         },
+         {
+          "name": "Fox",
+          "icon": "🦊"
+         }
+        ],
+        "swapPair": [
+         2,
+         3
+        ],
+        "times": 8,
+        "querySeat": 2
+       },
+       "options": [
+        "Fox",
+        "Owl",
+        "Cat",
+        "Bat"
+       ],
+       "answers": [
+        "Cat"
+       ],
+       "audit": {
+        "kind": "swaps",
+        "items": [
+         "Bat",
+         "Cat",
+         "Owl",
+         "Fox"
+        ],
+        "pair": [
+         1,
+         2
+        ],
+        "times": 8,
+        "seat": 1
+       },
+       "activityHints": [
+        "What happens after one swap?",
+        "What happens when you swap the same two seats again?"
+       ]
+      }
+     ]
     }
    }
   ]
@@ -6688,19 +7332,129 @@ const campaigns=[
  },
  {
   "id": 27,
-  "title": "The Midnight Animal Parade",
-  "subtitle": "Untangle a very mixed-up parade.",
-  "icon": "🎪",
+  "version": 2,
+  "storySequence": true,
+  "title": "The Town Where Time Went Crazy",
+  "subtitle": "Why is everyone eating breakfast at bedtime?",
+  "icon": "🕰️",
   "color": "#497c78",
   "rating": "Adventurer",
-  "guide": "Professor Pickles",
-  "ending": "The midnight parade begins. Even the clock waves its hands, which briefly makes the time rather confusing.",
+  "guide": "Mr Hops",
+  "ending": "The bells finally ring at the right times.\n\nThe baker stops making midnight pancakes. The parade performers put away their pajamas, and everyone goes back to bed.\n\nA very punctual turtle arrives at the parade carrying a pillow.\n\n“Am I early for tomorrow?”\n\nMr Hops discovers he is still wearing his pajama hat.\n\n“Oh dear. I think I’ll march straight back to bed!”\n\nTHE TOWN CLOCK MYSTERY IS SOLVED!",
   "scenes": [
    {
+    "id": "time-mystery",
+    "title": "Breakfast at Bedtime",
+    "story": "DING-DONG!\n\nMr Hops jumps out of bed.\n\n“Breakfast already?”\n\nBut the moon is still shining! Outside, the parade band is marching in pajamas, and the baker is making pancakes in the middle of the night.\n\nSomething is terribly wrong.",
+    "after": "“The town clock!” cries Mr Hops.\n\nThe clock caretaker rushes over in slippers.\n\n“Someone moved its hands! We must get inside the clock room.”\n\nHe points toward a small practice clock beside the locked door.",
+    "puzzle": {
+     "type": "inspection",
+     "fixed": true,
+     "displayMode": "single",
+     "prompt": "Inspect the clues. Which clock or bell should Mr Hops investigate first?",
+     "objects": [
+      {
+       "id": "bakery-note",
+       "label": "Bakery note",
+       "icon": "🥞",
+       "text": "“We start baking when the big town clock rings, even if it is dark.”"
+      },
+      {
+       "id": "school-note",
+       "label": "School bell note",
+       "icon": "🔔",
+       "text": "“Our school bell rings whenever the town clock rings.”"
+      },
+      {
+       "id": "bedroom-alarm",
+       "label": "Bedroom alarm",
+       "icon": "⏰",
+       "text": "It shows midnight and has not rung."
+      },
+      {
+       "id": "town-clock",
+       "label": "Town clock",
+       "icon": "🕰️",
+       "text": "Its hands show morning, but the moon is shining behind it."
+      },
+      {
+       "id": "calendar",
+       "label": "Calendar",
+       "icon": "📅",
+       "text": "A birthday cake is drawn on tomorrow’s date."
+      },
+      {
+       "id": "toy-watch",
+       "label": "Toy watch",
+       "icon": "⌚",
+       "text": "It has no hands."
+      },
+      {
+       "id": "dinner-menu",
+       "label": "Dinner menu",
+       "icon": "🥣",
+       "text": "Carrot soup and sandwiches."
+      }
+     ],
+     "fields": [
+      {
+       "id": "target",
+       "kind": "choice",
+       "label": "Which clock or bell should Mr Hops investigate first?",
+       "options": [
+        {
+         "id": "town-clock",
+         "label": "The town clock",
+         "icon": "🕰️"
+        },
+        {
+         "id": "school-bell",
+         "label": "The school bell",
+         "icon": "🔔"
+        },
+        {
+         "id": "bedroom-alarm",
+         "label": "Mr Hops’ bedroom alarm",
+         "icon": "⏰"
+        }
+       ]
+      }
+     ],
+     "answer": {
+      "target": "town-clock"
+     },
+     "hints": [
+      "What do the bakery and the school bell have in common?",
+      "Compare the town clock with the moon outside."
+     ]
+    },
+    "generator": {
+     "fixed": true
+    }
+   },
+   {
+    "id": "clock-portal",
+    "title": "Set the Clock",
+    "story": "The clock room has a little practice clock on its door.\n\nThe caretaker explains that the door opens when the practice clock reaches the time described on its instruction card.\n\n“This one controls the door, not the town bells.”",
+    "instruction": "The practice clock shows 7:00. Move it forward by 90 minutes to open the door.",
+    "hints": [
+     "How much later is one hour after seven o’clock?",
+     "Split 90 minutes into an hour and another half hour."
+    ],
+    "after": "CLICK!\n\nThe clock room opens.\n\nInside, six parade performers are arguing about where they should sit.\n\nCat is wearing pajamas. Owl is holding a breakfast plate.\n\n“We saw someone near the clock last night,” says Cat. “But first, help us sort out this mess!”",
+    "puzzle": {
+     "type": "reasoning",
+     "roomID": "clock-portal"
+    },
+    "generator": {
+     "fixed": true
+    }
+   },
+   {
     "id": "carnival-parade",
-    "title": "Circular Seating",
-    "story": "The parade performers gather round a table before their midnight march. Cat has already claimed a seat.\n\n“Somebody pass the moon-shaped sandwiches!”",
-    "after": "The animals settle around the table. Owl discovers a lantern invitation tucked beneath his plate.",
+    "title": "The Pajama Parade",
+    "story": "The six parade performers gather around a circular table.\n\nCat has already claimed a seat.\n\n“Somebody pass the moon-shaped sandwiches!”\n\nHelp the performers sit in their correct places so they can explain what happened.",
+    "after": "Everyone finally sits down.\n\nCat remembers seeing a little rabbit carrying a birthday card into the clock room.\n\n“Perhaps the rabbit saw something?”\n\nMr Hops notices that the inside of the giant clock is very dark.\n\n“We’ll need the lantern crew!”",
     "puzzle": {
      "type": "small-assignment",
      "fixed": true,
@@ -6762,9 +7516,9 @@ const campaigns=[
       "Bat sits next to Cat."
      ],
      "activityHints": [
-      "Start with a clue that fixes an exact place.",
-      "Consider the pieces whose positions are linked.",
-      "Check every clue against your complete arrangement."
+      "Which seat is directly opposite Cat?",
+      "Owl, Frog and Rabbit have linked positions.",
+      "Check whether Bat can fit beside Cat without breaking the other clues."
      ],
      "spaceLayout": "circle",
      "fixedPlacements": {
@@ -6783,13 +7537,51 @@ const campaigns=[
    },
    {
     "id": "carnival-parade-followup-1",
-    "title": "The lantern crew",
-    "story": "A second group joins the parade. Use every placement clue.",
-    "after": "That challenge is complete. One more clue is waiting.",
+    "title": "The Lantern Crew",
+    "story": "Four animals arrive carrying lanterns.\n\nThey need to stand in the correct order to light the inside of the clock.\n\nOne lantern is so large that Frog has disappeared behind it.",
+    "after": "The lanterns illuminate a tiny cupboard inside the clock.\n\nIts door has three picture-password slots.\n\nThe caretaker remembers leaving a clue note underneath the parade costume basket.",
     "puzzle": {
      "type": "sequence",
+     "presentation": "lineup",
      "fixed": true,
-     "prompt": "Arrange Bat, Owl, Frog, Fox. Bat is first. Frog is immediately after Owl. Fox cannot stand next to Bat. Type or tap the order.",
+     "prompt": "Arrange the lantern helpers from left to right using all three clues.",
+     "factClues": [
+      "Bat stands first.",
+      "Frog stands immediately after Owl.",
+      "Fox cannot stand next to Bat."
+     ],
+     "lineupItems": [
+      {
+       "id": "Bat",
+       "label": "Bat",
+       "icon": "🦇"
+      },
+      {
+       "id": "Owl",
+       "label": "Owl",
+       "icon": "🦉"
+      },
+      {
+       "id": "Frog",
+       "label": "Frog",
+       "icon": "🐸"
+      },
+      {
+       "id": "Fox",
+       "label": "Fox",
+       "icon": "🦊"
+      }
+     ],
+     "slotPrefix": "#",
+     "slotLabel": "Lantern spot",
+     "slotsAria": "Lantern helpers from left to right",
+     "paletteAria": "Lantern helper animals",
+     "options": [
+      "Bat",
+      "Owl",
+      "Frog",
+      "Fox"
+     ],
      "answer": [
       "Bat",
       "Owl",
@@ -6815,98 +7607,297 @@ const campaigns=[
         "Fox"
        ]
       }
-     }
+     },
+     "activityHints": [
+      "Which animal has a fixed position?",
+      "Treat Owl and Frog as a pair.",
+      "Check whether Fox is beside Bat."
+     ]
     },
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "27:1",
-      "guide": "Professor Pickles",
-      "instructionSequence": true
-     },
-     "solo": {},
-     "variation": {
-      "family": "escape",
-      "target": [
-       "shoes"
-      ],
-      "namespace": "27:carnival-parade-followup-1",
-      "tier": "Adventurer",
-      "level": 1
-     },
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "27:carnival-parade-followup-1",
-      "tier": "Adventurer",
-      "guide": "Professor Pickles"
-     }
+     "fixed": true
     }
    },
    {
     "id": "carnival-parade-followup-2",
-    "title": "The costume basket",
-    "story": "Study the parade props before the basket lid closes.",
-    "after": "The midnight parade begins. Even the clock waves its hands, which briefly makes the time rather confusing.",
+    "title": "The Costume Basket",
+    "story": "The costume helper lifts the lid of a basket.\n\nInside are parade props piled on top of the caretaker’s note.\n\n“We must put them back in the same order, or the costumes will get mixed up again!”",
+    "after": "The helper removes the last prop and discovers a folded note.\n\nIt reads:\n\n“My birthday comes tomorrow. I wish it were today!”\n\nMr Hops looks at the cupboard.\n\n“Perhaps the person who wrote this note knows where the clock key is.”\n\nThe three password pictures begin to glow.",
     "puzzle": {
      "type": "memory",
-     "prompt": "Study these travel treasures, then hide them and recall their order. Type or tap the items.",
+     "fixed": true,
+     "prompt": "Study the five parade props. Hide them, then recall them in their original order.",
      "items": [
-      "mask",
-      "ribbon",
-      "drum",
-      "hat",
-      "flag"
+      "Mask",
+      "Ribbon",
+      "Drum",
+      "Hat",
+      "Flag"
      ],
      "answer": [
-      "mask",
-      "ribbon",
-      "drum",
-      "hat",
-      "flag"
+      "Mask",
+      "Ribbon",
+      "Drum",
+      "Hat",
+      "Flag"
      ],
-     "memoryBank": [
-      "mask",
-      "ribbon",
-      "drum",
-      "hat",
-      "flag",
-      "key",
-      "moon",
-      "bell",
-      "leaf",
-      "cup",
-      "star",
-      "shell",
-      "apple",
-      "frog",
-      "cake"
+     "options": [
+      "Drum",
+      "Flag",
+      "Hat",
+      "Mask",
+      "Ribbon"
+     ],
+     "activityHints": [
+      "Picture the five props in a quick parade story in order.",
+      "Group the first two props together, then the last three."
      ]
     },
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "27:2",
-      "guide": "Professor Pickles",
-      "instructionSequence": true
+     "fixed": true,
+     "variants": [
+      {
+       "type": "memory",
+       "fixed": true,
+       "prompt": "Study the five parade props. Hide them, then recall them in their original order.",
+       "items": [
+        "Ribbon",
+        "Flag",
+        "Mask",
+        "Hat",
+        "Drum"
+       ],
+       "answer": [
+        "Ribbon",
+        "Flag",
+        "Mask",
+        "Hat",
+        "Drum"
+       ],
+       "options": [
+        "Drum",
+        "Flag",
+        "Hat",
+        "Mask",
+        "Ribbon"
+       ],
+       "activityHints": [
+        "Picture the five props in a quick parade story in order.",
+        "Group the first two props together, then the last three."
+       ]
+      },
+      {
+       "type": "memory",
+       "fixed": true,
+       "prompt": "Study the five parade props. Hide them, then recall them in their original order.",
+       "items": [
+        "Drum",
+        "Hat",
+        "Bell",
+        "Ribbon",
+        "Cape"
+       ],
+       "answer": [
+        "Drum",
+        "Hat",
+        "Bell",
+        "Ribbon",
+        "Cape"
+       ],
+       "options": [
+        "Bell",
+        "Cape",
+        "Drum",
+        "Hat",
+        "Ribbon"
+       ],
+       "activityHints": [
+        "Picture the five props in a quick parade story in order.",
+        "Group the first two props together, then the last three."
+       ]
+      },
+      {
+       "type": "memory",
+       "fixed": true,
+       "prompt": "Study the five parade props. Hide them, then recall them in their original order.",
+       "items": [
+        "Flag",
+        "Crown",
+        "Mask",
+        "Lantern",
+        "Drum"
+       ],
+       "answer": [
+        "Flag",
+        "Crown",
+        "Mask",
+        "Lantern",
+        "Drum"
+       ],
+       "options": [
+        "Crown",
+        "Drum",
+        "Flag",
+        "Lantern",
+        "Mask"
+       ],
+       "activityHints": [
+        "Picture the five props in a quick parade story in order.",
+        "Group the first two props together, then the last three."
+       ]
+      },
+      {
+       "type": "memory",
+       "fixed": true,
+       "prompt": "Study the five parade props. Hide them, then recall them in their original order.",
+       "items": [
+        "Hat",
+        "Scarf",
+        "Bell",
+        "Flag",
+        "Mask"
+       ],
+       "answer": [
+        "Hat",
+        "Scarf",
+        "Bell",
+        "Flag",
+        "Mask"
+       ],
+       "options": [
+        "Bell",
+        "Flag",
+        "Hat",
+        "Mask",
+        "Scarf"
+       ],
+       "activityHints": [
+        "Picture the five props in a quick parade story in order.",
+        "Group the first two props together, then the last three."
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "clock-password",
+    "title": "The Clock Keeper’s Secret",
+    "story": "The cupboard has a secret password.\n\nA small sign reads:\n\n“My favorite breakfast, my favorite pet, and my birthday day.”\n\nThe birthday day means the number on the birthday calendar, not the weekday or the hour.\n\nMr Hops investigates the objects around the cupboard.",
+    "after": "CLICK!\n\nThe cupboard opens.\n\nInside sits Milo, holding the big clock’s key.\n\n“I wanted my birthday to come sooner,” he whispers. “So I moved the hands!”\n\nThe caretaker smiles.\n\n“Moving the clock hands doesn’t make tomorrow arrive any faster.”\n\nTogether, they return the key and set the town clock correctly.",
+    "puzzle": {
+     "type": "inspection",
+     "fixed": true,
+     "displayMode": "single",
+     "prompt": "Discover all three parts of the cupboard password.",
+     "objects": [
+      {
+       "id": "diary",
+       "label": "Diary",
+       "icon": "📓",
+       "text": "“Pancakes are my favorite breakfast. I only eat cereal when I’m late.”"
+      },
+      {
+       "id": "breakfast-tray",
+       "label": "Breakfast tray",
+       "icon": "🍽️",
+       "text": "Contains cereal, toast and pancakes."
+      },
+      {
+       "id": "pet-photo",
+       "label": "Pet photograph",
+       "icon": "🐢",
+       "text": "“My pet is a turtle named Slowpoke.”"
+      },
+      {
+       "id": "calendar",
+       "label": "Calendar",
+       "icon": "📅",
+       "text": "Birthday cake on the 12th, parade on the 9th, school on the 18th."
+      },
+      {
+       "id": "invitation",
+       "label": "Birthday invitation",
+       "icon": "💌",
+       "text": "The birthday is on the 12th."
+      },
+      {
+       "id": "toy-clock",
+       "label": "Toy clock",
+       "icon": "⏰",
+       "text": "Its hands point to six o’clock."
+      },
+      {
+       "id": "drawing",
+       "label": "Drawing",
+       "icon": "🎈",
+       "text": "Three colorful balloons."
+      }
+     ],
+     "fields": [
+      {
+       "id": "breakfast",
+       "kind": "choice",
+       "label": "Favorite breakfast",
+       "options": [
+        {
+         "id": "pancakes",
+         "label": "Pancakes",
+         "icon": "🥞"
+        },
+        {
+         "id": "toast",
+         "label": "Toast",
+         "icon": "🍞"
+        },
+        {
+         "id": "cereal",
+         "label": "Cereal",
+         "icon": "🥣"
+        }
+       ]
+      },
+      {
+       "id": "pet",
+       "kind": "choice",
+       "label": "Favorite pet",
+       "options": [
+        {
+         "id": "turtle",
+         "label": "Turtle",
+         "icon": "🐢"
+        },
+        {
+         "id": "cat",
+         "label": "Cat",
+         "icon": "🐱"
+        },
+        {
+         "id": "dog",
+         "label": "Dog",
+         "icon": "🐶"
+        }
+       ]
+      },
+      {
+       "id": "day",
+       "kind": "number",
+       "label": "Birthday day",
+       "inputLabel": "Birthday day (number on the calendar)",
+       "length": 2
+      }
+     ],
+     "answer": {
+      "breakfast": "pancakes",
+      "pet": "turtle",
+      "day": "12"
      },
-     "solo": {},
-     "variation": {
-      "family": "escape",
-      "target": [
-       "punch"
-      ],
-      "namespace": "27:carnival-parade-followup-2",
-      "tier": "Adventurer",
-      "level": 1
-     },
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "27:carnival-parade-followup-2",
-      "tier": "Adventurer",
-      "guide": "Professor Pickles"
-     }
+     "hints": [
+      "Finding something on a breakfast tray does not mean it is someone’s favorite.",
+      "The birthday number comes from the calendar or invitation, not the toy clock."
+     ]
+    },
+    "generator": {
+     "fixed": true
     }
    }
   ]
@@ -8195,45 +9186,6 @@ const campaigns=[
   ]
  },
  {
-  "id": 30,
-  "title": "The Time-Travel Picnic",
-  "subtitle": "Fix the clock before the picnic starts.",
-  "icon": "🕰️",
-  "color": "#477c9d",
-  "rating": "Explorer",
-  "guide": "Detective Whiskers",
-  "ending": "The portal opens at the right moment. Nobody misses the picnic, including a very punctual tortoise.",
-  "scenes": [
-   {
-    "id": "clock-portal",
-    "title": "The Picnic Between the Minutes",
-    "story": "The clockwork picnic portal is running early. Mr Hops knows exactly how far its hands must move. Set the clock so every visitor arrives together.",
-    "after": "The portal opens at the right moment. Nobody misses the picnic, including a very punctual tortoise.",
-    "puzzle": {
-     "type": "reasoning",
-     "roomID": "clock-portal"
-    },
-    "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "30:0",
-      "guide": "Detective Whiskers",
-      "instructionSequence": true
-     },
-     "solo": {},
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "30:clock-portal",
-      "tier": "Explorer",
-      "guide": "Detective Whiskers"
-     }
-    }
-   }
-  ]
- },
- {
   "id": 10,
   "title": "The Firefly Forest",
   "subtitle": "Follow the lights through the forest.",
@@ -8630,175 +9582,6 @@ const campaigns=[
       "namespace": "31:frost-fold-followup-2",
       "tier": "Legendary",
       "guide": "Professor Pickles"
-     }
-    }
-   }
-  ]
- },
- {
-  "id": 32,
-  "title": "The Ghost’s Seat Shuffle",
-  "subtitle": "Who belongs in each seat?",
-  "icon": "👻",
-  "color": "#75609d",
-  "rating": "Expert 🔥",
-  "guide": "Oliver the ghost",
-  "ending": "Every guest finds the right seat. The ghost volunteers to shuffle the cushions next time instead of the audience.",
-  "scenes": [
-   {
-    "id": "ghost-swap",
-    "title": "The Ghost’s Disappearing Seats",
-    "story": "A playful ghost has shuffled the guests’ seats and forgotten where everyone began. Rewind the swaps to restore the seating plan before the puppet show starts.",
-    "after": "The first puzzle is solved. Your new clue leads to the puppet-show props.",
-    "puzzle": {
-     "type": "reasoning",
-     "roomID": "ghost-swap"
-    },
-    "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "32:0",
-      "guide": "Oliver the ghost",
-      "instructionSequence": true
-     },
-     "solo": {},
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "32:ghost-swap",
-      "tier": "Expert",
-      "guide": "Oliver the ghost"
-     }
-    }
-   },
-   {
-    "id": "ghost-swap-followup-1",
-    "title": "The puppet-show props",
-    "story": "Remember the stage props before the ghost turns off the lantern.",
-    "after": "That challenge is complete. One more clue is waiting.",
-    "puzzle": {
-     "type": "memory",
-     "prompt": "Study these travel treasures, then hide them and recall their order. Type or tap the items.",
-     "items": [
-      "puppet",
-      "crown",
-      "drum",
-      "ribbon",
-      "wand"
-     ],
-     "answer": [
-      "puppet",
-      "crown",
-      "drum",
-      "ribbon",
-      "wand"
-     ],
-     "memoryBank": [
-      "puppet",
-      "crown",
-      "drum",
-      "ribbon",
-      "wand",
-      "key",
-      "moon",
-      "bell",
-      "leaf",
-      "cup",
-      "star",
-      "hat",
-      "shell",
-      "apple",
-      "frog",
-      "cake"
-     ]
-    },
-    "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "32:1",
-      "guide": "Oliver the ghost",
-      "instructionSequence": true
-     },
-     "solo": {
-      "namespace": "32:ghost-swap-followup-1",
-      "kind": "number-recall",
-      "story": "The puppet-show props have numbered tickets. Remember their order before the ghost mixes up the ticket tray.",
-      "level": {
-       "count": 6,
-       "min": 10,
-       "max": 49
-      }
-     },
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "32:ghost-swap-followup-1",
-      "tier": "Expert",
-      "guide": "Oliver the ghost"
-     }
-    }
-   },
-   {
-    "id": "ghost-swap-followup-2",
-    "title": "One more seat dance",
-    "story": "The ghost repeats the same swap. Follow a guest through the dance.",
-    "after": "Every guest finds the right seat. The ghost volunteers to shuffle the cushions next time instead of the audience.",
-    "puzzle": {
-     "type": "choice",
-     "fixed": true,
-     "prompt": "Seats start Bat, Cat, Owl, Fox from left to right. Swap seats 2 and 4 3 times. Who finishes in seat 2?",
-     "options": [
-      "Fox",
-      "Owl",
-      "Cat",
-      "Bat"
-     ],
-     "answers": [
-      "Fox"
-     ],
-     "audit": {
-      "kind": "swaps",
-      "items": [
-       "Bat",
-       "Cat",
-       "Owl",
-       "Fox"
-      ],
-      "pair": [
-       1,
-       3
-      ],
-      "times": 3,
-      "seat": 1
-     }
-    },
-    "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "32:2",
-      "guide": "Oliver the ghost",
-      "instructionSequence": true
-     },
-     "solo": {},
-     "variation": {
-      "family": "variety",
-      "kind": "layers",
-      "args": [
-       6,
-       false
-      ],
-      "namespace": "32:ghost-swap-followup-2",
-      "tier": "Expert",
-      "level": 2
-     },
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "32:ghost-swap-followup-2",
-      "tier": "Expert",
-      "guide": "Oliver the ghost"
      }
     }
    }

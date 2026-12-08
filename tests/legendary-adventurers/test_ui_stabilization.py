@@ -251,3 +251,135 @@ class UIStabilizationTests(unittest.TestCase):
         expect(p.locator('.inspection-choices.is-structured .inspection-choice-card')).to_have_count(4)
         expect(p.locator('[data-evidence-choice="D"] .inspection-card-details li')).to_have_count(3)
 
+    def test_shared_ui_consolidation(self):
+        p = self.page
+        # 1. Compact card geometry parity (reference vs interactive) + orderedAnswer on 20:ghost-swap
+        self.open_scene(20, 'ghost-swap')
+        expect(p.locator('.compact-card.compact-card-ref')).to_have_count(4)
+        expect(p.locator('button.compact-card')).to_have_count(4)
+        geom = p.evaluate(
+            """() => {
+                const ref = document.querySelector('.compact-card.compact-card-ref');
+                const btn = document.querySelector('button.compact-card');
+                const rb = ref.getBoundingClientRect(), bb = btn.getBoundingClientRect();
+                const rs = getComputedStyle(ref.querySelector('.compact-card-label'));
+                const bs = getComputedStyle(btn.querySelector('.compact-card-label'));
+                return { rw: rb.width, rh: rb.height, bw: bb.width, bh: bb.height, rf: rs.fontSize, bf: bs.fontSize };
+            }"""
+        )
+        self.assertAlmostEqual(geom['rw'], geom['bw'], delta=1.5)
+        self.assertAlmostEqual(geom['rh'], geom['bh'], delta=1.5)
+        self.assertEqual(geom['rf'], geom['bf'])
+        first_btn = p.locator('button.compact-card').first
+        before_box = first_btn.bounding_box()
+        first_btn.tap()
+        after_box = first_btn.bounding_box()
+        self.assertAlmostEqual(before_box['width'], after_box['width'], delta=0.5)
+        self.assertAlmostEqual(before_box['height'], after_box['height'], delta=0.5)
+        expect(p.locator('.card-answer')).to_have_count(1)
+        p.locator('[data-ui-action="undo"]').tap()
+        self.assertNotIn('→', p.locator('.card-answer').inner_text())
+
+        # 2. Consolidated lineup (no .lineup-slot / Empty) on ghost-mirror-followup-2, carnival-parade-followup-1 & spy-entrance
+        for adv_id, scene_id in [(20, 'ghost-mirror-followup-2'), (27, 'carnival-parade-followup-1'), (44, 'spy-entrance')]:
+            self.open_scene(adv_id, scene_id)
+            expect(p.locator('.lineup-slot')).to_have_count(0)
+            expect(p.locator('button.compact-card')).to_have_count(4)
+            expect(p.locator('.card-answer')).to_have_count(1)
+            p.locator('button.compact-card').nth(0).tap()
+            p.locator('button.compact-card').nth(1).tap()
+            self.assertIn('→', p.locator('.card-answer').inner_text())
+            p.locator('[data-ui-action="reset"]').tap()
+            self.assertNotIn('→', p.locator('.card-answer').inner_text())
+
+        # 3. 20:ghost-swap-followup-2: single clickable row in initial order Bat, Cat, Owl, Fox
+        self.open_scene(20, 'ghost-swap-followup-2')
+        expect(p.locator('.seat-strip')).to_have_count(0)
+        cards = p.locator('button.compact-card')
+        expect(cards).to_have_count(4)
+        vals = cards.evaluate_all('els => els.map(e => e.dataset.choiceValue)')
+        self.assertEqual(vals, ['Bat', 'Cat', 'Owl', 'Fox'])
+        labels = cards.evaluate_all('els => els.map(e => e.getAttribute("aria-label"))')
+        self.assertEqual(labels, ['Seat 1: Bat', 'Seat 2: Cat', 'Seat 3: Owl', 'Seat 4: Fox'])
+
+        # 4. Mirror palette: 5 equal buttons A..D,. aligned with editable grid track, no legend, .bonus-scroll 0 horiz padding
+        self.open_scene(20, 'ghost-mirror')
+        mirror = p.evaluate(
+            """() => {
+                const tools = [...document.querySelectorAll('.bonus-palette .bonus-tool')];
+                const boxes = tools.map(b => b.getBoundingClientRect());
+                const scroll = getComputedStyle(document.querySelector('.bonus-scroll'));
+                const pal = document.querySelector('.bonus-mirror-track .bonus-palette').getBoundingClientRect();
+                const grid = document.querySelector('.bonus-mirror-answer .bonus-board').getBoundingClientRect();
+                return {
+                    actions: tools.map(b => b.dataset.action),
+                    widths: boxes.map(b => b.width),
+                    ys: [...new Set(boxes.map(b => Math.round(b.y)))],
+                    padL: parseFloat(scroll.paddingLeft),
+                    padR: parseFloat(scroll.paddingRight),
+                    trackDiff: Math.abs(pal.width - grid.width) + Math.abs(pal.left - grid.left),
+                    legendCount: document.querySelectorAll('.bonus-legend').length
+                };
+            }"""
+        )
+        self.assertEqual(mirror['actions'], ['tool-A', 'tool-B', 'tool-C', 'tool-D', 'tool-.'])
+        self.assertEqual(len(mirror['ys']), 1)
+        self.assertLessEqual(max(mirror['widths']) - min(mirror['widths']), 2.0)
+        self.assertEqual(mirror['padL'], 0.0)
+        self.assertEqual(mirror['padR'], 0.0)
+        self.assertLessEqual(mirror['trackDiff'], 2.0)
+        self.assertEqual(mirror['legendCount'], 0)
+
+        # 5. Inspection central min-height >= 120px, centered empty state, duplicate question suppressed
+        for adv_id, scene_id in [(20, 'party-crasher-clues'), (27, 'time-mystery'), (46, 'homework-investigation')]:
+            self.open_scene(adv_id, scene_id)
+            expect(p.locator('.inspection-question')).to_have_count(0)
+            info = p.evaluate(
+                """() => {
+                    const el = document.querySelector('.inspection-central');
+                    const cs = getComputedStyle(el);
+                    return { h: el.getBoundingClientRect().height, isEmpty: el.classList.contains('is-empty'), jc: cs.justifyContent };
+                }"""
+            )
+            self.assertGreaterEqual(info['h'], 119.5)
+            self.assertTrue(info['isEmpty'])
+            self.assertEqual(info['jc'], 'center')
+
+        # 6. Direction pad centered max-width <= 250px with ~24px visible vertical separation
+        self.open_scene(19, 'rune-floor-followup-2')
+        dir_info = p.evaluate(
+            """() => {
+                const d = document.querySelector('.directions');
+                const db = d.getBoundingClientRect();
+                const prev = d.previousElementSibling.getBoundingClientRect();
+                const next = d.nextElementSibling.getBoundingClientRect();
+                return { width: db.width, gapAbove: db.top - prev.bottom, gapBelow: next.top - db.bottom };
+            }"""
+        )
+        self.assertLessEqual(dir_info['width'], 250.5)
+        self.assertGreaterEqual(dir_info['gapAbove'], 20)
+        self.assertGreaterEqual(dir_info['gapBelow'], 20)
+
+        # 7. one-liar uses shared .clues.logic-clue-list without duplicate heading
+        self.open_scene(13, 'keeper')
+        expect(p.locator('.clues.logic-clue-list .logic-clue-card')).to_have_count(3)
+        expect(p.locator('#puzzleControls h3')).to_have_count(0)
+
+        # 8. Responsive iPhone & iPad portrait/landscape checks + difficulty badge alignment
+        for vw, vh in [(390, 844), (820, 1180), (1180, 820)]:
+            p.set_viewport_size({'width': vw, 'height': vh})
+            p.goto(self.base + '#home')
+            expect(p.locator('#featuredMeta .difficulty-badge')).to_be_visible()
+            badge_diff = p.evaluate(
+                """() => {
+                    const meta = document.querySelector('#featuredMeta');
+                    const b = meta.querySelector('.difficulty-badge').getBoundingClientRect();
+                    const s = meta.querySelector('span:not(.difficulty-badge)').getBoundingClientRect();
+                    return Math.abs((b.top + b.height / 2) - (s.top + s.height / 2));
+                }"""
+            )
+            self.assertLessEqual(badge_diff, 3.0)
+            self.open_scene(20, 'ghost-swap')
+            self.assertFalse(p.evaluate('document.documentElement.scrollWidth > innerWidth + 1'))
+
+

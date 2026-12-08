@@ -1117,50 +1117,6 @@ const campaigns=[
      "type": "choice",
      "fixed": true,
      "prompt": "Swap seats 2 and 4 3 times. Who finishes in seat 2?",
-     "seatStrip": {
-      "seats": [
-       {
-        "name": "Bat",
-        "icon": "🦇"
-       },
-       {
-        "name": "Cat",
-        "icon": "🐱"
-       },
-       {
-        "name": "Owl",
-        "icon": "🦉"
-       },
-       {
-        "name": "Fox",
-        "icon": "🦊"
-       }
-      ],
-      "afterSeats": [
-       {
-        "name": "Bat",
-        "icon": "🦇"
-       },
-       {
-        "name": "Fox",
-        "icon": "🦊"
-       },
-       {
-        "name": "Owl",
-        "icon": "🦉"
-       },
-       {
-        "name": "Cat",
-        "icon": "🐱"
-       }
-      ],
-      "swapPair": [
-       2,
-       4
-      ],
-      "times": 3,
-      "querySeat": 2
-     },
      "options": [
       "Fox",
       "Owl",
@@ -1188,6 +1144,33 @@ const campaigns=[
      "activityHints": [
       "What happens after one swap?",
       "What happens when you swap the same two seats again?"
+     ],
+     "compactChoices": true,
+     "choiceCards": [
+      {
+       "value": "Bat",
+       "label": "Bat",
+       "icon": "🦇",
+       "ariaLabel": "Seat 1: Bat"
+      },
+      {
+       "value": "Cat",
+       "label": "Cat",
+       "icon": "🐱",
+       "ariaLabel": "Seat 2: Cat"
+      },
+      {
+       "value": "Owl",
+       "label": "Owl",
+       "icon": "🦉",
+       "ariaLabel": "Seat 3: Owl"
+      },
+      {
+       "value": "Fox",
+       "label": "Fox",
+       "icon": "🦊",
+       "ariaLabel": "Seat 4: Fox"
+      }
      ]
     },
     "generator": {
@@ -1197,50 +1180,6 @@ const campaigns=[
        "type": "choice",
        "fixed": true,
        "prompt": "Swap seats 2 and 4 4 times. Who finishes in seat 4?",
-       "seatStrip": {
-        "seats": [
-         {
-          "name": "Bat",
-          "icon": "🦇"
-         },
-         {
-          "name": "Cat",
-          "icon": "🐱"
-         },
-         {
-          "name": "Owl",
-          "icon": "🦉"
-         },
-         {
-          "name": "Fox",
-          "icon": "🦊"
-         }
-        ],
-        "afterSeats": [
-         {
-          "name": "Bat",
-          "icon": "🦇"
-         },
-         {
-          "name": "Cat",
-          "icon": "🐱"
-         },
-         {
-          "name": "Owl",
-          "icon": "🦉"
-         },
-         {
-          "name": "Fox",
-          "icon": "🦊"
-         }
-        ],
-        "swapPair": [
-         2,
-         4
-        ],
-        "times": 4,
-        "querySeat": 4
-       },
        "options": [
         "Fox",
         "Owl",
@@ -1268,56 +1207,39 @@ const campaigns=[
        "activityHints": [
         "What happens after one swap?",
         "What happens when you swap the same two seats again?"
+       ],
+       "compactChoices": true,
+       "choiceCards": [
+        {
+         "value": "Bat",
+         "label": "Bat",
+         "icon": "🦇",
+         "ariaLabel": "Seat 1: Bat"
+        },
+        {
+         "value": "Cat",
+         "label": "Cat",
+         "icon": "🐱",
+         "ariaLabel": "Seat 2: Cat"
+        },
+        {
+         "value": "Owl",
+         "label": "Owl",
+         "icon": "🦉",
+         "ariaLabel": "Seat 3: Owl"
+        },
+        {
+         "value": "Fox",
+         "label": "Fox",
+         "icon": "🦊",
+         "ariaLabel": "Seat 4: Fox"
+        }
        ]
       },
       {
        "type": "choice",
        "fixed": true,
        "prompt": "Swap seats 1 and 3 5 times. Who finishes in seat 1?",
-       "seatStrip": {
-        "seats": [
-         {
-          "name": "Bat",
-          "icon": "🦇"
-         },
-         {
-          "name": "Cat",
-          "icon": "🐱"
-         },
-         {
-          "name": "Owl",
-          "icon": "🦉"
-         },
-         {
-          "name": "Fox",
-          "icon": "🦊"
-         }
-        ],
-        "afterSeats": [
-         {
-          "name": "Owl",
-          "icon": "🦉"
-         },
-         {
-          "name": "Cat",
-          "icon": "🐱"
-         },
-         {
-          "name": "Bat",
-          "icon": "🦇"
-         },
-         {
-          "name": "Fox",
-          "icon": "🦊"
-         }
-        ],
-        "swapPair": [
-         1,
-         3
-        ],
-        "times": 5,
-        "querySeat": 1
-       },
        "options": [
         "Fox",
         "Owl",
@@ -1345,56 +1267,39 @@ const campaigns=[
        "activityHints": [
         "What happens after one swap?",
         "What happens when you swap the same two seats again?"
+       ],
+       "compactChoices": true,
+       "choiceCards": [
+        {
+         "value": "Bat",
+         "label": "Bat",
+         "icon": "🦇",
+         "ariaLabel": "Seat 1: Bat"
+        },
+        {
+         "value": "Cat",
+         "label": "Cat",
+         "icon": "🐱",
+         "ariaLabel": "Seat 2: Cat"
+        },
+        {
+         "value": "Owl",
+         "label": "Owl",
+         "icon": "🦉",
+         "ariaLabel": "Seat 3: Owl"
+        },
+        {
+         "value": "Fox",
+         "label": "Fox",
+         "icon": "🦊",
+         "ariaLabel": "Seat 4: Fox"
+        }
        ]
       },
       {
        "type": "choice",
        "fixed": true,
        "prompt": "Swap seats 1 and 3 6 times. Who finishes in seat 3?",
-       "seatStrip": {
-        "seats": [
-         {
-          "name": "Bat",
-          "icon": "🦇"
-         },
-         {
-          "name": "Cat",
-          "icon": "🐱"
-         },
-         {
-          "name": "Owl",
-          "icon": "🦉"
-         },
-         {
-          "name": "Fox",
-          "icon": "🦊"
-         }
-        ],
-        "afterSeats": [
-         {
-          "name": "Bat",
-          "icon": "🦇"
-         },
-         {
-          "name": "Cat",
-          "icon": "🐱"
-         },
-         {
-          "name": "Owl",
-          "icon": "🦉"
-         },
-         {
-          "name": "Fox",
-          "icon": "🦊"
-         }
-        ],
-        "swapPair": [
-         1,
-         3
-        ],
-        "times": 6,
-        "querySeat": 3
-       },
        "options": [
         "Fox",
         "Owl",
@@ -1422,56 +1327,39 @@ const campaigns=[
        "activityHints": [
         "What happens after one swap?",
         "What happens when you swap the same two seats again?"
+       ],
+       "compactChoices": true,
+       "choiceCards": [
+        {
+         "value": "Bat",
+         "label": "Bat",
+         "icon": "🦇",
+         "ariaLabel": "Seat 1: Bat"
+        },
+        {
+         "value": "Cat",
+         "label": "Cat",
+         "icon": "🐱",
+         "ariaLabel": "Seat 2: Cat"
+        },
+        {
+         "value": "Owl",
+         "label": "Owl",
+         "icon": "🦉",
+         "ariaLabel": "Seat 3: Owl"
+        },
+        {
+         "value": "Fox",
+         "label": "Fox",
+         "icon": "🦊",
+         "ariaLabel": "Seat 4: Fox"
+        }
        ]
       },
       {
        "type": "choice",
        "fixed": true,
        "prompt": "Swap seats 1 and 4 7 times. Who finishes in seat 4?",
-       "seatStrip": {
-        "seats": [
-         {
-          "name": "Bat",
-          "icon": "🦇"
-         },
-         {
-          "name": "Cat",
-          "icon": "🐱"
-         },
-         {
-          "name": "Owl",
-          "icon": "🦉"
-         },
-         {
-          "name": "Fox",
-          "icon": "🦊"
-         }
-        ],
-        "afterSeats": [
-         {
-          "name": "Fox",
-          "icon": "🦊"
-         },
-         {
-          "name": "Cat",
-          "icon": "🐱"
-         },
-         {
-          "name": "Owl",
-          "icon": "🦉"
-         },
-         {
-          "name": "Bat",
-          "icon": "🦇"
-         }
-        ],
-        "swapPair": [
-         1,
-         4
-        ],
-        "times": 7,
-        "querySeat": 4
-       },
        "options": [
         "Fox",
         "Owl",
@@ -1499,56 +1387,39 @@ const campaigns=[
        "activityHints": [
         "What happens after one swap?",
         "What happens when you swap the same two seats again?"
+       ],
+       "compactChoices": true,
+       "choiceCards": [
+        {
+         "value": "Bat",
+         "label": "Bat",
+         "icon": "🦇",
+         "ariaLabel": "Seat 1: Bat"
+        },
+        {
+         "value": "Cat",
+         "label": "Cat",
+         "icon": "🐱",
+         "ariaLabel": "Seat 2: Cat"
+        },
+        {
+         "value": "Owl",
+         "label": "Owl",
+         "icon": "🦉",
+         "ariaLabel": "Seat 3: Owl"
+        },
+        {
+         "value": "Fox",
+         "label": "Fox",
+         "icon": "🦊",
+         "ariaLabel": "Seat 4: Fox"
+        }
        ]
       },
       {
        "type": "choice",
        "fixed": true,
        "prompt": "Swap seats 2 and 3 8 times. Who finishes in seat 2?",
-       "seatStrip": {
-        "seats": [
-         {
-          "name": "Bat",
-          "icon": "🦇"
-         },
-         {
-          "name": "Cat",
-          "icon": "🐱"
-         },
-         {
-          "name": "Owl",
-          "icon": "🦉"
-         },
-         {
-          "name": "Fox",
-          "icon": "🦊"
-         }
-        ],
-        "afterSeats": [
-         {
-          "name": "Bat",
-          "icon": "🦇"
-         },
-         {
-          "name": "Cat",
-          "icon": "🐱"
-         },
-         {
-          "name": "Owl",
-          "icon": "🦉"
-         },
-         {
-          "name": "Fox",
-          "icon": "🦊"
-         }
-        ],
-        "swapPair": [
-         2,
-         3
-        ],
-        "times": 8,
-        "querySeat": 2
-       },
        "options": [
         "Fox",
         "Owl",
@@ -1576,6 +1447,33 @@ const campaigns=[
        "activityHints": [
         "What happens after one swap?",
         "What happens when you swap the same two seats again?"
+       ],
+       "compactChoices": true,
+       "choiceCards": [
+        {
+         "value": "Bat",
+         "label": "Bat",
+         "icon": "🦇",
+         "ariaLabel": "Seat 1: Bat"
+        },
+        {
+         "value": "Cat",
+         "label": "Cat",
+         "icon": "🐱",
+         "ariaLabel": "Seat 2: Cat"
+        },
+        {
+         "value": "Owl",
+         "label": "Owl",
+         "icon": "🦉",
+         "ariaLabel": "Seat 3: Owl"
+        },
+        {
+         "value": "Fox",
+         "label": "Fox",
+         "icon": "🦊",
+         "ariaLabel": "Seat 4: Fox"
+        }
        ]
       }
      ]

@@ -42,7 +42,7 @@ function renderNew(p,box,api,state,refresh){
   const s=picture('Overlapping lettered '+p.kind+'. Inspect which edges cover other edges.');svgNode('circle',{cx:180,cy:160,r:16,fill:'#ffe3a7',stroke:'#6d5735'},s);const key=svgNode('text',{x:180,y:166,'text-anchor':'middle'},s);key.textContent='★';
   p.objects.forEach((o,i)=>{svgNode('polygon',{points:o.points.map(q=>q.join(',')).join(' '),fill:colors[i],stroke:'#354955','stroke-width':3},s);const t=svgNode('text',{x:o.label[0],y:o.label[1]+5,'text-anchor':'middle','font-size':16,'font-weight':800,fill:'#233b48'},s);t.textContent=o.id;});
   const choices=el('div',undefined,'choices');for(const o of [...p.objects].sort((a,b)=>a.id.localeCompare(b.id))){const b=button(o.id,()=>{state.removed=[...order,o.id];refresh();});b.setAttribute('data-layer-id',o.id);b.disabled=order.includes(o.id);choices.append(b);}
-  const line=el('p',order.length?'Your order: '+order.join(' → '):'Tap the letters to plan a top-to-bottom order.','layer-order');line.setAttribute('role','status');line.setAttribute('aria-live','polite');const check=button('Check order',()=>api.check(order),'primary');check.disabled=order.length!==p.objects.length;
+  const line=root.PuzzleControls.orderedAnswer(order,{emptyText:'Tap the letters to plan a top-to-bottom order.'});line.classList.add('layer-order');const check=button('Check order',()=>api.check(order),'primary');check.disabled=order.length!==p.objects.length;
   box.append(s,choices,line,button('Undo choice',()=>{state.removed=order.slice(0,-1);refresh();}),button('Reset order',()=>{state.removed=[];refresh();}),check);return true;
  }
  if(p.type==='tower-view'){
@@ -71,12 +71,15 @@ function render(p,box,api){
  if(p.type==='date-sort'){
   const order=Array.isArray(state.order)?state.order.filter((id,i,a)=>p.cards.some(c=>c.id===id)&&a.indexOf(id)===i):[],cards=el('div',undefined,'date-cards');
   for(const card of p.cards){const b=button(card.label,()=>{state.order=[...order,card.id];refresh();});b.setAttribute('data-date-id',card.id);b.setAttribute('aria-label',card.label+' (month/day/year)');b.disabled=order.includes(card.id);cards.append(b);}
-  const line=el('ol',undefined,'date-line');for(const id of order)line.append(el('li',p.cards.find(c=>c.id===id).label));
-  box.append(el('p','Month / Day / Year','date-format'),cards,el('h3','Your timeline: earliest → latest'),order.length?line:el('p','Tap a date card to start.','map-note'),button('Undo',()=>{state.order=order.slice(0,-1);refresh();}),button('Clear timeline',()=>{state.order=[];refresh();}),button('Check timeline',()=>api.check(order),'primary'));return;
+  const answer=root.PuzzleControls.orderedAnswer(order,{emptyText:'Tap a date card to start.',label:id=>p.cards.find(c=>c.id===id).label});
+  box.append(el('p','Month / Day / Year','date-format'),cards,answer,button('Undo',()=>{state.order=order.slice(0,-1);refresh();}),button('Clear timeline',()=>{state.order=[];refresh();}),button('Check timeline',()=>api.check(order),'primary'));return;
  }
  if(p.type==='one-liar'){
-  const claims=el('div',undefined,'liar-claims');for(const claim of p.statements){const card=el('article',undefined,'liar-claim');card.append(el('h3',claim.speaker),el('p',claim.text));claims.append(card);}
-  const choices=el('div',undefined,'choices');for(const person of p.people){const b=button(person,()=>api.check(person),'choice');b.setAttribute('data-liar',person);choices.append(b);}box.append(claims,el('h3','Who is telling the lie?'),choices);return;
+  const claims=el('ul',undefined,'clues logic-clue-list');
+  for(const claim of p.statements){const item=el('li',undefined,'logic-clue-card');item.append(el('strong',claim.speaker+': ','logic-clue-speaker'),document.createTextNode(claim.text));claims.append(item);}
+  const choices=root.PuzzleControls.choices(p.people,{select:person=>api.check(person),decorate:(b,person)=>{b.setAttribute('data-liar',person);}});
+  const ask=String(p.prompt||'').toLowerCase().includes('who is lying')?[]:[el('h3','Who is telling the lie?')];
+  box.append(claims,...ask,choices);return;
  }
  if(p.type==='score-path'){
   const current=V.scorePath(p,state.path),path=current.valid?state.path:[0],result=V.scorePath(p,path),at=path.at(-1),scroll=el('div',undefined,'score-path-scroll'),board=el('div',undefined,'score-path-board');board.style.setProperty('--path-columns',String(p.width));board.style.minWidth=(p.width*48+(p.width-1)*4)+'px';
@@ -88,7 +91,7 @@ function render(p,box,api){
   const right=button('Right →',()=>move(at+1)),down=button('Down ↓',()=>move(at+p.width));right.disabled=!canMove(at+1);down.disabled=!canMove(at+p.width);
   const undo=button('Undo move',()=>{state.path=path.slice(0,-1);refresh();});undo.disabled=path.length===1;
   const check=button('Check route',()=>api.check(path,root.PuzzleFeedback.path(p,path)),'primary');check.disabled=!result.finished;
-  box.append(el('p','🍎 +1 · 🍐 +3 · 🧱 −6 · 🌊 cannot cross','path-legend'),points,scroll,el('div',undefined,'path-directions'));
+  box.append(el('p','🍎 +1 · 🍐 +3 · 🧱 −6 · 🌊 cannot cross','path-legend'),points,scroll,el('div',undefined,'path-directions direction-controls'));
   box.children[box.children.length-1].append(down,right);box.append(undo,button('Start path again',()=>{state.path=[0];refresh();}),check);return;
  }
  if(p.type==='letter-charades'){

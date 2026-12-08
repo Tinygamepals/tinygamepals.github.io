@@ -249,18 +249,22 @@ test('ID 20 Ghost Party — all 8 chapters (Act I + Act II) validate uniquely ac
   assert(ch7a.s.story.includes('puppet'));
   assert(E.validate(ch7a.p,ch7a.p.items));
 
-  // Ch 8: ghost-swap-followup-2 (repeated-swap seat strip + 6 deterministic odd/even variants, no layer override)
+  // Ch 8: ghost-swap-followup-2 (single row of 4 clickable compact cards in initial seating order + 6 odd/even variants)
   const seenSwaps=new Set(),seenParity=new Set();
   for(let i=0;i<40;i++){
    const ch8=gen(20,'ghost-swap-followup-2','gp-chair-'+i,mode);
    assert.equal(ch8.p.type,'choice');
-   assert(ch8.p.seatStrip&&ch8.p.seatStrip.seats.length===4);
+   assert.equal(ch8.p.compactChoices,true);
+   assert.equal(ch8.p.seatStrip,undefined);
+   assert.equal(ch8.p.choiceCards.length,4);
+   assert.deepEqual(ch8.p.choiceCards.map(c=>c.value),['Bat','Cat','Owl','Fox']);
    assert(!ch8.p.prompt.toLowerCase().includes('layer'));
-   const [s1,s2]=ch8.p.seatStrip.swapPair,count=ch8.p.seatStrip.times,ask=ch8.p.seatStrip.querySeat;
-   const finalSeats=ch8.p.seatStrip.seats.map(x=>x.name);
+   const m=ch8.p.prompt.match(/Swap seats (\d+) and (\d+) (\d+) times\.\s*Who finishes in seat (\d+)\?/);
+   assert(m,`unexpected prompt: ${ch8.p.prompt}`);
+   const s1=Number(m[1]),s2=Number(m[2]),count=Number(m[3]),ask=Number(m[4]);
+   const finalSeats=ch8.p.choiceCards.map(c=>c.value);
    for(let k=0;k<count;k++){const t=finalSeats[s1-1];finalSeats[s1-1]=finalSeats[s2-1];finalSeats[s2-1]=t;}
    const expected=finalSeats[ask-1];
-   assert.deepEqual(ch8.p.seatStrip.afterSeats.map(x=>x.name),finalSeats);
    assert.deepEqual(ch8.p.answers,[expected]);
    assert(E.validate(ch8.p,expected));
    for(const other of ch8.p.options.filter(o=>o!==expected))assert(!E.validate(ch8.p,other));

@@ -151,7 +151,7 @@ class Batch4AdventuresUI(unittest.TestCase):
 
         expect(p.locator('#completionAdventure')).to_have_text('🕵️ The Secret School for Super Spies')
         expect(p.locator('#completionStars')).to_have_text('★ 6 / 6')
-        expect(p.locator('#maxStars')).to_have_text('199')
+        expect(p.locator('#maxStars')).to_have_text('187')
 
     def test_maple_syrup_full_playthrough_attribution_and_dual_pipes(self):
         p = self.page

@@ -20,9 +20,9 @@ function gen(id,sceneId,seed='batch3-seed',mode='explorer'){
 
 test('catalog totals, merged hosts, donor removal and Gingerbread isolation match Batch 3',()=>{
  assert(C.validate());
- assert.equal(C.campaigns.length,38);
- assert.equal(C.campaigns.reduce((n,c)=>n+c.scenes.length,0),199);
- assert.equal(new Set(C.campaigns.map(c=>c.id)).size,38);
+ assert.equal(C.campaigns.length,34);
+ assert.equal(C.campaigns.reduce((n,c)=>n+c.scenes.length,0),187);
+ assert.equal(new Set(C.campaigns.map(c=>c.id)).size,34);
  assert(!byId(30),'donor ID 30 must be removed');
  assert(!byId(32),'donor ID 32 must be removed');
 

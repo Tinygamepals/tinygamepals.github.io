@@ -6,8 +6,8 @@ const G = require('../../games/legendary-adventurers/generator.js');
 const paragraphs = text => String(text || '').trim().split(/\n\s*\n/).filter(Boolean);
 
 test('authored story, success, and ending passages stay within two compact paragraphs', () => {
-  assert.equal(C.visibleCampaigns.length, 38);
-  assert.equal(C.visibleCampaigns.reduce((n, c) => n + c.scenes.length, 0), 199);
+  assert.equal(C.visibleCampaigns.length, 34);
+  assert.equal(C.visibleCampaigns.reduce((n, c) => n + c.scenes.length, 0), 187);
 
   let checked = 0;
   for (const adv of C.visibleCampaigns) {
@@ -22,7 +22,7 @@ test('authored story, success, and ending passages stay within two compact parag
       assert(afterParas.length >= 1 && afterParas.length <= 2, `${adv.id}:${sc.id}:after has ${afterParas.length} paragraphs`);
     }
   }
-  assert.equal(checked, 436);
+  assert.equal(checked, 408);
 });
 
 test('resolved generator story overrides do not introduce fragmented multi-paragraph prose', () => {

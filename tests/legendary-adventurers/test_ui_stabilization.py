@@ -172,3 +172,82 @@ class UIStabilizationTests(unittest.TestCase):
             p.locator('.crystal-card').first.tap()
             summary = p.locator('.board-summary').inner_text()
             self.assertNotIn(' of ', summary)
+
+    def test_visual_and_interaction_polish(self):
+        p = self.page
+        # 1. Storm Shelter: simple house emojis, no custom SVG diagram
+        self.open_scene(1, 'shelter')
+        expect(p.locator('.shelter-illustration')).to_have_count(0)
+        expect(p.locator('.choice-card-icon')).to_have_count(4)
+        self.assertEqual(p.locator('.choice-card-icon').first.inner_text(), '🏠')
+
+        # 2. Mystery Mansion Bookshelf: proportional heights on a common baseline
+        self.open_scene(7, 'books')
+        books = p.evaluate(
+            """() => [...document.querySelectorAll('.illustrated-book')].map(el => {
+                const spine = el.querySelector('.book-spine').getBoundingClientRect();
+                return { cm: parseInt(el.querySelector('.book-height').textContent, 10), h: spine.height, bottom: Math.round(spine.bottom) };
+            })"""
+        )
+        self.assertEqual(len(books), 4)
+        self.assertEqual(len(set(b['bottom'] for b in books)), 1)
+        by_cm = {b['cm']: b['h'] for b in books}
+        self.assertAlmostEqual(by_cm[24] / by_cm[12], 2.0, delta=0.05)
+
+        # 3. Coral Express / Top View: simple filled square '■' instead of '■ tower'
+        p.goto(self.base + '#home')
+        top_target = p.evaluate(
+            """() => {
+                for (const c of AdventureCatalog.visibleCampaigns) {
+                    for (const s of c.scenes) {
+                        if (s.puzzle && s.puzzle.type === 'reasoning') {
+                            const bp = BoardPuzzles.find(b => b.id === s.puzzle.puzzleId);
+                            if (bp && bp.mechanic === 'top_view') return [c.id, s.id];
+                        }
+                    }
+                }
+                return null;
+            }"""
+        )
+        if top_target:
+            self.open_scene(top_target[0], top_target[1])
+            first_cell = p.locator('.bonus-grid button').first
+            first_cell.tap()
+            self.assertEqual(first_cell.inner_text().strip(), '■')
+
+        # 4. Audio clues (multi-recording): compact Listen/Stop rows, starting second stops first
+        self.open_scene(44, 'spy-investigation')
+        expect(p.locator('[data-listening-speed]')).to_have_count(0)
+        b1 = p.locator('[data-listening-play="w1"]')
+        b2 = p.locator('[data-listening-play="w2"]')
+        b1.tap()
+        expect(b1).to_have_text('Stop')
+        b2.tap()
+        expect(b1).to_have_text('Listen')
+        expect(b2).to_have_text('Stop')
+
+        # 5. Maple Syrup Investigation: concise shortLabels on buttons, full label in evidence panel
+        self.open_scene(45, 'syrup-investigation')
+        expect(p.locator('[data-inspect="weather-manual"]')).to_contain_text('Machine manual')
+        p.locator('[data-inspect="weather-manual"]').tap()
+        expect(p.locator('.inspection-evidence h3')).to_contain_text('Weather machine manual')
+
+        # 6. Homework Footprints: 3 distinct trail colors and dash patterns
+        self.open_scene(46, 'homework-footprints')
+        trails = p.evaluate(
+            """() => {
+                const lines = [...document.querySelectorAll('.grid-select-svg line')];
+                return {
+                    colors: new Set(lines.map(l => l.getAttribute('stroke'))).size,
+                    dashes: new Set(lines.map(l => l.getAttribute('stroke-dasharray'))).size
+                };
+            }"""
+        )
+        self.assertEqual(trails['colors'], 3)
+        self.assertEqual(trails['dashes'], 3)
+
+        # 7. Homework Worksheet Investigation: 4 structured cards
+        self.open_scene(46, 'homework-investigation')
+        expect(p.locator('.inspection-choices.is-structured .inspection-choice-card')).to_have_count(4)
+        expect(p.locator('[data-evidence-choice="D"] .inspection-card-details li')).to_have_count(3)
+

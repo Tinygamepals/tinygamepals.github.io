@@ -72,12 +72,18 @@ class Batch4AdventuresUI(unittest.TestCase):
         p.locator('#readAloud').tap()
         self.assertNotIn(secret_text, p.evaluate('window.lastSpoken || ""'))
         p.locator('#readAloud').tap()
-        # Play, switch to Slower, Replay, and check transcript toggle
-        p.locator('[data-listening-play="main"]').tap()
-        p.locator('[data-listening-speed="slow"]').tap()
-        p.locator('[data-listening-play="main"]').tap()
+        # Simplified audio controls: Listen -> Stop, replay at comfortable default speed, no speed toggles, discreet transcript
+        expect(p.locator('[data-listening-speed]')).to_have_count(0)
+        expect(p.locator('.listening-status')).to_have_count(0)
+        play_btn = p.locator('[data-listening-play="main"]')
+        expect(play_btn).to_have_text('Listen')
+        play_btn.tap()
+        expect(play_btn).to_have_text('Stop')
+        play_btn.tap()
+        expect(play_btn).to_have_text('Listen')
+        play_btn.tap()
         rates = p.evaluate('window.spokenLog.map(x => x.rate)')
-        self.assertIn(0.68, rates)
+        self.assertIn(0.9, rates)
         p.locator('[data-listening-transcript="main"]').tap()
         expect(p.locator('.listening-transcript')).to_be_visible()
         for item in data['answer']:

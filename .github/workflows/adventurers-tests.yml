@@ -2,54 +2,79 @@ name: Legendary Adventurers tests
 on:
   push:
     branches: [main]
-    paths: ['games/legendary-adventurers/**', 'tests/legendary-adventurers/**', 'scripts/build_adventurers.mjs', '.github/workflows/adventurers-tests.yml']
+    paths: ['games/legendary-adventurers/**', 'tests/legendary-adventurers/**', 'tests/ci/**', 'scripts/ci/**', 'scripts/run_adventurers_browser.py', 'scripts/build_adventurers.mjs', '.github/workflows/adventurers-tests.yml']
   pull_request:
-    paths: ['games/legendary-adventurers/**', 'tests/legendary-adventurers/**', 'scripts/build_adventurers.mjs', '.github/workflows/adventurers-tests.yml']
+    paths: ['games/legendary-adventurers/**', 'tests/legendary-adventurers/**', 'tests/ci/**', 'scripts/ci/**', 'scripts/run_adventurers_browser.py', 'scripts/build_adventurers.mjs', '.github/workflows/adventurers-tests.yml']
   workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
+  actions: read
+  pull-requests: read
 jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      reuse: ${{ steps.prior.outputs.result }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/github-script@v7
+        id: prior
+        with:
+          script: |
+            const reuse = require(process.env.GITHUB_WORKSPACE + '/scripts/ci/reuse-adventurers-validation.cjs');
+            return await reuse({github, context, core});
+
   validate:
-    runs-on: ubuntu-latest
+    needs: plan
+    if: needs.plan.outputs.reuse != 'true'
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
-      - run: node --test tests/legendary-adventurers/*.test.cjs
+          node-version: '22.16.0'
+      - run: node --test tests/legendary-adventurers/*.test.cjs tests/ci/*.test.cjs
       - run: node scripts/build_adventurers.mjs /tmp/legendary-adventurers-build
+      - name: Record tested checkout tree
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          node - <<'JS'
+          const {execFileSync}=require('node:child_process'),fs=require('node:fs');
+          const tree=execFileSync('git',['rev-parse','HEAD^{tree}'],{encoding:'utf8'}).trim();
+          fs.writeFileSync(process.env.RUNNER_TEMP+'/adventurers-tested-tree.json',JSON.stringify({version:1,tree,head:process.env.PR_HEAD,run:process.env.GITHUB_RUN_ID}));
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: adventurers-tested-tree
+          path: ${{ runner.temp }}/adventurers-tested-tree.json
+          retention-days: 14
 
   bonus-mobile:
-    runs-on: ubuntu-latest
+    needs: plan
+    if: needs.plan.outputs.reuse != 'true'
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
+    container:
+      image: mcr.microsoft.com/playwright/python:v1.62.0-noble@sha256:aa81288e738725378becba5b3e06cb0f3a7f012a610e87e8d767a090ea3f740d
+      options: --init --ipc=host
     strategy:
       fail-fast: false
       matrix:
         browser: [chromium, webkit]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - run: pip install playwright==1.62.0
-      - run: python -m playwright install --with-deps ${{ matrix.browser }}
+      - name: Install matching Python driver
+        run: python3 -m pip install --disable-pip-version-check playwright==1.62.0
       - name: Core browser checks
         run: |
           if [ "$GAME_BROWSER" = "webkit" ]; then
-            python -m unittest discover -s tests/legendary-adventurers -p 'test_bonus_mobile.py' -v
-            python -m unittest discover -s tests/legendary-adventurers -p 'test_beta_delivery.py' -v
-            python -m unittest discover -s tests/legendary-adventurers -p 'test_pirate.py' -v
-            python -m unittest discover -s tests/legendary-adventurers -p 'test_dragons.py' -v
-            python -m unittest discover -s tests/legendary-adventurers -p 'test_gingerbread.py' -v
-            python -m unittest discover -s tests/legendary-adventurers -p 'test_diversity_ui.py' -v
-            python -m unittest discover -s tests/legendary-adventurers -p 'test_catalog_polish.py' -v
-            python -m unittest discover -s tests/legendary-adventurers -p 'test_deductions.py' -v
-            python -m unittest discover -s tests/legendary-adventurers -p 'test_images.py' -v
-            python -m unittest discover -s tests/legendary-adventurers -p 'test_crossings.py' -v
-            python -m unittest discover -s tests/legendary-adventurers -p 'test_signals.py' -v
-            python -m unittest discover -s tests/legendary-adventurers -p 'test_restoration_batch_1.py' -v
+            python3 scripts/run_adventurers_browser.py
           else
-            python -m unittest discover -s tests/legendary-adventurers -p 'test_bonus_mobile.py' -k smoke -v
+            python3 scripts/run_adventurers_browser.py --smoke
           fi
         env:
           GAME_BROWSER: ${{ matrix.browser }}

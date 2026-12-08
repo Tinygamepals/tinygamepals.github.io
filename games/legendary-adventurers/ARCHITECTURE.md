@@ -16,6 +16,8 @@
 - Shared CSS, typography, navigation and puzzle renderers retain the approved appearance. No framework, bundler or speculative geometry abstraction.
 
 ## Build and validation
+
+CI uses the pinned Playwright Python container and one shared browser/server per test process, with fresh contexts per test. Exact-tree proofs avoid duplicate post-merge suites; unverified changes run in full. See [CI setup and benchmarks](../../docs/adventurers-ci.md).
 - `scripts/build_adventurers.mjs` validates all runtime HTML asset references, JavaScript syntax and `game.json`, and copies runtime files to the build directory while excluding development-only top-level markdown files and `reference/`.
 - Keep pure math/solvability checks in Node (`node --test tests/legendary-adventurers/*.test.cjs`) and representative browser suites in Python Playwright (WebKit core plus Chromium smoke). No historical pixel fixtures, exhaustive consumer matrices or duplicate fake-DOM playthroughs. Physical iPhone/iPad Safari QA remains with the product owner.
 - Run `node scripts/audit_adventurer_diversity.cjs` for a developer-facing diversity inventory derived from active runtime definitions across modes and deterministic seeds. It reports families, mechanical variations and structural-duplication candidates; matching signatures are review prompts, not automatic content changes.

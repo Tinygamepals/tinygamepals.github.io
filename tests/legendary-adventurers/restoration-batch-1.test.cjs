@@ -111,7 +111,7 @@ test('deterministic authored variants are reachable, stable across reload/mode a
  }
 });
 
-test('all 71 Batch 1 authored puzzle definitions satisfy independent mathematical, logic, memory, sequence, performance and equal-sector checks',()=>{
+test('all 68 Batch 1 authored puzzle definitions satisfy independent mathematical, logic, memory, sequence, performance and equal-sector checks',()=>{
  let totalDefinitions=0;
  for(const id of [1,3,5]){
   const adventure=byId(id);
@@ -189,11 +189,11 @@ test('all 71 Batch 1 authored puzzle definitions satisfy independent mathematica
      assert(!E.validate(p,p.items.slice(0,6).join(' ')));
      assert(!E.validate(p,[p.items[0],...p.items.slice(0,-1)].join(' ')));
     }else if(key==='5:diary'){
-     assert.equal(p.presentation,'page-order');
-     assert.deepEqual(p.answer,['cake','invites','waited','untouched']);
-     assert(E.validate(p,p.answer.join(' ')));
-     assert(!E.validate(p,[...p.answer].reverse().join(' ')));
-     assert(!E.validate(p,'cake invites waited'));
+     assert.equal(p.type,'choice');
+     assert.equal(p.factClues.length,3);
+     assert.deepEqual(p.answers,['The king waited for his guests.']);
+     assert(E.validate(p,'The king waited for his guests.'));
+     for(const wrong of p.options.filter(o=>o!=='The king waited for his guests.'))assert(!E.validate(p,wrong));
     }else if(key==='5:rescue'){
      assert.equal(p.spaceLayout,'row');
      const sols=permutations(p.pieces.map(x=>x.id)).filter(v=>v[1]==='star'&&v.indexOf('heart')>v.indexOf('moon'));
@@ -289,6 +289,7 @@ test('all 71 Batch 1 authored puzzle definitions satisfy independent mathematica
      assert(!E.validate(p,{month:5,number:'5',order:[5,3,2]}));
     }else if(p.type==='performance'){
      assert(p.target && p.target.label);
+     if(key==='5:silent-cookie')assert(!['Heart','Star','Circle'].includes(p.target.label));
      assert(E.validate(p,{completed:true}));
      assert(!E.validate(p,{completed:false}));
      assert(!E.validate(p,null));
@@ -305,5 +306,8 @@ test('all 71 Batch 1 authored puzzle definitions satisfy independent mathematica
    }
   }
  }
- assert.equal(totalDefinitions,71);
+ const silentCookie=byId(5).scenes.find(s=>s.id==='silent-cookie');
+ assert.equal(silentCookie.puzzle.target.label,'Very sour');
+ assert.equal(silentCookie.generator.variants.length,5);
+ assert.equal(totalDefinitions,68);
 });

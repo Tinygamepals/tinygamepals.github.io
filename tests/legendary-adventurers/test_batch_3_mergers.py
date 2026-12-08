@@ -97,35 +97,41 @@ class Batch3MergersUI(unittest.TestCase):
         self.assert_no_overflow()
         p.locator('#next').tap()
 
-        # Ch 4: The Lantern Crew (lineup presentation: Bat, Owl, Frog, Fox)
+        # Ch 4: The Lantern Crew (lineup presentation: Frog, Bat, Fox, Owl)
         expect(p.locator('#sceneTitle')).to_have_text('The Lantern Crew')
         expect(p.locator('.lineup-palette button')).to_have_count(4)
-        for animal in ['Fox', 'Frog', 'Owl', 'Bat']:
+        for animal in ['Bat', 'Owl', 'Frog', 'Fox']:
             p.locator(f'.lineup-palette button[data-card-value="{animal}"]').tap()
         p.get_by_role('button', name='Check answer', exact=True).tap()
         expect(p.locator('#next')).not_to_be_visible()
         p.get_by_role('button', name='Reset puzzle', exact=True).tap()
-        for animal in ['Bat', 'Owl', 'Frog', 'Fox']:
+        for animal in ['Frog', 'Bat', 'Fox', 'Owl']:
             p.locator(f'.lineup-palette button[data-card-value="{animal}"]').tap()
         p.get_by_role('button', name='Undo', exact=True).tap()
-        p.locator('.lineup-palette button[data-card-value="Fox"]').tap()
+        p.locator('.lineup-palette button[data-card-value="Owl"]').tap()
         p.get_by_role('button', name='Check answer', exact=True).tap()
         expect(p.locator('#next')).to_be_visible()
         self.assert_no_overflow()
         p.locator('#next').tap()
 
-        # Ch 5: The Costume Basket (5 parade props memory + privacy on Read Aloud)
+        # Ch 5: The Costume Basket (backward 5 parade props memory + privacy on Read Aloud)
         expect(p.locator('#sceneTitle')).to_have_text('The Costume Basket')
         p.set_viewport_size({'width': 375, 'height': 812})
         items = p.evaluate('AdventureProgress.resolved().items')
         self.assertEqual(len(items), 5)
         p.get_by_role('button', name='Hide and recall', exact=True).tap()
+        expect(p.locator('.card-answer')).to_contain_text('reverse order')
         p.locator('#readAloud').tap()
         spoken = p.evaluate('window.lastSpoken || ""')
         for word in items:
             self.assertNotIn(word, spoken)
         p.locator('#readAloud').tap()
         for word in items:
+            p.locator(f'button[data-card-value="{word}"]').tap()
+        p.get_by_role('button', name='Check answer', exact=True).tap()
+        expect(p.locator('#next')).not_to_be_visible()
+        p.get_by_role('button', name='Reset puzzle', exact=True).tap()
+        for word in reversed(items):
             p.locator(f'button[data-card-value="{word}"]').tap()
         p.get_by_role('button', name='Check answer', exact=True).tap()
         expect(p.locator('#next')).to_be_visible()

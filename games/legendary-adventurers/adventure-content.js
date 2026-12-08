@@ -686,11 +686,12 @@ const campaigns=[
    {
     "id": "rune-floor-followup-2",
     "title": "The toothbrush canal",
-    "story": "Guide the floating toothbrush along the clear canal to its owner.",
+    "story": "The rune fountain’s canal has swift water currents. Guide the floating toothbrush along the canal to Professor Pickles.",
     "after": "The rune fountain flows again. Pickles retrieves his toothbrush and crowns your team Keepers of the Crooked Fountain.",
     "puzzle": {
      "type": "maze",
-     "prompt": "Guide the paw to the gem through the clear squares. Use direction buttons or arrow keys. Walls cannot be crossed.",
+     "fixed": true,
+     "prompt": "Guide the toothbrush to Pickles. On an arrow tile, your next move must follow the current.",
      "width": 5,
      "height": 5,
      "start": [
@@ -703,16 +704,16 @@ const campaigns=[
      ],
      "walls": [
       [
-       1,
-       1
+       2,
+       0
       ],
       [
        2,
        1
       ],
       [
-       3,
-       1
+       0,
+       3
       ],
       [
        1,
@@ -724,27 +725,29 @@ const campaigns=[
       ],
       [
        3,
-       3
+       4
       ]
+     ],
+     "currents": {
+      "1,0": "down",
+      "1,1": "up",
+      "2,2": "right",
+      "3,2": "down",
+      "3,3": "right"
+     },
+     "actor": "🪥",
+     "goalIcon": "🐉",
+     "boardAria": "Canal map",
+     "blockedMessage": "A canal wall or edge blocks that move. Try another direction.",
+     "activityHints": [
+      "Watch out for the two arrows near the top that loop back and forth—try heading down first.",
+      "Cross through the lower open water to the middle, then follow the currents toward Pickles."
      ]
     },
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "19:2",
-      "guide": "Professor Pickles",
-      "instructionSequence": true
-     },
-     "solo": {},
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "19:rune-floor-followup-2",
-      "tier": "Explorer",
-      "guide": "Professor Pickles"
-     }
-    }
+     "fixed": true
+    },
+    "stateVersion": 2
    }
   ]
  },
@@ -3421,52 +3424,35 @@ const campaigns=[
    {
     "id": "diary",
     "title": "The mixed-up royal diary",
-    "story": "Four loose pages tumble out of the royal diary. “Someone has scrambled the king’s memories!” says Pip.",
+    "story": "Three surviving pages tumble out of the royal diary, with one page torn away. “Someone left out the middle of the king’s birthday!” says Pip.",
     "after": "The pages glow, revealing a yellow lemon drop.\n\n4 of 6 Rainbow Candies found. The diary also reveals that the king’s birthday guests never arrived. A trail of cookie crumbs leads onward.",
     "puzzle": {
-     "type": "sequence",
-     "presentation": "page-order",
-     "prompt": "Tap the diary pages in time order, from earliest to latest.",
-     "pages": [
-      {
-       "id": "cake",
-       "text": "The royal baker finished making the birthday cake."
-      },
-      {
-       "id": "invites",
-       "text": "Once the cake was ready, the invitations went out."
-      },
-      {
-       "id": "waited",
-       "text": "The king waited for guests after the invitations went out."
-      },
-      {
-       "id": "untouched",
-       "text": "After waiting all evening, the king put his untouched cake away."
-      }
+     "type": "choice",
+     "fixed": true,
+     "prompt": "What most likely happened after the invitations went out?",
+     "factClues": [
+      "The baker finished the birthday cake.",
+      "The invitations were sent, but nobody arrived.",
+      "The untouched cake was put away at bedtime."
      ],
      "options": [
-      "cake",
-      "invites",
-      "waited",
-      "untouched"
+      "The baker started baking the cake.",
+      "The king waited for his guests.",
+      "The king ate every slice of cake.",
+      "The guests had already left the party."
      ],
-     "answer": [
-      "cake",
-      "invites",
-      "waited",
-      "untouched"
+     "answers": [
+      "The king waited for his guests."
      ],
-     "fixed": true,
      "activityHints": [
-      "Look for what had to happen before the invitations were sent.",
-      "The king waited for guests after the invitations went out. What happened after the wait?"
+      "Check which event fits between nobody arriving and putting away an untouched cake.",
+      "Rule out anything that happened before the cake was finished or that contradicts the untouched cake."
      ]
     },
     "generator": {
      "fixed": true
     },
-    "stateVersion": 2
+    "stateVersion": 3
    },
    {
     "id": "silent-cookie",
@@ -3478,8 +3464,8 @@ const campaigns=[
      "prompt": "Act out your secret cookie.",
      "instruction": "Act out your secret cookie without speaking. Can your friend guess it? Don’t let your friend peek!",
      "target": {
-      "icon": "❤️",
-      "label": "Heart"
+      "icon": "🍋",
+      "label": "Very sour"
      },
      "secret": true,
      "fixed": true,
@@ -3491,51 +3477,6 @@ const campaigns=[
     "generator": {
      "fixed": true,
      "variants": [
-      {
-       "type": "performance",
-       "prompt": "Act out your secret cookie.",
-       "instruction": "Act out your secret cookie without speaking. Can your friend guess it? Don’t let your friend peek!",
-       "target": {
-        "icon": "⭐",
-        "label": "Star"
-       },
-       "secret": true,
-       "fixed": true,
-       "activityHints": [
-        "Use quiet movements or expressions without speaking.",
-        "Playing alone? Act it out for yourself, then tap Challenge complete!"
-       ]
-      },
-      {
-       "type": "performance",
-       "prompt": "Act out your secret cookie.",
-       "instruction": "Act out your secret cookie without speaking. Can your friend guess it? Don’t let your friend peek!",
-       "target": {
-        "icon": "⭕",
-        "label": "Circle"
-       },
-       "secret": true,
-       "fixed": true,
-       "activityHints": [
-        "Use quiet movements or expressions without speaking.",
-        "Playing alone? Act it out for yourself, then tap Challenge complete!"
-       ]
-      },
-      {
-       "type": "performance",
-       "prompt": "Act out your secret cookie.",
-       "instruction": "Act out your secret cookie without speaking. Can your friend guess it? Don’t let your friend peek!",
-       "target": {
-        "icon": "🍋",
-        "label": "Very sour"
-       },
-       "secret": true,
-       "fixed": true,
-       "activityHints": [
-        "Use quiet movements or expressions without speaking.",
-        "Playing alone? Act it out for yourself, then tap Challenge complete!"
-       ]
-      },
       {
        "type": "performance",
        "prompt": "Act out your secret cookie.",
@@ -3613,7 +3554,7 @@ const campaigns=[
       }
      ]
     },
-    "stateVersion": 2
+    "stateVersion": 3
    },
    {
     "id": "rescue",
@@ -6524,9 +6465,9 @@ const campaigns=[
      "fixed": true,
      "prompt": "Arrange the lantern helpers from left to right using all three clues.",
      "factClues": [
-      "Bat stands first.",
-      "Frog stands immediately after Owl.",
-      "Fox cannot stand next to Bat."
+      "Owl stands exactly two positions after Bat.",
+      "Fox stands immediately before Owl.",
+      "Frog stands somewhere before Bat."
      ],
      "lineupItems": [
       {
@@ -6561,50 +6502,55 @@ const campaigns=[
       "Fox"
      ],
      "answer": [
-      "Bat",
-      "Owl",
       "Frog",
-      "Fox"
+      "Bat",
+      "Fox",
+      "Owl"
      ],
      "audit": {
       "kind": "order",
       "names": [
        "Bat",
        "Owl",
-       "Frog",
-       "Fox"
+       "Fox",
+       "Frog"
       ],
       "rules": {
-       "first": "Bat",
-       "pair": [
-        "Owl",
-        "Frog"
-       ],
-       "apart": [
+       "offset": [
         "Bat",
-        "Fox"
+        "Owl",
+        2
+       ],
+       "pair": [
+        "Fox",
+        "Owl"
+       ],
+       "before": [
+        "Frog",
+        "Bat"
        ]
       }
      },
      "activityHints": [
-      "Which animal has a fixed position?",
-      "Treat Owl and Frog as a pair.",
-      "Check whether Fox is beside Bat."
+      "Consider the three consecutive places occupied by Bat, Fox, and Owl.",
+      "Since Frog stands somewhere before Bat, Bat cannot be first—place the Bat–Fox–Owl group in the remaining three spots."
      ]
     },
     "generator": {
      "fixed": true
-    }
+    },
+    "stateVersion": 2
    },
    {
     "id": "carnival-parade-followup-2",
     "title": "The Costume Basket",
-    "story": "The costume helper lifts the lid of a basket. Inside are parade props piled on top of the caretaker’s note. “We must put them back in the same order, or the costumes will get mixed up again!”",
+    "story": "The costume helper lifts the lid of a basket. Inside are parade props stacked on top of the caretaker’s note. “We must pack them back from the top of the stack, in reverse order, so the last prop you saw goes in first!”",
     "after": "Under the last prop, the helper discovers a folded note: “My birthday comes tomorrow. I wish it were today!”\n\nMr Hops looks at the cupboard. “Perhaps the writer knows where the clock key is.” Three password pictures begin to glow.",
     "puzzle": {
      "type": "memory",
      "fixed": true,
-     "prompt": "Study the five parade props. Hide them, then recall them in their original order.",
+     "recallMode": "backward",
+     "prompt": "Study the five parade props. Hide them, then put them back in reverse order, from last to first.",
      "items": [
       "Mask",
       "Ribbon",
@@ -6613,11 +6559,11 @@ const campaigns=[
       "Flag"
      ],
      "answer": [
-      "Mask",
-      "Ribbon",
-      "Drum",
+      "Flag",
       "Hat",
-      "Flag"
+      "Drum",
+      "Ribbon",
+      "Mask"
      ],
      "options": [
       "Drum",
@@ -6627,8 +6573,8 @@ const campaigns=[
       "Ribbon"
      ],
      "activityHints": [
-      "Picture the five props in a quick parade story in order.",
-      "Group the first two props together, then the last three."
+      "Start with the last prop you saw, then work backward one prop at a time.",
+      "Imagine packing the props off the top of the stack from fifth down to first."
      ]
     },
     "generator": {
@@ -6637,7 +6583,8 @@ const campaigns=[
       {
        "type": "memory",
        "fixed": true,
-       "prompt": "Study the five parade props. Hide them, then recall them in their original order.",
+       "recallMode": "backward",
+       "prompt": "Study the five parade props. Hide them, then put them back in reverse order, from last to first.",
        "items": [
         "Ribbon",
         "Flag",
@@ -6646,11 +6593,11 @@ const campaigns=[
         "Drum"
        ],
        "answer": [
-        "Ribbon",
-        "Flag",
-        "Mask",
+        "Drum",
         "Hat",
-        "Drum"
+        "Mask",
+        "Flag",
+        "Ribbon"
        ],
        "options": [
         "Drum",
@@ -6660,14 +6607,15 @@ const campaigns=[
         "Ribbon"
        ],
        "activityHints": [
-        "Picture the five props in a quick parade story in order.",
-        "Group the first two props together, then the last three."
+        "Start with the last prop you saw, then work backward one prop at a time.",
+        "Imagine packing the props off the top of the stack from fifth down to first."
        ]
       },
       {
        "type": "memory",
        "fixed": true,
-       "prompt": "Study the five parade props. Hide them, then recall them in their original order.",
+       "recallMode": "backward",
+       "prompt": "Study the five parade props. Hide them, then put them back in reverse order, from last to first.",
        "items": [
         "Drum",
         "Hat",
@@ -6676,11 +6624,11 @@ const campaigns=[
         "Cape"
        ],
        "answer": [
-        "Drum",
-        "Hat",
-        "Bell",
+        "Cape",
         "Ribbon",
-        "Cape"
+        "Bell",
+        "Hat",
+        "Drum"
        ],
        "options": [
         "Bell",
@@ -6690,14 +6638,15 @@ const campaigns=[
         "Ribbon"
        ],
        "activityHints": [
-        "Picture the five props in a quick parade story in order.",
-        "Group the first two props together, then the last three."
+        "Start with the last prop you saw, then work backward one prop at a time.",
+        "Imagine packing the props off the top of the stack from fifth down to first."
        ]
       },
       {
        "type": "memory",
        "fixed": true,
-       "prompt": "Study the five parade props. Hide them, then recall them in their original order.",
+       "recallMode": "backward",
+       "prompt": "Study the five parade props. Hide them, then put them back in reverse order, from last to first.",
        "items": [
         "Flag",
         "Crown",
@@ -6706,11 +6655,11 @@ const campaigns=[
         "Drum"
        ],
        "answer": [
-        "Flag",
-        "Crown",
-        "Mask",
+        "Drum",
         "Lantern",
-        "Drum"
+        "Mask",
+        "Crown",
+        "Flag"
        ],
        "options": [
         "Crown",
@@ -6720,14 +6669,15 @@ const campaigns=[
         "Mask"
        ],
        "activityHints": [
-        "Picture the five props in a quick parade story in order.",
-        "Group the first two props together, then the last three."
+        "Start with the last prop you saw, then work backward one prop at a time.",
+        "Imagine packing the props off the top of the stack from fifth down to first."
        ]
       },
       {
        "type": "memory",
        "fixed": true,
-       "prompt": "Study the five parade props. Hide them, then recall them in their original order.",
+       "recallMode": "backward",
+       "prompt": "Study the five parade props. Hide them, then put them back in reverse order, from last to first.",
        "items": [
         "Hat",
         "Scarf",
@@ -6736,11 +6686,11 @@ const campaigns=[
         "Mask"
        ],
        "answer": [
-        "Hat",
-        "Scarf",
-        "Bell",
+        "Mask",
         "Flag",
-        "Mask"
+        "Bell",
+        "Scarf",
+        "Hat"
        ],
        "options": [
         "Bell",
@@ -6750,12 +6700,13 @@ const campaigns=[
         "Scarf"
        ],
        "activityHints": [
-        "Picture the five props in a quick parade story in order.",
-        "Group the first two props together, then the last three."
+        "Start with the last prop you saw, then work backward one prop at a time.",
+        "Imagine packing the props off the top of the stack from fifth down to first."
        ]
       }
      ]
-    }
+    },
+    "stateVersion": 2
    },
    {
     "id": "clock-password",
@@ -7927,35 +7878,27 @@ const campaigns=[
    {
     "id": "snacks",
     "title": "Snacks for the crew",
-    "story": "Even an astronaut mouse needs a snack break. Help every crew member get a fair share.",
+    "story": "Before launch, Nia and the crew must check the snack cargo weight on the moonbase scale.",
     "puzzle": {
      "type": "number",
-     "prompt": "Share 24 snacks equally among 6 lunchboxes. How many snacks per group?",
+     "fixed": true,
+     "prompt": "An empty lunchbox weighs 2 units. The same lunchbox with 3 identical snack packs weighs 14 units. How many units does one snack pack weigh?",
+     "visualCardsAria": "Cargo scale readings",
+     "visualCards": [
+      { "icon": "⚖️", "label": "Empty lunchbox", "value": "2 units", "detail": "📦 box only" },
+      { "icon": "⚖️", "label": "Lunchbox + 3 packs", "value": "14 units", "detail": "📦 + 🥪🥪🥪" }
+     ],
      "answer": 4,
-     "dynamicMath": {
-      "kind": "divide",
-      "noun": "snacks",
-      "container": "lunchboxes"
-     }
+     "activityHints": [
+      "Remove the empty lunchbox’s weight before dividing.",
+      "Subtract 2 from 14 to find the weight of three snack packs, then divide by 3."
+     ]
     },
-    "after": "No astronaut is left out.",
+    "after": "Every snack pack is weighed and logged for the flight.",
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "9:2",
-      "guide": "Nia the astronaut mouse",
-      "instructionSequence": true
-     },
-     "solo": {},
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "9:snacks",
-      "tier": "Explorer",
-      "guide": "Nia the astronaut mouse"
-     }
-    }
+     "fixed": true
+    },
+    "stateVersion": 2
    },
    {
     "id": "friend",
@@ -8466,123 +8409,110 @@ const campaigns=[
    {
     "id": "stamps",
     "title": "The slippery stamp desk",
-    "story": "Pip slides into a pile of envelopes. “Excellent filing system!” Count the stamps before they slide away.",
+    "story": "Pip needs a different postage design for each envelope before the sled departs.",
     "puzzle": {
      "type": "number",
-     "prompt": "There are 4 sheets with 6 stamps each. How many stamps altogether?",
-     "answer": 24,
-     "dynamicMath": {
-      "kind": "multiply",
-      "noun": "stamps",
-      "container": "sheets"
-     }
+     "fixed": true,
+     "prompt": "Each envelope gets one red stamp and one blue stamp. The Star stamp cannot be paired with the Fish stamp. How many different valid pairs are possible?",
+     "visualGroups": [
+      {
+       "heading": "Red stamps",
+       "tone": "red",
+       "items": [
+        { "icon": "⭐", "label": "Star" },
+        { "icon": "❤️", "label": "Heart" },
+        { "icon": "🌙", "label": "Moon" }
+       ]
+      },
+      {
+       "heading": "Blue stamps",
+       "tone": "blue",
+       "items": [
+        { "icon": "🐟", "label": "Fish" },
+        { "icon": "🔔", "label": "Bell" }
+       ]
+      }
+     ],
+     "answer": 5,
+     "activityHints": [
+      "Count the valid blue stamp partners for each red stamp.",
+      "Star can only pair with Bell, while Heart and Moon can each pair with either blue stamp."
+     ]
     },
-    "after": "The letters have all the stamps they need.",
+    "after": "The letters have all the stamp designs they need.",
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "11:0",
-      "guide": "Pip the penguin postmaster",
-      "instructionSequence": true
-     },
-     "solo": {},
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "11:stamps",
-      "tier": "Explorer",
-      "guide": "Pip the penguin postmaster"
-     }
-    }
+     "fixed": true
+    },
+    "stateVersion": 2
    },
    {
     "id": "packing",
     "title": "The sled checklist",
-    "story": "Remember the sled supplies so nothing gets left on the ice.",
+    "story": "Pip loads five sled supplies, then checks the pile after a snowy bump. One supply fell off!",
     "puzzle": {
      "type": "memory",
-     "prompt": "Look at the objects. Say them together, then hide them and recall them in order. You can look again anytime.",
+     "fixed": true,
+     "recallMode": "missing-object",
+     "prompt": "Study the five sled supplies. Hide them, then look at the four left behind and choose which supply is missing.",
      "items": [
-      "hat",
-      "fish",
-      "rope",
-      "bell",
-      "map"
+      "Hat",
+      "Fish",
+      "Rope",
+      "Bell",
+      "Map"
+     ],
+     "remainingItems": [
+      "Bell",
+      "Hat",
+      "Map",
+      "Fish"
+     ],
+     "options": [
+      "Bell",
+      "Fish",
+      "Hat",
+      "Map",
+      "Rope"
      ],
      "answer": [
-      "hat",
-      "fish",
-      "rope",
-      "bell",
-      "map"
+      "Rope"
      ],
-     "memoryBank": [
-      "hat",
-      "fish",
-      "rope",
-      "bell",
-      "map",
-      "sled",
-      "boot",
-      "flag",
-      "sock",
-      "cup",
-      "star",
-      "coin"
+     "activityHints": [
+      "Match each of the four supplies still on the sled back to the five you studied.",
+      "Check the five supplies one by one to spot the single missing item."
      ]
     },
-    "after": "The sled is packed snugly.",
+    "after": "You spot the missing rope and pack the sled snugly.",
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "11:1",
-      "guide": "Pip the penguin postmaster",
-      "instructionSequence": true
-     },
-     "solo": {},
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "11:packing",
-      "tier": "Explorer",
-      "guide": "Pip the penguin postmaster"
-     }
-    }
+     "fixed": true
+    },
+    "stateVersion": 2
    },
    {
     "id": "cocoa",
     "title": "Warm cocoa for everyone",
-    "story": "A seal family has made pretend cocoa for the helpers. Work out the fair share.",
+    "story": "A seal family poured three mugs of warm cocoa, but the marshmallows are uneven. Equalize the mugs by moving marshmallows from the fullest mug to the emptiest mug.",
     "puzzle": {
      "type": "number",
-     "prompt": "Share 24 marshmallows equally among 6 mugs. How many marshmallows per group?",
-     "answer": 4,
-     "dynamicMath": {
-      "kind": "divide",
-      "noun": "marshmallows",
-      "container": "mugs"
-     }
+     "fixed": true,
+     "prompt": "Move marshmallows only from the fullest mug to the emptiest mug until all three mugs have equal amounts. How many marshmallows must you move?",
+     "visualCardsAria": "Three cocoa mugs with marshmallow counts",
+     "visualCards": [
+      { "icon": "☕", "label": "Mug 1", "value": "2", "detail": "marshmallows" },
+      { "icon": "☕", "label": "Mug 2", "value": "5", "detail": "marshmallows" },
+      { "icon": "☕", "label": "Mug 3", "value": "8", "detail": "marshmallows" }
+     ],
+     "answer": 3,
+     "activityHints": [
+      "The middle mug already has the right amount.",
+      "Count how many marshmallows must move from the mug with 8 to the mug with 2 so both reach 5."
+     ]
     },
-    "after": "The helpers are warm and ready to go.",
+    "after": "Every mug holds five marshmallows, and the helpers are warm and ready to go.",
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "11:2",
-      "guide": "Pip the penguin postmaster",
-      "instructionSequence": true
-     },
-     "solo": {},
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "11:cocoa",
-      "tier": "Explorer",
-      "guide": "Pip the penguin postmaster"
-     }
-    }
+     "fixed": true
+    },
+    "stateVersion": 2
    },
    {
     "id": "sign",
@@ -11159,134 +11089,157 @@ const campaigns=[
   "scenes": [
    {
     "id": "square",
-    "title": "The constellation square",
-    "story": "Nova’s telescope points at a number constellation. Every line needs the same amount of light.",
+    "title": "The constellation triangle",
+    "story": "Nova’s telescope points at a broken triangular star constellation. Repair the constellation to send light across the sky.",
     "puzzle": {
-     "type": "grid",
-     "prompt": "Use each digit 1–9 once. Every row, column, and diagonal must add to 15.",
+     "type": "small-assignment",
+     "fixed": true,
+     "layout": "slots",
+     "spaceLayout": "triangle",
+     "activityVersion": "magic-triangle-v1|18:square",
+     "paletteHeading": "Star numbers",
+     "paletteLabel": "Choose a star number",
+     "placementTarget": "a circle on the triangle",
+     "spacesHeading": "Constellation circles",
+     "prompt": "Put each number 1–6 once on the triangle so each of the three sides adds up to 10.",
+     "pieces": [
+      { "id": "1", "label": "1", "value": 1 },
+      { "id": "2", "label": "2", "value": 2 },
+      { "id": "3", "label": "3", "value": 3 },
+      { "id": "4", "label": "4", "value": 4 },
+      { "id": "5", "label": "5", "value": 5 },
+      { "id": "6", "label": "6", "value": 6 }
+     ],
+     "spaces": [
+      "Top",
+      "Top-left",
+      "Bottom-left",
+      "Bottom",
+      "Bottom-right",
+      "Top-right"
+     ],
      "answer": [
-      8,
-      1,
-      6,
-      3,
-      5,
-      7,
-      4,
-      9,
-      2
+      "1",
+      "4",
+      "5",
+      "2",
+      "3",
+      "6"
+     ],
+     "constraint": {
+      "kind": "line-sums",
+      "target": 10,
+      "lines": [
+       [0, 1, 2],
+       [2, 3, 4],
+       [4, 5, 0]
+      ],
+      "lineLabels": [
+       "Left side",
+       "Bottom side",
+       "Right side"
+      ]
+     },
+     "activityHints": [
+      "Corner numbers are counted twice when adding all three side totals.",
+      "The six numbers add up to 21, while three sides of 10 total 30—so the three corners must add up to 9."
      ]
     },
-    "after": "The constellation lines shine evenly.",
+    "after": "The triangular constellation shines evenly and sends its beam into space.",
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "18:0",
-      "guide": "Nova the astronomer fox",
-      "instructionSequence": true
-     },
-     "solo": {},
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "18:square",
-      "tier": "Legendary",
-      "guide": "Nova the astronomer fox"
-     }
-    }
+     "fixed": true
+    },
+    "stateVersion": 2
    },
    {
     "id": "circuit",
-    "title": "The telescope circuit",
-    "story": "Turn the light paths so the telescope can send a signal to the lost star.",
+    "title": "The rotated sky chart",
+    "story": "Nova’s sky card maps five stars around the lost comet. Align the telescope chart to the rotated night sky.",
     "puzzle": {
-     "type": "rotation",
-     "prompt": "Turn each tile to connect IN at the left of tile 1 to OUT at the right of tile 9. Paths must touch on both sides. Tap a tile to rotate it clockwise.",
-     "ports": [
-      [
-       1,
-       2
+     "type": "choice",
+     "fixed": true,
+     "prompt": "Nova rotates this 3×3 sky card 90° clockwise. Which star pattern appears?",
+     "starGrid": {
+      "size": 3,
+      "stars": [
+       [0, 0],
+       [1, 0],
+       [1, 1],
+       [2, 1],
+       [0, 2]
       ],
-      [
-       2,
-       3
-      ],
-      [
-       1,
-       2
-      ],
-      [
-       2,
-       3
-      ],
-      [
-       0,
-       2
-      ],
-      [
-       0,
-       1
-      ],
-      [
-       0,
-       1
-      ],
-      [
-       1,
-       3
-      ],
-      [
-       0,
-       3
-      ]
+      "caption": "Original sky card (rotate 90° clockwise ↻)",
+      "ariaLabel": "Original 3 by 3 sky card with stars at row 1 column 1, row 1 column 2, row 2 column 2, row 2 column 3, row 3 column 1"
+     },
+     "options": [
+      "Chart A",
+      "Chart B",
+      "Chart C",
+      "Chart D"
      ],
-     "initial": [
-      2,
-      1,
-      3,
-      2,
-      1,
-      3,
-      1,
-      2,
-      1
+     "answers": [
+      "Chart B"
      ],
-     "answer": [
-      1,
-      0,
-      0,
-      2,
-      1,
-      2,
-      0,
-      0,
-      1
+     "choiceCards": [
+      {
+       "value": "Chart A",
+       "label": "Chart A",
+       "stars": [
+        [0, 0],
+        [1, 0],
+        [1, 1],
+        [2, 1],
+        [0, 2]
+       ],
+       "ariaLabel": "Chart A: 3 by 3 sky card with stars at row 1 column 1, row 1 column 2, row 2 column 2, row 2 column 3, row 3 column 1"
+      },
+      {
+       "value": "Chart B",
+       "label": "Chart B",
+       "stars": [
+        [2, 0],
+        [2, 1],
+        [1, 1],
+        [1, 2],
+        [0, 0]
+       ],
+       "ariaLabel": "Chart B: 3 by 3 sky card with stars at row 1 column 1, row 1 column 3, row 2 column 2, row 2 column 3, row 3 column 2"
+      },
+      {
+       "value": "Chart C",
+       "label": "Chart C",
+       "stars": [
+        [0, 2],
+        [0, 1],
+        [1, 1],
+        [1, 0],
+        [2, 2]
+       ],
+       "ariaLabel": "Chart C: 3 by 3 sky card with stars at row 1 column 2, row 2 column 1, row 2 column 2, row 3 column 1, row 3 column 3"
+      },
+      {
+       "value": "Chart D",
+       "label": "Chart D",
+       "stars": [
+        [2, 2],
+        [1, 2],
+        [1, 1],
+        [0, 1],
+        [2, 0]
+       ],
+       "ariaLabel": "Chart D: 3 by 3 sky card with stars at row 1 column 3, row 2 column 1, row 2 column 2, row 3 column 2, row 3 column 3"
+      }
+     ],
+     "activityHints": [
+      "Follow the top row first: a 90° clockwise turn turns the top row into the right column.",
+      "The bottom-left star moves to the top-left corner, and the top-left star moves to the top-right corner."
      ]
     },
-    "after": "The telescope wakes up and hums softly.",
+    "after": "The telescope chart aligns cleanly with the rotated night sky.",
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "18:1",
-      "guide": "Nova the astronomer fox",
-      "instructionSequence": true
-     },
-     "solo": {},
-     "variation": {
-      "family": "variety",
-      "kind": "tiles",
-      "namespace": "18:circuit",
-      "tier": "Legendary",
-      "level": 3
-     },
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "18:circuit",
-      "tier": "Legendary",
-      "guide": "Nova the astronomer fox"
-     }
-    }
+     "fixed": true
+    },
+    "stateVersion": 2
    },
    {
     "id": "code",

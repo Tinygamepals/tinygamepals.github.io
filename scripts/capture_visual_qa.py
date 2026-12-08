@@ -154,6 +154,28 @@ def run_capture():
 
         seed_and_open(page, runtime.base, 38, 'dragon-bath-jugs')
         rec('375x812', page, 'dragon-bath-jugs', 'initial')
+
+        for cid, sid, st in [
+            (19, 'rune-floor-followup-2', 'canal-maze'),
+            (11, 'stamps', 'initial'),
+            (11, 'cocoa', 'initial'),
+            (9, 'snacks', 'initial'),
+            (5, 'diary', 'initial'),
+            (18, 'circuit', 'initial'),
+        ]:
+            seed_and_open(page, runtime.base, cid, sid)
+            rec('375x812', page, sid, st)
+
+        seed_and_open(page, runtime.base, 11, 'packing')
+        page.get_by_role('button', name='Hide and recall', exact=True).click()
+        rec('375x812', page, 'packing', 'recall')
+
+        seed_and_open(page, runtime.base, 18, 'square')
+        rec('375x812', page, 'square', 'initial')
+        for idx, num in enumerate(['1', '4', '5']):
+            page.locator(f'[data-assignment-piece="{num}"]').click()
+            page.locator(f'[data-space="{idx}"]').click()
+        rec('375x812', page, 'square', 'partial-sum')
         ctx.close()
 
         # 2. Primary iPhone portrait (390x844)
@@ -201,11 +223,31 @@ def run_capture():
         rec('390x844', page, 'syrup-energy', 'selected')
 
         seed_and_open(page, runtime.base, 5, 'diary')
-        page.locator('.page-order-card').first.click()
-        rec('390x844', page, 'diary', 'selected')
+        rec('390x844', page, 'diary', 'initial')
 
         seed_and_open(page, runtime.base, 38, 'dragon-bath-jugs')
         rec('390x844', page, 'dragon-bath-jugs', 'initial')
+
+        for cid, sid, st in [
+            (19, 'rune-floor-followup-2', 'canal-maze'),
+            (11, 'stamps', 'initial'),
+            (11, 'cocoa', 'initial'),
+            (9, 'snacks', 'initial'),
+            (18, 'circuit', 'initial'),
+        ]:
+            seed_and_open(page, runtime.base, cid, sid)
+            rec('390x844', page, sid, st)
+
+        seed_and_open(page, runtime.base, 11, 'packing')
+        page.get_by_role('button', name='Hide and recall', exact=True).click()
+        rec('390x844', page, 'packing', 'recall')
+
+        seed_and_open(page, runtime.base, 18, 'square')
+        rec('390x844', page, 'square', 'initial')
+        for idx, num in enumerate(['1', '4', '5']):
+            page.locator(f'[data-assignment-piece="{num}"]').click()
+            page.locator(f'[data-space="{idx}"]').click()
+        rec('390x844', page, 'square', 'partial-sum')
         ctx.close()
 
         # 3. iPad portrait (820x1180) and landscape (1180x820)
@@ -235,6 +277,19 @@ def run_capture():
 
             seed_and_open(page, runtime.base, 38, 'dragon-bath-jugs')
             rec(vp_name, page, 'dragon-bath-jugs', 'initial')
+
+            for cid, sid, st in [
+                (19, 'rune-floor-followup-2', 'canal-maze'),
+                (11, 'stamps', 'initial'),
+                (18, 'square', 'initial'),
+                (18, 'circuit', 'initial'),
+            ]:
+                seed_and_open(page, runtime.base, cid, sid)
+                rec(vp_name, page, sid, st)
+
+            seed_and_open(page, runtime.base, 11, 'packing')
+            page.get_by_role('button', name='Hide and recall', exact=True).click()
+            rec(vp_name, page, 'packing', 'recall')
             ctx.close()
 
         # 4. Desktop spot check (1280x860)

@@ -1,5 +1,4 @@
-(function(root){
-'use strict';
+(function(root){'use strict';
 const campaigns=[
  {
   "id": 1,
@@ -13312,6 +13311,1787 @@ const campaigns=[
       "tier": "Legendary",
       "guide": "Detective Whiskers"
      }
+    }
+   }
+  ]
+ },
+ {
+  "id": 44,
+  "version": 1,
+  "storySequence": true,
+  "title": "The Secret School for Super Spies",
+  "subtitle": "Can your ears solve the school’s biggest mystery?",
+  "icon": "🕵️",
+  "color": "#2e6b7e",
+  "rating": "Adventurer",
+  "guide": "Agent Hoot",
+  "ending": "Agent Hoot gives you a shiny badge.\n\n“Congratulations! You are now a SUPER SPY.”\n\nHe blows the golden whistle.\n\nSQUEAK!\n\nAgent Duck runs over, holding a rubber duck.\n\n“Oh! I thought that was my toy.”\n\nAgent Hoot tries to look very serious.\n\nHis sunglasses fall into his soup.\n\nSUPER SPY MISSION COMPLETE!",
+  "scenes": [
+   {
+    "id": "spy-entrance",
+    "title": "The Secret Entrance",
+    "story": "You discover a tiny door behind the school library.\n\nA very serious owl wearing sunglasses peers through the letterbox.\n\n“Agent Hoot. Secret School for Super Spies. Can you follow secret instructions?”",
+    "after": "The door opens.\n\nAgent Hoot whispers, “Excellent. You have passed the first test.”\n\nHe walks into the doorframe because his sunglasses are too dark.",
+    "hints": [
+     "Tap Play to listen closely, or switch to Slower speed to hear each step clearly.",
+     "You need three buttons in the exact order Agent Hoot says."
+    ],
+    "puzzle": {
+     "type": "sequence",
+     "presentation": "lineup",
+     "lineupItems": [
+      {
+       "id": "Star",
+       "label": "Star",
+       "icon": "⭐"
+      },
+      {
+       "id": "Moon",
+       "label": "Moon",
+       "icon": "🌙"
+      },
+      {
+       "id": "Key",
+       "label": "Key",
+       "icon": "🔑"
+      },
+      {
+       "id": "Bell",
+       "label": "Bell",
+       "icon": "🔔"
+      }
+     ],
+     "slotPrefix": "Step ",
+     "slotLabel": "Button",
+     "slotsAria": "Secret entrance button order",
+     "paletteAria": "Secret entrance buttons",
+     "prompt": "Listen to the secret entrance instructions, then press the correct three buttons in order.",
+     "listening": {
+      "heading": "🎧 Agent Hoot’s Entrance Instructions",
+      "label": "Entrance message",
+      "kind": "speech",
+      "text": "Press the moon first. Then press the key. Finish with the star."
+     },
+     "options": [
+      "Star",
+      "Moon",
+      "Key",
+      "Bell"
+     ],
+     "answer": [
+      "Moon",
+      "Key",
+      "Star"
+     ]
+    },
+    "generator": {
+     "fixed": true,
+     "variants": [
+      {
+       "type": "sequence",
+       "presentation": "lineup",
+       "lineupItems": [
+        {
+         "id": "Star",
+         "label": "Star",
+         "icon": "⭐"
+        },
+        {
+         "id": "Moon",
+         "label": "Moon",
+         "icon": "🌙"
+        },
+        {
+         "id": "Key",
+         "label": "Key",
+         "icon": "🔑"
+        },
+        {
+         "id": "Bell",
+         "label": "Bell",
+         "icon": "🔔"
+        }
+       ],
+       "slotPrefix": "Step ",
+       "slotLabel": "Button",
+       "slotsAria": "Secret entrance button order",
+       "paletteAria": "Secret entrance buttons",
+       "prompt": "Listen to the secret entrance instructions, then press the correct three buttons in order.",
+       "listening": {
+        "heading": "🎧 Agent Hoot’s Entrance Instructions",
+        "label": "Entrance message",
+        "kind": "speech",
+        "text": "Press the key first. Then press the bell. Finish with the moon."
+       },
+       "options": [
+        "Star",
+        "Moon",
+        "Key",
+        "Bell"
+       ],
+       "answer": [
+        "Key",
+        "Bell",
+        "Moon"
+       ]
+      },
+      {
+       "type": "sequence",
+       "presentation": "lineup",
+       "lineupItems": [
+        {
+         "id": "Star",
+         "label": "Star",
+         "icon": "⭐"
+        },
+        {
+         "id": "Moon",
+         "label": "Moon",
+         "icon": "🌙"
+        },
+        {
+         "id": "Key",
+         "label": "Key",
+         "icon": "🔑"
+        },
+        {
+         "id": "Bell",
+         "label": "Bell",
+         "icon": "🔔"
+        }
+       ],
+       "slotPrefix": "Step ",
+       "slotLabel": "Button",
+       "slotsAria": "Secret entrance button order",
+       "paletteAria": "Secret entrance buttons",
+       "prompt": "Listen to the secret entrance instructions, then press the correct three buttons in order.",
+       "listening": {
+        "heading": "🎧 Agent Hoot’s Entrance Instructions",
+        "label": "Entrance message",
+        "kind": "speech",
+        "text": "Press the star first. Then press the bell. Finish with the key."
+       },
+       "options": [
+        "Star",
+        "Moon",
+        "Key",
+        "Bell"
+       ],
+       "answer": [
+        "Star",
+        "Bell",
+        "Key"
+       ]
+      },
+      {
+       "type": "sequence",
+       "presentation": "lineup",
+       "lineupItems": [
+        {
+         "id": "Star",
+         "label": "Star",
+         "icon": "⭐"
+        },
+        {
+         "id": "Moon",
+         "label": "Moon",
+         "icon": "🌙"
+        },
+        {
+         "id": "Key",
+         "label": "Key",
+         "icon": "🔑"
+        },
+        {
+         "id": "Bell",
+         "label": "Bell",
+         "icon": "🔔"
+        }
+       ],
+       "slotPrefix": "Step ",
+       "slotLabel": "Button",
+       "slotsAria": "Secret entrance button order",
+       "paletteAria": "Secret entrance buttons",
+       "prompt": "Listen to the secret entrance instructions, then press the correct three buttons in order.",
+       "listening": {
+        "heading": "🎧 Agent Hoot’s Entrance Instructions",
+        "label": "Entrance message",
+        "kind": "speech",
+        "text": "Press the bell first. Then press the star. Finish with the moon."
+       },
+       "options": [
+        "Star",
+        "Moon",
+        "Key",
+        "Bell"
+       ],
+       "answer": [
+        "Bell",
+        "Star",
+        "Moon"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "spy-sounds",
+    "title": "The Sound Laboratory",
+    "story": "Three little machines make different secret sounds.\n\nOne sounds like a sleepy robot. One sounds like a cheerful bird. The third sounds like a very confused doorbell.\n\nAgent Hoot asks you to remember their signals.",
+    "after": "The machines beep together.\n\nA hidden drawer opens, revealing a note.\n\nThe school’s golden signal whistle has disappeared!\n\nWithout it, nobody can begin the graduation ceremony.",
+    "hints": [
+     "Use the test buttons to compare Low, Middle and High before answering.",
+     "The same sound can appear more than once in the four-tone pattern."
+    ],
+    "puzzle": {
+     "type": "sequence",
+     "presentation": "tone-pad",
+     "prompt": "Listen to the four secret tones, then tap the matching buttons in order. You can test each sound button anytime.",
+     "listening": {
+      "heading": "🎧 Secret Machine Tones",
+      "label": "Tone sequence",
+      "kind": "tones",
+      "tones": [
+       "High",
+       "Low",
+       "Middle",
+       "High"
+      ]
+     },
+     "options": [
+      "Low",
+      "Middle",
+      "High"
+     ],
+     "answer": [
+      "High",
+      "Low",
+      "Middle",
+      "High"
+     ]
+    },
+    "generator": {
+     "fixed": true,
+     "variants": [
+      {
+       "type": "sequence",
+       "presentation": "tone-pad",
+       "prompt": "Listen to the four secret tones, then tap the matching buttons in order. You can test each sound button anytime.",
+       "listening": {
+        "heading": "🎧 Secret Machine Tones",
+        "label": "Tone sequence",
+        "kind": "tones",
+        "tones": [
+         "Low",
+         "High",
+         "Middle",
+         "Low"
+        ]
+       },
+       "options": [
+        "Low",
+        "Middle",
+        "High"
+       ],
+       "answer": [
+        "Low",
+        "High",
+        "Middle",
+        "Low"
+       ]
+      },
+      {
+       "type": "sequence",
+       "presentation": "tone-pad",
+       "prompt": "Listen to the four secret tones, then tap the matching buttons in order. You can test each sound button anytime.",
+       "listening": {
+        "heading": "🎧 Secret Machine Tones",
+        "label": "Tone sequence",
+        "kind": "tones",
+        "tones": [
+         "Middle",
+         "High",
+         "Low",
+         "High"
+        ]
+       },
+       "options": [
+        "Low",
+        "Middle",
+        "High"
+       ],
+       "answer": [
+        "Middle",
+        "High",
+        "Low",
+        "High"
+       ]
+      },
+      {
+       "type": "sequence",
+       "presentation": "tone-pad",
+       "prompt": "Listen to the four secret tones, then tap the matching buttons in order. You can test each sound button anytime.",
+       "listening": {
+        "heading": "🎧 Secret Machine Tones",
+        "label": "Tone sequence",
+        "kind": "tones",
+        "tones": [
+         "High",
+         "Middle",
+         "Low",
+         "Middle"
+        ]
+       },
+       "options": [
+        "Low",
+        "Middle",
+        "High"
+       ],
+       "answer": [
+        "High",
+        "Middle",
+        "Low",
+        "Middle"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "spy-hallway",
+    "title": "The Whispering Hallway",
+    "story": "Agent Hoot discovers a message left by the school’s security guard.\n\nThe hallway is full of identical doors.\n\nListen carefully to find where the guard saw the missing whistle.",
+    "after": "You reach a tiny security office.\n\nThe guard is asleep with his hat over his eyes.\n\nBeside him is a secret radio message.",
+    "hints": [
+     "Follow one movement instruction at a time, using Replay or Slower speed if needed.",
+     "If you make a wrong turn, use Undo to step back without starting over."
+    ],
+    "puzzle": {
+     "type": "maze",
+     "orderedPath": true,
+     "width": 5,
+     "height": 5,
+     "walls": [],
+     "actor": "🕵️",
+     "start": [
+      1,
+      1
+     ],
+     "end": [
+      2,
+      4
+     ],
+     "expectedMoves": [
+      "right",
+      "right",
+      "down",
+      "left",
+      "down",
+      "down"
+     ],
+     "prompt": "Listen to the security guard’s directions and follow them step by step on the 5 × 5 floor map.",
+     "listening": {
+      "heading": "🎧 Security Guard’s Directions",
+      "label": "Hallway directions",
+      "kind": "speech",
+      "text": "Move two squares right. Move one square down. Move one square left. Move two squares down."
+     }
+    },
+    "generator": {
+     "fixed": true,
+     "variants": [
+      {
+       "type": "maze",
+       "orderedPath": true,
+       "width": 5,
+       "height": 5,
+       "walls": [],
+       "actor": "🕵️",
+       "start": [
+        0,
+        1
+       ],
+       "end": [
+        2,
+        3
+       ],
+       "expectedMoves": [
+        "right",
+        "right",
+        "right",
+        "down",
+        "down",
+        "left"
+       ],
+       "prompt": "Listen to the security guard’s directions and follow them step by step on the 5 × 5 floor map.",
+       "listening": {
+        "heading": "🎧 Security Guard’s Directions",
+        "label": "Hallway directions",
+        "kind": "speech",
+        "text": "Move three squares right. Move two squares down. Move one square left."
+       }
+      },
+      {
+       "type": "maze",
+       "orderedPath": true,
+       "width": 5,
+       "height": 5,
+       "walls": [],
+       "actor": "🕵️",
+       "start": [
+        3,
+        0
+       ],
+       "end": [
+        2,
+        3
+       ],
+       "expectedMoves": [
+        "left",
+        "left",
+        "down",
+        "down",
+        "right",
+        "down"
+       ],
+       "prompt": "Listen to the security guard’s directions and follow them step by step on the 5 × 5 floor map.",
+       "listening": {
+        "heading": "🎧 Security Guard’s Directions",
+        "label": "Hallway directions",
+        "kind": "speech",
+        "text": "Move two squares left. Move two squares down. Move one square right. Move one square down."
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "spy-radio",
+    "title": "The Radio Code",
+    "story": "The security radio crackles.\n\nA message explains how to open the locker containing the next clue.\n\nAgent Hoot hands you a number pad.",
+    "after": "The locker opens.\n\nInside are three photographs of trainee spies and a recording from the lost-whistle investigation.",
+    "hints": [
+     "Start by listening for the first digit, then use it to calculate the second digit.",
+     "Work out the last digit from the first digit as well, then check all three together."
+    ],
+    "puzzle": {
+     "type": "code",
+     "prompt": "Listen to the radio clues and work out the three-digit locker code.",
+     "listening": {
+      "heading": "🎧 Crackling Security Radio",
+      "label": "Radio code clues",
+      "kind": "speech",
+      "text": "The first digit is four. The second digit is two more than the first. The last digit is half of the first."
+     },
+     "answer": "462"
+    },
+    "generator": {
+     "fixed": true,
+     "variants": [
+      {
+       "type": "code",
+       "prompt": "Listen to the radio clues and work out the three-digit locker code.",
+       "listening": {
+        "heading": "🎧 Crackling Security Radio",
+        "label": "Radio code clues",
+        "kind": "speech",
+        "text": "The first digit is six. The second digit is three more than the first. The last digit is half of the first."
+       },
+       "answer": "693"
+      },
+      {
+       "type": "code",
+       "prompt": "Listen to the radio clues and work out the three-digit locker code.",
+       "listening": {
+        "heading": "🎧 Crackling Security Radio",
+        "label": "Radio code clues",
+        "kind": "speech",
+        "text": "The first digit is two. The second digit is three more than the first. The last digit is half of the first."
+       },
+       "answer": "251"
+      },
+      {
+       "type": "code",
+       "prompt": "Listen to the radio clues and work out the three-digit locker code.",
+       "listening": {
+        "heading": "🎧 Crackling Security Radio",
+        "label": "Radio code clues",
+        "kind": "speech",
+        "text": "The first digit is six. The second digit is two more than the first. The last digit is half of the first."
+       },
+       "answer": "683"
+      }
+     ]
+    }
+   },
+   {
+    "id": "spy-investigation",
+    "title": "The Missing Whistle",
+    "story": "Three trainee spies were near the music room when the whistle disappeared.\n\nSomeone heard an unusual sound and noticed a piece of clothing.\n\nListen to the witnesses, then compare the suspects.",
+    "after": "Agent Fox explains:\n\n“I found the whistle on the floor. I put it somewhere safe.”\n\nHe did not steal it.\n\nUnfortunately, he cannot remember which hiding place he used.\n\nHe left himself two voice reminders.",
+    "hints": [
+     "Listen to both Witness 1 and Witness 2 — each clue matches two spies.",
+     "Only one trainee spy matches both witness clues at the same time."
+    ],
+    "puzzle": {
+     "type": "inspection",
+     "fixed": true,
+     "displayMode": "single",
+     "prompt": "Listen to both witnesses, inspect the three trainee spies, and decide which spy to talk to first.",
+     "listening": {
+      "heading": "🎧 Witness Recordings",
+      "clips": [
+       {
+        "id": "w1",
+        "label": "Witness 1",
+        "kind": "speech",
+        "text": "I saw a spy wearing a red scarf near the music room."
+       },
+       {
+        "id": "w2",
+        "label": "Witness 2",
+        "kind": "speech",
+        "text": "I heard squeaky shoes just before the whistle disappeared."
+       }
+      ]
+     },
+     "objects": [
+      {
+       "id": "agent-fox",
+       "label": "Agent Fox",
+       "icon": "🦊",
+       "text": "Agent Fox: wearing a red scarf and squeaky shoes."
+      },
+      {
+       "id": "agent-rabbit",
+       "label": "Agent Rabbit",
+       "icon": "🐇",
+       "text": "Agent Rabbit: wearing a red scarf and quiet shoes."
+      },
+      {
+       "id": "agent-duck",
+       "label": "Agent Duck",
+       "icon": "🦆",
+       "text": "Agent Duck: wearing a blue scarf and squeaky shoes."
+      }
+     ],
+     "fields": [
+      {
+       "id": "spy",
+       "label": "Which spy should we talk to first?",
+       "kind": "choice",
+       "options": [
+        {
+         "id": "fox",
+         "label": "Agent Fox",
+         "icon": "🦊"
+        },
+        {
+         "id": "rabbit",
+         "label": "Agent Rabbit",
+         "icon": "🐇"
+        },
+        {
+         "id": "duck",
+         "label": "Agent Duck",
+         "icon": "🦆"
+        }
+       ]
+      }
+     ],
+     "answer": {
+      "spy": "fox"
+     }
+    },
+    "generator": {
+     "fixed": true
+    }
+   },
+   {
+    "id": "spy-final",
+    "title": "The Final Spy Mission",
+    "story": "Agent Fox’s reminders contain the location of the whistle.\n\nListen to both messages, find the correct hiding place and recover it.",
+    "after": "The golden whistle is recovered!\n\nAgent Hoot announces that graduation can begin.",
+    "hints": [
+     "One reminder tells you the box color, and the other tells you the symbol above it.",
+     "Find the one box that matches both reminders together."
+    ],
+    "puzzle": {
+     "type": "choice",
+     "shuffleChoices": true,
+     "prompt": "Listen to both of Agent Fox’s voice reminders and choose the hiding place with the golden whistle.",
+     "listening": {
+      "heading": "🎧 Agent Fox’s Voice Reminders",
+      "clips": [
+       {
+        "id": "r1",
+        "label": "Reminder 1",
+        "kind": "speech",
+        "text": "The whistle is inside a blue box."
+       },
+       {
+        "id": "r2",
+        "label": "Reminder 2",
+        "kind": "speech",
+        "text": "Look beneath the moon."
+       }
+      ]
+     },
+     "options": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "answers": [
+      "C"
+     ],
+     "choiceCards": [
+      {
+       "value": "A",
+       "label": "A · Blue box under star",
+       "illustration": "hiding-box",
+       "boxColor": "blue",
+       "symbol": "star"
+      },
+      {
+       "value": "B",
+       "label": "B · Red box under star",
+       "illustration": "hiding-box",
+       "boxColor": "red",
+       "symbol": "star"
+      },
+      {
+       "value": "C",
+       "label": "C · Blue box under moon",
+       "illustration": "hiding-box",
+       "boxColor": "blue",
+       "symbol": "moon"
+      },
+      {
+       "value": "D",
+       "label": "D · Red box under moon",
+       "illustration": "hiding-box",
+       "boxColor": "red",
+       "symbol": "moon"
+      }
+     ]
+    },
+    "generator": {
+     "fixed": true,
+     "variants": [
+      {
+       "type": "choice",
+       "shuffleChoices": true,
+       "prompt": "Listen to both of Agent Fox’s voice reminders and choose the hiding place with the golden whistle.",
+       "listening": {
+        "heading": "🎧 Agent Fox’s Voice Reminders",
+        "clips": [
+         {
+          "id": "r1",
+          "label": "Reminder 1",
+          "kind": "speech",
+          "text": "The whistle is inside a blue box."
+         },
+         {
+          "id": "r2",
+          "label": "Reminder 2",
+          "kind": "speech",
+          "text": "Look beneath the star."
+         }
+        ]
+       },
+       "options": [
+        "A",
+        "B",
+        "C",
+        "D"
+       ],
+       "answers": [
+        "A"
+       ],
+       "choiceCards": [
+        {
+         "value": "A",
+         "label": "A · Blue box under star",
+         "illustration": "hiding-box",
+         "boxColor": "blue",
+         "symbol": "star"
+        },
+        {
+         "value": "B",
+         "label": "B · Red box under star",
+         "illustration": "hiding-box",
+         "boxColor": "red",
+         "symbol": "star"
+        },
+        {
+         "value": "C",
+         "label": "C · Blue box under moon",
+         "illustration": "hiding-box",
+         "boxColor": "blue",
+         "symbol": "moon"
+        },
+        {
+         "value": "D",
+         "label": "D · Red box under moon",
+         "illustration": "hiding-box",
+         "boxColor": "red",
+         "symbol": "moon"
+        }
+       ]
+      },
+      {
+       "type": "choice",
+       "shuffleChoices": true,
+       "prompt": "Listen to both of Agent Fox’s voice reminders and choose the hiding place with the golden whistle.",
+       "listening": {
+        "heading": "🎧 Agent Fox’s Voice Reminders",
+        "clips": [
+         {
+          "id": "r1",
+          "label": "Reminder 1",
+          "kind": "speech",
+          "text": "The whistle is inside a red box."
+         },
+         {
+          "id": "r2",
+          "label": "Reminder 2",
+          "kind": "speech",
+          "text": "Look beneath the star."
+         }
+        ]
+       },
+       "options": [
+        "A",
+        "B",
+        "C",
+        "D"
+       ],
+       "answers": [
+        "B"
+       ],
+       "choiceCards": [
+        {
+         "value": "A",
+         "label": "A · Blue box under star",
+         "illustration": "hiding-box",
+         "boxColor": "blue",
+         "symbol": "star"
+        },
+        {
+         "value": "B",
+         "label": "B · Red box under star",
+         "illustration": "hiding-box",
+         "boxColor": "red",
+         "symbol": "star"
+        },
+        {
+         "value": "C",
+         "label": "C · Blue box under moon",
+         "illustration": "hiding-box",
+         "boxColor": "blue",
+         "symbol": "moon"
+        },
+        {
+         "value": "D",
+         "label": "D · Red box under moon",
+         "illustration": "hiding-box",
+         "boxColor": "red",
+         "symbol": "moon"
+        }
+       ]
+      },
+      {
+       "type": "choice",
+       "shuffleChoices": true,
+       "prompt": "Listen to both of Agent Fox’s voice reminders and choose the hiding place with the golden whistle.",
+       "listening": {
+        "heading": "🎧 Agent Fox’s Voice Reminders",
+        "clips": [
+         {
+          "id": "r1",
+          "label": "Reminder 1",
+          "kind": "speech",
+          "text": "The whistle is inside a red box."
+         },
+         {
+          "id": "r2",
+          "label": "Reminder 2",
+          "kind": "speech",
+          "text": "Look beneath the moon."
+         }
+        ]
+       },
+       "options": [
+        "A",
+        "B",
+        "C",
+        "D"
+       ],
+       "answers": [
+        "D"
+       ],
+       "choiceCards": [
+        {
+         "value": "A",
+         "label": "A · Blue box under star",
+         "illustration": "hiding-box",
+         "boxColor": "blue",
+         "symbol": "star"
+        },
+        {
+         "value": "B",
+         "label": "B · Red box under star",
+         "illustration": "hiding-box",
+         "boxColor": "red",
+         "symbol": "star"
+        },
+        {
+         "value": "C",
+         "label": "C · Blue box under moon",
+         "illustration": "hiding-box",
+         "boxColor": "blue",
+         "symbol": "moon"
+        },
+        {
+         "value": "D",
+         "label": "D · Red box under moon",
+         "illustration": "hiding-box",
+         "boxColor": "red",
+         "symbol": "moon"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": 45,
+  "version": 1,
+  "storySequence": true,
+  "title": "The Day It Rained Maple Syrup",
+  "subtitle": "Save a town from the stickiest rainstorm ever!",
+  "icon": "🍁",
+  "color": "#b86826",
+  "rating": "Adventurer",
+  "guide": "Lily",
+  "attribution": "Inspired by an original story by Shirley Qi.",
+  "ending": "Ordinary rain begins to fall.\n\nThe last syrup washes away, and everyone in town can move again.\n\nThe inventor gives Lily a giant plate of pancakes.\n\n“Fixed forever!” he announces.\n\nHe presses one last button.\n\nPOOF!\n\nPowdered sugar begins to fall from the clouds.\n\nThe inventor quietly puts his screwdriver away.\n\nLily laughs.\n\n“At least this rain isn’t sticky!”\n\nTHE STICKY TOWN IS SAVED!",
+  "scenes": [
+   {
+    "id": "syrup-flour",
+    "title": "The Stickiest Place on Earth",
+    "story": "Lily jumps into a puddle and lands in a strange town.\n\nSomething brown and sweet is falling from the sky.\n\nMaple syrup!\n\nThe mailman is stuck to a mailbox. The baker is stuck to his own door. Even a dog is stuck halfway through chasing its tail.\n\nLily’s shoes will not move.\n\nA magic flour bag has a recipe that can loosen the syrup.",
+    "after": "POP!\n\nLily’s shoes come free.\n\nShe discovers a little rescue cart beside the bakery.",
+    "hints": [
+     "Find two numbers whose sum is 8 and whose difference is 2.",
+     "Once you know Moon and Star, work out Sun, then add Moon + Moon + Star + Sun."
+    ],
+    "puzzle": {
+     "type": "number",
+     "prompt": "How many units of magic flour are needed?",
+     "factClues": [
+      "A Moon scoop and a Star scoop together hold 8 units.",
+      "A Star scoop holds 2 more units than a Moon scoop.",
+      "A Sun scoop holds 1 more unit than a Moon scoop."
+     ],
+     "scoopRecipe": {
+      "heading": "Magic flour recipe:",
+      "recipe": [
+       {
+        "icon": "🌙",
+        "label": "Moon"
+       },
+       {
+        "icon": "🌙",
+        "label": "Moon"
+       },
+       {
+        "icon": "⭐",
+        "label": "Star"
+       },
+       {
+        "icon": "☀️",
+        "label": "Sun"
+       }
+      ]
+     },
+     "answer": 15
+    },
+    "generator": {
+     "fixed": true
+    }
+   },
+   {
+    "id": "syrup-cart",
+    "title": "The Sticky Rescue Cart",
+    "story": "Lily sprinkles magic flour around four trapped townspeople.\n\nThey can move again, but the streets are still too sticky to cross on foot.\n\nA remote-controlled rescue cart can carry them across.",
+    "after": "Everyone reaches the dry platform.\n\n“My pancakes are getting cold!” cries the baker.\n\nLily looks around.\n\n“I think your entire town is becoming a pancake.”\n\nThe mayor points toward a giant vacuum in the workshop.",
+    "hints": [
+     "The cart holds at most 2 passengers and at most 7 total weight points.",
+     "Because the cart is remote-controlled, you can drive it back across the sticky street empty!"
+    ],
+    "puzzle": {
+     "type": "crossing",
+     "allowEmpty": true,
+     "maxPassengers": 2,
+     "maxWeight": 7,
+     "vehicleKind": "cart",
+     "vehicleLabel": "Rescue cart",
+     "bankLabels": [
+      "Sticky street",
+      "Dry platform"
+     ],
+     "actionLabel": "Drive the rescue cart",
+     "prompt": "Rescue all four townspeople using the remote-controlled cart. At most 2 passengers and 7 total weight points per trip. The cart can cross empty.",
+     "items": [
+      {
+       "id": "dog",
+       "label": "Dog",
+       "icon": "🐕",
+       "weight": 2
+      },
+      {
+       "id": "mailman",
+       "label": "Mailman",
+       "icon": "📬",
+       "weight": 3
+      },
+      {
+       "id": "baker",
+       "label": "Baker",
+       "icon": "👨‍🍳",
+       "weight": 4
+      },
+      {
+       "id": "mayor",
+       "label": "Mayor",
+       "icon": "🎩",
+       "weight": 5
+      }
+     ]
+    },
+    "generator": {
+     "fixed": true
+    }
+   },
+   {
+    "id": "syrup-energy",
+    "title": "The Super Syrup Sucker 3000",
+    "story": "The workshop contains an enormous vacuum cleaner.\n\nIt has a long hose, four battery packs and a label:\n\nSUPER SYRUP SUCKER 3000.\n\nThe vacuum needs exactly 40 units of energy.",
+    "after": "VRRRRRR!\n\nThe vacuum sucks up syrup, a sock, three pancakes and the mayor’s mustache.\n\n“MY MUSTACHE!”\n\nLily switches off the vacuum and gives it back.\n\nThe vacuum’s syrup tank is now full.",
+    "hints": [
+     "Count the cells in each battery pack by multiplying rows times columns.",
+     "Find the group of battery packs whose cells add up to exactly 40."
+    ],
+    "puzzle": {
+     "type": "subset-sum",
+     "target": 40,
+     "prompt": "Select the battery packs that provide exactly 40 units of energy.",
+     "items": [
+      {
+       "id": "A",
+       "label": "Pack A",
+       "rows": 4,
+       "cols": 5,
+       "value": 20
+      },
+      {
+       "id": "B",
+       "label": "Pack B",
+       "rows": 3,
+       "cols": 6,
+       "value": 18
+      },
+      {
+       "id": "C",
+       "label": "Pack C",
+       "rows": 5,
+       "cols": 6,
+       "value": 30
+      },
+      {
+       "id": "D",
+       "label": "Pack D",
+       "rows": 1,
+       "cols": 2,
+       "value": 2
+      }
+     ]
+    },
+    "generator": {
+     "fixed": true
+    }
+   },
+   {
+    "id": "syrup-barrels",
+    "title": "The Great Syrup Traffic Jam",
+    "story": "The vacuum cannot collect more syrup until its tank is emptied.\n\nThere are three barrels, and the town’s syrup-recycling machine needs exactly two liters in each barrel.",
+    "after": "The barrels are ready, and Lily clears the remaining streets.\n\nEveryone cheers.\n\nSPLAT!\n\nA fresh blob of syrup lands on the mayor’s head.\n\nLily realizes that clearing the streets is not enough.\n\nThey must stop the syrup rain.",
+    "hints": [
+     "Start by pouring from the 6-liter barrel into the 4-liter barrel.",
+     "Once barrel B has 4 liters, pour from B into the 2-liter barrel C."
+    ],
+    "puzzle": {
+     "type": "jug",
+     "theme": "syrup",
+     "capacities": [
+      6,
+      4,
+      2
+     ],
+     "initial": [
+      6,
+      0,
+      0
+     ],
+     "operations": [
+      "pour"
+     ],
+     "goal": {
+      "amounts": [
+       2,
+       2,
+       2
+      ]
+     },
+     "prompt": "Pour syrup between the three barrels until each barrel holds exactly 2 liters."
+    },
+    "generator": {
+     "fixed": true
+    }
+   },
+   {
+    "id": "syrup-investigation",
+    "title": "Mystery Above the Clouds",
+    "story": "Lily follows the falling syrup to a floating weather workshop.\n\nAn inventor has connected a rain machine to his enormous breakfast machine.\n\nSomething has gone very wrong.",
+    "after": "“The pipes are mixed up!” says Lily.\n\nThe inventor looks at his breakfast plate.\n\n“That explains why my pancakes are swimming.”\n\nLily opens the machine’s repair panel.",
+    "hints": [
+     "Compare what the Weather machine manual says with the Pipe connection diagram.",
+     "Check the Water tank too — does it rule out running out of water?"
+    ],
+    "puzzle": {
+     "type": "inspection",
+     "fixed": true,
+     "displayMode": "single",
+     "prompt": "Inspect the evidence in the workshop and discover why maple syrup is falling from the sky.",
+     "objects": [
+      {
+       "id": "weather-manual",
+       "label": "Weather machine manual",
+       "icon": "📘",
+       "text": "“The rain machine sends whatever liquid enters its Rain pipe into the clouds.”"
+      },
+      {
+       "id": "breakfast-manual",
+       "label": "Breakfast machine manual",
+       "icon": "📗",
+       "text": "“The Pancake pipe sends its liquid onto breakfast plates.”"
+      },
+      {
+       "id": "pipe-diagram",
+       "label": "Pipe connection diagram",
+       "icon": "🗺️",
+       "text": "The Rain pipe is attached to the tank marked Maple Syrup. The Pancake pipe is attached to the tank marked Water."
+      },
+      {
+       "id": "water-tank",
+       "label": "Water tank",
+       "icon": "💧",
+       "text": "Full of ordinary water."
+      },
+      {
+       "id": "breakfast-menu",
+       "label": "Breakfast menu",
+       "icon": "🥞",
+       "text": "Pancakes, toast and orange juice."
+      },
+      {
+       "id": "broom",
+       "label": "Broom",
+       "icon": "🧹",
+       "text": "Completely dry, standing beside the door."
+      }
+     ],
+     "fields": [
+      {
+       "id": "cause",
+       "label": "What caused the syrup rain?",
+       "kind": "choice",
+       "options": [
+        {
+         "id": "mixed-pipes",
+         "label": "The rain and pancake pipes are connected to the wrong tanks.",
+         "icon": "🔧"
+        },
+        {
+         "id": "no-water",
+         "label": "The water tank has run out of water.",
+         "icon": "💧"
+        },
+        {
+         "id": "spilled-syrup",
+         "label": "The inventor spilled syrup while making breakfast.",
+         "icon": "🍁"
+        }
+       ]
+      }
+     ],
+     "answer": {
+      "cause": "mixed-pipes"
+     }
+    },
+    "generator": {
+     "fixed": true
+    }
+   },
+   {
+    "id": "syrup-pipes",
+    "title": "The Pancake Weather Machine",
+    "story": "The inventor has disconnected the incorrectly attached pipes.\n\nLily must reconnect the water tank to the rain outlet and the syrup tank to the pancake outlet.",
+    "after": "CLUNK! WHOOSH!\n\nPure water flows to the rain clouds, and sweet maple syrup flows neatly to the pancake plates.",
+    "hints": [
+     "Trace the Water path from the left of Row 1 to the Rain outlet on the right of Row 2, avoiding the blocked bricks.",
+     "Keep the Syrup path from the left of Row 4 to the Pancakes outlet on the right of Row 3 completely separate so the liquids never mix."
+    ],
+    "puzzle": {
+     "type": "rotation",
+     "width": 4,
+     "height": 4,
+     "blocked": [
+      4,
+      8
+     ],
+     "ports": [
+      [
+       3,
+       1
+      ],
+      [
+       3,
+       2
+      ],
+      [
+       2,
+       1
+      ],
+      [
+       3,
+       2
+      ],
+      [],
+      [
+       0,
+       1
+      ],
+      [
+       3,
+       0
+      ],
+      [
+       0,
+       1
+      ],
+      [],
+      [
+       2,
+       1
+      ],
+      [
+       3,
+       2
+      ],
+      [
+       2,
+       1
+      ],
+      [
+       3,
+       1
+      ],
+      [
+       3,
+       0
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       3,
+       0
+      ]
+     ],
+     "initial": [
+      1,
+      2,
+      1,
+      3,
+      0,
+      1,
+      2,
+      1,
+      0,
+      3,
+      1,
+      2,
+      1,
+      2,
+      3,
+      1
+     ],
+     "networks": [
+      {
+       "id": "water",
+       "entry": {
+        "cell": 0,
+        "dir": 3
+       },
+       "exit": {
+        "cell": 7,
+        "dir": 1
+       },
+       "entryLabel": "💧 Water",
+       "exitLabel": "🌧️ Rain"
+      },
+      {
+       "id": "syrup",
+       "entry": {
+        "cell": 12,
+        "dir": 3
+       },
+       "exit": {
+        "cell": 11,
+        "dir": 1
+       },
+       "entryLabel": "🍁 Syrup",
+       "exitLabel": "🥞 Pancakes"
+      }
+     ],
+     "prompt": "Rotate the pipe tiles so Water reaches the Rain outlet and Syrup reaches the Pancakes outlet without mixing or leaking."
+    },
+    "generator": {
+     "fixed": true
+    }
+   }
+  ]
+ },
+ {
+  "id": 46,
+  "version": 1,
+  "storySequence": true,
+  "title": "The Homework That Ran Away",
+  "subtitle": "Where does homework go when nobody is looking?",
+  "icon": "📚",
+  "color": "#5a5b94",
+  "rating": "Adventurer",
+  "guide": "Max",
+  "attribution": "Inspired by an original story by Bella Qi.",
+  "ending": "MEOW!\n\nMax opens his eyes.\n\nHe is sitting at his desk.\n\nHis papers are scattered all over the room.\n\nIt was a dream!\n\nHis cat is sleeping on the missing homework, using it as a pillow.\n\nMax gently pulls the homework out.\n\nThe cat pulls it back.\n\nThe next morning, Max tells his teacher:\n\n“I did my homework. My cat slept on it.”\n\nThe teacher looks at the little paw print.\n\n“Well, at least somebody rested.”\n\nTHE HOMEWORK MYSTERY IS SOLVED!",
+  "scenes": [
+   {
+    "id": "homework-footprints",
+    "title": "The Empty Desk",
+    "story": "Max finishes his homework and reaches for his pencil.\n\nWhen he looks back, the homework is gone!\n\nThe window is closed, and the door has not opened.\n\nBehind the bookshelf, Max discovers a tiny footprint shaped like folded paper.",
+    "after": "The paper footprints lead to the bookshelf.\n\nA book swings open like a tiny door.\n\nMax steps through and falls into a mountain of worksheets.",
+    "hints": [
+     "Begin at the START square and follow only the folded-paper marks along the edges.",
+     "At intersections, ignore the paw prints and shoe prints — stay on the folded-paper trail to its end."
+    ],
+    "puzzle": {
+     "type": "grid-select",
+     "width": 5,
+     "height": 5,
+     "start": [
+      0,
+      2
+     ],
+     "startLabel": "START",
+     "answer": [
+      4,
+      1
+     ],
+     "gridAria": "5 by 5 floor map with crossing folded-paper, paw and shoe footprint trails",
+     "trails": [
+      {
+       "kind": "paper",
+       "points": [
+        [
+         0,
+         2
+        ],
+        [
+         1,
+         2
+        ],
+        [
+         1,
+         1
+        ],
+        [
+         2,
+         1
+        ],
+        [
+         2,
+         2
+        ],
+        [
+         3,
+         2
+        ],
+        [
+         3,
+         1
+        ],
+        [
+         4,
+         1
+        ]
+       ]
+      },
+      {
+       "kind": "paw",
+       "points": [
+        [
+         2,
+         0
+        ],
+        [
+         2,
+         1
+        ],
+        [
+         2,
+         2
+        ],
+        [
+         2,
+         3
+        ],
+        [
+         3,
+         3
+        ],
+        [
+         4,
+         3
+        ]
+       ]
+      },
+      {
+       "kind": "shoe",
+       "points": [
+        [
+         0,
+         4
+        ],
+        [
+         0,
+         3
+        ],
+        [
+         0,
+         2
+        ],
+        [
+         0,
+         1
+        ],
+        [
+         1,
+         1
+        ],
+        [
+         1,
+         0
+        ],
+        [
+         0,
+         0
+        ]
+       ]
+      }
+     ],
+     "prompt": "Follow the folded-paper footprints from START through the crossing trails and tap the square where they end."
+    },
+    "generator": {
+     "fixed": true
+    }
+   },
+   {
+    "id": "homework-note",
+    "title": "The Land of Lost Papers",
+    "story": "Worksheets flutter through the air like birds.\n\n“Have you checked your spelling?” asks a passing spelling test.\n\nMax spots a torn note on the floor.",
+    "after": "The completed note points toward a giant pencil.\n\nThe pencil has two little shoes.\n\nUnfortunately, it walks backward and has forgotten where it started.",
+    "hints": [
+     "Rotate each torn fragment until the border lines and letters sit upright.",
+     "Once all four pieces are placed in the 2 × 2 frame, read the message and pick the object it names."
+    ],
+    "puzzle": {
+     "type": "fragment-assembly",
+     "columns": 2,
+     "rows": 2,
+     "tileSize": 4,
+     "noteArt": {
+      "lines": [
+       "THE PENCIL",
+       "KNOWS",
+       "WHERE",
+       "TO GO."
+      ]
+     },
+     "targetRows": [
+      "AA..BB..",
+      "A....B..",
+      "..A...B.",
+      "....B..B",
+      "CC..DD..",
+      "C..C.D..",
+      "..C...DD",
+      "C....D.."
+     ],
+     "pieces": [
+      {
+       "id": "p3",
+       "label": "Piece A",
+       "col": 0,
+       "row": 1,
+       "pixels": [
+        "CC..",
+        "C..C",
+        "..C.",
+        "C..."
+       ]
+      },
+      {
+       "id": "p1",
+       "label": "Piece B",
+       "col": 0,
+       "row": 0,
+       "pixels": [
+        "AA..",
+        "A...",
+        "..A.",
+        "...."
+       ]
+      },
+      {
+       "id": "p4",
+       "label": "Piece C",
+       "col": 1,
+       "row": 1,
+       "pixels": [
+        "DD..",
+        ".D..",
+        "..DD",
+        ".D.."
+       ]
+      },
+      {
+       "id": "p2",
+       "label": "Piece D",
+       "col": 1,
+       "row": 0,
+       "pixels": [
+        "BB..",
+        ".B..",
+        "..B.",
+        "B..B"
+       ]
+      }
+     ],
+     "initialTurns": {
+      "p1": 1,
+      "p2": 2,
+      "p3": 3,
+      "p4": 1
+     },
+     "allowedTurns": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "frameLabel": "Torn note frame (2 × 2)",
+     "responseOptions": [
+      {
+       "id": "pencil",
+       "label": "Pencil",
+       "icon": "✏️"
+      },
+      {
+       "id": "eraser",
+       "label": "Eraser",
+       "icon": "🩹"
+      },
+      {
+       "id": "ruler",
+       "label": "Ruler",
+       "icon": "📏"
+      },
+      {
+       "id": "book",
+       "label": "Book",
+       "icon": "📘"
+      }
+     ],
+     "answer": "pencil",
+     "prompt": "Reassemble the four pieces of the torn note, read its message, and choose the object that knows where to go."
+    },
+    "generator": {
+     "fixed": true
+    }
+   },
+   {
+    "id": "homework-reverse-route",
+    "title": "The Pencil That Walks Backward",
+    "story": "The pencil remembers its footsteps, but not its original hiding place.\n\nIt shows you where it finished.\n\nMax must work backward to find the starting square.",
+    "after": "Max finds the pencil’s original hiding place.\n\nIt is a little box of erasers.\n\nOne eraser opens a secret door into the Homework Factory.",
+    "hints": [
+     "Begin at the place where the pencil finished.",
+     "Undo its last movement first, stepping in the opposite direction each time."
+    ],
+    "puzzle": {
+     "type": "grid-select",
+     "width": 5,
+     "height": 5,
+     "compass": true,
+     "finish": [
+      4,
+      2
+     ],
+     "finishIcon": "✏️",
+     "steps": [
+      "One square down.",
+      "Two squares right.",
+      "One square down."
+     ],
+     "answer": [
+      2,
+      0
+     ],
+     "gridAria": "5 by 5 map showing the pencil finish square at column 5, row 3",
+     "prompt": "The pencil followed these steps and finished at the marked square. Where did the pencil start?"
+    },
+    "generator": {
+     "fixed": true,
+     "variants": [
+      {
+       "type": "grid-select",
+       "width": 5,
+       "height": 5,
+       "compass": true,
+       "finish": [
+        3,
+        4
+       ],
+       "finishIcon": "✏️",
+       "steps": [
+        "Two squares down.",
+        "One square right.",
+        "One square down."
+       ],
+       "answer": [
+        2,
+        1
+       ],
+       "gridAria": "5 by 5 map showing the pencil finish square at column 4, row 5",
+       "prompt": "The pencil followed these steps and finished at the marked square. Where did the pencil start?"
+      },
+      {
+       "type": "grid-select",
+       "width": 5,
+       "height": 5,
+       "compass": true,
+       "finish": [
+        1,
+        3
+       ],
+       "finishIcon": "✏️",
+       "steps": [
+        "One square left.",
+        "Two squares down.",
+        "One square left."
+       ],
+       "answer": [
+        3,
+        1
+       ],
+       "gridAria": "5 by 5 map showing the pencil finish square at column 2, row 4",
+       "prompt": "The pencil followed these steps and finished at the marked square. Where did the pencil start?"
+      }
+     ]
+    }
+   },
+   {
+    "id": "homework-gears",
+    "title": "The Homework Factory",
+    "story": "The Homework Factory produces the strangest assignments Max has ever seen.\n\nOne worksheet asks why socks disappear.\n\nAnother asks how many hairs a hamster has.\n\nA third asks why bananas cannot be used as telephones.\n\nThree connected gears control the factory’s sorting machine.",
+    "after": "The gears turn correctly.\n\nThe factory stops.\n\nMax grabs a worksheet.\n\n“Oh no! This is somebody else’s homework!”\n\nFour suspicious worksheets slide out of the sorting machine.",
+    "hints": [
+     "Think about how many teeth move past the point where two gears meet.",
+     "The first and third gears turn in the same direction."
+    ],
+    "puzzle": {
+     "type": "gear-train",
+     "gears": [
+      {
+       "id": "A",
+       "label": "Gear A",
+       "teeth": 12
+      },
+      {
+       "id": "B",
+       "label": "Gear B",
+       "teeth": 10
+      },
+      {
+       "id": "C",
+       "label": "Gear C",
+       "teeth": 14
+      }
+     ],
+     "driverIndex": 0,
+     "targetIndex": 2,
+     "driverTurns": 7,
+     "driverDirection": "clockwise",
+     "prompt": "Gear A has 12 teeth, Gear B has 10 teeth, and Gear C has 14 teeth. If Gear A makes 7 full turns clockwise, how many full turns does Gear C make, and in which direction?"
+    },
+    "generator": {
+     "fixed": true
+    }
+   },
+   {
+    "id": "homework-investigation",
+    "title": "The Great Homework Detective",
+    "story": "Four worksheets claim to belong to Max.\n\nThey look almost identical.\n\nMax remembers three little details about his real homework.",
+    "after": "“That’s mine!” cries Max.\n\nHe reaches for the worksheet.\n\nSuddenly, it grows two little paper legs and runs away.",
+    "hints": [
+     "Check the Homework diary, Teacher’s reward note, and Memory of the desk.",
+     "All three details — subject, sticker, and corner mark — must match the same worksheet."
+    ],
+    "puzzle": {
+     "type": "inspection",
+     "fixed": true,
+     "displayMode": "single",
+     "prompt": "Inspect the evidence and identify which worksheet belongs to Max.",
+     "objects": [
+      {
+       "id": "homework-diary",
+       "label": "Homework diary",
+       "icon": "📓",
+       "text": "“Tonight’s assignment: finish the math worksheet.”"
+      },
+      {
+       "id": "reward-note",
+       "label": "Teacher’s reward note",
+       "icon": "⭐",
+       "text": "“Max earned a star sticker on his homework today.”"
+      },
+      {
+       "id": "desk-memory",
+       "label": "Memory of the desk",
+       "icon": "🐾",
+       "text": "Max remembers a little paw-shaped mark on the corner of his worksheet."
+      },
+      {
+       "id": "pencil-case",
+       "label": "Pencil case",
+       "icon": "✏️",
+       "text": "Contains two pencils and an eraser."
+      },
+      {
+       "id": "school-timetable",
+       "label": "School timetable",
+       "icon": "🗓️",
+       "text": "Math, spelling and art."
+      },
+      {
+       "id": "water-bottle",
+       "label": "Water bottle",
+       "icon": "🧴",
+       "text": "Closed, standing upright beside the books."
+      }
+     ],
+     "fields": [
+      {
+       "id": "worksheet",
+       "label": "Which worksheet belongs to Max?",
+       "kind": "choice",
+       "options": [
+        {
+         "id": "A",
+         "label": "A · Math · ⭐ Star · ☕ Coffee stain",
+         "icon": "📄"
+        },
+        {
+         "id": "B",
+         "label": "B · Spelling · ⭐ Star · 🐾 Paw print",
+         "icon": "📄"
+        },
+        {
+         "id": "C",
+         "label": "C · Math · 🌙 Moon · 🐾 Paw print",
+         "icon": "📄"
+        },
+        {
+         "id": "D",
+         "label": "D · Math · ⭐ Star · 🐾 Paw print",
+         "icon": "📄"
+        }
+       ]
+      }
+     ],
+     "answer": {
+      "worksheet": "D"
+     }
+    },
+    "generator": {
+     "fixed": true
+    }
+   },
+   {
+    "id": "homework-bells",
+    "title": "The Door That Never Opens",
+    "story": "The homework runs through a giant door.\n\nTwo strange bells control its lock.\n\nThe door will open only when both bells ring on the same beat.",
+    "after": "DING!\n\nBoth bells ring together, and the door opens.\n\nMax sees his homework resting on an enormous throne.\n\nHe rushes toward it.\n\nThe throne begins to purr.\n\nThe room shakes.\n\nMax tries to grab the homework, but it slips away again.\n\nHe becomes so upset that he starts crying.",
+    "hints": [
+     "Count forward by 4s from beat 2 for Bell A, and by 3s from beat 5 for Bell B.",
+     "Find the very first beat number that appears in both lists."
+    ],
+    "puzzle": {
+     "type": "periodic-sync",
+     "theme": "bells",
+     "runLabel": "Ring the bells",
+     "onLabel": "DING!",
+     "offLabel": "Quiet",
+     "answerLabel": "First beat when both bells ring together",
+     "prompt": "Predict the first beat when Bell A and Bell B both ring together.",
+     "signals": [
+      {
+       "id": "A",
+       "label": "Bell A",
+       "icon": "🔔",
+       "color": "#c98a2c",
+       "first": 2,
+       "interval": 4
+      },
+      {
+       "id": "B",
+       "label": "Bell B",
+       "icon": "🛎️",
+       "color": "#5e6ca8",
+       "first": 5,
+       "interval": 3
+      }
+     ]
+    },
+    "generator": {
+     "fixed": true
     }
    }
   ]

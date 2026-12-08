@@ -377,3 +377,79 @@ html,body{touch-action:manipulation}
 .seat-num{font:800 .75rem/1 var(--adventure-body-family);color:#5c4b8a}.seat-icon{font-size:1.5rem;line-height:1.2}.seat-name{font:800 .88rem/1.2 var(--adventure-body-family);color:var(--ink)}
 
 
+
+/* Batch 4 shared components: listening, tone pad, attribution, scoop recipe, syrup themes, battery arrays, pipe networks, grid-select, gears */
+.story-attribution{margin:14px 0 0;font-size:.88rem;font-style:italic;color:#4a676c}
+.listening-panel{background:#edf6f4;border:1.5px solid #b8d7d0;border-radius:14px;padding:12px 14px;margin:0 0 14px;display:grid;gap:10px}
+.listening-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.listening-title{font-weight:800;color:#143a44;font-size:.98rem}
+.listening-speed{display:flex;gap:6px}
+.listening-speed-btn{min-height:36px;padding:6px 10px;font-size:.84rem}
+.listening-speed-btn[aria-pressed="true"]{background:#156b5d;color:#fff;border-color:#156b5d}
+.listening-clips{display:grid;gap:10px}
+.listening-clips.is-multi{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.listening-clip{background:#fff;border:1px solid #c9dfda;border-radius:10px;padding:10px 12px;display:grid;gap:8px}
+.listening-clip-label{margin:0;font-weight:700;color:#183d48;font-size:.92rem}
+.listening-controls{display:flex;flex-wrap:wrap;gap:8px}
+.listening-play,.listening-transcript-toggle{min-height:42px;padding:8px 12px;font-size:.9rem}
+.listening-transcript{background:#f7fbfa;border:1px dashed #9fc3bc;border-radius:8px;padding:8px 10px;color:#1b434d;font-size:.92rem}
+.listening-transcript p{margin:0}
+.listening-status{margin:0;font-size:.86rem;color:#3b5d66;min-height:1.2em}
+.tone-pattern-fallback{display:flex;align-items:flex-end;gap:8px;min-height:54px;padding:4px 0}
+.tone-bar{display:inline-flex;align-items:flex-end;justify-content:center;padding:4px 8px;border-radius:6px;font-size:.78rem;font-weight:800;color:#153541;border:1px solid #8eb5b2;background:#d8efeb}
+.tone-bar-low{height:24px;background:#dce9f7}
+.tone-bar-middle{height:38px;background:#d8efeb}
+.tone-bar-high{height:52px;background:#fce8c2}
+.tone-preview-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}
+.tone-preview-label{font-size:.88rem;font-weight:700;color:#274c56}
+.tone-preview-btn{min-height:38px;padding:6px 12px;font-size:.86rem}
+.tone-slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 10px}
+.tone-slot{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:56px;background:#f4f9f7;border:1.5px dashed #a8c7c1;border-radius:10px;padding:6px 4px}
+.tone-slot.is-filled{border-style:solid;background:#e6f4ee;border-color:#2c7a6b}
+.tone-slot-num{font-size:.72rem;font-weight:700;color:#4a676c}
+.tone-slot-label{font-size:.92rem;color:#153541}
+.tone-pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 10px}
+.tone-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:64px;padding:10px 8px}
+.tone-icon{font-size:1.3rem}
+.hiding-box-svg{width:100%;max-width:120px;height:auto;display:block;margin:0 auto 4px}
+.scoop-recipe{background:#f6faf7;border:1px solid #cfe0da;border-radius:12px;padding:12px;margin:0 0 12px}
+.scoop-heading{margin:0 0 8px;font-weight:800;color:#183d48;font-size:.92rem}
+.scoop-cards{display:flex;flex-wrap:wrap;gap:8px}
+.scoop-card{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1.5px solid #c3d9d2;border-radius:10px;padding:8px 12px;min-height:44px}
+.scoop-icon{font-size:1.2rem}
+.scoop-label{font-size:.92rem;color:#183d48}
+.crossing-syrup{background:linear-gradient(180deg,#e6b05c 0%,#c97c24 100%) !important;border-color:#a36115 !important}
+.crossing-cart .vehicle-base{background:#5c4028 !important;border-radius:6px}
+.jug-syrup .water{background:linear-gradient(180deg,#e09a38 0%,#b86514 100%) !important}
+.battery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 12px}
+.battery-pack{display:flex;flex-direction:column;gap:8px;padding:10px;text-align:left;background:#fff;border:1.5px solid #c6dad5;border-radius:12px}
+.battery-pack.is-selected{background:#e1f3ea;border-color:#156b5d;box-shadow:0 0 0 2px rgba(21,107,93,.18)}
+.battery-pack-head{display:flex;justify-content:space-between;align-items:center;width:100%;font-size:.9rem;color:#153541}
+.battery-dims{font-size:.8rem;color:#4a676c;font-weight:700}
+.battery-cells{display:grid;gap:3px;width:100%;max-width:140px}
+.battery-cell{display:block;aspect-ratio:1/1;border-radius:3px;background:#2f8e74;border:1px solid #1b5e4c}
+.pipe-network-frame{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:stretch;gap:8px;margin:0 0 12px;max-width:460px}
+.pipe-endpoints{display:grid;grid-template-rows:repeat(4,1fr);gap:6px;align-items:center}
+.pipe-badge{display:inline-flex;align-items:center;justify-content:center;padding:4px 7px;border-radius:8px;font-size:.76rem;font-weight:800;white-space:nowrap;border:1.5px solid transparent}
+.pipe-badge-water{background:#e4f2fc;color:#1b5a8a;border-color:#8ac0e6}
+.pipe-badge-syrup{background:#fdf0dc;color:#8c4b0e;border-color:#e2ad63}
+.pipe-badge.is-lit{box-shadow:0 0 0 2px rgba(34,139,95,.35)}
+.pipe-grid-4{width:100%;max-width:300px;margin:0 auto}
+.tile-blocked{display:flex;align-items:center;justify-content:center;background:#e4e9ea;border:1.5px solid #c4d0d2;border-radius:10px;font-size:1.3rem;cursor:not-allowed}
+.ordered-maze .maze-cell.is-trail{background:#e3f3ec}
+.compass-bar{margin:0 0 10px;padding:8px 12px;background:#eff7f5;border:1px solid #c5dcd7;border-radius:10px;font-size:.86rem;font-weight:700;color:#183d48;text-align:center}
+.grid-select-wrap{display:grid;gap:10px;justify-items:center;margin:0 0 12px}
+.grid-select-svg{width:100%;max-width:320px;height:auto;display:block;touch-action:manipulation}
+.trail-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;font-size:.84rem;color:#234650}
+.trail-chip{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid #cfe0da;border-radius:999px;padding:4px 10px}
+.trail-chip-icon{width:20px;height:16px}
+.gear-stage{background:#f6faf7;border:1px solid #cfe0da;border-radius:14px;padding:12px;margin:0 0 10px;overflow-x:auto}
+.gear-svg{width:100%;max-width:420px;height:auto;display:block;margin:0 auto}
+.gear-note{margin:6px 0 12px;font-size:.88rem;color:#355962}
+.gear-dir-label{margin:8px 0 4px;font-weight:700;color:#183d48}
+.gear-directions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 10px}
+.gear-dir-btn[aria-pressed="true"]{background:#156b5d;color:#fff;border-color:#156b5d}
+.signal-bells .signal-lamp.is-on .signal-symbol{animation:bell-sway .35s ease-in-out}
+@keyframes bell-sway{0%,100%{transform:rotate(0)}25%{transform:rotate(14deg)}75%{transform:rotate(-14deg)}}
+@media (prefers-reduced-motion:reduce){.signal-bells .signal-lamp.is-on .signal-symbol{animation:none}}
+@media (max-width:460px){.battery-grid{grid-template-columns:1fr}.pipe-badge{font-size:.7rem;padding:3px 5px}}

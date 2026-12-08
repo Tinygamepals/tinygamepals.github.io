@@ -25,9 +25,10 @@ Simplicity is a product requirement.
 - **Story panel padding:** `16px` horizontal padding on mobile; `24px` on tablet and desktop, applied consistently to chapter titles and story paragraphs.
 - **Single instruction source:** Render the primary puzzle instruction once in `#puzzlePrompt`. Individual renderers must not duplicate `p.prompt` or `p.instruction`.
 - **Action hierarchy:** Place secondary reset/undo actions above or beside secondary controls, with the full-width primary action (`Check answer`, etc.) underneath. Maintain ≥ 44px touch targets.
-- **One ordinary selected-state contract:** Ordinary selectable answer cards, direction toggles, battery packs, and editing tools inside `.adventure-challenge` share one light-green selected style (`var(--adventure-selected)`, `var(--green)` border, readable dark-green text `#104e44`, non-shifting inset ring) without geometry shifts. Reserve solid green + white text for primary action buttons.
+- **One ordinary selected-state and active-playback contract:** Ordinary selectable answer cards, direction toggles, battery packs, bonus tools/filters, and momentary playback buttons (`.is-playing` / `[data-playing="true"]`) inside `.adventure-challenge` share one light-green selected style (`var(--adventure-selected)`, `var(--green)` border, dark-green foreground `var(--adventure-selected-ink)`, non-shifting inset ring) with identical border width, padding, and box geometry across normal and active states. Reserve solid green + white text strictly for primary action buttons. Momentary replay/preview buttons never display selection checkmarks or misrepresent playback via `aria-pressed`. Semantic puzzle states (`.bonus-cell`, `.fit-cell`, `.tower-photo [aria-pressed="true"]`, `.tile`, `.path-cell`, `.scale-box`, `.page-order-badge`) retain domain-specific fills.
+- **Audio-only listening puzzles:** Listening clues (`listening-audio.js`) render one Listen button (`🔊 Listen`) per clip with unlimited tap-to-restart replay (every tap restarts from the beginning; no Stop toggle, no speed switcher, and no Transcript / Sound pattern / visual tone fallback DOM anywhere). Keep Listen controls outside `<fieldset disabled>` so solved chapters remain replayable. Playback failures show only a neutral accessible retry status (`Couldn't play audio. Tap Listen to try again.`). Story Read aloud and listening audio are mutually interrupting through central session-token invalidation. Tone testing rows use compact single-row layout (`Test: | ♪ Low | ♪ Middle | ♪ High`).
 - **Stable container geometry:** Interactive containers (such as crossing banks) must reserve capacity-based space independent of current game state so heights and downstream control Y positions never jump during moves, splits, undo, or reset.
-- **Read aloud:** Narrate only visible, revealed content. Deduplicate identical phrases and exclude secret targets (`.performance-secret`), hidden memory items, uninspected evidence, and hidden listening clues.
+- **Read aloud:** Narrate only visible, revealed content (including `.inspection-inline-clue` paragraphs once and explicit field questions). Deduplicate identical phrases and exclude secret targets (`.performance-secret`), hidden memory items, uninspected interactive evidence, and hidden listening clues.
 
 ## Component contracts
 
@@ -52,7 +53,7 @@ Simplicity is a product requirement.
 
 ### 5. Logic and deduction (`logic` quote cards and `one-liar`)
 - When a logic puzzle presents speaker statements/quotes, render the clues in a compact non-selectable `.logic-clue-list` (`.logic-clue-card` items) above explicit answer buttons (`.choices`) without repeating quotes inside the answer buttons or duplicating the question heading.
-- Speaker names (`.logic-clue-speaker`) must inherit body font size, line height, and normal letter spacing (bold inline only, never oversized or wide-tracked).
+- Speaker names (`.logic-clue-speaker`) must use normal inline paragraph flow (`display: inline`), inherit body font size, line height, and normal letter spacing (bold inline only), wrapping naturally at word boundaries.
 - Keep visual/route/portal/shelter choices as direct selectable cards.
 
 ### 6. Physical and charades activities (`letter-charades`, `performance`)
@@ -62,10 +63,11 @@ Simplicity is a product requirement.
 - For `letter-charades`, provide both a partner completion button (`My friend guessed the letter`) and a solo completion button (`I practiced the letter myself`).
 
 ### 7. Inspection and investigation (`inspection`)
-- **All inspection modes** (single, grouped, accumulating, one-field, multi-field, choice, visual cards, code/number) follow one hierarchy: concise investigation instruction at top (`#puzzlePrompt`) → `.inspection-investigation` (clue grids, audio, evidence panel) → `<hr class="inspection-divider">` (`12px` above, `12px` below) → `.answer-form.inspection-answers` with explicit body-size bold question(s) (`8px` above choices or associated `<label for>` input). Never duplicate the question above clues or rely on heuristic suppression.
+- **All inspection modes** (single, grouped, accumulating, inline, one-field, multi-field, choice, visual cards, compact choice cards, code/number) follow one hierarchy: concise investigation instruction at top (`#puzzlePrompt`) → `.inspection-investigation` (or `.inspection-inline-evidence` for inline clues) → `<hr class="inspection-divider">` (`12px` above, `12px` below) → `.answer-form.inspection-answers` with explicit body-size bold question(s) (`8px` above choices or associated `<label for>` input). Never duplicate the question above clues or rely on heuristic suppression.
+- **Short inline evidence rule:** When an inspection puzzle has 1–4 short plain-text objects and no explicit exploration/discovery gameplay reason (`discoveryReason`), use `displayMode: 'inline'` to render `.inspection-inline-clue` paragraphs (`icon` + `<strong>Name:</strong> description`) directly with natural inline word wrapping (no click-to-inspect buttons or empty central panel). Keep 5+ objects, structured records/tables/marks, and grouped/discovery scenes interactive (`displayMode: 'single'` or accumulated notebook).
 - Use `groups` when evidence and suspects are conceptually distinct, placing evidence above the central panel and suspects below.
 - Allow concise `shortLabel` text on suspect buttons while preserving full names in evidence text, answer options, and `aria-label`.
-- Keep button grids balanced: `data-count="3"` uses 3 columns; `data-count="4"` uses 2×2 on iPhone portrait (`<640px`) and 4 columns on iPad/desktop (`>=640px`).
+- Keep button grids balanced: `data-count="3"` uses 3 columns; `data-count="4"` uses 2×2 on iPhone portrait (`<640px`) and 4 columns on iPad/desktop (`>=640px`). Compact choice fields (`presentation: 'compact'`) use equal columns via `--compact-cols`.
 
 ### 8. Memory activities (`memory`, `number-memory`)
 - Share one word-card component across study and recall screens: natural content-based width, flexible wrapping, ≥ 44px height, `10px 14px` padding, `8px` gap, white card with neutral border and `8px` radius inside a light green container.

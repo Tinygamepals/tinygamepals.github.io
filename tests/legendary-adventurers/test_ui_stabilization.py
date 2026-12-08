@@ -1,3 +1,4 @@
+import re
 import unittest
 from playwright.sync_api import expect
 import test_bonus_mobile as mobile
@@ -15,8 +16,9 @@ class UIStabilizationTests(unittest.TestCase):
     def setUp(self):
         mobile.BonusMobileTests.setUp(self)
         self.page.add_init_script(
-            "window.SpeechSynthesisUtterance=function(t){this.text=t;};"
-            "Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{cancel(){},speak(u){window.lastSpoken=u.text}}});"
+            "window.spokenLog=[];"
+            "window.SpeechSynthesisUtterance=function(t){this.text=t;this.rate=1;this.onstart=null;this.onend=null;this.onerror=null;};"
+            "Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{speaking:false,pending:false,paused:false,cancel(){this.speaking=false;},speak(u){window.lastSpoken=u.text;window.spokenLog.push(u.text);this.speaking=true;setTimeout(()=>{if(u.onstart)u.onstart();},0);}}});"
         )
 
     def tearDown(self):
@@ -215,16 +217,25 @@ class UIStabilizationTests(unittest.TestCase):
             first_cell.tap()
             self.assertEqual(first_cell.inner_text().strip(), '■')
 
-        # 4. Audio clues (multi-recording): compact Listen/Stop rows, starting second stops first
+        # 4. Audio clues (multi-recording): compact Listen rows always stay Listen, switching clears previous .is-playing
         self.open_scene(44, 'spy-investigation')
         expect(p.locator('[data-listening-speed]')).to_have_count(0)
         b1 = p.locator('[data-listening-play="w1"]')
         b2 = p.locator('[data-listening-play="w2"]')
+        expect(b1).to_contain_text('Listen')
+        expect(b2).to_contain_text('Listen')
         b1.tap()
-        expect(b1).to_have_text('Stop')
+        expect(b1).to_contain_text('Listen')
+        expect(b1).not_to_contain_text('Stop')
+        expect(b1).to_have_class(re.compile(r'is-playing'))
         b2.tap()
-        expect(b1).to_have_text('Listen')
-        expect(b2).to_have_text('Stop')
+        expect(b1).to_contain_text('Listen')
+        expect(b1).not_to_have_class(re.compile(r'is-playing'))
+        expect(b2).to_contain_text('Listen')
+        expect(b2).to_have_class(re.compile(r'is-playing'))
+        b2.tap()
+        expect(b2).to_contain_text('Listen')
+        expect(b2).to_have_class(re.compile(r'is-playing'))
 
         # 5. Maple Syrup Investigation: concise shortLabels on buttons, full label in evidence panel
         self.open_scene(45, 'syrup-investigation')
@@ -606,15 +617,82 @@ class UIStabilizationTests(unittest.TestCase):
             self.assertEqual(typo['liLh'], typo['spLh'])
             self.assertGreaterEqual(typo['spWeight'], 700)
 
-        # 7. Shared selection contract on mirror .bonus-tool
+        def measure_rect_and_style(sel):
+            return p.evaluate("""(sel) => {
+                const el = document.querySelector(sel);
+                const cs = getComputedStyle(el);
+                const r = el.getBoundingClientRect();
+                return { bg: cs.backgroundColor, border: cs.borderTopColor, color: cs.color, w: r.width, h: r.height };
+            }""", sel)
+
+        def assert_shared_contract(idle_sel, tap_sel=None, active_sel=None):
+            idle = measure_rect_and_style(idle_sel)
+            target_sel = active_sel or idle_sel
+            if tap_sel:
+                p.locator(tap_sel).first.tap()
+            p.wait_for_function(
+                "(sel) => { const el = document.querySelector(sel); return !!el && getComputedStyle(el).backgroundColor === 'rgb(213, 235, 223)' && getComputedStyle(el).borderTopColor === 'rgb(21, 107, 93)'; }",
+                arg=target_sel,
+                timeout=2000,
+            )
+            act = measure_rect_and_style(target_sel)
+            self.assertEqual(act['bg'], 'rgb(213, 235, 223)', f'{target_sel} bg')
+            self.assertEqual(act['border'], 'rgb(21, 107, 93)', f'{target_sel} border')
+            self.assertEqual(act['color'], 'rgb(16, 78, 68)', f'{target_sel} color')
+            self.assertLess(abs(idle['w'] - act['w']), 0.5, f'{target_sel} width shift')
+            self.assertLess(abs(idle['h'] - act['h']), 0.5, f'{target_sel} height shift')
+
+        # 7. Shared selection & active-playback contract across ordinary controls + primary & semantic exceptions
         self.open_scene(20, 'ghost-mirror')
-        tool_sel = p.evaluate("""() => {
-            const t = document.querySelector('.bonus-tool[aria-pressed="true"]');
-            const cs = getComputedStyle(t);
-            return { bg: cs.backgroundColor, color: cs.color };
+        assert_shared_contract('.bonus-tool[aria-pressed="false"]', '.bonus-tool[aria-pressed="false"]', '.bonus-tool[aria-pressed="true"]')
+
+        self.open_scene(44, 'spy-entrance')
+        assert_shared_contract('[data-listening-play="main"]', '[data-listening-play="main"]', '[data-listening-play="main"].is-playing')
+        prim = measure_rect_and_style('.adventure-challenge button.primary')
+        self.assertEqual(prim['bg'], 'rgb(21, 107, 93)')
+        self.assertEqual(prim['color'], 'rgb(255, 255, 255)')
+
+        self.open_scene(46, 'homework-gears')
+        assert_shared_contract('.gear-dir-btn[aria-pressed="false"]', '.gear-dir-btn[aria-pressed="false"]', '.gear-dir-btn[aria-pressed="true"]')
+
+        self.open_scene(45, 'syrup-investigation')
+        assert_shared_contract('[data-inspect="weather-manual"]', '[data-inspect="weather-manual"]', '[data-inspect="weather-manual"][aria-pressed="true"]')
+
+        self.open_scene(45, 'syrup-energy')
+        assert_shared_contract('button.battery-pack[aria-pressed="false"]', 'button.battery-pack[aria-pressed="false"]', 'button.battery-pack[aria-pressed="true"]')
+        self.assertEqual(measure_rect_and_style('button.battery-pack[aria-pressed="true"] .battery-pack-head')['color'], 'rgb(16, 78, 68)')
+
+        self.open_scene(5, 'diary')
+        assert_shared_contract('button.page-order-card[aria-pressed="false"]', 'button.page-order-card[aria-pressed="false"]', 'button.page-order-card[aria-pressed="true"]')
+        self.assertEqual(measure_rect_and_style('button.page-order-card[aria-pressed="true"] .page-order-text')['color'], 'rgb(16, 78, 68)')
+        badge = measure_rect_and_style('button.page-order-card[aria-pressed="true"] .page-order-badge')
+        self.assertEqual(badge['bg'], 'rgb(21, 107, 93)')
+        self.assertEqual(badge['color'], 'rgb(255, 255, 255)')
+
+        # 8. Shared choice contract + inline clue typography parity + Read aloud on 44:spy-investigation
+        self.open_scene(44, 'spy-investigation')
+        assert_shared_contract('[data-evidence-choice="fox"]', '[data-evidence-choice="fox"]', '[data-evidence-choice="fox"][aria-pressed="true"]')
+        inline_typo = p.evaluate("""() => {
+            const pEl = document.querySelector('.inspection-inline-clue');
+            const sp = pEl?.querySelector('.inline-clue-name');
+            const pcs = getComputedStyle(pEl), scs = getComputedStyle(sp);
+            return {
+                pSize: pcs.fontSize, spSize: scs.fontSize,
+                pLh: pcs.lineHeight, spLh: scs.lineHeight,
+                pWeight: parseInt(pcs.fontWeight, 10),
+                spWeight: parseInt(scs.fontWeight, 10)
+            };
         }""")
-        self.assertEqual(tool_sel['bg'], 'rgb(213, 235, 223)')
-        self.assertEqual(tool_sel['color'], 'rgb(16, 78, 68)')
+        self.assertEqual(inline_typo['pSize'], inline_typo['spSize'])
+        self.assertEqual(inline_typo['pLh'], inline_typo['spLh'])
+        self.assertLess(inline_typo['pWeight'], 600)
+        self.assertGreaterEqual(inline_typo['spWeight'], 700)
+        clip0 = p.evaluate("AdventureProgress.resolved().listening.clips[0].text")
+        p.locator('#readAloud').tap()
+        spoken = p.evaluate('window.lastSpoken || ""')
+        self.assertIn('Red scarf, squeaky shoes.', spoken)
+        self.assertNotIn(clip0, spoken)
+        p.locator('#readAloud').tap()
 
 
 

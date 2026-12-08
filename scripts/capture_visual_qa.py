@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Capture WebKit/Chromium visual QA PNGs for modified Legendary Adventurers scenes."""
+"""Capture WebKit/Chromium visual QA PNGs for Legendary Adventurers."""
 import json
 import os
 import subprocess
@@ -9,6 +9,45 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tests' / 'legendary-adventurers'))
 from browser_runtime import BrowserRuntime  # noqa: E402
+
+SPEECH_HOLD_INIT = """
+window.__heldUtterances = [];
+window.SpeechSynthesisUtterance = function(t) { this.text = t; this.rate = 1; };
+Object.defineProperty(window, 'speechSynthesis', {
+  configurable: true,
+  value: {
+    paused: false,
+    speaking: false,
+    pending: false,
+    resume() { this.paused = false; },
+    cancel() {
+      const prev = window.__heldUtterances.shift();
+      this.speaking = false;
+      if (prev && prev.onerror) prev.onerror({ error: 'canceled' });
+    },
+    speak(u) {
+      window.__heldUtterances.push(u);
+      this.speaking = true;
+      if (u.onstart) u.onstart();
+    }
+  }
+});
+window.AudioContext = function() {
+  return {
+    state: 'running',
+    currentTime: 0,
+    destination: {},
+    resume() { return Promise.resolve(); },
+    createOscillator() {
+      return { type: 'triangle', frequency: { setValueAtTime() {} }, connect() {}, start() {}, stop() {}, disconnect() {}, onended: null };
+    },
+    createGain() {
+      return { gain: { setValueAtTime() {}, exponentialRampToValueAtTime() {} }, connect() {}, disconnect() {} };
+    }
+  };
+};
+window.webkitAudioContext = window.AudioContext;
+"""
 
 
 def git_short_rev():
@@ -20,11 +59,11 @@ def git_short_rev():
         return 'working'
 
 
-def open_scene(page, base_url, adventure_id, scene_id):
+def seed_and_open(page, base_url, adventure_id, scene_id, completed=()):
     page.goto(base_url + '#home', wait_until='domcontentloaded')
     page.wait_for_function('() => !!window.AdventureCatalog && !!window.AdventureStore')
     page.evaluate(
-        """({ adventureId, sceneId }) => {
+        """({ adventureId, sceneId, completed }) => {
           const s = window.AdventureStore.fresh();
           s.activeAdventure = adventureId;
           const c = window.AdventureCatalog.campaigns.find(x => x.id === adventureId);
@@ -32,11 +71,11 @@ def open_scene(page, base_url, adventure_id, scene_id):
           const a = window.AdventureStore.getAdventure(s, c);
           a.seed = 'visual-qa-seed-1';
           a.currentScene = sceneId;
-          a.completedScenes = [];
+          a.completedScenes = completed;
           a.puzzles = {};
           window.AdventureProgress.replace(s);
         }""",
-        {'adventureId': adventure_id, 'sceneId': scene_id},
+        {'adventureId': adventure_id, 'sceneId': scene_id, 'completed': list(completed)},
     )
     page.goto(base_url + f'#adventure-{adventure_id}', wait_until='networkidle')
     page.wait_for_selector('#playScreen:not([hidden])')
@@ -44,11 +83,23 @@ def open_scene(page, base_url, adventure_id, scene_id):
     page.evaluate('() => document.fonts ? document.fonts.ready : Promise.resolve()')
 
 
-def capture_challenge(page, out_path):
+def open_catalog_card(page, base_url, adventure_id):
+    page.goto(base_url + '#map', wait_until='networkidle')
+    page.wait_for_selector('#chooseScreen:not([hidden])')
+    page.evaluate('() => document.fonts ? document.fonts.ready : Promise.resolve()')
+    card = page.locator(f'.world-card[data-adventure-id="{adventure_id}"]')
+    card.scroll_into_view_if_needed()
+    return card
+
+
+def capture_locator(loc, out_path):
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    panel = page.locator('.adventure-challenge')
-    panel.scroll_into_view_if_needed()
-    panel.screenshot(path=str(out_path))
+    loc.scroll_into_view_if_needed()
+    loc.screenshot(path=str(out_path))
+
+
+def capture_challenge(page, out_path):
+    capture_locator(page.locator('.adventure-challenge'), out_path)
 
 
 def run_capture():
@@ -63,14 +114,17 @@ def run_capture():
 
     runtime = BrowserRuntime()
     try:
-        # 1. Full iPhone portrait set (390x844)
-        vp_name = '390x844'
-        ctx = runtime.browser.new_context(viewport={'width': 390, 'height': 844})
-        page = ctx.new_page()
+        def new_ctx(w, h):
+            ctx = runtime.browser.new_context(viewport={'width': w, 'height': h})
+            ctx.add_init_script(SPEECH_HOLD_INIT)
+            return ctx, ctx.new_page()
 
-        def record(scene, state):
+        def rec(vp_name, pg, scene, state, loc=None):
             rel = f'{vp_name}/{scene}-{state}.png'
-            capture_challenge(page, out_root / rel)
+            if loc is not None:
+                capture_locator(loc, out_root / rel)
+            else:
+                capture_challenge(pg, out_root / rel)
             manifest['captures'].append({
                 'viewport': vp_name,
                 'scene': scene,
@@ -78,115 +132,111 @@ def run_capture():
                 'file': rel,
             })
 
-        # Cart crossing: before, split, undo
-        open_scene(page, runtime.base, 45, 'syrup-cart')
-        record('syrup-cart', 'before')
-        page.locator('.crossing-passenger').nth(0).click()
-        page.locator('.crossing-passenger').nth(1).click()
-        page.locator('#puzzleControls button.primary').click()
-        record('syrup-cart', 'split')
-        page.get_by_role('button', name='Undo').click()
-        record('syrup-cart', 'undo')
+        # 1. Tight iPhone width (375x812)
+        ctx, page = new_ctx(375, 812)
+        card = open_catalog_card(page, runtime.base, 44)
+        rec('375x812', page, 'catalog-44', 'card', card)
 
-        # Battery arrays: default and selected
-        open_scene(page, runtime.base, 45, 'syrup-energy')
-        record('syrup-energy', 'default')
-        page.locator('.battery-pack').nth(0).click()
-        page.locator('.battery-pack').nth(3).click()
-        page.locator('.battery-pack').nth(5).click()
-        record('syrup-energy', 'selected')
+        seed_and_open(page, runtime.base, 44, 'spy-sounds')
+        rec('375x812', page, 'spy-sounds', 'idle')
+        page.locator('[data-tone-preview="Middle"]').click()
+        rec('375x812', page, 'spy-sounds', 'test-playing')
 
-        # Syrup barrels: initial
-        open_scene(page, runtime.base, 45, 'syrup-barrels')
-        record('syrup-barrels', 'initial')
+        seed_and_open(page, runtime.base, 44, 'spy-investigation')
+        rec('375x812', page, 'spy-investigation', 'idle')
+        page.locator('[data-listening-play="w1"]').click()
+        page.locator('[data-evidence-choice="fox"]').click()
+        rec('375x812', page, 'spy-investigation', 'active')
 
-        # Trail grid: initial
-        open_scene(page, runtime.base, 46, 'homework-footprints')
-        record('homework-footprints', 'initial')
-
-        # Torn note: initial and all upright
-        open_scene(page, runtime.base, 46, 'homework-note')
-        record('homework-note', 'initial')
-        cards = page.locator('.rotate-fragment-card')
-        for i in range(cards.count()):
-            card = cards.nth(i)
-            for _ in range(4):
-                if card.get_attribute('data-turn') == '0':
-                    break
-                card.click()
-        record('homework-note', 'upright')
-
-        # Gears: default and selected direction
-        open_scene(page, runtime.base, 46, 'homework-gears')
-        record('homework-gears', 'default')
+        seed_and_open(page, runtime.base, 46, 'homework-gears')
         page.locator('.gear-dir-btn').nth(1).click()
-        record('homework-gears', 'selected')
-
-        # Homework inspection: initial and inspected
-        open_scene(page, runtime.base, 46, 'homework-investigation')
-        record('homework-investigation', 'initial')
-        page.locator('.inspection-object').nth(0).click()
-        page.locator('.inspection-visual-card').nth(3).click()
-        record('homework-investigation', 'inspected')
-
-        # Golden mask grouped inspection: initial and inspected
-        open_scene(page, runtime.base, 8, 'wizard')
-        record('wizard', 'initial')
-        page.locator('.inspection-object').nth(0).click()
-        page.locator('.inspection-choices button').nth(0).click()
-        record('wizard', 'inspected')
-
-        # Multi-field grouped inspection: accuse
-        open_scene(page, runtime.base, 7, 'accuse')
-        record('accuse', 'initial')
-
-        # Code inspection: island-escape-clues
-        open_scene(page, runtime.base, 12, 'island-escape-clues')
-        record('island-escape-clues', 'initial')
-
-        # Owl logic typography
-        open_scene(page, runtime.base, 8, 'owls')
-        record('owls', 'initial')
-
+        rec('375x812', page, 'homework-gears', 'selected')
         ctx.close()
 
-        # 2. Representative iPad portrait (820x1180) and landscape (1180x820)
-        for vp_name, vp in [('820x1180', {'width': 820, 'height': 1180}), ('1180x820', {'width': 1180, 'height': 820})]:
-            ctx = runtime.browser.new_context(viewport=vp)
-            page = ctx.new_page()
+        # 2. Primary iPhone portrait (390x844)
+        ctx, page = new_ctx(390, 844)
+        card = open_catalog_card(page, runtime.base, 44)
+        rec('390x844', page, 'catalog-44', 'card', card)
 
-            def rec(scene, state):
-                rel = f'{vp_name}/{scene}-{state}.png'
-                capture_challenge(page, out_root / rel)
-                manifest['captures'].append({
-                    'viewport': vp_name,
-                    'scene': scene,
-                    'state': state,
-                    'file': rel,
-                })
+        seed_and_open(page, runtime.base, 44, 'spy-entrance')
+        rec('390x844', page, 'spy-entrance', 'idle')
+        page.locator('[data-listening-play="main"]').click()
+        rec('390x844', page, 'spy-entrance', 'playing')
 
-            open_scene(page, runtime.base, 45, 'syrup-cart')
-            rec('syrup-cart', 'before')
+        seed_and_open(page, runtime.base, 44, 'spy-entrance', completed=('spy-entrance',))
+        rec('390x844', page, 'spy-entrance', 'solved-replayable')
 
-            open_scene(page, runtime.base, 45, 'syrup-energy')
-            page.locator('.battery-pack').nth(0).click()
-            rec('syrup-energy', 'selected')
+        seed_and_open(page, runtime.base, 44, 'spy-sounds')
+        rec('390x844', page, 'spy-sounds', 'idle')
+        page.locator('[data-listening-play="main"]').click()
+        rec('390x844', page, 'spy-sounds', 'playing')
 
-            open_scene(page, runtime.base, 46, 'homework-gears')
+        seed_and_open(page, runtime.base, 44, 'spy-investigation')
+        rec('390x844', page, 'spy-investigation', 'idle')
+        page.locator('[data-listening-play="w1"]').click()
+        rec('390x844', page, 'spy-investigation', 'w1-playing')
+        page.locator('[data-listening-play="w2"]').click()
+        rec('390x844', page, 'spy-investigation', 'w2-switched')
+        page.locator('[data-evidence-choice="fox"]').click()
+        rec('390x844', page, 'spy-investigation', 'fox-selected')
+
+        seed_and_open(page, runtime.base, 8, 'wizard')
+        rec('390x844', page, 'wizard', 'initial')
+
+        seed_and_open(page, runtime.base, 8, 'owls')
+        rec('390x844', page, 'owls', 'initial')
+
+        seed_and_open(page, runtime.base, 46, 'homework-gears')
+        page.locator('.gear-dir-btn').nth(1).click()
+        rec('390x844', page, 'homework-gears', 'selected')
+
+        seed_and_open(page, runtime.base, 20, 'ghost-mirror')
+        rec('390x844', page, 'ghost-mirror', 'active-tool')
+
+        seed_and_open(page, runtime.base, 45, 'syrup-energy')
+        page.locator('[data-subset-item="A"]').click()
+        rec('390x844', page, 'syrup-energy', 'selected')
+
+        seed_and_open(page, runtime.base, 5, 'diary')
+        page.locator('.page-order-card').first.click()
+        rec('390x844', page, 'diary', 'selected')
+        ctx.close()
+
+        # 3. iPad portrait (820x1180) and landscape (1180x820)
+        for vp_name, w, h in [('820x1180', 820, 1180), ('1180x820', 1180, 820)]:
+            ctx, page = new_ctx(w, h)
+            card = open_catalog_card(page, runtime.base, 44)
+            rec(vp_name, page, 'catalog-44', 'card', card)
+
+            seed_and_open(page, runtime.base, 44, 'spy-sounds')
+            page.locator('[data-tone-preview="High"]').click()
+            rec(vp_name, page, 'spy-sounds', 'active')
+
+            seed_and_open(page, runtime.base, 44, 'spy-investigation')
+            page.locator('[data-listening-play="w1"]').click()
+            page.locator('[data-evidence-choice="fox"]').click()
+            rec(vp_name, page, 'spy-investigation', 'active')
+
+            seed_and_open(page, runtime.base, 8, 'wizard')
+            rec(vp_name, page, 'wizard', 'initial')
+
+            seed_and_open(page, runtime.base, 8, 'owls')
+            rec(vp_name, page, 'owls', 'initial')
+
+            seed_and_open(page, runtime.base, 46, 'homework-gears')
             page.locator('.gear-dir-btn').nth(1).click()
-            rec('homework-gears', 'selected')
-
-            open_scene(page, runtime.base, 46, 'homework-investigation')
-            page.locator('.inspection-object').nth(0).click()
-            rec('homework-investigation', 'inspected')
-
-            open_scene(page, runtime.base, 8, 'wizard')
-            rec('wizard', 'initial')
-
-            open_scene(page, runtime.base, 8, 'owls')
-            rec('owls', 'initial')
-
+            rec(vp_name, page, 'homework-gears', 'selected')
             ctx.close()
+
+        # 4. Desktop spot check (1280x860)
+        ctx, page = new_ctx(1280, 860)
+        seed_and_open(page, runtime.base, 44, 'spy-sounds')
+        rec('1280x860', page, 'spy-sounds', 'idle')
+        seed_and_open(page, runtime.base, 44, 'spy-investigation')
+        page.locator('[data-listening-play="w1"]').click()
+        page.locator('[data-evidence-choice="fox"]').click()
+        rec('1280x860', page, 'spy-investigation', 'active')
+        ctx.close()
 
         out_root.mkdir(parents=True, exist_ok=True)
         (out_root / 'manifest.json').write_text(json.dumps(manifest, indent=2))

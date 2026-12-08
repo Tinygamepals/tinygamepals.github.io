@@ -2,7 +2,8 @@
 'use strict';
 function validateDefinition(p){
  if(p.type!=='inspection'||!p.fixed||!Array.isArray(p.objects)||p.objects.length<2||new Set(p.objects.map(o=>o.id)).size!==p.objects.length||p.objects.some(o=>!o.id||!o.label||!o.text)||!Array.isArray(p.fields)||!p.fields.length||new Set(p.fields.map(f=>f.id)).size!==p.fields.length)throw Error('Invalid inspection activity');
- for(const f of p.fields){if(!f.label||!['choice','number','code'].includes(f.kind)||!Object.hasOwn(p.answer,f.id))throw Error('Invalid inspection field');if(f.kind==='choice'&&(!f.options?.length||new Set(f.options.map(o=>o.id)).size!==f.options.length||!f.options.some(o=>o.id===p.answer[f.id])))throw Error('Invalid inspection options');if(f.kind!=='choice'&&!/^\d+$/.test(p.answer[f.id]))throw Error('Invalid numeric/code answer');}return true;
+ if(p.displayMode!==undefined&&!['single','inline'].includes(p.displayMode))throw Error('Invalid inspection displayMode');
+ for(const f of p.fields){if(!f.label||!['choice','number','code'].includes(f.kind)||!Object.hasOwn(p.answer,f.id))throw Error('Invalid inspection field');if(f.presentation!==undefined&&f.presentation!=='compact')throw Error('Invalid inspection field presentation');if(f.kind==='choice'&&(!f.options?.length||new Set(f.options.map(o=>o.id)).size!==f.options.length||!f.options.some(o=>o.id===p.answer[f.id])))throw Error('Invalid inspection options');if(f.kind!=='choice'&&!/^\d+$/.test(p.answer[f.id]))throw Error('Invalid numeric/code answer');}return true;
 }
 function initial(){return{version:1,inspected:[],answers:{},history:[]};}
 function validAnswers(p,a){return !!a&&typeof a==='object'&&!Array.isArray(a)&&Object.entries(a).every(([id,value])=>{const f=p.fields.find(f=>f.id===id);return f&&typeof value==='string'&&value.length<=64&&(f.kind!=='choice'||f.options.some(o=>o.id===value));});}

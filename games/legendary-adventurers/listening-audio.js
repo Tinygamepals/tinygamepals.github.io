@@ -1,169 +1,229 @@
 (function(root){
 'use strict';
 const TONES={Low:330,Middle:550,High:880};
-let token=0,timers=[],nodes=[],ctx=null,onStopCallback=null;
+let sessionId=0,timers=[],nodes=[],ctx=null,currentUtterance=null,speechActive=false,activeKey=null,activeError=null,uiRegistry=null,previewRegistry=null;
 
 function audioContext(){
  const AC=root.AudioContext||root.webkitAudioContext;
  if(!AC)return null;
+ if(ctx&&ctx.state==='closed')ctx=null;
  if(!ctx)ctx=new AC();
- if(ctx.state==='suspended'&&typeof ctx.resume==='function'){try{ctx.resume();}catch(_){}}
  return ctx;
 }
 
-function stop(){
- token++;
+function syncUI(){
+ if(uiRegistry){
+  for(const [cid,b]of uiRegistry.playButtons){
+   if(!b||!b.isConnected)continue;
+   const active=Boolean(activeKey&&activeKey.scope===uiRegistry.scope&&activeKey.clipId===cid);
+   b.classList.toggle('is-playing',active);
+   if(active)b.dataset.playing='true';else delete b.dataset.playing;
+  }
+  const errEl=uiRegistry.errorEl;
+  if(errEl&&errEl.isConnected){
+   const msg=activeError&&activeError.scope===uiRegistry.scope?activeError.message:'';
+   errEl.textContent=msg;
+   errEl.hidden=!msg;
+  }
+ }
+ if(previewRegistry){
+  for(const [name,b]of previewRegistry.buttons){
+   if(!b||!b.isConnected)continue;
+   const active=Boolean(activeKey&&activeKey.scope===previewRegistry.scope&&activeKey.previewTone===name);
+   b.classList.toggle('is-playing',active);
+   if(active)b.dataset.playing='true';else delete b.dataset.playing;
+  }
+ }
+}
+
+function stop(opts={}){
+ const hadSpeech=speechActive||Boolean(root.AdventureSpeech?.isPlaying?.())||Boolean(root.speechSynthesis?.speaking||root.speechSynthesis?.pending);
+ if(opts.stopStory!==false&&root.AdventureSpeech?.isPlaying?.())root.AdventureSpeech.stop({cancel:false});
+ sessionId++;
  for(const id of timers)clearTimeout(id);
  timers=[];
- for(const n of nodes){try{n.stop?.();n.disconnect?.();}catch(_){}}
+ for(const n of nodes){try{n.onended=null;n.stop?.();n.disconnect?.();}catch(_){}}
  nodes=[];
- if(root.speechSynthesis){try{root.speechSynthesis.cancel();}catch(_){}}
- const cb=onStopCallback;
- onStopCallback=null;
- if(cb)cb();
+ currentUtterance=null;
+ speechActive=false;
+ activeKey=null;
+ if(opts.clearError!==false)activeError=null;
+ if(opts.cancelSpeech!==false&&hadSpeech&&root.speechSynthesis){try{root.speechSynthesis.cancel();}catch(_){}}
+ syncUI();
 }
 
-function playSingleTone(freq,durationMs,gainLevel=.22){
- const ac=audioContext();
- if(!ac)return false;
- try{
-  const osc=ac.createOscillator(),gain=ac.createGain(),now=ac.currentTime,dur=durationMs/1000;
-  osc.type='triangle';
-  osc.frequency.setValueAtTime(freq,now);
-  gain.gain.setValueAtTime(0.0001,now);
-  gain.gain.exponentialRampToValueAtTime(gainLevel,now+0.02);
-  gain.gain.setValueAtTime(gainLevel,Math.max(now+0.025,now+dur-0.04));
-  gain.gain.exponentialRampToValueAtTime(0.0001,now+dur);
-  osc.connect(gain);gain.connect(ac.destination);
-  osc.start(now);osc.stop(now+dur+0.02);
-  nodes.push(osc,gain);
+function failSession(mine,scope,code,onError){
+ if(mine!==sessionId)return;
+ activeKey=null;
+ speechActive=false;
+ currentUtterance=null;
+ activeError={scope:scope||'default',message:"Couldn't play audio. Tap Listen to try again."};
+ syncUI();
+ onError?.(code);
+}
+
+function scheduleTone(ac,freq,startTime,durSec,gainLevel){
+ const osc=ac.createOscillator(),gain=ac.createGain();
+ osc.type='triangle';
+ osc.frequency.setValueAtTime(freq,startTime);
+ gain.gain.setValueAtTime(0.0001,startTime);
+ gain.gain.exponentialRampToValueAtTime(gainLevel,startTime+0.02);
+ gain.gain.setValueAtTime(gainLevel,Math.max(startTime+0.025,startTime+durSec-0.04));
+ gain.gain.exponentialRampToValueAtTime(0.0001,startTime+durSec);
+ osc.connect(gain);gain.connect(ac.destination);
+ osc.onended=()=>{try{osc.disconnect();gain.disconnect();}catch(_){}};
+ osc.start(startTime);osc.stop(startTime+durSec+0.02);
+ nodes.push(osc,gain);
+ return osc;
+}
+
+function resumeAndRun(ac,mine,scope,onError,run){
+ if((ac.state==='suspended'||ac.state==='interrupted')&&typeof ac.resume==='function'){
+  Promise.resolve(ac.resume()).then(()=>{
+   if(mine!==sessionId)return;
+   if(ac.state&&ac.state!=='running'){failSession(mine,scope,'suspended',onError);return;}
+   run();
+  },()=>failSession(mine,scope,'resume-rejected',onError));
   return true;
- }catch(_){return false;}
-}
-
-function previewTone(name){
- const freq=TONES[name];
- if(!freq)return false;
- stop();
- return playSingleTone(freq,240,.2);
-}
-
-function playTones(sequence,{onStep,onEnd,onError}={}){
- stop();
- const mine=token,toneMs=300,gapMs=190;
- if(!audioContext()){onError?.('unavailable');return false;}
- let i=0;
- function next(){
-  if(mine!==token)return;
-  if(i>=sequence.length){onStopCallback=null;onEnd?.();return;}
-  const name=sequence[i],freq=TONES[name];
-  if(!freq||!playSingleTone(freq,toneMs,.22)){onStopCallback=null;onError?.('failed');return;}
-  onStep?.(i,name);
-  i++;
-  timers.push(setTimeout(next,toneMs+gapMs));
  }
- next();
+ if(ac.state&&ac.state!=='running'){failSession(mine,scope,'unavailable',onError);return false;}
+ run();
  return true;
 }
 
-function speakClip(text,{onStart,onEnd,onError}={}){
+function previewTone(name,opts={}){
+ const freq=TONES[name];
+ if(!freq)return false;
  stop();
- const mine=token;
- if(!root.speechSynthesis||typeof root.SpeechSynthesisUtterance!=='function'){onError?.('unavailable');return false;}
+ const mine=sessionId,scope=opts.scope||'default',ac=audioContext();
+ if(!ac){failSession(mine,scope,'unavailable',opts.onError);return false;}
+ activeKey=opts.scope?{scope,previewTone:name}:null;
+ activeError=null;
+ syncUI();
+ return resumeAndRun(ac,mine,scope,opts.onError,()=>{
+  if(mine!==sessionId)return;
+  try{
+   let ended=false;
+   const finish=()=>{if(ended||mine!==sessionId)return;ended=true;if(activeKey?.previewTone===name)activeKey=null;syncUI();opts.onEnd?.();};
+   const osc=scheduleTone(ac,freq,ac.currentTime,0.24,.2);
+   osc.onended=()=>{try{osc.disconnect();}catch(_){}finish();};
+   timers.push(setTimeout(finish,270));
+  }catch(_){failSession(mine,scope,'failed',opts.onError);}
+ });
+}
+
+function playTones(sequence,{onStep,onEnd,onError,scope,clipId}={}){
+ stop();
+ const mine=sessionId,effScope=scope||'default';
+ const ac=Array.isArray(sequence)&&sequence.length&&sequence.every(n=>TONES[n])?audioContext():null;
+ if(!ac){failSession(mine,effScope,'unavailable',onError);return false;}
+ activeKey=clipId?{scope:effScope,clipId}:null;
+ activeError=null;
+ syncUI();
+ return resumeAndRun(ac,mine,effScope,onError,()=>{
+  if(mine!==sessionId)return;
+  try{
+   const base=ac.currentTime,toneS=0.3,stepS=0.49;
+   let lastOsc=null,ended=false;
+   const finish=()=>{if(ended||mine!==sessionId)return;ended=true;activeKey=null;syncUI();onEnd?.();};
+   sequence.forEach((name,i)=>{
+    const t=base+i*stepS;
+    lastOsc=scheduleTone(ac,TONES[name],t,toneS,.22);
+    if(onStep)timers.push(setTimeout(()=>{if(mine===sessionId)onStep(i,name);},i*490));
+   });
+   if(lastOsc)lastOsc.onended=()=>{try{lastOsc.disconnect();}catch(_){}finish();};
+   timers.push(setTimeout(finish,Math.round(((sequence.length-1)*stepS+toneS+0.05)*1000)));
+  }catch(_){failSession(mine,effScope,'failed',onError);}
+ });
+}
+
+function speakClip(text,{onStart,onEnd,onError,scope,clipId}={}){
+ stop();
+ const mine=sessionId,effScope=scope||'default';
+ if(!root.speechSynthesis||typeof root.SpeechSynthesisUtterance!=='function'){failSession(mine,effScope,'unavailable',onError);return false;}
+ activeKey=clipId?{scope:effScope,clipId}:null;
+ activeError=null;
+ let started=false,settled=false,failed=false;
+ const u=new root.SpeechSynthesisUtterance(text);
+ u.lang='en-US';
+ u.rate=0.9;
+ currentUtterance=u;
+ speechActive=true;
+ syncUI();
+ const wd=setTimeout(()=>{
+  if(mine!==sessionId||started||settled||root.speechSynthesis?.speaking)return;
+  settled=true;failed=true;
+  if(root.speechSynthesis){try{root.speechSynthesis.cancel();}catch(_){}}
+  failSession(mine,effScope,'timeout',onError);
+ },4500);
+ timers.push(wd);
+ u.onstart=()=>{if(mine!==sessionId||settled)return;started=true;clearTimeout(wd);onStart?.();};
+ u.onend=()=>{
+  if(mine!==sessionId||settled)return;
+  settled=true;clearTimeout(wd);speechActive=false;currentUtterance=null;activeKey=null;syncUI();onEnd?.();
+ };
+ u.onerror=()=>{
+  if(mine!==sessionId||settled)return;
+  settled=true;failed=true;clearTimeout(wd);failSession(mine,effScope,'failed',onError);
+ };
  try{
-  const u=new root.SpeechSynthesisUtterance(text);
-  u.lang='en-US';
-  u.rate=0.9;
-  u.onend=()=>{if(mine===token){onStopCallback=null;onEnd?.();}};
-  u.onerror=()=>{if(mine===token){onStopCallback=null;onError?.('failed');}};
-  onStart?.();
+  if(root.speechSynthesis.paused&&typeof root.speechSynthesis.resume==='function')root.speechSynthesis.resume();
   root.speechSynthesis.speak(u);
-  return true;
- }catch(_){onError?.('failed');return false;}
+  return !failed;
+ }catch(_){
+  settled=true;clearTimeout(wd);failSession(mine,effScope,'failed',onError);
+  return false;
+ }
 }
 
 function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
 
 function render(listening,box,api){
  if(!listening)return;
- const local=api.local();
- if(!local.listening||typeof local.listening!=='object')local.listening={transcript:{}};
- if(!local.listening.transcript||typeof local.listening.transcript!=='object')local.listening.transcript={};
- const state=local.listening,btn=root.PuzzleControls.button;
+ const scope=api?.scope||'default';
+ if(activeKey&&activeKey.scope!==scope)stop();
+ if(activeError&&activeError.scope!==scope)activeError=null;
+ const btn=root.PuzzleControls.button;
  const clips=Array.isArray(listening.clips)?listening.clips:[{id:'main',label:listening.label||'',kind:listening.kind||'speech',text:listening.text,tones:listening.tones}];
  const list=el('div',undefined,'listening-list');
  list.setAttribute('role','group');
  list.setAttribute('aria-label',listening.heading||'Audio clues');
-
- let playingId=null;
  const playButtons=new Map();
-
- function setPlaying(id){
-  playingId=id;
-  for(const [cid,b]of playButtons){
-   const active=cid===id;
-   b.textContent=active?'Stop':'Listen';
-   b.setAttribute('aria-pressed',String(active));
-   b.classList.toggle('is-playing',active);
-  }
- }
 
  for(const clip of clips){
   const item=el('div',undefined,'listening-item');
   item.dataset.listeningClip=clip.id;
   const row=el('div',undefined,'listening-row');
-
-  const playBtn=btn('Listen',()=>{
-   if(playingId===clip.id){stop();return;}
-   if(root.AdventureSpeech)root.AdventureSpeech.stop();
-   const fail=()=>{
-    setPlaying(null);
-    state.transcript[clip.id]=true;api.save();
-    transcriptBox.hidden=false;
-    toggleBtn.textContent=clip.kind==='tones'?'Hide sound pattern':'Hide transcript';
-    toggleBtn.setAttribute('aria-expanded','true');
-   };
-   const finish=()=>setPlaying(null);
-   setPlaying(clip.id);
-   onStopCallback=()=>setPlaying(null);
-   const ok=clip.kind==='tones'
-    ?playTones(clip.tones,{onEnd:finish,onError:fail})
-    :speakClip(clip.text,{onEnd:finish,onError:fail});
-   if(ok){setPlaying(clip.id);onStopCallback=()=>setPlaying(null);}
+  const playBtn=btn('',()=>{
+   if(clip.kind==='tones')playTones(clip.tones,{scope,clipId:clip.id});
+   else speakClip(clip.text,{scope,clipId:clip.id});
   },'secondary listening-play');
+  const icon=el('span','🔊','listening-icon');icon.setAttribute('aria-hidden','true');
+  playBtn.append(icon,el('span','Listen'));
   playBtn.dataset.listeningPlay=clip.id;
-  playBtn.setAttribute('aria-pressed','false');
-  if(clip.label)playBtn.setAttribute('aria-label',`Listen: ${clip.label}`);
+  playBtn.setAttribute('aria-label',clip.label?`Listen: ${clip.label}`:'Listen');
   playButtons.set(clip.id,playBtn);
-
-  const show=!!state.transcript[clip.id];
-  const toggleBtn=btn(show?(clip.kind==='tones'?'Hide sound pattern':'Hide transcript'):(clip.kind==='tones'?'Sound pattern':'Transcript'),()=>{
-   state.transcript[clip.id]=!state.transcript[clip.id];api.save();api.render();
-  },'text-button listening-transcript-toggle');
-  toggleBtn.dataset.listeningTranscript=clip.id;
-  toggleBtn.setAttribute('aria-expanded',String(show));
-
   if(clip.label)row.append(el('span',clip.label,'listening-clip-label'));
-  row.append(playBtn,toggleBtn);
+  row.append(playBtn);
   item.append(row);
-
-  const transcriptBox=el('div',undefined,'listening-transcript');
-  transcriptBox.hidden=!show;
-  if(clip.kind==='tones'){
-   const bars=el('div',undefined,'tone-pattern-fallback');
-   bars.setAttribute('aria-label','Visual sound pattern');
-   for(const t of clip.tones)bars.append(el('span',t,'tone-bar tone-bar-'+t.toLowerCase()));
-   transcriptBox.append(bars);
-  }else{
-   transcriptBox.append(el('p',clip.text));
-  }
-  item.append(transcriptBox);
   list.append(item);
  }
 
+ const errEl=el('p',undefined,'listening-error');
+ errEl.setAttribute('role','status');errEl.setAttribute('aria-live','polite');errEl.hidden=true;
+ list.append(errEl);
+ uiRegistry={scope,playButtons,errorEl:errEl};
  box.append(list);
+ syncUI();
 }
 
-const api={TONES,stop,previewTone,playTones,speakClip,render};
+function registerPreviews(buttonsMap,scope='default'){
+ previewRegistry={scope,buttons:buttonsMap};
+ syncUI();
+}
+
+function activeSession(){return activeKey?{...activeKey}:null;}
+
+const api={TONES,stop,previewTone,playTones,speakClip,render,registerPreviews,activeSession};
 if(typeof module!=='undefined')module.exports=api;else root.AdventureListening=api;
 })(typeof window!=='undefined'?window:globalThis);

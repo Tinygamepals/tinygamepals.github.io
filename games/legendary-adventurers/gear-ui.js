@@ -31,9 +31,7 @@ function render(p,box,api){
   const rotor=svg('g',{transform:`rotate(${(g.baseAngle*180/Math.PI).toFixed(2)})`},host);
   svg('path',{d:gearPath(g.teeth,g.rootRadius,g.outerRadius),fill:colors[i%colors.length],stroke:'#153541','stroke-width':2,'stroke-linejoin':'round'},rotor);
   svg('circle',{cx:0,cy:0,r:(g.rootRadius*0.38).toFixed(1),fill:'#f6faf7',stroke:'#153541','stroke-width':2},rotor);
-  // Visible reference marker on each gear
-  svg('circle',{cx:(g.rootRadius*0.68).toFixed(1),cy:0,r:5,fill:'#ffe066',stroke:'#153541','stroke-width':1.6},rotor);
-  svg('text',{x:g.cx.toFixed(1),y:(g.cy+g.outerRadius+18).toFixed(1),'text-anchor':'middle','font-size':13,'font-weight':'700',fill:'#153541'},art,`${g.label} (${g.teeth})`);
+  svg('text',{x:g.cx.toFixed(1),y:(g.cy+g.outerRadius+18).toFixed(1),'text-anchor':'middle','font-size':13,'font-weight':'700',fill:'#153541'},art,`${g.label} (${g.teeth} teeth)`);
   groups.push({g,rotor});
  });
  box.append(wrap);
@@ -60,21 +58,6 @@ function render(p,box,api){
   raf=requestAnimationFrame(frame);
  }
 
- const demoNote=el('p','Tap "Preview mesh" to see how touching gears turn in opposite directions.','gear-note');
- demoNote.setAttribute('role','status');
- const previewBtn=btn('Preview mesh',()=>{
-  if(running)return;
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(reduced){
-   demoNote.textContent=p.gears.map((g,i)=>`${g.label}: ${geom.gears[i].sign>0?'clockwise':'counterclockwise'}`).join(' · ');
-   return;
-  }
-  demoNote.textContent='Watching the teeth mesh…';
-  animateDelta(26,500,()=>{animateDelta(0,400,()=>{demoNote.textContent='Adjacent gears always turn in opposite directions.';});});
- },'secondary');
- previewBtn.dataset.gearAction='preview';
- box.append(previewBtn,demoNote);
-
  const form=el('form',undefined,'answer-form gear-form');
  const turnsLabel=el('label',`How many full turns does ${p.gears[p.targetIndex].label} make?`);
  const turnsInput=root.PuzzleControls.input({id:'gearTurns',mode:'numeric',value:s.turns,maxLength:4});
@@ -90,9 +73,10 @@ function render(p,box,api){
  }
 
  const checkBtn=btn('Check answer',()=>{
+  if(running)return;
   const state=api.local().gears;
   if(!G.validate(p,state)){api.check(state,'Check both the number of full turns and the turning direction.');return;}
-  animateDelta(360,900,()=>api.check(state));
+  animateDelta(360*p.driverTurns,1100,()=>api.check(state));
  },'primary');
  form.append(turnsLabel,turnsInput,dirLabel,dirGroup,checkBtn);
  form.addEventListener('submit',e=>{e.preventDefault();checkBtn.click();});

@@ -6,24 +6,25 @@ function art(rows,p,label,cls='image-art'){const s=document.createElementNS(NS,'
 function drawNoteMaster(parent,note){
  shape(parent,'rect',{x:6,y:6,width:228,height:228,rx:8,fill:'#fffdf4',stroke:'#c49a6c','stroke-width':4});
  shape(parent,'rect',{x:16,y:16,width:208,height:208,rx:4,fill:'none',stroke:'#e3c79b','stroke-width':2,'stroke-dasharray':'6 4'});
- for(let y=56;y<=186;y+=32)shape(parent,'line',{x1:22,y1:y,x2:218,y2:y,stroke:'#e8eef0','stroke-width':1.5});
- // Small decorative pencil crossing the bottom center seam
- shape(parent,'rect',{x:76,y:186,width:78,height:14,rx:2,fill:'#f2c14e',stroke:'#2c4650','stroke-width':2});
- shape(parent,'polygon',{points:'154,186 172,193 154,200',fill:'#f5dfc0',stroke:'#2c4650','stroke-width':2});
- shape(parent,'polygon',{points:'166,190.5 172,193 166,195.5',fill:'#2c4650'});
- shape(parent,'rect',{x:66,y:186,width:10,height:14,rx:2,fill:'#e38b8b',stroke:'#2c4650','stroke-width':2});
- // Crisp readable lettering crossing horizontal & vertical seams
- (note.lines||[]).forEach((line,i)=>{
+ const lines=note.lines||[],six=lines.length>=6;
+ for(let y=(six?54:56);y<=(six?214:186);y+=32)shape(parent,'line',{x1:22,y1:y,x2:218,y2:y,stroke:'#e8eef0','stroke-width':1.5});
+ if(!note.hidePencil){
+  shape(parent,'rect',{x:76,y:186,width:78,height:14,rx:2,fill:'#f2c14e',stroke:'#2c4650','stroke-width':2});
+  shape(parent,'polygon',{points:'154,186 172,193 154,200',fill:'#f5dfc0',stroke:'#2c4650','stroke-width':2});
+  shape(parent,'polygon',{points:'166,190.5 172,193 166,195.5',fill:'#2c4650'});
+  shape(parent,'rect',{x:66,y:186,width:10,height:14,rx:2,fill:'#e38b8b',stroke:'#2c4650','stroke-width':2});
+ }
+ lines.forEach((line,i)=>{
   const t=document.createElementNS(NS,'text');
-  t.setAttribute('x','120');t.setAttribute('y',String(54+i*32));
-  t.setAttribute('text-anchor','middle');t.setAttribute('font-size','20');t.setAttribute('font-weight','800');
+  t.setAttribute('x','120');t.setAttribute('y',String((six?46:54)+i*32));
+  t.setAttribute('text-anchor','middle');t.setAttribute('font-size',six?'19':'20');t.setAttribute('font-weight','800');
   t.setAttribute('font-family','system-ui, -apple-system, sans-serif');t.setAttribute('fill','#183d48');
   t.textContent=line;parent.append(t);
  });
 }
 let noteClipSeq=0;
 function notePieceSvg(piece,turn,note,label){
- const s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','0 0 120 120');s.setAttribute('role','img');s.setAttribute('aria-label',label);s.classList.add('image-art');
+ const s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','0 0 120 120');if(label){s.setAttribute('role','img');s.setAttribute('aria-label',label);}else s.setAttribute('aria-hidden','true');s.classList.add('image-art');
  const cid='nc-'+ ++noteClipSeq,defs=shape(s,'defs',{}),cp=shape(defs,'clipPath',{id:cid});shape(cp,'rect',{x:0,y:0,width:120,height:120});
  const outer=shape(s,'g',{'clip-path':`url(#${cid})`}),rot=shape(outer,'g',{transform:`rotate(${(turn%4+4)%4*90} 60 60)`}),shift=shape(rot,'g',{transform:`translate(${-piece.col*120} ${-piece.row*120})`});
  drawNoteMaster(shift,note);return s;
@@ -46,7 +47,23 @@ function noteFrameSvg(p,s,api,apply){
  }
  return frame;
 }
-function render(p,box,api){if(!['transparent-overlay','fragment-assembly'].includes(p.type))return false;const local=api.local();if(!I.validState(p,local.image))local.image=I.initial(p);const s=local.image,button=root.PuzzleControls.button,apply=a=>{if(api.solved)return;local.image=I.reduce(p,local.image,a);api.save();api.render();};
+function render(p,box,api){if(!['transparent-overlay','fragment-assembly','fragment-rotate'].includes(p.type))return false;const local=api.local();if(!I.validState(p,local.image))local.image=I.initial(p);const s=local.image,button=root.PuzzleControls.button,apply=(a,focusSel)=>{if(api.solved)return;local.image=I.reduce(p,local.image,a);api.save();api.render();if(focusSel)box.querySelector(focusSel)?.focus({preventScroll:true});};
+if(p.type==='fragment-rotate'){
+ const grid=el('div',undefined,'rotate-fragment-grid');grid.setAttribute('role','group');grid.setAttribute('aria-label','Torn paper scraps. Tap any scrap to rotate it clockwise.');
+ p.pieces.forEach((piece,idx)=>{
+  const turn=s.turns[piece.id]||0,b=button('',()=>apply({kind:'rotate-piece',id:piece.id},`[data-rotate-piece="${piece.id}"]`),'secondary rotate-fragment-card');
+  b.dataset.rotatePiece=piece.id;b.dataset.turn=String(turn);
+  b.setAttribute('aria-label',`Paper scrap ${idx+1}, turned ${turn*90} degrees. Tap to rotate clockwise.`);
+  b.append(notePieceSvg(piece,turn,piece.noteArt||p.noteArt,''));
+  grid.append(b);
+ });
+ box.append(grid);
+ if(p.question)box.append(el('p',p.question,'inspection-question'));
+ const choices=root.PuzzleControls.choices(p.responseOptions,{compact:true,label:q=>q.label,icon:q=>q.icon,select:q=>apply({kind:'answer',value:q.id}),selected:q=>s.text===q.id,decorate:(b,q)=>{b.dataset.imageAnswer=q.id;}});
+ const check=button('Check answer',()=>api.check(local.image),'primary');
+ box.append(choices,check);
+ return true;
+}
 if(api.solved&&!I.validate(p,s)){if(p.noteArt){const full=document.createElementNS(NS,'svg');full.setAttribute('viewBox','0 0 240 240');full.classList.add('assembly-art');full.style.maxWidth='360px';drawNoteMaster(full,p.noteArt);box.append(full,el('p','This chapter was already completed.','activity-instruction'));return true;}box.append(art(p.targetRows,p,'Completed picture','assembly-art'),el('p','This chapter was already completed.','activity-instruction'));return true;}
 box.append(el('p',p.type==='transparent-overlay'?'Choose a lens. Rotate it, then place it in the shared frame.':'Choose a fragment. Rotate it, then tap a section of the frame.','activity-instruction'));
 const palette=el('div',undefined,'image-palette');for(const piece of p.pieces){const b=button('',()=>apply({kind:'select',id:piece.id}),'secondary image-piece');b.dataset.imagePiece=piece.id;b.setAttribute('aria-label',piece.label);b.setAttribute('aria-pressed',String(s.tool===piece.id));b.append(p.noteArt?notePieceSvg(piece,s.turns[piece.id],p.noteArt,piece.label+' torn note piece'):art(I.rotate(piece.pixels,s.turns[piece.id]),p,piece.label+' partial markings'),el('span',piece.label));if(p.type==='transparent-overlay')b.append(el('small',s.placed.includes(piece.id)?'In frame':'','image-layer-status'));palette.append(b);}box.append(palette);

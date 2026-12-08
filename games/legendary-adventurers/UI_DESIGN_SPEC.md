@@ -84,5 +84,10 @@ Simplicity is a product requirement.
 - Maximize usable board width: use compact icon-only row-aligned endpoint indicators with accessible labels instead of wide text badges, place compact legends outside boards, and leave 24px visible separation before the action area.
 - Keep realistic units and quantities consistent across prose, cards, validation, and feedback; never reveal an optimum or computed answer when discovering it is the puzzle.
 - Enforce complete connected-diagram semantics (all reciprocal openings, designated external ports only, full active-tile coverage, no leaks, mixing, or misleading overlaps).
+- Use clean continuous colored lines alone for trail-following maps when sufficient; keep shared segments laterally separated and crossings independently traceable with subtle neutral halos.
+- Reuse a numbered read-only grid paired with a single direct numeric code input for secret-position puzzles, demonstrating the convention with one example code in the prompt rather than prose coordinate explanations.
+- Use direct tap-to-rotate cards without an assembly frame or multi-step placement controls when rotation alone is the reading aid.
+- Use concise, accurate visual choice cards with consistent dimensions and full accessible descriptions when comparing visual attributes (e.g., illustrated worksheets), and keep gear diagrams free of decorative non-functional markers while reusing lightweight post-answer animation.
+
 
 

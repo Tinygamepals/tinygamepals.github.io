@@ -30,7 +30,8 @@ test('Batch 4 catalog totals, IDs 44-46, chapter counts, attribution and save pr
  assert.equal(syrup.attribution,'Inspired by an original story by Shirley Qi.');
  assert.equal(syrup.scenes.length,6);
 
- assert.equal(hw.title,'The Homework That Ran Away');
+ assert.equal(hw.title,'My Homework Grew Wings!');
+ assert.equal(hw.version,2);
  assert.equal(hw.icon,'📚');
  assert.equal(hw.rating,'Adventurer');
  assert.equal(hw.attribution,'Inspired by an original story by Bella Qi.');
@@ -41,11 +42,14 @@ test('Batch 4 catalog totals, IDs 44-46, chapter counts, attribution and save pr
  for(const spoiler of ['dream','wakes','pillow','cat slept','was a dream'])assert(!preEnding.includes(spoiler),`spoiler leaked: ${spoiler}`);
  assert(hw.ending.toLowerCase().includes('it was a dream')&&hw.ending.toLowerCase().includes('pillow'));
 
- // Existing saves survive untouched when Batch 4 adventures are added
+ // Version 2 reset affects Adventure 46 while preserving unrelated saves
  const saved=Store.fresh();
  saved.adventures['27']={version:2,seed:'keep-27',currentScene:'clock-portal',completedScenes:['time-mystery'],puzzles:{}};
+ saved.adventures['46']={version:1,seed:'old-46',currentScene:'homework-note',completedScenes:['homework-footprints'],puzzles:{}};
  const norm=Store.normalize(saved);
  assert.deepEqual(norm.adventures['27'].completedScenes,['time-mystery']);
+ assert.equal(norm.adventures['46'].version,2);
+ assert.deepEqual(norm.adventures['46'].completedScenes,[]);
 });
 
 test('ID 44 Spy School — spoken clues match answers, tones use 330/550/880 Hz, variants stay valid',()=>{
@@ -254,8 +258,9 @@ test('ID 45 Maple Syrup — flour, rescue cart, battery subset, syrup barrels, i
 test('ID 46 Homework — footprints, fragment assembly, reverse route, gears, detective clues, bells',()=>{
  const hw=byId(46);
 
- // Ch 1: Footprint trails contiguous and unambiguous
+ // Ch 1: Footprint trails contiguous and unambiguous; secret code 52 (with trim)
  const fp=hw.scenes[0].puzzle;
+ assert.equal(fp.codeInput,true);
  for(const tr of fp.trails){
   for(let i=0;i<tr.points.length-1;i++){
    const [x1,y1]=tr.points[i],[x2,y2]=tr.points[i+1];
@@ -265,38 +270,53 @@ test('ID 46 Homework — footprints, fragment assembly, reverse route, gears, de
  const paper=fp.trails.find(t=>t.kind==='paper');
  assert.deepEqual(paper.points[0],[0,2]);
  assert.deepEqual(paper.points.at(-1),[4,1]);
- assert(E.validate(fp,[4,1]));
- assert(!E.validate(fp,[4,3]));
+ assert(E.validate(fp,'52'));
+ assert(E.validate(fp,' 52 '));
+ assert(!E.validate(fp,'54'));
+ assert(!hw.scenes[0].hints.join(' ').includes('52'));
+ assert(!fp.gridAria.includes('52'));
 
- // Ch 2: Fragment assembly reconstructs note and reveals Pencil
+ // Ch 2: Torn-note direct tap-to-rotate (4 genuine + 2 decoys, choice-only validation)
  const note=hw.scenes[1].puzzle;
+ assert.equal(note.type,'fragment-rotate');
+ assert.equal(note.pieces.length,6);
  assert(Img.definition(note));
- const assembled={version:1,turns:{p1:0,p2:0,p3:0,p4:0},placed:[],cells:['p1','p2','p3','p4'],tool:'',text:'pencil',history:[]};
- assert(Img.validate(note,assembled));
- assert(!Img.validate(note,{...assembled,text:'eraser'}));
+ for(const gid of ['p1','p2','p3','p4'])assert.notEqual(note.initialTurns[gid],0,'all 4 genuine quarters must start rotated');
+ const initNote=Img.initial(note);
+ const rotated=Img.reduce(note,initNote,{kind:'rotate-piece',id:'p1'});
+ assert.equal(rotated.turns.p1,(note.initialTurns.p1+1)%4);
+ assert(Img.validate(note,{...initNote,text:'pencil'}),'validates choice regardless of fragment rotations');
+ assert(!Img.validate(note,{...initNote,text:'ruler'}));
+ assert(!Img.validate(note,{...initNote,text:'scissors'}));
+ assert(!Img.validate(note,{...initNote,text:'crayon'}));
 
- // Ch 3: Reverse navigation forward simulation matches finish for base + variants
+ // Ch 3: Reverse navigation forward simulation from structured moves matches finish & codes for base + variants
  const rev=hw.scenes[2];
  const stepDelta={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
- const numWord={one:1,two:2,three:3};
- for(const p of [rev.puzzle,...rev.generator.variants]){
+ const expectedCodes=[['53','31'],['45','32'],['24','42']];
+ [rev.puzzle,...rev.generator.variants].forEach((p,idx)=>{
+  assert.equal(p.codeInput,true);
   let [x,y]=p.answer;
-  for(const line of p.steps){
-   const m=line.match(/(one|two|three) squares? (up|down|left|right)/i);
-   assert(m,`step parse failed: ${line}`);
-   const count=numWord[m[1].toLowerCase()],[dx,dy]=stepDelta[m[2].toLowerCase()];
-   for(let k=0;k<count;k++){x+=dx;y+=dy;assert(x>=0&&x<5&&y>=0&&y<5,'path must stay on 5x5 board');}
+  for(const mv of p.moves){
+   const [dx,dy]=stepDelta[mv.dir];
+   for(let k=0;k<mv.count;k++){x+=dx;y+=dy;assert(x>=0&&x<5&&y>=0&&y<5,'path must stay on 5x5 board');}
   }
   assert.deepEqual([x,y],p.finish);
-  assert(E.validate(p,p.answer));
- }
+  const finishCode=`${p.finish[0]+1}${p.finish[1]+1}`,startCode=`${p.answer[0]+1}${p.answer[1]+1}`;
+  assert.deepEqual([finishCode,startCode],expectedCodes[idx]);
+  assert(p.prompt.includes(finishCode));
+  assert(E.validate(p,startCode));
+  assert(!E.validate(p,finishCode));
+ });
 
- // Ch 4: Gear train arithmetic and interlocking geometry
+ // Ch 4: Gear train arithmetic (8, 6, 4 teeth; 3 turns CW -> 6 turns CW) and interlocking geometry
  const gears=hw.scenes[3].puzzle;
+ assert.deepEqual(gears.gears.map(g=>g.teeth),[8,6,4]);
+ assert.equal(gears.driverTurns,3);
  assert.deepEqual(Gear.expected(gears),{turns:6,direction:'clockwise'});
  assert(Gear.validate(gears,{version:1,turns:'6',direction:'clockwise',history:[]}));
  assert(!Gear.validate(gears,{version:1,turns:'6',direction:'counterclockwise',history:[]}));
- assert(!Gear.validate(gears,{version:1,turns:'7',direction:'clockwise',history:[]}));
+ assert(!Gear.validate(gears,{version:1,turns:'4',direction:'clockwise',history:[]}));
  const geom=Gear.geometry(gears,6.5);
  assert.equal(geom.gears[0].sign,1);
  assert.equal(geom.gears[1].sign,-1);
@@ -306,8 +326,15 @@ test('ID 46 Homework — footprints, fragment assembly, reverse route, gears, de
   assert(Math.abs(dist-(geom.gears[i].pitchRadius+geom.gears[i+1].pitchRadius))<1e-6,'adjacent gears must mesh at pitch circles');
  }
 
- // Ch 5: Homework investigation — every one of the 3 clues is strictly necessary
+ // Ch 5: Homework investigation — illustrated worksheet attributes match authored clues
  const det=hw.scenes[4].puzzle;
+ const opts=det.fields[0].options;
+ assert.deepEqual(opts.map(o=>[o.id,o.worksheetArt.subject,o.worksheetArt.sticker,o.worksheetArt.mark]),[
+  ['A','2 + 3 = ?','⭐','coffee'],
+  ['B','ABC','⭐','paw'],
+  ['C','2 + 3 = ?','🌙','paw'],
+  ['D','2 + 3 = ?','⭐','paw']
+ ]);
  const sheets=[
   {id:'A',subject:'math',sticker:'star',mark:'coffee'},
   {id:'B',subject:'spelling',sticker:'star',mark:'paw'},

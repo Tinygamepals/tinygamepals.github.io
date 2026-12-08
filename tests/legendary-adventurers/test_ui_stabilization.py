@@ -232,24 +232,24 @@ class UIStabilizationTests(unittest.TestCase):
         p.locator('[data-inspect="weather-manual"]').tap()
         expect(p.locator('.inspection-evidence h3')).to_contain_text('Weather machine manual')
 
-        # 6. Homework Footprints: 3 distinct trail colors and dash patterns
+        # 6. Homework Footprints: 3 continuous colored trails with crossing halos + single-line legend
         self.open_scene(46, 'homework-footprints')
         trails = p.evaluate(
             """() => {
-                const lines = [...document.querySelectorAll('.grid-select-svg line')];
+                const lines = [...document.querySelectorAll('.grid-code-svg polyline[data-trail]')];
                 return {
                     colors: new Set(lines.map(l => l.getAttribute('stroke'))).size,
-                    dashes: new Set(lines.map(l => l.getAttribute('stroke-dasharray'))).size
+                    dashed: lines.filter(l => l.getAttribute('stroke-dasharray')).length
                 };
             }"""
         )
         self.assertEqual(trails['colors'], 3)
-        self.assertEqual(trails['dashes'], 3)
+        self.assertEqual(trails['dashed'], 0)
 
-        # 7. Homework Worksheet Investigation: 4 structured cards
+        # 7. Homework Worksheet Investigation: 4 equal-sized illustrated worksheet cards in 2x2 grid
         self.open_scene(46, 'homework-investigation')
-        expect(p.locator('.inspection-choices.is-structured .inspection-choice-card')).to_have_count(4)
-        expect(p.locator('[data-evidence-choice="D"] .inspection-card-details li')).to_have_count(3)
+        expect(p.locator('.inspection-choices.is-visual .inspection-visual-card')).to_have_count(4)
+        expect(p.locator('[data-evidence-choice="D"] .worksheet-svg')).to_have_count(1)
 
     def test_shared_ui_consolidation(self):
         p = self.page

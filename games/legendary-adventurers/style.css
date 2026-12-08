@@ -444,10 +444,24 @@ html,body{touch-action:manipulation}
 .ordered-maze .maze-cell.is-trail{background:#e3f3ec}
 .compass-bar{margin:0 0 10px;padding:8px 12px;background:#eff7f5;border:1px solid #c5dcd7;border-radius:10px;font-size:.86rem;font-weight:700;color:#183d48;text-align:center}
 .grid-select-wrap{display:grid;gap:10px;justify-items:center;margin:0 0 12px}
+.grid-code-wrap{width:100%;margin:0;padding-bottom:12px}
 .grid-select-svg{width:100%;max-width:320px;height:auto;display:block;touch-action:manipulation}
-.trail-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;font-size:.84rem;color:#234650}
-.trail-chip{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid #cfe0da;border-radius:999px;padding:4px 10px}
-.trail-chip-icon{width:20px;height:16px}
+.grid-code-svg{max-width:none;width:100%}
+.trail-legend{display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:14px;font-size:.86rem;font-weight:700;color:var(--ink)}
+.trail-legend-item{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.trail-swatch{display:inline-block;width:22px;height:5px;border-radius:999px;flex:none}
+.move-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-width:300px;margin:0 auto}
+.move-card{display:flex;align-items:center;justify-content:center;gap:6px;background:#f5faf7;border:1.5px solid #c3d9d2;border-radius:10px;padding:8px 10px;min-height:44px}
+.move-arrow{font-size:1.2rem;line-height:1;color:var(--green);font-weight:800}
+.move-count{font-size:1.05rem;color:var(--ink)}
+.rotate-fragment-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;max-width:360px;margin:0 auto}
+.adventure-screen .adventure-challenge button.rotate-fragment-card{padding:6px;background:#fff;border:1.5px solid #c6dad5;border-radius:12px;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;aspect-ratio:1/1}
+.rotate-fragment-card .image-art{width:100%;height:100%;max-width:none;max-height:none;border:0;border-radius:8px}
+.inspection-choices.is-visual{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch}
+.adventure-screen .adventure-challenge button.inspection-visual-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px 8px;background:#fff;border:1.5px solid #c6dad5;border-radius:12px;min-width:0;height:100%}
+.adventure-screen .adventure-challenge button.inspection-visual-card::after{display:none!important}
+.worksheet-svg{display:block;width:100%;max-width:112px;height:auto}
+.inspection-visual-label{font-size:.96rem;font-weight:800;color:var(--ink)}
 .gear-stage{background:#f6faf7;border:1px solid #cfe0da;border-radius:14px;padding:12px;margin:0 0 10px;overflow-x:auto}
 .gear-svg{width:100%;max-width:420px;height:auto;display:block;margin:0 auto}
 .gear-note{margin:6px 0 12px;font-size:.88rem;color:#355962}

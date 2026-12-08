@@ -1,4 +1,6 @@
-(function(root){'use strict';const content=[
+(function(root){
+'use strict';
+const campaigns=[
  {
   "id": 1,
   "version": 2,
@@ -13,7 +15,7 @@
    {
     "id": "chest",
     "title": "Day 1: The mysterious island",
-    "story": "CRASH! A storm destroys your ship. You wake on a beach that isn't on any map. Your backpack is empty.\n\nWhat would your team do first? Investigate the shipwreck, explore the jungle, open the treasure chest, or build a shelter? Take a moment to vote or imagine your choice.\n\nAfter exploring the beach, you gather beside an ancient locked chest. A note on its lid gives three clues.",
+    "story": "CRASH! A storm destroys your ship. You wake on an island that isn’t on any map. Your backpack is empty.\n\nAfter exploring the beach, you find an ancient locked chest. A note on its lid gives three clues.",
     "after": "CLICK! Inside are a golden compass, three bottles of water and an ancient map with a red X at a cave.\n\nA monkey swoops down, snatches the compass and disappears into the jungle. “My shiny banana!”",
     "puzzle": {
      "type": "code",
@@ -85,34 +87,327 @@
    {
     "id": "shelter",
     "title": "The storm shelter",
-    "story": "You follow the monkey’s footprints until thunder rumbles. A storm is coming! You need a dry shelter before nightfall.\n\nThree spots are marked on the map. Choose one using all the clues.",
+    "story": "You follow the monkey’s footprints until thunder rumbles. A storm is coming!\n\nFour possible shelters are marked on an old map. An explorer’s notebook contains important information about tonight’s storm.",
     "after": "Your shelter survives the storm. The monkey creeps inside to stay dry. You share a little water, and he gives back the compass. His name is Mango.\n\nAt sunrise you find a note: “When the sun rises, the island will begin to sink. Find the three crystals before sunset.”\n\nThe compass points toward the red X.",
     "puzzle": {
      "type": "choice",
-     "prompt": "Where should you build your shelter? Choose high ground, a solid roof and no loose branch overhead.",
+     "prompt": "Choose the shelter that will keep you safe and dry tonight.",
+     "factClues": [
+      "Seawater will rise 3 meters above its usual level.",
+      "The wind will blow from the west. Rain will blow into west-facing entrances; east-facing entrances are protected.",
+      "You need a roof to stay dry."
+     ],
      "options": [
-      "Low beach — no roof, waves reach it",
-      "High rocky ledge — solid overhang, away from loose branches",
-      "High ground — a loose branch hangs directly above"
+      "A",
+      "B",
+      "C",
+      "D"
      ],
      "answers": [
-      "High rocky ledge — solid overhang, away from loose branches"
+      "D"
+     ],
+     "choiceCards": [
+      {
+       "value": "A",
+       "label": "A. Beach cave",
+       "illustration": "shelter",
+       "high": false,
+       "roof": true,
+       "facing": "east",
+       "details": [
+        "2 meters above usual sea level",
+        "Rock roof",
+        "Entrance faces east"
+       ]
+      },
+      {
+       "value": "B",
+       "label": "B. Mountain cave",
+       "illustration": "shelter",
+       "high": true,
+       "roof": true,
+       "facing": "west",
+       "details": [
+        "5 meters above usual sea level",
+        "Rock roof",
+        "Entrance faces west"
+       ]
+      },
+      {
+       "value": "C",
+       "label": "C. Forest clearing",
+       "illustration": "shelter",
+       "high": true,
+       "roof": false,
+       "facing": "east",
+       "details": [
+        "6 meters above usual sea level",
+        "No roof",
+        "Sheltered from wind"
+       ]
+      },
+      {
+       "value": "D",
+       "label": "D. Rocky hideout",
+       "illustration": "shelter",
+       "high": true,
+       "roof": true,
+       "facing": "east",
+       "details": [
+        "4 meters above usual sea level",
+        "Rock roof",
+        "Entrance faces east"
+       ]
+      }
      ],
      "fixed": true,
      "activityHints": [
-      "The waves will reach the low beach.",
-      "Look for high ground with a solid roof and no loose branches."
+      "Check one requirement from the notebook at a time.",
+      "Rule out any shelter that floods, has no roof, or faces into the wind."
      ]
     },
     "generator": {
-     "fixed": true
+     "fixed": true,
+     "variants": [
+      {
+       "type": "choice",
+       "prompt": "Choose the shelter that will keep you safe and dry tonight.",
+       "factClues": [
+        "Seawater will rise 4 meters above its usual level.",
+        "The wind will blow from the east. Rain will blow into east-facing entrances; west-facing entrances are protected.",
+        "You need a roof to stay dry."
+       ],
+       "options": [
+        "A",
+        "B",
+        "C",
+        "D"
+       ],
+       "answers": [
+        "B"
+       ],
+       "choiceCards": [
+        {
+         "value": "A",
+         "label": "A. Cliff ledge",
+         "illustration": "shelter",
+         "high": true,
+         "roof": false,
+         "facing": "west",
+         "details": [
+          "7 meters above usual sea level",
+          "No roof",
+          "Sheltered from wind"
+         ]
+        },
+        {
+         "value": "B",
+         "label": "B. Stone hollow",
+         "illustration": "shelter",
+         "high": true,
+         "roof": true,
+         "facing": "west",
+         "details": [
+          "6 meters above usual sea level",
+          "Rock roof",
+          "Entrance faces west"
+         ]
+        },
+        {
+         "value": "C",
+         "label": "C. Tide cave",
+         "illustration": "shelter",
+         "high": false,
+         "roof": true,
+         "facing": "west",
+         "details": [
+          "3 meters above usual sea level",
+          "Rock roof",
+          "Entrance faces west"
+         ]
+        },
+        {
+         "value": "D",
+         "label": "D. Ridge den",
+         "illustration": "shelter",
+         "high": true,
+         "roof": true,
+         "facing": "east",
+         "details": [
+          "5 meters above usual sea level",
+          "Rock roof",
+          "Entrance faces east"
+         ]
+        }
+       ],
+       "fixed": true,
+       "activityHints": [
+        "Check one requirement from the notebook at a time.",
+        "Rule out any shelter that floods, has no roof, or faces into the wind."
+       ]
+      },
+      {
+       "type": "choice",
+       "prompt": "Choose the shelter that will keep you safe and dry tonight.",
+       "factClues": [
+        "Seawater will rise 2 meters above its usual level.",
+        "The wind will blow from the west. Rain will blow into west-facing entrances; east-facing entrances are protected.",
+        "You need a roof to stay dry."
+       ],
+       "options": [
+        "A",
+        "B",
+        "C",
+        "D"
+       ],
+       "answers": [
+        "C"
+       ],
+       "choiceCards": [
+        {
+         "value": "A",
+         "label": "A. Driftwood cove",
+         "illustration": "shelter",
+         "high": false,
+         "roof": true,
+         "facing": "east",
+         "details": [
+          "1 meters above usual sea level",
+          "Rock roof",
+          "Entrance faces east"
+         ]
+        },
+        {
+         "value": "B",
+         "label": "B. Pine glade",
+         "illustration": "shelter",
+         "high": true,
+         "roof": false,
+         "facing": "east",
+         "details": [
+          "5 meters above usual sea level",
+          "No roof",
+          "Sheltered from wind"
+         ]
+        },
+        {
+         "value": "C",
+         "label": "C. Granite nook",
+         "illustration": "shelter",
+         "high": true,
+         "roof": true,
+         "facing": "east",
+         "details": [
+          "4 meters above usual sea level",
+          "Rock roof",
+          "Entrance faces east"
+         ]
+        },
+        {
+         "value": "D",
+         "label": "D. Windy cavern",
+         "illustration": "shelter",
+         "high": true,
+         "roof": true,
+         "facing": "west",
+         "details": [
+          "6 meters above usual sea level",
+          "Rock roof",
+          "Entrance faces west"
+         ]
+        }
+       ],
+       "fixed": true,
+       "activityHints": [
+        "Check one requirement from the notebook at a time.",
+        "Rule out any shelter that floods, has no roof, or faces into the wind."
+       ]
+      },
+      {
+       "type": "choice",
+       "prompt": "Choose the shelter that will keep you safe and dry tonight.",
+       "factClues": [
+        "Seawater will rise 5 meters above its usual level.",
+        "The wind will blow from the east. Rain will blow into east-facing entrances; west-facing entrances are protected.",
+        "You need a roof to stay dry."
+       ],
+       "options": [
+        "A",
+        "B",
+        "C",
+        "D"
+       ],
+       "answers": [
+        "A"
+       ],
+       "choiceCards": [
+        {
+         "value": "A",
+         "label": "A. High alcove",
+         "illustration": "shelter",
+         "high": true,
+         "roof": true,
+         "facing": "west",
+         "details": [
+          "7 meters above usual sea level",
+          "Rock roof",
+          "Entrance faces west"
+         ]
+        },
+        {
+         "value": "B",
+         "label": "B. Sea grotto",
+         "illustration": "shelter",
+         "high": false,
+         "roof": true,
+         "facing": "west",
+         "details": [
+          "4 meters above usual sea level",
+          "Rock roof",
+          "Entrance faces west"
+         ]
+        },
+        {
+         "value": "C",
+         "label": "C. Sunrise cave",
+         "illustration": "shelter",
+         "high": true,
+         "roof": true,
+         "facing": "east",
+         "details": [
+          "8 meters above usual sea level",
+          "Rock roof",
+          "Entrance faces east"
+         ]
+        },
+        {
+         "value": "D",
+         "label": "D. Meadow overlook",
+         "illustration": "shelter",
+         "high": true,
+         "roof": false,
+         "facing": "west",
+         "details": [
+          "9 meters above usual sea level",
+          "No roof",
+          "Sheltered from wind"
+         ]
+        }
+       ],
+       "fixed": true,
+       "activityHints": [
+        "Check one requirement from the notebook at a time.",
+        "Rule out any shelter that floods, has no roof, or faces into the wind."
+       ]
+      }
+     ]
     },
-    "stateVersion": 1
+    "stateVersion": 2
    },
    {
     "id": "pattern",
     "title": "The blue crystal",
-    "story": "Inside the cave, five glowing stepping-stones lead to a blue crystal. The last stone is blank. Far below, you hear water rushing into the cave.\n\n“My tail is not a calculator!” says Mango.",
+    "story": "Inside the cave, six glowing stepping-stones lead to a blue crystal: five numbered stones and one blank stone. Far below, you hear water rushing into the cave.\n\n“My tail is not a calculator!” says Mango.",
     "after": "The missing number glows on the last stone. You collect the blue crystal and hurry out of the cave. A trail of fruit symbols leads to an enchanted orchard.",
     "puzzle": {
      "type": "number",
@@ -122,6 +417,14 @@
      "activityHints": [
       "Find the difference between each pair of neighboring numbers.",
       "The jumps are 4, 6, 8, 10. What should the next jump be?"
+     ],
+     "steppingStones": [
+      2,
+      6,
+      12,
+      20,
+      30,
+      "?"
      ]
     },
     "generator": {
@@ -135,6 +438,14 @@
        "activityHints": [
         "Find the difference between each pair of neighboring numbers.",
         "The jumps are 3, 5, 7, 9. What should the next jump be?"
+       ],
+       "steppingStones": [
+        3,
+        6,
+        11,
+        18,
+        27,
+        "?"
        ]
       },
       {
@@ -145,6 +456,14 @@
        "activityHints": [
         "Find the difference between each pair of neighboring numbers.",
         "The jumps are 5, 7, 9, 11. What should the next jump be?"
+       ],
+       "steppingStones": [
+        1,
+        6,
+        13,
+        22,
+        33,
+        "?"
        ]
       },
       {
@@ -155,6 +474,14 @@
        "activityHints": [
         "Find the difference between each pair of neighboring numbers.",
         "The jumps are 4, 6, 8, 10. What should the next jump be?"
+       ],
+       "steppingStones": [
+        4,
+        8,
+        14,
+        22,
+        32,
+        "?"
        ]
       }
      ]
@@ -170,16 +497,28 @@
      "type": "number",
      "prompt": "Use the fruit values to solve 🍎 + 🍌 × 🍐.",
      "answer": 26,
-     "factClues": [
-      "🍎 Apple = 6",
-      "🍌 Banana = 4",
-      "🍐 Pear = 5"
-     ],
      "fixed": true,
      "activityHints": [
       "Replace each fruit with its number.",
       "Multiply the banana and pear values before adding the apple."
-     ]
+     ],
+     "visualEquation": {
+      "legend": [
+       {
+        "icon": "🍎",
+        "label": "Apple = 6"
+       },
+       {
+        "icon": "🍌",
+        "label": "Banana = 4"
+       },
+       {
+        "icon": "🍐",
+        "label": "Pear = 5"
+       }
+      ],
+      "expression": "🍎 + 🍌 × 🍐 = ?"
+     }
     },
     "generator": {
      "fixed": true,
@@ -188,61 +527,109 @@
        "type": "number",
        "prompt": "Use the fruit values to solve 🍎 + 🍌 × 🍐.",
        "answer": 17,
-       "factClues": [
-        "🍎 Apple = 3",
-        "🍌 Banana = 2",
-        "🍐 Pear = 7"
-       ],
        "fixed": true,
        "activityHints": [
         "Replace each fruit with its number.",
         "Multiply the banana and pear values before adding the apple."
-       ]
+       ],
+       "visualEquation": {
+        "legend": [
+         {
+          "icon": "🍎",
+          "label": "Apple = 3"
+         },
+         {
+          "icon": "🍌",
+          "label": "Banana = 2"
+         },
+         {
+          "icon": "🍐",
+          "label": "Pear = 7"
+         }
+        ],
+        "expression": "🍎 + 🍌 × 🍐 = ?"
+       }
       },
       {
        "type": "number",
        "prompt": "Use the fruit values to solve 🍎 + 🍌 × 🍐.",
        "answer": 23,
-       "factClues": [
-        "🍎 Apple = 5",
-        "🍌 Banana = 3",
-        "🍐 Pear = 6"
-       ],
        "fixed": true,
        "activityHints": [
         "Replace each fruit with its number.",
         "Multiply the banana and pear values before adding the apple."
-       ]
+       ],
+       "visualEquation": {
+        "legend": [
+         {
+          "icon": "🍎",
+          "label": "Apple = 5"
+         },
+         {
+          "icon": "🍌",
+          "label": "Banana = 3"
+         },
+         {
+          "icon": "🍐",
+          "label": "Pear = 6"
+         }
+        ],
+        "expression": "🍎 + 🍌 × 🍐 = ?"
+       }
       },
       {
        "type": "number",
        "prompt": "Use the fruit values to solve 🍎 + 🍌 × 🍐.",
        "answer": 24,
-       "factClues": [
-        "🍎 Apple = 4",
-        "🍌 Banana = 5",
-        "🍐 Pear = 4"
-       ],
        "fixed": true,
        "activityHints": [
         "Replace each fruit with its number.",
         "Multiply the banana and pear values before adding the apple."
-       ]
+       ],
+       "visualEquation": {
+        "legend": [
+         {
+          "icon": "🍎",
+          "label": "Apple = 4"
+         },
+         {
+          "icon": "🍌",
+          "label": "Banana = 5"
+         },
+         {
+          "icon": "🍐",
+          "label": "Pear = 4"
+         }
+        ],
+        "expression": "🍎 + 🍌 × 🍐 = ?"
+       }
       },
       {
        "type": "number",
        "prompt": "Use the fruit values to solve 🍎 + 🍌 × 🍐.",
        "answer": 22,
-       "factClues": [
-        "🍎 Apple = 7",
-        "🍌 Banana = 3",
-        "🍐 Pear = 5"
-       ],
        "fixed": true,
        "activityHints": [
         "Replace each fruit with its number.",
         "Multiply the banana and pear values before adding the apple."
-       ]
+       ],
+       "visualEquation": {
+        "legend": [
+         {
+          "icon": "🍎",
+          "label": "Apple = 7"
+         },
+         {
+          "icon": "🍌",
+          "label": "Banana = 3"
+         },
+         {
+          "icon": "🍐",
+          "label": "Pear = 5"
+         }
+        ],
+        "expression": "🍎 + 🍌 × 🍐 = ?"
+       }
       }
      ]
     },
@@ -981,12 +1368,33 @@
      "factClues": [
       "☀️ SUN comes immediately before 🌙 MOON.",
       "⭐ STAR comes before ☀️ SUN.",
-      "☁️ CLOUD is last.",
-      "Symbol numbers: 🌙 MOON = 7, ⭐ STAR = 3, ☀️ SUN = 9, ☁️ CLOUD = 2."
+      "☁️ CLOUD is last."
      ],
      "activityHints": [
       "Treat SUN and MOON as a pair. CLOUD is already fixed at the end.",
       "Place STAR before the pair, then read the matching numbers."
+     ],
+     "symbolCards": [
+      {
+       "symbol": "🌙",
+       "name": "Moon",
+       "digit": "7"
+      },
+      {
+       "symbol": "⭐",
+       "name": "Star",
+       "digit": "3"
+      },
+      {
+       "symbol": "☀️",
+       "name": "Sun",
+       "digit": "9"
+      },
+      {
+       "symbol": "☁️",
+       "name": "Cloud",
+       "digit": "2"
+      }
      ]
     },
     "generator": {
@@ -1000,12 +1408,33 @@
        "factClues": [
         "☀️ SUN comes immediately before 🌙 MOON.",
         "⭐ STAR comes before ☀️ SUN.",
-        "☁️ CLOUD is last.",
-        "Symbol numbers: 🌙 MOON = 1, ⭐ STAR = 4, ☀️ SUN = 8, ☁️ CLOUD = 6."
+        "☁️ CLOUD is last."
        ],
        "activityHints": [
         "Treat SUN and MOON as a pair. CLOUD is already fixed at the end.",
         "Place STAR before the pair, then read the matching numbers."
+       ],
+       "symbolCards": [
+        {
+         "symbol": "🌙",
+         "name": "Moon",
+         "digit": "1"
+        },
+        {
+         "symbol": "⭐",
+         "name": "Star",
+         "digit": "4"
+        },
+        {
+         "symbol": "☀️",
+         "name": "Sun",
+         "digit": "8"
+        },
+        {
+         "symbol": "☁️",
+         "name": "Cloud",
+         "digit": "6"
+        }
        ]
       },
       {
@@ -1016,12 +1445,33 @@
        "factClues": [
         "☀️ SUN comes immediately before 🌙 MOON.",
         "⭐ STAR comes before ☀️ SUN.",
-        "☁️ CLOUD is last.",
-        "Symbol numbers: 🌙 MOON = 9, ⭐ STAR = 2, ☀️ SUN = 5, ☁️ CLOUD = 3."
+        "☁️ CLOUD is last."
        ],
        "activityHints": [
         "Treat SUN and MOON as a pair. CLOUD is already fixed at the end.",
         "Place STAR before the pair, then read the matching numbers."
+       ],
+       "symbolCards": [
+        {
+         "symbol": "🌙",
+         "name": "Moon",
+         "digit": "9"
+        },
+        {
+         "symbol": "⭐",
+         "name": "Star",
+         "digit": "2"
+        },
+        {
+         "symbol": "☀️",
+         "name": "Sun",
+         "digit": "5"
+        },
+        {
+         "symbol": "☁️",
+         "name": "Cloud",
+         "digit": "3"
+        }
        ]
       },
       {
@@ -1032,12 +1482,33 @@
        "factClues": [
         "☀️ SUN comes immediately before 🌙 MOON.",
         "⭐ STAR comes before ☀️ SUN.",
-        "☁️ CLOUD is last.",
-        "Symbol numbers: 🌙 MOON = 8, ⭐ STAR = 6, ☀️ SUN = 1, ☁️ CLOUD = 4."
+        "☁️ CLOUD is last."
        ],
        "activityHints": [
         "Treat SUN and MOON as a pair. CLOUD is already fixed at the end.",
         "Place STAR before the pair, then read the matching numbers."
+       ],
+       "symbolCards": [
+        {
+         "symbol": "🌙",
+         "name": "Moon",
+         "digit": "8"
+        },
+        {
+         "symbol": "⭐",
+         "name": "Star",
+         "digit": "6"
+        },
+        {
+         "symbol": "☀️",
+         "name": "Sun",
+         "digit": "1"
+        },
+        {
+         "symbol": "☁️",
+         "name": "Cloud",
+         "digit": "4"
+        }
        ]
       },
       {
@@ -1048,12 +1519,33 @@
        "factClues": [
         "☀️ SUN comes immediately before 🌙 MOON.",
         "⭐ STAR comes before ☀️ SUN.",
-        "☁️ CLOUD is last.",
-        "Symbol numbers: 🌙 MOON = 2, ⭐ STAR = 7, ☀️ SUN = 3, ☁️ CLOUD = 5."
+        "☁️ CLOUD is last."
        ],
        "activityHints": [
         "Treat SUN and MOON as a pair. CLOUD is already fixed at the end.",
         "Place STAR before the pair, then read the matching numbers."
+       ],
+       "symbolCards": [
+        {
+         "symbol": "🌙",
+         "name": "Moon",
+         "digit": "2"
+        },
+        {
+         "symbol": "⭐",
+         "name": "Star",
+         "digit": "7"
+        },
+        {
+         "symbol": "☀️",
+         "name": "Sun",
+         "digit": "3"
+        },
+        {
+         "symbol": "☁️",
+         "name": "Cloud",
+         "digit": "5"
+        }
        ]
       }
      ]
@@ -1067,7 +1559,7 @@
     "after": "The cage opens! Oliver hands you the Silver Key and does a happy loop. Together you enter a hallway with three golden chests.",
     "puzzle": {
      "type": "memory",
-     "prompt": "Study all 8 objects in order. Try remembering them in about 20 seconds, or take longer if you need. Hide them, then tap them in the same order. You can look again anytime.",
+     "prompt": "Study all 8 objects in order. Hide them, then tap the cards in the same order. You can look again anytime.",
      "items": [
       "key",
       "moon",
@@ -1109,7 +1601,7 @@
      "variants": [
       {
        "type": "memory",
-       "prompt": "Study all 8 objects in order. Try remembering them in about 20 seconds, or take longer if you need. Hide them, then tap them in the same order. You can look again anytime.",
+       "prompt": "Study all 8 objects in order. Hide them, then tap the cards in the same order. You can look again anytime.",
        "items": [
         "bell",
         "moon",
@@ -1148,7 +1640,7 @@
       },
       {
        "type": "memory",
-       "prompt": "Study all 8 objects in order. Try remembering them in about 20 seconds, or take longer if you need. Hide them, then tap them in the same order. You can look again anytime.",
+       "prompt": "Study all 8 objects in order. Hide them, then tap the cards in the same order. You can look again anytime.",
        "items": [
         "bell",
         "hat",
@@ -1187,7 +1679,7 @@
       },
       {
        "type": "memory",
-       "prompt": "Study all 8 objects in order. Try remembering them in about 20 seconds, or take longer if you need. Hide them, then tap them in the same order. You can look again anytime.",
+       "prompt": "Study all 8 objects in order. Hide them, then tap the cards in the same order. You can look again anytime.",
        "items": [
         "star",
         "hat",
@@ -1226,7 +1718,7 @@
       },
       {
        "type": "memory",
-       "prompt": "Study all 8 objects in order. Try remembering them in about 20 seconds, or take longer if you need. Hide them, then tap them in the same order. You can look again anytime.",
+       "prompt": "Study all 8 objects in order. Hide them, then tap the cards in the same order. You can look again anytime.",
        "items": [
         "book",
         "moon",
@@ -1265,7 +1757,7 @@
       },
       {
        "type": "memory",
-       "prompt": "Study all 8 objects in order. Try remembering them in about 20 seconds, or take longer if you need. Hide them, then tap them in the same order. You can look again anytime.",
+       "prompt": "Study all 8 objects in order. Hide them, then tap the cards in the same order. You can look again anytime.",
        "items": [
         "moon",
         "bell",
@@ -1313,7 +1805,7 @@
     "after": "Chest A opens. You have the Gold Key!\n\nA mirror at the end of the hall ripples. A mysterious ghost steps out of it.",
     "puzzle": {
      "type": "choice",
-     "prompt": "Which chest contains the gold key?",
+     "prompt": "Exactly one chest message is true. Which chest contains the gold key?",
      "options": [
       "Chest A",
       "Chest B",
@@ -1322,12 +1814,25 @@
      "answers": [
       "Chest A"
      ],
-     "illustration": "chests",
-     "factClues": [
-      "Chest A: The key is in B or C.",
-      "Chest B: The key is in A or B.",
-      "Chest C: The key is in C.",
-      "Exactly one message is true."
+     "choiceCards": [
+      {
+       "value": "Chest A",
+       "label": "Chest A",
+       "illustration": "chest",
+       "quote": "“The key is in B or C.”"
+      },
+      {
+       "value": "Chest B",
+       "label": "Chest B",
+       "illustration": "chest",
+       "quote": "“The key is in A or B.”"
+      },
+      {
+       "value": "Chest C",
+       "label": "Chest C",
+       "illustration": "chest",
+       "quote": "“The key is in C.”"
+      }
      ],
      "fixed": true,
      "activityHints": [
@@ -1343,7 +1848,7 @@
    {
     "id": "friend",
     "title": "The ghost in the mirror",
-    "story": "A mysterious ghost steps out of the mirror. “I will give you the Crystal Key if you leave Oliver behind.”\n\nOliver lowers his head. “You could go home now. I would understand.”",
+    "story": "A mysterious ghost steps out of the mirror. “I will give you the Crystal Key if you leave Oliver behind.”\n\nOliver lowers his head. “You could take the key and leave me here. I would understand.”",
     "after": "“You’re coming with us!” you tell Oliver. The ghost smiles and reveals herself as the sad queen—Oliver’s mother!\n\nShe gives you the Crystal Key. You have all four keys. Together they open the rooms of the wisdom, unity and courage stones.",
     "puzzle": {
      "type": "choice",
@@ -1359,7 +1864,10 @@
      "activityHints": [
       "Remember how Oliver helped you.",
       "Can you complete the quest without leaving anyone behind?"
-     ]
+     ],
+     "wrongFeedback": {
+      "Leave Oliver behind": "Oliver lowers his eyes quietly. After everything you have been through together, leaving your friend behind doesn’t feel right. You can still choose to bring him with you."
+     }
     },
     "generator": {
      "fixed": true
@@ -1434,23 +1942,56 @@
     "story": "A stone glows when your team works together without speaking. Three shapes appear on the wall. Oliver tries to make a triangle, but his ghostly elbows float through each other.",
     "after": "The unity stone glows brightly. Two stones are yours. A door creaks open to reveal three mysterious passages.",
     "puzzle": {
-     "type": "physical",
-     "prompt": "Silently make these three shapes together. Try every shape.",
-     "tasks": [
-      "Make a triangle together using hands, bodies or a drawing.",
-      "Make a star together.",
-      "Make a heart together. Solo? Draw or act out all three shapes without speaking."
-     ],
+     "type": "performance",
+     "prompt": "Make your team’s silent shape without speaking.",
+     "instruction": "Make this shape without speaking, using your hands, body or a drawing. If you’re playing with someone else, work together!",
+     "target": {
+      "icon": "🔺",
+      "label": "Triangle"
+     },
+     "secret": false,
      "fixed": true,
      "activityHints": [
-      "Try pointing or using your hands to show your idea.",
-      "Draw the shape if standing or stretching is uncomfortable."
+      "Use your hands, arms or a quick drawing to show the shape without talking.",
+      "Simple seated gestures count too."
      ]
     },
     "generator": {
-     "fixed": true
+     "fixed": true,
+     "variants": [
+      {
+       "type": "performance",
+       "prompt": "Make your team’s silent shape without speaking.",
+       "instruction": "Make this shape without speaking, using your hands, body or a drawing. If you’re playing with someone else, work together!",
+       "target": {
+        "icon": "⭐",
+        "label": "Star"
+       },
+       "secret": false,
+       "fixed": true,
+       "activityHints": [
+        "Use your hands, arms or a quick drawing to show the shape without talking.",
+        "Simple seated gestures count too."
+       ]
+      },
+      {
+       "type": "performance",
+       "prompt": "Make your team’s silent shape without speaking.",
+       "instruction": "Make this shape without speaking, using your hands, body or a drawing. If you’re playing with someone else, work together!",
+       "target": {
+        "icon": "❤️",
+        "label": "Heart"
+       },
+       "secret": false,
+       "fixed": true,
+       "activityHints": [
+        "Use your hands, arms or a quick drawing to show the shape without talking.",
+        "Simple seated gestures count too."
+       ]
+      }
+     ]
     },
-    "stateVersion": 1
+    "stateVersion": 2
    },
    {
     "id": "courage",
@@ -1468,10 +2009,61 @@
      "answers": [
       "Door C"
      ],
-     "factClues": [
-      "Door A: Clock → Bell → Gargoyle.",
-      "Door B: Bell → Clock → Tower.",
-      "Door C: Clock → Bell → Tower."
+     "choiceCards": [
+      {
+       "value": "Door A",
+       "label": "Door A",
+       "route": [
+        {
+         "icon": "🕰️",
+         "label": "Clock"
+        },
+        {
+         "icon": "🔔",
+         "label": "Bell"
+        },
+        {
+         "icon": "🗿",
+         "label": "Gargoyle"
+        }
+       ]
+      },
+      {
+       "value": "Door B",
+       "label": "Door B",
+       "route": [
+        {
+         "icon": "🔔",
+         "label": "Bell"
+        },
+        {
+         "icon": "🕰️",
+         "label": "Clock"
+        },
+        {
+         "icon": "🗼",
+         "label": "Tower"
+        }
+       ]
+      },
+      {
+       "value": "Door C",
+       "label": "Door C",
+       "route": [
+        {
+         "icon": "🕰️",
+         "label": "Clock"
+        },
+        {
+         "icon": "🔔",
+         "label": "Bell"
+        },
+        {
+         "icon": "🗼",
+         "label": "Tower"
+        }
+       ]
+      }
      ],
      "fixed": true,
      "activityHints": [
@@ -2857,7 +3449,7 @@
   "icon": "🍭",
   "color": "#be557c",
   "guide": "Peppermint Pip",
-  "ending": "The rainbow carries you to Princess Sugar. The last lock melts and she steps free! The twelve cookie villagers rush to the palace to celebrate.\n\nThe Chocolate King laughs for the first time in ages. His crown shines, and the curse breaks completely.\n\nProfessor Sourpants tries one last sour spell. POP! He turns into a grumpy little lemon.\n\n“I'm not sour!” he squeaks. “I'm just VERY disappointed!”\n\nLEGENDARY VICTORY — all six magical candies found, Princess Sugar and all twelve cookie villagers safe.",
+  "ending": "The rainbow carries you to Princess Sugar. The last lock melts and she steps free! The twelve cookie villagers rush to the palace to celebrate.\n\nThe Chocolate King laughs again. His crown shines, and the curse breaks completely.\n\nProfessor Sourpants tries one last sour spell. POP! He turns into a grumpy little lemon.\n\n“I'm not sour!” he squeaks. “I'm just VERY disappointed!”\n\nLEGENDARY VICTORY — all six magical candies found, Princess Sugar and all twelve cookie villagers safe.",
   "scenes": [
    {
     "id": "candies",
@@ -2924,11 +3516,11 @@
    {
     "id": "memory",
     "title": "The royal pantry",
-    "story": "The pantry door will open only for someone who remembers its twelve labels. Pip finds a shelf of jars. “Please don't eat the clues!”",
+    "story": "The pantry door will open only for someone who remembers its ten labels. Pip finds a shelf of jars. “Please don't eat the clues!”",
     "after": "The pantry opens! Two more Rainbow Candies—a blue mint and a green jelly—are hidden behind the jars.\n\n3 of 6 Rainbow Candies found. Pip spots a diary with its pages mixed up.",
     "puzzle": {
      "type": "memory",
-     "prompt": "Study all 12 objects in order. Hide them, then tap the cards in the same order. You can look again whenever you need to.",
+     "prompt": "Study all 10 objects in order. Hide them, then tap the cards in the same order. You can look again whenever you need to.",
      "items": [
       "apple",
       "cake",
@@ -2939,9 +3531,7 @@
       "lime",
       "jam",
       "fig",
-      "nut",
-      "tea",
-      "pie"
+      "nut"
      ],
      "answer": [
       "apple",
@@ -2953,23 +3543,19 @@
       "lime",
       "jam",
       "fig",
-      "nut",
-      "tea",
-      "pie"
+      "nut"
      ],
      "options": [
       "apple",
-      "cake",
-      "pear",
-      "mint",
-      "plum",
       "bun",
-      "lime",
-      "jam",
+      "cake",
       "fig",
+      "jam",
+      "lime",
+      "mint",
       "nut",
-      "tea",
-      "pie"
+      "pear",
+      "plum"
      ],
      "fixed": true,
      "activityHints": [
@@ -2982,7 +3568,7 @@
      "variants": [
       {
        "type": "memory",
-       "prompt": "Study all 12 objects in order. Hide them, then tap the cards in the same order. You can look again whenever you need to.",
+       "prompt": "Study all 10 objects in order. Hide them, then tap the cards in the same order. You can look again whenever you need to.",
        "items": [
         "tea",
         "mint",
@@ -2993,9 +3579,7 @@
         "cake",
         "nut",
         "bun",
-        "plum",
-        "lime",
-        "fig"
+        "plum"
        ],
        "answer": [
         "tea",
@@ -3007,23 +3591,19 @@
         "cake",
         "nut",
         "bun",
-        "plum",
-        "lime",
-        "fig"
+        "plum"
        ],
        "options": [
         "apple",
-        "cake",
-        "pear",
-        "mint",
-        "plum",
         "bun",
-        "lime",
+        "cake",
         "jam",
-        "fig",
+        "mint",
         "nut",
-        "tea",
-        "pie"
+        "pear",
+        "pie",
+        "plum",
+        "tea"
        ],
        "fixed": true,
        "activityHints": [
@@ -3033,7 +3613,7 @@
       },
       {
        "type": "memory",
-       "prompt": "Study all 12 objects in order. Hide them, then tap the cards in the same order. You can look again whenever you need to.",
+       "prompt": "Study all 10 objects in order. Hide them, then tap the cards in the same order. You can look again whenever you need to.",
        "items": [
         "jam",
         "nut",
@@ -3044,190 +3624,166 @@
         "pie",
         "tea",
         "plum",
-        "bun",
-        "cake",
-        "fig"
-       ],
-       "answer": [
-        "jam",
-        "nut",
-        "apple",
-        "lime",
-        "mint",
-        "pear",
-        "pie",
-        "tea",
-        "plum",
-        "bun",
-        "cake",
-        "fig"
-       ],
-       "options": [
-        "apple",
-        "cake",
-        "pear",
-        "mint",
-        "plum",
-        "bun",
-        "lime",
-        "jam",
-        "fig",
-        "nut",
-        "tea",
-        "pie"
-       ],
-       "fixed": true,
-       "activityHints": [
-        "Make little groups of three or four objects in your mind.",
-        "Picture the objects together in a silly story, then try again."
-       ]
-      },
-      {
-       "type": "memory",
-       "prompt": "Study all 12 objects in order. Hide them, then tap the cards in the same order. You can look again whenever you need to.",
-       "items": [
-        "tea",
-        "cake",
-        "nut",
-        "mint",
-        "pie",
-        "lime",
-        "fig",
-        "bun",
-        "jam",
-        "pear",
-        "plum",
-        "apple"
-       ],
-       "answer": [
-        "tea",
-        "cake",
-        "nut",
-        "mint",
-        "pie",
-        "lime",
-        "fig",
-        "bun",
-        "jam",
-        "pear",
-        "plum",
-        "apple"
-       ],
-       "options": [
-        "apple",
-        "cake",
-        "pear",
-        "mint",
-        "plum",
-        "bun",
-        "lime",
-        "jam",
-        "fig",
-        "nut",
-        "tea",
-        "pie"
-       ],
-       "fixed": true,
-       "activityHints": [
-        "Make little groups of three or four objects in your mind.",
-        "Picture the objects together in a silly story, then try again."
-       ]
-      },
-      {
-       "type": "memory",
-       "prompt": "Study all 12 objects in order. Hide them, then tap the cards in the same order. You can look again whenever you need to.",
-       "items": [
-        "pie",
-        "bun",
-        "tea",
-        "plum",
-        "fig",
-        "nut",
-        "lime",
-        "pear",
-        "apple",
-        "jam",
-        "cake",
-        "mint"
-       ],
-       "answer": [
-        "pie",
-        "bun",
-        "tea",
-        "plum",
-        "fig",
-        "nut",
-        "lime",
-        "pear",
-        "apple",
-        "jam",
-        "cake",
-        "mint"
-       ],
-       "options": [
-        "apple",
-        "cake",
-        "pear",
-        "mint",
-        "plum",
-        "bun",
-        "lime",
-        "jam",
-        "fig",
-        "nut",
-        "tea",
-        "pie"
-       ],
-       "fixed": true,
-       "activityHints": [
-        "Make little groups of three or four objects in your mind.",
-        "Picture the objects together in a silly story, then try again."
-       ]
-      },
-      {
-       "type": "memory",
-       "prompt": "Study all 12 objects in order. Hide them, then tap the cards in the same order. You can look again whenever you need to.",
-       "items": [
-        "pie",
-        "jam",
-        "mint",
-        "tea",
-        "pear",
-        "lime",
-        "cake",
-        "plum",
-        "apple",
-        "nut",
-        "fig",
         "bun"
        ],
        "answer": [
-        "pie",
         "jam",
-        "mint",
-        "tea",
-        "pear",
-        "lime",
-        "cake",
-        "plum",
-        "apple",
         "nut",
-        "fig",
+        "apple",
+        "lime",
+        "mint",
+        "pear",
+        "pie",
+        "tea",
+        "plum",
         "bun"
        ],
        "options": [
         "apple",
-        "cake",
-        "pear",
-        "mint",
-        "plum",
         "bun",
-        "lime",
         "jam",
+        "lime",
+        "mint",
+        "nut",
+        "pear",
+        "pie",
+        "plum",
+        "tea"
+       ],
+       "fixed": true,
+       "activityHints": [
+        "Make little groups of three or four objects in your mind.",
+        "Picture the objects together in a silly story, then try again."
+       ]
+      },
+      {
+       "type": "memory",
+       "prompt": "Study all 10 objects in order. Hide them, then tap the cards in the same order. You can look again whenever you need to.",
+       "items": [
+        "tea",
+        "cake",
+        "nut",
+        "mint",
+        "pie",
+        "lime",
+        "fig",
+        "bun",
+        "jam",
+        "pear"
+       ],
+       "answer": [
+        "tea",
+        "cake",
+        "nut",
+        "mint",
+        "pie",
+        "lime",
+        "fig",
+        "bun",
+        "jam",
+        "pear"
+       ],
+       "options": [
+        "bun",
+        "cake",
+        "fig",
+        "jam",
+        "lime",
+        "mint",
+        "nut",
+        "pear",
+        "pie",
+        "tea"
+       ],
+       "fixed": true,
+       "activityHints": [
+        "Make little groups of three or four objects in your mind.",
+        "Picture the objects together in a silly story, then try again."
+       ]
+      },
+      {
+       "type": "memory",
+       "prompt": "Study all 10 objects in order. Hide them, then tap the cards in the same order. You can look again whenever you need to.",
+       "items": [
+        "pie",
+        "bun",
+        "tea",
+        "plum",
         "fig",
         "nut",
+        "lime",
+        "pear",
+        "apple",
+        "jam"
+       ],
+       "answer": [
+        "pie",
+        "bun",
         "tea",
-        "pie"
+        "plum",
+        "fig",
+        "nut",
+        "lime",
+        "pear",
+        "apple",
+        "jam"
+       ],
+       "options": [
+        "apple",
+        "bun",
+        "fig",
+        "jam",
+        "lime",
+        "nut",
+        "pear",
+        "pie",
+        "plum",
+        "tea"
+       ],
+       "fixed": true,
+       "activityHints": [
+        "Make little groups of three or four objects in your mind.",
+        "Picture the objects together in a silly story, then try again."
+       ]
+      },
+      {
+       "type": "memory",
+       "prompt": "Study all 10 objects in order. Hide them, then tap the cards in the same order. You can look again whenever you need to.",
+       "items": [
+        "pie",
+        "jam",
+        "mint",
+        "tea",
+        "pear",
+        "lime",
+        "cake",
+        "plum",
+        "apple",
+        "nut"
+       ],
+       "answer": [
+        "pie",
+        "jam",
+        "mint",
+        "tea",
+        "pear",
+        "lime",
+        "cake",
+        "plum",
+        "apple",
+        "nut"
+       ],
+       "options": [
+        "apple",
+        "cake",
+        "jam",
+        "lime",
+        "mint",
+        "nut",
+        "pear",
+        "pie",
+        "plum",
+        "tea"
        ],
        "fixed": true,
        "activityHints": [
@@ -3237,7 +3793,7 @@
       }
      ]
     },
-    "stateVersion": 1
+    "stateVersion": 2
    },
    {
     "id": "diary",
@@ -3246,24 +3802,37 @@
     "after": "The pages glow, revealing a yellow lemon drop.\n\n4 of 6 Rainbow Candies found. The diary also reveals that the king’s birthday guests never arrived. A trail of cookie crumbs leads onward.",
     "puzzle": {
      "type": "sequence",
-     "prompt": "Put the diary pages in time order, from earliest to latest.",
+     "presentation": "page-order",
+     "prompt": "Tap the diary pages in time order, from earliest to latest.",
+     "pages": [
+      {
+       "id": "cake",
+       "text": "The royal baker finished making the birthday cake."
+      },
+      {
+       "id": "invites",
+       "text": "Once the cake was ready, the invitations went out."
+      },
+      {
+       "id": "waited",
+       "text": "The king waited for guests after the invitations went out."
+      },
+      {
+       "id": "untouched",
+       "text": "After waiting all evening, the king put his untouched cake away."
+      }
+     ],
      "options": [
-      "A",
-      "B",
-      "C",
-      "D"
+      "cake",
+      "invites",
+      "waited",
+      "untouched"
      ],
      "answer": [
-      "B",
-      "D",
-      "C",
-      "A"
-     ],
-     "factClues": [
-      "A — After waiting all evening, the king put his untouched cake away.",
-      "B — The royal baker finished making the birthday cake.",
-      "C — The king waited for guests after the invitations went out.",
-      "D — Once the cake was ready, the invitations went out."
+      "cake",
+      "invites",
+      "waited",
+      "untouched"
      ],
      "fixed": true,
      "activityHints": [
@@ -3274,7 +3843,7 @@
     "generator": {
      "fixed": true
     },
-    "stateVersion": 1
+    "stateVersion": 2
    },
    {
     "id": "silent-cookie",
@@ -3282,23 +3851,146 @@
     "story": "A tiny cookie guard blocks the passage. “Sourpants enchanted the floor. Talking makes it squeak!”\n\nThe guard holds up an orange candy. Show that your team can communicate quietly.",
     "after": "The guard giggles silently and hands you the orange twist.\n\n5 of 6 Rainbow Candies found. From behind three doors you hear twelve cookie villagers calling for help.",
     "puzzle": {
-     "type": "physical",
-     "prompt": "Complete the silent cookie challenge without speaking.",
-     "tasks": [
-      "Silently pretend to mix cookie dough and shape one cookie.",
-      "Use gestures to show a teammate which cookie shape you made. Alone? Draw the shape, then act it out.",
-      "Silently pretend to share cookies with everyone."
-     ],
+     "type": "performance",
+     "prompt": "Act out your secret cookie.",
+     "instruction": "Act out your secret cookie without speaking. Can your friend guess it? Don’t let your friend peek!",
+     "target": {
+      "icon": "❤️",
+      "label": "Heart"
+     },
+     "secret": true,
      "fixed": true,
      "activityHints": [
-      "Try circles, stars or hearts.",
-      "Point, draw or gesture instead of speaking."
+      "Use quiet movements or expressions without speaking.",
+      "Playing alone? Act it out for yourself, then tap Challenge complete!"
      ]
     },
     "generator": {
-     "fixed": true
+     "fixed": true,
+     "variants": [
+      {
+       "type": "performance",
+       "prompt": "Act out your secret cookie.",
+       "instruction": "Act out your secret cookie without speaking. Can your friend guess it? Don’t let your friend peek!",
+       "target": {
+        "icon": "⭐",
+        "label": "Star"
+       },
+       "secret": true,
+       "fixed": true,
+       "activityHints": [
+        "Use quiet movements or expressions without speaking.",
+        "Playing alone? Act it out for yourself, then tap Challenge complete!"
+       ]
+      },
+      {
+       "type": "performance",
+       "prompt": "Act out your secret cookie.",
+       "instruction": "Act out your secret cookie without speaking. Can your friend guess it? Don’t let your friend peek!",
+       "target": {
+        "icon": "⭕",
+        "label": "Circle"
+       },
+       "secret": true,
+       "fixed": true,
+       "activityHints": [
+        "Use quiet movements or expressions without speaking.",
+        "Playing alone? Act it out for yourself, then tap Challenge complete!"
+       ]
+      },
+      {
+       "type": "performance",
+       "prompt": "Act out your secret cookie.",
+       "instruction": "Act out your secret cookie without speaking. Can your friend guess it? Don’t let your friend peek!",
+       "target": {
+        "icon": "🍋",
+        "label": "Very sour"
+       },
+       "secret": true,
+       "fixed": true,
+       "activityHints": [
+        "Use quiet movements or expressions without speaking.",
+        "Playing alone? Act it out for yourself, then tap Challenge complete!"
+       ]
+      },
+      {
+       "type": "performance",
+       "prompt": "Act out your secret cookie.",
+       "instruction": "Act out your secret cookie without speaking. Can your friend guess it? Don’t let your friend peek!",
+       "target": {
+        "icon": "🌶️",
+        "label": "Very spicy"
+       },
+       "secret": true,
+       "fixed": true,
+       "activityHints": [
+        "Use quiet movements or expressions without speaking.",
+        "Playing alone? Act it out for yourself, then tap Challenge complete!"
+       ]
+      },
+      {
+       "type": "performance",
+       "prompt": "Act out your secret cookie.",
+       "instruction": "Act out your secret cookie without speaking. Can your friend guess it? Don’t let your friend peek!",
+       "target": {
+        "icon": "😋",
+        "label": "Super yummy"
+       },
+       "secret": true,
+       "fixed": true,
+       "activityHints": [
+        "Use quiet movements or expressions without speaking.",
+        "Playing alone? Act it out for yourself, then tap Challenge complete!"
+       ]
+      },
+      {
+       "type": "performance",
+       "prompt": "Act out your secret cookie.",
+       "instruction": "Act out your secret cookie without speaking. Can your friend guess it? Don’t let your friend peek!",
+       "target": {
+        "icon": "🥶",
+        "label": "Freezing cold"
+       },
+       "secret": true,
+       "fixed": true,
+       "activityHints": [
+        "Use quiet movements or expressions without speaking.",
+        "Playing alone? Act it out for yourself, then tap Challenge complete!"
+       ]
+      },
+      {
+       "type": "performance",
+       "prompt": "Act out your secret cookie.",
+       "instruction": "Act out your secret cookie without speaking. Can your friend guess it? Don’t let your friend peek!",
+       "target": {
+        "icon": "😴",
+        "label": "Very sleepy"
+       },
+       "secret": true,
+       "fixed": true,
+       "activityHints": [
+        "Use quiet movements or expressions without speaking.",
+        "Playing alone? Act it out for yourself, then tap Challenge complete!"
+       ]
+      },
+      {
+       "type": "performance",
+       "prompt": "Act out your secret cookie.",
+       "instruction": "Act out your secret cookie without speaking. Can your friend guess it? Don’t let your friend peek!",
+       "target": {
+        "icon": "💪",
+        "label": "Super strong"
+       },
+       "secret": true,
+       "fixed": true,
+       "activityHints": [
+        "Use quiet movements or expressions without speaking.",
+        "Playing alone? Act it out for yourself, then tap Challenge complete!"
+       ]
+      }
+     ]
     },
-    "stateVersion": 1
+    "stateVersion": 2
    },
    {
     "id": "rescue",
@@ -3360,26 +4052,50 @@
    {
     "id": "party",
     "title": "The Chocolate King’s birthday",
-    "story": "At the palace, the Chocolate King sits alone. His crown is dark, and a tiny birthday cake has one unlit candle.\n\n“Everyone ran away,” he sighs. “Even my birthday has been cursed.” Pip realizes the crown feeds on the king’s loneliness. Six magical candies are not enough on their own.\n\nLet's make him a birthday party he will remember!",
-    "after": "The king laughs and blows out his imaginary candles. His crown lights up, and the six candies float into the air.\n\n“Thank you!” he says. “Now the bridge can wake up. Princess Sugar is waiting!”",
+    "story": "The Chocolate King hasn’t had a birthday party in ages. Pip brings out a giant chocolate cake and invites some guests to the table.\n\nThe king wants everyone at the table, including himself, to get an equal slice.",
+    "after": "The king blows out the candles and shares the cake with his guests.\n\n“I wish every day could be this happy!”\n\nHe takes a huge bite and accidentally gets frosting on his crown. Everyone bursts out laughing. His crown lights up, and the six candies float into the air.",
     "puzzle": {
-     "type": "physical",
-     "prompt": "Throw the Chocolate King a pretend birthday party. Make up your own ideas!",
-     "tasks": [
-      "Pretend to make or draw a birthday cake for the king.",
-      "Sing, say or draw a birthday greeting. You may invent a silly birthday song.",
-      "Invite the king and everyone on your team to join the party. Playing alone? Give each pretend guest a welcome."
-     ],
+     "type": "equal-sector",
+     "slices": 6,
+     "cuts": 3,
+     "directions": 6,
+     "prompt": "Make 3 straight cuts through the center to divide the cake into 6 equal slices.",
      "fixed": true,
      "activityHints": [
-      "Any cake shape, greeting or song is fine. Make it yours.",
-      "Think of one thing that would make the king feel included."
+      "Think about making every slice the exact same size.",
+      "Compare the spaces between neighboring cuts so none are wider or narrower than the others."
      ]
     },
     "generator": {
-     "fixed": true
+     "fixed": true,
+     "variants": [
+      {
+       "type": "equal-sector",
+       "slices": 4,
+       "cuts": 2,
+       "directions": 4,
+       "prompt": "Make 2 straight cuts through the center to divide the cake into 4 equal slices.",
+       "fixed": true,
+       "activityHints": [
+        "Think about making every slice the exact same size.",
+        "Compare the spaces between neighboring cuts so none are wider or narrower than the others."
+       ]
+      },
+      {
+       "type": "equal-sector",
+       "slices": 8,
+       "cuts": 4,
+       "directions": 8,
+       "prompt": "Make 4 straight cuts through the center to divide the cake into 8 equal slices.",
+       "fixed": true,
+       "activityHints": [
+        "Think about making every slice the exact same size.",
+        "Compare the spaces between neighboring cuts so none are wider or narrower than the others."
+       ]
+      }
+     ]
     },
-    "stateVersion": 1
+    "stateVersion": 2
    },
    {
     "id": "rainbow",
@@ -3405,14 +4121,6 @@
       "Yellow",
       "Purple"
      ],
-     "optionLabels": {
-      "Orange": "🟠 Orange",
-      "Blue": "🔵 Blue",
-      "Green": "🟢 Green",
-      "Red": "🔴 Red",
-      "Yellow": "🟡 Yellow",
-      "Purple": "🟣 Purple"
-     },
      "factClues": [
       "Orange is first. Blue comes immediately after Orange.",
       "Green comes immediately before Red.",
@@ -3422,7 +4130,8 @@
      "activityHints": [
       "Place the first pair and the last pair.",
       "Fit the remaining pair into the middle."
-     ]
+     ],
+     "presentation": "rainbow-bridge"
     },
     "generator": {
      "fixed": true,
@@ -3446,14 +4155,6 @@
         "Orange",
         "Green"
        ],
-       "optionLabels": {
-        "Orange": "🟠 Orange",
-        "Blue": "🔵 Blue",
-        "Green": "🟢 Green",
-        "Red": "🔴 Red",
-        "Yellow": "🟡 Yellow",
-        "Purple": "🟣 Purple"
-       },
        "factClues": [
         "Blue is first. Yellow comes immediately after Blue.",
         "Red comes immediately before Purple.",
@@ -3463,7 +4164,8 @@
        "activityHints": [
         "Place the first pair and the last pair.",
         "Fit the remaining pair into the middle."
-       ]
+       ],
+       "presentation": "rainbow-bridge"
       },
       {
        "type": "sequence",
@@ -3484,14 +4186,6 @@
         "Red",
         "Yellow"
        ],
-       "optionLabels": {
-        "Orange": "🟠 Orange",
-        "Blue": "🔵 Blue",
-        "Green": "🟢 Green",
-        "Red": "🔴 Red",
-        "Yellow": "🟡 Yellow",
-        "Purple": "🟣 Purple"
-       },
        "factClues": [
         "Green is first. Orange comes immediately after Green.",
         "Purple comes immediately before Blue.",
@@ -3501,7 +4195,8 @@
        "activityHints": [
         "Place the first pair and the last pair.",
         "Fit the remaining pair into the middle."
-       ]
+       ],
+       "presentation": "rainbow-bridge"
       },
       {
        "type": "sequence",
@@ -3522,14 +4217,6 @@
         "Blue",
         "Red"
        ],
-       "optionLabels": {
-        "Orange": "🟠 Orange",
-        "Blue": "🔵 Blue",
-        "Green": "🟢 Green",
-        "Red": "🔴 Red",
-        "Yellow": "🟡 Yellow",
-        "Purple": "🟣 Purple"
-       },
        "factClues": [
         "Yellow is first. Purple comes immediately after Yellow.",
         "Orange comes immediately before Green.",
@@ -3539,7 +4226,8 @@
        "activityHints": [
         "Place the first pair and the last pair.",
         "Fit the remaining pair into the middle."
-       ]
+       ],
+       "presentation": "rainbow-bridge"
       }
      ]
     },
@@ -3968,8 +4656,53 @@
      "answers": [
       "A — →  ↑  ←  ↙"
      ],
-     "factClues": [
-      "Original card, left to right: ↘  →  ↑  ←  | MIRROR"
+     "mirrorRow": [
+      "↘",
+      "→",
+      "↑",
+      "←"
+     ],
+     "choiceCards": [
+      {
+       "value": "A — →  ↑  ←  ↙",
+       "label": "A",
+       "arrows": [
+        "→",
+        "↑",
+        "←",
+        "↙"
+       ]
+      },
+      {
+       "value": "B — ←  ↑  →  ↘",
+       "label": "B",
+       "arrows": [
+        "←",
+        "↑",
+        "→",
+        "↘"
+       ]
+      },
+      {
+       "value": "C — ↙  ←  ↑  →",
+       "label": "C",
+       "arrows": [
+        "↙",
+        "←",
+        "↑",
+        "→"
+       ]
+      },
+      {
+       "value": "D — ↘  →  ↑  ←",
+       "label": "D",
+       "arrows": [
+        "↘",
+        "→",
+        "↑",
+        "←"
+       ]
+      }
      ]
     },
     "generator": {
@@ -3992,8 +4725,53 @@
        "answers": [
         "C — →  ↓  ↖  ↑"
        ],
-       "factClues": [
-        "Original card, left to right: ↑  ↗  ↓  ←  | MIRROR"
+       "mirrorRow": [
+        "↑",
+        "↗",
+        "↓",
+        "←"
+       ],
+       "choiceCards": [
+        {
+         "value": "A — ←  ↓  ↗  ↑",
+         "label": "A",
+         "arrows": [
+          "←",
+          "↓",
+          "↗",
+          "↑"
+         ]
+        },
+        {
+         "value": "B — ↑  ↖  ↓  →",
+         "label": "B",
+         "arrows": [
+          "↑",
+          "↖",
+          "↓",
+          "→"
+         ]
+        },
+        {
+         "value": "C — →  ↓  ↖  ↑",
+         "label": "C",
+         "arrows": [
+          "→",
+          "↓",
+          "↖",
+          "↑"
+         ]
+        },
+        {
+         "value": "D — ↑  ↗  ↓  ←",
+         "label": "D",
+         "arrows": [
+          "↑",
+          "↗",
+          "↓",
+          "←"
+         ]
+        }
        ]
       },
       {
@@ -4013,8 +4791,53 @@
        "answers": [
         "B — ←  ↑  ↘  →"
        ],
-       "factClues": [
-        "Original card, left to right: ←  ↙  ↑  →  | MIRROR"
+       "mirrorRow": [
+        "←",
+        "↙",
+        "↑",
+        "→"
+       ],
+       "choiceCards": [
+        {
+         "value": "A — →  ↑  ↙  ←",
+         "label": "A",
+         "arrows": [
+          "→",
+          "↑",
+          "↙",
+          "←"
+         ]
+        },
+        {
+         "value": "B — ←  ↑  ↘  →",
+         "label": "B",
+         "arrows": [
+          "←",
+          "↑",
+          "↘",
+          "→"
+         ]
+        },
+        {
+         "value": "C — →  ↘  ↑  ←",
+         "label": "C",
+         "arrows": [
+          "→",
+          "↘",
+          "↑",
+          "←"
+         ]
+        },
+        {
+         "value": "D — ←  ↙  ↑  →",
+         "label": "D",
+         "arrows": [
+          "←",
+          "↙",
+          "↑",
+          "→"
+         ]
+        }
        ]
       }
      ]
@@ -4029,7 +4852,7 @@
      "type": "small-assignment",
      "prompt": "Put the correct weight in each Ferris wheel basket.",
      "activityHints": [
-      "Use the clue about the heaviest and lightest baskets first.",
+      "Start with the two baskets whose weights are related by doubling.",
       "Check the differences between the weights after placing all three."
      ],
      "fixed": true,
@@ -4037,17 +4860,17 @@
       {
        "id": "3",
        "label": "3 kg",
-       "icon": "⚖️"
+       "icon": "weight"
       },
       {
        "id": "6",
        "label": "6 kg",
-       "icon": "⚖️"
+       "icon": "weight"
       },
       {
        "id": "9",
        "label": "9 kg",
-       "icon": "⚖️"
+       "icon": "weight"
       }
      ],
      "spaces": [
@@ -4070,7 +4893,8 @@
      "paletteLabel": "Choose a weight",
      "spacesHeading": "Baskets",
      "placementTarget": "a basket",
-     "activityVersion": "batch2-wheel-v1"
+     "activityVersion": "batch2-wheel-v1",
+     "spaceGraphic": "basket"
     },
     "generator": {
      "fixed": true,
@@ -4079,7 +4903,7 @@
        "type": "small-assignment",
        "prompt": "Put the correct weight in each Ferris wheel basket.",
        "activityHints": [
-        "Use the clue about the heaviest and lightest baskets first.",
+        "Start with the two baskets whose weights are related by doubling.",
         "Check the differences between the weights after placing all three."
        ],
        "fixed": true,
@@ -4087,17 +4911,17 @@
         {
          "id": "2",
          "label": "2 kg",
-         "icon": "⚖️"
+         "icon": "weight"
         },
         {
          "id": "4",
          "label": "4 kg",
-         "icon": "⚖️"
+         "icon": "weight"
         },
         {
          "id": "7",
          "label": "7 kg",
-         "icon": "⚖️"
+         "icon": "weight"
         }
        ],
        "spaces": [
@@ -4120,13 +4944,14 @@
        "paletteLabel": "Choose a weight",
        "spacesHeading": "Baskets",
        "placementTarget": "a basket",
-       "activityVersion": "batch2-wheel-v1"
+       "activityVersion": "batch2-wheel-v1",
+       "spaceGraphic": "basket"
       },
       {
        "type": "small-assignment",
        "prompt": "Put the correct weight in each Ferris wheel basket.",
        "activityHints": [
-        "Use the clue about the heaviest and lightest baskets first.",
+        "Start with the two baskets whose weights are related by doubling.",
         "Check the differences between the weights after placing all three."
        ],
        "fixed": true,
@@ -4134,17 +4959,17 @@
         {
          "id": "4",
          "label": "4 kg",
-         "icon": "⚖️"
+         "icon": "weight"
         },
         {
          "id": "8",
          "label": "8 kg",
-         "icon": "⚖️"
+         "icon": "weight"
         },
         {
          "id": "11",
          "label": "11 kg",
-         "icon": "⚖️"
+         "icon": "weight"
         }
        ],
        "spaces": [
@@ -4167,7 +4992,8 @@
        "paletteLabel": "Choose a weight",
        "spacesHeading": "Baskets",
        "placementTarget": "a basket",
-       "activityVersion": "batch2-wheel-v1"
+       "activityVersion": "batch2-wheel-v1",
+       "spaceGraphic": "basket"
       }
      ]
     }
@@ -4178,22 +5004,107 @@
     "story": "A curtain blocks the next path. A sign reads: THIS STAGE OPENS ONLY FOR A VERY SILLY SHOW. The audience has been waiting all evening.",
     "after": "The curtain shakes with laughter. Ticket 3 of 7 tumbles from the stage. A tiny stagehand whispers, “The ringmaster hasn’t smiled all night.”",
     "puzzle": {
-     "type": "physical",
-     "prompt": "Put on a quick carnival performance.",
-     "activityHints": [
-      "Take turns and help one another.",
-      "A seated gesture, drawing or pretend teammate works too."
-     ],
+     "type": "performance",
+     "prompt": "Act out your secret carnival character.",
+     "instruction": "Act out your secret character using simple seated or standing gestures. Can a friend guess who you are? Playing alone counts too!",
+     "target": {
+      "icon": "🤡",
+      "label": "Clown",
+      "detail": "A clown juggling imaginary balls."
+     },
+     "secret": true,
      "fixed": true,
-     "tasks": [
-      "Each adventurer chooses a silly carnival character and acts it out. Solo: play two characters.",
-      "Make up one funny sound or movement for each character.",
-      "Give every performer a cheer or a silent clap."
+     "activityHints": [
+      "Simple seated or standing gestures work great—no actual acrobatics needed.",
+      "When you finish your performance, tap Challenge complete!"
      ]
     },
     "generator": {
-     "fixed": true
-    }
+     "fixed": true,
+     "variants": [
+      {
+       "type": "performance",
+       "prompt": "Act out your secret carnival character.",
+       "instruction": "Act out your secret character using simple seated or standing gestures. Can a friend guess who you are? Playing alone counts too!",
+       "target": {
+        "icon": "🦁",
+        "label": "Lion",
+        "detail": "A lion giving a mighty roar."
+       },
+       "secret": true,
+       "fixed": true,
+       "activityHints": [
+        "Simple seated or standing gestures work great—no actual acrobatics needed.",
+        "When you finish your performance, tap Challenge complete!"
+       ]
+      },
+      {
+       "type": "performance",
+       "prompt": "Act out your secret carnival character.",
+       "instruction": "Act out your secret character using simple seated or standing gestures. Can a friend guess who you are? Playing alone counts too!",
+       "target": {
+        "icon": "🏋️",
+        "label": "Strongman",
+        "detail": "A strongman lifting a heavy weight."
+       },
+       "secret": true,
+       "fixed": true,
+       "activityHints": [
+        "Simple seated or standing gestures work great—no actual acrobatics needed.",
+        "When you finish your performance, tap Challenge complete!"
+       ]
+      },
+      {
+       "type": "performance",
+       "prompt": "Act out your secret carnival character.",
+       "instruction": "Act out your secret character using simple seated or standing gestures. Can a friend guess who you are? Playing alone counts too!",
+       "target": {
+        "icon": "🎩",
+        "label": "Magician",
+        "detail": "A magician pulling something from a hat."
+       },
+       "secret": true,
+       "fixed": true,
+       "activityHints": [
+        "Simple seated or standing gestures work great—no actual acrobatics needed.",
+        "When you finish your performance, tap Challenge complete!"
+       ]
+      },
+      {
+       "type": "performance",
+       "prompt": "Act out your secret carnival character.",
+       "instruction": "Act out your secret character using simple seated or standing gestures. Can a friend guess who you are? Playing alone counts too!",
+       "target": {
+        "icon": "🤖",
+        "label": "Robot",
+        "detail": "A robot doing a funny dance."
+       },
+       "secret": true,
+       "fixed": true,
+       "activityHints": [
+        "Simple seated or standing gestures work great—no actual acrobatics needed.",
+        "When you finish your performance, tap Challenge complete!"
+       ]
+      },
+      {
+       "type": "performance",
+       "prompt": "Act out your secret carnival character.",
+       "instruction": "Act out your secret character using simple seated or standing gestures. Can a friend guess who you are? Playing alone counts too!",
+       "target": {
+        "icon": "🎪",
+        "label": "Circus acrobat",
+        "detail": "A circus acrobat pretending to balance."
+       },
+       "secret": true,
+       "fixed": true,
+       "activityHints": [
+        "Simple seated or standing gestures work great—no actual acrobatics needed.",
+        "When you finish your performance, tap Challenge complete!"
+       ]
+      }
+     ]
+    },
+    "stateVersion": 2
    },
    {
     "id": "coaster",
@@ -4256,7 +5167,16 @@
       3,
       0,
       1
-     ]
+     ],
+     "trackStyle": "coaster",
+     "endpoints": {
+      "startLabel": "START",
+      "startAria": "Roller coaster START entrance, left of tile 1",
+      "endLabel": "FINISH",
+      "endAria": "Roller coaster FINISH exit, right of tile 9",
+      "endOnAria": "Roller coaster FINISH connected, right of tile 9",
+      "hideCaption": true
+     }
     },
     "generator": {
      "fixed": true,
@@ -4317,7 +5237,16 @@
         2,
         1,
         3
-       ]
+       ],
+       "trackStyle": "coaster",
+       "endpoints": {
+        "startLabel": "START",
+        "startAria": "Roller coaster START entrance, left of tile 1",
+        "endLabel": "FINISH",
+        "endAria": "Roller coaster FINISH exit, right of tile 9",
+        "endOnAria": "Roller coaster FINISH connected, right of tile 9",
+        "hideCaption": true
+       }
       }
      ]
     },
@@ -4385,40 +5314,48 @@
     "after": "The pages reveal a name: Oliver. The writer loved the carnival so much that he wished the day would never end. Ticket 6 of 7 slips out. The clock tower is just ahead.",
     "puzzle": {
      "type": "sequence",
-     "prompt": "Arrange the diary pages from earliest to latest. Tap the page letters in order.",
+     "presentation": "page-order",
+     "prompt": "Tap the diary pages from earliest to latest.",
+     "pages": [
+      {
+       "id": "arrive",
+       "text": "My first visit! We arrived before the rides opened."
+      },
+      {
+       "id": "wheel",
+       "text": "After arriving, I rode the Ferris wheel while the sun was still high."
+      },
+      {
+       "id": "lantern",
+       "text": "We watched the lantern parade after the afternoon rides."
+      },
+      {
+       "id": "midnight",
+       "text": "I wished the day would never end. Then the midnight bell began to ring."
+      }
+     ],
+     "options": [
+      "arrive",
+      "wheel",
+      "lantern",
+      "midnight"
+     ],
+     "answer": [
+      "arrive",
+      "wheel",
+      "lantern",
+      "midnight"
+     ],
+     "fixed": true,
      "activityHints": [
       "Which page tells how the day began?",
       "The lantern parade comes after the daytime rides; midnight is last."
-     ],
-     "fixed": true,
-     "answer": [
-      "B",
-      "D",
-      "C",
-      "A"
-     ],
-     "options": [
-      "A",
-      "B",
-      "C",
-      "D"
-     ],
-     "factClues": [
-      "A — I wished the day would never end. Then the midnight bell began to ring.",
-      "B — My first visit! We arrived before the rides opened.",
-      "C — We watched the lantern parade after the afternoon rides.",
-      "D — After arriving, I rode the Ferris wheel while the sun was still high."
-     ],
-     "optionLabels": {
-      "A": "Page A",
-      "B": "Page B",
-      "C": "Page C",
-      "D": "Page D"
-     }
+     ]
     },
     "generator": {
      "fixed": true
-    }
+    },
+    "stateVersion": 2
    },
    {
     "id": "key",
@@ -4428,16 +5365,6 @@
     "puzzle": {
      "type": "logic",
      "prompt": "Who has the key? Exactly one of the three animals is lying.",
-     "activityHints": [
-      "Try each animal as the key holder.",
-      "For each possibility, count how many statements are false."
-     ],
-     "fixed": true,
-     "factClues": [
-      "Owl: “Either Owl or Fox has the key.”",
-      "Fox: “Rabbit does not have the key.”",
-      "Rabbit: “Fox has the key.”"
-     ],
      "options": [
       "Owl",
       "Fox",
@@ -4445,6 +5372,31 @@
      ],
      "answers": [
       "Owl"
+     ],
+     "choiceCards": [
+      {
+       "value": "Owl",
+       "label": "Owl",
+       "icon": "🦉",
+       "quote": "“Either Owl or Fox has the key.”"
+      },
+      {
+       "value": "Fox",
+       "label": "Fox",
+       "icon": "🦊",
+       "quote": "“Rabbit does not have the key.”"
+      },
+      {
+       "value": "Rabbit",
+       "label": "Rabbit",
+       "icon": "🐰",
+       "quote": "“Fox has the key.”"
+      }
+     ],
+     "fixed": true,
+     "activityHints": [
+      "Try each animal as the key holder.",
+      "For each possibility, count how many statements are false."
      ]
     },
     "generator": {
@@ -4703,36 +5655,32 @@
      ],
      "fixed": true,
      "answer": "0815",
-     "clueTable": {
-      "caption": "Books on the shelf",
-      "headers": [
-       "Book",
-       "Height",
-       "Spine digit"
-      ],
-      "rows": [
-       [
-        "Blue",
-        "20 cm",
-        "1"
-       ],
-       [
-        "Green",
-        "12 cm",
-        "0"
-       ],
-       [
-        "Purple",
-        "24 cm",
-        "5"
-       ],
-       [
-        "Red",
-        "16 cm",
-        "8"
-       ]
-      ]
-     }
+     "illustratedBooks": [
+      {
+       "name": "Blue",
+       "color": "#4d7cb8",
+       "heightCm": 20,
+       "digit": "1"
+      },
+      {
+       "name": "Green",
+       "color": "#46966b",
+       "heightCm": 12,
+       "digit": "0"
+      },
+      {
+       "name": "Purple",
+       "color": "#7f5ab3",
+       "heightCm": 24,
+       "digit": "5"
+      },
+      {
+       "name": "Red",
+       "color": "#c95656",
+       "heightCm": 16,
+       "digit": "8"
+      }
+     ]
     },
     "generator": {
      "fixed": true,
@@ -4746,36 +5694,32 @@
        ],
        "fixed": true,
        "answer": "3072",
-       "clueTable": {
-        "caption": "Books on the shelf",
-        "headers": [
-         "Book",
-         "Height",
-         "Spine digit"
-        ],
-        "rows": [
-         [
-          "Blue",
-          "20 cm",
-          "7"
-         ],
-         [
-          "Green",
-          "12 cm",
-          "3"
-         ],
-         [
-          "Purple",
-          "24 cm",
-          "2"
-         ],
-         [
-          "Red",
-          "16 cm",
-          "0"
-         ]
-        ]
-       }
+       "illustratedBooks": [
+        {
+         "name": "Blue",
+         "color": "#4d7cb8",
+         "heightCm": 20,
+         "digit": "7"
+        },
+        {
+         "name": "Green",
+         "color": "#46966b",
+         "heightCm": 12,
+         "digit": "3"
+        },
+        {
+         "name": "Purple",
+         "color": "#7f5ab3",
+         "heightCm": 24,
+         "digit": "2"
+        },
+        {
+         "name": "Red",
+         "color": "#c95656",
+         "heightCm": 16,
+         "digit": "0"
+        }
+       ]
       },
       {
        "type": "code",
@@ -4786,36 +5730,32 @@
        ],
        "fixed": true,
        "answer": "4196",
-       "clueTable": {
-        "caption": "Books on the shelf",
-        "headers": [
-         "Book",
-         "Height",
-         "Spine digit"
-        ],
-        "rows": [
-         [
-          "Blue",
-          "20 cm",
-          "9"
-         ],
-         [
-          "Green",
-          "12 cm",
-          "4"
-         ],
-         [
-          "Purple",
-          "24 cm",
-          "6"
-         ],
-         [
-          "Red",
-          "16 cm",
-          "1"
-         ]
-        ]
-       }
+       "illustratedBooks": [
+        {
+         "name": "Blue",
+         "color": "#4d7cb8",
+         "heightCm": 20,
+         "digit": "9"
+        },
+        {
+         "name": "Green",
+         "color": "#46966b",
+         "heightCm": 12,
+         "digit": "4"
+        },
+        {
+         "name": "Purple",
+         "color": "#7f5ab3",
+         "heightCm": 24,
+         "digit": "6"
+        },
+        {
+         "name": "Red",
+         "color": "#c95656",
+         "heightCm": 16,
+         "digit": "1"
+        }
+       ]
       },
       {
        "type": "code",
@@ -4826,36 +5766,32 @@
        ],
        "fixed": true,
        "answer": "0628",
-       "clueTable": {
-        "caption": "Books on the shelf",
-        "headers": [
-         "Book",
-         "Height",
-         "Spine digit"
-        ],
-        "rows": [
-         [
-          "Blue",
-          "20 cm",
-          "2"
-         ],
-         [
-          "Green",
-          "12 cm",
-          "0"
-         ],
-         [
-          "Purple",
-          "24 cm",
-          "8"
-         ],
-         [
-          "Red",
-          "16 cm",
-          "6"
-         ]
-        ]
-       }
+       "illustratedBooks": [
+        {
+         "name": "Blue",
+         "color": "#4d7cb8",
+         "heightCm": 20,
+         "digit": "2"
+        },
+        {
+         "name": "Green",
+         "color": "#46966b",
+         "heightCm": 12,
+         "digit": "0"
+        },
+        {
+         "name": "Purple",
+         "color": "#7f5ab3",
+         "heightCm": 24,
+         "digit": "8"
+        },
+        {
+         "name": "Red",
+         "color": "#c95656",
+         "heightCm": 16,
+         "digit": "6"
+        }
+       ]
       }
      ]
     }
@@ -4926,7 +5862,7 @@
     "after": "You reach the marker and enter secret room 3 of 3: the music room. The diamond is not here, but someone has left a message on the piano.",
     "puzzle": {
      "type": "maze",
-     "prompt": "Guide Whiskers from the paw to the diamond marker. The marked squares are walls. Use the direction buttons, then check your destination.",
+     "prompt": "Guide Whiskers from the paw to the diamond marker showing the way to the next secret room. The marked squares are walls. Use the direction buttons, then check your destination.",
      "activityHints": [
       "Plan your path around the walls before moving.",
       "Look for an open corridor leading toward the bottom-right corner."
@@ -5002,7 +5938,7 @@
      "variants": [
       {
        "type": "maze",
-       "prompt": "Guide Whiskers from the paw to the diamond marker. The marked squares are walls. Use the direction buttons, then check your destination.",
+       "prompt": "Guide Whiskers from the paw to the diamond marker showing the way to the next secret room. The marked squares are walls. Use the direction buttons, then check your destination.",
        "activityHints": [
         "Plan your path around the walls before moving.",
         "Look for an open corridor leading toward the bottom-right corner."
@@ -5075,7 +6011,7 @@
       },
       {
        "type": "maze",
-       "prompt": "Guide Whiskers from the paw to the diamond marker. The marked squares are walls. Use the direction buttons, then check your destination.",
+       "prompt": "Guide Whiskers from the paw to the diamond marker showing the way to the next secret room. The marked squares are walls. Use the direction buttons, then check your destination.",
        "activityHints": [
         "Plan your path around the walls before moving.",
         "Look for an open corridor leading toward the bottom-right corner."
@@ -5156,7 +6092,7 @@
     "after": "A secret compartment opens. Inside is a torn signed letter. Put the letter with the glove, the footprint and your other evidence.",
     "puzzle": {
      "type": "sequence",
-     "prompt": "Play ten notes. The first five follow the music card; the last five retrace them backward, including the middle note again.",
+     "prompt": "Play the five notes on the music card. Then play them backward, repeating the middle note.",
      "activityHints": [
       "Play the first five notes in order.",
       "For the return journey, begin with the fifth note again, then work backward."
@@ -5181,25 +6117,22 @@
       "Purple",
       "Yellow"
      ],
-     "factClues": [
-      "First half: Red → Green → Blue → Purple → Yellow",
-      "The second half is the exact reverse of the first."
-     ],
-     "optionLabels": {
-      "Red": "🔴 Red",
-      "Green": "🟢 Green",
-      "Blue": "🔵 Blue",
-      "Purple": "🟣 Purple",
-      "Yellow": "🟡 Yellow"
-     },
-     "sequenceVersion": "batch2-piano-v1"
+     "sequenceVersion": "batch2-piano-v1",
+     "presentation": "piano-keys",
+     "referenceMelody": [
+      "Red",
+      "Green",
+      "Blue",
+      "Purple",
+      "Yellow"
+     ]
     },
     "generator": {
      "fixed": true,
      "variants": [
       {
        "type": "sequence",
-       "prompt": "Play ten notes. The first five follow the music card; the last five retrace them backward, including the middle note again.",
+       "prompt": "Play the five notes on the music card. Then play them backward, repeating the middle note.",
        "activityHints": [
         "Play the first five notes in order.",
         "For the return journey, begin with the fifth note again, then work backward."
@@ -5224,22 +6157,19 @@
         "Purple",
         "Yellow"
        ],
-       "factClues": [
-        "First half: Blue → Yellow → Red → Green → Purple",
-        "The second half is the exact reverse of the first."
-       ],
-       "optionLabels": {
-        "Red": "🔴 Red",
-        "Green": "🟢 Green",
-        "Blue": "🔵 Blue",
-        "Purple": "🟣 Purple",
-        "Yellow": "🟡 Yellow"
-       },
-       "sequenceVersion": "batch2-piano-v1"
+       "sequenceVersion": "batch2-piano-v1",
+       "presentation": "piano-keys",
+       "referenceMelody": [
+        "Blue",
+        "Yellow",
+        "Red",
+        "Green",
+        "Purple"
+       ]
       },
       {
        "type": "sequence",
-       "prompt": "Play ten notes. The first five follow the music card; the last five retrace them backward, including the middle note again.",
+       "prompt": "Play the five notes on the music card. Then play them backward, repeating the middle note.",
        "activityHints": [
         "Play the first five notes in order.",
         "For the return journey, begin with the fifth note again, then work backward."
@@ -5264,22 +6194,19 @@
         "Purple",
         "Yellow"
        ],
-       "factClues": [
-        "First half: Purple → Red → Yellow → Blue → Green",
-        "The second half is the exact reverse of the first."
-       ],
-       "optionLabels": {
-        "Red": "🔴 Red",
-        "Green": "🟢 Green",
-        "Blue": "🔵 Blue",
-        "Purple": "🟣 Purple",
-        "Yellow": "🟡 Yellow"
-       },
-       "sequenceVersion": "batch2-piano-v1"
+       "sequenceVersion": "batch2-piano-v1",
+       "presentation": "piano-keys",
+       "referenceMelody": [
+        "Purple",
+        "Red",
+        "Yellow",
+        "Blue",
+        "Green"
+       ]
       },
       {
        "type": "sequence",
-       "prompt": "Play ten notes. The first five follow the music card; the last five retrace them backward, including the middle note again.",
+       "prompt": "Play the five notes on the music card. Then play them backward, repeating the middle note.",
        "activityHints": [
         "Play the first five notes in order.",
         "For the return journey, begin with the fifth note again, then work backward."
@@ -5304,18 +6231,15 @@
         "Purple",
         "Yellow"
        ],
-       "factClues": [
-        "First half: Yellow → Green → Purple → Red → Blue",
-        "The second half is the exact reverse of the first."
-       ],
-       "optionLabels": {
-        "Red": "🔴 Red",
-        "Green": "🟢 Green",
-        "Blue": "🔵 Blue",
-        "Purple": "🟣 Purple",
-        "Yellow": "🟡 Yellow"
-       },
-       "sequenceVersion": "batch2-piano-v1"
+       "sequenceVersion": "batch2-piano-v1",
+       "presentation": "piano-keys",
+       "referenceMelody": [
+        "Yellow",
+        "Green",
+        "Purple",
+        "Red",
+        "Blue"
+       ]
       }
      ]
     }
@@ -5335,61 +6259,71 @@
        "id": "glove",
        "label": "Lost glove",
        "icon": "🧤",
-       "text": "A silver-star glove was snagged on the hidden latch of the escape passage."
+       "text": "A silver-star glove was snagged on the hidden latch of the escape passage.",
+       "group": "evidence"
       },
       {
        "id": "footprint",
        "label": "Dusty footprint",
        "icon": "👣",
-       "text": "A star-shaped shoe print leads away from the case."
+       "text": "A star-shaped shoe print leads away from the case.",
+       "group": "evidence"
       },
       {
        "id": "letter",
        "label": "Torn letter",
        "icon": "✉️",
-       "text": "“I must move the diamond before midnight. Nobody must be hurt.” Signed M.S."
+       "text": "“I must move the diamond before midnight. Nobody must be hurt.” Signed M.S.",
+       "group": "evidence"
       },
       {
        "id": "clock",
        "label": "Stopped clock",
        "icon": "🕰️",
-       "text": "The clock stopped just before midnight. The theft was recent."
+       "text": "The clock stopped just before midnight. The theft was recent.",
+       "group": "evidence"
       },
       {
        "id": "case",
        "label": "Diamond case",
        "icon": "💎",
-       "text": "The lock is intact. Someone used a secret entrance rather than breaking the glass."
+       "text": "The lock is intact. Someone used a secret entrance rather than breaking the glass.",
+       "group": "evidence"
       },
       {
        "id": "sparkle",
        "label": "Madame Sparkle",
        "icon": "🎩",
-       "text": "Silver-star gloves; star-shaped shoe soles; initials M.S."
+       "text": "Silver-star gloves; star-shaped shoe soles; initials M.S.",
+       "group": "suspect"
       },
       {
        "id": "stone",
        "label": "Mr Stone",
        "icon": "🧥",
-       "text": "Silver-star gloves; square shoe soles; initials M.S."
+       "text": "Silver-star gloves; square shoe soles; initials M.S.",
+       "group": "suspect"
       },
       {
        "id": "fern",
        "label": "Lady Fern",
        "icon": "🌿",
-       "text": "Silver-star gloves; leaf-shaped shoe soles; initials L.F."
+       "text": "Silver-star gloves; star-shaped shoe soles; initials L.F.",
+       "group": "suspect"
       },
       {
-       "id": "comet",
-       "label": "Lord Comet",
-       "icon": "☄️",
-       "text": "Plain gloves; star-shaped shoe soles; initials L.C."
+       "id": "sage",
+       "label": "Mr Sage",
+       "icon": "🧣",
+       "group": "suspect",
+       "text": "Plain gloves; star-shaped shoe soles; initials M.S."
       },
       {
        "id": "plum",
        "label": "Chef Plum",
        "icon": "🧁",
-       "text": "Plain gloves; round shoe soles; initials C.P."
+       "text": "Plain gloves; round shoe soles; initials C.P.",
+       "group": "suspect"
       }
      ],
      "fields": [
@@ -5414,9 +6348,9 @@
          "icon": "🌿"
         },
         {
-         "id": "comet",
-         "label": "Lord Comet",
-         "icon": "☄️"
+         "id": "sage",
+         "label": "Mr Sage",
+         "icon": "🧣"
         },
         {
          "id": "plum",
@@ -5469,11 +6403,22 @@
        "icon": "✉️",
        "text": "The signed letter explained that the thief wanted to prevent harm."
       }
+     ],
+     "groups": [
+      {
+       "id": "evidence",
+       "label": "Evidence"
+      },
+      {
+       "id": "suspect",
+       "label": "Suspects"
+      }
      ]
     },
     "generator": {
      "fixed": true
-    }
+    },
+    "stateVersion": 2
    },
    {
     "id": "pedestal",
@@ -5643,22 +6588,101 @@
     "story": "The guardian invites everyone to celebrate. Madame Sparkle pulls a rabbit out of a teacup. Whiskers has ordered a giant tuna cake.",
     "after": "Everyone laughs and cheers. The first guests arrive at the new hotel.",
     "puzzle": {
-     "type": "physical",
-     "prompt": "Celebrate with animal charades.",
-     "activityHints": [
-      "Take turns and help one another.",
-      "A seated gesture, drawing or pretend teammate works too."
-     ],
+     "type": "performance",
+     "prompt": "Imitate your secret animal.",
+     "instruction": "Imitate your secret animal without saying its name. Can a friend guess it? Solo performance counts too!",
+     "target": {
+      "icon": "🐘",
+      "label": "Elephant"
+     },
+     "secret": true,
      "fixed": true,
-     "tasks": [
-      "Each adventurer acts out an animal without saying its name. Solo: act out two animals or draw them.",
-      "Let the other adventurers guess each animal.",
-      "Give every performer a cheer."
+     "activityHints": [
+      "Use simple movements or expressions without saying the animal’s name.",
+      "When you finish, tap Challenge complete!"
      ]
     },
     "generator": {
-     "fixed": true
-    }
+     "fixed": true,
+     "variants": [
+      {
+       "type": "performance",
+       "prompt": "Imitate your secret animal.",
+       "instruction": "Imitate your secret animal without saying its name. Can a friend guess it? Solo performance counts too!",
+       "target": {
+        "icon": "🐒",
+        "label": "Monkey"
+       },
+       "secret": true,
+       "fixed": true,
+       "activityHints": [
+        "Use simple movements or expressions without saying the animal’s name.",
+        "When you finish, tap Challenge complete!"
+       ]
+      },
+      {
+       "type": "performance",
+       "prompt": "Imitate your secret animal.",
+       "instruction": "Imitate your secret animal without saying its name. Can a friend guess it? Solo performance counts too!",
+       "target": {
+        "icon": "🐰",
+        "label": "Rabbit"
+       },
+       "secret": true,
+       "fixed": true,
+       "activityHints": [
+        "Use simple movements or expressions without saying the animal’s name.",
+        "When you finish, tap Challenge complete!"
+       ]
+      },
+      {
+       "type": "performance",
+       "prompt": "Imitate your secret animal.",
+       "instruction": "Imitate your secret animal without saying its name. Can a friend guess it? Solo performance counts too!",
+       "target": {
+        "icon": "🐧",
+        "label": "Penguin"
+       },
+       "secret": true,
+       "fixed": true,
+       "activityHints": [
+        "Use simple movements or expressions without saying the animal’s name.",
+        "When you finish, tap Challenge complete!"
+       ]
+      },
+      {
+       "type": "performance",
+       "prompt": "Imitate your secret animal.",
+       "instruction": "Imitate your secret animal without saying its name. Can a friend guess it? Solo performance counts too!",
+       "target": {
+        "icon": "🐱",
+        "label": "Cat"
+       },
+       "secret": true,
+       "fixed": true,
+       "activityHints": [
+        "Use simple movements or expressions without saying the animal’s name.",
+        "When you finish, tap Challenge complete!"
+       ]
+      },
+      {
+       "type": "performance",
+       "prompt": "Imitate your secret animal.",
+       "instruction": "Imitate your secret animal without saying its name. Can a friend guess it? Solo performance counts too!",
+       "target": {
+        "icon": "🐸",
+        "label": "Frog"
+       },
+       "secret": true,
+       "fixed": true,
+       "activityHints": [
+        "Use simple movements or expressions without saying the animal’s name.",
+        "When you finish, tap Challenge complete!"
+       ]
+      }
+     ]
+    },
+    "stateVersion": 2
    }
   ]
  },
@@ -6057,7 +7081,7 @@
     "id": "wand",
     "title": "Welcome to Moonstone Academy",
     "story": "Once every hundred years, Moonstone Academy appears. Tonight its headmaster has vanished, twelve spells have been stolen, and thirty students have been transformed. Four forbidden classrooms are sealed.\n\nA tiny purple dragon with glasses lands on a magical toothbrush. “Professor Pickles! My homework turned into a frog!”\n\nChoose your wand. Every wand can learn all six abilities.",
-    "after": "Your wand glows with Forest magic. Pickles points to the garden fountain. “First classroom! Try not to turn me into a pickle.”",
+    "after": "Your chosen wand glows. Pickles points to the garden fountain. “First classroom! Try not to turn me into a pickle.”",
     "puzzle": {
      "type": "choice",
      "prompt": "Choose any wand. Every wand belongs on the team.",
@@ -6225,7 +7249,17 @@
       1,
       2,
       1
-     ]
+     ],
+     "endpoints": {
+      "startIcon": "🔋",
+      "startAria": "Battery entrance, left of tile 1",
+      "endIcon": "💡",
+      "endAria": "Lamp exit, right of tile 9",
+      "endOnAria": "Lamp on, right of tile 9",
+      "captionIn": "🔋 IN · tile 1",
+      "captionOut": "💡 OUT · tile 9",
+      "captionOutOn": "💡 LIT · tile 9"
+     }
     },
     "generator": {
      "fixed": true
@@ -6251,16 +7285,6 @@
     "puzzle": {
      "type": "logic",
      "prompt": "Exactly one owl tells the truth. Who has the key? Only these three owls can have it.",
-     "activityHints": [
-      "Oliver and Bella make opposite statements about Bella having the key. One must be true.",
-      "Now think about whether Midnight’s statement can be true as well."
-     ],
-     "fixed": true,
-     "factClues": [
-      "Oliver: “Bella has the key.”",
-      "Bella: “I do not have the key.”",
-      "Midnight: “Oliver does not have the key.”"
-     ],
      "options": [
       "Oliver",
       "Bella",
@@ -6268,6 +7292,31 @@
      ],
      "answers": [
       "Oliver"
+     ],
+     "choiceCards": [
+      {
+       "value": "Oliver",
+       "label": "Oliver",
+       "icon": "🦉",
+       "quote": "“Bella has the key.”"
+      },
+      {
+       "value": "Bella",
+       "label": "Bella",
+       "icon": "🦉",
+       "quote": "“I do not have the key.”"
+      },
+      {
+       "value": "Midnight",
+       "label": "Midnight",
+       "icon": "🦉",
+       "quote": "“Oliver does not have the key.”"
+      }
+     ],
+     "fixed": true,
+     "activityHints": [
+      "Oliver and Bella make opposite statements about Bella having the key. One must be true.",
+      "Now think about whether Midnight’s statement can be true as well."
      ]
     },
     "generator": {
@@ -6286,17 +7335,20 @@
     "story": "The fourth forbidden classroom will open only for a team that can cooperate silently. Pickles promises not to turn anyone’s hair into marshmallows.",
     "after": "The crystal door opens. Five students are free. Learn Crystal, Crystal Levitation and Shattering Curse. Twenty-six students are safe. Four are still missing.",
     "puzzle": {
-     "type": "physical",
-     "prompt": "Complete the Silent Magicians challenge.",
-     "activityHints": [
-      "Take turns and help one another.",
-      "A seated gesture, drawing or pretend teammate works too."
-     ],
+     "type": "performance",
+     "prompt": "Complete the Silent Magicians pose.",
+     "instruction": "Make a giant letter M with your hands, arms or body. Try holding your pose quietly for 20 seconds without laughing!",
+     "target": {
+      "icon": "🙌",
+      "label": "Giant Letter M",
+      "detail": "A seated version or drawing counts too."
+     },
+     "optionalNote": "Playing as a group? Before the pose, you can also try silently arranging yourselves from shortest to tallest.",
+     "secret": false,
      "fixed": true,
-     "tasks": [
-      "Without talking, arrange yourselves from shortest to tallest. Solo: arrange three pretend friends.",
-      "Together make a giant M using hands, bodies or a drawing.",
-      "Try freezing for 20 seconds without laughing. Seated is fine. If you laugh, try again or finish with a quiet pose."
+     "activityHints": [
+      "A seated gesture or drawing of a giant M counts too.",
+      "No timer is required and laughing is completely fine—tap Challenge complete! when you finish."
      ]
     },
     "generator": {
@@ -6307,7 +7359,8 @@
     "spells": [
      "Crystal Levitation",
      "Shattering Curse"
-    ]
+    ],
+    "stateVersion": 2
    },
    {
     "id": "phoenix",
@@ -6510,25 +7563,25 @@
       {
        "id": "quill",
        "label": "Professor Quill",
-       "icon": "🪶",
+       "icon": "🧙",
        "text": "Crescent clasp, golden-feather cloak, silver passage seal."
       },
       {
        "id": "moss",
        "label": "Teacher Moss",
-       "icon": "🌿",
+       "icon": "🧙",
        "text": "Crescent clasp, green-leaf cloak, silver passage seal."
       },
       {
        "id": "ember",
        "label": "Professor Ember",
-       "icon": "🔥",
+       "icon": "🧙",
        "text": "Sun-shaped clasp, golden-feather cloak, silver passage seal."
       },
       {
        "id": "mist",
        "label": "Professor Mist",
-       "icon": "🌫️",
+       "icon": "🧙",
        "text": "Crescent clasp, golden-feather cloak, bronze passage seal."
       }
      ],
@@ -6541,22 +7594,22 @@
         {
          "id": "quill",
          "label": "Professor Quill",
-         "icon": "🪶"
+         "icon": "🧙"
         },
         {
          "id": "moss",
          "label": "Teacher Moss",
-         "icon": "🌿"
+         "icon": "🧙"
         },
         {
          "id": "ember",
          "label": "Professor Ember",
-         "icon": "🔥"
+         "icon": "🧙"
         },
         {
          "id": "mist",
          "label": "Professor Mist",
-         "icon": "🌫️"
+         "icon": "🧙"
         }
        ]
       }
@@ -11480,4 +12533,7 @@
    }
   ]
  }
-];if(typeof module!=='undefined')module.exports=content;else root.AdventureDefinitions=content;})(typeof window!=='undefined'?window:globalThis);
+];
+if(typeof module!=='undefined')module.exports=campaigns;
+else root.AdventureDefinitions=campaigns;
+})(typeof window!=='undefined'?window:globalThis);

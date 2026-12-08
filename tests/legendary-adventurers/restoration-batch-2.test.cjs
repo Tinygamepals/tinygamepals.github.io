@@ -83,7 +83,7 @@ test('deterministic Batch 2 variants are reachable, non-duplicated, stable acros
     const reload=G.puzzle(scene,{seed,sceneId:scene.id,mode:'explorer',adventure});
     assert.deepEqual(exp,ch,`${id}:${scene.id} mode parity`);
     assert.deepEqual(exp,reload,`${id}:${scene.id} reload stability`);
-    const idx=variants.findIndex(v=>v.prompt===exp.prompt&&JSON.stringify(v.answer)===JSON.stringify(exp.answer)&&JSON.stringify(v.answers)===JSON.stringify(exp.answers)&&JSON.stringify(v.items)===JSON.stringify(exp.items)&&JSON.stringify(v.heavy)===JSON.stringify(exp.heavy)&&JSON.stringify(v.initial)===JSON.stringify(exp.initial)&&JSON.stringify(v.walls)===JSON.stringify(exp.walls)&&JSON.stringify(v.clues)===JSON.stringify(exp.clues));
+    const idx=variants.findIndex(v=>v.prompt===exp.prompt&&JSON.stringify(v.answer)===JSON.stringify(exp.answer)&&JSON.stringify(v.answers)===JSON.stringify(exp.answers)&&JSON.stringify(v.items)===JSON.stringify(exp.items)&&JSON.stringify(v.target)===JSON.stringify(exp.target)&&JSON.stringify(v.mirrorRow)===JSON.stringify(exp.mirrorRow)&&JSON.stringify(v.heavy)===JSON.stringify(exp.heavy)&&JSON.stringify(v.initial)===JSON.stringify(exp.initial)&&JSON.stringify(v.walls)===JSON.stringify(exp.walls)&&JSON.stringify(v.clues)===JSON.stringify(exp.clues));
     assert(idx>=0,`${id}:${scene.id} resolved puzzle must match authored candidate`);
     seen.add(idx);
     exp.prompt='MUTATED';
@@ -94,7 +94,7 @@ test('deterministic Batch 2 variants are reachable, non-duplicated, stable acros
  }
 });
 
-test('all 54 Batch 2 authored definitions satisfy independent math, logic, memory, sequence, inspection and mechanical checks',()=>{
+test('all 64 Batch 2 authored definitions satisfy independent math, logic, memory, sequence, inspection, performance and mechanical checks',()=>{
  let total=0;
  for(const id of [6,7,8]){
   const adventure=byId(id);
@@ -110,15 +110,15 @@ test('all 54 Batch 2 authored definitions satisfy independent math, logic, memor
 
     const key=`${id}:${scene.id}`;
     if(key==='6:mirror'){
-     const original=p.factClues[0].split(':').slice(1).join(':').split('|')[0].trim();
-     const expected=mirrorRow(original);
-     const matches=p.options.filter(o=>o.split('—')[1].trim().replace(/\s+/g,' ')===expected);
+     const expected=mirrorRow(p.mirrorRow.join(' '));
+     const matches=p.choiceCards.filter(c=>c.arrows.join(' ')===expected).map(c=>c.value);
      assert.deepEqual(matches,p.answers);
      assert(E.validate(p,p.answers[0]));
      for(const opt of p.options)assert.equal(E.validate(p,opt),opt===p.answers[0]);
     }else if(key==='6:wheel'){
      assert.equal(p.pieces.length,3);
      assert.equal(p.spaces.length,3);
+     assert.equal(p.activityHints[0],'Start with the two baskets whose weights are related by doubling.');
      assert(E.validate(p,p.answer));
      assert(!E.validate(p,[p.answer[1],p.answer[0],p.answer[2]]));
     }else if(key==='6:coaster'||key==='8:circuit'){
@@ -126,6 +126,7 @@ test('all 54 Batch 2 authored definitions satisfy independent math, logic, memor
      const sol=solveRotation(p);
      assert(sol,`${key} must have a valid circuit rotation`);
      assert(E.validate(p,sol));
+     assert(p.endpoints);
     }else if(key==='6:marbles'){
      const [start,removed,group]=p.prompt.match(/\d+/g).map(Number);
      assert.equal((start-removed)/group,p.answer);
@@ -133,10 +134,12 @@ test('all 54 Batch 2 authored definitions satisfy independent math, logic, memor
      assert(!E.validate(p,String(p.answer+1)));
      assert(!hints.join(' ').includes(String(p.answer)));
     }else if(key==='6:diary'){
-     assert.deepEqual(p.answer,['B','D','C','A']);
-     assert(E.validate(p,'B D C A'));
-     assert(!E.validate(p,'A B C D'));
+     assert.equal(p.presentation,'page-order');
+     assert.deepEqual(p.answer,['arrive','wheel','lantern','midnight']);
+     assert(E.validate(p,p.answer.join(' ')));
+     assert(!E.validate(p,'midnight arrive wheel lantern'));
     }else if(key==='6:key'){
+     assert.equal(p.choiceCards.length,3);
      assert.deepEqual(p.answers,['Owl']);
      assert(E.validate(p,'Owl'));
      assert(!E.validate(p,'Fox'));
@@ -153,8 +156,8 @@ test('all 54 Batch 2 authored definitions satisfy independent math, logic, memor
      assert(E.validate(p,p.items.join(' ')));
      assert(!E.validate(p,[...p.items].reverse().join(' ')));
     }else if(key==='7:books'){
-     const sorted=[...p.clueTable.rows].sort((a,b)=>Number(a[1].match(/\d+/)[0])-Number(b[1].match(/\d+/)[0]));
-     assert.equal(sorted.map(r=>r[2]).join(''),p.answer);
+     const sorted=[...p.illustratedBooks].sort((a,b)=>a.heightCm-b.heightCm);
+     assert.equal(sorted.map(b=>b.digit).join(''),p.answer);
      assert(E.validate(p,p.answer));
      assert(!E.validate(p,p.answer.split('').reverse().join('')));
     }else if(key==='7:cupcakes'){
@@ -181,7 +184,9 @@ test('all 54 Batch 2 authored definitions satisfy independent math, logic, memor
      assert(E.validate(p,pos));
      assert(!E.validate(p,p.start));
     }else if(key==='7:piano'){
+     assert.equal(p.presentation,'piano-keys');
      assert.equal(p.answer.length,10);
+     assert.deepEqual(p.referenceMelody,p.answer.slice(0,5));
      assert.deepEqual(p.answer.slice(5),[...p.answer.slice(0,5)].reverse());
      assert(E.validate(p,p.answer.join(' ')));
      assert(!E.validate(p,p.answer.slice(0,9).join(' ')));
@@ -189,6 +194,17 @@ test('all 54 Batch 2 authored definitions satisfy independent math, logic, memor
      assert(I.validateDefinition(p));
      assert.equal(p.displayMode,'single');
      assert.equal(p.objects.length,10);
+     assert.equal(p.groups.length,2);
+     const suspects=p.objects.filter(o=>o.group==='suspect');
+     assert.equal(suspects.length,5);
+     assert(suspects.some(s=>s.id==='sage'&&s.label==='Mr Sage'));
+     const matchesGlove=s=>/silver-star gloves/i.test(s.text);
+     const matchesFoot=s=>/star-shaped shoe soles/i.test(s.text);
+     const matchesInit=s=>/initials M\.S\./i.test(s.text);
+     assert.deepEqual(suspects.filter(s=>matchesGlove(s)&&matchesFoot(s)&&matchesInit(s)).map(s=>s.id),['sparkle']);
+     assert(suspects.filter(s=>matchesFoot(s)&&matchesInit(s)).length>=2,'removing glove clue must leave >= 2 suspects');
+     assert(suspects.filter(s=>matchesGlove(s)&&matchesInit(s)).length>=2,'removing footprint clue must leave >= 2 suspects');
+     assert(suspects.filter(s=>matchesGlove(s)&&matchesFoot(s)).length>=2,'removing initials clue must leave >= 2 suspects');
      assert(I.validate(p,{suspect:'sparkle',proof:'footprint'}));
      assert(!I.validate(p,{suspect:'stone',proof:'footprint'}));
      assert(!I.validate(p,{suspect:'sparkle',proof:'glove'}));
@@ -222,6 +238,7 @@ test('all 54 Batch 2 authored definitions satisfy independent math, logic, memor
      for(const a of sol)v=J.move(p,v,a);
      assert(E.validate(p,v));
     }else if(key==='8:owls'){
+     assert.equal(p.choiceCards.length,3);
      assert.deepEqual(p.answers,['Oliver']);
      assert(E.validate(p,'Oliver'));
      assert(!E.validate(p,'Bella'));
@@ -233,6 +250,9 @@ test('all 54 Batch 2 authored definitions satisfy independent math, logic, memor
      assert(!hints.join(' ').includes(p.answer));
     }else if(key==='8:wizard'){
      assert(I.validateDefinition(p));
+     const teachers=p.objects.filter(o=>['quill','moss','ember','mist'].includes(o.id));
+     assert(teachers.every(t=>t.icon!=='🪶'),'Professor Quill must not have feather icon');
+     assert(p.fields[0].options.every(o=>o.icon!=='🪶'),'Teacher answer options must not have feather icon');
      assert(I.validate(p,{teacher:'quill'}));
      assert(!I.validate(p,{teacher:'moss'}));
     }else if(key==='8:thirteenth'){
@@ -255,15 +275,16 @@ test('all 54 Batch 2 authored definitions satisfy independent math, logic, memor
      const photo=T.photo(p);
      assert(E.validate(p,photo));
      assert(!E.validate(p,photo.map(v=>!v)));
-    }else if(p.type==='physical'){
-     assert.equal(p.tasks.length,3);
-     assert(!E.validate(p,[0,1]));
-     assert(E.validate(p,[0,1,2]));
+    }else if(p.type==='performance'){
+     assert(p.target && p.target.label);
+     assert(E.validate(p,{completed:true}));
+     assert(!E.validate(p,{completed:false}));
+     assert(!E.validate(p,null));
     }else{
      assert.fail('Unhandled Batch 2 scene: '+key);
     }
    }
   }
  }
- assert.equal(total,54);
+ assert.equal(total,64);
 });

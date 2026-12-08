@@ -36,7 +36,10 @@ GitHub Actions timestamps, measured on the actual unchanged game/test content at
 | [PR #97](https://github.com/Tinygamepals/tinygamepals.github.io/actions/runs/47944310149) | 630 | 40 | 33 | 116 | 789 |
 | [PR #98](https://github.com/Tinygamepals/tinygamepals.github.io/actions/runs/47947121612) | 2 | 484 | 477 | 101 | 590 |
 | [PR #99](https://github.com/Tinygamepals/tinygamepals.github.io/actions/runs/47949295047) | 3 | 402 | 396 | 116 | 524 |
+| [Optimized PR #100](https://github.com/Tinygamepals/tinygamepals.github.io/actions/runs/47953631789) | 3 | 41 | 2 (driver only) | 79 | 126 |
 
-The optimized Actions benchmark is recorded after the first verified container run. Queue availability remains controlled by GitHub; concurrency reduces avoidable demand but cannot guarantee a queue bound.
+The optimized WebKit container initialized in **23s**, and its matching Python driver installed in **2s**; there was no OS/browser installation. The 43-test runner reported 0.60s of shared server/browser initialization and 77.47s executing tests (79s for the full CI test step). Chromium retained its two smoke tests. Node correctness/policy tests and the static build remained separate and parallel. Total elapsed time fell from 524–590s in PRs #98–#99 to **126s** (76–79% less).
+
+Queue availability remains controlled by GitHub; concurrency reduces avoidable demand but cannot guarantee a queue bound. The first optimized run’s four jobs all succeeded. After merge, verify that the plan job cites the successful exact-tree PR proof and skips redundant heavy jobs; unverified/direct-push paths remain covered by the guard tests.
 
 Local supporting measurement: the official image cold-pulled in 35.03s. This workspace's rootless Docker VFS could not start it within the workspace disk quota; only that task's image was removed afterward. Actual container startup is measured on the hosted runner instead. The shared local WebKit process ran all 43 tests in 106.85s, with server/browser setup of 0.71s. These local timings are not substituted for hosted-run measurements.

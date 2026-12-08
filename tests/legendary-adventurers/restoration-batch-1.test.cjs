@@ -153,7 +153,7 @@ test('all 71 Batch 1 authored puzzle definitions satisfy independent mathematica
      for(const c of p.choiceCards)assert.equal(E.validate(p,c.value),c.value===valid[0].value);
     }else if(key==='1:pattern'){
      const nums=p.prompt.match(/\d+/g).map(Number);
-     assert.deepEqual(p.steppingStones,[...nums,'?']);
+     assert.equal(p.steppingStones,undefined);
      const seq=[...nums,p.answer];
      const diffs=seq.slice(1).map((v,i)=>v-seq[i]);
      assert(diffs.slice(1).every((d,i)=>d-diffs[i]===2));
@@ -163,7 +163,8 @@ test('all 71 Batch 1 authored puzzle definitions satisfy independent mathematica
      assert(!E.validate(p,String(nums.at(-1)+diffs[3])));
      assert(!hints.join(' ').includes(String(p.answer)));
     }else if(key==='1:fruit'){
-     const [x,y,z]=p.visualEquation.legend.map(item=>Number(item.label.match(/\d+/)[0]));
+     assert.equal(p.visualEquation,undefined);
+     const [x,y,z]=p.factClues.map(item=>Number(item.match(/\d+/)[0]));
      assert.equal(x+y*z,p.answer);
      assert(E.validate(p,String(p.answer)));
      assert(!E.validate(p,String((x+y)*z)));
@@ -216,14 +217,17 @@ test('all 71 Batch 1 authored puzzle definitions satisfy independent mathematica
     }else if(key==='3:bronze'){
      const orders=permutations(['STAR','SUN','MOON','CLOUD']).filter(x=>x.indexOf('SUN')+1===x.indexOf('MOON')&&x.indexOf('STAR')<x.indexOf('SUN')&&x.at(-1)==='CLOUD');
      assert.equal(orders.length,1);
-     const mapping=Object.fromEntries(p.symbolCards.map(c=>[c.name.toUpperCase(),c.digit]));
-     assert.notEqual(p.symbolCards.map(c=>c.digit).join(''),p.answer,'symbol cards must not be in solution order');
+     assert.equal(p.symbolCards,undefined);
+     const mapLine=p.factClues.find(line=>line.startsWith('Symbol numbers:'));
+     assert(mapLine,'3:bronze must include compact Symbol numbers mapping');
+     const mapping=Object.fromEntries([...mapLine.matchAll(/(MOON|STAR|SUN|CLOUD)\s*=\s*(\d)/g)].map(m=>[m[1],m[2]]));
      assert.equal(orders[0].map(x=>mapping[x]).join(''),p.answer);
      assert(E.validate(p,p.answer));
      assert(!E.validate(p,p.answer.split('').reverse().join('')));
      assert(!hints.join(' ').includes(p.answer));
     }else if(key==='3:gold'){
-     assert.equal(p.choiceCards.length,3);
+     assert.equal(p.choiceCards,undefined);
+     assert.equal(p.options.length,3);
      const sols=['A','B','C'].filter(x=>Number(['B','C'].includes(x))+Number(['A','B'].includes(x))+Number(x==='C')===1);
      assert.deepEqual(sols.map(x=>'Chest '+x),p.answers);
      assert(E.validate(p,'Chest A'));
@@ -243,10 +247,11 @@ test('all 71 Batch 1 authored puzzle definitions satisfy independent mathematica
      assert(!E.validate(p,String(p.answer+1)));
      assert(!hints.join(' ').includes(String(p.answer)));
     }else if(key==='3:courage'){
-     const sols=p.choiceCards.filter(card=>{
-      const events=card.route.map(step=>step.label);
+     assert.equal(p.choiceCards,undefined);
+     const sols=p.factClues.filter(line=>{
+      const events=line.split(':')[1].replace(/\.$/,'').split('→').map(s=>s.trim());
       return events.indexOf('Clock')<events.indexOf('Bell')&&!events.includes('Gargoyle');
-     }).map(card=>card.value);
+     }).map(line=>line.split(':')[0].trim());
      assert.deepEqual(sols,p.answers);
      assert(E.validate(p,'Door C'));
      assert(!E.validate(p,'Door A'));

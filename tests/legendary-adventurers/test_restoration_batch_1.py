@@ -96,9 +96,9 @@ class RestorationBatch1UI(unittest.TestCase):
         expect(p.locator('#next')).to_be_visible()
         p.locator('#next').tap()
 
-        # Chapter 3: pattern (stepping stones)
+        # Chapter 3: pattern (text-only question, no stepping stones)
         expect(p.locator('#sceneTitle')).to_have_text('The blue crystal')
-        expect(p.locator('.stepping-stone')).to_have_count(6)
+        expect(p.locator('.stepping-stone')).to_have_count(0)
         data = p.evaluate('AdventureProgress.resolved()')
         p.locator('#answer').fill(str(data['answer'] - 2))
         p.get_by_role('button', name='Check answer', exact=True).tap()
@@ -108,10 +108,11 @@ class RestorationBatch1UI(unittest.TestCase):
         expect(p.locator('#next')).to_be_visible()
         p.locator('#next').tap()
 
-        # Chapter 4: fruit (visual equation + order of operations)
+        # Chapter 4: fruit (compact fruit values + order of operations)
         expect(p.locator('#sceneTitle')).to_have_text('The green crystal')
         data = p.evaluate('AdventureProgress.resolved()')
-        expect(p.locator('.equation-chip')).to_have_count(3)
+        expect(p.locator('.equation-chip')).to_have_count(0)
+        expect(p.locator('.reasoning-facts li')).to_have_count(3)
         p.locator('#answer').fill(str(data['answer'] + 10))
         p.get_by_role('button', name='Check answer', exact=True).tap()
         expect(p.locator('#next')).not_to_be_visible()
@@ -296,9 +297,10 @@ class RestorationBatch1UI(unittest.TestCase):
         p = self.page
         self.seed_adventure(3, 'castle-e2e-seed')
 
-        # Chapter 1: bronze 4-digit code with compact visual symbol cards
+        # Chapter 1: bronze 4-digit code with compact symbol-to-number mapping
         expect(p.locator('#sceneTitle')).to_have_text('The bronze key')
-        expect(p.locator('.symbol-card')).to_have_count(4)
+        expect(p.locator('.symbol-card')).to_have_count(0)
+        expect(p.locator('.reasoning-facts li')).to_have_count(4)
         data = p.evaluate('AdventureProgress.resolved()')
         p.locator('#answer').fill('0000')
         p.get_by_role('button', name='Check answer', exact=True).tap()
@@ -328,13 +330,13 @@ class RestorationBatch1UI(unittest.TestCase):
         expect(p.locator('#next')).to_be_visible()
         p.locator('#next').tap()
 
-        # Chapter 3: gold illustrated chests with inscriptions on cards
+        # Chapter 3: gold simple clues and answer buttons (no chest illustrations)
         expect(p.locator('#sceneTitle')).to_have_text('The golden chest')
-        expect(p.locator('.illustrated-choice')).to_have_count(3)
-        expect(p.locator('.reasoning-facts')).to_have_count(0)
-        p.locator('[data-choice-value="Chest B"]').tap()
+        expect(p.locator('.chest-illustration')).to_have_count(0)
+        expect(p.locator('.reasoning-facts li')).to_have_count(4)
+        p.get_by_role('button', name='Chest B', exact=True).tap()
         expect(p.locator('#next')).not_to_be_visible()
-        p.locator('[data-choice-value="Chest A"]').tap()
+        p.get_by_role('button', name='Chest A', exact=True).tap()
         expect(p.locator('#next')).to_be_visible()
         p.locator('#next').tap()
 
@@ -366,13 +368,13 @@ class RestorationBatch1UI(unittest.TestCase):
         expect(p.locator('#next')).to_be_visible()
         p.locator('#next').tap()
 
-        # Chapter 7: courage illustrated route doors (no duplicate route list)
+        # Chapter 7: courage compact horizontal route clues and answer buttons
         expect(p.locator('#sceneTitle')).to_have_text('The courage stone')
-        expect(p.locator('.illustrated-choice')).to_have_count(3)
-        expect(p.locator('.reasoning-facts')).to_have_count(0)
-        p.locator('[data-choice-value="Door A"]').tap()
+        expect(p.locator('.route-step')).to_have_count(0)
+        expect(p.locator('.reasoning-facts li')).to_have_count(3)
+        p.get_by_role('button', name='Door A', exact=True).tap()
         expect(p.locator('#next')).not_to_be_visible()
-        p.locator('[data-choice-value="Door C"]').tap()
+        p.get_by_role('button', name='Door C', exact=True).tap()
         expect(p.locator('#next')).to_be_visible()
         p.locator('#next').tap()
 

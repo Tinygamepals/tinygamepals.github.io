@@ -6,6 +6,7 @@ This specification is the authoritative component-level UI reference for Legenda
 
 ## Design principles
 Simplicity is a product requirement.
+- Use text when sufficient; add visuals only when they improve understanding or interaction.
 - Decorative illustrations can be simple emojis.
 - Remove misleading illustrations rather than making them unnecessarily elaborate.
 - Functional diagrams must accurately represent information needed to solve the puzzle.

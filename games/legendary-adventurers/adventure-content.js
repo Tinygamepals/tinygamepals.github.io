@@ -12369,7 +12369,7 @@ const campaigns=[
   "id": 44,
   "version": 1,
   "storySequence": true,
-  "title": "The Secret School for Super Spies",
+  "title": "Oops! I'm a Spy! 🔊",
   "subtitle": "Can your ears solve the school’s biggest mystery?",
   "icon": "🕵️",
   "color": "#2e6b7e",
@@ -12383,7 +12383,7 @@ const campaigns=[
     "story": "You discover a tiny door behind the school library. A very serious owl wearing sunglasses peers through the letterbox. “Agent Hoot. Secret School for Super Spies. Can you follow secret instructions?”",
     "after": "The door opens. Agent Hoot whispers, “Excellent. You have passed the first test.” He walks into the doorframe because his sunglasses are too dark.",
     "hints": [
-     "Tap Play to listen closely, or switch to Slower speed to hear each step clearly.",
+     "Tap Listen again anytime to hear each step clearly.",
      "You need three buttons in the exact order Agent Hoot says."
     ],
     "puzzle": {
@@ -12713,7 +12713,7 @@ const campaigns=[
     "story": "Agent Hoot discovers a message left by the school’s security guard. The hallway is full of identical doors. Listen carefully to find where the guard saw the missing whistle.",
     "after": "You reach a tiny security office. The guard is asleep with his hat over his eyes. Beside him is a secret radio message.",
     "hints": [
-     "Follow one movement instruction at a time, using Replay or Slower speed if needed.",
+     "Follow one movement instruction at a time, and tap Listen again to hear each step.",
      "If you make a wrong turn, use Undo to step back without starting over."
     ],
     "puzzle": {
@@ -12744,7 +12744,7 @@ const campaigns=[
       "heading": "🎧 Security Guard’s Directions",
       "label": "Hallway directions",
       "kind": "speech",
-      "text": "Move two squares right. Move one square down. Move one square left. Move two squares down."
+      "text": "Right, two steps. Down, one step. Left, one step. Down, two steps."
      }
     },
     "generator": {
@@ -12778,7 +12778,7 @@ const campaigns=[
         "heading": "🎧 Security Guard’s Directions",
         "label": "Hallway directions",
         "kind": "speech",
-        "text": "Move three squares right. Move two squares down. Move one square left."
+        "text": "Right, three steps. Down, two steps. Left, one step."
        }
       },
       {
@@ -12809,7 +12809,7 @@ const campaigns=[
         "heading": "🎧 Security Guard’s Directions",
         "label": "Hallway directions",
         "kind": "speech",
-        "text": "Move two squares left. Move two squares down. Move one square right. Move one square down."
+        "text": "Left, two steps. Down, two steps. Right, one step. Down, one step."
        }
       }
      ]
@@ -12886,8 +12886,8 @@ const campaigns=[
     "puzzle": {
      "type": "inspection",
      "fixed": true,
-     "displayMode": "single",
-     "prompt": "Listen to both witnesses and inspect the three trainee spies.",
+     "displayMode": "inline",
+     "prompt": "Listen to both witnesses and compare the three spies.",
      "listening": {
       "heading": "🎧 Witness Recordings",
       "clips": [
@@ -12908,21 +12908,21 @@ const campaigns=[
      "objects": [
       {
        "id": "agent-fox",
-       "label": "Agent Fox",
+       "label": "Fox",
        "icon": "🦊",
-       "text": "Agent Fox: wearing a red scarf and squeaky shoes."
+       "text": "Red scarf, squeaky shoes."
       },
       {
        "id": "agent-rabbit",
-       "label": "Agent Rabbit",
+       "label": "Rabbit",
        "icon": "🐇",
-       "text": "Agent Rabbit: wearing a red scarf and quiet shoes."
+       "text": "Red scarf, quiet shoes."
       },
       {
        "id": "agent-duck",
-       "label": "Agent Duck",
+       "label": "Duck",
        "icon": "🦆",
-       "text": "Agent Duck: wearing a blue scarf and squeaky shoes."
+       "text": "Blue scarf, squeaky shoes."
       }
      ],
      "fields": [
@@ -12930,20 +12930,21 @@ const campaigns=[
        "id": "spy",
        "label": "Which spy should we talk to first?",
        "kind": "choice",
+       "presentation": "compact",
        "options": [
         {
          "id": "fox",
-         "label": "Agent Fox",
+         "label": "Fox",
          "icon": "🦊"
         },
         {
          "id": "rabbit",
-         "label": "Agent Rabbit",
+         "label": "Rabbit",
          "icon": "🐇"
         },
         {
          "id": "duck",
-         "label": "Agent Duck",
+         "label": "Duck",
          "icon": "🦆"
         }
        ]

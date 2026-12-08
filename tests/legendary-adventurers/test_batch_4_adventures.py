@@ -1,3 +1,4 @@
+import re
 import unittest
 from playwright.sync_api import expect
 import test_bonus_mobile as mobile
@@ -16,20 +17,94 @@ class Batch4AdventuresUI(unittest.TestCase):
         mobile.BonusMobileTests.setUp(self)
         self.page.add_init_script(
             """
+            window.__mockAudio = {
+                holdSpeech: false,
+                failNextSpeech: false,
+                failResume: false,
+                pendingUtterances: [],
+                oscLog: [],
+                completeSpeech() {
+                    window.speechSynthesis.speaking = false;
+                    while (this.pendingUtterances.length) {
+                        const u = this.pendingUtterances.shift();
+                        try { u.onend && u.onend(); } catch (e) {}
+                    }
+                },
+                failSpeech(code = 'synthesis-failed') {
+                    window.speechSynthesis.speaking = false;
+                    while (this.pendingUtterances.length) {
+                        const u = this.pendingUtterances.shift();
+                        try { u.onerror && u.onerror({ error: code }); } catch (e) {}
+                    }
+                }
+            };
             window.spokenLog = [];
             window.speechCancelCount = 0;
-            window.SpeechSynthesisUtterance = function(t) { this.text = t; this.rate = 1; };
+            window.SpeechSynthesisUtterance = function(t) {
+                this.text = t;
+                this.rate = 1;
+                this.onstart = null;
+                this.onend = null;
+                this.onerror = null;
+            };
             Object.defineProperty(window, 'speechSynthesis', {
                 configurable: true,
                 value: {
-                    cancel() { window.speechCancelCount++; },
+                    speaking: false,
+                    pending: false,
+                    paused: false,
+                    cancel() {
+                        window.speechCancelCount++;
+                        window.speechSynthesis.speaking = false;
+                        window.__mockAudio.pendingUtterances.length = 0;
+                    },
                     speak(u) {
                         window.spokenLog.push({ text: u.text, rate: u.rate });
                         window.lastSpoken = u.text;
-                        if (u.onend) setTimeout(() => u.onend(), 10);
+                        window.speechSynthesis.speaking = true;
+                        setTimeout(() => { if (u.onstart) u.onstart(); }, 0);
+                        if (window.__mockAudio.failNextSpeech) {
+                            window.__mockAudio.failNextSpeech = false;
+                            setTimeout(() => {
+                                window.speechSynthesis.speaking = false;
+                                if (u.onerror) u.onerror({ error: 'synthesis-failed' });
+                            }, 5);
+                            return;
+                        }
+                        if (window.__mockAudio.holdSpeech) {
+                            window.__mockAudio.pendingUtterances.push(u);
+                        } else {
+                            setTimeout(() => {
+                                window.speechSynthesis.speaking = false;
+                                if (u.onend) u.onend();
+                            }, 15);
+                        }
                     }
                 }
             });
+            window.AudioContext = function() {
+                this.state = window.__mockAudio.failResume ? 'suspended' : 'running';
+                this.destination = {};
+                this.resume = () => window.__mockAudio.failResume
+                    ? Promise.reject(new Error('blocked'))
+                    : Promise.resolve().then(() => { this.state = 'running'; });
+                this.createOscillator = () => ({
+                    type: 'sine',
+                    frequency: { setValueAtTime(v, t) { window.__mockAudio.oscLog.push({ freq: v, t }); } },
+                    connect() {},
+                    start(t) { window.__mockAudio.oscLog.push({ op: 'start', t }); },
+                    stop(t) { window.__mockAudio.oscLog.push({ op: 'stop', t }); }
+                });
+                this.createGain = () => ({
+                    gain: { setValueAtTime() {}, exponentialRampToValueAtTime() {}, linearRampToValueAtTime() {} },
+                    connect() {}
+                });
+                this.close = () => {};
+            };
+            Object.defineProperty(window.AudioContext.prototype, 'currentTime', {
+                get() { return performance.now() / 1000; }
+            });
+            window.webkitAudioContext = window.AudioContext;
             """
         )
 
@@ -63,41 +138,108 @@ class Batch4AdventuresUI(unittest.TestCase):
         p.set_viewport_size({'width': 375, 'height': 812})
         self.seed_adventure(44, 'spy-run-1')
 
-        # Ch 1: The Secret Entrance — listening panel, speed toggle, Read aloud privacy, transcript toggle
+        # Ch 1: The Secret Entrance — audio-only Listen replay, no transcripts, interruption, failure recovery, enabled after solve
         expect(p.locator('#sceneTitle')).to_have_text('The Secret Entrance')
-        expect(p.locator('.listening-transcript')).to_be_hidden()
+        # Seed legacy transcript flag, reopen adventure, and confirm no transcript/tone-pattern DOM ever renders
+        p.goto(self.base + '#home')
+        p.evaluate("""() => {
+            const s = AdventureStore.fresh();
+            s.activeAdventure = 44;
+            const c = AdventureCatalog.campaigns.find(x => x.id === 44);
+            const a = AdventureStore.getAdventure(s, c);
+            a.seed = 'spy-run-1';
+            a.currentScene = 'spy-entrance';
+            a.completedScenes = [];
+            a.puzzles = {};
+            a.local = { listening: { transcript: true } };
+            AdventureProgress.replace(s);
+        }""")
+        p.goto(self.base + '#adventure-44')
+        expect(p.locator('#sceneTitle')).to_have_text('The Secret Entrance')
+        expect(p.locator('.listening-transcript')).to_have_count(0)
+        expect(p.locator('[data-listening-transcript]')).to_have_count(0)
+        expect(p.locator('.tone-pattern-fallback')).to_have_count(0)
+        expect(p.locator('.tone-bar')).to_have_count(0)
         data = p.evaluate('AdventureProgress.resolved()')
         secret_text = data['listening']['text']
         # General Read aloud must NOT leak hidden spoken clue
         p.locator('#readAloud').tap()
         self.assertNotIn(secret_text, p.evaluate('window.lastSpoken || ""'))
         p.locator('#readAloud').tap()
-        # Simplified audio controls: Listen -> Stop, replay at comfortable default speed, no speed toggles, discreet transcript
         expect(p.locator('[data-listening-speed]')).to_have_count(0)
         expect(p.locator('.listening-status')).to_have_count(0)
         play_btn = p.locator('[data-listening-play="main"]')
-        expect(play_btn).to_have_text('Listen')
+        expect(play_btn).to_contain_text('Listen')
+        rect_idle = play_btn.bounding_box()
+        p.evaluate('window.__mockAudio.holdSpeech = true')
+        # Rapid restarts stay labeled Listen with identical geometry
         play_btn.tap()
-        expect(play_btn).to_have_text('Stop')
+        expect(play_btn).to_contain_text('Listen')
+        expect(play_btn).not_to_contain_text('Stop')
+        rect_playing = play_btn.bounding_box()
+        self.assertLess(abs(rect_idle['width'] - rect_playing['width']), 0.5)
+        self.assertLess(abs(rect_idle['height'] - rect_playing['height']), 0.5)
         play_btn.tap()
-        expect(play_btn).to_have_text('Listen')
+        expect(play_btn).to_contain_text('Listen')
+        # Read aloud interrupts Listen, and Listen interrupts Read aloud
+        c_before = p.evaluate('window.speechCancelCount')
+        p.locator('#readAloud').tap()
+        self.assertGreater(p.evaluate('window.speechCancelCount'), c_before)
+        p.wait_for_function("!document.querySelector('[data-listening-play=\"main\"]')?.classList.contains('is-playing')")
+        c_before2 = p.evaluate('window.speechCancelCount')
+        play_btn.tap()
+        self.assertGreater(p.evaluate('window.speechCancelCount'), c_before2)
+        p.evaluate('window.__mockAudio.completeSpeech()')
+        # Speech error shows accessible status without leaking secret text
+        p.evaluate('window.__mockAudio.failNextSpeech = true')
+        play_btn.tap()
+        err_box = p.locator('.listening-error')
+        expect(err_box).to_have_text("Couldn't play audio. Tap Listen to try again.")
+        self.assertNotIn(secret_text, err_box.inner_text())
+        p.evaluate('window.__mockAudio.holdSpeech = false')
         play_btn.tap()
         rates = p.evaluate('window.spokenLog.map(x => x.rate)')
         self.assertIn(0.9, rates)
-        p.locator('[data-listening-transcript="main"]').tap()
-        expect(p.locator('.listening-transcript')).to_be_visible()
         for item in data['answer']:
             p.locator(f'.lineup-palette button[data-card-value="{item}"]').tap()
         p.get_by_role('button', name='Check answer', exact=True).tap()
         expect(p.locator('#next')).to_be_visible()
+        # Completed chapter keeps Listen button outside disabled fieldset and replayable
+        expect(play_btn).to_be_enabled()
+        log_len = p.evaluate('window.spokenLog.length')
+        play_btn.tap()
+        self.assertGreater(p.evaluate('window.spokenLog.length'), log_len)
         self.assert_no_overflow()
         p.locator('#next').tap()
 
-        # Ch 2: The Sound Laboratory — 4 tones with repeats + sound pattern fallback
+        # Ch 2: The Sound Laboratory — 4 tones + 1-row Test strip at 375px and 390px (no fallback bars)
         expect(p.locator('#sceneTitle')).to_have_text('The Sound Laboratory')
         data = p.evaluate('AdventureProgress.resolved()')
-        p.locator('[data-listening-transcript="main"]').tap()
-        expect(p.locator('.tone-pattern-fallback')).to_be_visible()
+        expect(p.locator('.listening-transcript')).to_have_count(0)
+        expect(p.locator('.tone-pattern-fallback')).to_have_count(0)
+        for vw in (375, 390):
+            p.set_viewport_size({'width': vw, 'height': 812 if vw == 375 else 844})
+            row_info = p.evaluate("""() => {
+                const row = document.querySelector('.tone-preview-row');
+                const lbl = row?.querySelector('.tone-preview-label');
+                const btns = [...(row?.querySelectorAll('button') || [])];
+                const rects = [lbl, ...btns].map(el => el.getBoundingClientRect());
+                const ys = rects.map(r => Math.round(r.top + r.height / 2));
+                return {
+                    label: lbl?.textContent?.trim(),
+                    btnCount: btns.length,
+                    minH: Math.min(...btns.map(b => b.getBoundingClientRect().height)),
+                    spreadY: Math.max(...ys) - Math.min(...ys),
+                    clipped: row.scrollWidth > row.clientWidth + 1
+                };
+            }""")
+            self.assertEqual(row_info['label'], 'Test:')
+            self.assertEqual(row_info['btnCount'], 3)
+            self.assertGreaterEqual(row_info['minH'], 44)
+            self.assertLessEqual(row_info['spreadY'], 4)
+            self.assertFalse(row_info['clipped'])
+            self.assert_no_overflow()
+        p.set_viewport_size({'width': 375, 'height': 812})
         p.locator('[data-tone-preview="Low"]').tap()
         for tone in data['answer']:
             p.locator(f'.tone-pad button[data-card-value="{tone}"]').tap()
@@ -128,12 +270,42 @@ class Batch4AdventuresUI(unittest.TestCase):
         self.assert_no_overflow()
         p.locator('#next').tap()
 
-        # Ch 5: The Missing Whistle — two witness clips + 3 suspects
+        # Ch 5: The Missing Whistle — two witness clips, inline clues, compact cards, 12/12/8 spacing
         expect(p.locator('#sceneTitle')).to_have_text('The Missing Whistle')
         expect(p.locator('[data-listening-play]')).to_have_count(2)
-        p.locator('[data-listening-play="w1"]').tap()
-        p.locator('[data-listening-play="w2"]').tap()
-        p.locator('[data-inspect="agent-fox"]').tap()
+        expect(p.locator('[data-inspect]')).to_have_count(0)
+        expect(p.locator('.inspection-inline-clue')).to_have_count(3)
+        p.evaluate('window.__mockAudio.holdSpeech = true')
+        w1 = p.locator('[data-listening-play="w1"]')
+        w2 = p.locator('[data-listening-play="w2"]')
+        w1.tap()
+        expect(w1).to_contain_text('Listen')
+        expect(w1).to_have_class(re.compile(r'is-playing'))
+        w2.tap()
+        expect(w1).not_to_have_class(re.compile(r'is-playing'))
+        expect(w2).to_have_class(re.compile(r'is-playing'))
+        expect(w2).to_contain_text('Listen')
+        p.evaluate('window.__mockAudio.completeSpeech(); window.__mockAudio.holdSpeech = false')
+        inv_layout = p.evaluate("""() => {
+            const ev = document.querySelector('.inspection-inline-evidence');
+            const div = document.querySelector('.inspection-divider');
+            const q = document.querySelector('.inspection-question');
+            const row = document.querySelector('.compact-card-row');
+            const cards = [...(row?.querySelectorAll('button') || [])];
+            const tops = cards.map(c => Math.round(c.getBoundingClientRect().top));
+            return {
+                gapAbove: ev && div ? div.getBoundingClientRect().top - ev.getBoundingClientRect().bottom : -1,
+                gapBelow: div && q ? q.getBoundingClientRect().top - div.getBoundingClientRect().bottom : -1,
+                gapQuestion: q && row ? row.getBoundingClientRect().top - q.getBoundingClientRect().bottom : -1,
+                cardCount: cards.length,
+                sameRow: tops.length === 3 && Math.max(...tops) - Math.min(...tops) <= 2
+            };
+        }""")
+        self.assertAlmostEqual(inv_layout['gapAbove'], 12, delta=1.5)
+        self.assertAlmostEqual(inv_layout['gapBelow'], 12, delta=1.5)
+        self.assertAlmostEqual(inv_layout['gapQuestion'], 8, delta=1.5)
+        self.assertEqual(inv_layout['cardCount'], 3)
+        self.assertTrue(inv_layout['sameRow'])
         p.locator('[data-evidence-choice="fox"]').tap()
         p.get_by_role('button', name='Check answer', exact=True).tap()
         expect(p.locator('#next')).to_be_visible()
@@ -149,7 +321,7 @@ class Batch4AdventuresUI(unittest.TestCase):
         self.assert_no_overflow()
         p.locator('#next').tap()
 
-        expect(p.locator('#completionAdventure')).to_have_text('🕵️ The Secret School for Super Spies')
+        expect(p.locator('#completionAdventure')).to_have_text("🕵️ Oops! I'm a Spy! 🔊")
         expect(p.locator('#completionStars')).to_have_text('★ 6 / 6')
         expect(p.locator('#maxStars')).to_have_text('187')
 

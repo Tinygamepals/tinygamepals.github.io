@@ -76,7 +76,7 @@ function render(p,box,api){
  }
  if(p.type==='one-liar'){
   const claims=el('ul',undefined,'clues logic-clue-list');
-  for(const claim of p.statements){const item=el('li',undefined,'logic-clue-card');item.append(el('strong',claim.speaker+': ','logic-clue-speaker'),document.createTextNode(claim.text));claims.append(item);}
+  for(const claim of p.statements){const item=el('li',undefined,'logic-clue-card');item.append(el('strong',claim.speaker+':','logic-clue-speaker'),document.createTextNode(' '+claim.text));claims.append(item);}
   const choices=root.PuzzleControls.choices(p.people,{select:person=>api.check(person),decorate:(b,person)=>{b.setAttribute('data-liar',person);}});
   const ask=String(p.prompt||'').toLowerCase().includes('who is lying')?[]:[el('h3','Who is telling the lie?')];
   box.append(claims,...ask,choices);return;

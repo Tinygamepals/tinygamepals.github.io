@@ -19,7 +19,7 @@ test('Batch 4 catalog totals, IDs 44-46, chapter counts, attribution and save pr
  assert.equal(new Set(C.campaigns.map(c=>c.id)).size,34);
 
  const spy=byId(44),syrup=byId(45),hw=byId(46);
- assert.equal(spy.title,'The Secret School for Super Spies');
+ assert.equal(spy.title,"Oops! I'm a Spy! 🔊");
  assert.equal(spy.icon,'🕵️');
  assert.equal(spy.rating,'Adventurer');
  assert.equal(spy.scenes.length,6);
@@ -52,12 +52,165 @@ test('Batch 4 catalog totals, IDs 44-46, chapter counts, attribution and save pr
  assert.deepEqual(norm.adventures['46'].completedScenes,[]);
 });
 
+test('Catalog inspection policy — valid displayMode and <=4 plain-text objects use inline or discoveryReason',()=>{
+ for(const c of C.campaigns){
+  for(const s of c.scenes){
+   const variants=[s.puzzle,...(s.generator?.variants||[])];
+   for(const p of variants){
+    if(!p||p.type!=='inspection'||!Array.isArray(p.objects))continue;
+    if(p.displayMode!==undefined){
+     assert(p.displayMode==='single'||p.displayMode==='inline',`${c.id}:${s.id} invalid displayMode ${p.displayMode}`);
+    }
+    const isPlainShort=p.objects.length<=4&&p.objects.every(o=>!o.visual&&!o.diagram&&String(o.details||o.text||o.clue||'').length<=120);
+    if(isPlainShort){
+     assert(p.displayMode==='inline'||Boolean(p.discoveryReason),`${c.id}:${s.id} short plain-text inspection must use inline or discoveryReason`);
+    }
+   }
+  }
+ }
+});
+
+test('AdventureListening lifecycle — 5x repeat, rapid restart, stale events, failure without transcript leak, async resume, mode switching',async()=>{
+ const modPath=require.resolve('../../games/legendary-adventurers/listening-audio.js');
+ const saved={
+  window:globalThis.window,
+  SpeechSynthesisUtterance:globalThis.SpeechSynthesisUtterance,
+  speechSynthesis:globalThis.speechSynthesis,
+  AudioContext:globalThis.AudioContext,
+  webkitAudioContext:globalThis.webkitAudioContext,
+  AdventureSpeech:globalThis.AdventureSpeech
+ };
+ const utterances=[];
+ let cancelCount=0;
+ let speakHook=null;
+ let resumeMode='resolve';
+ const oscLog=[];
+ const wait=ms=>new Promise(r=>setTimeout(r,ms));
+ try{
+  globalThis.window=globalThis;
+  globalThis.AdventureSpeech={stop(){}};
+  globalThis.SpeechSynthesisUtterance=function(t){
+   this.text=t;this.rate=1;this.onstart=null;this.onend=null;this.onerror=null;
+  };
+  globalThis.speechSynthesis={
+   speaking:false,pending:false,
+   cancel(){cancelCount++;this.speaking=false;},
+   speak(u){utterances.push(u);this.speaking=true;if(speakHook)speakHook(u);}
+  };
+  let lastCtx=null;
+  globalThis.AudioContext=function(){
+   lastCtx=this;
+   this.state=resumeMode==='sync'?'running':'suspended';
+   this.currentTime=10;
+   this.destination={};
+   this.resume=()=>resumeMode==='reject'?Promise.reject(new Error('blocked')):Promise.resolve().then(()=>{this.state='running';});
+   this.createOscillator=()=>({
+    type:'sine',
+    frequency:{setValueAtTime(){}},
+    connect(){},
+    start(t){oscLog.push({op:'start',t});},
+    stop(t){oscLog.push({op:'stop',t});}
+   });
+   this.createGain=()=>({
+    gain:{setValueAtTime(){},exponentialRampToValueAtTime(){},linearRampToValueAtTime(){}},
+    connect(){}
+   });
+   this.close=()=>{};
+  };
+  globalThis.webkitAudioContext=globalThis.AudioContext;
+  delete require.cache[modPath];
+  const L=require(modPath);
+
+  // 1. 5x repeat
+  let endCount=0;
+  for(let i=0;i<5;i++){
+   assert.equal(L.speakClip('hello spy',{clipId:'main',onEnd:()=>endCount++}),true);
+   const u=utterances.at(-1);
+   u.onstart?.();
+   assert(L.activeSession(),'active session expected during speech');
+   u.onend?.();
+  }
+  assert.equal(utterances.length,5);
+  assert.equal(endCount,5);
+  assert(!L.activeSession()||!L.activeSession().clipId);
+
+  // 2 & 3. Rapid restart during play + stale onend/onerror ignored
+  let s1Ended=false,s1Errored=false,s2Ended=false;
+  L.speakClip('first',{clipId:'w1',onEnd:()=>{s1Ended=true;},onError:()=>{s1Errored=true;}});
+  const u1=utterances.at(-1);
+  u1.onstart?.();
+  const cBefore=cancelCount;
+  L.speakClip('second',{clipId:'w1',onEnd:()=>{s2Ended=true;}});
+  const u2=utterances.at(-1);
+  assert(cancelCount>cBefore,'restart should cancel active speech');
+  const s2=L.activeSession();
+  assert(s2);
+  u1.onend?.();
+  u1.onerror?.({error:'canceled'});
+  assert.equal(s1Ended,false);
+  assert.equal(s1Errored,false);
+  assert.equal(s2Ended,false);
+  assert(L.activeSession(),'active session must survive stale events');
+  u2.onend?.();
+  assert.equal(s2Ended,true);
+
+  // 4. Failure without leaking secret text
+  const errCalls=[];
+  speakHook=u=>{setTimeout(()=>u.onerror?.({error:'synthesis-failed'}),5);};
+  L.speakClip('TOP SECRET PHRASE',{clipId:'main',onError:(code,msg)=>errCalls.push({code,msg})});
+  await wait(25);
+  assert.equal(errCalls.length,1);
+  assert(!JSON.stringify(errCalls).includes('TOP SECRET'));
+  speakHook=null;
+
+  // 5. Async AudioContext.resume() resolve & reject
+  const oscBefore=oscLog.length;
+  resumeMode='resolve';
+  const toneErrs=[];
+  L.playTones(['Low','Middle'],{clipId:'tones',onError:c=>toneErrs.push(c)});
+  await wait(30);
+  assert.equal(toneErrs.length,0);
+  assert(oscLog.length>oscBefore,'tones should schedule after async resume resolves');
+
+  resumeMode='reject';
+  if(lastCtx)lastCtx.state='suspended';
+  const rejErrs=[];
+  L.playTones(['Low'],{clipId:'tones',onError:c=>rejErrs.push(c)});
+  await wait(30);
+  assert.deepEqual(rejErrs,['resume-rejected']);
+
+  // 6. Mode switching speech <-> tones <-> preview
+  resumeMode='resolve';
+  L.speakClip('switch test',{clipId:'main'});
+  const cBeforeTone=cancelCount;
+  L.playTones(['High'],{clipId:'main'});
+  assert(cancelCount>cBeforeTone,'switching speech -> tones cancels speech');
+  await wait(20);
+  L.previewTone('Low');
+  await wait(20);
+  L.speakClip('back to speech',{clipId:'main'});
+  L.stop();
+ }finally{
+  delete require.cache[modPath];
+  for(const [k,v] of Object.entries(saved)){
+   if(v===undefined)delete globalThis[k];
+   else globalThis[k]=v;
+  }
+ }
+});
+
 test('ID 44 Spy School — spoken clues match answers, tones use 330/550/880 Hz, variants stay valid',()=>{
  assert.deepEqual(Listen.TONES,{Low:330,Middle:550,High:880});
  // Audio failure fallback never throws
  let errCode='';
  assert.equal(Listen.speakClip('test',{onError:c=>{errCode=c;}}),false);
  assert.equal(errCode,'unavailable');
+ const badHintRe=/\b(play|replay|slower|transcript|sound pattern)\b/i;
+ for(const idx of [0,2]){
+  const sc=byId(44).scenes[idx];
+  const hints=sc.hints||sc.puzzle.hints||[];
+  for(const h of hints)assert(!badHintRe.test(h),`44:${sc.id} stale audio hint: ${h}`);
+ }
 
  const spy=byId(44);
  // Ch 1: spy-entrance base + variants spoken text matches answer order
@@ -82,7 +235,16 @@ test('ID 44 Spy School — spoken clues match answers, tones use 330/550/880 Hz,
 
  // Ch 3: spy-hallway ordered movement stays in 5x5 board and reaches exact end
  const ch3=spy.scenes[2];
+ const numWords={one:1,two:2,three:3,four:4,five:5,1:1,2:2,3:3,4:4,5:5};
  for(const p of [ch3.puzzle,...ch3.generator.variants]){
+  const parsedMoves=[];
+  const re=/\b(up|down|left|right)\s*,\s*(one|two|three|four|five|\d+)\s+steps?\b/gi;
+  let m;
+  while((m=re.exec(p.listening.text))!==null){
+   const dir=m[1].toLowerCase(),n=numWords[m[2].toLowerCase()];
+   for(let k=0;k<n;k++)parsedMoves.push(dir);
+  }
+  assert.deepEqual(parsedMoves,p.expectedMoves,'direction-first spoken clue must match expectedMoves');
   let pos=[...p.start];
   for(const d of p.expectedMoves){
    const next=E.mazeMove(pos,d,p);
@@ -109,6 +271,10 @@ test('ID 44 Spy School — spoken clues match answers, tones use 330/550/880 Hz,
  // Ch 5: spy-investigation intersection uniquely identifies Fox
  const ch5=spy.scenes[4].puzzle;
  assert.equal(ch5.listening.clips.length,2);
+ assert.equal(ch5.displayMode,'inline');
+ assert.equal(ch5.objects.length,3);
+ assert(ch5.objects.every(o=>String(o.label||o.name||'').length<=16&&String(o.details||o.text||o.clue||'').length<=60));
+ assert.equal(ch5.fields[0].presentation,'compact');
  assert(I.validate(ch5,{spy:'fox'}));
  assert(!I.validate(ch5,{spy:'rabbit'}));
  assert(!I.validate(ch5,{spy:'duck'}));

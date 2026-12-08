@@ -266,6 +266,7 @@ html,body{touch-action:manipulation}
 .small-assignment .crown-space{padding:8px 4px}
 .jug-source{display:flex;flex-direction:column;gap:8px;min-width:0}
 .adventure-screen .adventure-challenge .jug-source button{padding:8px 4px;min-width:0;overflow-wrap:normal}
+@media(max-width:520px){.adventure-screen .adventure-challenge .jug-source button{font-size:.82rem;white-space:nowrap}}
 .jug-actions{gap:12px}
 .inspection-central>p{margin:0}.inspection-central .evidence-table{margin-top:8px}
 

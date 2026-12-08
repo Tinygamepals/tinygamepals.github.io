@@ -151,6 +151,9 @@ def run_capture():
         seed_and_open(page, runtime.base, 46, 'homework-gears')
         page.locator('.gear-dir-btn').nth(1).click()
         rec('375x812', page, 'homework-gears', 'selected')
+
+        seed_and_open(page, runtime.base, 38, 'dragon-bath-jugs')
+        rec('375x812', page, 'dragon-bath-jugs', 'initial')
         ctx.close()
 
         # 2. Primary iPhone portrait (390x844)
@@ -200,6 +203,9 @@ def run_capture():
         seed_and_open(page, runtime.base, 5, 'diary')
         page.locator('.page-order-card').first.click()
         rec('390x844', page, 'diary', 'selected')
+
+        seed_and_open(page, runtime.base, 38, 'dragon-bath-jugs')
+        rec('390x844', page, 'dragon-bath-jugs', 'initial')
         ctx.close()
 
         # 3. iPad portrait (820x1180) and landscape (1180x820)
@@ -226,6 +232,9 @@ def run_capture():
             seed_and_open(page, runtime.base, 46, 'homework-gears')
             page.locator('.gear-dir-btn').nth(1).click()
             rec(vp_name, page, 'homework-gears', 'selected')
+
+            seed_and_open(page, runtime.base, 38, 'dragon-bath-jugs')
+            rec(vp_name, page, 'dragon-bath-jugs', 'initial')
             ctx.close()
 
         # 4. Desktop spot check (1280x860)

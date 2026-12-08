@@ -56,3 +56,13 @@ class CatalogPolishUI(unittest.TestCase):
             self.assertEqual(len({round(b['y']) for b in boxes}),1)
             self.assertTrue(all(b['width']>=44 and b['height']>=48 for b in boxes))
             self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
+        self.open_scene(20,'ghost-mirror-followup-2')
+        for width,height in [(375,812),(390,844)]:
+            p.set_viewport_size({'width':width,'height':height})
+            boxes=p.evaluate("()=>[...document.querySelectorAll('.sequence-pad button')].map(b=>b.getBoundingClientRect().toJSON())")
+            self.assertEqual(len(boxes),4)
+            rows={}
+            for b in boxes:rows.setdefault(round(b['y']),[]).append(b)
+            self.assertEqual(sorted(len(v) for v in rows.values()),[2,2])
+            self.assertAlmostEqual(boxes[0]['width'],boxes[1]['width'],delta=2)
+            self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))

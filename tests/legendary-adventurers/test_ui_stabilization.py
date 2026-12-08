@@ -388,8 +388,8 @@ class UIStabilizationTests(unittest.TestCase):
         self.assertGreaterEqual(dir_info['gapBelow'], 20)
 
         # 7. one-liar uses shared .clues.logic-clue-list without duplicate heading
-        self.open_scene(13, 'keeper')
-        expect(p.locator('.clues.logic-clue-list .logic-clue-card')).to_have_count(3)
+        self.open_scene(15, 'keeper')
+        expect(p.locator('.clues.logic-clue-list .logic-clue-card')).to_have_count(4)
         expect(p.locator('#puzzleControls h3')).to_have_count(0)
 
         # 8. Responsive iPhone & iPad portrait/landscape checks + difficulty badge alignment
@@ -605,7 +605,7 @@ class UIStabilizationTests(unittest.TestCase):
         self.assertTrue(p.evaluate("() => { const l = document.querySelector('.inspection-answers label'); return !!l && !!document.getElementById(l.getAttribute('for')); }"))
 
         # 6. Logic clue speaker computed font-size & line-height equal body text on authored owls and generated one-liar
-        for adv_id, scene_id in [(8, 'owls'), (13, 'keeper')]:
+        for adv_id, scene_id in [(8, 'owls'), (15, 'keeper')]:
             self.open_scene(adv_id, scene_id)
             typo = p.evaluate("""() => {
                 const li = document.querySelector('.clues.logic-clue-list li');

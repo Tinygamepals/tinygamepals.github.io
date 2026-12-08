@@ -6,10 +6,14 @@ const P = require('../../games/legendary-adventurers/progress.js');
 
 const findScene = (wid, sid) => C.campaigns.find(c => c.id === wid).scenes.find(s => s.id === sid);
 
-test('catalog cleanup keeps 34 adventures and 187 stars with retired IDs absent', () => {
-  assert.equal(C.visibleCampaigns.length, 34);
-  assert.equal(C.visibleCampaigns.reduce((n, c) => n + c.scenes.length, 0), 187);
-  for (const id of [21, 23, 28, 37]) assert(!C.visibleCampaigns.some(c => c.id === id), `retired #${id} must be absent`);
+test('final catalog retirement keeps 30 adventures, 169 stars, and 6 classics with retired IDs absent', () => {
+  assert.equal(C.visibleCampaigns.length, 30);
+  assert.equal(C.visibleCampaigns.reduce((n, c) => n + c.scenes.length, 0), 169);
+  for (const id of [2, 4, 13, 14, 21, 23, 28, 37]) assert(!C.visibleCampaigns.some(c => c.id === id), `retired #${id} must be absent`);
+  for (const id of [1, 3, 5, 6, 7, 8]) {
+    const c = C.visibleCampaigns.find(x => x.id === id);
+    assert(c && c.version === 2, `classic #${id} must be preserved at v2`);
+  }
 });
 
 test('jug prompts use natural prose without parenthesized capacities', () => {

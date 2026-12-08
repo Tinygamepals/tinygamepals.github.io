@@ -164,7 +164,7 @@ class RestorationBatch2UI(unittest.TestCase):
 
         expect(p.locator('#completionAdventure')).to_have_text('🎡 The Cursed Carnival')
         expect(p.locator('#completionStars')).to_have_text('★ 8 / 8')
-        expect(p.locator('#maxStars')).to_have_text('187')
+        expect(p.locator('#maxStars')).to_have_text('169')
         p.locator('#completionReplay').tap()
         p.locator('#confirmAction').tap()
         expect(p.locator('#sceneTitle')).to_have_text('The Hall of Mirrors')

@@ -323,7 +323,7 @@ class Batch4AdventuresUI(unittest.TestCase):
 
         expect(p.locator('#completionAdventure')).to_have_text("🕵️ Oops! I'm a Spy! 🔊")
         expect(p.locator('#completionStars')).to_have_text('★ 6 / 6')
-        expect(p.locator('#maxStars')).to_have_text('187')
+        expect(p.locator('#maxStars')).to_have_text('169')
 
     def test_maple_syrup_full_playthrough_attribution_and_dual_pipes(self):
         p = self.page

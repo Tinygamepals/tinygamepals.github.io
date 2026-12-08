@@ -5023,9 +5023,7 @@ const campaigns=[
       "lime",
       "jam",
       "fig",
-      "nut",
-      "tea",
-      "pie"
+      "nut"
      ],
      "answer": [
       "apple",
@@ -5037,9 +5035,7 @@ const campaigns=[
       "lime",
       "jam",
       "fig",
-      "nut",
-      "tea",
-      "pie"
+      "nut"
      ]
     },
     "after": "Inside, Pip finds a note from the royal baker:\n\n“The cookies stole three magical sweets from the Chocolate King’s crown. The damaged crown is bringing the gingerbread to life! Put the sweets back to stop the enchantment.”\n\nThe army has retreated behind two locked candy vaults. A goblin’s key stall stands outside.",
@@ -5122,7 +5118,7 @@ const campaigns=[
       "container": 0,
       "amount": 2
      },
-     "prompt": "Measure exactly 2 L in container A. A holds 4 L and B holds 3 L. You may fill, empty and pour.",
+     "prompt": "Container A holds 4 liters, and container B holds 3 liters. Your goal is to get exactly 2 liters in container A.\n\nYou may fill either container, empty it, or pour water from one container into the other. When pouring, continue until one container is empty or the other is full.",
      "activityHints": [
       "Try making a useful leftover.",
       "A full smaller container cannot fill the larger one on its own.",
@@ -8144,7 +8140,7 @@ const campaigns=[
     "after": "POP! Four more students are free. Learn Frost, Frozen Fortress and Bubble Breaker. Pickles sneezes a tiny snowflake.",
     "puzzle": {
      "type": "jug",
-     "prompt": "Measure exactly 4 L in jug A (5 L) using jug B (3 L). You may fill, empty or pour between jugs. A pour stops when the source is empty or the other jug is full.",
+     "prompt": "Jug A holds 5 liters, and jug B holds 3 liters. Your goal is to get exactly 4 liters in jug A.\n\nYou may fill either jug, empty it, or pour water from one jug into the other. When pouring, continue until one jug is empty or the other is full.",
      "activityHints": [
       "Use the 3 L jug to create a leftover in the 5 L jug.",
       "After getting 2 L into the small jug, think how much more it can hold."
@@ -8325,24 +8321,44 @@ const campaigns=[
     "story": "The fourth forbidden classroom will open only for a team that can cooperate silently. Pickles promises not to turn anyone’s hair into marshmallows.",
     "after": "The crystal door opens. Five students are free. Learn Crystal, Crystal Levitation and Shattering Curse. Twenty-six students are safe. Four are still missing.",
     "puzzle": {
-     "type": "performance",
-     "prompt": "Complete the Silent Magicians pose.",
-     "instruction": "Make a giant letter M with your hands, arms or body. Try holding your pose quietly for 20 seconds without laughing!",
-     "target": {
-      "icon": "🙌",
-      "label": "Giant Letter M",
-      "detail": "A seated version or drawing counts too."
-     },
-     "optionalNote": "Playing as a group? Before the pose, you can also try silently arranging yourselves from shortest to tallest.",
-     "secret": false,
-     "fixed": true,
-     "activityHints": [
-      "A seated gesture or drawing of a giant M counts too.",
-      "No timer is required and laughing is completely fine—tap Challenge complete! when you finish."
-     ]
+     "type": "letter-charades",
+     "letter": "M",
+     "prompt": "Make your secret letter with your body without speaking. Can your friend guess it? Don’t let your friend peek!",
+     "poseTip": "Bend both elbows up and out. Point your hands toward the middle to make the zigzag of an M.",
+     "fixed": true
     },
     "generator": {
-     "fixed": true
+     "fixed": true,
+     "variants": [
+      {
+       "type": "letter-charades",
+       "letter": "T",
+       "prompt": "Make your secret letter with your body without speaking. Can your friend guess it? Don’t let your friend peek!",
+       "poseTip": "Stand tall with feet together and stretch both arms straight out to the sides.",
+       "fixed": true
+      },
+      {
+       "type": "letter-charades",
+       "letter": "Y",
+       "prompt": "Make your secret letter with your body without speaking. Can your friend guess it? Don’t let your friend peek!",
+       "poseTip": "Stand tall with feet together and reach both arms up and out like a fork.",
+       "fixed": true
+      },
+      {
+       "type": "letter-charades",
+       "letter": "X",
+       "prompt": "Make your secret letter with your body without speaking. Can your friend guess it? Don’t let your friend peek!",
+       "poseTip": "Stand with feet apart and stretch both arms up and out to make four wide points.",
+       "fixed": true
+      },
+      {
+       "type": "letter-charades",
+       "letter": "K",
+       "prompt": "Make your secret letter with your body without speaking. Can your friend guess it? Don’t let your friend peek!",
+       "poseTip": "Stand tall. Reach one arm up diagonally and stretch one leg gently out to the same side.",
+       "fixed": true
+      }
+     ]
     },
     "students": 5,
     "ability": "Crystal",
@@ -8350,7 +8366,7 @@ const campaigns=[
      "Crystal Levitation",
      "Shattering Curse"
     ],
-    "stateVersion": 2
+    "stateVersion": 3
    },
    {
     "id": "phoenix",
@@ -8536,43 +8552,54 @@ const campaigns=[
        "id": "mask",
        "label": "Golden mask",
        "icon": "🎭",
-       "text": "The mask has a crescent-shaped clasp."
+       "text": "The mask has a crescent-shaped clasp.",
+       "group": "evidence"
       },
       {
        "id": "feather",
        "label": "Dropped feather",
        "icon": "🪶",
-       "text": "A golden feather fell from the wizard’s cloak outside the library."
+       "text": "A golden feather fell from the wizard’s cloak outside the library.",
+       "group": "evidence"
       },
       {
        "id": "passage",
        "label": "Passage record",
        "icon": "📜",
-       "text": "Only a teacher with a silver passage seal could enter the headmaster’s hidden room."
+       "text": "Only a teacher with a silver passage seal could enter the headmaster’s hidden room.",
+       "group": "evidence"
       },
       {
        "id": "quill",
        "label": "Professor Quill",
        "icon": "🧙",
-       "text": "Crescent clasp, golden-feather cloak, silver passage seal."
+       "text": "Crescent clasp, golden-feather cloak, silver passage seal.",
+       "group": "suspect",
+       "shortLabel": "Quill"
       },
       {
        "id": "moss",
        "label": "Teacher Moss",
        "icon": "🧙",
-       "text": "Crescent clasp, green-leaf cloak, silver passage seal."
+       "text": "Crescent clasp, green-leaf cloak, silver passage seal.",
+       "group": "suspect",
+       "shortLabel": "Moss"
       },
       {
        "id": "ember",
        "label": "Professor Ember",
        "icon": "🧙",
-       "text": "Sun-shaped clasp, golden-feather cloak, silver passage seal."
+       "text": "Sun-shaped clasp, golden-feather cloak, silver passage seal.",
+       "group": "suspect",
+       "shortLabel": "Ember"
       },
       {
        "id": "mist",
        "label": "Professor Mist",
        "icon": "🧙",
-       "text": "Crescent clasp, golden-feather cloak, bronze passage seal."
+       "text": "Crescent clasp, golden-feather cloak, bronze passage seal.",
+       "group": "suspect",
+       "shortLabel": "Mist"
       }
      ],
      "fields": [
@@ -8610,6 +8637,16 @@ const campaigns=[
      "hints": [
       "Look at the mask’s clasp, the cloak material and the passage seal separately.",
       "A teacher who matches two clues might still fail the third. Compare all three."
+     ],
+     "groups": [
+      {
+       "id": "evidence",
+       "label": "Evidence"
+      },
+      {
+       "id": "suspect",
+       "label": "Suspects"
+      }
      ]
     },
     "generator": {
@@ -11730,7 +11767,7 @@ const campaigns=[
       "container": 0,
       "amount": 4
      },
-     "prompt": "Measure exactly 4 L of bath water in container A. A holds 5 L and B holds 3 L. Fill, empty or pour; each pour ends when one container is empty or the other is full.",
+     "prompt": "Container A holds 5 liters, and container B holds 3 liters. Your goal is to get exactly 4 liters of bath water in container A.\n\nYou may fill either container, empty it, or pour water from one container into the other. When pouring, continue until one container is empty or the other is full.",
      "activityHints": [
       "Try creating a smaller amount left over after a pour.",
       "Think about empty space as well as water.",
@@ -14358,7 +14395,7 @@ const campaigns=[
        2
       ]
      },
-     "prompt": "Pour syrup between the three barrels until each barrel holds exactly 2 liters."
+     "prompt": "Barrel A holds 6 liters, barrel B holds 4 liters, and barrel C holds 2 liters. Your goal is to end with exactly 2 liters of syrup in each barrel.\n\nYou may pour syrup from one barrel into another. When pouring, continue until the first barrel is empty or the other is full."
     },
     "generator": {
      "fixed": true

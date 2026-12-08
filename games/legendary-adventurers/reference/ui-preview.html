@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Legendary Adventurers — Developer UI Preview</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: #eef4f7;
+    color: #1c313a;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    background: #1c313a;
+    color: #fff;
+    padding: 12px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  select, button {
+    font: inherit;
+    font-size: 0.875rem;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid #486875;
+    background: #274450;
+    color: #fff;
+    cursor: pointer;
+  }
+  button[aria-pressed="true"] {
+    background: #2a9d8f;
+    border-color: #7ee3d7;
+    font-weight: 700;
+  }
+  .note {
+    padding: 8px 16px;
+    font-size: 0.85rem;
+    background: #d8ebe8;
+    color: #16443f;
+    border-bottom: 1px solid #b5d8d2;
+  }
+  main {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 16px;
+    overflow: auto;
+  }
+  .frame-wrap {
+    background: #fff;
+    border: 2px solid #9eb5bf;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(20, 44, 56, 0.14);
+    overflow: hidden;
+    transition: width 160ms ease, height 160ms ease;
+  }
+  iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: #fff;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Legendary Adventurers — Developer UI Preview</h1>
+  <div class="controls">
+    <label>
+      <span class="sr-only" style="position:absolute;left:-9999px">Component</span>
+      <select id="exampleSelect" aria-label="Component example"></select>
+    </label>
+    <button type="button" data-vp="390x844" aria-pressed="true">iPhone (390×844)</button>
+    <button type="button" data-vp="820x1180" aria-pressed="false">iPad Portrait (820×1180)</button>
+    <button type="button" data-vp="1180x820" aria-pressed="false">iPad Landscape (1180×820)</button>
+    <button type="button" data-vp="1280x860" aria-pressed="false">Desktop (1280×860)</button>
+    <button type="button" id="reloadBtn">Reset Preview State</button>
+  </div>
+</header>
+<div class="note">
+  Uses actual production HTML, CSS, and JS with isolated in-memory storage (never reads or writes your real <code>localStorage</code>). Excluded from production builds. Serve the repository over HTTP (e.g. <code>python3 -m http.server</code>) and open this file.
+</div>
+<main>
+  <div class="frame-wrap" id="frameWrap" style="width:390px;height:844px;">
+    <iframe id="previewFrame" title="Production UI Preview"></iframe>
+  </div>
+</main>
+<script>
+(function () {
+  'use strict';
+  const EXAMPLES = [
+    { label: '1. Numeric Code & Clues (1:chest)', adventureId: 1, sceneId: 'chest' },
+    { label: '2. Magic Square (8:square)', adventureId: 8, sceneId: 'square' },
+    { label: '3. Logic & Deduction Cards (8:owls)', adventureId: 8, sceneId: 'owls' },
+    { label: '4. Word Memory Cards (3:silver)', adventureId: 3, sceneId: 'silver' },
+    { label: '5. Grouped Investigation (8:wizard)', adventureId: 8, sceneId: 'wizard' },
+    { label: '6. Ordering Cards (5:diary)', adventureId: 5, sceneId: 'diary' },
+    { label: '7. Jug Experiment (8:jug)', adventureId: 8, sceneId: 'jug' },
+    { label: '8. Mirror Board (20:ghost-mirror)', adventureId: 20, sceneId: 'ghost-mirror' },
+    { label: '9. Tiling / Floor Board (19:rune-floor)', adventureId: 19, sceneId: 'rune-floor' },
+    { label: '10. 3D Tower View (8:together)', adventureId: 8, sceneId: 'together' },
+    { label: '11. Robot Programming (22:robot-rescue)', adventureId: 22, sceneId: 'robot-rescue' },
+    { label: '12. Letter Charades (8:silent)', adventureId: 8, sceneId: 'silent' }
+  ];
+
+  const select = document.getElementById('exampleSelect');
+  const frameWrap = document.getElementById('frameWrap');
+  const frame = document.getElementById('previewFrame');
+  const vpButtons = [...document.querySelectorAll('[data-vp]')];
+  let prodHtmlPromise = null;
+
+  EXAMPLES.forEach((ex, i) => {
+    const opt = document.createElement('option');
+    opt.value = String(i);
+    opt.textContent = ex.label;
+    select.append(opt);
+  });
+
+  function getProdHtml() {
+    if (!prodHtmlPromise) {
+      prodHtmlPromise = fetch('../index.html').then(r => {
+        if (!r.ok) throw new Error('Failed to load ../index.html (' + r.status + ')');
+        return r.text();
+      });
+    }
+    return prodHtmlPromise;
+  }
+
+  function buildIsolatedDoc(html, example) {
+    const baseHref = new URL('../', window.location.href).href;
+    const bootstrap = `
+<base href="${baseHref}">
+<script>
+(function(){
+  const mem = new Map();
+  const fakeStorage = {
+    get length(){ return mem.size; },
+    key(i){ return [...mem.keys()][i] ?? null; },
+    getItem(k){ return mem.has(String(k)) ? mem.get(String(k)) : null; },
+    setItem(k, v){ mem.set(String(k), String(v)); },
+    removeItem(k){ mem.delete(String(k)); },
+    clear(){ mem.clear(); }
+  };
+  Object.defineProperty(window, 'localStorage', { value: fakeStorage, configurable: true });
+  window.__UI_PREVIEW_TARGET__ = ${JSON.stringify(example)};
+  window.addEventListener('DOMContentLoaded', () => {
+    const target = window.__UI_PREVIEW_TARGET__;
+    const catalog = window.AdventureCatalog && window.AdventureCatalog.visibleCampaigns;
+    const adv = catalog && catalog.find(c => c.id === target.adventureId);
+    if (adv) {
+      const progress = {
+        version: 2,
+        difficulty: 'explorer',
+        activeAdventure: adv.id,
+        adventures: {
+          [adv.id]: {
+            version: adv.version || 1,
+            seed: 'ui-preview-seed-1',
+            currentScene: target.sceneId,
+            completedScenes: [],
+            puzzles: {}
+          }
+        }
+      };
+      fakeStorage.setItem('legendary-adventurers-progress-v2:profile:1', JSON.stringify(progress));
+    }
+  }, true);
+  window.addEventListener('load', () => {
+    const target = window.__UI_PREVIEW_TARGET__;
+    setTimeout(() => {
+      const btn = document.querySelector('[data-adventure="' + target.adventureId + '"]');
+      if (btn) btn.click();
+    }, 30);
+  });
+})();
+<\/script>`;
+    return html.replace(/<head>/i, '<head>' + bootstrap);
+  }
+
+  async function loadExample(index) {
+    const example = EXAMPLES[index] || EXAMPLES[0];
+    try {
+      const html = await getProdHtml();
+      frame.srcdoc = buildIsolatedDoc(html, example);
+    } catch (err) {
+      frame.srcdoc = '<p style="font-family:sans-serif;padding:16px;color:#900">' + String(err) + '</p>';
+    }
+  }
+
+  vpButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const [w, h] = btn.dataset.vp.split('x');
+      frameWrap.style.width = w + 'px';
+      frameWrap.style.height = h + 'px';
+      vpButtons.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+    });
+  });
+
+  select.addEventListener('change', () => loadExample(Number(select.value)));
+  document.getElementById('reloadBtn').addEventListener('click', () => loadExample(Number(select.value)));
+
+  loadExample(0);
+})();
+</script>
+</body>
+</html>

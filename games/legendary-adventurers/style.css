@@ -453,3 +453,22 @@ html,body{touch-action:manipulation}
 @keyframes bell-sway{0%,100%{transform:rotate(0)}25%{transform:rotate(14deg)}75%{transform:rotate(-14deg)}}
 @media (prefers-reduced-motion:reduce){.signal-bells .signal-lamp.is-on .signal-symbol{animation:none}}
 @media (max-width:460px){.battery-grid{grid-template-columns:1fr}.pipe-badge{font-size:.7rem;padding:3px 5px}}
+
+/* UI Stabilization: magic square, logic clue cards, code clue wrapping, responsive inspection groups */
+.grid-board{margin:0 0 14px;max-width:252px;width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.grid-board input{width:100%;aspect-ratio:1/1;min-height:0;padding:0;margin:0;text-align:center;font-size:1.35rem;font-weight:700;line-height:1;border:1.5px solid #bdd1cd;border-radius:10px;background:#fff;color:#153541;box-sizing:border-box}
+.grid-board input.grid-given{background:#edf5f2;border-color:#9fc0b9;color:#153541;font-weight:800}
+.code-clues li{display:flex;align-items:baseline;gap:12px}
+.clue-guess{font-variant-numeric:tabular-nums;min-width:3.6ch;flex:0 0 auto;letter-spacing:.08em}
+.clue-counts{display:flex;flex-wrap:wrap;column-gap:14px;row-gap:2px;flex:1 1 auto;min-width:0}
+.clue-phrase{white-space:normal}
+.logic-clue-cards{display:grid;gap:10px;margin:0 0 14px}
+.logic-clue-card{background:#f5f9f7;border:1.5px solid #c9ded9;border-radius:12px;padding:12px 14px;display:grid;gap:4px}
+.logic-clue-head{display:flex;align-items:center;gap:8px}
+.logic-clue-icon{font-size:1.25rem}
+.logic-clue-speaker{color:#153541;font-size:.98rem}
+.logic-clue-quote{margin:0;color:#274a54;line-height:1.4}
+.charades-secret{margin:0 0 12px}
+.inspection-objects[data-count="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+.inspection-objects[data-count="4"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:640px){.inspection-objects[data-count="4"]{grid-template-columns:repeat(4,minmax(0,1fr))}}

@@ -6,9 +6,10 @@ const P = require('../../games/legendary-adventurers/progress.js');
 
 const findScene = (wid, sid) => C.campaigns.find(c => c.id === wid).scenes.find(s => s.id === sid);
 
-test('UI stabilization preserves 38 adventures and 199 stars', () => {
-  assert.equal(C.visibleCampaigns.length, 38);
-  assert.equal(C.visibleCampaigns.reduce((n, c) => n + c.scenes.length, 0), 199);
+test('catalog cleanup keeps 34 adventures and 187 stars with retired IDs absent', () => {
+  assert.equal(C.visibleCampaigns.length, 34);
+  assert.equal(C.visibleCampaigns.reduce((n, c) => n + c.scenes.length, 0), 187);
+  for (const id of [21, 23, 28, 37]) assert(!C.visibleCampaigns.some(c => c.id === id), `retired #${id} must be absent`);
 });
 
 test('jug prompts use natural prose without parenthesized capacities', () => {

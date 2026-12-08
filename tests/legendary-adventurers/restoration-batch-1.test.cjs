@@ -31,7 +31,7 @@ test('catalog totals, adjacency, scene counts and Gingerbread isolation match Ba
  assert.equal(C.campaigns.indexOf(gingerbread),C.campaigns.indexOf(candy)+1);
  assert.equal(C.byRoom('goblin-market').id,43);
  assert.deepEqual(gingerbread.scenes.map(s=>s.id),['candies','gingerbread-trail','memory','goblin-market','goblin-market-followup-1','goblin-market-followup-2','rainbow','party']);
- for(const [sid,ns]of [['candies','5:candies'],['memory','5:memory'],['rainbow','5:rainbow']])assert.equal(gingerbread.scenes.find(s=>s.id===sid).generator.arithmetic.namespace,ns);
+ for(const [sid,ns]of [['candies','5:candies'],['memory','5:memory']])assert.equal(gingerbread.scenes.find(s=>s.id===sid).generator.arithmetic.namespace,ns);assert.equal(gingerbread.scenes.find(s=>s.id==='rainbow').generator.fixed,true);
  assert(!JSON.stringify(gingerbread).toLowerCase().includes('princess'));
  assert(!gingerbread.scenes.some(s=>['diary','silent-cookie','rescue'].includes(s.id)));
 });
@@ -43,8 +43,8 @@ test('versioned resets affect only redesigned adventures; donor IDs are not rema
   saved.adventures[id]={version:1,seed:'old-'+id,currentScene:byId(id).scenes[0].id,completedScenes:['old-scene'],puzzles:{'old-scene':{text:'stale'}}};
  }
  saved.adventures[25]={version:1,seed:'retired-25',currentScene:'goblin-market',completedScenes:['goblin-market'],puzzles:{}};
- const unrelated=byId(15),uScene=unrelated.scenes[0].id;
- saved.adventures[15]={version:unrelated.version||1,seed:'keep-15',currentScene:uScene,completedScenes:[uScene],puzzles:{[uScene]:{text:'12',hintsShown:1}}};
+ const unrelated=C.campaigns.find(c=>![1,3,5,25,43].includes(c.id)&&c.scenes.every(s=>!s.stateVersion)),uScene=unrelated.scenes[0].id;
+ saved.adventures[unrelated.id]={version:unrelated.version||1,seed:'keep-15',currentScene:uScene,completedScenes:[uScene],puzzles:{[uScene]:{text:'12',hintsShown:1}}};
  const normalized=P.normalize(saved);
  for(const id of [1,3,5]){
   assert.equal(normalized.adventures[id].version,2);
@@ -54,7 +54,7 @@ test('versioned resets affect only redesigned adventures; donor IDs are not rema
  }
  assert.equal(normalized.adventures[25],undefined);
  assert.equal(normalized.adventures[43],undefined);
- assert.deepEqual(normalized.adventures[15],saved.adventures[15]);
+ assert.deepEqual(normalized.adventures[unrelated.id],saved.adventures[unrelated.id]);
  assert.equal(normalized.difficulty,'challenge');
 });
 

@@ -96,5 +96,9 @@ Simplicity is a product requirement.
 - Use direct tap-to-rotate true cropped fragments with minimal legible text (no assembly frame or multi-step placement controls when rotation alone is the reading aid).
 - Use concise, accurate visual choice cards with consistent dimensions and full accessible descriptions when comparing visual attributes (e.g., illustrated worksheets), and keep countable diagrams (such as gears) free of redundant text labels (upright hub labels only, no tooth-count captions) while reusing lightweight post-answer animation.
 
+## Catalog diversity and duplicate-prevention gate
+- Keep the active catalog at 30 adventures and 169 stars (including all 6 classics) without introducing archive catalogs, silent namespace exemptions, or adventure-ID-specific UI overrides.
+- Every shipped puzzle—including branching signal networks, switch-routing panels, current-constrained mazes, missing-object recall, triangle constraints, and exact-budget routes—must be implemented via reusable declarative schemas and shared engines/renderers.
+- Validate uniqueness across all 169 chapters in `scripts/audit_adventurer_diversity.cjs` by explicitly enumerating every fixed base plus all authored variants and sampling Explorer + Challenge modes across at least 13 deterministic seeds (`3 + 10`), separating **raw exact duplicates**, **normalized structural deduction duplicates**, and **non-fixed generator-pool collisions**. Zero unaddressed exact duplicates or generator-pool collisions are allowed; approved classic-preserved or domain-distinct close relatives (e.g., distinct jug capacities, separate clue mechanics, disjoint charades letter pools) are documented in `approvedCloseRelatives`.
 
 

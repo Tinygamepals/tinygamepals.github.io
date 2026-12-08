@@ -5,11 +5,85 @@ function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefine
 const button=(text,fn,cls='secondary')=>root.PuzzleControls.button(text,fn,cls);
 function shape(parent,tag,attrs,text){const n=document.createElementNS(NS,tag);for(const [k,v]of Object.entries(attrs))n.setAttribute(k,v);if(text!==undefined)n.textContent=text;parent.append(n);return n;}
 function render(p,box,api){
- if(!['water-sync','linked-switches'].includes(p.type))return false;
+ if(!['water-sync','linked-switches','railway-switches'].includes(p.type))return false;
  const local=api.local();if(!M.validState(p,local.mechanical))local.mechanical=M.initial(p);const state=local.mechanical;
  const refresh=action=>{local.mechanical=M.reduce(p,local.mechanical,action);api.save();api.render();};
- if(p.type==='water-sync')water(p,box,api,state,refresh);else switches(p,box,api,state,refresh);
+ if(p.type==='railway-switches')railway(p,box,api,state,refresh);else if(p.type==='water-sync')water(p,box,api,state,refresh);else switches(p,box,api,state,refresh);
  return true;
+}
+function railway(p,box,api,state,refresh){
+ const pos=state.positions,art=document.createElementNS(NS,'svg');art.classList.add('railway-diagram');art.setAttribute('viewBox','0 0 380 216');art.setAttribute('role','img');
+ art.setAttribute('aria-label','Railway map. Red train (square marker) starts at switch S1 and Blue train (circle marker) starts at switch S2. S1 left leads to the upper input of S3; S1 right leads to a siding. S2 left leads to a siding; S2 right leads to the lower input of S3. S3 straight sends the upper input to Red Station and the lower input to Blue Station; S3 crossed swaps them.');
+ const track=(d,on)=>shape(art,'path',{d,fill:'none',stroke:on?'#157d60':'#a4bab2','stroke-width':on?5.5:3.5,'stroke-linecap':'round','stroke-dasharray':on?'':'6 5'});
+ const t1=pos.S1,t2=pos.S2,t3=pos.S3;
+ shape(art,'rect',{x:222,y:62,width:66,height:92,rx:10,fill:'#eaf4ef',stroke:'#b7d0c7','stroke-width':1.5});
+ track('M28 52 H92',true);track('M28 164 H92',true);
+ track('M92 52 H166 L228 76',t1==='left');track('M92 52 L134 90 H176',t1==='right');
+ track('M92 164 L134 126 H176',t2==='left');track('M92 164 H166 L228 140',t2==='right');
+ shape(art,'path',{d:'M176 82 V98 M176 118 V134',fill:'none',stroke:'#627c75','stroke-width':3,'stroke-linecap':'round'});
+ track('M228 76 H312',t3==='straight');track('M228 140 H312',t3==='straight');
+ track('M228 76 L282 140 H312',t3==='crossed');track('M228 140 L282 76 H312',t3==='crossed');
+ const label=(x,y,text,anchor,color,size=11)=>shape(art,'text',{x,y,'text-anchor':anchor||'middle','font-size':size,'font-weight':800,fill:color||'#26443c'},text);
+ for(const [id,x,y] of [['S1',92,52],['S2',92,164],['S3',255,108]]){shape(art,'circle',{cx:x,cy:y,r:13,fill:'#fff',stroke:'#26443c','stroke-width':2});label(x,y+4,id,'middle','#26443c',11);}
+ label(134,42,'L','middle','#34544c',10);label(158,79,'R · Siding','middle','#49675f',10);
+ label(158,141,'L · Siding','middle','#49675f',10);label(134,180,'R','middle','#34544c',10);
+ label(255,55,t3==='straight'?'Straight':'Crossed','middle','#15584b',10.5);
+ shape(art,'rect',{x:312,y:60,width:62,height:32,rx:7,fill:'#fdf2f4',stroke:'#b3394a','stroke-width':2});
+ shape(art,'rect',{x:319,y:70,width:10,height:10,rx:2,fill:'#b3394a'});
+ label(348,74,'Red','middle','#962b3b',10);label(346,86,'Station','middle','#962b3b',9.5);
+ shape(art,'rect',{x:312,y:124,width:62,height:32,rx:7,fill:'#eff7fc',stroke:'#1684ab','stroke-width':2});
+ shape(art,'circle',{cx:324,cy:139,r:5.5,fill:'#1684ab'});
+ label(348,138,'Blue','middle','#116686',10);label(346,150,'Station','middle','#116686',9.5);
+ shape(art,'rect',{x:8,y:20,width:44,height:20,rx:6,fill:'#fdf2f4',stroke:'#b3394a','stroke-width':1.5});
+ shape(art,'rect',{x:13,y:26,width:8,height:8,rx:1.5,fill:'#b3394a'});
+ label(36,34,'Red','middle','#962b3b',10);
+ shape(art,'rect',{x:8,y:176,width:44,height:20,rx:6,fill:'#eff7fc',stroke:'#1684ab','stroke-width':1.5});
+ shape(art,'circle',{cx:17,cy:186,r:4.5,fill:'#1684ab'});
+ label(36,190,'Blue','middle','#116686',10);
+ const redMarker=shape(art,'rect',{x:api.solved?290:20,y:api.solved?68:44,width:16,height:16,rx:3,fill:'#b3394a',stroke:'#fff','stroke-width':2});
+ redMarker.dataset.trainMarker='Red';
+ const blueMarker=shape(art,'circle',{cx:api.solved?298:28,cy:api.solved?140:164,r:8,fill:'#1684ab',stroke:'#fff','stroke-width':2});
+ blueMarker.dataset.trainMarker='Blue';
+ box.append(art);
+ const tracePts=train=>{const tr=M.railwayTrace(p,pos,train);if(train.id==='Red'){return tr.destination==='siding'?[[28,52],[92,52],[134,90],[176,90]]:[[28,52],[92,52],[166,52],[228,76],[282,tr.destination==='Red Station'?76:140],[298,tr.destination==='Red Station'?76:140]];}return tr.destination==='siding'?[[28,164],[92,164],[134,126],[176,126]]:[[28,164],[92,164],[166,164],[228,140],[282,tr.destination==='Blue Station'?140:76],[298,tr.destination==='Blue Station'?140:76]];};
+ const pointAlong=(pts,u)=>{const segs=[];let total=0;for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);segs.push([pts[i-1],pts[i],d]);total+=d;}let target=Math.max(0,Math.min(1,u))*total;for(const [a,b,d]of segs){if(target<=d||d===0){const k=d?target/d:1;return[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k];}target-=d;}return pts.at(-1);};
+ const setMarker=(trainId,[x,y])=>{if(trainId==='Red'){redMarker.setAttribute('x',String(x-8));redMarker.setAttribute('y',String(y-8));}else{blueMarker.setAttribute('cx',String(x));blueMarker.setAttribute('cy',String(y));}};
+ const status=el('div',undefined,'flow-arrivals railway-status');status.setAttribute('role','status');
+ if(api.solved){for(const t of p.trains)status.append(el('p',`${t.id} train → ${M.railwayRoute(p,pos,t)}.`));}
+ const controls=el('div',undefined,'railway-controls');controls.setAttribute('role','group');controls.setAttribute('aria-label','Railway switches');
+ const swButtons=[];
+ for(const sw of p.switches){const b=button('',()=>refresh({kind:'switch',id:sw.id}),'secondary railway-switch');b.dataset.switch=sw.id;b.setAttribute('aria-label',`Switch ${sw.id}: ${pos[sw.id]}. Tap to change.`);b.append(el('strong',sw.id,'switch-label'),el('span',pos[sw.id][0].toUpperCase()+pos[sw.id].slice(1),'railway-state'));controls.append(b);swButtons.push(b);}
+ box.append(controls,status);history(box,state,refresh);
+ let running=false;
+ const check=button('Check answer',()=>{
+  if(running)return;running=true;
+  const btns=[...box.querySelectorAll('button'),...(box.closest('#puzzleControls')?.querySelectorAll('button')||[])];
+  for(const b of btns)b.disabled=true;
+  const traces=p.trains.map(t=>({train:t,dest:M.railwayTrace(p,pos,t).destination,pts:tracePts(t)}));
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,perTrainMs=reduced?0:240;
+  status.replaceChildren(el('p',`Simulating ${traces[0].train.id} train, then ${traces[1].train.id} train…`));
+  setMarker('Red',traces[0].pts[0]);setMarker('Blue',traces[1].pts[0]);
+  const started=performance.now();let step=0;
+  function finish(){
+   status.replaceChildren();for(const r of traces)status.append(el('p',`${r.train.id} train → ${r.dest}.`));
+   if(M.validate(p,pos)){api.check(pos);return;}
+   for(const b of btns)b.disabled=false;
+   const undoBtn=box.closest('#puzzleControls')?.querySelector('[data-ui-action="undo"]');if(undoBtn&&!state.history.length)undoBtn.disabled=true;
+   running=false;
+   api.feedback(`Red train reached ${traces[0].dest} and Blue train reached ${traces[1].dest}. Adjust the switches so each train reaches its own station.`);
+  }
+  function tick(){
+   if(!api.active())return;
+   if(reduced){traces.forEach(r=>setMarker(r.train.id,r.pts.at(-1)));finish();return;}
+   const elapsed=performance.now()-started;
+   if(elapsed<perTrainMs){setMarker(traces[0].train.id,pointAlong(traces[0].pts,elapsed/perTrainMs));api.schedule(tick,30);return;}
+   if(step===0){step=1;setMarker(traces[0].train.id,traces[0].pts.at(-1));status.replaceChildren(el('p',`${traces[0].train.id} train → ${traces[0].dest}.`));}
+   if(elapsed<perTrainMs*2){setMarker(traces[1].train.id,pointAlong(traces[1].pts,(elapsed-perTrainMs)/perTrainMs));api.schedule(tick,30);return;}
+   setMarker(traces[1].train.id,traces[1].pts.at(-1));finish();
+  }
+  api.schedule(tick,reduced?1:30);
+ },'primary');
+ box.append(check);
 }
 function history(box,state,refresh){const undo=button('Undo',()=>refresh({kind:'undo'}));undo.disabled=!state.history.length;box.append(undo,button('Reset puzzle',()=>refresh({kind:'reset'})));}
 function water(p,box,api,state,refresh){

@@ -16,9 +16,12 @@ function art(p,seated=false){
   if(letter==='M'){line('106,86 65,58 68,115');line('114,86 155,58 152,115');}
   else if(letter==='K'){line('110,82 168,50');line('110,82 83,121');}
   else if(letter==='T'){line('44,83 176,83');}
+  else if(letter==='I'){line('104,82 100,18');line('116,82 120,18');}
+  else if(letter==='L'){line('106,82 106,18');line('110,83 176,83');}
   else line('110,82 55,52'),line('110,82 165,52');
-  if(letter==='X')line('110,139 67,214'),line('110,139 153,214');
+  if(letter==='X'||letter==='V')line('110,139 67,214'),line('110,139 153,214');
   else if(letter==='K')line('110,139 110,214'),line('110,139 167,181');
+  else if(letter==='I'||letter==='L')line('104,139 102,214'),line('116,139 118,214');
   else line('110,139 91,214'),line('110,139 129,214');
  }else if(p.pose==='flamingo'){line('110,139 106,215');line('110,139 151,150 128,169');line('110,83 51,102');line('110,83 169,102');}
  else{line('110,139 95,215');line('110,139 171,168');line('110,83 51,104');line('110,83 166,53');}
@@ -85,13 +88,13 @@ function render(p,box,api){
   const current=V.scorePath(p,state.path),path=current.valid?state.path:[0],result=V.scorePath(p,path),at=path.at(-1),scroll=el('div',undefined,'score-path-scroll'),board=el('div',undefined,'score-path-board');board.style.setProperty('--path-columns',String(p.width));board.style.minWidth=(p.width*48+(p.width-1)*4)+'px';
   const canMove=i=>i>=0&&i<p.grid.length&&p.grid[i].kind!=='water'&&(i===at+p.width||i===at+1&&Math.floor(i/p.width)===Math.floor(at/p.width));
   const move=i=>{if(canMove(i)){state.path=[...path,i];refresh();}};
-  const icons={grass:'·',apple:'🍎',pear:'🍐',wall:'🧱',water:'🌊'};
-  p.grid.forEach((tile,i)=>{const start=i===0,end=i===p.grid.length-1,b=button('',()=>move(i),'path-cell path-'+tile.kind);b.setAttribute('data-path-cell',String(i));b.setAttribute('aria-label','Row '+(Math.floor(i/p.width)+1)+', column '+(i%p.width+1)+': '+(start?'start':end?'finish':tile.kind)+(tile.value?', '+tile.value+' points':'')+(i===at?', you are here':''));b.disabled=!canMove(i);b.append(el('span',start?'Start':end?'Finish':icons[tile.kind],'path-icon'),el('small',tile.kind==='water'?'Blocked':tile.value>0?'+'+tile.value:tile.value<0?String(tile.value):''));if(i===at)b.append(el('span','●','path-position'));else if(path.includes(i))b.append(el('span','✓','path-visited'));board.append(b);});scroll.append(board);
-  const points=el('p','Points: '+result.score,'path-points');points.setAttribute('role','status');
+  const budget=Number.isInteger(p.budget),icons={grass:'·',apple:'🍎',pear:'🍐',wall:'🧱',water:'🌊',stone:'▦'};
+  p.grid.forEach((tile,i)=>{const start=i===0,end=i===p.grid.length-1,b=button('',()=>move(i),'path-cell path-'+tile.kind);b.setAttribute('data-path-cell',String(i));b.setAttribute('aria-label','Row '+(Math.floor(i/p.width)+1)+', column '+(i%p.width+1)+': '+(start?'start':end?'finish':budget?'stone tile':tile.kind)+(budget?', costs '+tile.value+(tile.value===1?' stone unit':' stone units'):tile.value?', '+tile.value+' points':'')+(i===at?', you are here':''));b.disabled=!canMove(i);b.append(el('span',start?'Start':end?'Finish':budget?String(tile.value):icons[tile.kind],'path-icon'),el('small',budget?(start||end?'':tile.value===1?'stone':'stones'):tile.kind==='water'?'Blocked':tile.value>0?'+'+tile.value:tile.value<0?String(tile.value):''));if(i===at)b.append(el('span','●','path-position'));else if(path.includes(i))b.append(el('span','✓','path-visited'));board.append(b);});scroll.append(board);
+  const points=el('p',budget?'Stones used: '+result.score+' of '+p.budget:'Points: '+result.score,'path-points');points.setAttribute('role','status');
   const right=button('Right →',()=>move(at+1)),down=button('Down ↓',()=>move(at+p.width));right.disabled=!canMove(at+1);down.disabled=!canMove(at+p.width);
   const undo=button('Undo move',()=>{state.path=path.slice(0,-1);refresh();});undo.disabled=path.length===1;
   const check=button('Check route',()=>api.check(path,root.PuzzleFeedback.path(p,path)),'primary');check.disabled=!result.finished;
-  box.append(el('p','🍎 +1 · 🍐 +3 · 🧱 −6 · 🌊 cannot cross','path-legend'),points,scroll,el('div',undefined,'path-directions direction-controls'));
+  box.append(el('p',budget?'Each number is the stone units spent when you enter that tile.':'🍎 +1 · 🍐 +3 · 🧱 −6 · 🌊 cannot cross','path-legend'),points,scroll,el('div',undefined,'path-directions direction-controls'));
   box.children[box.children.length-1].append(down,right);box.append(undo,button('Start path again',()=>{state.path=[0];refresh();}),check);return;
  }
  if(p.type==='letter-charades'){

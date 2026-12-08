@@ -162,6 +162,12 @@ def run_capture():
             (9, 'snacks', 'initial'),
             (5, 'diary', 'initial'),
             (18, 'circuit', 'initial'),
+            (33, 'tower-network-followup-1', 'initial'),
+            (16, 'luggage', 'initial'),
+            (15, 'keeper', 'initial'),
+            (15, 'lock', 'initial'),
+            (34, 'stone-bridge-followup-1', 'initial'),
+            (43, 'rainbow', 'initial'),
         ]:
             seed_and_open(page, runtime.base, cid, sid)
             rec('375x812', page, sid, st)
@@ -234,9 +240,26 @@ def run_capture():
             (11, 'cocoa', 'initial'),
             (9, 'snacks', 'initial'),
             (18, 'circuit', 'initial'),
+            (33, 'tower-network-followup-1', 'initial'),
+            (16, 'luggage', 'initial'),
+            (15, 'keeper', 'initial'),
+            (15, 'lock', 'initial'),
+            (34, 'stone-bridge-followup-1', 'initial'),
+            (43, 'rainbow', 'initial'),
         ]:
             seed_and_open(page, runtime.base, cid, sid)
             rec('390x844', page, sid, st)
+
+        seed_and_open(page, runtime.base, 16, 'luggage')
+        page.locator('[data-switch="S1"]').click()
+        page.get_by_role('button', name='Check answer', exact=True).click()
+        page.wait_for_selector('.railway-status p:nth-child(2)')
+        rec('390x844', page, 'luggage', 'checked-wrong')
+
+        seed_and_open(page, runtime.base, 15, 'keeper')
+        page.locator('[data-switch-toggle="A"]').click()
+        page.locator('[data-switch-toggle="B"]').click()
+        rec('390x844', page, 'keeper', 'ab-selected')
 
         seed_and_open(page, runtime.base, 11, 'packing')
         page.get_by_role('button', name='Hide and recall', exact=True).click()
@@ -283,6 +306,12 @@ def run_capture():
                 (11, 'stamps', 'initial'),
                 (18, 'square', 'initial'),
                 (18, 'circuit', 'initial'),
+                (33, 'tower-network-followup-1', 'initial'),
+                (16, 'luggage', 'initial'),
+                (15, 'keeper', 'initial'),
+                (15, 'lock', 'initial'),
+                (34, 'stone-bridge-followup-1', 'initial'),
+                (43, 'rainbow', 'initial'),
             ]:
                 seed_and_open(page, runtime.base, cid, sid)
                 rec(vp_name, page, sid, st)

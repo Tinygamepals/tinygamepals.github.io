@@ -66,7 +66,16 @@ class BonusMobileTests(unittest.TestCase):
             if data.get('countTask'):p.locator('#ticketCount').fill(str(data['countTask']['answer']))
             p.get_by_role('button',name='Print my ticket',exact=True).tap()
         elif data['type'] in ['choice','logic']:
-            p.locator('#puzzleControls').get_by_role('button',name=data['answers'][0],exact=True).tap()
+            if data.get('toggleOptions'):
+                for tid in data['answerSet']:p.locator('[data-switch-toggle="'+tid+'"]').tap()
+                p.get_by_role('button',name='Check answer',exact=True).tap()
+            else:
+                p.locator('#puzzleControls').get_by_role('button',name=data['answers'][0],exact=True).tap()
+        elif data['type']=='railway-switches':
+            sol=p.evaluate('(p)=>MechanicalActivities.railwaySolutions(p)[0]',data)
+            for sw in data['switches']:
+                if data['initial'][sw['id']]!=sol[sw['id']]:p.locator('[data-switch="'+sw['id']+'"]').tap()
+            p.get_by_role('button',name='Check answer',exact=True).tap()
         elif data['type'] in ['escape-digital','escape-cipher','escape-punch','escape-wheel']:
             answer=data['answer'] if data['type'] in ['escape-digital','escape-wheel'] else p.evaluate('(p)=>p.type==="escape-punch"?EscapePuzzles.punchAnswer(p):EscapePuzzles.cipherAnswer(p)',data)
             p.locator('#escapeAnswer').fill(answer);p.get_by_role('button',name='Check answer',exact=True).tap()
@@ -95,7 +104,7 @@ class BonusMobileTests(unittest.TestCase):
             for card in sorted(data['cards'],key=lambda c:(c['year'],c['month'],c['day'])):p.locator('[data-date-id="'+card['id']+'"]').tap()
             p.get_by_role('button',name='Check answer',exact=True).tap()
         elif data['type']=='score-path':
-            route=p.evaluate('(p)=>VarietyPuzzles.pathOptimum(p).route',data)
+            route=p.evaluate('(p)=>p.budget!==undefined?VarietyPuzzles.budgetRoute(p):VarietyPuzzles.pathOptimum(p).route',data)
             for cell in route[1:]:p.locator(f'[data-path-cell="{cell}"]').tap()
             p.get_by_role('button',name='Check answer',exact=True).tap()
         elif data['type']=='one-liar':
@@ -109,8 +118,12 @@ class BonusMobileTests(unittest.TestCase):
             else:p.locator('#answer').fill(answer)
             p.get_by_role('button',name='Check answer',exact=True).tap()
         elif data['type']=='rotation':
+            blocked=set(data.get('blocked',[]))
             for j,rotation in enumerate(data['initial']):
-                for _ in range((data['answer'][j]-rotation)%4):p.locator('.tile').nth(j).tap()
+                if j in blocked:continue
+                sel=f'[data-pipe-tile="{j}"]' if data.get('networks') else None
+                for _ in range((data['answer'][j]-rotation)%4):
+                    (p.locator(sel) if sel else p.locator('.tile').nth(j)).tap()
             p.get_by_role('button',name='Check answer',exact=True).tap()
         elif data['type']=='balance-pose':
             p.get_by_role('button',name='Start 10 seconds',exact=True).tap();p.clock.fast_forward(10000)

@@ -481,6 +481,16 @@
 .pipe-legend-item {
   white-space: nowrap;
 }
+.tile-blocked {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e4e9ea;
+  border: 1.5px solid #c4d0d2;
+  border-radius: 10px;
+  font-size: 1.3rem;
+  cursor: not-allowed;
+}
 .gear-stage {
   background: #f6faf7;
   border: 1px solid #cfe0da;

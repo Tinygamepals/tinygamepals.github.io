@@ -779,16 +779,6 @@
   min-width: calc(var(--cols)*44px + (var(--cols) - 1)*4px);
   max-width: calc((420px - (var(--full-cols) - 1) * 4px) * var(--cols) / var(--full-cols) + (var(--cols) - 1) * 4px);
 }
-.tile-blocked {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #e4e9ea;
-  border: 1.5px solid #c4d0d2;
-  border-radius: 10px;
-  font-size: 1.3rem;
-  cursor: not-allowed;
-}
 .compass-bar {
   margin: 0 0 10px;
   padding: 8px 12px;

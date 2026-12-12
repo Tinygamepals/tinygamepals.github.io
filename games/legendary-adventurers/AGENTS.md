@@ -5,7 +5,7 @@
 - Keep unrelated adventures and saved progress unchanged when making targeted improvements.
 - Keep a static, dependency-free game: one `app.js` controller and shared gameplay shell.
 - Reuse pure puzzle engines (`engine.js`, `board-engine.js` and shared activity modules) and existing renderers; no framework or speculative abstraction.
-- Author scenes declaratively in `adventure-content.js` and board puzzle records in `board-puzzles.js`; avoid adventure-specific or puzzle-ID overrides in controllers, registries or persistence.
+- Author each complete adventure declaratively in `adventures/<stable-id>-<title>.js`; maintain catalog order in the lightweight `adventure-content.js` aggregator and board puzzle records in `board-puzzles.js`; avoid adventure-specific or puzzle-ID overrides in controllers, registries or persistence.
 - Use stable active adventure/scene IDs and registered components. Retired adventure IDs are not redirected.
 - Keep linear stories, free retries, one star per completed scene and the existing difficulty vocabulary.
 

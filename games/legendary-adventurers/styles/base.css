@@ -1,0 +1,117 @@
+/* Base styles. Component responsive rules stay beside their rules. */
+:root {
+  color-scheme: light;
+  --ink: #183d48;
+  --muted: #526d75;
+  --paper: #f5faf8;
+  --green: #156b5d;
+  --gold: #ffe09a;
+  --line: #cfdfda;
+  font-family: ui-rounded,'Avenir Next',Avenir,system-ui,sans-serif;
+  font-size: 17px;
+  --adventure-body-family: ui-rounded,'Avenir Next',Avenir,system-ui,sans-serif;
+  --adventure-body-size: 1rem;
+  --adventure-body-weight: 400;
+  --adventure-body-leading: 1.65;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --adventure-panel-shadow: 0 5px 0 #e1ebe5;
+  --adventure-selected: #d5ebdf;
+  --adventure-selected-ink: #285b3d;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+}
+a {
+  color: inherit;
+}
+[hidden] {
+  display: none!important;
+}
+main {
+  max-width: 1280px;
+  margin: auto;
+  padding: 0 1.4rem;
+}
+.eyebrow {
+  font-size: .73rem;
+  letter-spacing: .13em;
+  font-weight: 850;
+  margin: 0 0 .8rem;
+  color: var(--green);
+}
+h1,h2,p {
+  margin-top: 0;
+}
+h1 {
+  font-size: clamp(2.4rem,4.6vw,3.65rem);
+  line-height: 1.1;
+  letter-spacing: -.045em;
+  margin-bottom: 1.1rem;
+  font-weight: 850;
+}
+h1 span {
+  color: var(--green);
+}
+footer {
+  padding: 1.8rem;
+  text-align: center;
+  font-size: .8rem;
+  color: var(--muted);
+}
+footer span {
+  color: var(--green);
+  margin: 0 .5rem;
+}
+@media(max-width:650px) {
+  :root {
+    font-size: 16px;
+  }
+  main {
+    padding: 0 1rem;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*:before,*:after {
+    transition: none!important;
+    animation: none!important;
+    scroll-behavior: auto!important;
+  }
+}
+.difficulty-badge {
+  max-width: 100%;
+  font-size: .9rem;
+  font-weight: 750;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: normal;
+  display: inline-flex;
+  align-items: center;
+  line-height: 1.3;
+  vertical-align: middle;
+}
+.difficulty-badge[data-tier="explorer"] {
+  color: #39795c;
+}
+.difficulty-badge[data-tier="adventurer"] {
+  color: #39738d;
+}
+.difficulty-badge[data-tier="expert"],.difficulty-badge[data-tier="legendary"] {
+  color: #93612c;
+}
+html,body {
+  touch-action: manipulation;
+}

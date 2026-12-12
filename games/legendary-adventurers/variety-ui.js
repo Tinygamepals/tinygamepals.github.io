@@ -114,5 +114,135 @@ function render(p,box,api){
   if(started!==null&&remaining>0)api.schedule(()=>{if(api.active()&&api.local().varietyState?.startedAt===started)api.render();},Math.min(1000,10000-(Date.now()-started)));
  }
 }
-root.VarietyUI={supports:type=>types.includes(type),render};
+function createSpatial(api){
+const {node,button,svgEl}=root.PuzzleDOM;
+const {local,setLocal,arrayValue,save,check,isSolved}=api;
+const renderPlay=api.render,say=api.feedback;
+const TRAIL_STYLES={
+ paper:{color:'#1b8a5a',off:0,label:'Paper'},
+ paw:{color:'#e07a22',off:-9,label:'Paw'},
+ shoe:{color:'#3568c4',off:9,label:'Shoe'}
+};
+function renderSubsetSum(p,box){
+ const validIds=p.items.map(x=>x.id),selected=Array.isArray(local().subset)?local().subset.filter((x,i,a)=>validIds.includes(x)&&a.indexOf(x)===i):[],history=Array.isArray(local().subsetUndo)?local().subsetUndo:[];
+ const commit=next=>{local().subsetUndo=[...history,[...selected]].slice(-50);local().subset=next;save();renderPlay();};
+ const maxCols=Math.max(...p.items.map(x=>x.cols)),maxRows=Math.max(...p.items.map(x=>x.rows));
+ const grid=node('div',undefined,'battery-grid');grid.setAttribute('role','group');grid.setAttribute('aria-label','Battery packs');
+ grid.style.setProperty('--battery-max-cols',String(maxCols));grid.style.setProperty('--battery-max-rows',String(maxRows));
+ for(const item of p.items){
+  const on=selected.includes(item.id),b=button('',()=>commit(on?selected.filter(x=>x!==item.id):[...selected,item.id]),'secondary battery-pack'+(on?' is-selected':''));
+  b.dataset.subsetItem=item.id;b.setAttribute('aria-pressed',String(on));
+  b.setAttribute('aria-label',`${item.label}: ${item.rows} rows of ${item.cols} cells${on?', selected':''}`);
+  const header=node('div',undefined,'battery-pack-head');header.append(node('strong',item.label));
+  const stage=node('div',undefined,'battery-cells-stage');
+  const cells=node('div',undefined,'battery-cells');cells.style.setProperty('--cols',String(item.cols));
+  for(let k=0;k<item.rows*item.cols;k++)cells.append(node('span','','battery-cell'));
+  stage.append(cells);b.append(header,stage);grid.append(b);
+ }
+ const undo=button('Undo',()=>{if(!history.length)return;local().subset=history.at(-1);local().subsetUndo=history.slice(0,-1);save();renderPlay();});undo.disabled=!history.length;
+ const reset=button('Reset puzzle',()=>{local().subset=[];local().subsetUndo=[];save();renderPlay();});reset.disabled=!selected.length&&!history.length;
+ box.append(grid,node('p',selected.length?'Selected: '+selected.map(id=>p.items.find(x=>x.id===id).label).join(', '):'Tap battery packs to select them.','card-answer'),undo,reset,button('Check answer',()=>check(selected),'primary'));
+}
+function renderGridSelect(p,box){
+ if(p.codeInput){
+  if(p.moves&&p.moves.length){
+   const row=node('div',undefined,'move-cards');row.setAttribute('role','list');row.setAttribute('aria-label','Moves: '+p.moves.map(m=>`${m.count} ${m.dir}`).join(', '));
+   for(const m of p.moves){const card=node('div',undefined,'move-card');card.setAttribute('role','listitem');card.append(node('span',m.arrow,'move-arrow'),node('strong',String(m.count),'move-count'));row.append(card);}
+   box.append(row);
+  }
+  const w=p.width,h=p.height,cellSize=56,mL=24,mT=24,W=mL+w*cellSize,H=mT+h*cellSize;
+  const wrap=node('div',undefined,'grid-select-wrap grid-code-wrap');
+  const svg=svgEl('svg',{viewBox:`0 0 ${W} ${H}`,role:'img',class:'grid-select-svg grid-code-svg','aria-label':p.gridAria||`${w} by ${h} numbered map`},wrap);
+  for(let x=0;x<w;x++){const t=svgEl('text',{x:mL+x*cellSize+cellSize/2,y:16,'text-anchor':'middle','font-size':13,'font-weight':800,fill:'#355962'},svg);t.textContent=String(x+1);}
+  for(let y=0;y<h;y++){const t=svgEl('text',{x:11,y:mT+y*cellSize+cellSize/2+5,'text-anchor':'middle','font-size':13,'font-weight':800,fill:'#355962'},svg);t.textContent=String(y+1);}
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   const isStart=p.showStart!==false&&p.start&&p.start[0]===x&&p.start[1]===y,isFinish=p.finish&&p.finish[0]===x&&p.finish[1]===y;
+   svgEl('rect',{x:mL+x*cellSize+2,y:mT+y*cellSize+2,width:cellSize-4,height:cellSize-4,rx:6,fill:isFinish?'#fff2cc':isStart?'#e8f3f8':'#fafcfb',stroke:'#c3d4d1','stroke-width':1.5},svg);
+   if(isStart){const t=svgEl('text',{x:mL+x*cellSize+cellSize/2,y:mT+y*cellSize+15,'text-anchor':'middle','font-size':9.5,'font-weight':800,fill:'#1c4a58'},svg);t.textContent=p.startLabel||'START';}
+   if(isFinish){const t=svgEl('text',{x:mL+x*cellSize+cellSize/2,y:mT+y*cellSize+cellSize/2+9,'text-anchor':'middle','font-size':24},svg);t.textContent=p.finishIcon||'✏️';}
+  }
+  if(p.trails){
+   const order=['shoe','paw','paper'];
+   const sorted=[...p.trails].sort((a,b)=>order.indexOf(a.kind)-order.indexOf(b.kind));
+   for(const tr of sorted){
+    const st=TRAIL_STYLES[tr.kind]||TRAIL_STYLES.paper,off=st.off;
+    const pts=tr.points.map(([x,y])=>`${(mL+x*cellSize+cellSize/2+off).toFixed(1)},${(mT+y*cellSize+cellSize/2+off).toFixed(1)}`).join(' ');
+    svgEl('polyline',{points:pts,fill:'none',stroke:'#fafcfb','stroke-width':9.5,'stroke-linecap':'round','stroke-linejoin':'round','pointer-events':'none'},svg);
+    svgEl('polyline',{points:pts,fill:'none',stroke:st.color,'stroke-width':5.5,'stroke-linecap':'round','stroke-linejoin':'round','pointer-events':'none','data-trail':tr.kind},svg);
+   }
+   const legend=node('div',undefined,'trail-legend');
+   for(const k of ['paper','paw','shoe']){
+    const item=node('span',undefined,'trail-legend-item');
+    const sw=node('span','','trail-swatch');sw.style.background=TRAIL_STYLES[k].color;
+    item.append(sw,node('span',TRAIL_STYLES[k].label));legend.append(item);
+   }
+   wrap.append(legend);
+  }
+  box.append(wrap);
+  const form=node('form',undefined,'answer-form'),inp=window.PuzzleControls.input({id:'gridCode',mode:'numeric',value:local().gridCode||'',maxLength:4});
+  inp.placeholder=p.placeholder||'Enter code';inp.setAttribute('aria-label',p.placeholder||'Enter code');
+  inp.addEventListener('input',()=>{local().gridCode=inp.value;save();});
+  form.append(inp,button('Check answer',()=>{},'primary'));
+  form.querySelector('button').type='submit';
+  form.addEventListener('submit',e=>{e.preventDefault();check(inp.value);});
+  box.append(form);
+  return;
+ }
+ const picked=Array.isArray(local().gridPick)&&local().gridPick.length===2?local().gridPick:null,history=Array.isArray(local().gridUndo)?local().gridUndo:[];
+ const commit=pt=>{local().gridUndo=[...history,picked].slice(-50);local().gridPick=pt;save();renderPlay();};
+ if(p.compass){const comp=node('p','↑ North (up) · ↓ South (down) · ← West (left) · → East (right)','compass-bar');box.append(comp);}
+ if(p.steps&&p.steps.length){const ul=node('ul',undefined,'clues reasoning-facts');for(const st of p.steps)ul.append(node('li',st));box.append(ul);}
+ const w=p.width,h=p.height,cellSize=56,W=w*cellSize,H=h*cellSize;
+ const wrap=node('div',undefined,'grid-select-wrap');
+ const svg=svgEl('svg',{viewBox:`0 0 ${W} ${H}`,role:'group',class:'grid-select-svg','aria-label':p.gridAria||`${w} by ${h} floor map`},wrap);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const isSel=picked&&picked[0]===x&&picked[1]===y,isStart=p.start&&p.start[0]===x&&p.start[1]===y,isFinish=p.finish&&p.finish[0]===x&&p.finish[1]===y;
+  const g=svgEl('g',{'data-grid-cell':`${x},${y}`,role:'button',tabindex:isSolved()?-1:0,'aria-pressed':String(!!isSel),'aria-label':`Column ${x+1}, row ${y+1}${isStart?', start':''}${isFinish?', finish':''}${isSel?', selected':''}`},svg);
+  svgEl('rect',{x:x*cellSize+2,y:y*cellSize+2,width:cellSize-4,height:cellSize-4,rx:6,fill:isSel?'#d5ebdf':isFinish?'#fff2cc':isStart?'#e8f3f8':'#fafcfb',stroke:isSel?'#156b5d':'#c3d4d1','stroke-width':isSel?3:1.5},g);
+  if(isStart){const t=svgEl('text',{x:x*cellSize+cellSize/2,y:y*cellSize+16,'text-anchor':'middle','font-size':10,'font-weight':800,fill:'#24505e'},g);t.textContent=p.startLabel||'START';}
+  if(isFinish){const t=svgEl('text',{x:x*cellSize+cellSize/2,y:y*cellSize+cellSize/2+8,'text-anchor':'middle','font-size':22},g);t.textContent=p.finishIcon||'✏️';}
+  g.addEventListener('click',()=>{if(!isSolved())commit([x,y]);});
+  g.addEventListener('keydown',e=>{if(!isSolved()&&['Enter',' '].includes(e.key)){e.preventDefault();commit([x,y]);}});
+ }
+ box.append(wrap);
+ const undo=button('Undo',()=>{if(!history.length)return;local().gridPick=history.at(-1);local().gridUndo=history.slice(0,-1);save();renderPlay();});undo.disabled=!history.length;
+ const reset=button('Reset puzzle',()=>{local().gridPick=null;local().gridUndo=[];save();renderPlay();});reset.disabled=!picked&&!history.length;
+ box.append(node('p',picked?`Selected square: column ${picked[0]+1}, row ${picked[1]+1}`:'Tap a square on the map to choose it.','card-answer'),undo,reset,button('Check answer',()=>check(picked||[-1,-1]),'primary'));
+}
+function renderEqualSector(p,box){
+ const validCuts=arr=>Array.isArray(arr)?[...new Set(arr.map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<p.directions&&(!p.availableDirections||p.availableDirections.includes(n+1))))]:[];
+ const selected=validCuts(local().sectorCuts),history=Array.isArray(local().sectorHistory)?local().sectorHistory.map(validCuts):[];
+ const commit=next=>{local().sectorHistory=[...history,[...selected]].slice(-50);local().sectorCuts=next;save();renderPlay();};
+ const svg=svgEl('svg',{viewBox:'0 0 260 260',role:'img',class:'sector-cake','aria-label':`Round chocolate cake with ${selected.length} of ${p.cuts} straight cuts selected`});
+ svgEl('circle',{cx:130,cy:130,r:108,fill:'#f7e6c9',stroke:'#c79a56','stroke-width':4},svg);
+ svgEl('circle',{cx:130,cy:130,r:96,fill:'#6c4129',stroke:'#4a2b19','stroke-width':4},svg);
+ svgEl('circle',{cx:130,cy:130,r:86,fill:'none',stroke:'#8e5b3c','stroke-width':2,'stroke-dasharray':'6 6'},svg);
+ for(let i=0;i<p.directions;i++){
+  const rad=(i*Math.PI)/p.directions-Math.PI/2,x1=130+96*Math.cos(rad),y1=130+96*Math.sin(rad),x2=130-96*Math.cos(rad),y2=130-96*Math.sin(rad),on=selected.includes(i);
+  svgEl('line',{x1,y1,x2,y2,stroke:on?'#fff4c2':'rgba(255,244,194,0.22)','stroke-width':on?5:1.5,'stroke-linecap':'round','stroke-dasharray':on?'none':'4 6'},svg);
+  const lx=130+114*Math.cos(rad),ly=130+114*Math.sin(rad),t=svgEl('text',{x:lx,y:ly+4,'text-anchor':'middle','font-size':12,'font-weight':800,fill:on?'#175c4f':'#6a5d52'},svg);t.textContent=String(i+1);
+ }
+ svgEl('circle',{cx:130,cy:130,r:6,fill:'#f8d98c',stroke:'#4a2b19','stroke-width':2},svg);
+ const status=node('p',`Cuts selected: ${selected.length} / ${p.cuts}`,'sector-status');status.setAttribute('role','status');
+ const controls=node('div',undefined,'sector-controls');
+ for(let i=0;i<p.directions;i++){
+  if(p.availableDirections&&!p.availableDirections.includes(i+1))continue;
+  const on=selected.includes(i),deg=Math.round(i*180/p.directions),b=button('',()=>commit(on?selected.filter(x=>x!==i):[...selected,i]),'secondary sector-cut-btn');
+  b.dataset.sectorCut=String(i);b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',`Cut ${i+1} (${deg} degrees)${on?', selected':''}`);
+  const mini=svgEl('svg',{viewBox:'0 0 32 32','aria-hidden':'true',class:'sector-cut-icon'});
+  svgEl('circle',{cx:16,cy:16,r:13,fill:'#f7e6c9',stroke:'#7a5539','stroke-width':2},mini);
+  const rad=(i*Math.PI)/p.directions-Math.PI/2;
+  svgEl('line',{x1:16+11*Math.cos(rad),y1:16+11*Math.sin(rad),x2:16-11*Math.cos(rad),y2:16-11*Math.sin(rad),stroke:'#175c4f','stroke-width':3,'stroke-linecap':'round'},mini);
+  b.append(mini,node('span','Cut '+(i+1)));controls.append(b);
+ }
+ const undo=button('Undo',()=>{if(!history.length)return;local().sectorCuts=history.at(-1);local().sectorHistory=history.slice(0,-1);save();renderPlay();});undo.disabled=!history.length;
+ const reset=button('Reset puzzle',()=>{local().sectorCuts=[];local().sectorHistory=[];save();renderPlay();});reset.disabled=!selected.length&&!history.length;
+ box.append(svg,status,controls,undo,reset,button('Check answer',()=>check(selected),'primary'));
+}
+function renderGrid(p,box){
+{const givens=p.givens||Array(9).fill(0),values=arrayValue('grid',givens),grid=node('div',undefined,'grid-board');values.forEach((v,i)=>{const input=window.PuzzleControls.input();input.type='text';input.inputMode='numeric';input.maxLength=1;input.autocomplete='off';input.value=v?String(v):'';if(givens[i]){input.value=String(givens[i]);values[i]=givens[i];input.readOnly=true;input.classList.add('grid-given');}input.setAttribute('aria-label',`Row ${Math.floor(i/3)+1}, column ${i%3+1}${givens[i]?', given '+givens[i]:''}`);input.addEventListener('input',()=>{const d=input.value.replace(/\D/g,'').slice(-1);input.value=d;values[i]=d?Number(d):0;setLocal('grid',values);if(!isSolved())say('');});grid.append(input);});const reset=button('Reset puzzle',()=>{const fresh=[...givens];setLocal('grid',fresh);say('');renderPlay();});const checkBtn=button('Check answer',()=>check(values),'primary');box.append(grid,reset,checkBtn);return;}
+}
+return {subset:renderSubsetSum,grid:renderGridSelect,sector:renderEqualSector,numberGrid:renderGrid};
+}
+root.VarietyUI={createSpatial,supports:type=>types.includes(type),render};
 })(window);

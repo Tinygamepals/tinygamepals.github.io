@@ -1,0 +1,303 @@
+/* Inspection styles. Component responsive rules stay beside their rules. */
+.inspection-objects {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(130px,1fr));
+  gap: 8px;
+}
+.inspection-object {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.inspection-notebook {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0;
+}
+.inspection-evidence {
+  background: #f5f8f6;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 12px 20px;
+}
+.inspection-evidence h3 {
+  font: inherit;
+  font-weight: 700;
+  margin: 0 0 4px;
+}
+.inspection-evidence p {
+  margin: 0;
+  white-space: pre-line;
+}
+.evidence-marks,.inspection-choices {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.evidence-mark {
+  font-size: 1.6rem;
+}
+.inspection-investigation {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.inspection-investigation>* {
+  margin-block: 0;
+}
+.inspection-divider {
+  border: 0;
+  border-top: 1px solid var(--line);
+  width: 100%;
+  height: 0;
+  margin: 0;
+}
+.inspection-answers {
+  gap: var(--space-3);
+}
+.inspection-field {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+.inspection-question {
+  margin: 0;
+  font: 700 1rem/1.4 var(--adventure-body-family);
+  color: var(--ink);
+}
+.inspection-reveal {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(140px,1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+.inspection-reveal section {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  background: #eaf5ee;
+}
+.evidence-ribbon {
+  width: 32px;
+  height: 32px;
+  flex: none;
+}
+.inspection-choices {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: stretch;
+}
+.inspection-reveal {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.inspection-reveal .investigation-reveal-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 16px;
+}
+.inspection-reveal .reveal-text {
+  margin: 0;
+  min-width: 0;
+}
+.reveal-icon {
+  flex: 0 0 48px;
+}
+.investigation-arrow {
+  display: block;
+  text-align: center;
+  font-size: 1.4rem;
+  line-height: 1;
+}
+.evidence-section h4 {
+  font: 700 1rem/1.65 var(--adventure-body-family);
+  margin: 8px 0 4px;
+}
+.evidence-section ul {
+  margin: 0;
+  padding-left: 24px;
+}
+.inspection-object {
+  position: relative;
+}
+.inspection-check {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  color: #156b50;
+  font-size: .9rem;
+  font-weight: 800;
+}
+.inspection-row {
+  grid-template-columns: repeat(3,minmax(0,1fr));
+}
+.inspection-central {
+  align-content: start;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 12px 20px;
+  background: #f5f8f6;
+  margin: 8px 0;
+}
+.inspection-central .inspection-evidence {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+}
+.inspection-central>p {
+  margin: 0;
+}
+.inspection-central .evidence-table {
+  margin-top: 8px;
+}
+.inspection-evidence {
+  font-family: var(--adventure-body-family);
+  font-size: var(--adventure-body-size);
+  line-height: var(--adventure-body-leading);
+}
+.adventure-screen .adventure-challenge button.inspection-object {
+  padding: 6px 4px 8px;
+  min-height: 48px;
+  background: #fff;
+  border: 2px solid var(--line);
+  gap: 4px;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.adventure-screen .adventure-challenge button.inspection-object.is-inspected:not([aria-pressed=true]) {
+  background: #fff;
+  border-color: var(--line);
+}
+.adventure-screen .adventure-challenge button.inspection-object::after {
+  content: none;
+  display: none;
+}
+.evidence-heading-icon {
+  flex: none;
+}
+.evidence-heading-icon::before {
+  content: attr(data-icon);
+}
+.inspection-evidence p+p {
+  margin-top: 8px;
+}
+.adventure-challenge form h3,.adventure-challenge .inspection-group-heading {
+  margin: var(--space-2) 0 0;
+  font: 800 1rem/1.3 var(--adventure-body-family);
+  color: var(--ink);
+}
+.compact-card-row,.inspection-choices.compact-card-row {
+  display: grid;
+  grid-template-columns: repeat(var(--compact-cols,4),minmax(0,1fr));
+  gap: 8px;
+  width: 100%;
+  align-items: stretch;
+}
+@media(max-width:340px) {
+  .compact-card-row,.inspection-choices.compact-card-row {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+}
+.inspection-central {
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+.inspection-central.is-empty {
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+.inspection-choices.is-structured {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 8px;
+  align-items: stretch;
+}
+.adventure-screen .adventure-challenge button.inspection-choice-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 6px;
+  padding: 10px 12px;
+  text-align: left;
+  min-height: 44px;
+}
+.inspection-card-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 800 .94rem/1.2 var(--adventure-body-family);
+  color: inherit;
+}
+.inspection-card-details {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 3px;
+  font: 400 .86rem/1.3 var(--adventure-body-family);
+  color: inherit;
+}
+.inspection-inline-evidence {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.inspection-choices.is-visual {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 10px;
+  align-items: stretch;
+}
+.adventure-screen .adventure-challenge button.inspection-visual-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 8px;
+  background: #fff;
+  border: 1.5px solid #c6dad5;
+  border-radius: 12px;
+  min-width: 0;
+  height: 100%;
+}
+.adventure-screen .adventure-challenge button.inspection-visual-card::after {
+  display: none!important;
+}
+.inspection-visual-label {
+  font-size: .96rem;
+  font-weight: 800;
+  color: inherit;
+}
+.inspection-objects[data-count="3"] {
+  grid-template-columns: repeat(3,minmax(0,1fr));
+}
+.inspection-objects[data-count="4"] {
+  grid-template-columns: repeat(2,minmax(0,1fr));
+}
+@media (min-width:640px) {
+  .inspection-objects[data-count="4"] {
+    grid-template-columns: repeat(4,minmax(0,1fr));
+  }
+}
+.adventure-screen .adventure-challenge .inspection-answers :is(.inspection-question,label,.inspection-choice-card,.inspection-choices button,.inspection-card-head strong,.inspection-visual-label) {
+  font-weight: 400;
+}
+.evidence-question {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  margin: 12px 0 8px;
+}

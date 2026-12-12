@@ -22,6 +22,15 @@ for(const path of sources.filter(path=>path.endsWith('.html'))){
  // Standalone recovery pages contain inline scripts too.
  for(const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi))if(!/\bsrc\s*=/i.test(match[1]))new vm.Script(match[2],{filename:path+' (inline)'});
 }
+// Stylesheets may import component styles and reference local artwork.
+for(const path of sources.filter(path=>path.endsWith('.css'))){
+ const css=readFileSync(path,'utf8').replace(/\/\*[\s\S]*?\*\//g,'');
+ for(const match of css.matchAll(/url\(\s*['"]?([^'")\s]+)['"]?\s*\)/gi)){
+  const ref=match[1].split(/[?#]/)[0];if(!ref||ref.startsWith('data:'))continue;
+  const asset=resolve(dirname(path),ref);
+  if(/^(?:[a-z]+:|\/\/|\/)/i.test(ref)||!asset.startsWith(source+'/')||!existsSync(asset))throw Error('Invalid stylesheet asset in '+path+': '+ref);
+ }
+}
 for(const path of sources.filter(path=>path.endsWith('.js')))new vm.Script(readFileSync(path,'utf8'),{filename:path});
 JSON.parse(readFileSync(join(source,'game.json'),'utf8'));
 function copy(dir,target){mkdirSync(target,{recursive:true});for(const ent of readdirSync(dir,{withFileTypes:true})){if(isDevOnly(dir,ent))continue;const src=join(dir,ent.name),dst=join(target,ent.name);if(ent.isDirectory())copy(src,dst);else copyFileSync(src,dst);}}

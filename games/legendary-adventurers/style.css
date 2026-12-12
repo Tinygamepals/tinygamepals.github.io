@@ -543,3 +543,5 @@ html,body{touch-action:manipulation}
 /* Grid assignments share geometry; spatial row/circle/crown boards retain theirs. */
 .adventure-screen .adventure-challenge .small-assignment--grid :is(.assignment-palette button,.assignment-space){min-height:132px;padding:8px 4px;gap:4px;justify-content:center}
 .adventure-screen .adventure-challenge .directions button{padding-inline:4px;white-space:nowrap;overflow-wrap:normal}
+
+#syncStatus{flex:1 1 15rem;min-height:1.4em;font-size:.85rem;color:var(--muted);line-height:1.4}.profile-strip{flex-wrap:wrap;gap:8px}#syncLast{font-size:.85rem;color:var(--muted)}

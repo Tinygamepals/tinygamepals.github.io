@@ -118,3 +118,8 @@ Simplicity is a product requirement.
 - History/restart controls precede final submission, including controls belonging to forms. A weighing's Clear plan empties pans without erasing evidence; Start over resets the experiment. Never judge a guessed box before conclusive proof.
 - Tier memory ranges apply to effective generated outputs and authored variants: Explorer 4–6, Adventurer 6–10, Expert/Legendary 8–10. Position recall uses four columns for eight pages. Preserve hidden-memory speech privacy.
 - Bell exact-cover selections and room-count routes use shared declarative controls and pure validators. Validate complete selections/routes; do not show partial correctness or automatic totals. Route grids grow to the available panel width; direction labels stay unbroken.
+
+### Optional family sync
+- Keep guest UI unchanged and cloud disabled by default. Admin Help reports local-only state when disabled. Enabled sync uses one compact status near the profile, plus Sync now and the last-success time in Help.
+- Preserve gold admin names and the existing four-digit login. Never show tokens, provider error bodies, repository details or hidden puzzle data in the child interface.
+- Remote stars update without rebuilding or scrolling the active puzzle. Generation resets invalidate the old board. Destructive shared changes require online confirmation; offline play and export remain available.

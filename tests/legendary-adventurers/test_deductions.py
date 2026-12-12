@@ -20,7 +20,7 @@ class DeductionUI(unittest.TestCase):
                 p.locator('[data-assignment-piece="'+piece+'"]').tap();p.locator('[data-space="'+str(i)+'"]').tap()
             p.reload();self.check();expect(p.locator('#next')).to_be_visible();self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
     def test_backward_and_position_associated_recall(self):
-        p=self.page;data=self.open_scene(17,'pages');expect(p.locator('[data-memory-page]')).to_have_count(6);p.get_by_role('button',name='Hide and recall',exact=True).tap()
+        p=self.page;data=self.open_scene(17,'pages');expect(p.locator('[data-memory-page]')).to_have_count(8);p.get_by_role('button',name='Hide and recall',exact=True).tap()
         for i,value in enumerate(data['items']):p.locator('[data-page-number="'+value+'"]').tap();p.locator('[data-memory-page="'+str(i)+'"]').tap()
         p.reload();p.get_by_role('button',name='Show numbers again',exact=True).tap();p.get_by_role('button',name='Hide and recall',exact=True).tap();expect(p.locator('[data-memory-page]').first).to_contain_text('?')
         for i,value in enumerate(data['items']):p.locator('[data-page-number="'+value+'"]').tap();p.locator('[data-memory-page="'+str(i)+'"]').tap()

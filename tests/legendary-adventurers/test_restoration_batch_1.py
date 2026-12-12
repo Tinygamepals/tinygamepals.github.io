@@ -174,8 +174,8 @@ class RestorationBatch1UI(unittest.TestCase):
         # Chapter 2: memory (10 pantry items, shared word-card styling, no duplicate selection, no read-aloud leak)
         expect(p.locator('#sceneTitle')).to_have_text('The royal pantry')
         data = p.evaluate('AdventureProgress.resolved()')
-        self.assertEqual(len(data['items']), 10)
-        expect(p.locator('.memory-items .memory-word-card')).to_have_count(10)
+        self.assertEqual(len(data['items']), 6)
+        expect(p.locator('.memory-items .memory-word-card')).to_have_count(6)
         p.locator('#readAloud').tap()
         spoken_visible = p.evaluate('window.lastSpoken')
         self.assertIn(data['items'][0], spoken_visible)
@@ -222,7 +222,7 @@ class RestorationBatch1UI(unittest.TestCase):
         p.locator('#readAloud').tap()
         self.assertNotIn(secret_label, p.evaluate('window.lastSpoken'))
         p.locator('#readAloud').tap()
-        p.get_by_role('button', name='Challenge complete!', exact=True).tap()
+        p.get_by_role('button', name='My friend guessed it!', exact=True).tap()
         expect(p.locator('#feedback')).to_contain_text('5 of 6 Rainbow Candies found')
         p.locator('#next').tap()
 
@@ -248,16 +248,16 @@ class RestorationBatch1UI(unittest.TestCase):
         # Chapter 6: party equal-sector cake slicing (accepts odd orientation too)
         expect(p.locator('#sceneTitle')).to_have_text('The Chocolate King’s birthday')
         data = p.evaluate('AdventureProgress.resolved()')
-        expect(p.locator('[data-sector-cut]')).to_have_count(data['directions'])
+        expect(p.locator('[data-sector-cut]')).to_have_count(len(data['availableDirections']))
         # Uneven cuts rejected
-        for i in range(data['cuts']):
-            p.locator(f'[data-sector-cut="{i}"]').tap()
+        for direction in data['availableDirections'][-data['cuts']:]:
+            p.locator(f'[data-sector-cut="{direction - 1}"]').tap()
         p.get_by_role('button', name='Check answer', exact=True).tap()
         expect(p.locator('#next')).not_to_be_visible()
         p.get_by_role('button', name='Reset puzzle', exact=True).tap()
         # Odd orientation accepted
         for i in range(data['cuts']):
-            p.locator(f'[data-sector-cut="{i * 2 + 1}"]').tap()
+            p.locator(f'[data-sector-cut="{i * 2}"]').tap()
         p.get_by_role('button', name='Check answer', exact=True).tap()
         expect(p.locator('#next')).to_be_visible()
         p.locator('#next').tap()
@@ -361,7 +361,7 @@ class RestorationBatch1UI(unittest.TestCase):
         # Chapter 6: unity performance card
         expect(p.locator('#sceneTitle')).to_have_text('The unity stone')
         expect(p.locator('.performance-card')).to_have_count(1)
-        p.get_by_role('button', name='Challenge complete!', exact=True).tap()
+        p.get_by_role('button', name='We made the shape!', exact=True).tap()
         expect(p.locator('#next')).to_be_visible()
         p.locator('#next').tap()
 
@@ -408,11 +408,11 @@ class RestorationBatch1UI(unittest.TestCase):
             # 10 pantry memory cards (study & recall shared word-card styling + story padding)
             self.open_scene(5, 'memory')
             self.assertEqual(p.locator('.adventure-story').evaluate('e=>getComputedStyle(e).paddingLeft'), expected_pad)
-            expect(p.locator('.memory-items .memory-word-card')).to_have_count(10)
+            expect(p.locator('.memory-items .memory-word-card')).to_have_count(6)
             self.assert_no_overflow()
             p.get_by_role('button', name='Hide and recall', exact=True).tap()
             cards = p.locator('.sequence-pad button[data-card-value]')
-            expect(cards).to_have_count(10)
+            expect(cards).to_have_count(6)
             for box in cards.evaluate_all('ns=>ns.map(n=>n.getBoundingClientRect())'):
                 self.assertGreaterEqual(box['height'], 44)
                 self.assertLessEqual(box['right'], width + 1)

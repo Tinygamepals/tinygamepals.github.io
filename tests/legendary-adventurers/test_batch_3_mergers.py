@@ -118,7 +118,7 @@ class Batch3MergersUI(unittest.TestCase):
         expect(p.locator('#sceneTitle')).to_have_text('The Costume Basket')
         p.set_viewport_size({'width': 375, 'height': 812})
         items = p.evaluate('AdventureProgress.resolved().items')
-        self.assertEqual(len(items), 5)
+        self.assertEqual(len(items), 6)
         p.get_by_role('button', name='Hide and recall', exact=True).tap()
         expect(p.locator('.card-answer')).to_contain_text('reverse order')
         p.locator('#readAloud').tap()

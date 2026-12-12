@@ -208,16 +208,14 @@ class BonusMobileTests(unittest.TestCase):
         p.locator('#heavyBoxAnswer').fill(str(data['heavy']));p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
         p.locator('[data-scale-box="1"]').tap();expect(p.get_by_role('button',name='Weigh boxes',exact=True)).to_be_disabled()
         p.get_by_role('button',name='Right pan',exact=True).tap();p.locator('[data-scale-box="2"]').tap();p.get_by_role('button',name='Weigh boxes',exact=True).tap()
-        p.locator('#heavyBoxAnswer').fill('7');p.get_by_role('button',name='Clear pans',exact=True).tap()
+        p.locator('#heavyBoxAnswer').fill('7');p.get_by_role('button',name='Start over',exact=True).tap()
         expect(p.locator('.scale-history li')).to_have_count(0);expect(p.locator('.scale-count')).to_have_text('Weighings used: 0 / 3');expect(p.locator('#heavyBoxAnswer')).to_have_value('')
         expect(p.get_by_role('button',name='Left pan',exact=True)).to_have_attribute('aria-pressed','true');expect(p.locator('.scale-box-left,.scale-box-right')).to_have_count(0)
         p.reload();expect(p.get_by_role('button',name='Left pan',exact=True)).to_have_attribute('aria-pressed','true');expect(p.locator('.scale-history li')).to_have_count(0)
         possible=list(range(1,9));weighings=0
         while len(possible)>1:
             count=(len(possible)+2)//3;left=possible[:count];right=possible[count:2*count]
-            placed=p.locator('.scale-box-left,.scale-box-right').evaluate_all('(els)=>els.map(el=>el.dataset.scaleBox)')
-            p.get_by_role('button',name='Put aside',exact=True).tap()
-            for number in placed:p.locator(f'[data-scale-box="{number}"]').tap()
+            p.get_by_role('button',name='Clear plan',exact=True).tap()
             p.get_by_role('button',name='Left pan',exact=True).tap()
             for number in left:p.locator(f'[data-scale-box="{number}"]').tap()
             p.get_by_role('button',name='Right pan',exact=True).tap()
@@ -304,7 +302,7 @@ class BonusMobileTests(unittest.TestCase):
         metric="e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return [r.width,r.height,s.fontSize,s.padding,s.borderRadius,s.borderWidth]}"
         study=p.locator('.memory-number-card').first.evaluate(metric);p.get_by_role('button',name='Hide and recall',exact=True).tap();self.assertEqual(study,p.locator('[data-card-value]').first.evaluate(metric))
         self.open_scene(22,'correct-deliveries');spaces=p.locator('[data-space]');before=spaces.evaluate_all('es=>es.map(e=>{const r=e.getBoundingClientRect();return [r.x+scrollX,r.y+scrollY,r.width,r.height]})');p.locator('[data-assignment-piece="boots"]').tap();spaces.first.tap();self.assertEqual(before,spaces.evaluate_all('es=>es.map(e=>{const r=e.getBoundingClientRect();return [r.x+scrollX,r.y+scrollY,r.width,r.height]})'))
-        self.assertEqual(p.locator('.assignment-palette').evaluate('e=>getComputedStyle(e).gridTemplateColumns.split(" ").length'),3);self.assertEqual(p.locator('.assignment-placement').evaluate('e=>getComputedStyle(e).gridTemplateColumns.split(" ").length'),2)
+        self.assertEqual(p.locator('.assignment-palette').evaluate('e=>getComputedStyle(e).gridTemplateColumns.split(" ").length'),3);self.assertEqual(p.locator('.assignment-placement').evaluate('e=>getComputedStyle(e).gridTemplateColumns.split(" ").length'),3)
         p.get_by_role('button',name='Undo',exact=True).tap();expect(spaces.first).to_contain_text('Empty');p.set_viewport_size({'width':820,'height':1180});self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
         self.open_scene(43,'party');self.assertLess(p.locator('.crown-top').bounding_box()['y'],p.locator('.crown-left').bounding_box()['y']);self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
 

@@ -267,7 +267,7 @@ const campaigns=[
          "value": "A",
          "label": "A. Driftwood cove",
          "details": [
-          "1 meters above usual sea level",
+          "1 meter above usual sea level",
           "Rock roof",
           "Entrance faces east"
          ],
@@ -1975,7 +1975,8 @@ const campaigns=[
      "activityHints": [
       "Use your hands, arms or a quick drawing to show the shape without talking.",
       "Simple seated gestures count too."
-     ]
+     ],
+     "completionLabel": "We made the shape!"
     },
     "generator": {
      "fixed": true,
@@ -1993,7 +1994,8 @@ const campaigns=[
        "activityHints": [
         "Use your hands, arms or a quick drawing to show the shape without talking.",
         "Simple seated gestures count too."
-       ]
+       ],
+       "completionLabel": "We made the shape!"
       },
       {
        "type": "performance",
@@ -2008,7 +2010,8 @@ const campaigns=[
        "activityHints": [
         "Use your hands, arms or a quick drawing to show the shape without talking.",
         "Simple seated gestures count too."
-       ]
+       ],
+       "completionLabel": "We made the shape!"
       }
      ]
     },
@@ -3039,7 +3042,8 @@ const campaigns=[
       "The plates must land on the table.",
       "The food must land on the plates.",
       "Sit down only after the food has landed."
-     ]
+     ],
+     "question": "What is the correct order?"
     },
     "after": "Everything returns to normal. The queen sits down for dinner, and Tilly’s toy train rolls across the floor. “Where’s my soup?” asks Inspector Clack.\n\nDRIP. DRIP. DRIP. Everyone looks up. Clack’s hat is still floating on the ceiling — full of soup!",
     "hints": [
@@ -3146,18 +3150,14 @@ const campaigns=[
     "after": "The pantry opens! Two more Rainbow Candies—a blue mint and a green jelly—are hidden behind the jars.\n\n3 of 6 Rainbow Candies found. Pip spots a diary with its pages mixed up.",
     "puzzle": {
      "type": "memory",
-     "prompt": "Study all 10 objects in order. Hide them, then tap the cards in the same order. You can look again whenever you need to.",
+     "prompt": "Study these 6 objects. Hide them, then tap them in their original order. You may look again at any time.",
      "items": [
       "apple",
       "cake",
       "pear",
       "mint",
       "plum",
-      "bun",
-      "lime",
-      "jam",
-      "fig",
-      "nut"
+      "bun"
      ],
      "answer": [
       "apple",
@@ -3165,28 +3165,20 @@ const campaigns=[
       "pear",
       "mint",
       "plum",
-      "bun",
-      "lime",
-      "jam",
-      "fig",
-      "nut"
+      "bun"
      ],
      "options": [
       "apple",
       "bun",
       "cake",
-      "fig",
-      "jam",
-      "lime",
       "mint",
-      "nut",
       "pear",
       "plum"
      ],
      "fixed": true,
      "activityHints": [
-      "Make little groups of three or four objects in your mind.",
-      "Picture the objects together in a silly story, then try again."
+      "Make small groups in your mind.",
+      "Link the groups together with a funny story."
      ]
     },
     "generator": {
@@ -3194,18 +3186,14 @@ const campaigns=[
      "variants": [
       {
        "type": "memory",
-       "prompt": "Study all 10 objects in order. Hide them, then tap the cards in the same order. You can look again whenever you need to.",
+       "prompt": "Study these 6 objects. Hide them, then tap them in their original order. You may look again at any time.",
        "items": [
         "tea",
         "mint",
         "apple",
         "pear",
         "jam",
-        "pie",
-        "cake",
-        "nut",
-        "bun",
-        "plum"
+        "pie"
        ],
        "answer": [
         "tea",
@@ -3213,213 +3201,157 @@ const campaigns=[
         "apple",
         "pear",
         "jam",
-        "pie",
-        "cake",
-        "nut",
-        "bun",
-        "plum"
+        "pie"
        ],
        "options": [
         "apple",
-        "bun",
-        "cake",
         "jam",
         "mint",
-        "nut",
         "pear",
         "pie",
-        "plum",
         "tea"
        ],
        "fixed": true,
        "activityHints": [
-        "Make little groups of three or four objects in your mind.",
-        "Picture the objects together in a silly story, then try again."
+        "Make small groups in your mind.",
+        "Link the groups together with a funny story."
        ]
       },
       {
        "type": "memory",
-       "prompt": "Study all 10 objects in order. Hide them, then tap the cards in the same order. You can look again whenever you need to.",
+       "prompt": "Study these 6 objects. Hide them, then tap them in their original order. You may look again at any time.",
        "items": [
         "jam",
         "nut",
         "apple",
         "lime",
         "mint",
-        "pear",
-        "pie",
-        "tea",
-        "plum",
-        "bun"
-       ],
-       "answer": [
-        "jam",
-        "nut",
-        "apple",
-        "lime",
-        "mint",
-        "pear",
-        "pie",
-        "tea",
-        "plum",
-        "bun"
-       ],
-       "options": [
-        "apple",
-        "bun",
-        "jam",
-        "lime",
-        "mint",
-        "nut",
-        "pear",
-        "pie",
-        "plum",
-        "tea"
-       ],
-       "fixed": true,
-       "activityHints": [
-        "Make little groups of three or four objects in your mind.",
-        "Picture the objects together in a silly story, then try again."
-       ]
-      },
-      {
-       "type": "memory",
-       "prompt": "Study all 10 objects in order. Hide them, then tap the cards in the same order. You can look again whenever you need to.",
-       "items": [
-        "tea",
-        "cake",
-        "nut",
-        "mint",
-        "pie",
-        "lime",
-        "fig",
-        "bun",
-        "jam",
         "pear"
        ],
        "answer": [
-        "tea",
-        "cake",
-        "nut",
-        "mint",
-        "pie",
-        "lime",
-        "fig",
-        "bun",
         "jam",
+        "nut",
+        "apple",
+        "lime",
+        "mint",
         "pear"
        ],
        "options": [
-        "bun",
-        "cake",
-        "fig",
+        "apple",
         "jam",
         "lime",
         "mint",
         "nut",
-        "pear",
-        "pie",
-        "tea"
+        "pear"
        ],
        "fixed": true,
        "activityHints": [
-        "Make little groups of three or four objects in your mind.",
-        "Picture the objects together in a silly story, then try again."
+        "Make small groups in your mind.",
+        "Link the groups together with a funny story."
        ]
       },
       {
        "type": "memory",
-       "prompt": "Study all 10 objects in order. Hide them, then tap the cards in the same order. You can look again whenever you need to.",
+       "prompt": "Study these 6 objects. Hide them, then tap them in their original order. You may look again at any time.",
        "items": [
-        "pie",
-        "bun",
         "tea",
-        "plum",
-        "fig",
+        "cake",
         "nut",
-        "lime",
-        "pear",
-        "apple",
-        "jam"
+        "mint",
+        "pie",
+        "lime"
        ],
        "answer": [
-        "pie",
-        "bun",
         "tea",
-        "plum",
-        "fig",
+        "cake",
         "nut",
-        "lime",
-        "pear",
-        "apple",
-        "jam"
+        "mint",
+        "pie",
+        "lime"
        ],
        "options": [
-        "apple",
-        "bun",
-        "fig",
-        "jam",
+        "cake",
         "lime",
+        "mint",
         "nut",
-        "pear",
         "pie",
-        "plum",
         "tea"
        ],
        "fixed": true,
        "activityHints": [
-        "Make little groups of three or four objects in your mind.",
-        "Picture the objects together in a silly story, then try again."
+        "Make small groups in your mind.",
+        "Link the groups together with a funny story."
        ]
       },
       {
        "type": "memory",
-       "prompt": "Study all 10 objects in order. Hide them, then tap the cards in the same order. You can look again whenever you need to.",
+       "prompt": "Study these 6 objects. Hide them, then tap them in their original order. You may look again at any time.",
        "items": [
         "pie",
-        "jam",
-        "mint",
+        "bun",
         "tea",
-        "pear",
-        "lime",
-        "cake",
         "plum",
-        "apple",
+        "fig",
         "nut"
        ],
        "answer": [
         "pie",
-        "jam",
-        "mint",
+        "bun",
         "tea",
-        "pear",
-        "lime",
-        "cake",
         "plum",
-        "apple",
+        "fig",
         "nut"
        ],
        "options": [
-        "apple",
-        "cake",
-        "jam",
-        "lime",
-        "mint",
+        "bun",
+        "fig",
         "nut",
-        "pear",
         "pie",
         "plum",
         "tea"
        ],
        "fixed": true,
        "activityHints": [
-        "Make little groups of three or four objects in your mind.",
-        "Picture the objects together in a silly story, then try again."
+        "Make small groups in your mind.",
+        "Link the groups together with a funny story."
+       ]
+      },
+      {
+       "type": "memory",
+       "prompt": "Study these 6 objects. Hide them, then tap them in their original order. You may look again at any time.",
+       "items": [
+        "pie",
+        "jam",
+        "mint",
+        "tea",
+        "pear",
+        "lime"
+       ],
+       "answer": [
+        "pie",
+        "jam",
+        "mint",
+        "tea",
+        "pear",
+        "lime"
+       ],
+       "options": [
+        "jam",
+        "lime",
+        "mint",
+        "pear",
+        "pie",
+        "tea"
+       ],
+       "fixed": true,
+       "activityHints": [
+        "Make small groups in your mind.",
+        "Link the groups together with a funny story."
        ]
       }
      ]
     },
-    "stateVersion": 2
+    "stateVersion": 3
    },
    {
     "id": "diary",
@@ -3472,7 +3404,8 @@ const campaigns=[
      "activityHints": [
       "Use quiet movements or expressions without speaking.",
       "Playing alone? Act it out for yourself, then tap Challenge complete!"
-     ]
+     ],
+     "completionLabel": "My friend guessed it!"
     },
     "generator": {
      "fixed": true,
@@ -3490,7 +3423,8 @@ const campaigns=[
        "activityHints": [
         "Use quiet movements or expressions without speaking.",
         "Playing alone? Act it out for yourself, then tap Challenge complete!"
-       ]
+       ],
+       "completionLabel": "My friend guessed it!"
       },
       {
        "type": "performance",
@@ -3505,7 +3439,8 @@ const campaigns=[
        "activityHints": [
         "Use quiet movements or expressions without speaking.",
         "Playing alone? Act it out for yourself, then tap Challenge complete!"
-       ]
+       ],
+       "completionLabel": "My friend guessed it!"
       },
       {
        "type": "performance",
@@ -3520,7 +3455,8 @@ const campaigns=[
        "activityHints": [
         "Use quiet movements or expressions without speaking.",
         "Playing alone? Act it out for yourself, then tap Challenge complete!"
-       ]
+       ],
+       "completionLabel": "My friend guessed it!"
       },
       {
        "type": "performance",
@@ -3535,7 +3471,8 @@ const campaigns=[
        "activityHints": [
         "Use quiet movements or expressions without speaking.",
         "Playing alone? Act it out for yourself, then tap Challenge complete!"
-       ]
+       ],
+       "completionLabel": "My friend guessed it!"
       },
       {
        "type": "performance",
@@ -3550,7 +3487,8 @@ const campaigns=[
        "activityHints": [
         "Use quiet movements or expressions without speaking.",
         "Playing alone? Act it out for yourself, then tap Challenge complete!"
-       ]
+       ],
+       "completionLabel": "My friend guessed it!"
       }
      ]
     },
@@ -3628,6 +3566,13 @@ const campaigns=[
      "activityHints": [
       "Think about making every slice the exact same size.",
       "Compare the spaces between neighboring cuts so none are wider or narrower than the others."
+     ],
+     "availableDirections": [
+      1,
+      2,
+      3,
+      5,
+      6
      ]
     },
     "generator": {
@@ -3643,6 +3588,11 @@ const campaigns=[
        "activityHints": [
         "Think about making every slice the exact same size.",
         "Compare the spaces between neighboring cuts so none are wider or narrower than the others."
+       ],
+       "availableDirections": [
+        1,
+        3,
+        4
        ]
       },
       {
@@ -3655,6 +3605,15 @@ const campaigns=[
        "activityHints": [
         "Think about making every slice the exact same size.",
         "Compare the spaces between neighboring cuts so none are wider or narrower than the others."
+       ],
+       "availableDirections": [
+        1,
+        2,
+        3,
+        5,
+        6,
+        7,
+        8
        ]
       }
      ]
@@ -3805,7 +3764,7 @@ const campaigns=[
   "rating": "Adventurer",
   "title": "The Gingerbread Army",
   "subtitle": "Stop an army of mischievous cookies before they eat the kingdom.",
-  "icon": "🍭",
+  "icon": "🍪",
   "color": "#be557c",
   "guide": "Peppermint Pip",
   "ending": "The gingerbread soldiers stop marching. Their tiny general salutes the Chocolate King. “Your Majesty, we surrender!” The king smiles. “Excellent. Who would like a cookie?”\n\nEvery soldier screams and runs away. “Ordinary cookies!” calls the king. “I meant ordinary cookies!” The general peeks out from behind a teapot. “We’ll just have the milk.”",
@@ -4588,7 +4547,8 @@ const campaigns=[
      "activityHints": [
       "Simple seated or standing gestures work great—no actual acrobatics needed.",
       "When you finish your performance, tap Challenge complete!"
-     ]
+     ],
+     "completionLabel": "My friend guessed it!"
     },
     "generator": {
      "fixed": true,
@@ -4607,7 +4567,8 @@ const campaigns=[
        "activityHints": [
         "Simple seated or standing gestures work great—no actual acrobatics needed.",
         "When you finish your performance, tap Challenge complete!"
-       ]
+       ],
+       "completionLabel": "My friend guessed it!"
       },
       {
        "type": "performance",
@@ -4623,7 +4584,8 @@ const campaigns=[
        "activityHints": [
         "Simple seated or standing gestures work great—no actual acrobatics needed.",
         "When you finish your performance, tap Challenge complete!"
-       ]
+       ],
+       "completionLabel": "My friend guessed it!"
       },
       {
        "type": "performance",
@@ -4639,7 +4601,8 @@ const campaigns=[
        "activityHints": [
         "Simple seated or standing gestures work great—no actual acrobatics needed.",
         "When you finish your performance, tap Challenge complete!"
-       ]
+       ],
+       "completionLabel": "My friend guessed it!"
       },
       {
        "type": "performance",
@@ -4655,7 +4618,8 @@ const campaigns=[
        "activityHints": [
         "Simple seated or standing gestures work great—no actual acrobatics needed.",
         "When you finish your performance, tap Challenge complete!"
-       ]
+       ],
+       "completionLabel": "My friend guessed it!"
       },
       {
        "type": "performance",
@@ -4671,7 +4635,8 @@ const campaigns=[
        "activityHints": [
         "Simple seated or standing gestures work great—no actual acrobatics needed.",
         "When you finish your performance, tap Challenge complete!"
-       ]
+       ],
+       "completionLabel": "My friend guessed it!"
       }
      ]
     },
@@ -5088,10 +5053,10 @@ const campaigns=[
     "after": "Whiskers nods. “Excellent memory! You’ll need it. The thief left more than one clue.” A strange mark beside the bookshelf catches your eye.",
     "puzzle": {
      "type": "memory",
-     "prompt": "Study these 5 objects. Hide them, then tap the objects in their original order. You may look again at any time.",
+     "prompt": "Study these 8 objects. Hide them, then tap them in their original order. You may look again at any time.",
      "activityHints": [
-      "Make a funny little story that links the objects.",
-      "Try remembering them in groups, then join the groups in order."
+      "Make small groups in your mind.",
+      "Link the groups together with a funny story."
      ],
      "fixed": true,
      "items": [
@@ -5099,20 +5064,29 @@ const campaigns=[
       "glove",
       "bell",
       "feather",
-      "ribbon"
+      "ribbon",
+      "map",
+      "candle",
+      "brush"
      ],
      "answer": [
       "key",
       "glove",
       "bell",
       "feather",
-      "ribbon"
+      "ribbon",
+      "map",
+      "candle",
+      "brush"
      ],
      "options": [
       "bell",
+      "brush",
+      "candle",
       "feather",
       "glove",
       "key",
+      "map",
       "ribbon"
      ]
     },
@@ -5121,10 +5095,10 @@ const campaigns=[
      "variants": [
       {
        "type": "memory",
-       "prompt": "Study these 5 objects. Hide them, then tap the objects in their original order. You may look again at any time.",
+       "prompt": "Study these 8 objects. Hide them, then tap them in their original order. You may look again at any time.",
        "activityHints": [
-        "Make a funny little story that links the objects.",
-        "Try remembering them in groups, then join the groups in order."
+        "Make small groups in your mind.",
+        "Link the groups together with a funny story."
        ],
        "fixed": true,
        "items": [
@@ -5132,29 +5106,38 @@ const campaigns=[
         "hat",
         "lantern",
         "shell",
-        "book"
+        "book",
+        "map",
+        "candle",
+        "brush"
        ],
        "answer": [
         "coin",
         "hat",
         "lantern",
         "shell",
-        "book"
+        "book",
+        "map",
+        "candle",
+        "brush"
        ],
        "options": [
         "book",
+        "brush",
+        "candle",
         "coin",
         "hat",
         "lantern",
+        "map",
         "shell"
        ]
       },
       {
        "type": "memory",
-       "prompt": "Study these 5 objects. Hide them, then tap the objects in their original order. You may look again at any time.",
+       "prompt": "Study these 8 objects. Hide them, then tap them in their original order. You may look again at any time.",
        "activityHints": [
-        "Make a funny little story that links the objects.",
-        "Try remembering them in groups, then join the groups in order."
+        "Make small groups in your mind.",
+        "Link the groups together with a funny story."
        ],
        "fixed": true,
        "items": [
@@ -5162,29 +5145,38 @@ const campaigns=[
         "leaf",
         "ring",
         "spoon",
-        "clock"
+        "clock",
+        "map",
+        "candle",
+        "brush"
        ],
        "answer": [
         "button",
         "leaf",
         "ring",
         "spoon",
-        "clock"
+        "clock",
+        "map",
+        "candle",
+        "brush"
        ],
        "options": [
+        "brush",
         "button",
+        "candle",
         "clock",
         "leaf",
+        "map",
         "ring",
         "spoon"
        ]
       },
       {
        "type": "memory",
-       "prompt": "Study these 5 objects. Hide them, then tap the objects in their original order. You may look again at any time.",
+       "prompt": "Study these 8 objects. Hide them, then tap them in their original order. You may look again at any time.",
        "activityHints": [
-        "Make a funny little story that links the objects.",
-        "Try remembering them in groups, then join the groups in order."
+        "Make small groups in your mind.",
+        "Link the groups together with a funny story."
        ],
        "fixed": true,
        "items": [
@@ -5192,65 +5184,79 @@ const campaigns=[
         "cup",
         "scarf",
         "rose",
-        "envelope"
+        "envelope",
+        "map",
+        "candle",
+        "brush"
        ],
        "answer": [
         "star",
         "cup",
         "scarf",
         "rose",
-        "envelope"
+        "envelope",
+        "map",
+        "candle",
+        "brush"
        ],
        "options": [
+        "brush",
+        "candle",
         "cup",
         "envelope",
+        "map",
         "rose",
         "scarf",
         "star"
        ]
       }
      ]
-    }
+    },
+    "stateVersion": 2
    },
    {
     "id": "books",
     "title": "The secret bookshelf",
-    "story": "A library shelf hides a door. Four books carry tiny digits. A note tells you to arrange the books by height.",
+    "story": "A library shelf hides a secret door. Four books carry tiny digits. Whiskers discovers a strange handwritten note beside them.",
     "after": "The shelf slides open: secret room 1 of 3. Inside is a silver-star glove caught on a hidden latch. Whiskers puts it in the evidence bag.",
     "puzzle": {
      "type": "code",
-     "prompt": "Arrange the books from shortest to tallest in your head. Read their spine digits in that order to open the bookshelf. Keep any zero.",
+     "prompt": "What is the secret code?",
      "activityHints": [
-      "Start with the book with the smallest height.",
-      "Read the spine digits only after you have worked out the height order."
+      "What song starts with A and ends with Z?",
+      "Think about the names of the book colors.",
+      "Put the color names in alphabetical order, then read their digits."
      ],
      "fixed": true,
-     "answer": "0815",
+     "answer": "0158",
      "illustratedBooks": [
+      {
+       "name": "Red",
+       "color": "#c95656",
+       "heightCm": 135,
+       "digit": "5"
+      },
       {
        "name": "Blue",
        "color": "#4d7cb8",
-       "heightCm": 20,
-       "digit": "1"
+       "heightCm": 151,
+       "digit": "0"
+      },
+      {
+       "name": "Yellow",
+       "color": "#e4c04c",
+       "heightCm": 91,
+       "digit": "8"
       },
       {
        "name": "Green",
        "color": "#46966b",
-       "heightCm": 12,
-       "digit": "0"
-      },
-      {
-       "name": "Purple",
-       "color": "#7f5ab3",
-       "heightCm": 24,
-       "digit": "5"
-      },
-      {
-       "name": "Red",
-       "color": "#c95656",
-       "heightCm": 16,
-       "digit": "8"
+       "heightCm": 113,
+       "digit": "1"
       }
+     ],
+     "factClues": [
+      "“When I sing my favorite song, I always start with A and end with Z.”"
      ]
     },
     "generator": {
@@ -5258,114 +5264,127 @@ const campaigns=[
      "variants": [
       {
        "type": "code",
-       "prompt": "Arrange the books from shortest to tallest in your head. Read their spine digits in that order to open the bookshelf. Keep any zero.",
+       "prompt": "What is the secret code?",
        "activityHints": [
-        "Start with the book with the smallest height.",
-        "Read the spine digits only after you have worked out the height order."
+        "What song starts with A and ends with Z?",
+        "Think about the names of the book colors.",
+        "Put the color names in alphabetical order, then read their digits."
        ],
        "fixed": true,
-       "answer": "3072",
+       "answer": "3274",
        "illustratedBooks": [
+        {
+         "name": "Red",
+         "color": "#c95656",
+         "heightCm": 135,
+         "digit": "7"
+        },
         {
          "name": "Blue",
          "color": "#4d7cb8",
-         "heightCm": 20,
-         "digit": "7"
+         "heightCm": 151,
+         "digit": "3"
+        },
+        {
+         "name": "Yellow",
+         "color": "#e4c04c",
+         "heightCm": 91,
+         "digit": "4"
         },
         {
          "name": "Green",
          "color": "#46966b",
-         "heightCm": 12,
-         "digit": "3"
-        },
-        {
-         "name": "Purple",
-         "color": "#7f5ab3",
-         "heightCm": 24,
+         "heightCm": 113,
          "digit": "2"
-        },
-        {
-         "name": "Red",
-         "color": "#c95656",
-         "heightCm": 16,
-         "digit": "0"
         }
+       ],
+       "factClues": [
+        "“When I sing my favorite song, I always start with A and end with Z.”"
        ]
       },
       {
        "type": "code",
-       "prompt": "Arrange the books from shortest to tallest in your head. Read their spine digits in that order to open the bookshelf. Keep any zero.",
+       "prompt": "What is the secret code?",
        "activityHints": [
-        "Start with the book with the smallest height.",
-        "Read the spine digits only after you have worked out the height order."
+        "What song starts with A and ends with Z?",
+        "Think about the names of the book colors.",
+        "Put the color names in alphabetical order, then read their digits."
        ],
        "fixed": true,
-       "answer": "4196",
+       "answer": "1469",
        "illustratedBooks": [
+        {
+         "name": "Red",
+         "color": "#c95656",
+         "heightCm": 135,
+         "digit": "6"
+        },
         {
          "name": "Blue",
          "color": "#4d7cb8",
-         "heightCm": 20,
+         "heightCm": 151,
+         "digit": "1"
+        },
+        {
+         "name": "Yellow",
+         "color": "#e4c04c",
+         "heightCm": 91,
          "digit": "9"
         },
         {
          "name": "Green",
          "color": "#46966b",
-         "heightCm": 12,
+         "heightCm": 113,
          "digit": "4"
-        },
-        {
-         "name": "Purple",
-         "color": "#7f5ab3",
-         "heightCm": 24,
-         "digit": "6"
-        },
-        {
-         "name": "Red",
-         "color": "#c95656",
-         "heightCm": 16,
-         "digit": "1"
         }
+       ],
+       "factClues": [
+        "“When I sing my favorite song, I always start with A and end with Z.”"
        ]
       },
       {
        "type": "code",
-       "prompt": "Arrange the books from shortest to tallest in your head. Read their spine digits in that order to open the bookshelf. Keep any zero.",
+       "prompt": "What is the secret code?",
        "activityHints": [
-        "Start with the book with the smallest height.",
-        "Read the spine digits only after you have worked out the height order."
+        "What song starts with A and ends with Z?",
+        "Think about the names of the book colors.",
+        "Put the color names in alphabetical order, then read their digits."
        ],
        "fixed": true,
        "answer": "0628",
        "illustratedBooks": [
         {
+         "name": "Red",
+         "color": "#c95656",
+         "heightCm": 135,
+         "digit": "2"
+        },
+        {
          "name": "Blue",
          "color": "#4d7cb8",
-         "heightCm": 20,
-         "digit": "2"
+         "heightCm": 151,
+         "digit": "0"
+        },
+        {
+         "name": "Yellow",
+         "color": "#e4c04c",
+         "heightCm": 91,
+         "digit": "8"
         },
         {
          "name": "Green",
          "color": "#46966b",
-         "heightCm": 12,
-         "digit": "0"
-        },
-        {
-         "name": "Purple",
-         "color": "#7f5ab3",
-         "heightCm": 24,
-         "digit": "8"
-        },
-        {
-         "name": "Red",
-         "color": "#c95656",
-         "heightCm": 16,
+         "heightCm": 113,
          "digit": "6"
         }
+       ],
+       "factClues": [
+        "“When I sing my favorite song, I always start with A and end with Z.”"
        ]
       }
      ]
-    }
+    },
+    "stateVersion": 2
    },
    {
     "id": "cupcakes",
@@ -5659,337 +5678,449 @@ const campaigns=[
    {
     "id": "piano",
     "title": "The colorful piano",
-    "story": "Five colored notes glow on the piano. The message says the melody must return the way it came.\n\nWhiskers tries to play with his tail. It sounds like a sneezing elephant.",
+    "story": "A colorful piano guards the secret passage. Each key rings a different group of bells. Whiskers finds a note: “Wake every bell once — no sleepy bells, no double ringing!”",
     "after": "A secret compartment opens. Inside is a torn signed letter. Put the letter with the glove, the footprint and your other evidence.",
     "puzzle": {
-     "type": "sequence",
-     "prompt": "Play the five notes on the music card. Then play them backward, repeating the middle note.",
-     "activityHints": [
-      "Play the first five notes in order.",
-      "For the return journey, begin with the fifth note again, then work backward."
-     ],
+     "type": "logic",
      "fixed": true,
-     "answer": [
-      "Red",
-      "Green",
-      "Blue",
-      "Purple",
-      "Yellow",
-      "Yellow",
-      "Purple",
-      "Blue",
-      "Green",
-      "Red"
+     "prompt": "Each key rings the bells shown on it. Every bell from 1 to 8 must ring exactly once.",
+     "question": "Which keys should you press?",
+     "bellCount": 8,
+     "toggleOptions": [
+      {
+       "id": "Red",
+       "label": "Red",
+       "color": "#c95656",
+       "bells": [
+        1,
+        4,
+        7
+       ]
+      },
+      {
+       "id": "Green",
+       "label": "Green",
+       "color": "#46966b",
+       "bells": [
+        2,
+        5,
+        8
+       ]
+      },
+      {
+       "id": "Blue",
+       "label": "Blue",
+       "color": "#4d7cb8",
+       "bells": [
+        3,
+        6,
+        7
+       ]
+      },
+      {
+       "id": "Purple",
+       "label": "Purple",
+       "color": "#7f5ab3",
+       "bells": [
+        2,
+        4,
+        6
+       ]
+      },
+      {
+       "id": "Yellow",
+       "label": "Yellow",
+       "color": "#e4c04c",
+       "bells": [
+        3,
+        6
+       ]
+      },
+      {
+       "id": "Orange",
+       "label": "Orange",
+       "color": "#ed944b",
+       "bells": [
+        1,
+        5,
+        8
+       ]
+      }
      ],
-     "options": [
+     "answerSet": [
       "Red",
       "Green",
-      "Blue",
-      "Purple",
       "Yellow"
      ],
-     "sequenceVersion": "batch2-piano-v1",
-     "presentation": "piano-keys",
-     "referenceMelody": [
-      "Red",
-      "Green",
-      "Blue",
-      "Purple",
-      "Yellow"
+     "activityHints": [
+      "Look for bells that appear on only a few keys.",
+      "Avoid ringing any bell twice. Compare the groups of bells before choosing."
      ]
     },
     "generator": {
      "fixed": true,
      "variants": [
       {
-       "type": "sequence",
-       "prompt": "Play the five notes on the music card. Then play them backward, repeating the middle note.",
-       "activityHints": [
-        "Play the first five notes in order.",
-        "For the return journey, begin with the fifth note again, then work backward."
-       ],
+       "type": "logic",
        "fixed": true,
-       "answer": [
-        "Blue",
-        "Yellow",
-        "Red",
-        "Green",
-        "Purple",
-        "Purple",
-        "Green",
-        "Red",
-        "Yellow",
-        "Blue"
+       "prompt": "Each key rings the bells shown on it. Every bell from 1 to 8 must ring exactly once.",
+       "question": "Which keys should you press?",
+       "bellCount": 8,
+       "toggleOptions": [
+        {
+         "id": "Red",
+         "label": "Red",
+         "color": "#c95656",
+         "bells": [
+          7,
+          1,
+          6
+         ]
+        },
+        {
+         "id": "Green",
+         "label": "Green",
+         "color": "#46966b",
+         "bells": [
+          2,
+          5,
+          4
+         ]
+        },
+        {
+         "id": "Blue",
+         "label": "Blue",
+         "color": "#4d7cb8",
+         "bells": [
+          7,
+          8,
+          5
+         ]
+        },
+        {
+         "id": "Purple",
+         "label": "Purple",
+         "color": "#7f5ab3",
+         "bells": [
+          2,
+          5
+         ]
+        },
+        {
+         "id": "Yellow",
+         "label": "Yellow",
+         "color": "#e4c04c",
+         "bells": [
+          3,
+          1,
+          6
+         ]
+        },
+        {
+         "id": "Orange",
+         "label": "Orange",
+         "color": "#ed944b",
+         "bells": [
+          3,
+          8,
+          4
+         ]
+        }
        ],
-       "options": [
+       "answerSet": [
+        "Orange",
         "Red",
-        "Green",
-        "Blue",
-        "Purple",
-        "Yellow"
-       ],
-       "sequenceVersion": "batch2-piano-v1",
-       "presentation": "piano-keys",
-       "referenceMelody": [
-        "Blue",
-        "Yellow",
-        "Red",
-        "Green",
         "Purple"
+       ],
+       "activityHints": [
+        "Look for bells that appear on only a few keys.",
+        "Avoid ringing any bell twice. Compare the groups of bells before choosing."
        ]
       },
       {
-       "type": "sequence",
-       "prompt": "Play the five notes on the music card. Then play them backward, repeating the middle note.",
-       "activityHints": [
-        "Play the first five notes in order.",
-        "For the return journey, begin with the fifth note again, then work backward."
-       ],
+       "type": "logic",
        "fixed": true,
-       "answer": [
-        "Purple",
-        "Red",
-        "Yellow",
-        "Blue",
-        "Green",
-        "Green",
-        "Blue",
-        "Yellow",
-        "Red",
-        "Purple"
+       "prompt": "Each key rings the bells shown on it. Every bell from 1 to 8 must ring exactly once.",
+       "question": "Which keys should you press?",
+       "bellCount": 8,
+       "toggleOptions": [
+        {
+         "id": "Red",
+         "label": "Red",
+         "color": "#c95656",
+         "bells": [
+          6,
+          2,
+          5
+         ]
+        },
+        {
+         "id": "Green",
+         "label": "Green",
+         "color": "#46966b",
+         "bells": [
+          3,
+          1,
+          2
+         ]
+        },
+        {
+         "id": "Blue",
+         "label": "Blue",
+         "color": "#4d7cb8",
+         "bells": [
+          6,
+          2
+         ]
+        },
+        {
+         "id": "Purple",
+         "label": "Purple",
+         "color": "#7f5ab3",
+         "bells": [
+          8,
+          7,
+          4
+         ]
+        },
+        {
+         "id": "Yellow",
+         "label": "Yellow",
+         "color": "#e4c04c",
+         "bells": [
+          8,
+          1,
+          5
+         ]
+        },
+        {
+         "id": "Orange",
+         "label": "Orange",
+         "color": "#ed944b",
+         "bells": [
+          3,
+          7,
+          4
+         ]
+        }
        ],
-       "options": [
-        "Red",
-        "Green",
-        "Blue",
-        "Purple",
-        "Yellow"
-       ],
-       "sequenceVersion": "batch2-piano-v1",
-       "presentation": "piano-keys",
-       "referenceMelody": [
-        "Purple",
-        "Red",
+       "answerSet": [
         "Yellow",
-        "Blue",
+        "Orange",
+        "Blue"
+       ],
+       "activityHints": [
+        "Look for bells that appear on only a few keys.",
+        "Avoid ringing any bell twice. Compare the groups of bells before choosing."
+       ]
+      },
+      {
+       "type": "logic",
+       "fixed": true,
+       "prompt": "Each key rings the bells shown on it. Every bell from 1 to 8 must ring exactly once.",
+       "question": "Which keys should you press?",
+       "bellCount": 8,
+       "toggleOptions": [
+        {
+         "id": "Red",
+         "label": "Red",
+         "color": "#c95656",
+         "bells": [
+          5,
+          3,
+          4
+         ]
+        },
+        {
+         "id": "Green",
+         "label": "Green",
+         "color": "#46966b",
+         "bells": [
+          8,
+          4
+         ]
+        },
+        {
+         "id": "Blue",
+         "label": "Blue",
+         "color": "#4d7cb8",
+         "bells": [
+          2,
+          6,
+          7
+         ]
+        },
+        {
+         "id": "Purple",
+         "label": "Purple",
+         "color": "#7f5ab3",
+         "bells": [
+          2,
+          3,
+          1
+         ]
+        },
+        {
+         "id": "Yellow",
+         "label": "Yellow",
+         "color": "#e4c04c",
+         "bells": [
+          5,
+          6,
+          7
+         ]
+        },
+        {
+         "id": "Orange",
+         "label": "Orange",
+         "color": "#ed944b",
+         "bells": [
+          8,
+          4,
+          1
+         ]
+        }
+       ],
+       "answerSet": [
+        "Purple",
+        "Yellow",
         "Green"
+       ],
+       "activityHints": [
+        "Look for bells that appear on only a few keys.",
+        "Avoid ringing any bell twice. Compare the groups of bells before choosing."
        ]
       },
       {
-       "type": "sequence",
-       "prompt": "Play the five notes on the music card. Then play them backward, repeating the middle note.",
-       "activityHints": [
-        "Play the first five notes in order.",
-        "For the return journey, begin with the fifth note again, then work backward."
-       ],
+       "type": "logic",
        "fixed": true,
-       "answer": [
-        "Yellow",
-        "Green",
-        "Purple",
-        "Red",
-        "Blue",
-        "Blue",
-        "Red",
-        "Purple",
-        "Green",
-        "Yellow"
+       "prompt": "Each key rings the bells shown on it. Every bell from 1 to 8 must ring exactly once.",
+       "question": "Which keys should you press?",
+       "bellCount": 8,
+       "toggleOptions": [
+        {
+         "id": "Red",
+         "label": "Red",
+         "color": "#c95656",
+         "bells": [
+          4,
+          1
+         ]
+        },
+        {
+         "id": "Green",
+         "label": "Green",
+         "color": "#46966b",
+         "bells": [
+          5,
+          2,
+          3
+         ]
+        },
+        {
+         "id": "Blue",
+         "label": "Blue",
+         "color": "#4d7cb8",
+         "bells": [
+          5,
+          7,
+          6
+         ]
+        },
+        {
+         "id": "Purple",
+         "label": "Purple",
+         "color": "#7f5ab3",
+         "bells": [
+          8,
+          2,
+          3
+         ]
+        },
+        {
+         "id": "Yellow",
+         "label": "Yellow",
+         "color": "#e4c04c",
+         "bells": [
+          4,
+          1,
+          6
+         ]
+        },
+        {
+         "id": "Orange",
+         "label": "Orange",
+         "color": "#ed944b",
+         "bells": [
+          8,
+          7,
+          1
+         ]
+        }
        ],
-       "options": [
-        "Red",
-        "Green",
+       "answerSet": [
         "Blue",
         "Purple",
-        "Yellow"
+        "Red"
        ],
-       "sequenceVersion": "batch2-piano-v1",
-       "presentation": "piano-keys",
-       "referenceMelody": [
-        "Yellow",
-        "Green",
-        "Purple",
-        "Red",
-        "Blue"
+       "activityHints": [
+        "Look for bells that appear on only a few keys.",
+        "Avoid ringing any bell twice. Compare the groups of bells before choosing."
        ]
       }
      ]
-    }
+    },
+    "stateVersion": 2
    },
    {
     "id": "accuse",
-    "title": "The ten pieces of evidence",
-    "story": "You gather the ten evidence cards, including the five suspects’ descriptions. Whiskers spreads them on a table. “A good detective needs more than a guess.”",
+    "title": "The thief’s escape route",
+    "story": "The diamond is gone! Whiskers finds a floor plan recording how many rooms the thief visited in each row and column. Reconstruct the trail to discover where the thief is hiding.",
     "after": "Madame Sparkle lowers her head. “Yes, I took it. But not for money! Every hundred years, the diamond awakens a curse. I was trying to save everyone.”\n\nShe leads you to the diamond and a broken painting. “Help me find the safe pedestal.”",
     "puzzle": {
-     "type": "inspection",
+     "type": "maze",
      "fixed": true,
-     "prompt": "Inspect the evidence and all five suspects.",
-     "displayMode": "single",
-     "objects": [
-      {
-       "id": "glove",
-       "label": "Lost glove",
-       "icon": "🧤",
-       "text": "A silver-star glove was snagged on the hidden latch of the escape passage.",
-       "group": "evidence"
-      },
-      {
-       "id": "footprint",
-       "label": "Dusty footprint",
-       "icon": "👣",
-       "text": "A star-shaped shoe print leads away from the case.",
-       "group": "evidence"
-      },
-      {
-       "id": "letter",
-       "label": "Torn letter",
-       "icon": "✉️",
-       "text": "“I must move the diamond before midnight. Nobody must be hurt.” Signed M.S.",
-       "group": "evidence"
-      },
-      {
-       "id": "clock",
-       "label": "Stopped clock",
-       "icon": "🕰️",
-       "text": "The clock stopped just before midnight. The theft was recent.",
-       "group": "evidence"
-      },
-      {
-       "id": "case",
-       "label": "Diamond case",
-       "icon": "💎",
-       "text": "The lock is intact. Someone used a secret entrance rather than breaking the glass.",
-       "group": "evidence"
-      },
-      {
-       "id": "sparkle",
-       "label": "Madame Sparkle",
-       "icon": "🎩",
-       "text": "Silver-star gloves; star-shaped shoe soles; initials M.S.",
-       "group": "suspect"
-      },
-      {
-       "id": "stone",
-       "label": "Mr Stone",
-       "icon": "🧥",
-       "text": "Silver-star gloves; square shoe soles; initials M.S.",
-       "group": "suspect"
-      },
-      {
-       "id": "fern",
-       "label": "Lady Fern",
-       "icon": "🌿",
-       "text": "Silver-star gloves; star-shaped shoe soles; initials L.F.",
-       "group": "suspect"
-      },
-      {
-       "id": "sage",
-       "label": "Mr Sage",
-       "icon": "🧣",
-       "group": "suspect",
-       "text": "Plain gloves; star-shaped shoe soles; initials M.S."
-      },
-      {
-       "id": "plum",
-       "label": "Chef Plum",
-       "icon": "🧁",
-       "text": "Plain gloves; round shoe soles; initials C.P.",
-       "group": "suspect"
-      }
+     "movement": "count-route",
+     "width": 5,
+     "height": 5,
+     "start": [
+      0,
+      0
      ],
-     "fields": [
-      {
-       "id": "suspect",
-       "label": "Who fits all three clues found along the escape route?",
-       "kind": "choice",
-       "options": [
-        {
-         "id": "sparkle",
-         "label": "Madame Sparkle",
-         "icon": "🎩"
-        },
-        {
-         "id": "stone",
-         "label": "Mr Stone",
-         "icon": "🧥"
-        },
-        {
-         "id": "fern",
-         "label": "Lady Fern",
-         "icon": "🌿"
-        },
-        {
-         "id": "sage",
-         "label": "Mr Sage",
-         "icon": "🧣"
-        },
-        {
-         "id": "plum",
-         "label": "Chef Plum",
-         "icon": "🧁"
-        }
-       ]
-      },
-      {
-       "id": "proof",
-       "label": "Which clue rules out Mr Stone?",
-       "kind": "choice",
-       "options": [
-        {
-         "id": "glove",
-         "label": "Silver-star glove",
-         "icon": "🧤"
-        },
-        {
-         "id": "footprint",
-         "label": "Star-shaped footprint",
-         "icon": "👣"
-        },
-        {
-         "id": "letter",
-         "label": "Signed letter",
-         "icon": "✉️"
-        }
-       ]
-      }
+     "end": [
+      4,
+      4
      ],
-     "answer": {
-      "suspect": "sparkle",
-      "proof": "footprint"
-     },
-     "hints": [
-      "Compare the glove, footprint and initials with each suspect. Do not rely on only one clue.",
-      "Two suspects have the right initials and gloves. Compare their shoe soles."
+     "walls": [],
+     "rowCounts": [
+      4,
+      2,
+      3,
+      3,
+      1
      ],
-     "reveal": [
-      {
-       "icon": "🧤",
-       "text": "The glove snagged on the latch as the thief hurried through the passage."
-      },
-      {
-       "icon": "👣",
-       "text": "The star-shaped footprint marked the escape route."
-      },
-      {
-       "icon": "✉️",
-       "text": "The signed letter explained that the thief wanted to prevent harm."
-      }
+     "columnCounts": [
+      1,
+      1,
+      3,
+      4,
+      4
      ],
-     "groups": [
-      {
-       "id": "evidence",
-       "label": "Evidence"
-      },
-      {
-       "id": "suspect",
-       "label": "Suspects"
-      }
+     "prompt": "Reconstruct the thief's escape route.",
+     "factClues": [
+      "Move between rooms that share an edge. Never visit a room twice.",
+      "Match the number of visited rooms in each row and column. Count the diamond room and the door room too."
+     ],
+     "activityHints": [
+      "Start with a row or column that has very few visited rooms.",
+      "The route must join the diamond to the door without crossing itself.",
+      "Compare the remaining row and column clues as you plan your route."
      ]
     },
     "generator": {
      "fixed": true
     },
-    "stateVersion": 2
+    "stateVersion": 3
    },
    {
     "id": "pedestal",
@@ -6171,7 +6302,8 @@ const campaigns=[
      "activityHints": [
       "Use simple movements or expressions without saying the animal’s name.",
       "When you finish, tap Challenge complete!"
-     ]
+     ],
+     "completionLabel": "My friend guessed it!"
     },
     "generator": {
      "fixed": true,
@@ -6189,7 +6321,8 @@ const campaigns=[
        "activityHints": [
         "Use simple movements or expressions without saying the animal’s name.",
         "When you finish, tap Challenge complete!"
-       ]
+       ],
+       "completionLabel": "My friend guessed it!"
       },
       {
        "type": "performance",
@@ -6204,7 +6337,8 @@ const campaigns=[
        "activityHints": [
         "Use simple movements or expressions without saying the animal’s name.",
         "When you finish, tap Challenge complete!"
-       ]
+       ],
+       "completionLabel": "My friend guessed it!"
       },
       {
        "type": "performance",
@@ -6219,7 +6353,8 @@ const campaigns=[
        "activityHints": [
         "Use simple movements or expressions without saying the animal’s name.",
         "When you finish, tap Challenge complete!"
-       ]
+       ],
+       "completionLabel": "My friend guessed it!"
       },
       {
        "type": "performance",
@@ -6234,7 +6369,8 @@ const campaigns=[
        "activityHints": [
         "Use simple movements or expressions without saying the animal’s name.",
         "When you finish, tap Challenge complete!"
-       ]
+       ],
+       "completionLabel": "My friend guessed it!"
       },
       {
        "type": "performance",
@@ -6249,7 +6385,8 @@ const campaigns=[
        "activityHints": [
         "Use simple movements or expressions without saying the animal’s name.",
         "When you finish, tap Challenge complete!"
-       ]
+       ],
+       "completionLabel": "My friend guessed it!"
       }
      ]
     },
@@ -6558,15 +6695,17 @@ const campaigns=[
      "type": "memory",
      "fixed": true,
      "recallMode": "backward",
-     "prompt": "Study the five parade props. Hide them, then put them back in reverse order, from last to first.",
+     "prompt": "Study these 6 parade props. Hide them, then put them back in reverse order, from last to first.",
      "items": [
       "Mask",
       "Ribbon",
       "Drum",
       "Hat",
-      "Flag"
+      "Flag",
+      "Bell"
      ],
      "answer": [
+      "Bell",
       "Flag",
       "Hat",
       "Drum",
@@ -6574,6 +6713,7 @@ const campaigns=[
       "Mask"
      ],
      "options": [
+      "Bell",
       "Drum",
       "Flag",
       "Hat",
@@ -6581,8 +6721,8 @@ const campaigns=[
       "Ribbon"
      ],
      "activityHints": [
-      "Start with the last prop you saw, then work backward one prop at a time.",
-      "Imagine packing the props off the top of the stack from fifth down to first."
+      "Make small groups in your mind.",
+      "Start with the last prop and work back toward the first."
      ]
     },
     "generator": {
@@ -6592,15 +6732,17 @@ const campaigns=[
        "type": "memory",
        "fixed": true,
        "recallMode": "backward",
-       "prompt": "Study the five parade props. Hide them, then put them back in reverse order, from last to first.",
+       "prompt": "Study these 6 parade props. Hide them, then put them back in reverse order, from last to first.",
        "items": [
         "Ribbon",
         "Flag",
         "Mask",
         "Hat",
-        "Drum"
+        "Drum",
+        "Bell"
        ],
        "answer": [
+        "Bell",
         "Drum",
         "Hat",
         "Mask",
@@ -6608,6 +6750,7 @@ const campaigns=[
         "Ribbon"
        ],
        "options": [
+        "Bell",
         "Drum",
         "Flag",
         "Hat",
@@ -6615,23 +6758,25 @@ const campaigns=[
         "Ribbon"
        ],
        "activityHints": [
-        "Start with the last prop you saw, then work backward one prop at a time.",
-        "Imagine packing the props off the top of the stack from fifth down to first."
+        "Make small groups in your mind.",
+        "Start with the last prop and work back toward the first."
        ]
       },
       {
        "type": "memory",
        "fixed": true,
        "recallMode": "backward",
-       "prompt": "Study the five parade props. Hide them, then put them back in reverse order, from last to first.",
+       "prompt": "Study these 6 parade props. Hide them, then put them back in reverse order, from last to first.",
        "items": [
         "Drum",
         "Hat",
         "Bell",
         "Ribbon",
-        "Cape"
+        "Cape",
+        "Whistle"
        ],
        "answer": [
+        "Whistle",
         "Cape",
         "Ribbon",
         "Bell",
@@ -6643,26 +6788,29 @@ const campaigns=[
         "Cape",
         "Drum",
         "Hat",
-        "Ribbon"
+        "Ribbon",
+        "Whistle"
        ],
        "activityHints": [
-        "Start with the last prop you saw, then work backward one prop at a time.",
-        "Imagine packing the props off the top of the stack from fifth down to first."
+        "Make small groups in your mind.",
+        "Start with the last prop and work back toward the first."
        ]
       },
       {
        "type": "memory",
        "fixed": true,
        "recallMode": "backward",
-       "prompt": "Study the five parade props. Hide them, then put them back in reverse order, from last to first.",
+       "prompt": "Study these 6 parade props. Hide them, then put them back in reverse order, from last to first.",
        "items": [
         "Flag",
         "Crown",
         "Mask",
         "Lantern",
-        "Drum"
+        "Drum",
+        "Bell"
        ],
        "answer": [
+        "Bell",
         "Drum",
         "Lantern",
         "Mask",
@@ -6670,6 +6818,7 @@ const campaigns=[
         "Flag"
        ],
        "options": [
+        "Bell",
         "Crown",
         "Drum",
         "Flag",
@@ -6677,23 +6826,25 @@ const campaigns=[
         "Mask"
        ],
        "activityHints": [
-        "Start with the last prop you saw, then work backward one prop at a time.",
-        "Imagine packing the props off the top of the stack from fifth down to first."
+        "Make small groups in your mind.",
+        "Start with the last prop and work back toward the first."
        ]
       },
       {
        "type": "memory",
        "fixed": true,
        "recallMode": "backward",
-       "prompt": "Study the five parade props. Hide them, then put them back in reverse order, from last to first.",
+       "prompt": "Study these 6 parade props. Hide them, then put them back in reverse order, from last to first.",
        "items": [
         "Hat",
         "Scarf",
         "Bell",
         "Flag",
-        "Mask"
+        "Mask",
+        "Cape"
        ],
        "answer": [
+        "Cape",
         "Mask",
         "Flag",
         "Bell",
@@ -6702,19 +6853,20 @@ const campaigns=[
        ],
        "options": [
         "Bell",
+        "Cape",
         "Flag",
         "Hat",
         "Mask",
         "Scarf"
        ],
        "activityHints": [
-        "Start with the last prop you saw, then work backward one prop at a time.",
-        "Imagine packing the props off the top of the stack from fifth down to first."
+        "Make small groups in your mind.",
+        "Start with the last prop and work back toward the first."
        ]
       }
      ]
     },
-    "stateVersion": 2
+    "stateVersion": 3
    },
    {
     "id": "clock-password",
@@ -7868,7 +8020,7 @@ const campaigns=[
       "kind": "number-recall",
       "story": "Nia’s cargo scanner flashes the crate numbers. Memorize their order before hiding the scanner display.",
       "level": {
-       "count": 3,
+       "count": 4,
        "min": 1,
        "max": 9
       }
@@ -7881,7 +8033,8 @@ const campaigns=[
       "tier": "Explorer",
       "guide": "Nia the astronaut mouse"
      }
-    }
+    },
+    "stateVersion": 2
    },
    {
     "id": "snacks",
@@ -7893,8 +8046,18 @@ const campaigns=[
      "prompt": "An empty lunchbox weighs 2 units. The same lunchbox with 3 identical snack packs weighs 14 units. How many units does one snack pack weigh?",
      "visualCardsAria": "Cargo scale readings",
      "visualCards": [
-      { "icon": "⚖️", "label": "Empty lunchbox", "value": "2 units", "detail": "📦 box only" },
-      { "icon": "⚖️", "label": "Lunchbox + 3 packs", "value": "14 units", "detail": "📦 + 🥪🥪🥪" }
+      {
+       "icon": "⚖️",
+       "label": "Empty lunchbox",
+       "value": "2 units",
+       "detail": "📦 box only"
+      },
+      {
+       "icon": "⚖️",
+       "label": "Lunchbox + 3 packs",
+       "value": "14 units",
+       "detail": "📦 + 🥪🥪🥪"
+      }
      ],
      "answer": 4,
      "activityHints": [
@@ -8428,17 +8591,32 @@ const campaigns=[
        "heading": "Red stamps",
        "tone": "red",
        "items": [
-        { "icon": "⭐", "label": "Star" },
-        { "icon": "❤️", "label": "Heart" },
-        { "icon": "🌙", "label": "Moon" }
+        {
+         "icon": "⭐",
+         "label": "Star"
+        },
+        {
+         "icon": "❤️",
+         "label": "Heart"
+        },
+        {
+         "icon": "🌙",
+         "label": "Moon"
+        }
        ]
       },
       {
        "heading": "Blue stamps",
        "tone": "blue",
        "items": [
-        { "icon": "🐟", "label": "Fish" },
-        { "icon": "🔔", "label": "Bell" }
+        {
+         "icon": "🐟",
+         "label": "Fish"
+        },
+        {
+         "icon": "🔔",
+         "label": "Bell"
+        }
        ]
       }
      ],
@@ -8507,9 +8685,24 @@ const campaigns=[
      "prompt": "Move marshmallows only from the fullest mug to the emptiest mug until all three mugs have equal amounts. How many marshmallows must you move?",
      "visualCardsAria": "Three cocoa mugs with marshmallow counts",
      "visualCards": [
-      { "icon": "☕", "label": "Mug 1", "value": "2", "detail": "marshmallows" },
-      { "icon": "☕", "label": "Mug 2", "value": "5", "detail": "marshmallows" },
-      { "icon": "☕", "label": "Mug 3", "value": "8", "detail": "marshmallows" }
+      {
+       "icon": "☕",
+       "label": "Mug 1",
+       "value": "2",
+       "detail": "marshmallows"
+      },
+      {
+       "icon": "☕",
+       "label": "Mug 2",
+       "value": "5",
+       "detail": "marshmallows"
+      },
+      {
+       "icon": "☕",
+       "label": "Mug 3",
+       "value": "8",
+       "detail": "marshmallows"
+      }
      ],
      "answer": 3,
      "activityHints": [
@@ -11014,9 +11207,9 @@ const campaigns=[
      "solo": {
       "namespace": "17:pages",
       "kind": "number-recall",
-      "story": "Six dream pages float into two rows of three. Remember each page’s number so every dream can return to its own place.",
+      "story": "Eight dream pages float into two rows of four. Remember each page’s number so every dream can return to its own place.",
       "level": {
-       "count": 6,
+       "count": 8,
        "min": 10,
        "max": 49
       },
@@ -11035,7 +11228,7 @@ const campaigns=[
       "guide": "Bookmark the sleepy owl"
      }
     },
-    "stateVersion": 2
+    "stateVersion": 3
    },
    {
     "id": "key",
@@ -11190,12 +11383,36 @@ const campaigns=[
      "spacesHeading": "Constellation circles",
      "prompt": "Put each number 1–6 once on the triangle so each of the three sides adds up to 10.",
      "pieces": [
-      { "id": "1", "label": "1", "value": 1 },
-      { "id": "2", "label": "2", "value": 2 },
-      { "id": "3", "label": "3", "value": 3 },
-      { "id": "4", "label": "4", "value": 4 },
-      { "id": "5", "label": "5", "value": 5 },
-      { "id": "6", "label": "6", "value": 6 }
+      {
+       "id": "1",
+       "label": "1",
+       "value": 1
+      },
+      {
+       "id": "2",
+       "label": "2",
+       "value": 2
+      },
+      {
+       "id": "3",
+       "label": "3",
+       "value": 3
+      },
+      {
+       "id": "4",
+       "label": "4",
+       "value": 4
+      },
+      {
+       "id": "5",
+       "label": "5",
+       "value": 5
+      },
+      {
+       "id": "6",
+       "label": "6",
+       "value": 6
+      }
      ],
      "spaces": [
       "Top",
@@ -11217,9 +11434,21 @@ const campaigns=[
       "kind": "line-sums",
       "target": 10,
       "lines": [
-       [0, 1, 2],
-       [2, 3, 4],
-       [4, 5, 0]
+       [
+        0,
+        1,
+        2
+       ],
+       [
+        2,
+        3,
+        4
+       ],
+       [
+        4,
+        5,
+        0
+       ]
       ],
       "lineLabels": [
        "Left side",
@@ -11249,11 +11478,26 @@ const campaigns=[
      "starGrid": {
       "size": 3,
       "stars": [
-       [0, 0],
-       [1, 0],
-       [1, 1],
-       [2, 1],
-       [0, 2]
+       [
+        0,
+        0
+       ],
+       [
+        1,
+        0
+       ],
+       [
+        1,
+        1
+       ],
+       [
+        2,
+        1
+       ],
+       [
+        0,
+        2
+       ]
       ],
       "caption": "Original sky card (rotate 90° clockwise ↻)",
       "ariaLabel": "Original 3 by 3 sky card with stars at row 1 column 1, row 1 column 2, row 2 column 2, row 2 column 3, row 3 column 1"
@@ -11272,11 +11516,26 @@ const campaigns=[
        "value": "Chart A",
        "label": "Chart A",
        "stars": [
-        [0, 0],
-        [1, 0],
-        [1, 1],
-        [2, 1],
-        [0, 2]
+        [
+         0,
+         0
+        ],
+        [
+         1,
+         0
+        ],
+        [
+         1,
+         1
+        ],
+        [
+         2,
+         1
+        ],
+        [
+         0,
+         2
+        ]
        ],
        "ariaLabel": "Chart A: 3 by 3 sky card with stars at row 1 column 1, row 1 column 2, row 2 column 2, row 2 column 3, row 3 column 1"
       },
@@ -11284,11 +11543,26 @@ const campaigns=[
        "value": "Chart B",
        "label": "Chart B",
        "stars": [
-        [2, 0],
-        [2, 1],
-        [1, 1],
-        [1, 2],
-        [0, 0]
+        [
+         2,
+         0
+        ],
+        [
+         2,
+         1
+        ],
+        [
+         1,
+         1
+        ],
+        [
+         1,
+         2
+        ],
+        [
+         0,
+         0
+        ]
        ],
        "ariaLabel": "Chart B: 3 by 3 sky card with stars at row 1 column 1, row 1 column 3, row 2 column 2, row 2 column 3, row 3 column 2"
       },
@@ -11296,11 +11570,26 @@ const campaigns=[
        "value": "Chart C",
        "label": "Chart C",
        "stars": [
-        [0, 2],
-        [0, 1],
-        [1, 1],
-        [1, 0],
-        [2, 2]
+        [
+         0,
+         2
+        ],
+        [
+         0,
+         1
+        ],
+        [
+         1,
+         1
+        ],
+        [
+         1,
+         0
+        ],
+        [
+         2,
+         2
+        ]
        ],
        "ariaLabel": "Chart C: 3 by 3 sky card with stars at row 1 column 2, row 2 column 1, row 2 column 2, row 3 column 1, row 3 column 3"
       },
@@ -11308,11 +11597,26 @@ const campaigns=[
        "value": "Chart D",
        "label": "Chart D",
        "stars": [
-        [2, 2],
-        [1, 2],
-        [1, 1],
-        [0, 1],
-        [2, 0]
+        [
+         2,
+         2
+        ],
+        [
+         1,
+         2
+        ],
+        [
+         1,
+         1
+        ],
+        [
+         0,
+         1
+        ],
+        [
+         2,
+         0
+        ]
        ],
        "ariaLabel": "Chart D: 3 by 3 sky card with stars at row 1 column 3, row 2 column 1, row 2 column 2, row 3 column 2, row 3 column 3"
       }
@@ -12932,7 +13236,7 @@ const campaigns=[
   "storySequence": true,
   "title": "My Homework Grew Wings!",
   "subtitle": "Where does homework go when nobody is looking?",
-  "icon": "📚",
+  "icon": "✏️",
   "color": "#5a5b94",
   "rating": "Adventurer",
   "guide": "Max",

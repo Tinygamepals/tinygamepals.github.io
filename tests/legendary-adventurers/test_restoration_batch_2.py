@@ -109,7 +109,7 @@ class RestorationBatch2UI(unittest.TestCase):
         p.locator('#readAloud').tap()
         self.assertNotIn(secret_char, p.evaluate('window.lastSpoken || ""'))
         p.locator('#readAloud').tap()
-        p.get_by_role('button', name='Challenge complete!', exact=True).tap()
+        p.get_by_role('button', name='My friend guessed it!', exact=True).tap()
         expect(p.locator('#next')).to_be_visible()
         p.locator('#next').tap()
 
@@ -178,7 +178,7 @@ class RestorationBatch2UI(unittest.TestCase):
         # 1. memory (5 words) + read-aloud privacy + shared word-card styling
         expect(p.locator('#sceneTitle')).to_have_text('The missing Diamond of Destiny')
         data = p.evaluate('AdventureProgress.resolved()')
-        expect(p.locator('.memory-items .memory-word-card')).to_have_count(5)
+        expect(p.locator('.memory-items .memory-word-card')).to_have_count(8)
         p.get_by_role('button', name='Hide and recall', exact=True).tap()
         p.locator('#readAloud').tap()
         spoken = p.evaluate('window.lastSpoken || ""')
@@ -205,10 +205,7 @@ class RestorationBatch2UI(unittest.TestCase):
         pool = list(range(1, 9))
         on_scale = []
         while len(pool) > 1:
-            if on_scale:
-                p.get_by_role('button', name='Put aside', exact=True).tap()
-                for n in on_scale:
-                    p.locator(f'[data-scale-box="{n}"]').tap()
+            p.get_by_role('button', name='Clear plan', exact=True).tap()
             k = (len(pool) + 2) // 3
             left, right, rest = pool[:k], pool[k:2 * k], pool[2 * k:]
             p.get_by_role('button', name='Left pan', exact=True).tap()
@@ -238,31 +235,23 @@ class RestorationBatch2UI(unittest.TestCase):
         self.assert_no_overflow()
         p.locator('#next').tap()
 
-        # 5. piano (10-note visual piano keys, repeated notes allowed)
-        expect(p.locator('#sceneTitle')).to_have_text('The colorful piano')
-        expect(p.locator('.piano-slot')).to_have_count(10)
-        expect(p.locator('.piano-key')).to_have_count(5)
+        # 5. exact-cover piano keys: construct a complete selection before checking.
+        expect(p.locator('.bell-keys button')).to_have_count(6)
         data = p.evaluate('AdventureProgress.resolved()')
-        for note in data['answer']:
-            p.locator(f'.piano-keys button[data-card-value="{note}"]').tap()
+        for key in data['answerSet']:
+            p.locator(f'[data-switch-toggle="{key}"]').tap()
         p.get_by_role('button', name='Check answer', exact=True).tap()
         expect(p.locator('#next')).to_be_visible()
         self.assert_no_overflow()
         p.locator('#next').tap()
 
-        # 6. accuse (10-card grouped single-evidence inspection with Mr Sage)
-        expect(p.locator('#sceneTitle')).to_have_text('The ten pieces of evidence')
-        expect(p.locator('[data-inspect]')).to_have_count(10)
-        expect(p.locator('.inspection-group-heading')).to_have_count(2)
-        expect(p.locator('[data-inspect="sage"]')).to_have_count(1)
-        p.locator('#readAloud').tap()
-        spoken = p.evaluate('window.lastSpoken || ""')
-        self.assertNotIn('crescent-shaped heel', spoken)
-        p.locator('[data-inspect="footprint"]').tap()
-        p.locator('[data-evidence-field="suspect"][data-evidence-choice="sparkle"]').tap()
-        p.locator('[data-evidence-field="proof"][data-evidence-choice="footprint"]').tap()
+        # 6. reconstruct the complete path, with no automatic row-count assistance.
+        expect(p.locator('.route-room')).to_have_count(25)
+        for step in ['Right','Right','Right','Down','Right','Down','Left','Left','Down','Right','Right','Down']:
+            p.get_by_role('button', name=step, exact=True).tap()
         p.get_by_role('button', name='Check answer', exact=True).tap()
         expect(p.locator('#next')).to_be_visible()
+        expect(p.locator('#feedback')).to_contain_text('Madame Sparkle')
         self.assert_no_overflow()
         p.locator('#next').tap()
 
@@ -288,7 +277,7 @@ class RestorationBatch2UI(unittest.TestCase):
         p.locator('#readAloud').tap()
         self.assertNotIn(secret_animal, p.evaluate('window.lastSpoken || ""'))
         p.locator('#readAloud').tap()
-        p.get_by_role('button', name='Challenge complete!', exact=True).tap()
+        p.get_by_role('button', name='My friend guessed it!', exact=True).tap()
         expect(p.locator('#next')).to_have_text('See your ending')
         p.locator('#next').tap()
 
@@ -349,7 +338,7 @@ class RestorationBatch2UI(unittest.TestCase):
         # 6. silent (letter-charades) -> checkpoint 26/30, 10/12, 5/6
         expect(p.locator('#sceneTitle')).to_have_text('The Silent Magicians')
         expect(p.locator('.charades-secret')).to_have_count(1)
-        p.get_by_role('button', name='My friend guessed the letter', exact=True).tap()
+        p.get_by_role('button', name='My friend guessed it!', exact=True).tap()
         expect(p.locator('#milestones')).to_have_text('26/30 students safe · 10/12 spells · 5/6 abilities')
         p.locator('#next').tap()
 

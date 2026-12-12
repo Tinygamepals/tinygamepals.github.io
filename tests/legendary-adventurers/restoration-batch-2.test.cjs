@@ -83,7 +83,7 @@ test('deterministic Batch 2 variants are reachable, non-duplicated, stable acros
     const reload=G.puzzle(scene,{seed,sceneId:scene.id,mode:'explorer',adventure});
     assert.deepEqual(exp,ch,`${id}:${scene.id} mode parity`);
     assert.deepEqual(exp,reload,`${id}:${scene.id} reload stability`);
-    const idx=variants.findIndex(v=>v.prompt===exp.prompt&&v.letter===exp.letter&&JSON.stringify(v.answer)===JSON.stringify(exp.answer)&&JSON.stringify(v.answers)===JSON.stringify(exp.answers)&&JSON.stringify(v.items)===JSON.stringify(exp.items)&&JSON.stringify(v.target)===JSON.stringify(exp.target)&&JSON.stringify(v.mirrorRow)===JSON.stringify(exp.mirrorRow)&&JSON.stringify(v.heavy)===JSON.stringify(exp.heavy)&&JSON.stringify(v.initial)===JSON.stringify(exp.initial)&&JSON.stringify(v.walls)===JSON.stringify(exp.walls)&&JSON.stringify(v.clues)===JSON.stringify(exp.clues));
+    const idx=variants.findIndex(v=>v.prompt===exp.prompt&&v.letter===exp.letter&&JSON.stringify(v.answer)===JSON.stringify(exp.answer)&&JSON.stringify(v.answers)===JSON.stringify(exp.answers)&&JSON.stringify(v.items)===JSON.stringify(exp.items)&&JSON.stringify(v.target)===JSON.stringify(exp.target)&&JSON.stringify(v.mirrorRow)===JSON.stringify(exp.mirrorRow)&&JSON.stringify(v.heavy)===JSON.stringify(exp.heavy)&&JSON.stringify(v.initial)===JSON.stringify(exp.initial)&&JSON.stringify(v.walls)===JSON.stringify(exp.walls)&&JSON.stringify(v.clues)===JSON.stringify(exp.clues)&&JSON.stringify(v.toggleOptions)===JSON.stringify(exp.toggleOptions));
     assert(idx>=0,`${id}:${scene.id} resolved puzzle must match authored candidate`);
     seen.add(idx);
     exp.prompt='MUTATED';
@@ -151,12 +151,12 @@ test('all 64 Batch 2 authored definitions satisfy independent math, logic, memor
      assert(E.validate(p,{...pick,countEntry:'27'}));
      assert(!E.validate(p,{...pick,countEntry:'9'}));
     }else if(key==='7:memory'){
-     assert.equal(p.items.length,5);
-     assert.equal(new Set(p.items).size,5);
+     assert.equal(p.items.length,8);
+     assert.equal(new Set(p.items).size,8);
      assert(E.validate(p,p.items.join(' ')));
      assert(!E.validate(p,[...p.items].reverse().join(' ')));
     }else if(key==='7:books'){
-     const sorted=[...p.illustratedBooks].sort((a,b)=>a.heightCm-b.heightCm);
+     const sorted=[...p.illustratedBooks].sort((a,b)=>a.name.localeCompare(b.name));
      assert.equal(sorted.map(b=>b.digit).join(''),p.answer);
      assert(E.validate(p,p.answer));
      assert(!E.validate(p,p.answer.split('').reverse().join('')));
@@ -184,30 +184,10 @@ test('all 64 Batch 2 authored definitions satisfy independent math, logic, memor
      assert(E.validate(p,pos));
      assert(!E.validate(p,p.start));
     }else if(key==='7:piano'){
-     assert.equal(p.presentation,'piano-keys');
-     assert.equal(p.answer.length,10);
-     assert.deepEqual(p.referenceMelody,p.answer.slice(0,5));
-     assert.deepEqual(p.answer.slice(5),[...p.answer.slice(0,5)].reverse());
-     assert(E.validate(p,p.answer.join(' ')));
-     assert(!E.validate(p,p.answer.slice(0,9).join(' ')));
+     const solutions=[];for(let mask=0;mask<64;mask++){const selection=p.toggleOptions.filter((_,i)=>mask&(1<<i)).map(k=>k.id);if(E.validate(p,selection))solutions.push(selection);}
+     assert.equal(solutions.length,1);assert.deepEqual([...solutions[0]].sort(),[...p.answerSet].sort());
     }else if(key==='7:accuse'){
-     assert(I.validateDefinition(p));
-     assert.equal(p.displayMode,'single');
-     assert.equal(p.objects.length,10);
-     assert.equal(p.groups.length,2);
-     const suspects=p.objects.filter(o=>o.group==='suspect');
-     assert.equal(suspects.length,5);
-     assert(suspects.some(s=>s.id==='sage'&&s.label==='Mr Sage'));
-     const matchesGlove=s=>/silver-star gloves/i.test(s.text);
-     const matchesFoot=s=>/star-shaped shoe soles/i.test(s.text);
-     const matchesInit=s=>/initials M\.S\./i.test(s.text);
-     assert.deepEqual(suspects.filter(s=>matchesGlove(s)&&matchesFoot(s)&&matchesInit(s)).map(s=>s.id),['sparkle']);
-     assert(suspects.filter(s=>matchesFoot(s)&&matchesInit(s)).length>=2,'removing glove clue must leave >= 2 suspects');
-     assert(suspects.filter(s=>matchesGlove(s)&&matchesInit(s)).length>=2,'removing footprint clue must leave >= 2 suspects');
-     assert(suspects.filter(s=>matchesGlove(s)&&matchesFoot(s)).length>=2,'removing initials clue must leave >= 2 suspects');
-     assert(I.validate(p,{suspect:'sparkle',proof:'footprint'}));
-     assert(!I.validate(p,{suspect:'stone',proof:'footprint'}));
-     assert(!I.validate(p,{suspect:'sparkle',proof:'glove'}));
+     assert(E.validate(p,[0,1,2,3,8,9,14,13,12,17,18,19,24]));assert(!E.validate(p,[0,24]));
     }else if(key==='7:pedestal'){
      assert(Img.definition(p));
      assert.equal(p.answer,'A');
@@ -291,5 +271,5 @@ test('all 64 Batch 2 authored definitions satisfy independent math, logic, memor
    }
   }
  }
- assert.equal(total,68);
+ assert.equal(total,69);
 });

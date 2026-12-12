@@ -103,7 +103,7 @@ function render(p,box,api){
   secret.setAttribute('aria-label',`Secret letter: ${p.letter}.${poseTip?' '+poseTip:''}`);
   secret.append(el('h3','Your secret letter: '+p.letter),art(p));
   if(poseTip)secret.append(el('p',poseTip,'pose-instruction'));
-  box.append(secret,el('p','Seated gestures, drawings, and solo practice all count.','performance-note'),button('My friend guessed the letter',()=>api.check({tried:true}),'primary'),button('I practiced the letter myself',()=>api.check({tried:true}),'secondary'));return;
+  box.append(secret,el('p','Seated gestures, drawings, and solo practice all count.','performance-note'),button('My friend guessed it!',()=>api.check({tried:true}),'primary'),button('I practiced the letter myself',()=>api.check({tried:true}),'secondary'));return;
  }
  if(p.type==='balance-pose'){
   const seated=state.posture==='seated',choose=posture=>{state.posture=posture;state.startedAt=null;refresh();};

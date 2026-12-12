@@ -140,8 +140,8 @@ test('ID 27 Time Town — all 6 chapters validate uniquely across seeds and mode
    const ch5=gen(27,'carnival-parade-followup-2','tt-mem-'+i,mode);
    assert.equal(ch5.p.type,'memory');
    assert.equal(ch5.p.recallMode,'backward');
-   assert.equal(ch5.p.items.length,5);
-   assert.equal(new Set(ch5.p.items).size,5);
+   assert.equal(ch5.p.items.length,6);
+   assert.equal(new Set(ch5.p.items).size,6);
    assert(!ch5.p.prompt.toLowerCase().includes('paper'));
    assert(E.validate(ch5.p,[...ch5.p.items].reverse()));
    assert(!E.validate(ch5.p,ch5.p.items));

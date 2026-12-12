@@ -18,7 +18,7 @@ function orderGraph(p){
 function rawFingerprint(orig){
  const p=resolveRuntime(orig),family=p.mechanic==='reflection'?'mirror-reflection':p.type==='reflection'?'creative-choice':p.mechanic||p.type;
  if(p.mechanic)return{family,room:p.id,data:p.data};
- return{family,raw:pick(p,['width','height','movement','start','end','walls','currents','orderedPath','ports','blocked','networks','capacities','initial','operations','goal','grid','budget','operands','target','solution','answer','answers','options','items','recallMode','clues','matchMode','lever','toggleOptions','answerSet','startColors','rules','allowRepeat','starGrid','switches','trains','letter','pose','factClues','factClueLabels','spaces','pieces','constraint','fixedPlacements','illustration','portals','visualGroups','visualCards','scoopRecipe','illustratedBooks','mirrorRow','question','tasks','audioClues','codeOrder','clueTable','direction','heights','signals','afterBeat','objects','kind','people','statements','fields','groups','displayMode','twoStepMath','dynamicMath','exchange','review','prompt'])};
+ return{family,raw:pick(p,['width','height','movement','start','end','walls','currents','orderedPath','ports','blocked','networks','capacities','initial','operations','goal','grid','budget','operands','target','solution','answer','answers','options','items','recallMode','clues','matchMode','lever','toggleOptions','answerSet','startColors','rules','allowRepeat','starGrid','switches','trains','letter','pose','factClues','factClueLabels','spaces','pieces','constraint','fixedPlacements','illustration','portals','visualGroups','visualCards','scoopRecipe','illustratedBooks','mirrorRow','question','tasks','audioClues','codeOrder','clueTable','direction','heights','signals','afterBeat','rowCounts','columnCounts','bellCount','availableDirections','objects','kind','people','statements','fields','groups','displayMode','twoStepMath','dynamicMath','exchange','review','prompt'])};
 }
 function describe(orig){
  const p=resolveRuntime(orig),family=p.mechanic==='reflection'?'mirror-reflection':p.type==='reflection'?'creative-choice':p.mechanic||p.type;let variation;
@@ -26,7 +26,7 @@ function describe(orig){
  else if(family==='jug')variation=pick(p,['capacities','initial','operations','goal']);
  else if(family==='memory')variation={recall:p.recallMode||'forward',count:p.items.length,itemKind:p.items.every(x=>/^\d+$/.test(x))?'numbers':'words',digitLengths:[...new Set(p.items.filter(x=>/^\d+$/.test(x)).map(x=>String(x).length))].sort()};
  else if(family==='logic'){
-  if(Array.isArray(p.toggleOptions))variation={deduction:'toggle-set',switches:p.toggleOptions.length,facts:p.factClues};
+  if(p.bellCount)variation={deduction:'exact-cover',bells:p.bellCount,keys:p.toggleOptions.map(k=>k.bells)};else if(Array.isArray(p.toggleOptions))variation={deduction:'toggle-set',switches:p.toggleOptions.length,facts:p.factClues};
   else variation={deduction:'speaker-quotes',facts:p.factClues,statements:p.statements,choiceCount:(p.choiceCards||p.options||[]).length,choiceIcons:(p.choiceCards||[]).map(c=>c.icon)};
  }
  else if(family==='choice'){
@@ -93,6 +93,7 @@ function generatorPool(c,s){
  return{kind:'base-make',baseType:base.type,baseKind:g.base?.kind||null,varies:JSON.stringify(p)!==JSON.stringify(G.puzzle(s,{seed:'pool-probe-2',sceneId:c.id+':'+s.id,mode:'explorer',adventure:c}))};
 }
 const approvedCloseRelatives=[
+ {group:['3:silver','7:memory'],distinction:'Owner-approved tier ranges: both eight-word forward recall; distinct authored object sequences and story contexts.'},
  {group:['8:jug','43:goblin-market-followup-1','38:dragon-bath-jugs','45:syrup-barrels'],distinction:'Approved multi-jug capacity/goal variants: 5/3->4, 4/3->2, 7/5/3->[4,4,0], and pour-only [5,4,2]->[2,2,2].'},
  {group:['6:coaster','8:circuit','22:robot-rescue-followup-1'],distinction:'Classic Carnival coaster + Magic School 3x3 single-path circuits plus generated Beta single-path circuits (Lantern branching network and Maple Syrup dual-liquid pipes remain distinct network modes).'},
  {group:['5:rainbow','43:rainbow'],distinction:'Candy Kingdom uses six-color clue ordering; Gingerbread uses a rule-based reverse-and-recolor transformation allowing repeated Yellow.'},
@@ -140,4 +141,5 @@ function audit(){
   note:'Reports raw exact duplicates, normalized structural deduction duplicates, and non-fixed generator-pool collisions across all 169 active chapters.'
  };
 }
-module.exports={audit,describe,digitPattern,rawFingerprint,generatorPool,SEEDS};if(require.main===module)console.log(JSON.stringify(audit(),null,2));
+function unapprovedStructural(auditResult){return auditResult.structuralDuplicates.filter(d=>!approvedCloseRelatives.some(g=>d.scenes.every(s=>g.group.includes(s.id))));}
+module.exports={unapprovedStructural,audit,describe,digitPattern,rawFingerprint,generatorPool,SEEDS};if(require.main===module)console.log(JSON.stringify(audit(),null,2));

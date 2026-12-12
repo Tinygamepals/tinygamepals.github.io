@@ -546,7 +546,7 @@ class Batch4AdventuresUI(unittest.TestCase):
         self.assert_no_overflow()
         p.locator('#next').tap()
 
-        expect(p.locator('#completionAdventure')).to_have_text('📚 My Homework Grew Wings!')
+        expect(p.locator('#completionAdventure')).to_have_text('✏️ My Homework Grew Wings!')
         expect(p.locator('#completionStars')).to_have_text('★ 6 / 6')
         expect(p.locator('#completionStory')).to_contain_text('It was a dream!')
         expect(p.locator('#completionAttribution')).to_have_text('Inspired by an original story by Bella Qi.')

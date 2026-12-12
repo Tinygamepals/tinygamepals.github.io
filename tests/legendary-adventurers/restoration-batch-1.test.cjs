@@ -178,7 +178,7 @@ test('all 68 Batch 1 authored puzzle definitions satisfy independent mathematica
      assert(!E.validate(p,String(p.answer-1)));
      assert(!hints.join(' ').includes(String(p.answer)));
     }else if(p.type==='memory'){
-     const expectedCount=id===5?10:8;
+     const expectedCount=id===5?6:8;
      assert.equal(p.items.length,expectedCount);
      assert.equal(new Set(p.items).size,expectedCount);
      assert.deepEqual(p.answer,p.items);
@@ -186,7 +186,7 @@ test('all 68 Batch 1 authored puzzle definitions satisfy independent mathematica
      assert(E.validate(p,p.items.join(' ')));
      const swapped=[...p.items];[swapped[0],swapped[1]]=[swapped[1],swapped[0]];
      assert(!E.validate(p,swapped.join(' ')));
-     assert(!E.validate(p,p.items.slice(0,6).join(' ')));
+     assert(!E.validate(p,p.items.slice(0,-1).join(' ')));
      assert(!E.validate(p,[p.items[0],...p.items.slice(0,-1)].join(' ')));
     }else if(key==='5:diary'){
      assert.equal(p.type,'choice');
@@ -297,7 +297,7 @@ test('all 68 Batch 1 authored puzzle definitions satisfy independent mathematica
      const even=Array.from({length:p.cuts},(_,i)=>i*2);
      const odd=Array.from({length:p.cuts},(_,i)=>i*2+1);
      assert(E.validate(p,even),'even orientation must be accepted');
-     assert(E.validate(p,odd),'odd orientation must be accepted');
+     assert(!E.validate(p,odd),'removed even-numbered direction makes the alternate orientation unavailable');
      assert(!E.validate(p,even.slice(0,-1)),'too few cuts rejected');
      assert(!E.validate(p,Array.from({length:p.cuts},(_,i)=>i)),'uneven adjacent cuts rejected');
     }else{

@@ -32,7 +32,7 @@ test('Batch 4 catalog totals, IDs 44-46, chapter counts, attribution and save pr
 
  assert.equal(hw.title,'My Homework Grew Wings!');
  assert.equal(hw.version,2);
- assert.equal(hw.icon,'📚');
+ assert.equal(hw.icon,'✏️');
  assert.equal(hw.rating,'Adventurer');
  assert.equal(hw.attribution,'Inspired by an original story by Bella Qi.');
  assert.equal(hw.scenes.length,6);

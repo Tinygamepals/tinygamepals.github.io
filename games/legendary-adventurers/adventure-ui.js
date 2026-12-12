@@ -13,7 +13,7 @@ function layout(element,puzzle){element.className='adventure-layout'+(wide.has(p
 let formSequence=0;
 const parent=node=>node.parentNode||node.parent;
 function formFor(node){for(let n=parent(node);n;n=parent(n))if(n.tagName==='FORM')return n;return null;}
-function decorate(button){const text=label(button.textContent);if(text!==button.textContent)button.textContent=text;const role=button.getAttribute('data-ui-action')||(text==='Check answer'?'check':text==='Undo'?'undo':text==='Reset puzzle'?'reset':null);if(role){button.setAttribute('data-ui-action',role);const classes=button.className.split(/\s+/).filter(Boolean);if(!classes.includes(role==='check'?'primary':'secondary'))classes.push(role==='check'?'primary':'secondary');if(role==='check')classes.push('ui-check');button.className=[...new Set(classes)].join(' ');}return button;}
+function decorate(button){const text=label(button.textContent);if(text!==button.textContent)button.textContent=text;const role=button.getAttribute('data-ui-action')||(text==='Check answer'?'check':text==='Undo'?'undo':['Reset puzzle','Start over'].includes(text)?'reset':null);if(role){button.setAttribute('data-ui-action',role);const classes=button.className.split(/\s+/).filter(Boolean);if(!classes.includes(role==='check'?'primary':'secondary'))classes.push(role==='check'?'primary':'secondary');if(role==='check')classes.push('ui-check');button.className=[...new Set(classes)].join(' ');}return button;}
 function prepare(container){
  const actions={undo:[],reset:[],check:[]};
  for(const button of container.querySelectorAll('button')){decorate(button);const role=button.getAttribute('data-ui-action');if(role)actions[role].push(button);}

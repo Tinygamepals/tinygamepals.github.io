@@ -194,7 +194,7 @@ class UIStabilizationTests(unittest.TestCase):
         self.assertEqual(len(books), 4)
         self.assertEqual(len(set(b['bottom'] for b in books)), 1)
         by_cm = {b['cm']: b['h'] for b in books}
-        self.assertAlmostEqual(by_cm[24] / by_cm[12], 2.0, delta=0.05)
+        self.assertAlmostEqual(by_cm[151] / by_cm[91], 151 / 91, delta=0.05)
 
         # 3. Coral Express / Top View: simple filled square '■' instead of '■ tower'
         p.goto(self.base + '#home')
@@ -552,7 +552,7 @@ class UIStabilizationTests(unittest.TestCase):
             self.assertAlmostEqual(sel['w'], before[0]['w'], delta=0.5)
             self.assertAlmostEqual(sel['h'], before[0]['h'], delta=0.5)
             self.assertEqual(sel['bg'], 'rgb(213, 235, 223)')
-            self.assertEqual(sel['color'], 'rgb(16, 78, 68)')
+            self.assertEqual(sel['color'], 'rgb(40, 91, 61)')
 
         # 3. Gears: hub labels A/B/C only, no tooth counts, single-line direction labels at 390 and 375, dark selected text, >=44px
         for vw, vh in [(390, 844), (375, 812)]:
@@ -574,7 +574,7 @@ class UIStabilizationTests(unittest.TestCase):
                 self.assertFalse(b['overflow'])
             pressed = [b for b in gear_info['btns'] if b['pressed'] == 'true'][0]
             self.assertEqual(pressed['bg'], 'rgb(213, 235, 223)')
-            self.assertEqual(pressed['color'], 'rgb(16, 78, 68)')
+            self.assertEqual(pressed['color'], 'rgb(40, 91, 61)')
 
         # 4. Trail no START highlight; torn note 6 same-size scraps + Scissors single-line
         p.set_viewport_size({'width': 390, 'height': 844})
@@ -596,8 +596,8 @@ class UIStabilizationTests(unittest.TestCase):
         self.assertEqual(len({tuple(s) for s in note_info['scraps']}), 1)
         self.assertFalse(any(l['overflow'] for l in note_info['labels']))
 
-        # 5. Multi-field grouped (accuse) & code inspection (island-escape-clues) divider & associated labels
-        self.open_scene(7, 'accuse')
+        # 5. Multi-field mystery & code inspection divider and associated labels
+        self.open_scene(22, 'sticky-mystery')
         expect(p.locator('.inspection-divider')).to_have_count(1)
         expect(p.locator('.inspection-question')).to_have_count(2)
         self.open_scene(12, 'island-escape-clues')
@@ -638,7 +638,7 @@ class UIStabilizationTests(unittest.TestCase):
             act = measure_rect_and_style(target_sel)
             self.assertEqual(act['bg'], 'rgb(213, 235, 223)', f'{target_sel} bg')
             self.assertEqual(act['border'], 'rgb(21, 107, 93)', f'{target_sel} border')
-            self.assertEqual(act['color'], 'rgb(16, 78, 68)', f'{target_sel} color')
+            self.assertEqual(act['color'], 'rgb(40, 91, 61)', f'{target_sel} color')
             self.assertLess(abs(idle['w'] - act['w']), 0.5, f'{target_sel} width shift')
             self.assertLess(abs(idle['h'] - act['h']), 0.5, f'{target_sel} height shift')
 
@@ -660,14 +660,14 @@ class UIStabilizationTests(unittest.TestCase):
 
         self.open_scene(45, 'syrup-energy')
         assert_shared_contract('button.battery-pack[aria-pressed="false"]', 'button.battery-pack[aria-pressed="false"]', 'button.battery-pack[aria-pressed="true"]')
-        self.assertEqual(measure_rect_and_style('button.battery-pack[aria-pressed="true"] .battery-pack-head')['color'], 'rgb(16, 78, 68)')
+        self.assertEqual(measure_rect_and_style('button.battery-pack[aria-pressed="true"] .battery-pack-head')['color'], 'rgb(40, 91, 61)')
 
         self.open_scene(6, 'diary')
         assert_shared_contract('button.page-order-card[aria-pressed="false"]', 'button.page-order-card[aria-pressed="false"]', 'button.page-order-card[aria-pressed="true"]')
-        self.assertEqual(measure_rect_and_style('button.page-order-card[aria-pressed="true"] .page-order-text')['color'], 'rgb(16, 78, 68)')
+        self.assertEqual(measure_rect_and_style('button.page-order-card[aria-pressed="true"] .page-order-text')['color'], 'rgb(40, 91, 61)')
         badge = measure_rect_and_style('button.page-order-card[aria-pressed="true"] .page-order-badge')
-        self.assertEqual(badge['bg'], 'rgb(21, 107, 93)')
-        self.assertEqual(badge['color'], 'rgb(255, 255, 255)')
+        self.assertEqual(badge['bg'], 'rgb(213, 235, 223)')
+        self.assertEqual(badge['color'], 'rgb(40, 91, 61)')
 
         # 8. Shared choice contract + inline clue typography parity + Read aloud on 44:spy-investigation
         self.open_scene(44, 'spy-investigation')

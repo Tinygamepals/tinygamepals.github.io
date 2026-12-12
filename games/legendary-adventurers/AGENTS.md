@@ -51,3 +51,7 @@
 - Challenge children through reasoning, not confusing instructions or controls.
 - Keep investigation and source/log searches bounded to the relevant task; do not repeatedly review unrelated content.
 - Gameplay moves forward. Focus the chapter heading and scroll to the top on opening, advancing or resetting an adventure; preserve the viewport during ordinary puzzle interactions.
+
+## Optional cloud credit
+- Keep cloud disabled until owner-only private-repository provisioning and explicit rollout verification are complete. Never request real tokens/PINs in chat or commit family exports.
+- If cloud is enabled, catalog membership/adventure-version changes require an explicit `catalogRevision` compatibility bump; scene-local state versions remain local. Preserve generation fencing and journal-before-credit ordering.

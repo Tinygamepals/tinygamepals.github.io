@@ -534,7 +534,7 @@ html,body{touch-action:manipulation}
 
 /* Ordinary controls share explicit ink, including Safari and disabled states. */
 :is(.secondary,.choice,.bonus-tool,.sequence-pad button,.expression-pad button,.directions button):disabled:not([aria-pressed=true],.is-used,.active){background:#f8faf9;color:#9caeb3;border-color:#e0e7e3;opacity:1}
-.inspection-answers :is(.inspection-question,label,.inspection-choice-card,.inspection-choices button){font-weight:400}
+.adventure-screen .adventure-challenge .inspection-answers :is(.inspection-question,label,.inspection-choice-card,.inspection-choices button,.inspection-card-head strong,.inspection-visual-label){font-weight:400}
 .evidence-question{border-top:1px solid var(--line);padding-top:12px;margin:12px 0 8px}
 
 .bell-keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.bell-keys button{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;background:#fff}.bell-key-swatch{width:32px;height:20px;border:1px solid var(--ink);border-radius:4px}

@@ -596,8 +596,8 @@ class UIStabilizationTests(unittest.TestCase):
         self.assertEqual(len({tuple(s) for s in note_info['scraps']}), 1)
         self.assertFalse(any(l['overflow'] for l in note_info['labels']))
 
-        # 5. Multi-field grouped (accuse) & code inspection (island-escape-clues) divider & associated labels
-        self.open_scene(7, 'accuse')
+        # 5. Multi-field mystery & code inspection divider and associated labels
+        self.open_scene(22, 'sticky-mystery')
         expect(p.locator('.inspection-divider')).to_have_count(1)
         expect(p.locator('.inspection-question')).to_have_count(2)
         self.open_scene(12, 'island-escape-clues')
@@ -666,8 +666,8 @@ class UIStabilizationTests(unittest.TestCase):
         assert_shared_contract('button.page-order-card[aria-pressed="false"]', 'button.page-order-card[aria-pressed="false"]', 'button.page-order-card[aria-pressed="true"]')
         self.assertEqual(measure_rect_and_style('button.page-order-card[aria-pressed="true"] .page-order-text')['color'], 'rgb(40, 91, 61)')
         badge = measure_rect_and_style('button.page-order-card[aria-pressed="true"] .page-order-badge')
-        self.assertEqual(badge['bg'], 'rgb(21, 107, 93)')
-        self.assertEqual(badge['color'], 'rgb(255, 255, 255)')
+        self.assertEqual(badge['bg'], 'rgb(213, 235, 223)')
+        self.assertEqual(badge['color'], 'rgb(40, 91, 61)')
 
         # 8. Shared choice contract + inline clue typography parity + Read aloud on 44:spy-investigation
         self.open_scene(44, 'spy-investigation')

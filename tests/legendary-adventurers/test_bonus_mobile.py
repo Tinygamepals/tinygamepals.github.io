@@ -303,7 +303,7 @@ class BonusMobileTests(unittest.TestCase):
         study=p.locator('.memory-number-card').first.evaluate(metric);p.get_by_role('button',name='Hide and recall',exact=True).tap();self.assertEqual(study,p.locator('[data-card-value]').first.evaluate(metric))
         self.open_scene(22,'correct-deliveries');spaces=p.locator('[data-space]');before=spaces.evaluate_all('es=>es.map(e=>{const r=e.getBoundingClientRect();return [r.x+scrollX,r.y+scrollY,r.width,r.height]})');p.locator('[data-assignment-piece="boots"]').tap();spaces.first.tap();self.assertEqual(before,spaces.evaluate_all('es=>es.map(e=>{const r=e.getBoundingClientRect();return [r.x+scrollX,r.y+scrollY,r.width,r.height]})'))
         self.assertEqual(p.locator('.assignment-palette').evaluate('e=>getComputedStyle(e).gridTemplateColumns.split(" ").length'),3);self.assertEqual(p.locator('.assignment-placement').evaluate('e=>getComputedStyle(e).gridTemplateColumns.split(" ").length'),3)
-        p.get_by_role('button',name='Undo',exact=True).tap();expect(spaces.first).to_contain_text('Empty');p.set_viewport_size({'width':820,'height':1180});self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
+        p.get_by_role('button',name='Undo',exact=True).tap();expect(spaces.first).to_have_attribute('aria-label','Baker: empty');p.set_viewport_size({'width':820,'height':1180});self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
         self.open_scene(43,'party');self.assertLess(p.locator('.crown-top').bounding_box()['y'],p.locator('.crown-left').bounding_box()['y']);self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
 
 if __name__=='__main__':unittest.main()

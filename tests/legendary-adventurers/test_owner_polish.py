@@ -51,6 +51,7 @@ class OwnerPolishUI(unittest.TestCase):
         p.get_by_role('button',name='Check answer',exact=True).tap()
         expect(p.locator('#next')).to_be_visible()
         self.open_scene(7,'accuse')
+        expect(p.locator('.count-route-board')).to_have_attribute('aria-label', 'Visited-room clues. Rows from top to bottom: 4, 2, 3, 3, 1. Columns from left to right: 1, 1, 3, 4, 4. Diamond: row 1, column 1. Door: row 5, column 5.')
         for step in ['Right','Right','Right']:
             p.get_by_role('button',name=step,exact=True).tap()
         p.reload()

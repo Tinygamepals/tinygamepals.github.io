@@ -1,0 +1,254 @@
+/* Profiles styles. Component responsive rules stay beside their rules. */
+.storage-notice {
+  font-size: .85rem;
+  color: #715021;
+  line-height: 1.6;
+}
+.profile-strip {
+  max-width: 1280px;
+  padding: .8rem 1.4rem;
+  margin: auto;
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+}
+.profile-strip>span {
+  font-size: .88rem;
+  color: var(--muted);
+}
+.profile-strip button {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.profile-dialog-heading {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+}
+.profile-dialog-heading h2 {
+  margin: 0;
+}
+.profile-list {
+  display: grid;
+  gap: .7rem;
+}
+.profile-choice {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  text-align: left;
+  border: 2px solid var(--line);
+  background: #fff;
+}
+.profile-choice strong {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.profile-choice:disabled {
+  opacity: 1;
+  border-color: var(--green);
+  background: var(--adventure-selected);
+  color: var(--adventure-selected-ink);
+}
+.profile-choice-status {
+  margin-left: auto;
+  font-size: .82rem;
+  color: var(--muted);
+}
+.profile-avatar {
+  font-size: 1.8rem;
+  flex: none;
+}
+.profile-dialog-actions {
+  display: flex;
+  gap: .7rem;
+  flex-wrap: wrap;
+  margin: 1.2rem 0;
+}
+.profile-dialog-actions button {
+  flex: 1;
+}
+#profileName {
+  width: 100%;
+  margin-top: .5rem;
+}
+#profileMessage {
+  color: #8b4e22;
+  font-size: .9rem;
+  line-height: 1.6;
+  margin: 1rem 0 0;
+}
+#profileLimit {
+  font-size: .9rem;
+  color: var(--muted);
+  margin: 1rem 0;
+}
+#profilesDialog {
+  max-width: 500px;
+}
+@media(max-width:600px) {
+  .profile-strip {
+    padding: .7rem 1rem;
+    flex-wrap: wrap;
+    gap: .4rem;
+  }
+  .profile-strip>span {
+    width: 100%;
+    font-size: .85rem;
+  }
+  .profile-choice-status {
+    font-size: .78rem;
+  }
+}
+.progress-tools {
+  border-top: 1px solid var(--line,#c8d4ce);
+  margin-top: 20px;
+  padding-top: 14px;
+}
+.progress-tools h2 {
+  font-size: 1.15rem;
+}
+.progress-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 14px 0;
+}
+.progress-actions button {
+  margin: 0;
+}
+#progressDialog {
+  width: min(640px,calc(100% - 24px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+}
+#editAdventure {
+  display: block;
+  width: 100%;
+  font: inherit;
+  padding: 12px;
+  border-radius: 10px;
+  margin: 8px 0 14px;
+}
+#progressStatus:empty {
+  display: none;
+}
+#profileFileDialog {
+  width: min(680px,calc(100% - 24px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+}
+.file-profile-list {
+  display: grid;
+  gap: 12px;
+}
+.file-profile-row {
+  border: 1px solid var(--line);
+  padding: 14px;
+  border-radius: 12px;
+}
+.file-profile-row>label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  font-weight: 700;
+}
+.file-profile-row input[type=checkbox] {
+  width: 22px;
+  height: 22px;
+  min-height: 22px;
+  padding: 0;
+  flex: 0 0 22px;
+}
+.file-profile-target {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+.file-profile-target label {
+  font-size: .9rem;
+}
+.file-profile-target select {
+  width: 100%;
+}
+#profileFileError:empty {
+  display: none;
+}
+.file-profile-row>label span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#profileFileDialog .dialog-actions {
+  flex-wrap: wrap;
+}
+#profileFileDialog .dialog-actions button {
+  max-width: 100%;
+  white-space: normal;
+}
+#profileDeleteConfirm p {
+  line-height: 1.65;
+}
+.profile-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.profile-name.is-admin {
+  color: #8a5a0b;
+  font-weight: 750;
+}
+.profile-choice .profile-name {
+  flex: 1;
+}
+.profile-choice-status {
+  flex-shrink: 0;
+}
+.admin-help-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.admin-reset {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+#adminCode {
+  display: block;
+  width: 100%;
+  letter-spacing: .2em;
+}
+#adminAssociateChoices {
+  margin: 16px 0;
+  display: grid;
+  gap: 8px;
+}
+#adminAssociateChoices button {
+  white-space: normal;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+#adminAssociateName {
+  overflow-wrap: anywhere;
+}
+#syncStatus {
+  flex: 1 1 15rem;
+  min-height: 1.4em;
+  font-size: .85rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+.profile-strip {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#syncLast {
+  font-size: .85rem;
+  color: var(--muted);
+}

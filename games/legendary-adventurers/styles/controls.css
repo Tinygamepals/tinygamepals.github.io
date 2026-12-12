@@ -1,0 +1,249 @@
+/* Controls styles. Component responsive rules stay beside their rules. */
+button,input,select {
+  font: inherit;
+}
+button,a,input,select,summary {
+  -webkit-tap-highlight-color: transparent;
+}
+button,summary {
+  cursor: pointer;
+}
+button {
+  color: var(--ink);
+  min-height: 48px;
+  border-radius: 13px;
+  padding: .7rem 1rem;
+  font-weight: 750;
+  border: 1px solid transparent;
+  transition: background .15s,border-color .15s;
+}
+button:disabled {
+  opacity: .55;
+  cursor: default;
+}
+button:focus-visible,a:focus-visible,summary:focus-visible,[role=button]:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+input:focus,select:focus,input:focus-visible,select:focus-visible {
+  outline: none;
+  border-color: var(--green);
+  box-shadow: 0 0 0 2px rgba(21,107,93,.18);
+}
+input,select {
+  min-height: 49px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  padding: .65rem;
+  font-size: 1rem;
+  max-width: 100%;
+}
+select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23183d48' stroke-width='2' d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right .8rem center;
+  background-size: 16px;
+  padding-right: 2.5rem;
+}
+.primary {
+  background: var(--green);
+  color: white;
+  box-shadow: 0 3px 0 #0d4c41;
+}
+.secondary {
+  background: #fff;
+  border-color: var(--line);
+  color: var(--ink);
+}
+.text-button {
+  background: transparent;
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  padding: .5rem .25rem;
+}
+.answer-form {
+  display: grid;
+  gap: .6rem;
+}
+.answer-form label {
+  font-size: .85rem;
+  font-weight: 700;
+}
+.answer-form input {
+  width: 100%;
+  font-size: 1.2rem;
+}
+.answer-form input.code {
+  text-align: center;
+  letter-spacing: .3em;
+  font-size: 1.8rem;
+}
+.answer-form .primary {
+  margin-top: .2rem;
+}
+.choices {
+  display: grid;
+  gap: .65rem;
+}
+.choice {
+  background: #fff;
+  border: 2px solid var(--line);
+  text-align: left;
+  min-height: 55px;
+}
+@media(hover:hover) and (pointer:fine) {
+  .primary:hover {
+    background: #10594e;
+  }
+  .secondary:hover {
+    background: #e6f1eb;
+  }
+  .choice:hover {
+    border-color: var(--green);
+  }
+}
+.task {
+  display: flex;
+  align-items: start;
+  gap: .8rem;
+  background: #eff6f2;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 1rem;
+  margin-bottom: .6rem;
+  line-height: 1.5;
+}
+.task input {
+  width: 24px;
+  height: 24px;
+  min-height: 24px;
+  flex: none;
+  accent-color: var(--green);
+  margin-top: 2px;
+}
+.task label {
+  cursor: pointer;
+}
+dialog {
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  max-width: 460px;
+  width: calc(100% - 2rem);
+  padding: 1.5rem;
+  color: var(--ink);
+}
+dialog::backdrop {
+  background: #102e3aa8;
+}
+dialog p {
+  line-height: 1.65;
+}
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: .7rem;
+}
+.number-choices,.month-number-choices,.digit-pad {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+.number-choices button,.month-number-choices button,.digit-pad button {
+  min-width: 52px;
+}
+.danger-button {
+  color: #9a302c;
+  background: #fff0ee;
+  border: 1px solid #dfb6b2;
+}
+.variety-controls>button {
+  margin: .3rem .35rem .3rem 0;
+}
+.adventure-screen :is(button,a.secondary):not(.bonus-cell,.fit-cell,.path-cell,.tile,.scale-box,.memory-word-card),#completionScreen :is(button,a.secondary) {
+  font: 700 1rem/1.3 var(--adventure-body-family);
+  min-height: 48px;
+  border-radius: 12px;
+  padding: 12px 16px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  text-decoration: none;
+}
+.adventure-challenge button[aria-pressed]:not(.bonus-cell,.bonus-tool,.fit-tool,.fit-cell,.tile,.path-cell,.scale-box,.gear-dir-btn,.battery-pack,.switch-toggle)::after {
+  content: '';
+  display: inline-block;
+  width: .9em;
+  height: .9em;
+  margin-inline-start: 8px;
+  vertical-align: middle;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 8l4 4 8-9' fill='none' stroke='%23156b5d' stroke-width='3'/%3E%3C/svg%3E") center/contain no-repeat;
+  opacity: 0;
+}
+@media(hover:hover) and (pointer:fine) {
+  .adventure-screen .secondary:not(:disabled):hover {
+    border-color: var(--green);
+    background: #eaf4ef;
+  }
+}
+.choice-icon {
+  display: block;
+  width: 1.5em;
+  text-align: center;
+  line-height: 1.3;
+  flex-shrink: 0;
+}
+.choice-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.code-slots {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 8px;
+  max-width: 360px;
+}
+.code-slot {
+  display: grid;
+  place-items: center;
+  min-height: 64px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: #f1f7f3;
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+.shell-digit-pad {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 8px;
+}
+.shell-digit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.shell-icon {
+  font-size: 1.5rem;
+}
+.compact-card-icon {
+  font-size: 1.45rem;
+  line-height: 1.1;
+}
+.compact-card-label {
+  font: 700 .84rem/1.2 var(--adventure-body-family);
+  overflow-wrap: normal;
+  white-space: nowrap;
+  color: inherit;
+}
+.adventure-screen .adventure-challenge button:is([aria-pressed=true],.is-playing,[data-playing=true]):not(.primary,.bonus-cell,.fit-cell,.tile,.path-cell,.scale-box) {
+  background: var(--adventure-selected);
+  border-color: var(--green);
+  color: var(--adventure-selected-ink);
+  box-shadow: inset 0 0 0 1px var(--green);
+}

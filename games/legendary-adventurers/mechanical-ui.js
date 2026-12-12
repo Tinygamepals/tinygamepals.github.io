@@ -108,5 +108,51 @@ function switches(p,box,api,state,refresh){
  const controls=el('div',undefined,'linked-controls');for(const sw of p.switches){const b=button('',()=>{const next=M.reduce(p,localState(),{kind:'switch',id:sw.id});api.local().mechanical=next;api.save();if(M.validate(p,next.lights))api.check(next.lights);else api.render();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)for(const i of sw.affects)document.querySelector('[data-light="'+i+'"]')?.animate([{transform:'scale(.92)'},{transform:'scale(1.05)'},{transform:'scale(1)'}],{duration:280});},'secondary linked-switch');b.dataset.switch=sw.id;b.setAttribute('aria-label','Switch '+sw.id+'. Changes lights '+sw.affects.map(i=>i+1).join(', '));b.append(el('strong','Switch '+sw.id,'switch-label'));const wiring=el('span',undefined,'switch-connections');wiring.setAttribute('aria-hidden','true');for(let i=0;i<p.initial.length;i++){const connected=sw.affects.includes(i),mark=el('span',String(i+1)+(connected?' ●':' —'));mark.dataset.connected=String(connected);wiring.append(mark);}b.append(wiring);controls.append(b);}box.append(el('p','Solid marked numbers are connected. Dashed numbers are not. Press a switch again to flip its lights back.','mechanical-note'),controls);history(box,state,refresh);
  function localState(){return api.local().mechanical;}
 }
-root.MechanicalUI={render};
+function createCircuits(api){
+const {node,button,svgEl}=root.PuzzleDOM;
+const {$,local,setLocal,arrayValue,save,check,current,isSolved}=api;
+const renderPlay=api.render,say=api.feedback,E=root.AdventureEngine;
+function render(p,box){
+if(p.networks)return renderNetworkPipes(p,box);
+{const rotations=arrayValue('rotations',p.initial).map(n=>(n%4+4)%4),ep=p.endpoints||(current().widgetCopy?.showCircuitEndpoints?{startIcon:'🔋',startAria:'Battery entrance, left of tile 1',endIcon:'💡',endAria:'Lamp exit, right of tile 9',endOnAria:'Lamp on, right of tile 9'}:null),caption=node('div',undefined,'board-caption');caption.append(node('span',ep?.captionIn||current().widgetCopy?.circuitIn||'IN · tile 1'),node('span',isSolved()?(ep?.captionOutOn||ep?.captionOut||current().widgetCopy?.circuitOutOn||current().widgetCopy?.circuitOut||'OUT · tile 9'):(ep?.captionOut||current().widgetCopy?.circuitOut||'OUT · tile 9')));if(!ep?.hideCaption)box.append(caption);const grid=node('div',undefined,'circuit-board'+(p.trackStyle==='coaster'?' coaster-board':'')),directions=['up','right','down','left'],stroke=p.trackStyle==='coaster'?'#b55d3c':'#267e6e';rotations.forEach((r,i)=>{const ports=p.ports[i].map(n=>(n+r)%4),b=button('',()=>{rotations[i]=(r+1)%4;setLocal('rotations',rotations);renderPlay();$('puzzleControls').querySelectorAll('.tile')[i].focus({preventScroll:true});},'tile');b.setAttribute('aria-label',`Tile ${i+1}: ${ports.map(n=>directions[n]).join(' and ')}. Rotate clockwise.`);const svg=svgEl('svg',{viewBox:'0 0 80 80','aria-hidden':'true'});for(const d of ports)svgEl('path',{d:`M40 40 L${[40,80,40,0][d]} ${[0,40,80,40][d]}`,stroke,'stroke-width':10,'stroke-linecap':'round'},svg);b.append(svg,node('small',String(i+1)));grid.append(b);});if(ep){const frame=node('div',undefined,'circuit-frame'+(ep.startLabel?' circuit-frame--labeled':'')),start=node('span',ep.startLabel||ep.startIcon,'circuit-source'+(ep.startLabel?' circuit-badge':'')),end=node('span',ep.endLabel||(isSolved()&&ep.endOnIcon?ep.endOnIcon:ep.endIcon),'circuit-lamp'+(ep.endLabel?' circuit-badge':'')+(isSolved()?' is-lit':''));start.setAttribute('aria-label',ep.startAria||'Entrance, left of tile 1');end.setAttribute('aria-label',isSolved()?(ep.endOnAria||ep.endAria||'Exit, right of tile 9'):(ep.endAria||'Exit, right of tile 9'));frame.append(start,grid,end);box.append(frame);}else box.append(grid);box.append(button('Check the connection',()=>check(rotations),'primary'));return;}
+}
+function renderNetworkPipes(p,box){
+ const w=p.width||4,h=p.height||4,blocked=new Set(p.blocked||[]),rotations=arrayValue('rotations',p.initial).map(n=>(n%4+4)%4),history=Array.isArray(local().pipeUndo)?local().pipeUndo:[];
+ const trace=isSolved()?E.circuitNetworks(p,rotations):null;
+ const frame=node('div',undefined,'pipe-network-frame');
+ const leftCol=node('div',undefined,'pipe-endpoints');leftCol.style.gridTemplateRows=`repeat(${h},1fr)`;
+ const rightCol=node('div',undefined,'pipe-endpoints');rightCol.style.gridTemplateRows=`repeat(${h},1fr)`;
+ const splitLabel=txt=>{const parts=String(txt||'').trim().split(/\s+/);return{icon:parts[0]||'',name:parts.slice(1).join(' ')||txt};};
+ for(let row=0;row<h;row++){
+  const en=p.networks.find(n=>Math.floor(n.entry.cell/w)===row);
+  if(en){const info=splitLabel(en.entryLabel),ep=node('span',info.icon,'pipe-endpoint-icon');ep.setAttribute('role','img');ep.setAttribute('aria-label',`${info.name} inlet, row ${row+1}`);ep.dataset.pipeEndpoint=`entry-${en.id}`;ep.dataset.row=String(row+1);leftCol.append(ep);}
+  else leftCol.append(node('span','','pipe-endpoint-spacer'));
+  const exMatch=p.networks.flatMap(n=>(n.exits||[n.exit]).map((e,k)=>({n,e,k}))).find(m=>Math.floor(m.e.cell/w)===row),ex=exMatch&&exMatch.n;
+  if(ex){const info=splitLabel(exMatch.e.label||ex.exitLabel),ep=node('span',info.icon,'pipe-endpoint-icon');ep.setAttribute('role','img');ep.setAttribute('aria-label',`${info.name} outlet, row ${row+1}`);ep.dataset.pipeEndpoint=`exit-${ex.id}`+(ex.exits?`-${exMatch.k+1}`:'');ep.dataset.row=String(row+1);rightCol.append(ep);}
+  else rightCol.append(node('span','','pipe-endpoint-spacer'));
+ }
+ const grid=node('div',undefined,'circuit-board pipe-grid');grid.style.gridTemplateColumns=`repeat(${w},minmax(0,1fr))`;
+ const directions=['up','right','down','left'];
+ rotations.forEach((r,i)=>{
+  if(blocked.has(i)){const blk=node('div','🧱','tile tile-blocked');blk.setAttribute('aria-label',`Row ${Math.floor(i/w)+1}, column ${i%w+1}: blocked`);grid.append(blk);return;}
+  const ports=p.ports[i].map(n=>(n+r)%4),netId=trace?trace.cells[i]:'';
+  const stroke=netId==='water'?'#2c86c9':netId==='syrup'?'#c97b22':netId==='mixed'?'#9b4da8':netId?'#157d60':'#3d5a63';
+  const b=button('',()=>{if(p.ports[i].length===4)return;local().pipeUndo=[...history,[...rotations]].slice(-100);rotations[i]=(r+1)%4;local().rotations=rotations;save();renderPlay();$('puzzleControls').querySelector(`button[data-pipe-tile="${i}"]`)?.focus({preventScroll:true});},'tile'+(netId?' pipe-'+netId:''));
+  b.dataset.pipeTile=String(i);b.setAttribute('aria-label',`Row ${Math.floor(i/w)+1}, column ${i%w+1}: ${ports.map(n=>directions[n]).join(' and ')}. Rotate clockwise.`);
+  const svg=svgEl('svg',{viewBox:'0 0 80 80','aria-hidden':'true'});
+  for(const d of ports)svgEl('path',{d:`M40 40 L${[40,80,40,0][d]} ${[0,40,80,40][d]}`,stroke,'stroke-width':11,'stroke-linecap':'round'},svg);
+  svgEl('circle',{cx:40,cy:40,r:6,fill:stroke},svg);
+  b.append(svg);grid.append(b);
+ });
+ frame.append(leftCol,grid,rightCol);
+ const legend=node('p',undefined,'pipe-legend');
+ for(const net of p.networks)legend.append(node('span',net.legend||(net.exits?`${net.entryLabel} → ${net.exits.map(e=>e.label||net.exitLabel).join(' & ')}`:`${net.entryLabel} → ${net.exitLabel}`),'pipe-legend-item'));
+ box.append(frame,legend);
+ const undo=button('Undo',()=>{if(!history.length)return;local().rotations=history.at(-1);local().pipeUndo=history.slice(0,-1);save();renderPlay();});undo.disabled=!history.length;
+ const reset=button('Reset puzzle',()=>{local().rotations=[...p.initial];local().pipeUndo=[];save();renderPlay();});reset.disabled=!history.length;
+ box.append(undo,reset,button(p.checkLabel||'Check the pipes',()=>{const res=E.circuitNetworks(p,rotations);if(res.valid){check(rotations);return;}const msg=p.networkMessages||{};say(res.mixed?(msg.mixed||'The water and maple syrup pipes mixed together! Keep the two paths separate.'):!res.sealed?(msg.leak||'Some pipe openings are leaking. Make sure every opening connects cleanly.'):!res.allCovered?(msg.uncovered||'Connect every pipe tile into the water or maple syrup network with no unused loops.'):(p.networkHint||'Check that Water reaches Rain and Syrup reaches Pancakes with no leaks.'));},'primary'));
+}
+return {render};
+}
+root.MechanicalUI={createCircuits,render};
 })(window);

@@ -11,6 +11,11 @@ test('static build discovers new scripts and standalone assets without changing 
   fs.writeFileSync(path.join(source,'recover.html'),'<script src="missing.js"></script>');assert.equal(run().status,0);
   for(const name of ['index.html','game.json','new.js','recover.html','missing.js'])assert.deepEqual(fs.readFileSync(path.join(out,name)),fs.readFileSync(path.join(source,name)));
   assert(!fs.existsSync(path.join(out,'README.md')));assert(!fs.existsSync(path.join(out,'reference')));
+  fs.mkdirSync(path.join(source,'styles'));fs.writeFileSync(path.join(source,'style.css'),'@import url("styles/controls.css?v=1");');
+  assert.match(run().stderr,/Invalid stylesheet asset.*controls.css/);
+  fs.writeFileSync(path.join(source,'styles/controls.css'),'.test{color:green}');assert.equal(run().status,0);
+  assert.deepEqual(fs.readFileSync(path.join(out,'styles/controls.css')),fs.readFileSync(path.join(source,'styles/controls.css')));
+  fs.writeFileSync(path.join(source,'styles/controls.css'),'.test{background:url("missing.svg")}');assert.match(run().stderr,/Invalid stylesheet asset.*missing.svg/);
   assert.match(run(source).stderr,/Build outside source/);
  }finally{fs.rmSync(root,{recursive:true,force:true});}
 });

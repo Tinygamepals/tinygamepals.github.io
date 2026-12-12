@@ -5,4 +5,21 @@ const board=el('div',undefined,'memory-page-grid');board.style.setProperty('--me
 if(!local.hidden){box.append(button('Hide and recall',()=>{local.hidden=true;refresh();}));return;}
 box.append(button('Show numbers again',()=>{reset();local.hidden=false;refresh();}));const pad=root.PuzzleControls.choices([...p.options].sort((a,b)=>Number(a)-Number(b)),{textual:false,select:value=>{local.memoryTool=value;refresh();},selected:value=>local.memoryTool===value,decorate:(b,value)=>{b.dataset.pageNumber=value;b.classList.add('memory-number-card');}});pad.className='memory-number-cards';box.append(el('p','Choose a number, then tap its original page.','activity-instruction'),pad);const undo=button('Undo',()=>{if(history.length){local.memoryCells=history.at(-1);local.memoryHistory=history.slice(0,-1);refresh();}});undo.disabled=!history.length;box.append(undo,button('Reset puzzle',()=>{reset();refresh();}),button('Check answer',()=>api.check(cells.join(' ')),'primary'));
 }
-root.PositionMemoryUI={render};})(window);
+function createTurnRecall(api){
+const {node,button}=root.PuzzleDOM;
+const {$,local,setLocal,check,puzzle,isSolved,key,schedule}=api;
+const renderPlay=api.render;
+function renderNumberMemory(p,box){
+ const S=window.SoloChallenges,round=S.memoryRound(p,local().memoryNumbers),display=node('div',undefined,'number-memory-display');display.id='memoryLatest';display.setAttribute('role','status');display.setAttribute('aria-live','polite');display.append(node('p',round.last===undefined?'You start.':(round.numbers.length%2?'You chose':'Bella chose'),'memory-speaker'),node('strong',round.last===undefined?'?':String(round.last),'memory-number'));
+ const status=round.failed?'You lost this attempt — that number was already used.':round.won?'You and Bella remembered every number!':round.turn==='bella'?"Bella’s turn…":'Your turn. Choose a number.';
+ box.append(display,node('p',status,'memory-status'));
+ const pad=node('div',undefined,'number-memory-pad');for(let n=1;n<=p.max;n++){const b=button(String(n),()=>{const now=S.memoryRound(p,local().memoryNumbers);if(now.failed||now.won||now.turn!=='you')return;setLocal('memoryNumbers',[...now.numbers,n]);if(S.memoryRound(p,local().memoryNumbers).won)check(local().memoryNumbers);else renderPlay();},'secondary');b.setAttribute('data-memory-number',String(n));b.disabled=round.failed||round.won||round.turn==='bella';pad.append(b);}box.append(pad);
+ if(round.failed)box.append(button('Try again',()=>{setLocal('memoryNumbers',[]);renderPlay();},'primary'));
+ if(round.turn==='bella'&&!round.failed&&!round.won&&!isSolved()){
+  const turnKey=key(),length=round.numbers.length;
+  schedule(()=>{if($('playScreen').hidden||key()!==turnKey||puzzle().type!=='number-memory'||local().memoryNumbers?.length!==length)return;const n=S.bellaNumber(p,local().memoryNumbers);if(n===null)return;setLocal('memoryNumbers',[...local().memoryNumbers,n]);if(S.memoryRound(p,local().memoryNumbers).won)check(local().memoryNumbers);else renderPlay();},1400);
+ }
+}
+return {render:renderNumberMemory};
+}
+root.PositionMemoryUI={createTurnRecall,render};})(window);

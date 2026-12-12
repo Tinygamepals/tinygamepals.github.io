@@ -32,5 +32,41 @@ function render(p,box,api){
  if(p.countTask){box.append(el('h3',p.countTask.heading,'activity-group-label'),el('p',p.countTask.prompt,'activity-instruction'));const form=el('form',undefined,'answer-form'),label=el('label','How many different tickets?'),input=root.PuzzleControls.input();input.id='ticketCount';label.htmlFor=input.id;input.inputMode='numeric';input.autocomplete='off';input.maxLength=64;input.value=typeof state.countEntry==='string'?state.countEntry:'';input.addEventListener('input',()=>{state.countEntry=input.value;api.save();});form.append(label,input);form.addEventListener('submit',event=>{event.preventDefault();if(A.validTicket(p,choices))api.check({...choices,countEntry:input.value});});box.append(form);}
  const print=button(p.actionLabel,()=>api.check(p.countTask?{...choices,countEntry:state.countEntry??''}:choices),'primary ui-check');print.disabled=!A.validTicket(p,choices);box.append(print);return true;
 }
-root.ActivityUI={render};
+function createCreative(api){
+const {node,button}=root.PuzzleDOM;
+const {$,local,setLocal,check,seededShuffle}=api;
+const renderPlay=api.render;
+function renderPhysical(p,box){const checked=Array.isArray(local().checked)?local().checked:[];p.tasks.forEach((text,i)=>{const row=node('div',undefined,'task'),input=root.PuzzleControls.input(),label=node('label',text);input.type='checkbox';input.id='task-'+i;label.htmlFor=input.id;input.checked=checked.includes(i);input.addEventListener('change',()=>setLocal('checked',[...box.querySelectorAll('input')].flatMap((n,j)=>n.checked?[j]:[])));row.append(input,label);box.append(row);});box.append(button('We did it together',()=>check(local().checked||[]),'primary'));}
+function renderBirthday(p,box){
+ const S=window.SoloChallenges,month=Number(local().birthdayMonth)||0,form=node('form',undefined,'birthday-form'),label=node('label','Your birthday month'),select=node('select');select.id='birthdayMonth';label.htmlFor=select.id;
+ for(const [value,text]of [[0,'Choose your month'],...S.months.map((m,i)=>[i+1,m])]){const opt=node('option',text);opt.value=String(value);select.append(opt);}select.value=String(month);
+ select.addEventListener('change',()=>{setLocal('birthdayMonth',Number(select.value));setLocal('birthdayNumber','');setLocal('birthdayOrder','');setLocal('birthdayPicked',[]);renderPlay();$('birthdayNumber').focus();});
+ const numberLabel=node('label','What number is your month? January is 1.'),number=window.PuzzleControls.input();number.id='birthdayNumber';numberLabel.htmlFor=number.id;number.inputMode='numeric';number.autocomplete='off';number.maxLength=2;number.value=local().birthdayNumber||'';number.addEventListener('input',()=>setLocal('birthdayNumber',number.value));
+ form.append(label,select,numberLabel,number,node('h3','Build the birthday line'),node('p','Two pretend teammates are joining you: Mia was born in February and Leo in March. Add your month and arrange all three from earliest to latest in the year. Matching months can stand next to one another.','birthday-story'));
+ const basePeople=[...(month?[{id:'you',month,label:'You'}]:[]),...p.friends.map(f=>({...f,label:f.name}))],people=seededShuffle(basePeople,'birthday-cards-v1'),picked=Array.isArray(local().birthdayPicked)?local().birthdayPicked.filter(id=>people.some(person=>person.id===id)):[],cards=node('div',undefined,'birthday-cards');
+ for(const person of people){const card=button(person.label,()=>{setLocal('birthdayPicked',[...picked,person.id]);setLocal('birthdayOrder',[...picked,person.id].map(id=>people.find(f=>f.id===id).month).join(', '));renderPlay();},'secondary');card.disabled=!month||picked.includes(person.id);card.setAttribute('data-person',person.id);cards.append(card);}
+ form.append(cards,node('p',picked.length?'Your line: '+picked.map(id=>people.find(f=>f.id===id).label).join(' → '):'Tap each name once to build a line.','birthday-line'),button('Clear line',()=>{setLocal('birthdayOrder','');setLocal('birthdayPicked',[]);renderPlay();},'secondary'));
+ const submit=node('button','Check birthday line','primary');submit.type='submit';form.append(submit);form.addEventListener('submit',event=>{event.preventDefault();check({month:Number(select.value),number:number.value,order:picked.length===people.length?picked.map(id=>people.find(f=>f.id===id).month):[]});});box.append(form);
+}
+function renderPoses(p,box){
+ const chosen=p.poseChoices.find(pose=>pose.id===local().poseChoice),cards=node('div',undefined,'pose-cards');
+ for(const pose of p.poseChoices){const card=button('',()=>{setLocal('poseChoice',pose.id);renderPlay();},'pose-card secondary');card.setAttribute('aria-pressed',String(chosen?.id===pose.id));card.setAttribute('data-pose',pose.id);card.append(node('span',pose.emoji,'pose-emoji'),node('strong',pose.title+'. '),node('span',pose.instruction));cards.append(card);}
+ box.append(cards,node('p',chosen?'Your pose: '+chosen.title+'. '+chosen.instruction:'Choose one of the three cards before trying a pose.','selected-pose'),button('I tried this pose',()=>check({pose:local().poseChoice,tried:true}),'primary'));
+}
+function renderPerformance(p,box){
+ const card=node('div',undefined,'performance-card');
+ const shownPrompt=$('puzzlePrompt')?.textContent?.trim()||'';
+ if(p.instruction&&window.AdventureUI.copy(p.instruction).trim()!==shownPrompt)card.append(node('p',p.instruction,'performance-instruction'));
+ const target=node('div',undefined,'performance-target'+(p.secret?' performance-secret':''));
+ if(p.secret)target.setAttribute('aria-label','Secret target: '+p.target.label+(p.target.detail?'. '+p.target.detail:''));
+ if(p.target.icon)target.append(node('span',p.target.icon,'performance-icon'));
+ target.append(node('strong',p.target.label,'performance-label'));
+ if(p.target.detail)target.append(node('p',p.target.detail,'performance-detail'));
+ card.append(target);
+ if(p.optionalNote)card.append(node('p',p.optionalNote,'performance-note'));
+ box.append(card,button(p.completionLabel||'My friend guessed it!',()=>check({completed:true}),'primary ui-check'));
+}
+return {birthday:renderBirthday,poses:renderPoses,performance:renderPerformance,physical:renderPhysical};
+}
+root.ActivityUI={createCreative,render};
 })(window);

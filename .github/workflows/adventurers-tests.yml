@@ -69,6 +69,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install matching Python driver
         run: python3 -m pip install --disable-pip-version-check playwright==1.62.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
       - name: Core browser checks
         run: |
           if [ "$GAME_BROWSER" = "webkit" ]; then

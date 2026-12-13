@@ -21,7 +21,10 @@ class StableRenderingUI(unittest.TestCase):
             self.remember(shell)
             clips=p.locator('.image-palette clipPath').evaluate_all('nodes=>nodes.map(n=>n.id)')
             geom=p.evaluate('()=>({source:document.querySelector(".image-piece svg").getScreenCTM().a*120,frame:document.querySelector(".fragment-frame").getScreenCTM().a*240})')
-            self.assertGreater(geom['source'],p.locator('#puzzleBody').evaluate('n=>n.clientWidth')*.4);self.assertAlmostEqual(geom['source'],geom['frame']/2,delta=.2)
+            body_w=p.locator('#puzzleBody').evaluate('n=>n.clientWidth')
+            self.assertGreater(geom['source'],body_w*(0.26 if body_w>=480 else 0.4))
+            if width>=390:self.assertGreater(geom['source'],100)
+            self.assertAlmostEqual(geom['source'],geom['frame']/2,delta=.2)
             source_before=p.locator('[data-image-piece="p1"]').evaluate('n=>({width:n.offsetWidth,height:n.offsetHeight})')
             # Localized selection updates affected elements without rebuilding palette/clips or scrolling
             p.locator('[data-image-piece="p1"]').scroll_into_view_if_needed();before=p.evaluate('scrollY');p.locator('[data-image-piece="p1"]').evaluate('n=>n.click()');mobile.settle_layout(p);self.same(shell);self.assertEqual(p.locator('.image-palette clipPath').evaluate_all('nodes=>nodes.map(n=>n.id)'),clips);self.assertAlmostEqual(before,p.evaluate('scrollY'),delta=1)

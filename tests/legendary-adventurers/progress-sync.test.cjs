@@ -32,3 +32,87 @@ test('remembered identities coexist and logout cannot revive an old tab session'
 
 test('diagnostics retain original errors in memory, count unique pending stars and clear on success',async()=>{const remote=server(),c=client(remote);await c.sync.syncNow();c.setOnline(false);c.earn();c.setOnline(true);const original=Object.assign(new Error('diagnostic sentinel; Bearer synthetic-session-token; PIN 0042'),{code:'ECONNRESET',method:'GET',httpStatus:503});original.stack+='\n'+Array.from({length:120},(_,i)=>'    at frame'+i+' (game.js:'+i+':1)').join('\n');const get=remote.get;remote.get=async()=>{throw original;};await assert.rejects(c.sync.syncNow(),e=>e===original);const report=JSON.parse(c.sync.diagnostics());assert.equal(c.sync.status().text,'Sync failed · Retry');assert(c.sync.status().hasError);assert.equal(report.errors[0].code,'ECONNRESET');assert(report.errors[0].message.includes('diagnostic sentinel'));assert(report.errors[0].stack.includes('frame119'));assert.equal(report.http.method,'GET');assert.equal(report.http.status,503);assert.equal(report.localCatalogRevision,2);assert.equal(report.cloudCatalogRevision,2);assert.equal(report.pendingStars,1);assert(report.lastSuccessfulSync);assert(report.timestamp);assert(!c.sync.diagnostics().includes('synthetic-session-token'));assert(!c.sync.diagnostics().includes('0042'));assert(!JSON.stringify([...c.storage.m]).includes('diagnostic sentinel'));remote.get=get;await c.sync.syncNow();assert.equal(c.sync.diagnostics(),null);assert.equal(c.sync.status().hasError,false);});
 test('unresolved progress has a specific diagnostic reason and no progress record',async()=>{const remote=server(),snapshot=remote.read();snapshot.revision=3;remote.write(snapshot);const local=fresh();store.complete(local,101,'alpha');const c=client(remote,{state:local});await c.sync.syncNow();const report=JSON.parse(c.sync.diagnostics());assert(report.reason.includes('unresolved generation'));assert.deepEqual(report.errors,[]);assert.equal(report.pendingStars,1);assert(!c.sync.diagnostics().includes('completedScenes'));assert(!c.sync.diagnostics().includes('demo-profile-a'));});
+
+test('catalog revision 1-to-2 upgrade preserves offline completions in unchanged adventures and resets only the five redesigned adventures',async()=>{
+ const Ccat=require('../../games/legendary-adventurers/adventure-catalog'),ProdConfig=require('../../games/legendary-adventurers/cloud-progress-config');
+ assert.equal(ProdConfig.catalogRevision,2);
+ const realCatalog=Ccat.visibleCampaigns,realCs=R.catalog(realCatalog),redesigned=new Set([10,15,31,34,40]);
+ assert.equal(realCatalog.length,30);
+ const v1Cs=Object.fromEntries(Object.entries(realCs).map(([id,c])=>[id,{version:redesigned.has(Number(id))?1:c.version,scenes:c.scenes}]));
+ const v1Remote=R.seed({...config,catalogRevision:1},'demo-profile-a',v1Cs);
+ for(const id of [1,10,15,19,31,34,40]){const first=realCs[id].scenes[0];v1Remote.adventures[id].completedScenes=[first];}
+ const realFresh=()=>({version:2,activeAdventure:1,difficulty:'explorer',adventures:{}});
+ const realStore={KEY:'test-real:',normalize:structuredClone,fresh:realFresh,getAdventure(s,c){return s.adventures[c.id]||(s.adventures[c.id]={version:c.version||1,seed:'synthetic-run',currentScene:c.scenes[0].id,completedScenes:[],puzzles:{}});},complete(s,id,sid){const a=this.getAdventure(s,realCatalog.find(c=>c.id===id));if(!a.completedScenes.includes(sid))a.completedScenes.push(sid);}};
+ const mkRealClient=(remote,online,initialState)=>{
+  const storage=new Storage();
+  let local=initialState?structuredClone(initialState):realFresh(),active=true,connected=online,token='synthetic-session-token';
+  const statuses=[],timers={setTimeout(){return 1;},clearTimeout(){},setInterval(){return 1;},clearInterval(){}};
+  const credentials={get:()=>token,clear(){token=null;},async prepare(){return{commit(){token='synthetic-session-token';return true;},cancel(){}};}};
+  const sync=Sync.create({config,identity:'admin:demo',catalog:realCatalog,store:realStore,storage,session:new Storage(),api:remote,credentials,crypto:webcrypto,isCurrent:()=>active,online:()=>connected,locks:{request:async(_,fn)=>fn()},timers,getLocal:()=>structuredClone(local),commitLocal(next){storage.setItem(realStore.KEY+'admin:demo',JSON.stringify(next));local=structuredClone(next);},onStatus:s=>statuses.push(s),onProjection(){}});
+  return{sync,storage,state:()=>structuredClone(local),setOnline(v){connected=v;},earn(id,sceneIdx){const sid=realCs[id].scenes[sceneIdx];const next=structuredClone(local);realStore.complete(next,id,sid);sync.recordCompletion(sid,id,next);}};
+ };
+ const v1SeedClient=(remote)=>{
+  const initState=realFresh();
+  for(const [id,adv]of Object.entries(v1Remote.adventures)){
+   if(adv.completedScenes.length){const cat=realCatalog.find(x=>x.id===Number(id));const a=realStore.getAdventure(initState,{...cat,version:adv.version});a.completedScenes=[...adv.completedScenes];a.currentScene=realCs[id].scenes[1]||null;}
+  }
+  const c=mkRealClient(remote,true,initState);
+  c.storage.setItem('tinygamepals-sync-v1:'+config.game+':admin:demo:meta',JSON.stringify({version:1,observed:structuredClone(v1Remote),lastSuccess:1000}));
+  c.storage.setItem(realStore.KEY+'admin:demo',JSON.stringify(initState));
+  return c;
+ };
+ // Scenario A: v1-synced device records pre-upgrade complete ops AND post-upgrade offline completions, then migrates a v1 remote to v2.
+ {
+  const remote=server();remote.write(structuredClone(v1Remote));
+  const c=v1SeedClient(remote);
+  // Seed pre-upgrade v1 bound op on unchanged adventure 1 (scene[1]) and redesigned adventure 10 (scene[1])
+  const op1={opId:webcrypto.randomUUID(),kind:'complete',ready:true,adventureId:'1',sceneId:realCs[1].scenes[1],version:v1Cs[1].version,profileEpoch:v1Remote.profileEpoch,epoch:v1Remote.adventures[1].epoch};
+  const op10={opId:webcrypto.randomUUID(),kind:'complete',ready:true,adventureId:'10',sceneId:realCs[10].scenes[1],version:1,profileEpoch:v1Remote.profileEpoch,epoch:v1Remote.adventures[10].epoch};
+  c.storage.setItem('tinygamepals-sync-v1:'+config.game+':admin:demo:op:'+op1.opId,JSON.stringify(op1));
+  c.storage.setItem('tinygamepals-sync-v1:'+config.game+':admin:demo:op:'+op10.opId,JSON.stringify(op10));
+  c.setOnline(false);
+  assert.doesNotThrow(()=>c.earn(19,1));
+  assert.doesNotThrow(()=>c.earn(3,0));
+  c.setOnline(true);
+  await c.sync.syncNow();
+  assert.equal(c.sync.status().code,'synced');
+  assert.equal(c.sync.pending().length,0);
+  const migrated=remote.read();
+  assert.equal(migrated.catalogRevision,2);
+  assert.deepEqual(migrated.adventures[1].completedScenes.sort(),[realCs[1].scenes[0],realCs[1].scenes[1]].sort());
+  assert.deepEqual(migrated.adventures[19].completedScenes.sort(),[realCs[19].scenes[0],realCs[19].scenes[1]].sort());
+  assert.deepEqual(migrated.adventures[3].completedScenes,[realCs[3].scenes[0]]);
+  assert.equal(migrated.adventures[1].epoch,v1Remote.adventures[1].epoch);
+  assert.equal(migrated.adventures[19].epoch,v1Remote.adventures[19].epoch);
+  for(const rid of redesigned){
+   assert.equal(migrated.adventures[rid].version,2);
+   assert.deepEqual(migrated.adventures[rid].completedScenes,[]);
+   assert.notEqual(migrated.adventures[rid].epoch,v1Remote.adventures[rid].epoch);
+   assert.deepEqual(c.state().adventures[rid].completedScenes,[]);
+  }
+ }
+ // Scenario B: v1-synced device with offline completions on unchanged adventures syncs against an already-migrated v2 remote.
+ {
+  let uuidSeq=0;
+  const v2Snapshot=R.migrate(structuredClone(v1Remote),config,'demo-profile-a',realCs,()=>`00000000-0000-4000-9000-${String(++uuidSeq).padStart(12,'0')}`);
+  const remote=server();remote.write(v2Snapshot);
+  const c=v1SeedClient(remote);
+  const op1={opId:webcrypto.randomUUID(),kind:'complete',ready:true,adventureId:'1',sceneId:realCs[1].scenes[1],version:v1Cs[1].version,profileEpoch:v1Remote.profileEpoch,epoch:v1Remote.adventures[1].epoch};
+  c.storage.setItem('tinygamepals-sync-v1:'+config.game+':admin:demo:op:'+op1.opId,JSON.stringify(op1));
+  c.setOnline(false);
+  assert.doesNotThrow(()=>c.earn(19,1));
+  assert.doesNotThrow(()=>c.earn(5,0));
+  c.setOnline(true);
+  await c.sync.syncNow();
+  assert.equal(c.sync.status().code,'synced');
+  assert.equal(c.sync.pending().length,0);
+  const final=remote.read();
+  assert.deepEqual(final.adventures[1].completedScenes.sort(),[realCs[1].scenes[0],realCs[1].scenes[1]].sort());
+  assert.deepEqual(final.adventures[19].completedScenes.sort(),[realCs[19].scenes[0],realCs[19].scenes[1]].sort());
+  assert.deepEqual(final.adventures[5].completedScenes,[realCs[5].scenes[0]]);
+  for(const rid of redesigned){
+   assert.deepEqual(final.adventures[rid].completedScenes,[]);
+   assert.deepEqual(c.state().adventures[rid].completedScenes,[]);
+  }
+ }
+});

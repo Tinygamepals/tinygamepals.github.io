@@ -748,7 +748,7 @@
 .sled-art {
   display: block;
   width: 100%;
-  max-width: 500px;
+  max-width: 540px;
   margin: 12px auto;
 }
 .adventure-challenge .crossing-passenger:disabled {
@@ -1617,7 +1617,7 @@
   --battery-grid-gap: 6px;
   --battery-card-pad: 6px;
   --battery-gap: 2px;
-  --battery-cell: clamp(9px,calc(((100cqi - 2 * var(--battery-grid-gap)) / 3 - 2 * var(--battery-card-pad) - 4px - (var(--battery-max-cols,6) - 1) * var(--battery-gap)) / var(--battery-max-cols,6)),20px);
+  --battery-cell: clamp(9px,calc(((100cqi - 2 * var(--battery-grid-gap)) / 3 - 2 * var(--battery-card-pad) - 4px - (var(--battery-max-cols,6) - 1) * var(--battery-gap)) / var(--battery-max-cols,6)),32px);
   display: grid;
   grid-template-columns: repeat(3,minmax(0,1fr));
   gap: var(--battery-grid-gap);
@@ -1909,6 +1909,27 @@
 @container puzzle (min-width:480px) {
  .note-assembly { --fragment-columns:3;--fragment-overhead:58px; }
  .image-assembly:not(.image-overlay) { --image-columns:3;--image-overhead:58px; }
+ .image-assembly.image-overlay { --image-columns:2;--image-overhead:36px; }
+}
+@container puzzle (min-width:440px) {
+ .crossing-banks { gap:16px; }
+ .crossing-bank { padding:16px; }
+ .crossing-bank h3,.distribution-pans h3 { font-size:calc(1.1 * var(--game-rem,1rem)); }
+ .crossing-bank-list { grid-template-rows:repeat(var(--crossing-rows,4),minmax(64px,auto));gap:10px; }
+ .adventure-screen .adventure-challenge button.crossing-passenger { padding:10px 28px 10px 10px;gap:10px;min-height:56px; }
+ .passenger-icon { font-size:calc(1.85 * var(--game-rem,1rem)); }
+ .crossing-side-cart { width:30px;height:30px;font-size:calc(1.65 * var(--game-rem,1rem)); }
+ .crossing-water { min-height:94px;padding:12px; }
+ .crossing-vehicle { width:156px;min-height:70px; }
+ .vehicle-passengers { font-size:calc(1.85 * var(--game-rem,1rem));min-height:38px; }
+ .vehicle-base { height:22px; }
+ .parcel-palette { gap:12px; }
+ .parcel-icon { font-size:calc(2.15 * var(--game-rem,1rem)); }
+ .distribution-pans { gap:20px; }
+ .parcel-slots { gap:8px; }
+ .adventure-screen .adventure-challenge .parcel-slot { min-height:88px;padding:8px; }
+ .battery-grid { --battery-grid-gap:10px;--battery-card-pad:10px;--battery-gap:3px; }
+ .battery-pack-head { font-size:calc(.96 * var(--game-rem,1rem)); }
 }
 .parcel-slots--uneven { grid-template-columns: repeat(2,minmax(44px,1fr)); }
 .timetable-leg-title { margin: 8px 0 6px; font-size: calc(.96 * var(--game-rem, 1rem)); }

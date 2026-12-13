@@ -1,14 +1,23 @@
 # Legendary Adventurers — agent instructions
 
 ## Before any work
-Read this file, [ARCHITECTURE.md](ARCHITECTURE.md), [UI_DESIGN_SPEC.md](UI_DESIGN_SPEC.md) and [PRODUCT_GUIDANCE.md](PRODUCT_GUIDANCE.md). For progress/sync work read [family sync](../../docs/family-progress-sync.md); for test/release changes read [CI guidance](../../docs/adventurers-ci.md). Inspect current main and relevant code. Latest explicit owner decisions supersede historical notes; OWNER_POLISH_NOTES.md and original adventure records are references, not assignments.
+Read the applicable authoritative documents before planning or editing:
+- [Root AGENTS.md](../../AGENTS.md): mandatory repository entry point and scope boundary.
+- This file (`AGENTS.md`): engineering, execution, testing, deployment and reporting rules.
+- [PRODUCT_GUIDANCE.md](PRODUCT_GUIDANCE.md): adventure design, enjoyment, puzzle quality and product QA.
+- [ARCHITECTURE.md](ARCHITECTURE.md): code structure, rendering tiers, state lifetime and compatibility.
+- [UI_DESIGN_SPEC.md](UI_DESIGN_SPEC.md): UI components, sizing, selection and interaction contracts.
+- [Family progress sync](../../docs/family-progress-sync.md): sync behavior, authentication, recovery and diagnostics (when touching progress or sync).
+- [Adventurers CI](../../docs/adventurers-ci.md): CI infrastructure and validation (when touching tests or release checks).
+
+Inspect current `main` and relevant code. Latest explicit owner decisions supersede historical notes; [OWNER_POLISH_NOTES.md](OWNER_POLISH_NOTES.md) and `reference/` records are historical context, not active assignments.
 
 ## Engineering and execution
 - **Simplicity:** Prioritize maintainability, reuse existing implementations and prefer removing code over introducing abstractions. Keep a static dependency-free game, shared declarative definitions, pure validators and shared renderers. No custom DOM reconciliation, speculative frameworks or adventure-ID-specific overrides.
 - **Practicality:** Add complexity only for concrete requirements or risks. Fix shared root causes; do not broaden assignments into unrelated cleanup. If a material product choice is ambiguous, present 2–3 options; otherwise proceed autonomously.
 - **Efficiency:** Inspect relevant code and diffs selectively, avoid redundant reads and large outputs, avoid extensive planning when clear, and keep progress updates concise.
 - Preserve unrelated content, stable IDs, profiles and earned credit. Substantial approved redesigns reset only affected adventures. UI polish never resets credit. Temporary attempts are memory-only.
-- Update authoritative documents whenever an approved requirement changes; remove conflicting wording rather than accumulate duplicate instructions.
+- **Single-source documentation:** Keep one authoritative document per contract and link to it elsewhere. Whenever an approved requirement changes, update its authoritative document in the same PR and remove superseded or contradictory instructions instead of accumulating amendments.
 
 ## PR, deployment and reporting
 - **Testing:** Create the PR directly after implementation, rely on GitHub CI and resolve failed checks. Run targeted local tests only when necessary. Preserve meaningful Node solvability/content checks, WebKit core and Chromium smoke coverage. Test computed geometry and behavior rather than arbitrary pixel sizes. Screenshots are optional for diagnosing specific issues; no exhaustive matrices or duplicate full local CI.

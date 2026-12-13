@@ -8,7 +8,7 @@ The command verifies the private repository, retains existing opaque profile map
 
 The older `initialize_family_sync.cjs` entry point remains available for private bundles already produced by earlier releases. It now also preserves valid existing records rather than requiring them to equal an older export. New setup uses the single provisioning command.
 
-The production rollout was explicitly authorized by the owner, who waived disposable-repository and physical-device verification. Do not repeat provisioning as part of routine releases. The current production configuration and private records are unchanged by this implementation.
+The production rollout was explicitly authorized by the owner; do not repeat provisioning as part of routine releases.
 
 ## Family workflow
 
@@ -49,7 +49,11 @@ Keep catalog revisions aligned with published adventure versions. Never add name
 Revoke a compromised token in GitHub and rerun owner provisioning to rotate credentials without changing profile IDs or cloud records. A credential-version change invalidates remembered credentials. Disable production sync with `enabled:false` and publish through the normal process if needed. Never print configuration envelopes or inspect real family records during automated testing; use intercepted synthetic records.
 
 ## Unfinished challenges
-Only earned progress, chapter checkpoints, adventure seeds and preferences persist. Placement, answers, Undo, hints and countdowns live in memory for the active chapter, survive view refresh/device rotation, and restart when leaving or returning to it. Existing temporary save entries are discarded on load/import/export without losing earned credit. Cloud credit never contains unfinished state. Tests of individual mechanics cover in-session refresh; focused lifecycle tests separately cover real reload and reentry.
+Cloud credit never contains unfinished puzzle state. Active-chapter memory lifetimes, refresh/rotation retention and UI presentation follow [ARCHITECTURE.md](../games/legendary-adventurers/ARCHITECTURE.md).
 
 ## Copying sync diagnostics
-When a failure is available, Copy error beside the unchanged sync status copies a redacted diagnostic snapshot and briefly shows Copied. Success hides the control and discards the failure. Details live only in the current client's memory: original error/cause stacks, HTTP method/status where known, catalog revisions, pending-star count, last success and the loaded app cache/build version. Credentials, PINs, headers, response bodies and progress records are excluded. Nothing is logged persistently or sent to monitoring.
+When a failure is available, `Copy error` fits inline beside the unchanged sync status (including narrow phone viewports without overflow or clipping), copies a redacted diagnostic snapshot through the native clipboard (`navigator.clipboard.writeText`), and briefly shows `Copied`. Success hides the control and discards the in-memory failure.
+
+- **Source-level exclusion:** `github-progress-api.js` and `progress-sync.js` exclude arbitrary provider HTTP response messages, raw JSON/parser payload excerpts (`SyntaxError` messages and message header lines), non-string failure reasons, credentials, PINs, headers and private progress records **at the source** rather than relying solely on pattern-based redaction. No credential copies are retained in the in-memory failure record.
+- **Preserved diagnostic metadata:** Useful error codes, safe messages, original stack frames, error causes, HTTP method and status where known, local and cloud catalog revisions, pending-star count, last successful sync timestamp, failure timestamp and loaded app build version remain available in memory only for explicit copy.
+- **Scope limits:** Nothing is written persistently or sent to external monitoring, and no new sync triggers, timers or merge rules are added.

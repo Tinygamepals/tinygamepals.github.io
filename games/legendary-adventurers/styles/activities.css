@@ -656,10 +656,18 @@
 .fragment-frame [role=button]:focus {
   outline: none;
 }
-.fragment-frame [role=button]:focus rect {
+.fragment-frame [role=button]:focus-visible .fragment-slot-hit {
   stroke: #156b50;
-  stroke-width: .18;
   stroke-dasharray: none;
+}
+.fragment-frame [data-image-slot] .fragment-slot-selection {
+  visibility: hidden;
+}
+.fragment-frame [data-image-slot][aria-pressed=true] .fragment-slot-selection {
+  visibility: visible;
+}
+.parcel-slot::after,.assignment-space::after,.crown-space::after,.dream-page::after {
+  display: none!important;
 }
 .adventure-screen .adventure-challenge button.image-piece {
   padding: 8px;

@@ -22,7 +22,8 @@ function render(p,box,api){
  if(!G.validState(p,local.gears))local.gears=G.initial();
  const s=local.gears,btn=root.PuzzleControls.button,inverse=p.questionMode==='inverse';
  if(p.factClues&&root.PuzzleFactsUI)root.PuzzleFactsUI.render({factClues:p.factClues},box);
- const apply=a=>{if(api.solved)return;local.gears=G.reduce(p,local.gears,a);api.feedback('');if(a.kind==='undo'&&p.preview&&!inverse){turnsInput.value=local.gears.turns;for(const n of form.querySelectorAll('[data-gear-teeth]'))n.value=local.gears.counts?.[n.dataset.gearTeeth]||'';for(const n of dirGroup.querySelectorAll('[data-gear-direction]'))n.setAttribute('aria-pressed',String(n.dataset.gearDirection===local.gears.direction));undo.disabled=!local.gears.history.length;}else api.render();};
+ const answerKey=x=>JSON.stringify({turns:x.turns,direction:x.direction,counts:x.counts});
+ const apply=a=>{if(api.solved)return;const before=local.gears;local.gears=G.reduce(p,before,a);if(answerKey(before)!==answerKey(local.gears))api.feedback('');if(a.kind==='undo'&&p.preview&&!inverse){turnsInput.value=local.gears.turns;for(const n of form.querySelectorAll('[data-gear-teeth]'))n.value=local.gears.counts?.[n.dataset.gearTeeth]||'';for(const n of dirGroup.querySelectorAll('[data-gear-direction]'))n.setAttribute('aria-pressed',String(n.dataset.gearDirection===local.gears.direction));undo.disabled=!local.gears.history.length;}else api.render();};
 
  const minTeeth=Math.min(...p.gears.map(g=>g.teeth));
  const geom=G.geometry(p,minTeeth<=5?7.5:6.5);
@@ -71,20 +72,21 @@ function render(p,box,api){
 
  if(p.preview&&!inverse){const preview=el('div',undefined,'puzzle-button-group gear-preview'),turn=btn('Turn A once',()=>{if(running)return;turn.disabled=true;animateDelta(360,2400,()=>{local.gearPreviewAngle=driverAngle;turn.disabled=api.solved;});}),reset=btn('Reset preview',()=>{cancel();running=false;driverAngle=0;local.gearPreviewAngle=0;setDriverAngle(0);turn.disabled=api.solved;});turn.dataset.gearPreview='turn';reset.dataset.gearPreview='reset';preview.append(turn,reset);box.append(preview);}
  const form=el('form',undefined,'answer-form gear-form');
- if(p.countTeeth&&!inverse)for(const gear of p.gears){const label=el('label','How many teeth on '+gear.label+'?'),input=root.PuzzleControls.input({id:'gearTeeth-'+gear.id,mode:'numeric',value:s.counts?.[gear.id]||'',maxLength:3});label.htmlFor=input.id;input.dataset.gearTeeth=gear.id;input.addEventListener('input',()=>{local.gears=G.reduce(p,local.gears,{kind:'teeth',id:gear.id,value:input.value});if(undo)undo.disabled=!local.gears.history.length;});form.append(label,input);}
+ if(p.countTeeth&&!inverse)for(const gear of p.gears){const label=el('label','How many teeth on '+gear.label+'?'),input=root.PuzzleControls.input({id:'gearTeeth-'+gear.id,mode:'numeric',value:s.counts?.[gear.id]||'',maxLength:3});label.htmlFor=input.id;input.dataset.gearTeeth=gear.id;input.addEventListener('input',()=>{const prev=local.gears.counts?.[gear.id]||'';local.gears=G.reduce(p,local.gears,{kind:'teeth',id:gear.id,value:input.value});if(prev!==(local.gears.counts?.[gear.id]||'')&&!api.solved)api.feedback('');if(undo)undo.disabled=!local.gears.history.length;});form.append(label,input);}
 
  const askGear=p.gears[inverse?p.driverIndex:p.targetIndex].label;
  const turnsLabel=el('label',inverse?`How many full turns must you give ${askGear}?`:`How many full turns does ${askGear} make?`);
  const turnsInput=root.PuzzleControls.input({id:'gearTurns',mode:'numeric',value:s.turns,maxLength:4});
  turnsLabel.htmlFor=turnsInput.id;turnsInput.dataset.gearInput='turns';
- turnsInput.addEventListener('input',()=>{if(running&&(!p.preview||inverse))return;local.gears=G.reduce(p,local.gears,{kind:'turns',value:turnsInput.value});if(undo)undo.disabled=!local.gears.history.length;});
+ turnsInput.addEventListener('input',()=>{if(running&&(!p.preview||inverse))return;const prev=local.gears.turns;local.gears=G.reduce(p,local.gears,{kind:'turns',value:turnsInput.value});if(prev!==local.gears.turns&&!api.solved)api.feedback('');if(undo)undo.disabled=!local.gears.history.length;});
 
  const dirLabel=el('p',inverse?`Which direction must ${askGear} turn?`:`Which direction does ${askGear} turn?`,'gear-dir-label');
  const dirGroup=el('div',undefined,'gear-directions');dirGroup.setAttribute('role','group');dirGroup.setAttribute('aria-label',askGear+' direction');
  for(const [val,txt]of [['clockwise','↻ Clockwise'],['counterclockwise','↺ Counterclockwise']]){
   const b=btn(txt,()=>{
    if(api.solved||(running&&(!p.preview||inverse)))return;
-   local.gears=G.reduce(p,local.gears,{kind:'direction',value:val});api.feedback('');
+   const prev=local.gears.direction;
+   local.gears=G.reduce(p,local.gears,{kind:'direction',value:val});if(prev!==local.gears.direction)api.feedback('');
    for(const btnEl of dirGroup.querySelectorAll('.gear-dir-btn'))btnEl.setAttribute('aria-pressed',String(btnEl.dataset.gearDirection===local.gears.direction));
    if(undo)undo.disabled=!local.gears.history.length;
   },'secondary gear-dir-btn');

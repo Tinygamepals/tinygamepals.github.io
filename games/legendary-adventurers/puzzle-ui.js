@@ -1,6 +1,6 @@
 (function(root){'use strict';
 root.PuzzleUI={create(api){
-function setLocal(name,value){if(local()[name]!==value&&!isSolved())api.feedback('');local()[name]=value;}
+function setLocal(name,value){if(JSON.stringify(local()[name])!==JSON.stringify(value)&&!isSolved())api.feedback('');local()[name]=value;}
 function arrayValue(name,fallback){const v=local()[name];return Array.isArray(v)&&v.length===fallback.length&&v.every(Number.isInteger)?v:[...fallback];}
 const G=root.AdventureGenerator,focusControl=root.PuzzleDOM.focusControl;
 function shuffle(items,tag){const out=[...items],rng=G.random(api.seed()+'|'+api.current().id+'|'+tag);for(let i=out.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[out[i],out[j]]=[out[j],out[i]];}return out;}

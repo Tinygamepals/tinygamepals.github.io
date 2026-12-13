@@ -7,7 +7,8 @@ function shape(parent,tag,attrs,text){const n=document.createElementNS(NS,tag);f
 function render(p,box,api){
  if(!['water-sync','linked-switches','railway-switches'].includes(p.type))return false;
  const local=api.local();if(!M.validState(p,local.mechanical))local.mechanical=M.initial(p);const state=local.mechanical;
- const refresh=action=>{local.mechanical=M.reduce(p,local.mechanical,action);if(!api.solved)api.feedback('');api.render();};
+ const answerOf=x=>x.positions??x.releases??x.lights;
+ const refresh=action=>{const before=local.mechanical;local.mechanical=M.reduce(p,before,action);if(!api.solved&&JSON.stringify(answerOf(before))!==JSON.stringify(answerOf(local.mechanical)))api.feedback('');api.render();};
  if(p.type==='railway-switches')railway(p,box,api,state,refresh);else if(p.type==='water-sync')water(p,box,api,state,refresh);else switches(p,box,api,state,refresh);
  return true;
 }

@@ -35,7 +35,7 @@ function picture(label,viewBox='0 0 360 320'){const s=svgNode('svg',{'viewBox':v
 function renderNew(p,box,api,state,refresh){
  if(root.EscapeUI.render(p,box,api,state,refresh))return true;
  if(p.type==='tile-fit'){
-  const T=root.TilingPuzzles;state.fit=T.restore(p,state.fit);const fit=state.fit,act=a=>{state.fit=T.act(p,fit,a);if(!['tool','turn'].includes(a.kind))api.feedback?.('');refresh(false);},palette=el('div',undefined,'fit-palette');
+  const T=root.TilingPuzzles;state.fit=T.restore(p,state.fit);const fit=state.fit,act=a=>{const prev=fit.cells;state.fit=T.act(p,fit,a);if(!['tool','turn'].includes(a.kind)&&JSON.stringify(prev)!==JSON.stringify(state.fit.cells))api.feedback?.('');refresh(false);},palette=el('div',undefined,'fit-palette');
   // A common square canvas includes every allowed rotation, so one unit stays one size.
   const canvas=Math.max(...p.pieces.flatMap(piece=>T.variants(piece.shape).flatMap(shape=>[Math.max(...shape.map(q=>q[0]))+1,Math.max(...shape.map(q=>q[1]))+1])))*13+2;
   p.pieces.forEach((piece,i)=>{const b=button('',()=>act({kind:'tool',id:piece.id}),'fit-tool');b.setAttribute('data-fit-piece',piece.id);b.setAttribute('aria-pressed',String(fit.tool===piece.id));const shape=T.turn(piece.shape,fit.turns[piece.id]||0),w=Math.max(...shape.map(q=>q[0]))+1,h=Math.max(...shape.map(q=>q[1]))+1,s=picture('Piece '+piece.id,'0 0 '+canvas+' '+canvas);for(const[x,y]of shape)svgNode('rect',{x:(canvas-(w*13-1))/2+x*13+.25,y:(canvas-(h*13-1))/2+y*13+.25,width:11.5,height:11.5,fill:colors[i],stroke:'#355567','stroke-width':.5,'data-fit-square':''},s);b.append(el('strong',piece.id),s,el('small',fit.cells.filter(x=>x===piece.id).length+' / '+piece.shape.length));palette.append(b);});
@@ -48,7 +48,7 @@ function renderNew(p,box,api,state,refresh){
   p.objects.forEach((o,i)=>{svgNode('polygon',{points:o.points.map(q=>q.join(',')).join(' '),fill:colors[i],stroke:'#354955','stroke-width':3},s);const t=svgNode('text',{x:o.label[0],y:o.label[1]+5,'text-anchor':'middle','font-size':16,'font-weight':800,fill:'#233b48'},s);t.textContent=o.id;});
   const choices=el('div',undefined,'choices');for(const o of [...p.objects].sort((a,b)=>a.id.localeCompare(b.id))){const b=button(o.id,()=>{state.removed=[...order,o.id];refresh();});b.setAttribute('data-layer-id',o.id);b.disabled=order.includes(o.id);choices.append(b);}
   const line=root.PuzzleControls.orderedAnswer(order,{emptyText:'Tap the letters to plan a top-to-bottom order.'});line.classList.add('layer-order');const check=button('Check order',()=>api.check(order),'primary');check.disabled=order.length!==p.objects.length;
-  box.append(s,choices,line,button('Undo choice',()=>{state.removed=order.slice(0,-1);refresh();}),button('Reset order',()=>{state.removed=[];refresh();}),check);return true;
+  box.append(s,choices,line,button('Undo choice',()=>{state.removed=order.slice(0,-1);refresh(order.length>0);}),button('Reset order',()=>{state.removed=[];refresh(order.length>0);}),check);return true;
  }
  if(p.type==='tower-view'){
   const B=root.TowerPuzzles,s=picture('Tower heights. Back is the far row; front is the near row. Left and right are labelled.','0 0 420 340'),dx=38,dy=19,z=26,ox=210,oy=140;
@@ -59,11 +59,11 @@ function renderNew(p,box,api,state,refresh){
   // A labelled floor plan makes occluded stack heights readable without giving a side photo.
   const plan=el('table',undefined,'tower-plan'),caption=el('caption','Floor plan: numbers are stack heights (back row at top)');plan.append(caption);for(const row of p.heights){const tr=el('tr');for(const h of row)tr.append(el('td',String(h)));plan.append(tr);}
   const n=p.direction==='top'?p.width:B.profile(p).length,size=p.direction==='top'?p.width*p.height:n*p.maxHeight,cells=Array.isArray(state.cells)&&state.cells.length===size?state.cells.map(v=>v===true):Array(size).fill(false),history=Array.isArray(state.history)?state.history:[],board=el('div',undefined,'fit-board tower-photo');board.style.setProperty('--fit-columns',String(n));cells.forEach((on,i)=>{const b=button(on?'■':'·',()=>{state.history=[...history,cells].slice(-50);state.cells=cells.map((v,j)=>j===i?!v:v);refresh();},'fit-cell');b.setAttribute('data-view-cell',String(i));b.setAttribute('aria-label','Photo row '+(Math.floor(i/n)+1)+', column '+(i%n+1));b.setAttribute('aria-pressed',String(on));board.append(b);});
-  if(!p.hideHeights)box.append(s,plan);else box.append(s);box.append(el('h3',p.direction.toUpperCase()+' photo'),...(p.direction==='top'?[el('p','BACK — far edge','map-note')]:[]),board,el('p',p.direction==='top'?'FRONT — near edge':'Bottom row = ground','map-note'),button('Undo',()=>{if(history.length){state.cells=history.at(-1);state.history=history.slice(0,-1);refresh();}}),button('Clear photo',()=>{state.cells=Array(size).fill(false);state.history=[];refresh();}),button('Check photo',()=>api.check(cells),'primary'));return true;
+  if(!p.hideHeights)box.append(s,plan);else box.append(s);box.append(el('h3',p.direction.toUpperCase()+' photo'),...(p.direction==='top'?[el('p','BACK — far edge','map-note')]:[]),board,el('p',p.direction==='top'?'FRONT — near edge':'Bottom row = ground','map-note'),button('Undo',()=>{if(history.length){state.cells=history.at(-1);state.history=history.slice(0,-1);refresh();}}),button('Clear photo',()=>{state.cells=Array(size).fill(false);state.history=[];refresh(cells.some(Boolean));}),button('Check photo',()=>api.check(cells),'primary'));return true;
  }
  if(p.type==='word-detective'){
   const clues=el('div',undefined,'word-clues');for(const c of p.clues){const card=el('article',undefined,'liar-claim');card.append(el('strong',c.guess.toUpperCase()),el('p',c.exact+' correct letter'+(c.exact===1?'':'s')+' in the right spot'),el('p',c.misplaced+' correct letter'+(c.misplaced===1?'':'s')+' in a different spot'));clues.append(card);}
-  const form=el('form',undefined,'answer-form'),label=el('label','Your three-letter word'),input=root.PuzzleControls.input();input.id='wordAnswer';label.htmlFor=input.id;input.maxLength=3;input.autocomplete='off';input.autocapitalize='none';input.spellcheck=false;input.value=state.word||'';input.addEventListener('input',()=>{state.word=input.value;});const submit=el('button','Check word','primary');submit.type='submit';form.append(label,input,submit);form.addEventListener('submit',e=>{e.preventDefault();api.check(input.value);});box.append(clues,form);return true;
+  const form=el('form',undefined,'answer-form'),label=el('label','Your three-letter word'),input=root.PuzzleControls.input();input.id='wordAnswer';label.htmlFor=input.id;input.maxLength=3;input.autocomplete='off';input.autocapitalize='none';input.spellcheck=false;input.value=state.word||'';input.addEventListener('input',()=>{const prev=state.word||'';state.word=input.value;if(prev!==input.value&&!api.solved)api.feedback?.('');});const submit=el('button','Check word','primary');submit.type='submit';form.append(label,input,submit);form.addEventListener('submit',e=>{e.preventDefault();api.check(input.value);});box.append(clues,form);return true;
  }
  return false;
 }
@@ -77,7 +77,7 @@ function render(p,box,api){
   const order=Array.isArray(state.order)?state.order.filter((id,i,a)=>p.cards.some(c=>c.id===id)&&a.indexOf(id)===i):[],cards=el('div',undefined,'date-cards');
   for(const card of p.cards){const b=button(card.label,()=>{state.order=[...order,card.id];refresh();});b.setAttribute('data-date-id',card.id);b.setAttribute('aria-label',card.label+' (month/day/year)');b.disabled=order.includes(card.id);cards.append(b);}
   const answer=root.PuzzleControls.orderedAnswer(order,{emptyText:'Tap a date card to start.',label:id=>p.cards.find(c=>c.id===id).label});
-  box.append(el('p','Month / Day / Year','date-format'),cards,answer,button('Undo',()=>{state.order=order.slice(0,-1);refresh();}),button('Clear timeline',()=>{state.order=[];refresh();}),button('Check timeline',()=>api.check(order),'primary'));return;
+  box.append(el('p','Month / Day / Year','date-format'),cards,answer,button('Undo',()=>{state.order=order.slice(0,-1);refresh(order.length>0);}),button('Clear timeline',()=>{state.order=[];refresh(order.length>0);}),button('Check timeline',()=>api.check(order),'primary'));return;
  }
  if(p.type==='one-liar'){
   const claims=el('ul',undefined,'clues logic-clue-list');
@@ -97,7 +97,7 @@ function render(p,box,api){
   const undo=button('Undo move',()=>{state.path=path.slice(0,-1);refresh();});undo.disabled=path.length===1;
   const check=button('Check route',()=>api.check(path,root.PuzzleFeedback.path(p,path)),'primary');check.disabled=!result.finished;
   box.append(el('p',budget?'Each number is the stone units spent when you enter that tile.':'🍎 +1 · 🍐 +3 · 🧱 −6 · 🌊 cannot cross','path-legend'),points,scroll,el('div',undefined,'path-directions direction-controls'));
-  box.children[box.children.length-1].append(down,right);box.append(undo,button('Start path again',()=>{state.path=[0];refresh();}),check);return;
+  box.children[box.children.length-1].append(down,right);box.append(undo,button('Start path again',()=>{state.path=[0];refresh(path.length>1);}),check);return;
  }
  if(p.type==='letter-charades'){
   const poseTip=p.poseTip||(p.instruction&&p.instruction!==p.prompt?p.instruction:'');
@@ -109,11 +109,11 @@ function render(p,box,api){
  }
  if(p.type==='balance-pose'){
   cancel();
-  const seated=state.posture==='seated',choose=posture=>{state.posture=posture;state.startedAt=null;cancel();refresh();};
+  const seated=state.posture==='seated',choose=posture=>{state.posture=posture;state.startedAt=null;cancel();refresh(false);};
   const standing=button('Standing pose',()=>choose('standing')),sitting=button('Seated pose',()=>choose('seated'));standing.setAttribute('aria-pressed',String(!seated));sitting.setAttribute('aria-pressed',String(seated));
   const started=Number.isFinite(state.startedAt)&&state.startedAt<=Date.now()?state.startedAt:null,remaining=started===null?10:Math.max(0,10-Math.floor((Date.now()-started)/1000)),clock=el('p',String(remaining)+' seconds','pose-clock');clock.setAttribute('role','status');clock.setAttribute('aria-live','polite');
   const finish=button('I held the pose',()=>{if(Number.isFinite(state.startedAt)&&Date.now()-state.startedAt>=10000)api.check({tried:true,heldSeconds:Math.floor((Date.now()-state.startedAt)/1000)});},'primary');finish.disabled=started===null||remaining>0;
-  box.append(el('h3',p.name),standing,sitting,art(p,seated),el('p',seated?p.seated:p.instruction,'pose-instruction'),clock,button(started===null?'Start 10 seconds':'Restart timer',()=>{state.startedAt=Date.now();refresh();}),finish);
+  box.append(el('h3',p.name),standing,sitting,art(p,seated),el('p',seated?p.seated:p.instruction,'pose-instruction'),clock,button(started===null?'Start 10 seconds':'Restart timer',()=>{state.startedAt=Date.now();refresh(false);}),finish);
   const tick=()=>{
    poseTimer=null;
    if(!api.active()||!clock.isConnected||api.local().varietyState?.startedAt!==started)return;
@@ -151,7 +151,7 @@ function renderSubsetSum(p,box){
   stage.append(cells);b.append(header,stage);grid.append(b);
  }
  const undo=button('Undo',()=>{if(!history.length)return;local().subset=history.at(-1);local().subsetUndo=history.slice(0,-1);if(!isSolved())say('');renderPlay();});undo.disabled=!history.length;
- const reset=button('Reset puzzle',()=>{local().subset=[];local().subsetUndo=[];if(!isSolved())say('');renderPlay();});reset.disabled=!selected.length&&!history.length;
+ const reset=button('Reset puzzle',()=>{local().subset=[];local().subsetUndo=[];if(selected.length&&!isSolved())say('');renderPlay();});reset.disabled=!selected.length&&!history.length;
  box.append(grid,node('p',selected.length?'Selected: '+selected.map(id=>p.items.find(x=>x.id===id).label).join(', '):'Tap battery packs to select them.','card-answer'),undo,reset,button('Check answer',()=>check(selected),'primary'));
 }
 function renderGridSelect(p,box){
@@ -192,7 +192,7 @@ function renderGridSelect(p,box){
   box.append(wrap);
   const form=node('form',undefined,'answer-form'),inp=window.PuzzleControls.input({id:'gridCode',mode:'numeric',value:local().gridCode||'',maxLength:4});
   inp.placeholder=p.placeholder||'Enter code';inp.setAttribute('aria-label',p.placeholder||'Enter code');
-  inp.addEventListener('input',()=>{local().gridCode=inp.value;});
+  inp.addEventListener('input',()=>{const prev=local().gridCode||'';local().gridCode=inp.value;if(prev!==inp.value&&!isSolved())say('');});
   form.append(inp,button('Check answer',()=>{},'primary'));
   form.querySelector('button').type='submit';
   form.addEventListener('submit',e=>{e.preventDefault();check(inp.value);});
@@ -200,7 +200,7 @@ function renderGridSelect(p,box){
   return;
  }
  const picked=Array.isArray(local().gridPick)&&local().gridPick.length===2?local().gridPick:null,history=Array.isArray(local().gridUndo)?local().gridUndo:[];
- const commit=pt=>{local().gridUndo=[...history,picked].slice(-50);local().gridPick=pt;if(!isSolved())say('');renderPlay();};
+ const commit=pt=>{if(picked&&picked[0]===pt[0]&&picked[1]===pt[1])return;local().gridUndo=[...history,picked].slice(-50);local().gridPick=pt;if(!isSolved())say('');renderPlay();};
  if(p.compass){const comp=node('p','↑ North (up) · ↓ South (down) · ← West (left) · → East (right)','compass-bar');box.append(comp);}
  if(p.steps&&p.steps.length){const ul=node('ul',undefined,'clues reasoning-facts');for(const st of p.steps)ul.append(node('li',st));box.append(ul);}
  const w=p.width,h=p.height,cellSize=56,W=w*cellSize,H=h*cellSize;
@@ -217,7 +217,7 @@ function renderGridSelect(p,box){
  }
  box.append(wrap);
  const undo=button('Undo',()=>{if(!history.length)return;local().gridPick=history.at(-1);local().gridUndo=history.slice(0,-1);if(!isSolved())say('');renderPlay();});undo.disabled=!history.length;
- const reset=button('Reset puzzle',()=>{local().gridPick=null;local().gridUndo=[];if(!isSolved())say('');renderPlay();});reset.disabled=!picked&&!history.length;
+ const reset=button('Reset puzzle',()=>{local().gridPick=null;local().gridUndo=[];if(picked&&!isSolved())say('');renderPlay();});reset.disabled=!picked&&!history.length;
  box.append(node('p',picked?`Selected square: column ${picked[0]+1}, row ${picked[1]+1}`:'Tap a square on the map to choose it.','card-answer'),undo,reset,button('Check answer',()=>check(picked||[-1,-1]),'primary'));
 }
 function renderEqualSector(p,box){
@@ -247,11 +247,11 @@ function renderEqualSector(p,box){
   b.append(mini,node('span','Cut '+(i+1)));controls.append(b);
  }
  const undo=button('Undo',()=>{if(!history.length)return;local().sectorCuts=history.at(-1);local().sectorHistory=history.slice(0,-1);if(!isSolved())say('');renderPlay();});undo.disabled=!history.length;
- const reset=button('Reset puzzle',()=>{local().sectorCuts=[];local().sectorHistory=[];if(!isSolved())say('');renderPlay();});reset.disabled=!selected.length&&!history.length;
+ const reset=button('Reset puzzle',()=>{local().sectorCuts=[];local().sectorHistory=[];if(selected.length&&!isSolved())say('');renderPlay();});reset.disabled=!selected.length&&!history.length;
  box.append(svg,status,controls,undo,reset,button('Check answer',()=>check(selected),'primary'));
 }
 function renderGrid(p,box){
-{const givens=p.givens||Array(9).fill(0),values=arrayValue('grid',givens),grid=node('div',undefined,'grid-board');values.forEach((v,i)=>{const input=window.PuzzleControls.input();input.type='text';input.inputMode='numeric';input.maxLength=1;input.autocomplete='off';input.value=v?String(v):'';if(givens[i]){input.value=String(givens[i]);values[i]=givens[i];input.readOnly=true;input.classList.add('grid-given');}input.setAttribute('aria-label',`Row ${Math.floor(i/3)+1}, column ${i%3+1}${givens[i]?', given '+givens[i]:''}`);input.addEventListener('input',()=>{const d=input.value.replace(/\D/g,'').slice(-1);input.value=d;values[i]=d?Number(d):0;setLocal('grid',values);if(!isSolved())say('');});grid.append(input);});const reset=button('Reset puzzle',()=>{const fresh=[...givens];setLocal('grid',fresh);say('');renderPlay();});const checkBtn=button('Check answer',()=>check(values),'primary');box.append(grid,reset,checkBtn);return;}
+{const givens=p.givens||Array(9).fill(0),values=[...arrayValue('grid',givens)],grid=node('div',undefined,'grid-board');values.forEach((v,i)=>{const input=window.PuzzleControls.input();input.type='text';input.inputMode='numeric';input.maxLength=1;input.autocomplete='off';input.value=v?String(v):'';if(givens[i]){input.value=String(givens[i]);values[i]=givens[i];input.readOnly=true;input.classList.add('grid-given');}input.setAttribute('aria-label',`Row ${Math.floor(i/3)+1}, column ${i%3+1}${givens[i]?', given '+givens[i]:''}`);input.addEventListener('input',()=>{const d=input.value.replace(/\D/g,'').slice(-1),prev=values[i];input.value=d;values[i]=d?Number(d):0;if(prev!==values[i]){setLocal('grid',[...values]);}});grid.append(input);});const reset=button('Reset puzzle',()=>{if(JSON.stringify(values)!==JSON.stringify(givens))setLocal('grid',[...givens]);renderPlay();});const checkBtn=button('Check answer',()=>check(values),'primary');box.append(grid,reset,checkBtn);return;}
 }
 return {subset:renderSubsetSum,grid:renderGridSelect,sector:renderEqualSector,numberGrid:renderGrid};
 }

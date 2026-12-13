@@ -1,6 +1,8 @@
 (function(root){
 'use strict';
 const V=root.VarietyPuzzles,types=[...root.EscapePuzzles.types,'tile-fit','layer-lift','tower-view','word-detective','date-sort','one-liar','score-path','letter-charades','balance-pose'];
+let poseTimer=null;
+function cancel(){if(poseTimer!==null){clearTimeout(poseTimer);poseTimer=null;}}
 function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
 function button(text,action,cls='secondary'){return root.PuzzleControls.button(text,action,cls);}
 function art(p,seated=false){
@@ -37,7 +39,7 @@ function renderNew(p,box,api,state,refresh){
   // A common square canvas includes every allowed rotation, so one unit stays one size.
   const canvas=Math.max(...p.pieces.flatMap(piece=>T.variants(piece.shape).flatMap(shape=>[Math.max(...shape.map(q=>q[0]))+1,Math.max(...shape.map(q=>q[1]))+1])))*24+8;
   p.pieces.forEach((piece,i)=>{const b=button('',()=>act({kind:'tool',id:piece.id}),'fit-tool');b.setAttribute('data-fit-piece',piece.id);b.setAttribute('aria-pressed',String(fit.tool===piece.id));const shape=T.turn(piece.shape,fit.turns[piece.id]||0),w=Math.max(...shape.map(q=>q[0]))+1,h=Math.max(...shape.map(q=>q[1]))+1,s=picture('Piece '+piece.id,'0 0 '+canvas+' '+canvas);for(const[x,y]of shape)svgNode('rect',{x:(canvas-w*24)/2+x*24+1,y:(canvas-h*24)/2+y*24+1,width:22,height:22,fill:colors[i],stroke:'#355567'},s);b.append(el('strong',piece.id),s,el('small',fit.cells.filter(x=>x===piece.id).length+' / '+piece.shape.length));palette.append(b);});
-  const scroll=el('div',undefined,'fit-scroll'),board=el('div',undefined,'fit-board');board.style.setProperty('--fit-columns',String(p.width));board.style.minWidth=(p.width*48+(p.width-1)*4)+'px';fit.cells.forEach((id,i)=>{const b=button(id||'·',()=>act({kind:'paint',index:i}),'fit-cell');b.setAttribute('data-fit-cell',String(i));b.setAttribute('aria-label','Row '+(Math.floor(i/p.width)+1)+', column '+(i%p.width+1)+': '+(id||'empty'));if(id)b.style.background=colors[p.pieces.findIndex(q=>q.id===id)];board.append(b);});scroll.append(board);
+  const scroll=el('div',undefined,'fit-scroll'),board=el('div',undefined,'fit-board');scroll.dataset.puzzleScroll='fit-board';palette.dataset.puzzleScroll='fit-palette';box.classList.add('consistent-fit');box.style.setProperty('--fit-preview-width',canvas+'px');board.style.setProperty('--fit-columns',String(p.width));board.style.minWidth=(p.width*48+(p.width-1)*4)+'px';fit.cells.forEach((id,i)=>{const b=button(id||'·',()=>act({kind:'paint',index:i}),'fit-cell');b.setAttribute('data-fit-cell',String(i));b.setAttribute('aria-label','Row '+(Math.floor(i/p.width)+1)+', column '+(i%p.width+1)+': '+(id||'empty'));if(id)b.style.background=colors[p.pieces.findIndex(q=>q.id===id)];board.append(b);});scroll.append(board);
   const erase=button('Erase squares',()=>act({kind:'tool',id:'erase'}));erase.setAttribute('aria-pressed',String(fit.tool==='erase'));const note=el('p',fit.note||'Choose a piece, then tap its squares. Pieces may turn, but not flip.','map-note');note.setAttribute('role','status');box.append(palette,button('Rotate selected',()=>act({kind:'turn'})),erase,note,scroll,button('Undo',()=>act({kind:'undo'})),button('Reset board',()=>act({kind:'reset'})),button('Check fit',()=>api.check(fit.cells),'primary'));return true;
  }
  if(p.type==='layer-lift'){
@@ -106,12 +108,21 @@ function render(p,box,api){
   box.append(secret,el('p','Seated gestures, drawings, and solo practice all count.','performance-note'),button('My friend guessed it!',()=>api.check({tried:true}),'primary'),button('I practiced the letter myself',()=>api.check({tried:true}),'secondary'));return;
  }
  if(p.type==='balance-pose'){
-  const seated=state.posture==='seated',choose=posture=>{state.posture=posture;state.startedAt=null;refresh();};
+  cancel();
+  const seated=state.posture==='seated',choose=posture=>{state.posture=posture;state.startedAt=null;cancel();refresh();};
   const standing=button('Standing pose',()=>choose('standing')),sitting=button('Seated pose',()=>choose('seated'));standing.setAttribute('aria-pressed',String(!seated));sitting.setAttribute('aria-pressed',String(seated));
   const started=Number.isFinite(state.startedAt)&&state.startedAt<=Date.now()?state.startedAt:null,remaining=started===null?10:Math.max(0,10-Math.floor((Date.now()-started)/1000)),clock=el('p',String(remaining)+' seconds','pose-clock');clock.setAttribute('role','status');clock.setAttribute('aria-live','polite');
   const finish=button('I held the pose',()=>{if(Number.isFinite(state.startedAt)&&Date.now()-state.startedAt>=10000)api.check({tried:true,heldSeconds:Math.floor((Date.now()-state.startedAt)/1000)});},'primary');finish.disabled=started===null||remaining>0;
   box.append(el('h3',p.name),standing,sitting,art(p,seated),el('p',seated?p.seated:p.instruction,'pose-instruction'),clock,button(started===null?'Start 10 seconds':'Restart timer',()=>{state.startedAt=Date.now();refresh();}),finish);
-  if(started!==null&&remaining>0)api.schedule(()=>{if(api.active()&&api.local().varietyState?.startedAt===started)api.render();},Math.min(1000,10000-(Date.now()-started)));
+  const tick=()=>{
+   poseTimer=null;
+   if(!api.active()||!clock.isConnected||api.local().varietyState?.startedAt!==started)return;
+   const left=Math.max(0,10-Math.floor((Date.now()-started)/1000));
+   clock.textContent=left+' seconds';
+   finish.disabled=left>0;
+   if(left>0)poseTimer=setTimeout(tick,Math.min(1000,10000-(Date.now()-started)));
+  };
+  if(started!==null&&remaining>0)poseTimer=setTimeout(tick,Math.min(1000,10000-(Date.now()-started)));
  }
 }
 function createSpatial(api){
@@ -244,5 +255,5 @@ function renderGrid(p,box){
 }
 return {subset:renderSubsetSum,grid:renderGridSelect,sector:renderEqualSector,numberGrid:renderGrid};
 }
-root.VarietyUI={createSpatial,supports:type=>types.includes(type),render};
+root.VarietyUI={createSpatial,supports:type=>types.includes(type),render,cancel};
 })(window);

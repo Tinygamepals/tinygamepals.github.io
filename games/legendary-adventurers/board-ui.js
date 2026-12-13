@@ -104,7 +104,7 @@ function renderWidget(p,s,box){checkButton.disabled=false;const d=p.data,m=p.mec
   box.append(el('p',copy.repairInstruction||'Turn the models to look at them from different sides. Add or remove cubes from the ★ stack to match the builder’s plan.','support-instructions'));
   const models=el('div',undefined,'bonus-support-models');
   for(const [title,heights]of [[copy.targetLabel||'Builder’s plan',d.heights],[copy.currentLabel||'Your support now',s.heights]]){const panel=el('section');panel.append(el('h4',title));supportModel(panel,heights,d.damaged,turn,title);models.append(panel);}box.append(models);
-  const turns=el('div',undefined,'bonus-actions support-edit-controls');for(const [text,delta]of [['Turn left',-1],['Turn right',1]]){const name=delta<0?'view-left':'view-right',b=btn(text,()=>{supportViews.set(p.id,((supportViews.get(p.id)||0)+delta+4)%4);api.render();focusAction(name);});b.setAttribute('data-action',name);b.setAttribute('data-view-turn','true');turns.append(b);}box.append(turns);
+  const turns=el('div',undefined,'bonus-actions support-edit-controls');for(const [text,delta]of [['Turn left',-1],['Turn right',1]]){const name=delta<0?'view-left':'view-right',b=btn(text,()=>{supportViews.set(p.id,((supportViews.get(p.id)||0)+delta+4)%4);api.render();});b.setAttribute('data-action',name);b.setAttribute('data-view-turn','true');turns.append(b);}box.append(turns);
   box.append(el('p','★ marks the stack you can change.','map-note'));
   const controls=el('div',undefined,'bonus-actions');controls.append(control('Remove a cube',{kind:'cube',value:-1},'cube-minus'),control('Add a cube',{kind:'cube',value:1},'cube-plus'));turns.append(...controls.children);
   box.append(el('h3','2. Count all the cubes'));

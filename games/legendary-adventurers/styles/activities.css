@@ -1863,7 +1863,6 @@
 }
 
 
-.image-piece--placed { visibility: hidden; pointer-events: none; }
 
 /* Container space and palette capacity determine one shared artwork scale. */
 .note-assembly { container:note-fragments / inline-size; --fragment-columns:2;--fragment-overhead:36px;--fragment-unit:max(44px,calc((100cqi - var(--fragment-overhead))/var(--fragment-columns)));overflow-x:auto; }

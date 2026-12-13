@@ -10,12 +10,12 @@ const adventure={
   "rating": "Expert 🔥",
   "guide": "Tara",
   "attribution": "Inspired by an original story by Shirley Qi.",
-  "ending": "Ordinary rain washes away the last syrup, and everyone can move again. The grateful citizens build giant vacuum cleaners to protect Candy Crush Salad from future syrup storms. The inventor gives Tara a giant plate of pancakes.\n\n“Fixed forever!” he announces, pressing one last button.\n\nPOOF! Powdered sugar falls from the clouds. The inventor quietly puts his screwdriver away. Tara laughs. “At least this rain isn’t sticky!”\n\nTHE MAPLE SYRUP HERO!",
+  "ending": "Ordinary rain washes away the last syrup, and everyone can move again. The grateful citizens build giant vacuum cleaners to protect Candy Crush Salad from future syrup storms. The inventor gives Tara a giant plate of pancakes. “Fixed forever!” he announces, pressing one last button.\n\nPOOF! Powdered sugar falls from the clouds. The inventor quietly puts his screwdriver away. Tara laughs. “At least this rain isn’t sticky!” THE MAPLE SYRUP HERO!",
   "scenes": [
    {
     "id": "syrup-flour",
     "title": "The Stickiest Place on Earth",
-    "story": "Tara arrives in Candy Crush Salad, a mysterious world where almost everything is made from maple syrup. Suddenly, a sticky drop lands on her nose. It's raining maple syrup!\n\nThe mailman is stuck to a mailbox, the baker to his door, and a dog halfway through chasing its tail.\n\nNow Tara’s shoes are stuck too! A magic flour recipe might help her break free.",
+    "story": "Tara arrives in Candy Crush Salad, a mysterious world where almost everything is made from maple syrup. Suddenly, a sticky drop lands on her nose. It's raining maple syrup!\n\nThe mailman is stuck to a mailbox, the baker to his door, and a dog halfway through chasing its tail. Now Tara’s shoes are stuck too! A magic flour recipe might help her break free.",
     "after": "POP! Tara’s shoes come free. She discovers a little rescue cart beside the bakery.",
     "hints": [
      "Find two numbers whose sum is 8 and whose difference is 2.",
@@ -121,7 +121,7 @@ const adventure={
     "id": "syrup-energy",
     "title": "The Super Syrup Sucker 3000",
     "story": "Inside the workshop is an enormous vacuum with a long hose, six battery packs and a label: SUPER SYRUP SUCKER 3000. It needs exactly 40 units of energy.",
-    "after": "VRRRRRR! The vacuum sucks up syrup, a sock and three pancakes. Suddenly, it stops working. A giant lump of syrup has clogged it!\n\nTara reverses the vacuum. SPLAT! The sticky lump lands on the mayor’s head, giving him a ridiculous maple syrup hairstyle. Everyone bursts into laughter.\n\nThe vacuum works again, but the syrup tank is now full.",
+    "after": "VRRRRRR! The vacuum sucks up syrup, a sock and three pancakes. Suddenly, it stops working. A giant lump of syrup has clogged it!\n\nTara reverses the vacuum. SPLAT! The sticky lump lands on the mayor’s head, giving him a ridiculous maple syrup hairstyle. Everyone bursts into laughter. The vacuum works again, but the syrup tank is now full.",
     "hints": [
      "Count the cells in each battery pack by multiplying rows times columns.",
      "Find the group of battery packs whose cells add up to exactly 40."

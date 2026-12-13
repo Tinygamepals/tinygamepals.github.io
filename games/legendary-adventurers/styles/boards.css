@@ -1091,7 +1091,6 @@
 .voxel-clues + .puzzle-working .support-model { width:100%;height:auto; }
 .seat-pool,.seat-destinations { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px; }
 .seat-animal,.seat-destination { display:flex;flex-direction:column;align-items:center;min-width:0;gap:4px;padding:8px 4px!important;min-height:116px; }
-.seat-animal:disabled { visibility:hidden; }
 .seat-animal::after,.seat-destination::after { display:none!important; }
 .seat-destination strong { font-size:13.6px; }
 /* SVG artwork uses 12 units per square and one unit between squares. */

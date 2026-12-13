@@ -317,7 +317,7 @@ const records=[
   {
     "id": "frost-fold",
     "title": "The Frost Paper Workshop",
-    "tier": "Legendary",
+    "tier": "Expert",
     "icon": "❄️",
     "mechanic": "fold_unfold",
     "instruction": "Use the folded-sheet clues below to mark every hole on the unfolded sheet.",

@@ -78,6 +78,7 @@ Simplicity is a product requirement.
 - A changed list does not invalidate earned credit. Unfinished attempts are memory-only; keep recall layout and reveal/retry controls.
 
 ### 9. Board, assignment and experimental puzzles
+- Fold/unfold uses Oops! Too Much Snow! — Snowflakes for Breakfast as its canonical shared `board-ui.js` template: folded top-left quarter above the full sheet, equal square scale, visible fold guides, tap-to-toggle holes, Undo/Reset and explicit Check. The difficulty contract lives in `board-registry.js`.
 - Never display automatic running sums, partial correctness or computed deductions (e.g., `subset_sum` shows selected count and target, never the current sum).
 - Use direct tap-to-place controls, labeled non-color-only symbols, Undo/Reset and explicit checking. Bell exact-cover selections and room-count routes use shared declarative controls and pure validators; route grids expand cleanly within panel width with unbroken direction labels.
 - Grid `small-assignment` uses matching three-column package/destination grids with shared padding and minimum height and no visible empty captions; spatial row/circle/triangle/crown layouts keep their geometry separate, identifying filled slots via destination name, piece icon and full accessible `aria-label`.

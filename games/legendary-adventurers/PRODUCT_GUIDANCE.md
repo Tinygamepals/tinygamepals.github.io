@@ -12,6 +12,8 @@ Fun and curiosity first, then story/puzzle quality, usability, simplicity and ma
 - Use shared declarative mechanics with meaningful variation, not merely different digits or names. Consult [reference/CHALLENGE_BANK.md](reference/CHALLENGE_BANK.md) and the runtime diversity audit in [ARCHITECTURE.md](ARCHITECTURE.md). Prefer families used in fewer than three distinct adventures; listening-dependent challenges remain exclusive to adventure 44. Structural similarity is a review prompt; document approved close relatives.
 - Preserve actual approved authored content and validate all fixed variants and representative deterministic seeds in both modes. Certify solvability and uniqueness where required with pure validators.
 
+- Fold/unfold uses two perpendicular folds; board sizes and punch counts by tier are authoritative in [`board-registry.js`](board-registry.js). Preserve compact sheets and validate exact reflected hole sets.
+
 ## Product QA
 Use [ADVENTURE_EVALUATION_RUBRIC.md](ADVENTURE_EVALUATION_RUBRIC.md) as the authoritative weighted scoring rubric for adventure evaluations.
 

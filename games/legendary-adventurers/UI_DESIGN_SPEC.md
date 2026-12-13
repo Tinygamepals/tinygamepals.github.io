@@ -123,6 +123,7 @@ Catalog counts, reuse eligibility and duplicate/collision checks are governed au
 - Fragment assembly has a source pool independent of destination capacity. Note scraps retain their own art/crop, including decoys. Construction and riddle answers are independent; neither alone awards credit. Rotation, placement, relocation, removal, Undo and Reset use scene-local state.
 - Gear previews rotate continuously with countable teeth, matching pitch, moving reference marks and accumulated angles. Preview reset preserves answer fields; previews never calculate or fill answers and cancel on scene exit.
 - Periodic signal observation starts at beat 0; Next beat advances all signals together, with visible on/quiet state and only observed history. Reset preview preserves the prediction. Checking remains explicit.
+- **Blank destination contract:** Unoccupied seats, slots, boxes, banks and containers do not display an Empty caption. Keep geometry and identifying labels stable, retain accessible empty labels and meaningful instructions or feedback.
 - Arrangement boards use numbered destinations and stable source slots. Placed sources remain visible in their original slots with the universal disabled style; select placed pieces at their destinations to relocate, swap or remove them. Do not hide or collapse used source items. Do not apply seat placement to ordinary sequence or memory recall.
 
 ## Universal gameplay presentation

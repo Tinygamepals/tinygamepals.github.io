@@ -251,6 +251,8 @@ class UIStabilizationTests(unittest.TestCase):
             self.open_scene(aid,sid)
             expect(p.locator('[data-seat-animal]')).to_have_count(4)
             expect(p.locator('.seat-destination')).to_have_count(4)
+            expect(p.locator('[data-action="seat-0"]')).not_to_contain_text('Empty')
+            expect(p.locator('[data-action="seat-0"]')).to_have_attribute('aria-label','Seat 1: empty')
             piece=p.locator('[data-seat-animal]').first
             name=piece.get_attribute('data-seat-animal')
             piece.tap();p.locator('[data-action="seat-0"]').tap()
@@ -261,7 +263,8 @@ class UIStabilizationTests(unittest.TestCase):
             seat=p.locator('[data-action="seat-0"]')
             seat.tap();expect(seat).to_have_attribute('aria-pressed','true')
             p.locator('[data-action="seat-1"]').tap()
-            expect(seat).to_contain_text('Empty')
+            expect(seat).to_have_attribute('aria-label','Seat 1: empty')
+            expect(seat).not_to_contain_text('Empty')
             expect(p.locator('[data-action="seat-1"]')).to_contain_text(name)
             expect(piece).to_be_disabled()
             p.locator('[data-ui-action="undo"]').tap()

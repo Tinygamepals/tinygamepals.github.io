@@ -297,7 +297,7 @@ class BonusMobileTests(unittest.TestCase):
         import tempfile
         from pathlib import Path
         p=self.page;p.goto(self.base+'#home')
-        p.evaluate("localStorage.setItem('legendary-adventurers-progress-v2:profile:p1','{broken')");p.reload();expect(p.locator('#storageNotice')).to_contain_text('Starting fresh')
+        p.evaluate("localStorage.setItem('legendary-adventurers-progress-v2:profile:p1','{broken')");p.reload();expect(p.locator('#storageNotice')).to_contain_text('original record is kept for recovery');self.assertEqual(p.evaluate("localStorage.getItem('legendary-adventurers-progress-v2:profile:p1')"),'{broken')
         p.goto(self.base+'#adventure-1');p.locator('#answer').fill(str(p.evaluate('AdventureProgress.resolved().answer')));p.get_by_role('button',name='Check answer',exact=True).tap();p.get_by_role('button',name='Home',exact=True).tap();p.locator('summary').click()
         expect(p.locator('#editProgress')).not_to_be_visible();expect(p.locator('#importProgress')).not_to_be_visible()
         before=p.evaluate('AdventureProgress.snapshot()');p.evaluate("document.getElementById('editProgress').click();document.getElementById('saveCompletion').click();document.getElementById('importProgress').click()");expect(p.locator('#progressDialog')).not_to_be_visible();expect(p.locator('#confirmDialog')).not_to_be_visible();self.assertEqual(p.evaluate('AdventureProgress.snapshot()'),before)

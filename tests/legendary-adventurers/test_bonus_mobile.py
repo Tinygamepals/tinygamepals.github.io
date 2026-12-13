@@ -130,6 +130,9 @@ class BonusMobileTests(unittest.TestCase):
             answer=data['solution'] if data['type']=='expression' else ' '.join(data['answer']) if data['type'] in ['sequence','memory'] else str(data['answer'])
             if data['type']=='memory' or (data['type']=='sequence' and not all(str(x).isdigit() for x in data['answer'])):
                 for x in data['answer']:p.locator('.sequence-pad').get_by_role('button',name=str(data.get('optionLabels',{}).get(x,x)),exact=True).tap()
+            elif data['type']=='expression':
+                for token in __import__('re').findall(r'\d+|[^\s]',answer):
+                    p.locator('.expression-pad').get_by_role('button',name={'*':'×','/':'÷','-':'−'}.get(token,token),exact=True).tap()
             else:p.locator('#answer').fill(answer)
             p.get_by_role('button',name='Check answer',exact=True).tap()
         elif data['type']=='rotation':

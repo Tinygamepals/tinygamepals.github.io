@@ -7,9 +7,9 @@ const runtime=(id,sid,mode='explorer',seed='pr2-audit')=>{
 };
 const perms=a=>a.length?a.flatMap((x,i)=>perms(a.filter((_,j)=>j!==i)).map(r=>[x,...r])):[[]];
 
-test('PR 2 preserves 30 adventures, 169 chapters, all 6 classics, and mode parity across all 10 replaced scenes',()=>{
+test('PR 2 preserves 30 adventures, 173 chapters, all 6 classics, and mode parity across all 10 replaced scenes',()=>{
  assert.equal(C.visibleCampaigns.length,30);
- assert.equal(C.visibleCampaigns.reduce((n,c)=>n+c.scenes.length,0),169);
+ assert.equal(C.visibleCampaigns.reduce((n,c)=>n+c.scenes.length,0),173);
  for(const cid of [1,3,5,6,7,8])assert(C.visibleCampaigns.some(c=>c.id===cid));
  const replaced=[
   [27,'carnival-parade-followup-1','sequence'],

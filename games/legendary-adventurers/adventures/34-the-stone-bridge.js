@@ -1,46 +1,37 @@
 (function(root){'use strict';
 const adventure={
   "id": 34,
-  "title": "The Stone Bridge",
-  "subtitle": "Build a bridge from matching stones.",
-  "icon": "🪨",
+  "version": 2,
+  "title": "The Bridge That Walked Away",
+  "subtitle": "Find a runaway bridge and its very unusual thief.",
+  "icon": "🦀",
   "color": "#477c9d",
-  "rating": "Legendary 🔥🔥",
-  "guide": "Detective Whiskers",
-  "ending": "The bridge reaches the far bank. The sea creatures cross in a grateful procession, with the smallest crab carrying the biggest flag.",
+  "rating": "Adventurer",
+  "guide": "Coral the octopus",
+  "ending": "Everyone crosses the repaired bridge. The crab proudly walks away in his new umbrella hat. A moment later he returns wearing the mayor’s garden shed. Coral sighs. ‘We really need to teach him what a hat is.’ THE RUNAWAY BRIDGE IS HOME!",
   "scenes": [
    {
     "id": "stone-bridge",
-    "title": "The Bridge of Matching Stones",
-    "story": "Coral finds a river with numbered bridge stones on its bank. Build the longest matching crossing from 1 to 4 so as many stones as possible have a job.",
-    "after": "The first puzzle is solved. Your new clue leads to the riverbank trail.",
+    "title": "Bridges Don't Usually Have Legs",
+    "story": "Coral arrives at the river just as the entire stone bridge stands up. It walks sideways into the sea. ‘That’s a very unusual bridge,’ Coral says. Several numbered stones have fallen off. Can you build a small crossing from them?",
+    "after": "The little crossing holds. Coral discovers a trail of enormous crab footprints on the other side. ‘Bridges with crab feet. Now that is suspicious!’",
     "puzzle": {
      "type": "reasoning",
      "roomID": "stone-bridge"
     },
+    "hints": [
+     "Make a chain where each meeting pair of stone numbers matches.",
+     "You may need to leave one stone unused to reach 4 with the most stones."
+    ],
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "34:0",
-      "guide": "Detective Whiskers",
-      "instructionSequence": true
-     },
-     "solo": {},
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "34:stone-bridge",
-      "tier": "Legendary",
-      "guide": "Detective Whiskers"
-     }
+     "fixed": true
     }
    },
    {
     "id": "stone-bridge-followup-1",
-    "title": "The stone supply route",
-    "story": "Build a route across the bridge plans using all of the remaining stone supplies.",
-    "after": "That challenge is complete. One more clue is waiting.",
+    "title": "Following the Giant Footprints",
+    "story": "The footprints lead across a muddy construction site. Coral has exactly twelve stone units left to build a dry trail. Use all twelve, with no stones left over.",
+    "after": "Coral reaches the sea. A giant crab is wearing the bridge as a hat. It keeps tipping over. ‘It’s fashionable!’ says the crab. ‘Just a little heavy.’",
     "puzzle": {
      "type": "score-path",
      "fixed": true,
@@ -113,8 +104,16 @@ const adventure={
        "value": 0
       }
      ],
-     "prompt": "Move only right or down from the upper-left Start to the lower-right Finish. Entering a tile spends that many stone units. You carry exactly 12 stone units and must spend exactly 12 by the Finish."
+     "prompt": "Move only right or down from Start to Finish. Each square you enter uses the shown stone units. Spend all 12 stone units by Finish.",
+     "activityHints": [
+      "Try reaching the bottom row without spending too much too early.",
+      "Compare possible route totals carefully so you hit exactly 12."
+     ]
     },
+    "hints": [
+     "Try reaching the bottom row without spending too much too early.",
+     "Compare possible route totals carefully so you hit exactly 12."
+    ],
     "generator": {
      "fixed": true
     },
@@ -122,53 +121,98 @@ const adventure={
    },
    {
     "id": "stone-bridge-followup-2",
-    "title": "The bridge-builder’s markers",
-    "story": "Overlapping construction markers cover the last gap in the bridge. Lift the top marker first to uncover the keystone below.",
-    "after": "The bridge reaches the far bank. The sea creatures cross in a grateful procession, with the smallest crab carrying the biggest flag.",
+    "title": "The Crab's Terrible Hat",
+    "story": "The crab agrees to give the bridge back if Coral helps balance a smaller practice hat. One side has two hooks. The other has four. Each side must carry the same weight.",
+    "after": "The hat stops tipping. ‘Perfect!’ says the crab. He takes the bridge off his head and puts it back. But two stone supports underneath have broken.",
     "puzzle": {
-     "type": "expression",
+     "type": "equal-distribution",
      "fixed": true,
-     "prompt": "Use 1, 2, 3 once each to make 7. You may use +, −, ×, ÷ and brackets.",
-     "operands": [
-      1,
+     "slotsBySide": [
       2,
-      3
+      4
      ],
-     "target": 7,
-     "solution": "1+2*3"
+     "sideLabels": [
+      "Left claw (2 hooks)",
+      "Right side (4 hooks)"
+     ],
+     "itemNoun": "Stone",
+     "instructionText": "Choose a stone, then tap a hook on either side of the hat.",
+     "balanceAria": "Crab hat balance test. Place two stones on the left and four on the right.",
+     "prompt": "Place two stones on the left and four on the right so both sides weigh the same.",
+     "items": [
+      {
+       "id": "s1",
+       "label": "Stone 1",
+       "weight": 1,
+       "icon": "🪨"
+      },
+      {
+       "id": "s2",
+       "label": "Stone 2",
+       "weight": 2,
+       "icon": "🪨"
+      },
+      {
+       "id": "s3",
+       "label": "Stone 3",
+       "weight": 3,
+       "icon": "🪨"
+      },
+      {
+       "id": "s4",
+       "label": "Stone 4",
+       "weight": 4,
+       "icon": "🪨"
+      },
+      {
+       "id": "s6",
+       "label": "Stone 6",
+       "weight": 6,
+       "icon": "🪨"
+      },
+      {
+       "id": "s8",
+       "label": "Stone 8",
+       "weight": 8,
+       "icon": "🪨"
+      }
+     ],
+     "activityHints": [
+      "Both sides together weigh 24 units.",
+      "Find the two stones on the left claw that make half of 24."
+     ]
     },
+    "hints": [
+     "Both sides together weigh 24 units.",
+     "Find the two stones on the left claw that make half of 24."
+    ],
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "34:2",
-      "guide": "Detective Whiskers",
-      "instructionSequence": true
-     },
-     "solo": {},
-     "variation": {
-      "family": "variety",
-      "kind": "layers",
-      "args": [
-       7,
-       false,
-       {
-        "noun": "construction markers",
-        "story": "Overlapping construction markers lie across the bridge plans. The lost keystone is underneath."
-       }
-      ],
-      "namespace": "34:stone-bridge-followup-2",
-      "tier": "Legendary",
-      "level": 3
-     },
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "34:stone-bridge-followup-2",
-      "tier": "Legendary",
-      "guide": "Detective Whiskers"
-     }
+     "fixed": true
+    }
+   },
+   {
+    "id": "bridge-support",
+    "title": "The Missing Bridge Supports",
+    "story": "Coral finds the bridge builder’s blueprint. Two columns have missing blocks. Rebuild them to match the plan, then count how many blocks you added.",
+    "after": "The last support clicks into place. The bridge stands steady again. Coral gives the crab a picnic umbrella to wear instead.",
+    "puzzle": {
+     "type": "reasoning",
+     "roomID": "bridge-support"
     },
-    "stateVersion": 2
+    "widgetCopy": {
+     "repairHeading": "1. Rebuild both supports",
+     "repairInstruction": "Turn the models to inspect hidden blocks. Choose Support A or Support B, then add or remove blocks to match the blueprint.",
+     "targetLabel": "Blueprint",
+     "currentLabel": "Damaged supports",
+     "countInstruction": "Enter the total number of blocks you added to rebuild both damaged supports."
+    },
+    "hints": [
+     "Compare each damaged column (A and B) with the corresponding blueprint column.",
+     "Add the missing amounts from both rebuilt supports together."
+    ],
+    "generator": {
+     "fixed": true
+    }
    }
   ]
  };

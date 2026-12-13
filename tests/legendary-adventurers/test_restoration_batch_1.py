@@ -143,7 +143,7 @@ class RestorationBatch1UI(unittest.TestCase):
         expect(p.locator('#completionAdventure')).to_have_text('🏝️ Survival Island')
         expect(p.locator('#completionStars')).to_have_text('★ 5 / 5')
         expect(p.locator('#completionStory')).to_contain_text('THE DRAGON RIDERS!')
-        expect(p.locator('#maxStars')).to_have_text('169')
+        expect(p.locator('#maxStars')).to_have_text('173')
         p.reload()
         expect(p.locator('#completionStars')).to_have_text('★ 5 / 5')
         p.locator('#completionReplay').tap()

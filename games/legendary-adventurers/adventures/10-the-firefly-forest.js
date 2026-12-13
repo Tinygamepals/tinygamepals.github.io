@@ -1,123 +1,96 @@
 (function(root){'use strict';
 const adventure={
   "id": 10,
-  "title": "The Firefly Forest",
-  "subtitle": "Follow the lights through the forest.",
-  "icon": "🌳",
+  "version": 2,
+  "title": "Who Stole the Moon?",
+  "subtitle": "Follow the trail of the forest's missing moon lantern.",
+  "icon": "✨",
   "color": "#387d55",
-  "rating": "Explorer",
+  "rating": "Adventurer",
   "guide": "Flick the firefly",
-  "ending": "The parade reaches the hollow-tree village. Everyone shares a warm picnic, and Flick lights a tiny lantern just for your team.",
+  "ending": "The moon lantern shines again. Flick proudly switches on his own tiny light. Immediately, twenty moths follow him home. ‘I’m a firefly! Not a bus!’ THE FOREST MYSTERY IS SOLVED!",
   "scenes": [
    {
     "id": "pattern",
-    "title": "The flashing trail",
-    "story": "Flick blinks in patterns because talking with a mouth full of pollen is difficult. Follow the next flash.",
+    "title": "The Night That Got Too Dark",
+    "story": "Every evening, the fireflies turn on their enormous moon lantern. Tonight it’s gone! Flick flies straight into a mushroom. ‘Definitely darker than usual.’ Four maps have fallen out of a suspicious bag. Three have invented landmarks.",
     "puzzle": {
-     "type": "number",
-     "prompt": "What comes next? 3, 7, 11, 15, 19, __",
-     "answer": 23,
-     "dynamicMath": {
-      "kind": "pattern",
-      "noun": "lights",
-      "container": "branches"
-     }
+     "type": "reasoning",
+     "roomID": "moon-maps"
     },
-    "after": "The trail lights up between the ferns.",
+    "hints": [
+     "Look for a landmark that appears on only one map.",
+     "Eliminate the map that contains an invented landmark."
+    ],
+    "after": "The real map points toward the river. A trail of yellow dust glows across a patch of mushrooms. Flick lands on one and WHOOSH! Slides straight into a fern.",
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "10:0",
-      "guide": "Flick the firefly",
-      "instructionSequence": true
-     },
-     "solo": {},
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "10:pattern",
-      "tier": "Explorer",
-      "guide": "Flick the firefly"
-     }
+     "fixed": true
     }
    },
    {
     "id": "seeds",
-    "title": "The seed picnic",
-    "story": "The beetles brought enough seeds, but their baskets are mixed up. Share the picnic fairly.",
+    "title": "The Runaway Mushroom",
+    "story": "The mushrooms are slippery. Once Flick starts moving, he slides until a rock or the edge stops him. The yellow dust trail continues at the far corner.",
     "puzzle": {
-     "type": "number",
-     "prompt": "Share 24 seeds equally among 6 baskets. How many seeds per group?",
-     "answer": 4,
-     "dynamicMath": {
-      "kind": "divide",
-      "noun": "seeds",
-      "container": "baskets"
-     }
-    },
-    "after": "Every little beetle gets a picnic basket.",
-    "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "10:1",
-      "guide": "Flick the firefly",
-      "instructionSequence": true
-     },
-     "solo": {},
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "10:seeds",
-      "tier": "Explorer",
-      "guide": "Flick the firefly"
-     }
-    }
-   },
-   {
-    "id": "bridge",
-    "title": "The leaf bridge",
-    "story": "A sign says: “Moss, Oak, Fern, Pine.” Step on the leaf names in that order.",
-    "puzzle": {
-     "type": "sequence",
-     "prompt": "Type or tap the leaf names in the sign’s order.",
-     "answer": [
-      "Moss",
-      "Oak",
-      "Fern",
-      "Pine"
+     "type": "maze",
+     "fixed": true,
+     "movement": "slide",
+     "objective": "fewest-slides",
+     "prompt": "Slide until a rock or the edge stops you. Reach the trail in the fewest moves.",
+     "width": 5,
+     "height": 5,
+     "start": [
+      0,
+      0
+     ],
+     "end": [
+      4,
+      4
+     ],
+     "walls": [
+      [
+       4,
+       0
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       3,
+       3
+      ],
+      [
+       0,
+       2
+      ],
+      [
+       2,
+       4
+      ]
+     ],
+     "actor": "✨",
+     "actorName": "Flick",
+     "goalIcon": "🌼",
+     "boardAria": "Slippery mushroom clearing",
+     "activityHints": [
+      "The rock just below the middle row helps you stop before sliding again.",
+      "Count only your entered slide directions, and compare routes to find the fewest moves."
      ]
     },
-    "after": "The leaf bridge unfolds without a wobble.",
+    "hints": [
+     "The rock just below the middle row helps you stop before sliding again.",
+     "Count only your entered slide directions, and compare routes to find the fewest moves."
+    ],
+    "after": "Flick slides off the last mushroom and lands on a tiny ferry. A fox, a rabbit and a basket of carrots are waiting. Across the river, something yellow is glowing.",
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "10:2",
-      "guide": "Flick the firefly",
-      "instructionSequence": true
-     },
-     "solo": {},
-     "variation": {
-      "family": "variety",
-      "kind": "dates",
-      "namespace": "10:bridge",
-      "tier": "Explorer",
-      "level": 0
-     },
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "10:bridge",
-      "tier": "Explorer",
-      "guide": "Flick the firefly"
-     }
+     "fixed": true
     }
    },
    {
     "id": "path",
     "title": "The River Ferry",
-    "story": "A fox, a rabbit and a basket of carrots wait beside the river. Flick pilots a very small ferry.\n\nThe fox keeps starting games of chase. The rabbit keeps unpacking the carrots.",
+    "story": "Flick pilots the ferry. The fox keeps trying to chase the rabbit. The rabbit keeps trying to eat the carrots. ‘There is no time for an unplanned picnic!’ says Flick.",
     "puzzle": {
      "type": "crossing",
      "fixed": true,
@@ -174,67 +147,97 @@ const adventure={
       "You can bring a passenger back if it helps keep the banks peaceful."
      ]
     },
-    "after": "The fox, rabbit and carrots reach the far bank. A sleepy snail points out a shortcut beneath a mushroom.\n\n“No racing on the ferry!” Flick calls after the fox.",
+    "hints": [
+     "Who needs supervision on both sides of the river?",
+     "A return crossing can be useful even when nobody new comes along.",
+     "You can bring a passenger back if it helps keep the banks peaceful."
+    ],
+    "after": "Everyone reaches the far bank safely. A sleepy snail points toward a hidden garden. ‘A giant moth flew past carrying something round and glowing,’ he says. ‘She was in quite a hurry. For a moth.’",
     "generator": {
      "fixed": true
     },
     "stateVersion": 2
    },
    {
-    "id": "parade",
-    "title": "The lantern parade",
-    "story": "Invent a silent lantern signal for the next group of travelers.",
+    "id": "bridge",
+    "title": "The Moth's Secret Garden",
+    "story": "Five huge flowers guard the secret garden. Their vines form a loop. The garden gate opens only when connected flowers have different glowing colors.",
     "puzzle": {
-     "type": "physical",
-     "prompt": "Make a celebration together. Small gestures, drawings, and solo pretend friends all count.",
-     "tasks": [
-      "Invent a firefly signal with a finger, wave, or drawing.",
-      "Lead a tiny seated or walking parade. Solo: use pretend friends.",
-      "Invite the slowest parade member to lead the last step."
+     "type": "reasoning",
+     "roomID": "moth-garden"
+    },
+    "hints": [
+     "Try alternating two colors around the loop and see why the last flower conflicts.",
+     "Use a third color only when needed."
+    ],
+    "after": "The flowers glow. The gate opens. Behind it sits a giant moth holding the moon lantern. ‘My baby is afraid of the dark,’ she whispers. Flick notices a tiny spare light and three mirrors. ‘We can make a night-light!’",
+    "generator": {
+     "fixed": true
+    }
+   },
+   {
+    "id": "parade",
+    "title": "A Light for the Little Moth",
+    "story": "Flick wants to send the spare light into the baby moth’s bedroom. Three mirrors can guide the beam around the garden.",
+    "puzzle": {
+     "type": "reflector-relay",
+     "fixed": true,
+     "prompt": "Turn the mirrors, then test the beam. Send the light into the baby’s bedroom.",
+     "width": 5,
+     "height": 5,
+     "source": [
+      0,
+      1
+     ],
+     "direction": [
+      1,
+      0
+     ],
+     "receiver": [
+      1,
+      4
+     ],
+     "reflectors": [
+      {
+       "position": [
+        3,
+        1
+       ],
+       "initial": "/"
+      },
+      {
+       "position": [
+        3,
+        3
+       ],
+       "initial": "\\"
+      },
+      {
+       "position": [
+        1,
+        3
+       ],
+       "initial": "\\"
+      }
+     ],
+     "sourceIcon": "✨ →",
+     "receiverIcon": "🛏️",
+     "sourceAria": "Spare light sends a beam to the right.",
+     "receiverAria": "Baby moth’s bedroom",
+     "missMessage": "The light missed the baby’s bedroom. Adjust the mirrors and test the beam again.",
+     "activityHints": [
+      "The first mirror must turn the light downward.",
+      "Trace each straight section from the mirror toward the next corner."
      ]
     },
-    "after": "Your signal guides the whole parade home.",
+    "hints": [
+     "The first mirror must turn the light downward.",
+     "Trace each straight section from the mirror toward the next corner."
+    ],
+    "after": "The bedroom lights up. The baby moth yawns and falls asleep. The giant moth carries the moon lantern back to the forest.",
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "10:4",
-      "guide": "Flick the firefly",
-      "instructionSequence": true
-     },
-     "solo": {
-      "namespace": "10:parade",
-      "kind": "poses",
-      "pool": [
-       "star",
-       "heart",
-       "mountain",
-       "butterfly",
-       "magician",
-       "robot"
-      ]
-     },
-     "variation": {
-      "family": "variety",
-      "kind": "letter",
-      "letters": [
-       "I",
-       "L",
-       "V"
-      ],
-      "onlyPoses": true,
-      "namespace": "10:parade",
-      "tier": "Explorer",
-      "level": 0
-     },
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "10:parade",
-      "tier": "Explorer",
-      "guide": "Flick the firefly"
-     }
-    },
-    "stateVersion": 2
+     "fixed": true
+    }
    }
   ]
  };

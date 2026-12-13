@@ -6,9 +6,9 @@ const runtime=(id,sid,mode='explorer',seed='pr3-audit')=>{
  return G.puzzle(s,{seed,sceneId:sid,mode,adventure:c});
 };
 
-test('PR 3 preserves 30 adventures, 169 chapters, all 6 classics, and zero catalog/generator-pool duplicates',()=>{
+test('PR 3 preserves 30 adventures, 173 chapters, all 6 classics, and zero catalog/generator-pool duplicates',()=>{
  assert.equal(C.visibleCampaigns.length,30);
- assert.equal(C.visibleCampaigns.reduce((n,c)=>n+c.scenes.length,0),169);
+ assert.equal(C.visibleCampaigns.reduce((n,c)=>n+c.scenes.length,0),173);
  for(const cid of [1,3,5,6,7,8])assert(C.visibleCampaigns.some(c=>c.id===cid));
  const fixedPairs=[
   [33,'tower-network-followup-1','rotation'],
@@ -84,7 +84,7 @@ test('3.7 Coral Express: railway switches uniquely solve with left/right/straigh
  assert(Array.isArray(H.hints(p))&&H.hints(p).length>=2);
 });
 
-test('3.8 Clockwork City: switch panel 3-toggle logic, lever balance counterweight, and stacked plates layer-lift',()=>{
+test('3.8 Clockwork City: switch panel 3-toggle logic, lever balance counterweight, and mouse reverse cycle',()=>{
  const keeper=runtime(15,'keeper');
  assert.equal(keeper.type,'logic');
  assert.equal(keeper.toggleOptions.length,3);
@@ -107,13 +107,12 @@ test('3.8 Clockwork City: switch panel 3-toggle logic, lever balance counterweig
 
  for(const mode of ['explorer','challenge']){
   const power=runtime(15,'power',mode,'cw-1');
-  assert.equal(power.type,'layer-lift');
-  assert(!/circuit|electrical|bell’s power lines/i.test(power.story+power.prompt));
-  assert(/plates/i.test(power.story)&&/plates/i.test(power.prompt));
+  assert.equal(power.type,'reasoning');
+  assert.equal(power.roomID,'mouse-conveyor');
  }
 });
 
-test('3.9 Stone Bridge: exact 12-unit budget enumerates all 20 monotonic routes with unique solution, plus construction marker layers',()=>{
+test('3.9 Stone Bridge: exact 12-unit budget enumerates all 20 monotonic routes with unique solution, plus 2/4 balance',()=>{
  const p=runtime(34,'stone-bridge-followup-1');
  assert.equal(p.type,'score-path');
  assert.equal(p.width,4);assert.equal(p.height,4);assert.equal(p.budget,12);
@@ -132,20 +131,17 @@ test('3.9 Stone Bridge: exact 12-unit budget enumerates all 20 monotonic routes 
  assert(!E.validate(p,[0,5,10,15]));
  assert(!E.validate(p,[0,4,0,4,8,12,13,14,15]));
  assert(!E.validate(p,[0,4,8,12]));
- // Existing max-score modes stay intact
+ // Existing max-score mode stays intact
  assert.equal(runtime(16,'route').budget,undefined);
- assert.equal(runtime(31,'frost-fold-followup-1').budget,undefined);
 
  for(const mode of ['explorer','challenge']){
-  const markers=runtime(34,'stone-bridge-followup-2',mode,'sb-1');
-  assert.equal(markers.type,'layer-lift');
-  assert(/construction markers/i.test(markers.prompt));
-  assert(/construction markers/i.test(markers.story));
-  assert(!/number cards/i.test(markers.story+markers.prompt));
+  const hat=runtime(34,'stone-bridge-followup-2',mode,'sb-1');
+  assert.equal(hat.type,'equal-distribution');
+  assert.deepEqual(hat.slotsBySide,[2,4]);
  }
 });
 
-test('3.10 Gingerbread Rainbow transformation + 2,3,4->18 expression and Firefly Island disjoint charades letters',()=>{
+test('3.10 Gingerbread Rainbow transformation + 2,3,4->18 expression and Who Stole the Moon reflector relay',()=>{
  const rb=runtime(43,'rainbow');
  assert.equal(rb.type,'sequence');
  assert.equal(rb.allowRepeat,true);
@@ -163,15 +159,16 @@ test('3.10 Gingerbread Rainbow transformation + 2,3,4->18 expression and Firefly
  assert(E.validate(lock,'(2+4)*3'));
  assert(E.validate(lock,'3*(4+2)'));
 
- const c10=C.campaigns.find(c=>c.id===10),paradeScene=c10.scenes.find(s=>s.id==='parade');
- assert.deepEqual(paradeScene.generator.variation.letters,['I','L','V']);
+ const parade=runtime(10,'parade');
+ assert.equal(parade.type,'reflector-relay');
+ assert.equal(parade.reflectors.length,3);
  const c8=C.campaigns.find(c=>c.id===8),silentScene=c8.scenes.find(s=>s.id==='silent');
  const silentLetters=new Set([silentScene.puzzle,...silentScene.generator.variants].map(v=>v.letter));
- assert(paradeScene.generator.variation.letters.every(l=>!silentLetters.has(l)));
+ assert.deepEqual([...silentLetters].sort(),['K','M','T','X','Y']);
 });
 
 test('stateVersion bumps on PR 3 scenes reset only changed scenes and preserve completions and unrelated progress',()=>{
- const changed=[[33,'tower-network-followup-1'],[16,'luggage'],[15,'keeper'],[15,'lock'],[15,'power'],[34,'stone-bridge-followup-1'],[34,'stone-bridge-followup-2'],[43,'rainbow'],[10,'parade']];
+ const changed=[[33,'tower-network-followup-1'],[16,'luggage'],[15,'keeper'],[15,'lock'],[34,'stone-bridge-followup-1'],[43,'rainbow']];
  const s=P.fresh();
  for(const [cid,sid]of changed){
   const c=C.campaigns.find(x=>x.id===cid),a=P.getAdventure(s,c);

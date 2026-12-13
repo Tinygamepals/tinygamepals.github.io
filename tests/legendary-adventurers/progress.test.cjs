@@ -14,9 +14,8 @@ test('active records normalize without obsolete state, mutation or lost earned c
  source.adventures[14]={version:1,seed:'retired-14',completedScenes:['trays'],puzzles:{}};
  source.adventures[999]={version:1,seed:'retired',completedScenes:['old'],puzzles:{}};
  const before=structuredClone(source),normalized=P.normalize(source);
- assert.deepEqual(source,before);assert.equal(Object.keys(normalized.adventures).length,30);assert.equal(C.visibleCampaigns.reduce((n,c)=>n+c.scenes.length,0),169);
+ assert.deepEqual(source,before);assert.equal(Object.keys(normalized.adventures).length,30);assert.equal(C.visibleCampaigns.reduce((n,c)=>n+c.scenes.length,0),173);
  for(const c of C.visibleCampaigns){const expected=structuredClone(source.adventures[c.id]);delete expected.obsoleteMetadata;expected.puzzles={};assert.deepEqual(normalized.adventures[c.id],expected);}
-
  assert.deepEqual(P.normalize(normalized),normalized);
  const storage=memory();for(const id of ['p1','p2','p3']){P.save(id,normalized,storage);assert.deepEqual(P.load(id,storage).state,normalized);assert.deepEqual(T.validate(JSON.stringify(T.pack(P.load(id,storage).state,id))),normalized);}
 });

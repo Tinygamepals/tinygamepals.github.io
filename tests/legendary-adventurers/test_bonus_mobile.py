@@ -9,7 +9,7 @@ from browser_runtime import BrowserRuntime
 
 ROOT = Path(__file__).resolve().parents[2]
 PLANS=json.loads((ROOT/'tests/legendary-adventurers/solution-actions.json').read_text())
-ACTIONS = {'rune-floor':['cell-0'], 'ghost-mirror':['tool-A','cell-0'], 'lava-crossing':['down'], 'robot-rescue':['left'], 'carpet-clues':['pick-leaf'], 'sky-castle':['cell-0'], 'goblin-market':['trade-0'], 'dragon-scale':['plus'], 'carnival-parade':['pick-Cat'], 'color-cauldron':['tool-blue','cell-0'], 'star-chart':['cell-0'], 'clock-portal':['time-60'], 'frost-fold':['cell-0'], 'ghost-swap':['pick-Bat'], 'tower-network':['node-0'], 'stone-bridge':['stone-0'], 'patrol-clock':['station-B'], 'temple-blocks':['cube-plus'], 'creature-gates':['creature-0'], 'dragon-trade':['trade-0'], 'crystal-reactor':['crystal-0'], 'rune-security':['cell-1'], 'map-forgery':['map-A'], 'kingdom-split':['cell-0']}
+ACTIONS = {'rune-floor':['cell-0'], 'ghost-mirror':['tool-A','cell-0'], 'lava-crossing':['down'], 'robot-rescue':['left'], 'carpet-clues':['pick-leaf'], 'sky-castle':['cell-0'], 'goblin-market':['trade-0'], 'dragon-scale':['plus'], 'carnival-parade':['pick-Cat'], 'color-cauldron':['tool-blue','cell-0'], 'star-chart':['cell-0'], 'clock-portal':['time-60'], 'frost-fold':['cell-0'], 'ghost-swap':['pick-Bat'], 'tower-network':['node-0'], 'stone-bridge':['stone-0'], 'patrol-clock':['station-B'], 'temple-blocks':['cube-plus'], 'creature-gates':['creature-0'], 'dragon-trade':['trade-0'], 'crystal-reactor':['crystal-0'], 'rune-security':['cell-1'], 'map-forgery':['map-A'], 'kingdom-split':['cell-0'], 'backward-robot':['left'], 'mouse-conveyor':['station-D'], 'moon-maps':['map-A'], 'moth-garden':['node-0'], 'frozen-postal-map':['cell-5'], 'bridge-support':['cube-plus'], 'garden-partition':['cell-0']}
 
 def settle_layout(page):
     page.evaluate('()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)))')
@@ -58,7 +58,9 @@ class BonusMobileTests(unittest.TestCase):
             self.page.locator('#cubeTotal').fill('14');return
         if room=='dragon-scale':
             self.page.locator('#featherAnswer').fill('8');return
-        for action in PLANS[room]:self.page.locator(f'[data-action="{action}"]').tap()
+        for action in PLANS[room]:
+            if action.startswith('total-answer-'):self.page.locator('#cubeTotal').fill(action[13:])
+            else:self.page.locator(f'[data-action="{action}"]').tap()
         if room=='robot-rescue':self.page.locator('#robotLeftTurns').fill(str(PLANS[room].count('left')))
 
     def solve_followup(self,advance=True):

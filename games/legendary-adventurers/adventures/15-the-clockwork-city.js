@@ -1,157 +1,49 @@
 (function(root){'use strict';
 const adventure={
   "id": 15,
-  "title": "The Clockwork City",
-  "subtitle": "Fix the festival, one clever cog at a time.",
+  "version": 2,
+  "title": "The City That Ran Backward",
+  "subtitle": "Fix a city where everything runs in reverse!",
   "icon": "⚙️",
   "color": "#657d85",
   "rating": "Expert 🔥",
   "guide": "Cogsworth the clockwork hedgehog",
-  "ending": "The festival bell rings a happy tune. Cogsworth replaces the city’s hurry-up signs with “There is time to help a friend.”",
+  "ending": "The fountains flow normally. Robots deliver packages. Festival balloons float upward. Cogsworth puts a fresh slice of bread into the toaster. POP! An enormous wedding cake flies out. The mouse quietly slides a sign over the control panel: DO NOT TOUCH. ESPECIALLY IF HUNGRY. THE CITY IS SAVED!",
   "scenes": [
    {
     "id": "parts",
-    "title": "The missing cog delivery",
-    "story": "Cogsworth has a screwdriver for a hat and a picnic fork for a tail. Count the spare parts.",
+    "title": "The Backward Breakfast",
+    "story": "A slice of toast flies off a plate and disappears into a toaster. Cogsworth rushes past you backward. ‘Goodbye! I mean, hello!’ Delivery robots are returning packages to factories, fountains are sucking water upward, and the festival balloons are diving into their boxes. One repair robot still works. It can only turn left!",
     "puzzle": {
-     "type": "number",
-     "prompt": "There are 4 boxes with 6 cogs each, plus 3 extra cogs. How many altogether?",
-     "answer": 27,
-     "dynamicMath": {
-      "kind": "mix",
-      "noun": "cogs",
-      "container": "boxes"
-     }
+     "type": "reasoning",
+     "roomID": "backward-robot"
     },
-    "after": "The repair cart has every part it needs.",
+    "widgetCopy": {
+     "robotInstruction": "Guide the robot to collect the wrench, then reach the control panel. Use Forward and Turn left. Find a shortest program.",
+     "waypointIcon": "🔧",
+     "robotGoalIcon": "⚑"
+    },
+    "hints": [
+     "Collect the wrench before arriving at the control panel.",
+     "Three left turns can turn the robot right."
+    ],
+    "after": "CLICK! The panel opens. A giant lever is stuck in REVERSE. Cogsworth climbs onto it, but it does not move. He puts his screwdriver hat on it too. ‘Perhaps I should have eaten a bigger breakfast.’",
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "15:0",
-      "guide": "Cogsworth the clockwork hedgehog",
-      "instructionSequence": true
-     },
-     "solo": {},
-     "variation": null,
-     "arithmetic": {
-      "kind": "chain",
-      "namespace": "15:parts",
-      "tier": "Expert",
-      "guide": "Cogsworth the clockwork hedgehog"
-     }
+     "fixed": true
     }
    },
    {
-    "id": "power",
-    "title": "The stacked plates",
-    "story": "Overlapping clockwork plates hide a small panel. Lift them in the right order without tugging anything underneath.",
-    "puzzle": {
-     "type": "rotation",
-     "prompt": "Turn each tile to connect IN at the left of tile 1 to OUT at the right of tile 9. Paths must touch on both sides. Tap a tile to rotate it clockwise.",
-     "ports": [
-      [
-       1,
-       2
-      ],
-      [
-       2,
-       3
-      ],
-      [
-       1,
-       2
-      ],
-      [
-       2,
-       3
-      ],
-      [
-       0,
-       2
-      ],
-      [
-       0,
-       1
-      ],
-      [
-       0,
-       1
-      ],
-      [
-       1,
-       3
-      ],
-      [
-       0,
-       3
-      ]
-     ],
-     "initial": [
-      2,
-      1,
-      3,
-      2,
-      1,
-      3,
-      1,
-      2,
-      1
-     ],
-     "answer": [
-      1,
-      0,
-      0,
-      2,
-      1,
-      2,
-      0,
-      0,
-      1
-     ]
-    },
-    "after": "With the stacked plates lifted clear, the clockwork panel underneath opens smoothly.",
-    "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "15:1",
-      "guide": "Cogsworth the clockwork hedgehog",
-      "instructionSequence": true
-     },
-     "solo": {},
-     "variation": {
-      "family": "variety",
-      "kind": "layers",
-      "args": [
-       6,
-       true,
-       {
-        "noun": "plates",
-        "story": "Overlapping patterned plates hide a small clockwork panel. Lift them without tugging anything underneath."
-       }
-      ],
-      "namespace": "15:power",
-      "tier": "Expert",
-      "level": 2
-     },
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "15:power",
-      "tier": "Expert",
-      "guide": "Cogsworth the clockwork hedgehog"
-     }
-    },
-    "stateVersion": 2
-   },
-   {
     "id": "lock",
-    "title": "The workshop counterweight",
-    "story": "The workshop door opens when its lever is balanced. Set the counterweight at the right distance from the pivot.",
+    "title": "The Enormous Lever",
+    "story": "A 6 kg counterweight is holding the lever down. Cogsworth finds a smaller 4 kg weight. Move it to the right place so the lever can balance.",
     "puzzle": {
      "type": "choice",
      "fixed": true,
      "compactChoices": true,
-     "prompt": "At which distance from the pivot will the lever balance?",
+     "prompt": "The 6 kg weight is two spaces left of the pivot. How many spaces to the right should the 4 kg weight be?",
+     "factClues": [
+      "Weight × distance must be equal on both sides of the pivot."
+     ],
      "lever": {
       "left": {
        "kg": 6,
@@ -191,48 +83,124 @@ const adventure={
       "3 units"
      ],
      "activityHints": [
-      "Compare weight × distance on each side of the pivot.",
-      "The left side is 6 × 2. Find the distance where 4 kg gives the same number."
+      "Calculate the left side’s turning effect using weight × distance.",
+      "Find 4 times a number giving the same result."
      ]
     },
-    "after": "The counterweight settles and the workshop door slides open.",
+    "hints": [
+     "Calculate the left side’s turning effect using weight × distance.",
+     "Find 4 times a number giving the same result."
+    ],
+    "after": "CLUNK! The lever moves. A tiny mechanical mouse grabs the control key and jumps onto a moving conveyor belt. ‘Catch that mouse!’ cries Cogsworth.",
     "generator": {
      "fixed": true
     },
     "stateVersion": 2
    },
    {
+    "id": "power",
+    "title": "Catch That Mouse!",
+    "story": "The mouse rides the same conveyor loop again and again. The camera catches him at the Hat Shop after 17 moves. Eight moves earlier he dropped the control key. Where did it fall?",
+    "puzzle": {
+     "type": "reasoning",
+     "roomID": "mouse-conveyor"
+    },
+    "widgetCopy": {
+     "cycleQuestion": "After 17 moves he is at B (Hat Shop). Where did he drop the key 8 moves earlier?"
+    },
+    "hints": [
+     "Work backward eight stops along the repeated route from Hat at move 17.",
+     "Or start with the exact move number when the key fell and trace forward from A (Cheese) at move 0."
+    ],
+    "after": "The key is underneath a toaster. The mouse pops out of it. ‘I only wanted to turn burnt toast back into bread!’ he squeaks. ‘I didn’t mean to reverse the whole city!’ He shows you the gear control.",
+    "generator": {
+     "fixed": true
+    }
+   },
+   {
+    "id": "reverse-gears",
+    "title": "The Gear That Goes the Wrong Way",
+    "story": "The mouse explains that Gear C must turn exactly six times clockwise to put the city back into forward mode. Cogsworth can turn only Gear A. He needs you to work out how far to turn it.",
+    "puzzle": {
+     "type": "gear-train",
+     "fixed": true,
+     "questionMode": "inverse",
+     "prompt": "How many full turns must you give Gear A, and in which direction?",
+     "gears": [
+      {
+       "id": "A",
+       "label": "Gear A",
+       "shortLabel": "A",
+       "teeth": 12
+      },
+      {
+       "id": "B",
+       "label": "Gear B",
+       "shortLabel": "B",
+       "teeth": 12
+      },
+      {
+       "id": "C",
+       "label": "Gear C",
+       "shortLabel": "C",
+       "teeth": 8
+      }
+     ],
+     "driverIndex": 0,
+     "targetIndex": 2,
+     "targetTurns": 6,
+     "targetDirection": "clockwise",
+     "factClues": [
+      "Teeth: Gear A has 12, Gear B has 12, Gear C has 8.",
+      "Target: Gear C must make 6 full clockwise turns.",
+      "Meshed neighbors move the same number of teeth and turn opposite ways."
+     ],
+     "activityHints": [
+      "The same number of teeth pass every mesh.",
+      "Neighboring gears turn opposite ways."
+     ]
+    },
+    "hints": [
+     "The same number of teeth pass every mesh.",
+     "Neighboring gears turn opposite ways."
+    ],
+    "after": "The gears click into place. The control-room door lights up. Three little warning lamps tell you which switches the mouse left on.",
+    "generator": {
+     "fixed": true
+    }
+   },
+   {
     "id": "keeper",
-    "title": "The switch panel",
-    "story": "Three switches, A, B and C, control the workshop lamps. Use the lamp clues to diagnose which switches are on.",
+    "title": "The Secret Control Room",
+    "story": "Cogsworth finds a note explaining the three warning lamps. ‘The lamps remember the old settings,’ he says. ‘We need to work out which switches were on.’",
     "puzzle": {
      "type": "logic",
      "fixed": true,
-     "prompt": "Set switches A, B and C to match the three fixed lamp clues.",
+     "prompt": "Which switches were on?",
      "factClues": [
-      "The Green lamp is on exactly when both A and B are on.",
-      "The Amber lamp is on when B or C (or both) is on.",
+      "The Green lamp is on exactly when A AND B are on.",
+      "The Amber lamp is on when B OR C (or both) is on.",
       "The Red lamp is on exactly when C is on."
      ],
-     "visualCardsAria": "Lamp clues: Green on, Amber on, Red off",
+     "visualCardsAria": "Recorded lights: Green ON, Amber ON, Red OFF",
      "visualCards": [
       {
        "icon": "🟢",
        "label": "Green lamp",
-       "value": "On"
+       "value": "ON"
       },
       {
        "icon": "🟠",
        "label": "Amber lamp",
-       "value": "On"
+       "value": "ON"
       },
       {
        "icon": "🔴",
        "label": "Red lamp",
-       "value": "Off"
+       "value": "OFF"
       }
      ],
-     "toggleGroupLabel": "Workshop switches",
+     "toggleGroupLabel": "Control-room switches",
      "toggleOptions": [
       {
        "id": "A",
@@ -252,11 +220,15 @@ const adventure={
       "B"
      ],
      "activityHints": [
-      "Begin with the Red lamp: it tells you about switch C.",
-      "Green on means A and B are both on. Check that Amber agrees."
+      "Start with the red light: it tells you about switch C.",
+      "Green requires two switches to be on together."
      ]
     },
-    "after": "The panel hums. You found the right switch settings.",
+    "hints": [
+     "Start with the red light: it tells you about switch C.",
+     "Green requires two switches to be on together."
+    ],
+    "after": "The door slides open. Inside, six city machines are still stuck in reverse. Cogsworth uncovers four linked switches. ‘This is where everything went wrong!’",
     "generator": {
      "fixed": true
     },
@@ -264,51 +236,76 @@ const adventure={
    },
    {
     "id": "festival",
-    "title": "A festival for every speed",
-    "story": "Celebrate slowly enough for the smallest clockwork mouse to join.",
+    "title": "The Great Forward Button",
+    "story": "The toaster, fountains, robot workshop, clock tower, balloons and festival gate all have indicator lights. Every light must be on to return the city to normal. Each switch flips several lights at once.",
     "puzzle": {
-     "type": "physical",
-     "prompt": "Make a celebration together. Small gestures, drawings, and solo pretend friends all count.",
-     "tasks": [
-      "Act or describe a slow, friendly robot.",
-      "Make a gentle pretend bell sound or a silent bell gesture.",
-      "Invent a way the smallest robot can join the festival."
+     "type": "linked-switches",
+     "fixed": true,
+     "requireCheck": true,
+     "lightsLabel": "City machine indicator lights",
+     "prompt": "Flip the linked switches until all six indicator lights are on, then check your answer.",
+     "initial": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      false
+     ],
+     "target": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "switches": [
+      {
+       "id": "A",
+       "affects": [
+        0,
+        1
+       ]
+      },
+      {
+       "id": "B",
+       "affects": [
+        1,
+        2,
+        4
+       ]
+      },
+      {
+       "id": "C",
+       "affects": [
+        2,
+        3
+       ]
+      },
+      {
+       "id": "D",
+       "affects": [
+        3,
+        4,
+        5
+       ]
+      }
+     ],
+     "closedText": "Some city machines are still in reverse — all six lights must be ON.",
+     "openText": "All six city machine lights glow!",
+     "activityHints": [
+      "Light 6 can only be flipped by Switch D.",
+      "Light 1 can only be flipped by Switch A."
      ]
     },
-    "after": "Cogsworth starts the everyone-is-welcome festival.",
+    "hints": [
+     "Light 6 can only be flipped by Switch D.",
+     "Light 1 can only be flipped by Switch A."
+    ],
+    "after": "All six lights glow. Cogsworth presses the Great Forward Button. The city shudders, stops, then starts moving normally!",
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "15:4",
-      "guide": "Cogsworth the clockwork hedgehog",
-      "instructionSequence": true
-     },
-     "solo": {
-      "namespace": "15:festival",
-      "kind": "poses",
-      "pool": [
-       "robot",
-       "robot-wave",
-       "robot-freeze",
-       "robot-button"
-      ]
-     },
-     "variation": {
-      "family": "variety",
-      "kind": "balance",
-      "pose": "airplane",
-      "onlyPoses": true,
-      "namespace": "15:festival",
-      "tier": "Expert",
-      "level": 2
-     },
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "15:festival",
-      "tier": "Expert",
-      "guide": "Cogsworth the clockwork hedgehog"
-     }
+     "fixed": true
     }
    }
   ]

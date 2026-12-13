@@ -7,7 +7,7 @@ const adventure={
   "subtitle": "Save a town from the stickiest rainstorm ever!",
   "icon": "🍁",
   "color": "#b86826",
-  "rating": "Adventurer",
+  "rating": "Expert 🔥",
   "guide": "Lily",
   "attribution": "Inspired by an original story by Shirley Qi.",
   "ending": "Ordinary rain washes away the last syrup, and everyone can move again. The inventor gives Lily a giant plate of pancakes. “Fixed forever!” he announces, pressing one last button.\n\nPOOF! Powdered sugar falls from the clouds. The inventor quietly puts his screwdriver away. Lily laughs. “At least this rain isn’t sticky!” THE STICKY TOWN IS SAVED!",
@@ -127,6 +127,7 @@ const adventure={
      "Find the group of battery packs whose cells add up to exactly 40."
     ],
     "puzzle": {
+     // Expert exact-total selection requires counting visual cells before searching combinations.
      "type": "subset-sum",
      "target": 40,
      "prompt": "Select the battery packs that provide exactly 40 units of energy.",

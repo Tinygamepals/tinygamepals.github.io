@@ -3,6 +3,8 @@
 const clone=x=>structuredClone(x),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const opposite=d=>d==='clockwise'?'counterclockwise':'clockwise';
 
+// Difficulty is authored according to PRODUCT_GUIDANCE.md; both gear counts share this engine.
+// Integer full turns are mandatory even when the tooth ratio is not an integer.
 function definition(p){
  if(!p||p.type!=='gear-train'||!Array.isArray(p.gears)||p.gears.length<2||p.gears.length>5)throw Error('Invalid gear train');
  if(p.gears.some(g=>!g.id||!g.label||!Number.isInteger(g.teeth)||g.teeth<4||g.teeth>40))throw Error('Invalid gear teeth');

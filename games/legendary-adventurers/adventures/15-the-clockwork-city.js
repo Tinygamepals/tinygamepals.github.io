@@ -6,7 +6,7 @@ const adventure={
   "subtitle": "Fix a city where everything runs in reverse!",
   "icon": "⚙️",
   "color": "#657d85",
-  "rating": "Expert 🔥",
+  "rating": "Legendary 🔥🔥",
   "guide": "Cogsworth the clockwork hedgehog",
   "ending": "The fountains flow normally. Robots deliver packages. Festival balloons float upward. Cogsworth puts a fresh slice of bread into the toaster. POP! An enormous wedding cake flies out. The mouse quietly slides a sign over the control panel: DO NOT TOUCH. ESPECIALLY IF HUNGRY. THE CITY IS SAVED!",
   "scenes": [
@@ -122,6 +122,7 @@ const adventure={
     "title": "The Gear That Goes the Wrong Way",
     "story": "The mouse explains that Gear C must turn exactly six times clockwise to put the city back into forward mode. Cogsworth can turn only Gear A. He needs you to work out how far to turn it.",
     "puzzle": {
+     // Legendary gear trains require direction reasoning across three meshed gears.
      "type": "gear-train",
      "fixed": true,
      "questionMode": "inverse",

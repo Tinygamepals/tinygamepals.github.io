@@ -10,13 +10,13 @@ const adventure={
   "rating": "Expert 🔥",
   "guide": "Tara",
   "attribution": "Inspired by an original story by Shirley Qi.",
-  "ending": "Ordinary rain washes away the last syrup. The grateful citizens build giant vacuum cleaners to protect Candy Crush Salad from future syrup storms. From that day on, they call Tara the Maple Syrup Hero!\n\nThe mayor proudly keeps his ridiculous syrup hairstyle until the rain washes it off. Tara laughs, puts her lucky charm back in her bag, and heads home to tell her father about her adventure.",
+  "ending": "Ordinary rain washes away the last syrup, and everyone can move again. The grateful citizens build giant vacuum cleaners to protect Candy Crush Salad from future syrup storms. The inventor gives Tara a giant plate of pancakes.\n\n“Fixed forever!” he announces, pressing one last button.\n\nPOOF! Powdered sugar falls from the clouds. The inventor quietly puts his screwdriver away. Tara laughs. “At least this rain isn’t sticky!”\n\nTHE MAPLE SYRUP HERO!",
   "scenes": [
    {
     "id": "syrup-flour",
     "title": "The Stickiest Place on Earth",
-    "story": "Above the clouds lived Tara, a clever young girl. Her father told her about Candy Crush Salad, a mysterious world made mostly of maple syrup. Tara packed her bag, map and lucky charm and set off.\n\nThe citizens welcomed her. SPLAT! Syrup landed on her nose. Candy houses began to float away, and her shoes stuck fast. Tara blew magic powder from her lucky charm to send her father a cloud message. He sent a quart of magical liquid and a recipe for magic flour.",
-    "after": "POP! Tara’s shoes come free. Her father’s cloud message points her toward a rescue cart and a powerful vacuum cleaner.",
+    "story": "Tara arrives in Candy Crush Salad, a mysterious world where almost everything is made from maple syrup. Suddenly, a sticky drop lands on her nose. It's raining maple syrup!\n\nThe mailman is stuck to a mailbox, the baker to his door, and a dog halfway through chasing its tail.\n\nNow Tara’s shoes are stuck too! A magic flour recipe might help her break free.",
+    "after": "POP! Tara’s shoes come free. She discovers a little rescue cart beside the bakery.",
     "hints": [
      "Find two numbers whose sum is 8 and whose difference is 2.",
      "Once you know Moon and Star, work out Sun, then add Moon + Moon + Star + Sun."
@@ -59,8 +59,8 @@ const adventure={
    {
     "id": "syrup-cart",
     "title": "The Sticky Rescue Cart",
-    "story": "Tara sprinkles magic flour around four trapped citizens. They can move again, but the streets are still too sticky to cross on foot. A remote-controlled rescue cart must carry them and the barrel of magic flour to safety.",
-    "after": "Everyone and the flour barrel reach the dry platform safely. “My pancakes are getting cold!” cries the baker. Tara laughs. “Your whole town is becoming a pancake!”\n\nThe mayor points toward the vacuum cleaner her father sent to the workshop.",
+    "story": "Tara sprinkles magic flour around four trapped townspeople. They can move again, and she also needs to transport a barrel of magic flour, but the streets are still too sticky to cross on foot. A remote-controlled rescue cart can carry them across.",
+    "after": "Everyone and the magic flour barrel reach the dry platform safely. “My pancakes are getting cold!” cries the baker. Tara looks around. “I think your entire town is becoming a pancake.”\n\nThe mayor points toward a giant vacuum in the workshop.",
     "hints": [
      "The cart carries at most 2 passengers or objects and at most 300 lbs per trip, and it can return empty.",
      "Try pairing a heavier passenger with a lighter one so no load goes over 300 lbs, and see if anything must ride alone."
@@ -120,8 +120,8 @@ const adventure={
    {
     "id": "syrup-energy",
     "title": "The Super Syrup Sucker 3000",
-    "story": "Tara finds an enormous vacuum with a long hose, six battery packs and a label: SUPER SYRUP SUCKER 3000. She pours her magical liquid onto the syrup. The vacuum needs exactly 40 units of energy to start.",
-    "after": "VRRRRRR! Suddenly the vacuum stops. A giant lump of syrup has clogged it! Tara has a clever idea: reverse the vacuum.\n\nSPLAT! The lump lands on the mayor’s head, giving him a ridiculous maple syrup hairstyle. Everyone bursts out laughing. The vacuum works again, but its tank is now full.",
+    "story": "Inside the workshop is an enormous vacuum with a long hose, six battery packs and a label: SUPER SYRUP SUCKER 3000. It needs exactly 40 units of energy.",
+    "after": "VRRRRRR! The vacuum sucks up syrup, a sock and three pancakes. Suddenly, it stops working. A giant lump of syrup has clogged it!\n\nTara reverses the vacuum. SPLAT! The sticky lump lands on the mayor’s head, giving him a ridiculous maple syrup hairstyle. Everyone bursts into laughter.\n\nThe vacuum works again, but the syrup tank is now full.",
     "hints": [
      "Count the cells in each battery pack by multiplying rows times columns.",
      "Find the group of battery packs whose cells add up to exactly 40."
@@ -185,7 +185,7 @@ const adventure={
     "id": "syrup-barrels",
     "title": "The Great Syrup Traffic Jam",
     "story": "The vacuum cannot collect more syrup until its tank is emptied.\n\nThere are three barrels — Barrel A is full, Barrel C already holds one liter, and the town’s syrup-recycling machine needs exactly two liters in each barrel.",
-    "after": "The barrels are ready, and Tara vacuums up the remaining syrup. Everyone cheers. SPLAT! Another sticky drop lands on her nose.\n\nTara realizes that rescuing the citizens is not enough. She must stop the syrup rain.",
+    "after": "The barrels are ready, and Tara clears the remaining streets. Everyone cheers. SPLAT! A fresh blob of syrup lands on Tara’s nose.\n\nTara realizes that clearing the streets is not enough. They must stop the syrup rain.",
     "hints": [
      "The total amount of syrup stays the same. Think about how much space is left in each barrel.",
      "Try filling Barrel B from Barrel A first."
@@ -223,7 +223,7 @@ const adventure={
    {
     "id": "syrup-investigation",
     "title": "Mystery Above the Clouds",
-    "story": "Tara follows the syrup rain to a floating weather workshop. An inventor has connected a rain machine to his enormous breakfast machine. Something has gone very wrong!",
+    "story": "Tara follows the falling syrup to a floating weather workshop. An inventor has connected a rain machine to his enormous breakfast machine. Something has gone very wrong!",
     "after": "“The pipes are mixed up!” says Tara. The inventor looks at his breakfast plate. “That explains why my pancakes are swimming.” Tara opens the machine’s repair panel.",
     "hints": [
      "Compare the two manuals with the pipe diagram.",

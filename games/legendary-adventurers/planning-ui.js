@@ -6,6 +6,9 @@ function render(p,box,api){if(!['crossing','equal-distribution','reflector-relay
 if(p.type==='crossing')crossing(p,box,api,s,apply);else if(p.type==='equal-distribution')distribution(p,box,api,s,apply);else if(p.type==='reflector-relay')relay(p,box,api,s,apply);else if(p.type==='periodic-sync')periodic(p,box,api,s,apply);else timetable(p,box,api,s,apply);return true;
 }
 function history(box,s,apply){const undo=button('Undo',()=>apply({kind:'undo'}));undo.disabled=!s.history.length;box.append(undo,button('Reset puzzle',()=>apply({kind:'reset'})));}
+// Crossing template: The Sticky Rescue Cart (The Day It Rained Maple Syrup).
+// Match its compact two-bank layout, passenger cards, active-bank highlight and vehicle icon.
+// Show weights and trip counts only when required; omit redundant vehicle panels and selection summaries.
 function crossing(p,box,api,s,apply){
  const bankNames=p.bankLabels||['Left bank','Right bank'],vLabel=p.vehicleLabel||(p.vehicleKind==='cart'?'Rescue cart':p.vehicleKind==='platform'?'Floating platform':'Ferry'),unit=p.weightUnit||'',vehicleIcon=p.vehicleIcon||(p.vehicleKind==='cart'?'🛒':p.vehicleKind==='platform'?'🛸':'⛵');
  const banks=el('div',undefined,'crossing-banks crossing-banks--compact');
@@ -35,7 +38,6 @@ function crossing(p,box,api,s,apply){
   banks.append(bank);
  }
  box.append(banks);
- // All crossing puzzles share the compact bank layout; show trip counts only for optimization objectives.
  if(p.objective==='fewestLoadedOutboundTrips'){const count=el('p','Trips taken: '+(s.trips||0),'planning-facts crossing-trips');count.setAttribute('role','status');box.append(count);}
  const actionText=p.actionLabel||(s.side===0?'Cross to '+bankNames[1].toLowerCase():'Return to '+bankNames[0].toLowerCase());
  const cross=button(actionText,()=>{const current=api.local().planning,result=P.crossingMove(p,current,current.selected);if(!result.valid){api.feedback(result.reason==='unsupervised'?result.pair.message:result.reason==='empty'?'At least one passenger must ride the platform.':result.reason==='capacity'?'Too many passengers! The '+vLabel.toLowerCase()+' carries at most '+p.maxPassengers+'.':result.reason==='weight'?'That load is too heavy'+(unit?` (max ${p.maxWeight} ${unit})`:'')+'. Try a lighter load.':'Choose passengers from the side where the '+vLabel.toLowerCase()+' is waiting.');return;}const next=P.reduce(p,current,{kind:'cross'});api.local().planning=next;if(P.validate(p,next)){api.check(next);return;}api.feedback('');api.render();if(p.objective==='fewestLoadedOutboundTrips'&&P.crossingGoal(next))api.feedback('Everyone reached the '+bankNames[1].toLowerCase()+', but it can be done in fewer trips. Use Undo or Reset puzzle to try a better plan.');},'primary ui-check');

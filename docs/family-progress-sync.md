@@ -1,85 +1,52 @@
-# Family progress sync — production rollout
+# Family progress sync
 
-## Current release
+## Owner setup
 
-Production sync is **enabled** in `games/legendary-adventurers/cloud-progress-config.js` for the three provisioned permanent profiles. Guest gameplay remains local. The owner reports that offline provisioning, production repository initialization, record verification and upload of the verified ciphertext configuration are complete. This release preserves those envelopes, profile mappings and existing records; it does not initialize or replace them again.
+Run `node scripts/provision_family_sync.cjs` in the current checkout, using Node 22+ in an interactive terminal. Enter a fine-grained token restricted to the private `Tinygamepals/game-progress` repository (Contents read/write), and each existing admin code once. Prompts are masked. Never paste credentials into chat, command arguments or environment variables.
 
-On December 13, 2026, the owner explicitly authorized activation and waived disposable-repository CORS/preflight testing and physical iPhone/iPad verification, including device unlock benchmarking. Those checks were **not performed**, and the waiver is not evidence of browser or physical-device compatibility. Repository/token scope and initial star totals were verified through the owner-operated process, not independently accessed by the assistant.
+The command verifies the private repository, retains existing opaque profile mappings, creates only missing records, reads back all records, reports star totals, and prepares `cloud-progress-config.js` plus its cache version in `index.html`. Publish those changes through the normal GitHub PR/Pages deployment. It never overwrites existing cloud progress. An interrupted initialization can be rerun safely. Existing installations need no provisioning or record initialization.
 
-Automated verification continues to use synthetic credentials, identities and intercepted GitHub Contents responses. Ordinary browser regression tests receive a disabled configuration from their loopback test server; they never load production credential envelopes. The actual production build retains the enabled configuration. Only Legendary Adventurers is integrated. The pinned API version remains `2022-11-28`.
+The older `initialize_family_sync.cjs` entry point remains available for private bundles already produced by earlier releases. It now also preserves valid existing records rather than requiring them to equal an older export. New setup uses the single provisioning command.
 
-## Owner-only prerequisites
+The production rollout was explicitly authorized by the owner, who waived disposable-repository and physical-device verification. Do not repeat provisioning as part of routine releases. The current production configuration and private records are unchanged by this implementation.
 
-1. Create a dedicated **private** `Tinygamepals/game-progress` repository, initialized on `main`. Keep Pages, Actions and executable code off. Do not store other confidential data there.
-2. In the owner's GitHub settings, create a fine-grained PAT scoped **only** to that repository, Contents read/write and the automatically required Metadata permission. Use an appropriate expiration and obtain any required organization approval. Verify scope in settings; never test access by writing to the public game repository.
-3. Keep independent, latest exports from each relevant device. Do not upload these exports, PINs or the token to this public repo, a PR, issue, chat or screenshots. Earlier backup totals are not assumed current.
-4. Explicitly accept the deployment risk: four-digit PIN wrapping is publicly recoverable, particularly because the existing public PIN verifiers enable cheap guessing. Treat the wrapped credential as compromised in the threat model. A private repo is not per-profile authentication and the token can mutate every file/history it permits. If this risk is unacceptable, keep sync disabled or choose a separately approved device-local-token/high-entropy-passphrase approach.
+## Family workflow
 
-## Offline provisioning
+Enter an admin code once for each family identity on a browser. Authentication is remembered independently across browser restarts; switching profiles retains it. Explicit logout removes only the current identity's authentication. Codes are never persisted. Remembered repository credentials are stored in browser localStorage independently of progress exports; use logout on a shared device. This client-side convenience lock is bypassable. Four-digit envelope wrapping is publicly recoverable, so the repository/token must remain private, restricted and expendable. No security controls or scanning exemptions are bypassed.
 
-Run locally with Node 22+ in a real terminal:
+Guests remain local-only and show no sync status.
 
-```
-node scripts/provision_family_sync.cjs
-```
+| Operation | Trigger |
+| --- | --- |
+| Load and merge | Open, authenticate or switch to an authenticated profile |
+| Merge and save | Complete a challenge or manually add earned credit |
+| Replace | Explicit adventure/profile reset, removal of stars or progress import |
+| No cloud request | Puzzle moves, hints, unfinished puzzle reset |
 
-The utility performs no network requests and accepts no token/PIN command-line arguments. It reads the token and existing PINs with hidden input, checks each PIN against the current account registry, and uses fresh salts/IVs with PBKDF2-SHA256 (600,000 iterations) and AES-256-GCM. Canonical authenticated data is the JSON array `[1, credentialVersion, game, opaqueProfileId, owner, repo, branch]`, encoded as UTF-8. Leading-zero PINs remain strings.
+There is one active sync operation per client. Additional journaled completions are processed afterward. A failed operation retains local progress and its journal; the next relevant operation or **Retry** attempts it again. There is no polling, periodic sync, visibility/focus refresh, scheduled retry or background sync timer. Network request deadlines and cross-tab ownership are transport protections, not retry schedules.
 
-Choose normal adventure-version reset semantics or **explicit** preserve-valid-scene-ID recovery. Multiple exports for one person require explicit union consent: reset order cannot be inferred. Review the dry-run current adventure IDs, versions, completed scene IDs, totals and dropped IDs. Explicitly approve an empty profile when appropriate. No puzzle inputs or names enter the cloud records.
+## Merge and reset protection
 
-Output must be a new private directory **outside the repository**. Press Enter at that prompt to use `~/tinygamepals-progress-private`. Files are created with restrictive permissions where supported:
+Compatible completed scene IDs combine across devices. Existing compatible local progress merges automatically without parent review. Profile and adventure epochs fence destructive replacements, so an outdated device cannot resurrect removed credit. Destructive changes require a successful confirmed cloud transaction before changing local progress. Current-format imports explicitly replace progress. Adventure versions retain the existing reset policy.
 
-- `cloud-progress-config.json` and `.js`: ciphertext configuration, still `enabled:false`.
-- Three `<opaque-id>.json` credit-only initial records (setup only).
+Legacy local credit without an observed generation merges only when original-generation compatibility is provable: an initial revision with initial adventure epochs, or the original profile epoch recorded by owner provisioning. Unknown-generation credit remains recoverable locally, is never silently uploaded, and shows a failed sync status. An explicit progress import can deliberately replace it. Establishing a later observation alone does not turn unknown legacy credit into compatible credit.
 
-Initialize them locally with `node scripts/initialize_family_sync.cjs /absolute/path/to/the/private-output-directory`. Re-enter the three PINs at masked prompts; this decrypts the already wrapped token in memory, so no token argument or second plaintext token file is needed. Review the star totals and type `INITIALIZE`. The utility verifies the repository is private and correctly named, preflights all three paths, creates only missing files, and verifies exact contents and star counts by GET. It refuses to overwrite any different existing record. A partial initialization is safe to rerun: matching records are read back, not rewritten. It never writes to the public game repository. The local outputs `verification.json` and `cloud-progress-config.verified.disabled.js` prepare the production configuration with sync still disabled. Do not publish the ciphertext configuration until the remaining rollout gate is complete. Initial cloud state is authoritative; additional pre-cloud credit needs a reviewed import, not an automatic snapshot union.
+Local journals, precloud backups, SHA compare-and-swap conflict handling and generation fencing remain in place. No localStorage operation is described as a multi-record atomic transaction.
 
-## Rollout decision and remaining verification
+## Status
 
-The owner has completed the owner-only setup and explicitly approved production activation in PR #125. The disposable-repository and physical-device checks below were waived for this rollout; they remain useful follow-up checks, not activation prerequisites:
+- **Synced**: latest operation succeeded, no pending credit.
+- **Syncing…**: an operation is active.
+- **Saved locally**: locally saved progress awaits synchronization, including offline play.
+- **Sync failed · Retry**: the operation failed; tap the status or Help's Retry button.
 
-- Real HTTPS CORS/preflight and GET/PUT using a disposable private repo/token on Safari/iOS and Chromium, with any alternate destination confined to a temporary local-only transport build.
-- PIN unlock performance, session expiry, reload, new tabs, switching and logout on the family's physical iPhone/iPad.
+The last successful time appears only in Help.
 
-Production destination validation, token restrictions, PIN/session handling and GitHub scanning/push protection remain unchanged. Never suppress security controls or loosen allowed destinations. If GitHub rejects or revokes the credential, disable sync and retain local play. Keep independent exports and the local provisioning verification report.
+## Maintenance and recovery
 
-The offline provisioner performs no network requests; the initializer is an explicit owner-operated step. Do not repeat provisioning or initialization for this activation. The assistant must not request or receive the real PAT or PINs in chat. Future rotations retain the existing masked local workflow and require a configuration cache-version bump.
+Keep catalog revisions aligned with published adventure versions. Never add names, codes, tokens or puzzle-local state to cloud credit records. Export remains a local progress backup and excludes credentials. Removing a journal or clearing browser data can remove unsynchronized credit; export before recovery. Keep existing backups until recovery is verified.
 
-## Runtime contract
+Revoke a compromised token in GitHub and rerun owner provisioning to rotate credentials without changing profile IDs or cloud records. A credential-version change invalidates remembered credentials. Disable production sync with `enabled:false` and publish through the normal process if needed. Never print configuration envelopes or inspect real family records during automated testing; use intercepted synthetic records.
 
-- Only completion credit is uploaded: schema/game/opaque identity, monotonic catalog compatibility integer, informational revision, profile/adventure generation epochs, adventure versions and scene IDs. No seed, puzzle answers, Undo state, profile names or navigation are sent.
-- Every PUT includes the last file blob SHA. Conflicts re-read and merge completion operations. Ambiguous commits are read back. Routine 404s never create records. Requests pin HTTPS host/repository/path/branch, disable redirects, omit ambient credentials and do not use private raw URLs or proxies.
-- Completions are journaled before their local save and become upload-eligible only after it. Each operation has its own profile-scoped localStorage key, avoiding shared-array lost updates across tabs. A crash between writes is replayed locally. Successful writes acknowledge only the captured operations; newer work remains queued.
-- Cached generation tags allow ordinary offline completion. Credit earned without known cloud epochs stays local and marked for parent review, never silently uploaded. First cloud projection retains one exact local pre-cloud backup under `tinygamepals-sync-v1:<game>:admin:<id>:precloud`.
-- Normal remote credit updates stars without replacing the active board or scrolling. New remote records begin at their first unfinished chapter. Reset generations clear incompatible local work and route to the first unfinished chapter.
-- Shared reset, replacement import and manual credit removal require a successful online transaction. Confirmation captures relevant remote state; intervening changes require a fresh confirmation. Manual additions use the ordinary journal. Local logout is not a reset.
-- Metadata, journals and lease keys use the permanent `admin:<id>` identity, not a temporary profile slot. Guests never upload. Web Locks serialize per-profile transactions when available; the fallback is a renewable ownership lease with repeated ownership checks. Remote SHA comparison remains the cross-device protection. **localStorage is not an atomic multi-record transaction system.** Recoverable journals/backups remain after failures.
-- Decrypted credentials stay in memory and a bounded per-tab session handoff. They never enter localStorage or exports. Switch/logout/version/expiry checks clear credentials; ordinary page reload preserves the per-tab handoff. Leaving cancels requests and late responses cannot mutate another profile.
-- No completion hooks run when projecting cloud credit. Ordinary puzzle saves never enqueue credit or create GitHub commits. Completion pushes debounce and requests are serial. Permanent failures stop automatic retries; transient failures use bounded backoff and respect rate headers.
-
-## Catalog maintenance
-
-Bump `catalogRevision` only for catalog membership/adventure-version changes or incompatible sync semantics. The first updated client migrates by SHA-guarded write: retire removed IDs, filter still-valid IDs for compatible adventures, and start new epochs only for changed adventure versions. Older clients are fenced read-only by newer catalog/schema/adventure versions. Never infer order from hashes, timestamps or star totals. Scene-state versions remain local and do not require cloud resets.
-
-## Recovery, rotation and kill switch
-
-- Export regularly and retain copies outside GitHub; history is not a substitute for an independent backup.
-- Failed projections do not acknowledge operations. Failed local writes retain recoverable journal entries. A stale tab cannot write a new profile's journal; cross-tab metadata changes invalidate its runtime.
-- The first-projection backup can be recovered by the owner locally through the existing export/import review path. Copy it off-device before clearing browser storage. Do not paste its contents into a public issue or chat.
-- For ordinary rotation, run the offline provisioner in rotation mode with the previous ciphertext JSON. It preserves opaque profile paths, increments `credentialVersion`, emits no replacement progress files and keeps cloud disabled in output. Review/deploy replacement envelopes, revoke the old PAT and verify reconnect; pending credit retains its epoch tags.
-- For suspected compromise, revoke first, publish disabled config, recover from trusted backups and reinitialize generations before considering another enablement. Local-only changes made during a disabled-cloud period require owner reconciliation before re-enabling; they must not be silently unioned with an old cloud snapshot.
-- If credentials, policy or scope block rollout, keep the disabled/local release. Do not promise strong confidentiality, adversarial integrity, authentication or availability from PIN wrapping.
-
-### Reviewing unbound local credit
-
-When Help says parent review is needed, export the current profile, review its completed chapters, and—while online—use the existing confirmed import to replace shared credit with that reviewed export if desired. This intentionally creates a new profile generation and fences stale devices. Do not automatically bind unknown-era local credit to today's generation.
-
-A proposed destructive generation is saved locally before its PUT. After an ambiguous timeout or reload, read-back can recognize that generation without issuing another destructive write. Local writes also check shared cached generations, so an older tab cannot attach its old board's answer to another tab's reset generation.
-
-Rotation releases must also bump the configuration asset's cache version in `index.html`. Refresh clients before testing the new PIN unlock; an already-open page cannot read an unpublished replacement envelope.
-
-On first contact, existing local credit absent from the seeded cloud record is retained as **unbound local review credit**, with the original local bytes backed up. It is not uploaded or presented as synced. Previously synced devices instead follow their recorded epochs, so this first-contact safeguard cannot automatically revive credit invalidated by a known reset.
-
-## Implementation verification
-
-Synthetic WebKit/Chromium tests observed a seeded star loading after PIN login, a new star reaching a second device, offline credit surviving reload, stale queued credit disappearing after a remote reset, and a conflicting reset requiring confirmation again. A fresh tab required the same PIN; offline import did not replace shared progress. Phone, iPad portrait/landscape and desktop screenshots were inspected with synthetic profiles. These checks do not verify production credentials, real private-repository preflight/permissions or physical Safari devices; the owner explicitly waived the disposable-repository and physical-device checks for this production rollout.
+## Unfinished challenges
+Only earned progress, chapter checkpoints, adventure seeds and preferences persist. Placement, answers, Undo, hints and countdowns live in memory for the active chapter, survive view refresh/device rotation, and restart when leaving or returning to it. Existing temporary save entries are discarded on load/import/export without losing earned credit. Cloud credit never contains unfinished state. Tests of individual mechanics cover in-session refresh; focused lifecycle tests separately cover real reload and reentry.

@@ -7,7 +7,7 @@ function shape(parent,tag,attrs,text){const n=document.createElementNS(NS,tag);f
 function render(p,box,api){
  if(!['water-sync','linked-switches','railway-switches'].includes(p.type))return false;
  const local=api.local();if(!M.validState(p,local.mechanical))local.mechanical=M.initial(p);const state=local.mechanical;
- const refresh=action=>{local.mechanical=M.reduce(p,local.mechanical,action);api.save();api.render();};
+ const refresh=action=>{local.mechanical=M.reduce(p,local.mechanical,action);api.render();};
  if(p.type==='railway-switches')railway(p,box,api,state,refresh);else if(p.type==='water-sync')water(p,box,api,state,refresh);else switches(p,box,api,state,refresh);
  return true;
 }
@@ -105,12 +105,12 @@ function water(p,box,api,state,refresh){
 function switches(p,box,api,state,refresh){
  const lights=el('div',undefined,'linked-lights');lights.style.setProperty('--light-count',String(p.initial.length));lights.setAttribute('role','group');lights.setAttribute('aria-label','Cupboard lights');(api.solved?p.target:state.lights).forEach((on,i)=>{const bulb=el('div',undefined,'linked-light'+(on?' is-on':''));bulb.dataset.light=String(i);bulb.setAttribute('aria-label','Light '+(i+1)+': '+(on?'on':'off'));const symbol=el('span','💡','bulb-symbol');symbol.setAttribute('aria-hidden','true');bulb.append(el('strong',String(i+1)),symbol,el('span',on?'ON':'OFF','light-label'));lights.append(bulb);});box.append(lights);
  const cupboard=el('div',api.solved?p.openText||'The mechanism is open.':p.closedText||'The mechanism is closed.','mechanical-note mechanical-status');box.append(cupboard);
- const controls=el('div',undefined,'linked-controls');for(const sw of p.switches){const b=button('',()=>{const next=M.reduce(p,localState(),{kind:'switch',id:sw.id});api.local().mechanical=next;api.save();if(M.validate(p,next.lights))api.check(next.lights);else api.render();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)for(const i of sw.affects)document.querySelector('[data-light="'+i+'"]')?.animate([{transform:'scale(.92)'},{transform:'scale(1.05)'},{transform:'scale(1)'}],{duration:280});},'secondary linked-switch');b.dataset.switch=sw.id;b.setAttribute('aria-label','Switch '+sw.id+'. Changes lights '+sw.affects.map(i=>i+1).join(', '));b.append(el('strong','Switch '+sw.id,'switch-label'));const wiring=el('span',undefined,'switch-connections');wiring.setAttribute('aria-hidden','true');for(let i=0;i<p.initial.length;i++){const connected=sw.affects.includes(i),mark=el('span',String(i+1)+(connected?' ●':' —'));mark.dataset.connected=String(connected);wiring.append(mark);}b.append(wiring);controls.append(b);}box.append(el('p','Solid marked numbers are connected. Dashed numbers are not. Press a switch again to flip its lights back.','mechanical-note'),controls);history(box,state,refresh);
+ const controls=el('div',undefined,'linked-controls');for(const sw of p.switches){const b=button('',()=>{const next=M.reduce(p,localState(),{kind:'switch',id:sw.id});api.local().mechanical=next;if(M.validate(p,next.lights))api.check(next.lights);else api.render();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)for(const i of sw.affects)document.querySelector('[data-light="'+i+'"]')?.animate([{transform:'scale(.92)'},{transform:'scale(1.05)'},{transform:'scale(1)'}],{duration:280});},'secondary linked-switch');b.dataset.switch=sw.id;b.setAttribute('aria-label','Switch '+sw.id+'. Changes lights '+sw.affects.map(i=>i+1).join(', '));b.append(el('strong','Switch '+sw.id,'switch-label'));const wiring=el('span',undefined,'switch-connections');wiring.setAttribute('aria-hidden','true');for(let i=0;i<p.initial.length;i++){const connected=sw.affects.includes(i),mark=el('span',String(i+1)+(connected?' ●':' —'));mark.dataset.connected=String(connected);wiring.append(mark);}b.append(wiring);controls.append(b);}box.append(el('p','Solid marked numbers are connected. Dashed numbers are not. Press a switch again to flip its lights back.','mechanical-note'),controls);history(box,state,refresh);
  function localState(){return api.local().mechanical;}
 }
 function createCircuits(api){
 const {node,button,svgEl}=root.PuzzleDOM;
-const {$,local,setLocal,arrayValue,save,check,current,isSolved}=api;
+const {$,local,setLocal,arrayValue,check,current,isSolved}=api;
 const renderPlay=api.render,say=api.feedback,E=root.AdventureEngine;
 function render(p,box){
 if(p.networks)return renderNetworkPipes(p,box);
@@ -137,7 +137,7 @@ function renderNetworkPipes(p,box){
   if(blocked.has(i)){const blk=node('div','🧱','tile tile-blocked');blk.setAttribute('aria-label',`Row ${Math.floor(i/w)+1}, column ${i%w+1}: blocked`);grid.append(blk);return;}
   const ports=p.ports[i].map(n=>(n+r)%4),netId=trace?trace.cells[i]:'';
   const stroke=netId==='water'?'#2c86c9':netId==='syrup'?'#c97b22':netId==='mixed'?'#9b4da8':netId?'#157d60':'#3d5a63';
-  const b=button('',()=>{if(p.ports[i].length===4)return;local().pipeUndo=[...history,[...rotations]].slice(-100);rotations[i]=(r+1)%4;local().rotations=rotations;save();renderPlay();$('puzzleControls').querySelector(`button[data-pipe-tile="${i}"]`)?.focus({preventScroll:true});},'tile'+(netId?' pipe-'+netId:''));
+  const b=button('',()=>{if(p.ports[i].length===4)return;local().pipeUndo=[...history,[...rotations]].slice(-100);rotations[i]=(r+1)%4;local().rotations=rotations;renderPlay();$('puzzleControls').querySelector(`button[data-pipe-tile="${i}"]`)?.focus({preventScroll:true});},'tile'+(netId?' pipe-'+netId:''));
   b.dataset.pipeTile=String(i);b.setAttribute('aria-label',`Row ${Math.floor(i/w)+1}, column ${i%w+1}: ${ports.map(n=>directions[n]).join(' and ')}. Rotate clockwise.`);
   const svg=svgEl('svg',{viewBox:'0 0 80 80','aria-hidden':'true'});
   for(const d of ports)svgEl('path',{d:`M40 40 L${[40,80,40,0][d]} ${[0,40,80,40][d]}`,stroke,'stroke-width':11,'stroke-linecap':'round'},svg);
@@ -148,8 +148,8 @@ function renderNetworkPipes(p,box){
  const legend=node('p',undefined,'pipe-legend');
  for(const net of p.networks)legend.append(node('span',net.legend||(net.exits?`${net.entryLabel} → ${net.exits.map(e=>e.label||net.exitLabel).join(' & ')}`:`${net.entryLabel} → ${net.exitLabel}`),'pipe-legend-item'));
  box.append(frame,legend);
- const undo=button('Undo',()=>{if(!history.length)return;local().rotations=history.at(-1);local().pipeUndo=history.slice(0,-1);save();renderPlay();});undo.disabled=!history.length;
- const reset=button('Reset puzzle',()=>{local().rotations=[...p.initial];local().pipeUndo=[];save();renderPlay();});reset.disabled=!history.length;
+ const undo=button('Undo',()=>{if(!history.length)return;local().rotations=history.at(-1);local().pipeUndo=history.slice(0,-1);renderPlay();});undo.disabled=!history.length;
+ const reset=button('Reset puzzle',()=>{local().rotations=[...p.initial];local().pipeUndo=[];renderPlay();});reset.disabled=!history.length;
  box.append(undo,reset,button(p.checkLabel||'Check the pipes',()=>{const res=E.circuitNetworks(p,rotations);if(res.valid){check(rotations);return;}const msg=p.networkMessages||{};say(res.mixed?(msg.mixed||'The water and maple syrup pipes mixed together! Keep the two paths separate.'):!res.sealed?(msg.leak||'Some pipe openings are leaking. Make sure every opening connects cleanly.'):!res.allCovered?(msg.uncovered||'Connect every pipe tile into the water or maple syrup network with no unused loops.'):(p.networkHint||'Check that Water reaches Rain and Syrup reaches Pancakes with no leaks.'));},'primary'));
 }
 return {render};

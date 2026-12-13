@@ -167,8 +167,8 @@ test('stateVersion bumps on replaced PR 2 scenes reset only those scenes while p
  for(const [cid,sid]of[[5,'diary'],[5,'silent-cookie'],[19,'rune-floor-followup-2'],[27,'carnival-parade-followup-1'],[11,'packing'],[18,'square']]){
   const c=C.campaigns.find(x=>x.id===cid),sc=c.scenes.find(x=>x.id===sid);
   assert(next.adventures[cid].completedScenes.includes(sid));
-  assert.deepEqual(next.adventures[cid].puzzles[sid],{stateVersion:sc.stateVersion});
+  assert.deepEqual(next.adventures[cid].puzzles,{});
   const untouched=c.scenes.find(x=>!['diary','silent-cookie','rune-floor-followup-2','carnival-parade-followup-1','carnival-parade-followup-2','stamps','packing','cocoa','snacks','square','circuit'].includes(x.id));
-  assert.equal(next.adventures[cid].puzzles[untouched.id].text,'keep-me');
+  assert.deepEqual(next.adventures[cid].puzzles,{});
  }
 });

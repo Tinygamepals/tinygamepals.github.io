@@ -63,7 +63,7 @@ function renderNew(p,box,api,state,refresh){
  }
  if(p.type==='word-detective'){
   const clues=el('div',undefined,'word-clues');for(const c of p.clues){const card=el('article',undefined,'liar-claim');card.append(el('strong',c.guess.toUpperCase()),el('p',c.exact+' correct letter'+(c.exact===1?'':'s')+' in the right spot'),el('p',c.misplaced+' correct letter'+(c.misplaced===1?'':'s')+' in a different spot'));clues.append(card);}
-  const form=el('form',undefined,'answer-form'),label=el('label','Your three-letter word'),input=root.PuzzleControls.input();input.id='wordAnswer';label.htmlFor=input.id;input.maxLength=3;input.autocomplete='off';input.autocapitalize='none';input.spellcheck=false;input.value=state.word||'';input.addEventListener('input',()=>{state.word=input.value;api.save();});const submit=el('button','Check word','primary');submit.type='submit';form.append(label,input,submit);form.addEventListener('submit',e=>{e.preventDefault();api.check(input.value);});box.append(clues,form);return true;
+  const form=el('form',undefined,'answer-form'),label=el('label','Your three-letter word'),input=root.PuzzleControls.input();input.id='wordAnswer';label.htmlFor=input.id;input.maxLength=3;input.autocomplete='off';input.autocapitalize='none';input.spellcheck=false;input.value=state.word||'';input.addEventListener('input',()=>{state.word=input.value;});const submit=el('button','Check word','primary');submit.type='submit';form.append(label,input,submit);form.addEventListener('submit',e=>{e.preventDefault();api.check(input.value);});box.append(clues,form);return true;
  }
  return false;
 }
@@ -71,7 +71,7 @@ function render(p,box,api){
  box.classList.add('variety-controls');
  const local=api.local();if(local.varietyVersion!==p.varietyVersion){local.varietyVersion=p.varietyVersion;local.varietyState={};}
  if(!local.varietyState||typeof local.varietyState!=='object'||Array.isArray(local.varietyState))local.varietyState={};
- const state=local.varietyState,refresh=()=>{api.save();api.render();};
+ const state=local.varietyState,refresh=()=>{api.render();};
  if(renderNew(p,box,api,state,refresh))return;
  if(p.type==='date-sort'){
   const order=Array.isArray(state.order)?state.order.filter((id,i,a)=>p.cards.some(c=>c.id===id)&&a.indexOf(id)===i):[],cards=el('div',undefined,'date-cards');
@@ -127,7 +127,7 @@ function render(p,box,api){
 }
 function createSpatial(api){
 const {node,button,svgEl}=root.PuzzleDOM;
-const {local,setLocal,arrayValue,save,check,isSolved}=api;
+const {local,setLocal,arrayValue,check,isSolved}=api;
 const renderPlay=api.render,say=api.feedback;
 const TRAIL_STYLES={
  paper:{color:'#1b8a5a',off:0,label:'Paper'},
@@ -136,7 +136,7 @@ const TRAIL_STYLES={
 };
 function renderSubsetSum(p,box){
  const validIds=p.items.map(x=>x.id),selected=Array.isArray(local().subset)?local().subset.filter((x,i,a)=>validIds.includes(x)&&a.indexOf(x)===i):[],history=Array.isArray(local().subsetUndo)?local().subsetUndo:[];
- const commit=next=>{local().subsetUndo=[...history,[...selected]].slice(-50);local().subset=next;save();renderPlay();};
+ const commit=next=>{local().subsetUndo=[...history,[...selected]].slice(-50);local().subset=next;renderPlay();};
  const maxCols=Math.max(...p.items.map(x=>x.cols)),maxRows=Math.max(...p.items.map(x=>x.rows));
  const grid=node('div',undefined,'battery-grid');grid.setAttribute('role','group');grid.setAttribute('aria-label','Battery packs');
  grid.style.setProperty('--battery-max-cols',String(maxCols));grid.style.setProperty('--battery-max-rows',String(maxRows));
@@ -150,8 +150,8 @@ function renderSubsetSum(p,box){
   for(let k=0;k<item.rows*item.cols;k++)cells.append(node('span','','battery-cell'));
   stage.append(cells);b.append(header,stage);grid.append(b);
  }
- const undo=button('Undo',()=>{if(!history.length)return;local().subset=history.at(-1);local().subsetUndo=history.slice(0,-1);save();renderPlay();});undo.disabled=!history.length;
- const reset=button('Reset puzzle',()=>{local().subset=[];local().subsetUndo=[];save();renderPlay();});reset.disabled=!selected.length&&!history.length;
+ const undo=button('Undo',()=>{if(!history.length)return;local().subset=history.at(-1);local().subsetUndo=history.slice(0,-1);renderPlay();});undo.disabled=!history.length;
+ const reset=button('Reset puzzle',()=>{local().subset=[];local().subsetUndo=[];renderPlay();});reset.disabled=!selected.length&&!history.length;
  box.append(grid,node('p',selected.length?'Selected: '+selected.map(id=>p.items.find(x=>x.id===id).label).join(', '):'Tap battery packs to select them.','card-answer'),undo,reset,button('Check answer',()=>check(selected),'primary'));
 }
 function renderGridSelect(p,box){
@@ -192,7 +192,7 @@ function renderGridSelect(p,box){
   box.append(wrap);
   const form=node('form',undefined,'answer-form'),inp=window.PuzzleControls.input({id:'gridCode',mode:'numeric',value:local().gridCode||'',maxLength:4});
   inp.placeholder=p.placeholder||'Enter code';inp.setAttribute('aria-label',p.placeholder||'Enter code');
-  inp.addEventListener('input',()=>{local().gridCode=inp.value;save();});
+  inp.addEventListener('input',()=>{local().gridCode=inp.value;});
   form.append(inp,button('Check answer',()=>{},'primary'));
   form.querySelector('button').type='submit';
   form.addEventListener('submit',e=>{e.preventDefault();check(inp.value);});
@@ -200,7 +200,7 @@ function renderGridSelect(p,box){
   return;
  }
  const picked=Array.isArray(local().gridPick)&&local().gridPick.length===2?local().gridPick:null,history=Array.isArray(local().gridUndo)?local().gridUndo:[];
- const commit=pt=>{local().gridUndo=[...history,picked].slice(-50);local().gridPick=pt;save();renderPlay();};
+ const commit=pt=>{local().gridUndo=[...history,picked].slice(-50);local().gridPick=pt;renderPlay();};
  if(p.compass){const comp=node('p','↑ North (up) · ↓ South (down) · ← West (left) · → East (right)','compass-bar');box.append(comp);}
  if(p.steps&&p.steps.length){const ul=node('ul',undefined,'clues reasoning-facts');for(const st of p.steps)ul.append(node('li',st));box.append(ul);}
  const w=p.width,h=p.height,cellSize=56,W=w*cellSize,H=h*cellSize;
@@ -216,14 +216,14 @@ function renderGridSelect(p,box){
   g.addEventListener('keydown',e=>{if(!isSolved()&&['Enter',' '].includes(e.key)){e.preventDefault();commit([x,y]);}});
  }
  box.append(wrap);
- const undo=button('Undo',()=>{if(!history.length)return;local().gridPick=history.at(-1);local().gridUndo=history.slice(0,-1);save();renderPlay();});undo.disabled=!history.length;
- const reset=button('Reset puzzle',()=>{local().gridPick=null;local().gridUndo=[];save();renderPlay();});reset.disabled=!picked&&!history.length;
+ const undo=button('Undo',()=>{if(!history.length)return;local().gridPick=history.at(-1);local().gridUndo=history.slice(0,-1);renderPlay();});undo.disabled=!history.length;
+ const reset=button('Reset puzzle',()=>{local().gridPick=null;local().gridUndo=[];renderPlay();});reset.disabled=!picked&&!history.length;
  box.append(node('p',picked?`Selected square: column ${picked[0]+1}, row ${picked[1]+1}`:'Tap a square on the map to choose it.','card-answer'),undo,reset,button('Check answer',()=>check(picked||[-1,-1]),'primary'));
 }
 function renderEqualSector(p,box){
  const validCuts=arr=>Array.isArray(arr)?[...new Set(arr.map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<p.directions&&(!p.availableDirections||p.availableDirections.includes(n+1))))]:[];
  const selected=validCuts(local().sectorCuts),history=Array.isArray(local().sectorHistory)?local().sectorHistory.map(validCuts):[];
- const commit=next=>{local().sectorHistory=[...history,[...selected]].slice(-50);local().sectorCuts=next;save();renderPlay();};
+ const commit=next=>{local().sectorHistory=[...history,[...selected]].slice(-50);local().sectorCuts=next;renderPlay();};
  const svg=svgEl('svg',{viewBox:'0 0 260 260',role:'img',class:'sector-cake','aria-label':`Round chocolate cake with ${selected.length} of ${p.cuts} straight cuts selected`});
  svgEl('circle',{cx:130,cy:130,r:108,fill:'#f7e6c9',stroke:'#c79a56','stroke-width':4},svg);
  svgEl('circle',{cx:130,cy:130,r:96,fill:'#6c4129',stroke:'#4a2b19','stroke-width':4},svg);
@@ -246,8 +246,8 @@ function renderEqualSector(p,box){
   svgEl('line',{x1:16+11*Math.cos(rad),y1:16+11*Math.sin(rad),x2:16-11*Math.cos(rad),y2:16-11*Math.sin(rad),stroke:'#175c4f','stroke-width':3,'stroke-linecap':'round'},mini);
   b.append(mini,node('span','Cut '+(i+1)));controls.append(b);
  }
- const undo=button('Undo',()=>{if(!history.length)return;local().sectorCuts=history.at(-1);local().sectorHistory=history.slice(0,-1);save();renderPlay();});undo.disabled=!history.length;
- const reset=button('Reset puzzle',()=>{local().sectorCuts=[];local().sectorHistory=[];save();renderPlay();});reset.disabled=!selected.length&&!history.length;
+ const undo=button('Undo',()=>{if(!history.length)return;local().sectorCuts=history.at(-1);local().sectorHistory=history.slice(0,-1);renderPlay();});undo.disabled=!history.length;
+ const reset=button('Reset puzzle',()=>{local().sectorCuts=[];local().sectorHistory=[];renderPlay();});reset.disabled=!selected.length&&!history.length;
  box.append(svg,status,controls,undo,reset,button('Check answer',()=>check(selected),'primary'));
 }
 function renderGrid(p,box){

@@ -14,7 +14,7 @@ class ImageUI(unittest.TestCase):
         p=self.page;p.locator('[data-image-piece="'+piece+'"]').tap()
         for _ in range((len(allowed)-allowed.index(turn))%len(allowed)):p.locator('[data-image-action="rotate"]').tap()
     def test_transparent_lenses_and_raw_code_reload(self):
-        p=self.page;data=self.open_scene(39,'crystal-reactor-followup-2');p.locator('#imageAnswer').fill('024');p.reload();expect(p.locator('#imageAnswer')).to_have_value('024');p.get_by_role('button',name='Reset puzzle',exact=True).tap()
+        p=self.page;data=self.open_scene(39,'crystal-reactor-followup-2');p.locator('#imageAnswer').fill('024');mobile.refresh_puzzle(p);expect(p.locator('#imageAnswer')).to_have_value('024');p.get_by_role('button',name='Reset puzzle',exact=True).tap()
         for piece in data['pieces']:self.orient(piece['id'],data['initialTurns'][piece['id']]);p.locator('[data-image-action="place"]').tap()
         p.get_by_role('button',name='Undo',exact=True).tap();p.locator('[data-image-action="place"]').tap();p.locator('#imageAnswer').fill('274');p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible();p.locator('#imageAnswer').fill('247');p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).to_be_visible()
     def test_both_fragment_discoveries(self):
@@ -22,14 +22,14 @@ class ImageUI(unittest.TestCase):
         for ident,scene,order,answer in [(7,'pedestal',['D','B','F','E','A','C'],'A')]:
             data=self.open_scene(ident,scene)
             for i,piece in enumerate(order):self.orient(piece,data['initialTurns'][piece],data.get('allowedTurns',(0,1,2,3)));p.locator('[data-image-slot="'+str(i)+'"]').tap()
-            before=p.evaluate("AdventureProgress.snapshot().adventures["+str(ident)+"].puzzles['"+scene+"'].image")
-            p.reload()
-            self.assertEqual(p.evaluate("AdventureProgress.snapshot().adventures["+str(ident)+"].puzzles['"+scene+"'].image"),before)
+            before=p.evaluate("AdventureProgress.challenge().image")
+            mobile.refresh_puzzle(p)
+            self.assertEqual(p.evaluate("AdventureProgress.challenge().image"),before)
             p.locator('[data-image-answer="B"]').tap();p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible();p.locator('[data-image-answer="A"]').tap()
             p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).to_be_visible();self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
     def test_previously_completed_painting_keeps_credit(self):
         p=self.page;self.open_scene(7,'pedestal')
-        p.evaluate("""()=>{const s=AdventureProgress.snapshot(),c=AdventureCatalog.campaigns.find(c=>c.id===7),a=s.adventures[7];a.completedScenes=c.scenes.map(x=>x.id);a.currentScene='pedestal';a.puzzles.pedestal.image.text='B';AdventureProgress.replace(s);}""")
+        p.evaluate("""()=>{const s=AdventureProgress.snapshot(),c=AdventureCatalog.campaigns.find(c=>c.id===7),a=s.adventures[7];a.completedScenes=c.scenes.map(x=>x.id);a.currentScene='pedestal';a.puzzles.pedestal={image:{text:'B'}};AdventureProgress.replace(s);}""")
         p.goto(self.base+'#adventure-7');p.reload()
         expect(p.get_by_text('This chapter was already completed.',exact=True)).to_be_visible()
         self.assertIn('pedestal',p.evaluate('AdventureProgress.snapshot().adventures[7].completedScenes'))

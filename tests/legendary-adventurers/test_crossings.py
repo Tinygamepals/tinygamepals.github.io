@@ -24,7 +24,7 @@ class CrossingUI(unittest.TestCase):
             after_h=p.evaluate("()=>[...document.querySelectorAll('.crossing-bank')].map(e=>Math.round(e.getBoundingClientRect().height))")
             self.assertAlmostEqual(before_h[0],after_h[0],delta=2)
             self.assertAlmostEqual(before_h[1],after_h[1],delta=2)
-            p.reload();expect(p.locator('.crossing-dock')).to_contain_text('right bank');p.get_by_role('button',name='Undo',exact=True).tap();expect(p.locator('.crossing-dock')).to_contain_text('left bank');p.get_by_role('button',name='Reset puzzle',exact=True).tap()
+            mobile.refresh_puzzle(p);expect(p.locator('.crossing-dock')).to_contain_text('right bank');p.get_by_role('button',name='Undo',exact=True).tap();expect(p.locator('.crossing-dock')).to_contain_text('left bank');p.get_by_role('button',name='Reset puzzle',exact=True).tap()
             for load in route:
                 for passenger in load:p.locator('[data-passenger="'+passenger+'"]').tap()
                 p.get_by_role('button',name=action,exact=True).tap()
@@ -32,6 +32,6 @@ class CrossingUI(unittest.TestCase):
     def test_sled_rejects_unequal_loads_without_clearing_work(self):
         p=self.page;self.open_scene(11,'sign')
         for i,n in enumerate([1,2,3,4,5,7]):p.locator('[data-parcel="parcel-'+str(n)+'"]').tap();p.locator('[data-parcel-slot="'+str(i)+'"]').tap()
-        p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible();expect(p.locator('#feedback')).to_contain_text('heavier');p.reload();expect(p.locator('[data-parcel-slot="5"]')).to_contain_text('7');p.get_by_role('button',name='Reset puzzle',exact=True).tap()
+        p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible();expect(p.locator('#feedback')).to_contain_text('heavier');mobile.refresh_puzzle(p);expect(p.locator('[data-parcel-slot="5"]')).to_contain_text('7');p.get_by_role('button',name='Reset puzzle',exact=True).tap()
         for i,n in enumerate([1,3,7,2,4,5]):p.locator('[data-parcel="parcel-'+str(n)+'"]').tap();p.locator('[data-parcel-slot="'+str(i)+'"]').tap()
         p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).to_be_visible();expect(p.locator('#feedback')).to_contain_text('penguin')

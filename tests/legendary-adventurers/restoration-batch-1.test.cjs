@@ -54,7 +54,7 @@ test('versioned resets affect only redesigned adventures; donor IDs are not rema
  }
  assert.equal(normalized.adventures[25],undefined);
  assert.equal(normalized.adventures[43],undefined);
- assert.deepEqual(normalized.adventures[unrelated.id],saved.adventures[unrelated.id]);
+ assert.deepEqual(normalized.adventures[unrelated.id],{...saved.adventures[unrelated.id],puzzles:{}});
  assert.equal(normalized.difficulty,'challenge');
 });
 

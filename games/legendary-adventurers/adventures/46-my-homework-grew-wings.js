@@ -7,7 +7,7 @@ const adventure={
   "subtitle": "Where does homework go when nobody is looking?",
   "icon": "✏️",
   "color": "#5a5b94",
-  "rating": "Adventurer",
+  "rating": "Expert 🔥",
   "guide": "Max",
   "attribution": "Inspired by an original story by Bella Qi.",
   "ending": "MEOW! Max wakes at his desk, surrounded by scattered papers. It was a dream! His cat is using the missing homework as a pillow. Max gently pulls it out, but the cat pulls it back.\n\nThe next morning, Max tells his teacher, “I did my homework. My cat slept on it.” The teacher looks at the little paw print. “Well, at least somebody rested.” THE HOMEWORK MYSTERY IS SOLVED!",
@@ -408,6 +408,7 @@ const adventure={
      "Touching gears turn in opposite directions. Try the preview and watch the reference marks."
     ],
     "puzzle": {
+     // Expert uses a non-integer reduced ratio while the required full turns remain integral.
      "type": "gear-train",
      "gears": [
       {
@@ -418,7 +419,7 @@ const adventure={
       {
        "id": "B",
        "label": "Gear B",
-       "teeth": 4
+       "teeth": 12
       }
      ],
      "driverIndex": 0,

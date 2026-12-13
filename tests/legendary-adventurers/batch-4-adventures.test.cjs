@@ -27,14 +27,14 @@ test('Batch 4 catalog totals, IDs 44-46, chapter counts, attribution and save pr
 
  assert.equal(syrup.title,'The Day It Rained Maple Syrup');
  assert.equal(syrup.icon,'🍁');
- assert.equal(syrup.rating,'Adventurer');
+ assert.equal(syrup.rating,'Expert 🔥');
  assert.equal(syrup.attribution,'Inspired by an original story by Shirley Qi.');
  assert.equal(syrup.scenes.length,6);
 
  assert.equal(hw.title,'My Homework Grew Wings!');
  assert.equal(hw.version,2);
  assert.equal(hw.icon,'✏️');
- assert.equal(hw.rating,'Adventurer');
+ assert.equal(hw.rating,'Expert 🔥');
  assert.equal(hw.attribution,'Inspired by an original story by Bella Qi.');
  assert.equal(hw.scenes.length,6);
 
@@ -480,13 +480,13 @@ test('ID 46 Homework — footprints, fragment assembly, reverse route, gears, de
   assert(!E.validate(p,finishCode));
  });
 
- // Ch 4: Gear train arithmetic (8, 6, 4 teeth; 3 turns CW -> 6 turns CW) and interlocking geometry
+ // Ch 4: Gear train arithmetic (8, 12 teeth; 3 turns CW -> 2 turns CCW) and interlocking geometry
  const gears=hw.scenes[3].puzzle;
- assert.deepEqual(gears.gears.map(g=>g.teeth),[8,4]);
+ assert.deepEqual(gears.gears.map(g=>g.teeth),[8,12]);
  assert.equal(gears.driverTurns,3);
- assert.deepEqual(Gear.expected(gears),{turns:6,direction:'counterclockwise'});
- assert(Gear.validate(gears,{version:1,turns:'6',direction:'counterclockwise',counts:{A:'8',B:'4'},history:[]}));
- assert(!Gear.validate(gears,{version:1,turns:'6',direction:'counterclockwise',history:[]}));
+ assert.deepEqual(Gear.expected(gears),{turns:2,direction:'counterclockwise'});
+ assert(Gear.validate(gears,{version:1,turns:'2',direction:'counterclockwise',counts:{A:'8',B:'12'},history:[]}));
+ assert(!Gear.validate(gears,{version:1,turns:'2',direction:'counterclockwise',history:[]}));
  assert(!Gear.validate(gears,{version:1,turns:'4',direction:'clockwise',history:[]}));
  const geom=Gear.geometry(gears,6.5);
  assert.equal(geom.gears[0].sign,1);

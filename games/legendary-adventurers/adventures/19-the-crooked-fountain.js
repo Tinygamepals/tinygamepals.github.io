@@ -77,11 +77,12 @@ const adventure={
      "Touching gears always turn in opposite directions. Try turning Gear A once with the preview and watch the reference dots."
     ],
     "puzzle": {
+     // Explorer introduces opposite directions without a changing gear ratio.
      "type": "gear-train",
      "fixed": true,
      "gears": [
-      { "id": "A", "label": "Gear A", "teeth": 4 },
-      { "id": "B", "label": "Gear B", "teeth": 8 }
+      { "id": "A", "label": "Gear A", "teeth": 6 },
+      { "id": "B", "label": "Gear B", "teeth": 6 }
      ],
      "driverIndex": 0,
      "targetIndex": 1,

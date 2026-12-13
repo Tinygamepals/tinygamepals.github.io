@@ -154,9 +154,9 @@ class ExpandedRedesignUI(unittest.TestCase):
 
         # 19:rune-floor-followup-1 Toothbrush Pump gear-train + countTeeth
         self.check_viewports(19, 'rune-floor-followup-1')
-        p.locator('[data-gear-teeth="A"]').fill('4')
-        p.locator('[data-gear-teeth="B"]').fill('8')
-        p.locator('#gearTurns').fill('1')
+        p.locator('[data-gear-teeth="A"]').fill('6')
+        p.locator('[data-gear-teeth="B"]').fill('6')
+        p.locator('#gearTurns').fill('2')
         p.locator('[data-gear-direction="counterclockwise"]').tap()
         p.get_by_role('button', name='Check answer', exact=True).tap()
         expect(p.locator('#next')).to_be_visible()

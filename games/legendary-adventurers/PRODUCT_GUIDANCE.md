@@ -16,6 +16,9 @@ Fun and curiosity first, then story/puzzle quality, usability, simplicity and ma
 
 - Fold/unfold uses two perpendicular folds; board sizes and punch counts by tier are authoritative in [`board-registry.js`](board-registry.js). Preserve compact sheets and validate exact reflected hole sets.
 
+- Exact-total selection difficulty: Explorer uses four numeric items, exactly two selected; Adventurer uses six numeric items, exactly three selected; Expert uses six visual items whose values must be calculated, with an exact total; Legendary uses six visual items, an exact total and multiple explicit selection constraints. Accept every valid combination. See the two canonical selection templates in UI_DESIGN_SPEC.md.
+- Gear rotation difficulty: Explorer uses two gears at 1:1; Adventurer two at 1:2 or 2:1; Expert two at more demanding reduced ratios such as 2:3 or 3:4 (or their inverses); Legendary three gears. Require whole-number turns and direction reasoning. The shared gear UI has one canonical template regardless of gear count.
+
 ## Product QA
 Use [ADVENTURE_EVALUATION_RUBRIC.md](ADVENTURE_EVALUATION_RUBRIC.md) as the authoritative weighted scoring rubric for adventure evaluations.
 

@@ -35,7 +35,7 @@ test('catalog totals, six preserved classics, unique icons, and listening isolat
 
 test('five redesigned adventures match authored metadata, subtitles, chapter IDs, versions, and Explorer/Challenge parity',()=>{
  const spec=[
-  {id:15,title:'The City That Ran Backward',subtitle:'Fix a city where everything runs in reverse!',guide:'Cogsworth the clockwork hedgehog',rating:'Expert 🔥',icon:'⚙️',color:'#657d85',scenes:['parts','lock','power','reverse-gears','keeper','festival']},
+  {id:15,title:'The City That Ran Backward',subtitle:'Fix a city where everything runs in reverse!',guide:'Cogsworth the clockwork hedgehog',rating:'Legendary 🔥🔥',icon:'⚙️',color:'#657d85',scenes:['parts','lock','power','reverse-gears','keeper','festival']},
   {id:10,title:'Who Stole the Moon?',subtitle:"Follow the trail of the forest's missing moon lantern.",guide:'Flick the firefly',rating:'Adventurer',icon:'✨',color:'#387d55',scenes:['pattern','seeds','path','bridge','parade']},
   {id:31,title:'Oops! Too Much Snow!',subtitle:'Stop a magical snow delivery before it buries the town.',guide:'Professor Pickles',rating:'Expert 🔥',icon:'❄️',color:'#497c78',scenes:['frost-fold','frost-fold-followup-1','frost-fold-followup-2','snow-cancel-stamp']},
   {id:34,title:'The Bridge That Walked Away',subtitle:'Find a runaway bridge and its very unusual thief.',guide:'Coral the octopus',rating:'Adventurer',icon:'🦀',color:'#477c9d',scenes:['stone-bridge','stone-bridge-followup-1','stone-bridge-followup-2','bridge-support']},

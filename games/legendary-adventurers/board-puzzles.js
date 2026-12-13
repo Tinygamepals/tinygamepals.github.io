@@ -529,7 +529,7 @@ const records=[
   {
     "id": "crystal-reactor",
     "title": "The Three-Crystal Reactor",
-    "tier": "Expert",
+    "tier": "Adventurer",
     "icon": "💎",
     "mechanic": "subset_sum",
     "instruction": "Turn on exactly three different crystals. Together they must light the reactor with 24 energy. More than one combination may work.",

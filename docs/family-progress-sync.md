@@ -47,3 +47,6 @@ The last successful time appears only in Help.
 Keep catalog revisions aligned with published adventure versions. Never add names, codes, tokens or puzzle-local state to cloud credit records. Export remains a local progress backup and excludes credentials. Removing a journal or clearing browser data can remove unsynchronized credit; export before recovery. Keep existing backups until recovery is verified.
 
 Revoke a compromised token in GitHub and rerun owner provisioning to rotate credentials without changing profile IDs or cloud records. A credential-version change invalidates remembered credentials. Disable production sync with `enabled:false` and publish through the normal process if needed. Never print configuration envelopes or inspect real family records during automated testing; use intercepted synthetic records.
+
+## Unfinished challenges
+Only earned progress, chapter checkpoints, adventure seeds and preferences persist. Placement, answers, Undo, hints and countdowns live in memory for the active chapter, survive view refresh/device rotation, and restart when leaving or returning to it. Existing temporary save entries are discarded on load/import/export without losing earned credit. Cloud credit never contains unfinished state. Tests of individual mechanics cover in-session refresh; focused lifecycle tests separately cover real reload and reentry.

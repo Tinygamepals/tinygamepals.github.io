@@ -18,10 +18,14 @@ def solve_note(p):
     data=p.evaluate('AdventureProgress.resolved()')
     for i,id in enumerate(data['solutionPieces']):
         p.locator('[data-image-piece="'+id+'"]').tap()
-        turns=p.evaluate('(id)=>AdventureProgress.snapshot().adventures[46].puzzles["homework-note"].image.turns[id]',id)
+        turns=p.evaluate('(id)=>AdventureProgress.challenge().image.turns[id]',id)
         for _ in range((4-turns)%4):p.locator('[data-image-action="rotate"]').tap()
         p.locator('[data-image-slot="'+str(i)+'"]').tap()
     p.locator('[data-image-answer="pencil"]').tap()
+
+def refresh_puzzle(page):
+    """Exercise an ordinary view refresh; intentionally does not leave the chapter."""
+    page.evaluate('AdventureProgress.refresh()')
 
 class BonusMobileTests(unittest.TestCase):
     @classmethod
@@ -152,8 +156,8 @@ class BonusMobileTests(unittest.TestCase):
             p.set_viewport_size({'width':width,'height':1024});self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
         for ident in ['coaster','icecream','frog']:p.locator('[data-ticket-choice="'+ident+'"]').tap()
         p.locator('#ticketCount').fill('26');p.get_by_role('button',name='Print my ticket',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
-        p.reload();expect(p.locator('#ticketCount')).to_have_value('26');expect(p.locator('.activity-choice[aria-pressed="true"]')).to_have_count(3)
-        p.locator('#ticketCount').fill('');p.reload();expect(p.locator('#ticketCount')).to_have_value('')
+        refresh_puzzle(p);expect(p.locator('#ticketCount')).to_have_value('26');expect(p.locator('.activity-choice[aria-pressed="true"]')).to_have_count(3)
+        p.locator('#ticketCount').fill('');refresh_puzzle(p);expect(p.locator('#ticketCount')).to_have_value('')
         p.locator('#hint').tap();expect(p.locator('#hintArea')).to_contain_text('snack-and-guest combination');p.locator('#hint').tap();expect(p.locator('#hintArea')).to_contain_text('Each of the three rides has the same number');self.assertNotIn('27',p.locator('#hintArea').inner_text())
         p.locator('#ticketCount').fill('27');p.locator('#ticketCount').press('Enter');expect(p.locator('#next')).to_be_visible();expect(p.locator('.carnival-ticket')).to_contain_text('Roller coaster');expect(p.locator('#feedback')).to_contain_text('Mr Hops’ ears spin around')
 
@@ -162,15 +166,15 @@ class BonusMobileTests(unittest.TestCase):
         for width in [320,768]:
             p.set_viewport_size({'width':width,'height':1024});self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
         expect(p.locator('#robotLeftTurns')).to_have_attribute('inputmode','numeric');expect(p.locator('#robotLeftTurns')).to_have_value('')
-        p.locator('[data-action="left"]').tap();p.locator('#robotLeftTurns').fill('bad');p.reload()
-        expect(p.locator('#robotLeftTurns')).to_have_value('bad');expect(p.locator('.robot-command')).to_have_count(0);self.assertEqual(p.evaluate('AdventureProgress.snapshot().adventures[22].puzzles["robot-rescue"].board.state.commands'),'L')
+        p.locator('[data-action="left"]').tap();p.locator('#robotLeftTurns').fill('bad');refresh_puzzle(p)
+        expect(p.locator('#robotLeftTurns')).to_have_value('bad');expect(p.locator('.robot-command')).to_have_count(0);self.assertEqual(p.evaluate('AdventureProgress.challenge().board.state.commands'),'L')
         p.locator('[data-ui-action="undo"]').tap();expect(p.locator('.robot-command')).to_have_count(0);expect(p.locator('#robotLeftTurns')).to_have_value('bad')
         p.locator('[data-ui-action="reset"]').tap();expect(p.locator('#robotLeftTurns')).to_have_value('')
         for action in PLANS['robot-rescue']:p.locator('[data-action="'+action+'"]').tap()
         count=PLANS['robot-rescue'].count('left');p.locator('#robotLeftTurns').fill(str(count+1));p.locator('[data-ui-action="check"]').tap()
         expect(p.locator('#next')).not_to_be_visible();expect(p.locator('#feedback')).to_have_text('Count the left turns in your program again, then check your answer.')
         expect(p.locator('.robot-command')).to_have_count(0);self.assertNotIn('Your program',p.locator('#puzzleControls').inner_text());self.assertNotIn('commands, including turns',p.locator('#puzzleControls').text_content());expect(p.locator('.bonus-live')).to_have_count(0)
-        p.locator('#robotLeftTurns').fill('');p.reload();expect(p.locator('#robotLeftTurns')).to_have_value('')
+        p.locator('#robotLeftTurns').fill('');refresh_puzzle(p);expect(p.locator('#robotLeftTurns')).to_have_value('')
         p.locator('#hint').tap();expect(p.locator('#hintArea p')).to_have_count(1)
         p.evaluate("()=>{window.SpeechSynthesisUtterance=function(text){this.text=text};Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{cancel(){},speak(u){window.betaSpeech=u.text}}});}");p.locator('#readAloud').tap();spoken=p.evaluate('window.betaSpeech');self.assertEqual(spoken,p.locator('#storyText').inner_text());self.assertNotIn('13 commands',spoken)
         p.locator('#robotLeftTurns').fill(str(count));p.locator('#robotLeftTurns').press('Enter');expect(p.locator('#next')).to_be_visible();p.reload();expect(p.locator('#next')).to_be_visible()
@@ -206,7 +210,7 @@ class BonusMobileTests(unittest.TestCase):
         expect(p.locator('#chapterLabel')).to_have_text('Expert 🔥');expect(p.locator('.illustrated-book')).to_have_count(4)
         expect(p.locator('#puzzlePrompt')).not_to_contain_text('Read the digits in order')
         p.locator('#answer').fill('0000');p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
-        p.reload();expect(p.locator('#answer')).to_have_value('0000')
+        refresh_puzzle(p);expect(p.locator('#answer')).to_have_value('0000')
         p.locator('#hint').tap();expect(p.locator('#answer')).to_have_value('0000')
         p.locator('#answer').fill(data['answer']);p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).to_be_visible()
         expect(p.locator('#campaignStars')).to_have_text('★ 2 / 8');p.reload();expect(p.locator('#campaignStars')).to_have_text('★ 2 / 8')
@@ -220,7 +224,7 @@ class BonusMobileTests(unittest.TestCase):
         p.locator('#heavyBoxAnswer').fill('7');p.get_by_role('button',name='Start over',exact=True).tap()
         expect(p.locator('.scale-history li')).to_have_count(0);expect(p.locator('.scale-count')).to_have_text('Weighings used: 0 / 3');expect(p.locator('#heavyBoxAnswer')).to_have_value('')
         expect(p.get_by_role('button',name='Left pan',exact=True)).to_have_attribute('aria-pressed','true');expect(p.locator('.scale-box-left,.scale-box-right')).to_have_count(0)
-        p.reload();expect(p.get_by_role('button',name='Left pan',exact=True)).to_have_attribute('aria-pressed','true');expect(p.locator('.scale-history li')).to_have_count(0)
+        refresh_puzzle(p);expect(p.get_by_role('button',name='Left pan',exact=True)).to_have_attribute('aria-pressed','true');expect(p.locator('.scale-history li')).to_have_count(0)
         possible=list(range(1,9));weighings=0
         while len(possible)>1:
             count=(len(possible)+2)//3;left=possible[:count];right=possible[count:2*count]
@@ -232,7 +236,7 @@ class BonusMobileTests(unittest.TestCase):
             p.get_by_role('button',name='Weigh boxes',exact=True).tap();weighings+=1
             result='left' if data['heavy'] in left else 'right' if data['heavy'] in right else 'even'
             possible=left if result=='left' else right if result=='right' else [n for n in possible if n not in left+right]
-            p.reload();expect(p.locator('.scale-history li')).to_have_count(weighings)
+            refresh_puzzle(p);expect(p.locator('.scale-history li')).to_have_count(weighings)
         expect(p.locator('.scale-count')).to_have_text(f'Weighings used: {weighings} / 3')
         p.locator('#heavyBoxAnswer').fill(str(possible[0]));p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).to_be_visible()
         before=p.locator('#campaignStars').text_content();p.reload();expect(p.locator('#campaignStars')).to_have_text(before)
@@ -261,7 +265,7 @@ class BonusMobileTests(unittest.TestCase):
     def test_cube_board_touch_history_hint_reload_and_count(self):
         p=self.page;self.open_scene(24,'temple-blocks')
         p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
-        p.locator('[data-action="cube-plus"]').tap();p.locator('[data-ui-action="undo"]').tap();p.locator('[data-action="cube-plus"]').tap();p.locator('#hint').tap();p.reload()
+        p.locator('[data-action="cube-plus"]').tap();p.locator('[data-ui-action="undo"]').tap();p.locator('[data-action="cube-plus"]').tap();p.locator('#hint').tap();refresh_puzzle(p)
         expect(p.locator('#hintArea p')).to_have_count(1)
         before=p.evaluate("localStorage.getItem('legendary-adventurers-progress-v2:profile:p1')")
         for turn in [1,2,3,0]:
@@ -276,13 +280,13 @@ class BonusMobileTests(unittest.TestCase):
 
     def test_memory_timer_cancels_on_navigation(self):
         p=self.page
-        self.open_scene(9,'cargo');p.get_by_role('button',name='Hide and recall',exact=True).tap();p.locator('.sequence-pad button').first.tap();p.get_by_role('button',name='Show numbers again',exact=True).tap();expect(p.locator('.card-answer')).to_have_count(0);self.assertEqual(p.evaluate("()=>{const s=AdventureProgress.snapshot(),a=s.adventures[s.activeAdventure];return a.puzzles[a.currentScene].cardTokens}"),[])
+        self.open_scene(9,'cargo');p.get_by_role('button',name='Hide and recall',exact=True).tap();p.locator('.sequence-pad button').first.tap();p.get_by_role('button',name='Show numbers again',exact=True).tap();expect(p.locator('.card-answer')).to_have_count(0);self.assertEqual(p.evaluate("()=>{return AdventureProgress.challenge().cardTokens}"),[])
 
     def test_profile_resume_reset_isolation(self):
-        p=self.page;self.open_scene(1,'pattern');p.locator('#answer').fill('999');p.reload();expect(p.locator('#answer')).to_have_value('999')
-        self.add_profile('Mia');p.goto(self.base+'#adventure-1');expect(p.locator('#answer')).to_have_value('');p.locator('#answer').fill('5');p.reload();expect(p.locator('#answer')).to_have_value('5')
-        self.switch_profile('p1');p.goto(self.base+'#adventure-1');expect(p.locator('#answer')).to_have_value('999');p.get_by_role('button',name='Reset adventure',exact=True).tap();p.locator('#confirmAction').tap();expect(p.locator('#answer')).to_have_value('')
-        self.switch_profile('p2');p.goto(self.base+'#adventure-1');expect(p.locator('#answer')).to_have_value('5')
+        p=self.page;self.open_scene(1,'pattern');p.locator('#answer').fill('999');p.reload();expect(p.locator('#answer')).to_have_value('')
+        self.add_profile('Mia');p.goto(self.base+'#adventure-1');expect(p.locator('#answer')).to_have_value('');p.locator('#answer').fill('5');p.reload();expect(p.locator('#answer')).to_have_value('')
+        self.switch_profile('p1');p.goto(self.base+'#adventure-1');expect(p.locator('#answer')).to_have_value('');p.get_by_role('button',name='Reset adventure',exact=True).tap();p.locator('#confirmAction').tap();expect(p.locator('#answer')).to_have_value('')
+        self.switch_profile('p2');p.goto(self.base+'#adventure-1');expect(p.locator('#answer')).to_have_value('')
 
     def test_guest_export_invalid_save_and_admin_mutations_blocked(self):
         import tempfile
@@ -303,7 +307,7 @@ class BonusMobileTests(unittest.TestCase):
         p.locator('#next').tap();expect(p.locator('#sceneTitle')).not_to_have_text('The blue crystal');self.assertEqual(p.evaluate('scrollY'),0);self.assertEqual(p.evaluate('document.activeElement.id'),'sceneTitle')
         self.assertEqual(p.get_by_role('button',name='Previous chapter',exact=True).count(),0);self.assertEqual(p.get_by_role('button',name='Read from beginning',exact=True).count(),0)
         p.set_viewport_size({'width':390,'height':500});p.locator('#hint').scroll_into_view_if_needed();before=p.evaluate('scrollY');p.locator('#hint').tap();self.assertGreater(before,0);self.assertAlmostEqual(p.evaluate('scrollY'),before,delta=2)
-        p.reload();self.assertEqual(p.evaluate('scrollY'),0);expect(p.locator('#hintArea p')).to_have_count(1)
+        p.reload();self.assertEqual(p.evaluate('scrollY'),0);expect(p.locator('#hintArea p')).to_have_count(0)
         p.get_by_role('button',name='Reset adventure',exact=True).tap();p.locator('#confirmAction').tap();expect(p.locator('#sceneTitle')).to_have_text('Day 1: The mysterious island');self.assertEqual(p.evaluate('scrollY'),0);self.assertEqual(p.evaluate('document.activeElement.id'),'sceneTitle')
 
     def test_memory_card_geometry_and_shared_assignment_layout(self):

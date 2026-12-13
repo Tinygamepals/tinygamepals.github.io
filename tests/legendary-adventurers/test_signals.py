@@ -13,7 +13,7 @@ class SignalsUI(unittest.TestCase):
     def test_ray_tests_actual_path_and_retains_rotation(self):
         p=self.page;self.open_scene(9,'friend');p.emulate_media(reduced_motion='reduce')
         p.get_by_role('button',name='Test beam',exact=True).tap();expect(p.locator('#feedback')).to_contain_text('left the board');expect(p.locator('#next')).not_to_be_visible()
-        p.locator('[data-mirror="0"]').tap();p.reload();expect(p.locator('[data-mirror="0"]')).to_have_attribute('aria-label','Reflector 1: rising diagonal');p.get_by_role('button',name='Undo',exact=True).tap();expect(p.locator('[data-mirror="0"]')).to_have_attribute('aria-label','Reflector 1: falling diagonal')
+        p.locator('[data-mirror="0"]').tap();mobile.refresh_puzzle(p);expect(p.locator('[data-mirror="0"]')).to_have_attribute('aria-label','Reflector 1: rising diagonal');p.get_by_role('button',name='Undo',exact=True).tap();expect(p.locator('[data-mirror="0"]')).to_have_attribute('aria-label','Reflector 1: falling diagonal')
         for i in [0,1]:p.locator('[data-mirror="'+str(i)+'"]').tap()
         p.get_by_role('button',name='Test beam',exact=True).tap();expect(p.locator('#next')).to_be_visible();expect(p.locator('.relay-receiver')).to_have_class('relay-cell relay-receiver is-lit')
     def test_step_previews_preserve_predictions_and_never_award_credit(self):
@@ -22,10 +22,10 @@ class SignalsUI(unittest.TestCase):
             self.open_scene(ident,scene);expect(p.locator('.pulse-clock')).to_have_text('Beat 0')
             for n in range(1,7):p.get_by_role('button',name='Next beat',exact=True).tap();expect(p.locator('.pulse-clock')).to_have_text('Beat '+str(n))
             expect(p.locator('#next')).not_to_be_visible();expect(p.locator('#signalPrediction')).to_have_value('')
-            p.locator('#signalPrediction').fill('2');p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible();p.reload();expect(p.locator('#signalPrediction')).to_have_value('2');expect(p.locator('.pulse-clock')).to_have_text('Beat 6')
+            p.locator('#signalPrediction').fill('2');p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible();mobile.refresh_puzzle(p);expect(p.locator('#signalPrediction')).to_have_value('2');expect(p.locator('.pulse-clock')).to_have_text('Beat 6')
             p.locator('#signalPrediction').fill(answer);p.get_by_role('button',name='Reset preview',exact=True).tap();expect(p.locator('.pulse-clock')).to_have_text('Beat 0');expect(p.locator('#signalPrediction')).to_have_value(answer)
             p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).to_be_visible();self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
     def test_timetable_whole_choice_check_and_readability(self):
         p=self.page
         for ident,correct,wrong in [(11,'B','A'),(16,'Dolphin','Turtle')]:
-            self.open_scene(ident,'welcome');p.locator('[data-timetable-choice="'+wrong+'"]').tap();p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible();p.reload();expect(p.locator('[data-timetable-choice="'+wrong+'"]')).to_have_attribute('aria-pressed','true');p.locator('[data-timetable-choice="'+correct+'"]').tap();p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).to_be_visible();self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
+            self.open_scene(ident,'welcome');p.locator('[data-timetable-choice="'+wrong+'"]').tap();p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible();mobile.refresh_puzzle(p);expect(p.locator('[data-timetable-choice="'+wrong+'"]')).to_have_attribute('aria-pressed','true');p.locator('[data-timetable-choice="'+correct+'"]').tap();p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).to_be_visible();self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))

@@ -92,7 +92,7 @@ class RestorationBatch2UI(unittest.TestCase):
         data = p.evaluate('AdventureProgress.resolved()')
         p.locator(f'[data-assignment-piece="{data["answer"][0]}"]').tap()
         p.locator('[data-space="0"]').tap()
-        p.reload()
+        mobile.refresh_puzzle(p)
         expect(p.locator('[data-space="0"]')).not_to_contain_text('Empty')
         for idx in range(1, 3):
             p.locator(f'[data-assignment-piece="{data["answer"][idx]}"]').tap()
@@ -260,7 +260,7 @@ class RestorationBatch2UI(unittest.TestCase):
         order = ['D', 'B', 'F', 'E', 'A', 'C']
         for slot_idx, frag in enumerate(order):
             p.locator(f'[data-image-piece="{frag}"]').tap()
-            turns = p.evaluate(f'AdventureProgress.snapshot().adventures[7].puzzles.pedestal.image.turns["{frag}"]')
+            turns = p.evaluate(f'AdventureProgress.challenge().image.turns["{frag}"]')
             for _ in range((-turns) % 4):
                 p.get_by_role('button', name='Rotate selected', exact=True).tap()
             p.locator(f'[data-image-slot="{slot_idx}"]').tap()

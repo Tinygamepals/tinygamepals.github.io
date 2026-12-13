@@ -385,7 +385,7 @@ class UIStabilizationTests(unittest.TestCase):
         expect(p.locator('.crossing-trips')).to_have_text('Trips taken: 4')
         expect(p.locator('#next')).not_to_be_visible()
         expect(p.locator('#feedback')).to_contain_text('fewer trips')
-        p.reload()
+        mobile.refresh_puzzle(p)
         expect(p.locator('.crossing-trips')).to_have_text('Trips taken: 4')
         p.get_by_role('button', name='Undo', exact=True).tap()
         expect(p.locator('.crossing-trips')).to_have_text('Trips taken: 3')

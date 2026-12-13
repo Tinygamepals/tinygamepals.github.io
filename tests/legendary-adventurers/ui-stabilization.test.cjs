@@ -53,7 +53,7 @@ test('8:silent uses deterministic letter-charades across T, Y, X, M, K and scope
   };
   const normalized = P.normalize(saved);
   assert.deepEqual(normalized.adventures[8].completedScenes, ['silent']);
-  assert.deepEqual(normalized.adventures[8].puzzles.silent, { stateVersion: 3 });
+  assert.deepEqual(normalized.adventures[8].puzzles,{});
 });
 
 test('Golden Mask combines three discoveries with an inline four-suspect reference',()=>{

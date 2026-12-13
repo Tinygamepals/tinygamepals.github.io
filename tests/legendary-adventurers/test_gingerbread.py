@@ -31,12 +31,12 @@ class GingerbreadUI(unittest.TestCase):
             for i,scene in enumerate(scenes):
                 expect(p.locator('#sceneTitle')).to_have_text(scene['title']);data=p.evaluate('AdventureProgress.resolved()');self.assertNotIn('princess',p.locator('#storyText').inner_text().lower());self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
                 if i==0:
-                    self.assertEqual(data['twoStepMath']['kind'],'subtract-divide');p.locator('#answer').fill('0');p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible();p.reload();expect(p.locator('#answer')).to_have_value('0')
+                    self.assertEqual(data['twoStepMath']['kind'],'subtract-divide');p.locator('#answer').fill('0');p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible();mobile.refresh_puzzle(p);expect(p.locator('#answer')).to_have_value('0')
                 if i==1:
-                    p.locator('[data-mirror="0"]').tap();p.reload();p.get_by_role('button',name='Undo',exact=True).tap()
+                    p.locator('[data-mirror="0"]').tap();mobile.refresh_puzzle(p);p.get_by_role('button',name='Undo',exact=True).tap()
                 if i==2:self.assertEqual(data['type'],'word-detective')
                 if i==4:
-                    p.locator('[data-jug-action="fill A"]').tap();p.reload();p.get_by_role('button',name='Undo',exact=True).tap();expect(p.locator('.jug-vessels .jug strong').first).to_have_text('0 L');expect(p.locator('[data-jug-source]')).to_have_count(2)
+                    p.locator('[data-jug-action="fill A"]').tap();mobile.refresh_puzzle(p);p.get_by_role('button',name='Undo',exact=True).tap();expect(p.locator('.jug-vessels .jug strong').first).to_have_text('0 L');expect(p.locator('[data-jug-source]')).to_have_count(2)
                 if i==6:
                     self.assertTrue(data.get('allowRepeat'));self.assertEqual(data['startColors'],['Orange','Blue','Green','Red','Yellow','Purple']);self.assertEqual(len(data['rules']),2);self.assertEqual(data['answer'],['Purple','Yellow','Red','Green','Yellow','Orange'])
                 if i==7:

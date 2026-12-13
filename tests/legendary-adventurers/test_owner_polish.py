@@ -54,7 +54,7 @@ class OwnerPolishUI(unittest.TestCase):
         expect(p.locator('.count-route-board')).to_have_attribute('aria-label', 'Visited-room clues. Rows from top to bottom: 4, 2, 3, 3, 1. Columns from left to right: 1, 1, 3, 4, 4. Diamond: row 1, column 1. Door: row 5, column 5.')
         for step in ['Right','Right','Right']:
             p.get_by_role('button',name=step,exact=True).tap()
-        p.reload()
+        mobile.refresh_puzzle(p)
         expect(p.locator('.route-room.is-visited')).to_have_count(4)
         p.get_by_role('button',name='Undo',exact=True).tap()
         expect(p.locator('.route-room.is-visited')).to_have_count(3)
@@ -79,5 +79,5 @@ class OwnerPolishUI(unittest.TestCase):
         expect(first).to_have_css('background-color','rgb(255, 255, 255)')
         expect(second).to_have_css('background-color','rgb(213, 235, 223)')
         expect(first.locator('.inspection-check')).to_have_text('✓')
-        p.reload();expect(second).to_have_attribute('aria-pressed','true')
+        mobile.refresh_puzzle(p);expect(second).to_have_attribute('aria-pressed','true')
         self.capture('inspection-phone')

@@ -8,15 +8,15 @@ const adventure={
   "icon": "✏️",
   "color": "#5a5b94",
   "rating": "Expert 🔥",
-  "guide": "Max",
+  "guide": "Andy",
   "attribution": "Inspired by an original story by Bella Qi.",
-  "ending": "MEOW! Max wakes at his desk, surrounded by scattered papers. It was a dream! His cat is using the missing homework as a pillow. Max gently pulls it out, but the cat pulls it back.\n\nThe next morning, Max tells his teacher, “I did my homework. My cat slept on it.” The teacher looks at the little paw print. “Well, at least somebody rested.” THE HOMEWORK MYSTERY IS SOLVED!",
+  "ending": "Suddenly, Andy wakes up.\n\nIt was only a dream! Books are scattered across his bedroom floor, and his mischievous cat is snoring with Andy’s homework under its fluffy head like a pillow. Andy gently pulls it out, but the cat pulls it back. Andy laughs. From that day on, he packs his backpack the night before. THE HOMEWORK MYSTERY IS SOLVED!",
   "scenes": [
    {
     "id": "homework-footprints",
     "title": "The Empty Desk",
-    "story": "Max finishes his homework and reaches for his pencil. When he looks back, the homework is gone! The window is closed, and the door hasn’t opened.\n\nBehind the bookshelf, Max discovers a tiny footprint shaped like folded paper.",
-    "after": "The paper footprints lead to the bookshelf, where a book swings open like a tiny door. Max steps through and falls into a mountain of worksheets.",
+    "story": "Every morning, Andy proudly turns in his homework. Today, he opens his backpack and freezes. His homework is gone!\n\nHe searches every pocket, under his desk and inside his cubby. Nothing! Behind the classroom bookshelf, Andy discovers a tiny footprint shaped like folded paper.",
+    "after": "The paper footprints lead to the bookshelf, where a book swings open like a tiny door. Andy steps through and falls into a mountain of worksheets.",
     "hints": [
      "Use code 13 to find the beginning of the green trail.",
      "Read the column number across the top first, then the row number down the left, and stay on the continuous green line to its end."
@@ -148,7 +148,7 @@ const adventure={
    {
     "id": "homework-note",
     "title": "The Land of Lost Papers",
-    "story": "Worksheets flutter through the air like birds. “Have you checked your spelling?” asks a passing spelling test. Max spots a torn note on the floor.",
+    "story": "Worksheets flutter through the air like birds. “Have you checked your spelling?” asks a passing spelling test. Andy spots a torn note on the floor.",
     "after": "The note’s riddle points toward a giant pencil with two little shoes. Unfortunately, it walks backward and has forgotten where it started.",
     "hints": [
      "Look at the torn edges and half-lines of writing. Turn and place scraps to join them.",
@@ -281,8 +281,8 @@ const adventure={
    {
     "id": "homework-reverse-route",
     "title": "The Pencil That Walks Backward",
-    "story": "The pencil remembers its footsteps, but not its original hiding place. It shows you where it finished. Max must work backward to find the starting square.",
-    "after": "Max finds the pencil’s original hiding place: a little box of erasers. One eraser opens a secret door into the Homework Factory.",
+    "story": "The pencil remembers its footsteps, but not its original hiding place. It shows you where it finished. Andy must work backward to find the starting square.",
+    "after": "Andy finds the pencil’s original hiding place: a little box of erasers. One eraser opens a secret door into the Homework Factory.",
     "hints": [
      "Start at the pencil’s finish square and undo the last move first.",
      "Reverse each arrow direction one step at a time, then enter the starting square’s code (column number then row number)."
@@ -402,7 +402,7 @@ const adventure={
     "id": "homework-gears",
     "title": "The Homework Factory",
     "story": "The Homework Factory makes the strangest assignments: Why do socks disappear? How many hairs does a hamster have? Why can’t bananas be used as telephones?\n\nTwo meshed gears control the factory’s sorting machine.",
-    "after": "The sorting machine stops. Max’s worksheet swoops toward a tangle of flying paper lanes. “Wait! That one’s mine!”",
+    "after": "The sorting machine stops. Andy’s worksheet swoops toward a tangle of flying paper lanes. “Wait! That one’s mine!”",
     "hints": [
      "Count the teeth. Think about how many pass the place where the gears meet.",
      "Touching gears turn in opposite directions. Try the preview and watch the reference marks."
@@ -438,8 +438,8 @@ const adventure={
    {
     "id": "homework-investigation",
     "title": "Homework Traffic Jam",
-    "story": "The factory spits Max’s worksheet into a tangle of flying paper lanes. Papers on connected lanes keep bumping into each other!\n\nGive connected lanes different signal colors. Use as few colors as possible so Max can follow his worksheet.",
-    "after": "The paper lanes untangle. “That’s mine!” cries Max, reaching for his worksheet. Suddenly, it grows two little paper legs and runs away.",
+    "story": "The factory spits Andy’s worksheet into a tangle of flying paper lanes. Papers on connected lanes keep bumping into each other!\n\nGive connected lanes different signal colors. Use as few colors as possible so Andy can follow his worksheet.",
+    "after": "The paper lanes untangle. “That’s mine!” cries Andy, reaching for his worksheet. Suddenly, it grows two little paper legs and runs away.",
     "hints": [
      "Look for a group of lanes that are all connected to each other.",
      "After coloring a small group, check which colors can be reused elsewhere."
@@ -457,7 +457,7 @@ const adventure={
     "id": "homework-bells",
     "title": "The Door That Never Opens",
     "story": "The homework runs through a giant door. Two strange bells control its lock. The door will open only when both bells ring on the same beat.",
-    "after": "DING! Both bells ring together, and the door opens. Max sees his homework on an enormous throne and rushes toward it.\n\nThe throne begins to purr, and the room shakes. Max tries to grab his homework, but it slips away again. He becomes so upset that he starts crying.",
+    "after": "DING! Both bells ring together, and the door opens. Andy sees his homework on an enormous throne and rushes toward it.\n\nThe throne begins to purr, and the room shakes. Andy tries to grab his homework, but it slips away again. Tears roll down his cheeks. “What am I going to do?” he cries.",
     "hints": [
      "Count forward by 4s from beat 2 for Bell A, and by 3s from beat 5 for Bell B.",
      "Find the very first beat number that appears in both lists."

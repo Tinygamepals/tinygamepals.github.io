@@ -11,3 +11,22 @@ test('registry rejects duplicate IDs and disables unverified or unsatisfiable co
 
 // All partition tiers share the same exact-cover and marker rules; labels do not define a distinct geometric solution.
 test('partition tier dimensions, section counts, markers and geometric covers',()=>{const fixtures=[['Explorer',3,2,[[0,0],[0,1],[1,1]],[[0,1],[1,0]]],['Adventurer',4,3,[[0,0],[0,1],[1,1]],[[0,1],[3,0],[0,2],[3,1]]],['Expert',4,4,[[0,0],[1,0],[2,0],[1,1]],[[0,0],[3,0],[0,2],[3,3]]],['Legendary',5,4,[[0,0],[1,0],[2,0],[3,0]],[[0,0],[4,0],[0,1],[0,2],[3,3]]]];for(const [tier,width,height,shape,lanterns] of fixtures){const p=R.create([{id:'test-'+tier,title:'Test partition',tier,icon:'🌸',mechanic:'partition',instruction:'Partition',data:{width,height,shape,lanterns}}])[0];assert(p.enabled,p.validation.reason);const solutions=E.solve(p).examples;assert.equal(E.partitionNames(p).length,lanterns.length);assert.equal(solutions.length,[1,1,2,6,24,120][lanterns.length]);assert(solutions.every(s=>E.validate(p,s)));const bad=structuredClone(p);bad.data.lanterns[0]=bad.data.lanterns[1];assert(!R.create([bad])[0].enabled);}assert.deepEqual([get('garden-partition').data.width,get('garden-partition').data.height],[4,3]);assert.deepEqual([get('kingdom-split').data.width,get('kingdom-split').data.height],[5,4]);});
+
+// Verify all four fold tiers against a separately calculated reflection oracle and reject malformed definitions.
+test('fold/unfold enforces tier size and distinct punch count, accepts exact reflected sets in any order',()=>{
+ const specs=[['Explorer',4,[[0,0]]],['Adventurer',4,[[0,0],[1,1]]],['Expert',6,[[0,1],[2,0]]],['Legendary',6,[[0,1],[1,2],[2,0]]]];
+ for(const [tier,size,holes] of specs){
+  const raw={id:'fold-'+tier,title:'Fold test',tier,icon:'📄',mechanic:'fold_unfold',instruction:'Unfold the sheet.',data:{size,holes}};
+  const p=R.create([raw])[0];assert(p.enabled,p.validation.reason);
+  const expected=[];for(let y=0;y<size;y++)for(let x=0;x<size;x++)if(holes.some(([a,b])=>Math.min(x,size-1-x)===a&&Math.min(y,size-1-y)===b))expected.push(y*size+x);
+  assert.equal(expected.length,holes.length*4);assert.deepEqual(E.foldCells(p),expected);assert(E.validate(p,{selected:[...expected].reverse()}));assert(!E.validate(p,{selected:expected.slice(1)}));assert(!E.validate(p,{selected:[...expected,expected[0]]}));
+  for(const bad of [{...raw.data,size:8},{...raw.data,holes:[]},{...raw.data,holes:holes.map(()=>[0,0]).concat([[0,0]])},{...raw.data,holes:holes.map((h,i)=>i===0?[size/2,0]:h)},{...raw.data,holes:holes.map((h,i)=>i===0?[0]:h)}])assert(!R.create([{...raw,data:bad}])[0].enabled);
+  if(holes.length>1){const duplicate=holes.map(()=>holes[0]);assert(!R.create([{...raw,data:{size,holes:duplicate}}])[0].enabled);}
+ }
+ const existing=get('frost-fold');assert.equal(existing.tier,'Expert');assert.deepEqual(existing.data.holes,[[0,1],[2,0]]);assert.equal(existing.data.size,6);assert.deepEqual(E.foldCells(existing),[2,3,6,11,24,29,32,33]);
+ const C=require('../../games/legendary-adventurers/adventure-catalog.js'),G=require('../../games/legendary-adventurers/generator.js');
+ for(const a of C.visibleCampaigns)for(const s of a.scenes)for(const mode of ['explorer','challenge']){
+  const p=G.puzzle(s,{seed:'fold-contract',sceneId:a.id+':'+s.id,mode,adventure:a});const room=p.mechanic?p:C.rooms.find(r=>r.id===p.roomID);
+  if(room?.mechanic==='fold_unfold')assert.equal(room.tier,a.rating.split(' ')[0]);
+ }
+});

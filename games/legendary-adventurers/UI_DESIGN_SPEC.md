@@ -78,6 +78,7 @@ Simplicity is a product requirement.
 - A changed list does not invalidate earned credit. Unfinished attempts are memory-only; keep recall layout and reveal/retry controls.
 
 ### 9. Board, assignment and experimental puzzles
+- Fold/unfold uses Oops! Too Much Snow! — Snowflakes for Breakfast as its canonical shared `board-ui.js` template: folded top-left quarter above the full sheet, equal square scale, visible fold guides, tap-to-toggle holes, Undo/Reset and explicit Check. The difficulty contract lives in `board-registry.js`.
 - Partition uses The Window That Went Bananas — The Great Garden Mix-Up as the canonical template (`board-ui.js`): one shape reference, visible markers, colored section tools, tap-to-paint/erase, Undo/Reset and explicit Check. Section count and shape size are data-driven; see the tier contract in `board-registry.js`.
 - Tile fitting uses The Lantern Towers — The landing-pad seal as its canonical UI template, implemented by the shared `tile-fit` renderer in `variety-ui.js`. All difficulty levels use this renderer, including the small Explorer board. The tier/shape contract is defined in [`tiling-puzzles.js`](tiling-puzzles.js); partition remains a distinct mechanic.
 - Never display automatic running sums, partial correctness or computed deductions (e.g., `subset_sum` shows selected count and target, never the current sum).

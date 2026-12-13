@@ -14,6 +14,8 @@ Fun and curiosity first, then story/puzzle quality, usability, simplicity and ma
 
 - Tile-fitting board sizes, piece counts and rotational shape diversity follow the authoritative difficulty contract in [`tiling-puzzles.js`](tiling-puzzles.js); partition is separate and follows the board/section difficulty contract in [`board-registry.js`](board-registry.js).
 
+- Fold/unfold uses two perpendicular folds; board sizes and punch counts by tier are authoritative in [`board-registry.js`](board-registry.js). Preserve compact sheets and validate exact reflected hole sets.
+
 ## Product QA
 Use [ADVENTURE_EVALUATION_RUBRIC.md](ADVENTURE_EVALUATION_RUBRIC.md) as the authoritative weighted scoring rubric for adventure evaluations.
 

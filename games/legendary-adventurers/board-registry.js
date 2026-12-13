@@ -29,7 +29,15 @@ function bounded(p){
  }
  if(m==='resource_exchange'&&(!d.rules||d.rules.length!==2||d.rules[0][1]!=='emerald'||d.rules[0][3]!=='silver'||d.rules[1][1]!=='silver'||d.rules[1][3]!=='key'||Object.values(d.inventory).some(n=>!Number.isInteger(n)||n<0||n>30)||d.rules.some(r=>!Number.isInteger(r[0])||r[0]<1||r[0]>10||!Number.isInteger(r[2])||r[2]<1||r[2]>10)))return false;
  if(m==='resource_optimization'&&(!Number.isInteger(d.sparks)||d.sparks<1||d.sparks>24||d.trades.length>3||d.trades.some(r=>r.some(n=>!Number.isInteger(n)||n<1||n>10))||d.moonsPerEgg<1))return false;
- if(m==='fold_unfold'&&(!Number.isInteger(d.size)||d.size%2||d.size<2||d.size>8||d.holes.some(c=>c.some(n=>!Number.isInteger(n)||n<0||n>=d.size/2))))return false;
+ // Fold/unfold difficulty contract: unfolded size × size, punched holes in the folded quarter.
+ // Explorer 4×4 / 1; Adventurer 4×4 / 2; Expert 6×6 / 2; Legendary 6×6 / 3.
+ // Always fold right onto left, then bottom onto top. Each distinct punch creates four reflected holes.
+ // Keep the sheet compact: no 8×8 boards or extra folds. Check the complete set, not tap order.
+ // UI template: Oops! Too Much Snow! / Snowflakes for Breakfast (board-ui.js).
+ if(m==='fold_unfold'){
+  const [size,count]=({Explorer:[4,1],Adventurer:[4,2],Expert:[6,2],Legendary:[6,3]})[p.tier]||[];
+  if(d.size!==size||!Array.isArray(d.holes)||d.holes.length!==count||!d.holes.every(c=>Array.isArray(c)&&c.length===2&&c.every(n=>Number.isInteger(n)&&n>=0&&n<size/2))||new Set(d.holes.map(c=>c.join(','))).size!==count)return false;
+ }
  if(m==='ordering'&&d.characters.length!==4||m==='reverse_swaps'&&d.final.length!==4||m==='constraint_assignment'&&(d.creatures.length!==4||d.gates.length!==4)||m==='graph_coloring'&&(d.nodes.length>6||d.colors.length>4)||m==='domino_chain'&&d.stones.length>7||m==='latin_grid'&&d.symbols.length!==4||m==='subset_sum'&&d.values.length>12)return false;
  return true;
 }

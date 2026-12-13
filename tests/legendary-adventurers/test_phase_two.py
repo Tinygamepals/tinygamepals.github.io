@@ -1,0 +1,48 @@
+"""Focused Phase 2 mechanics and mobile presentation contracts."""
+import unittest
+from pathlib import Path
+from playwright.sync_api import expect
+import test_bonus_mobile as mobile
+class PhaseTwoUI(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):mobile.BonusMobileTests.setUpClass.__func__(cls)
+    @classmethod
+    def tearDownClass(cls):mobile.BonusMobileTests.tearDownClass.__func__(cls)
+    def setUp(self):mobile.BonusMobileTests.setUp(self)
+    def tearDown(self):mobile.BonusMobileTests.tearDown(self)
+    open_scene=mobile.BonusMobileTests.open_scene
+    open_checkpoint=mobile.BonusMobileTests.open_checkpoint
+    def check(self):self.page.get_by_role('button',name='Check answer',exact=True).click()
+    def plan(self,name):
+        for action in mobile.PLANS[name]:self.page.locator('[data-action="'+action+'"]').click()
+    def test_replacement_boards_relay_and_saved_attempts(self):
+        p=self.page
+        for aid,sid,room in [(27,'clock-password','clock-chain'),(38,'dragon-hiding-clues','pipkin-hideout'),(46,'homework-investigation','homework-traffic')]:
+            self.open_scene(aid,sid);self.check();expect(p.locator('#next')).not_to_be_visible();self.plan(room);p.reload();self.check();expect(p.locator('#next')).to_be_visible()
+        self.open_scene(43,'gingerbread-trail');p.emulate_media(reduced_motion='reduce');p.get_by_role('button',name='Test beam',exact=True).click();expect(p.locator('#next')).not_to_be_visible()
+        for i in [0,2]:p.locator('[data-mirror="'+str(i)+'"]').click()
+        p.get_by_role('button',name='Test beam',exact=True).click();expect(p.locator('#next')).to_be_visible()
+    def test_discoveries_gate_correct_suspect_without_exposing_unseen_evidence(self):
+        p=self.page;self.open_scene(8,'wizard');expect(p.locator('.inspection-evidence')).to_have_count(0);p.locator('[data-evidence-choice="quill"]').click();self.check();expect(p.locator('#next')).not_to_be_visible();expect(p.locator('#feedback')).to_have_text('Inspect more evidence before deciding.')
+        for id in ['mask','feather']:p.locator('[data-inspect="'+id+'"]').click()
+        self.check();expect(p.locator('#next')).not_to_be_visible();expect(p.locator('.inspection-evidence')).to_have_count(2)
+        p.reload();expect(p.locator('[data-evidence-choice="quill"]')).to_have_attribute('aria-pressed','true');p.locator('[data-inspect="passage"]').click();self.check();expect(p.locator('#next')).to_be_visible()
+    def test_note_requires_construction_and_preserves_placed_piece_geometry(self):
+        p=self.page;self.open_scene(46,'homework-note');expect(p.locator('.image-piece')).to_have_count(6);expect(p.locator('[data-image-slot]')).to_have_count(4);p.locator('[data-image-answer="pencil"]').click();self.check();expect(p.locator('#next')).not_to_be_visible()
+        mobile.solve_note(p);p.reload();expect(p.locator('.image-piece--placed')).to_have_count(4);expect(p.locator('.image-piece--placed').first).to_be_disabled();self.check();expect(p.locator('#next')).to_be_visible()
+    def test_gear_preview_moves_continuously_and_reset_preserves_fields(self):
+        p=self.page;p.clock.install();self.open_scene(46,'homework-gears');p.locator('[data-gear-teeth="A"]').fill('8');p.locator('[data-gear-teeth="B"]').fill('4');p.locator('#gearTurns').fill('6');p.locator('[data-gear-direction="counterclockwise"]').click()
+        rotors=p.locator('.gear-svg g[transform^="rotate"]');before=rotors.evaluate_all('es=>es.map(e=>e.getAttribute("transform"))');p.get_by_role('button',name='Turn A once',exact=True).click();p.clock.run_for(700);middle=rotors.evaluate_all('es=>es.map(e=>e.getAttribute("transform"))');self.assertNotEqual(before,middle);expect(p.get_by_role('button',name='Turn A once',exact=True)).to_be_disabled();p.get_by_role('button',name='Reset preview',exact=True).click();expect(p.locator('#gearTurns')).to_have_value('6');expect(p.locator('[data-gear-teeth="B"]')).to_have_value('4');self.check();expect(p.locator('#next')).to_be_visible()
+    def test_seat_placement_move_swap_remove_undo_and_reload(self):
+        p=self.page;self.open_scene(20,'ghost-swap');p.locator('[data-seat-animal="Bat"]').click();p.locator('[data-action="seat-0"]').click();expect(p.locator('[data-seat-animal="Bat"]')).to_be_disabled();p.locator('[data-seat-animal="Cat"]').click();p.locator('[data-action="seat-1"]').click();p.locator('[data-action="seat-0"]').click();p.locator('[data-action="seat-1"]').click();self.assertEqual(p.evaluate('AdventureProgress.snapshot().adventures[20].puzzles["ghost-swap"].board.state.order[:2]'.replace('[:2]','.slice(0,2)')),['Cat','Bat']);p.get_by_role('button',name='Undo',exact=True).click();p.reload();expect(p.locator('[data-action="seat-0"]')).to_contain_text('Bat');p.get_by_role('button',name='Reset puzzle',exact=True).click();self.plan('ghost-swap');self.check();expect(p.locator('#next')).to_be_visible()
+    def test_same_mobile_card_geometry_on_larger_screens(self):
+        p=self.page
+        scenes=[(45,'syrup-pipes'),(33,'tower-network-followup-2'),(27,'carnival-parade'),(7,'piano'),(7,'pedestal'),(46,'homework-note'),(31,'frost-fold'),(24,'temple-blocks'),(38,'dragon-hiding-clues'),(22,'correct-deliveries')]
+        for aid,sid in scenes:
+            geometry=[]
+            for width,height in [(390,844),(820,1180),(1180,820)]:
+                p.set_viewport_size({'width':width,'height':height});self.open_scene(aid,sid);mobile.settle_layout(p)
+                self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'),(width,aid,sid))
+                self.assertAlmostEqual(p.locator('.adventure-challenge').bounding_box()['width'],358,delta=1)
+                geometry.append(p.locator('#puzzleControls').evaluate('(n)=>({w:n.getBoundingClientRect().width,font:getComputedStyle(n).fontSize})'))
+            self.assertEqual(geometry[0],geometry[1]);self.assertEqual(geometry[0],geometry[2])

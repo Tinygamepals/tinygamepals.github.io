@@ -1,3 +1,4 @@
+const B=require('../../games/legendary-adventurers/board-engine');
 const test=require('node:test'),assert=require('node:assert/strict');
 const C=require('../../games/legendary-adventurers/adventure-catalog.js');
 const G=require('../../games/legendary-adventurers/generator.js');
@@ -376,7 +377,7 @@ test('ID 45 Maple Syrup — flour, rescue cart, battery subset, syrup barrels, i
 
  // Ch 5: Weather workshop inspection
  const inv=syrup.scenes[4].puzzle;
- assert(I.validate(inv,{cause:'mixed-pipes'}));
+ assert(I.validate(inv,{answers:{cause:'mixed-pipes'},inspected:inv.objects.map(o=>o.id)}));
  assert(!I.validate(inv,{cause:'no-water'}));
  assert(!I.validate(inv,{cause:'spilled-syrup'}));
 
@@ -448,14 +449,14 @@ test('ID 46 Homework — footprints, fragment assembly, reverse route, gears, de
 
  // Ch 2: Torn-note direct tap-to-rotate (4 genuine + 2 decoys, choice-only validation)
  const note=hw.scenes[1].puzzle;
- assert.equal(note.type,'fragment-rotate');
+ assert.equal(note.type,'fragment-assembly');
  assert.equal(note.pieces.length,6);
  assert(Img.definition(note));
  for(const gid of ['p1','p2','p3','p4'])assert.notEqual(note.initialTurns[gid],0,'all 4 genuine quarters must start rotated');
  const initNote=Img.initial(note);
  const rotated=Img.reduce(note,initNote,{kind:'rotate-piece',id:'p1'});
  assert.equal(rotated.turns.p1,(note.initialTurns.p1+1)%4);
- assert(Img.validate(note,{...initNote,text:'pencil'}),'validates choice regardless of fragment rotations');
+ assert(!Img.validate(note,{...initNote,text:'pencil'}));assert(Img.validate(note,{...initNote,cells:note.solutionPieces,turns:Object.fromEntries(note.pieces.map(p=>[p.id,0])),text:'pencil'}));
  assert(!Img.validate(note,{...initNote,text:'ruler'}));
  assert(!Img.validate(note,{...initNote,text:'scissors'}));
  assert(!Img.validate(note,{...initNote,text:'crayon'}));
@@ -481,42 +482,24 @@ test('ID 46 Homework — footprints, fragment assembly, reverse route, gears, de
 
  // Ch 4: Gear train arithmetic (8, 6, 4 teeth; 3 turns CW -> 6 turns CW) and interlocking geometry
  const gears=hw.scenes[3].puzzle;
- assert.deepEqual(gears.gears.map(g=>g.teeth),[8,6,4]);
+ assert.deepEqual(gears.gears.map(g=>g.teeth),[8,4]);
  assert.equal(gears.driverTurns,3);
- assert.deepEqual(Gear.expected(gears),{turns:6,direction:'clockwise'});
- assert(Gear.validate(gears,{version:1,turns:'6',direction:'clockwise',history:[]}));
+ assert.deepEqual(Gear.expected(gears),{turns:6,direction:'counterclockwise'});
+ assert(Gear.validate(gears,{version:1,turns:'6',direction:'counterclockwise',counts:{A:'8',B:'4'},history:[]}));
  assert(!Gear.validate(gears,{version:1,turns:'6',direction:'counterclockwise',history:[]}));
  assert(!Gear.validate(gears,{version:1,turns:'4',direction:'clockwise',history:[]}));
  const geom=Gear.geometry(gears,6.5);
  assert.equal(geom.gears[0].sign,1);
  assert.equal(geom.gears[1].sign,-1);
- assert.equal(geom.gears[2].sign,1);
  for(let i=0;i<geom.gears.length-1;i++){
   const dist=geom.gears[i+1].cx-geom.gears[i].cx;
   assert(Math.abs(dist-(geom.gears[i].pitchRadius+geom.gears[i+1].pitchRadius))<1e-6,'adjacent gears must mesh at pitch circles');
  }
 
- // Ch 5: Homework investigation — illustrated worksheet attributes match authored clues
- const det=hw.scenes[4].puzzle;
- const opts=det.fields[0].options;
- assert.deepEqual(opts.map(o=>[o.id,o.worksheetArt.subject,o.worksheetArt.sticker,o.worksheetArt.mark]),[
-  ['A','2 + 3 = ?','⭐','coffee'],
-  ['B','ABC','⭐','paw'],
-  ['C','2 + 3 = ?','🌙','paw'],
-  ['D','2 + 3 = ?','⭐','paw']
- ]);
- const sheets=[
-  {id:'A',subject:'math',sticker:'star',mark:'coffee'},
-  {id:'B',subject:'spelling',sticker:'star',mark:'paw'},
-  {id:'C',subject:'math',sticker:'moon',mark:'paw'},
-  {id:'D',subject:'math',sticker:'star',mark:'paw'}
- ];
- assert.equal(sheets.filter(s=>s.subject==='math'&&s.sticker==='star'&&s.mark==='paw').length,1);
- assert(sheets.filter(s=>s.sticker==='star'&&s.mark==='paw').length>1,'subject clue is necessary');
- assert(sheets.filter(s=>s.subject==='math'&&s.mark==='paw').length>1,'sticker clue is necessary');
- assert(sheets.filter(s=>s.subject==='math'&&s.sticker==='star').length>1,'mark clue is necessary');
- assert(I.validate(det,{worksheet:'D'}));
- assert(!I.validate(det,{worksheet:'A'}));
+ // Ch 5: connected lanes require three colors, not a specific naming.
+ const traffic=C.rooms.find(p=>p.id==='homework-traffic');
+ assert.equal(B.solve(traffic).optimum,3);
+ for(const candidate of B.solve(traffic).examples)assert(B.validate(traffic,candidate));
 
  // Ch 6: Bell synchronization first joint beat = 14
  const bells=hw.scenes[5].puzzle;

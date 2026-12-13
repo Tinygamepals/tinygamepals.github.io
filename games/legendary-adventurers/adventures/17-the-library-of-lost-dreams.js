@@ -134,13 +134,16 @@ const adventure={
       "level": {
        "count": 8,
        "min": 10,
-       "max": 49
+       "max": 49,
+       "single": 3,
+       "double": 5
       },
       "recallMode": "positions",
       "activityHints": [
        "Give each page position a little landmark in your mind.",
        "Remember which numbers belong on the top row and which belong on the bottom row."
-      ]
+      ],
+      "recallRevision": "composition-v3"
      },
      "variation": null,
      "arithmetic": {
@@ -151,7 +154,7 @@ const adventure={
       "guide": "Bookmark the sleepy owl"
      }
     },
-    "stateVersion": 3
+    "stateVersion": 4
    },
    {
     "id": "key",
@@ -279,7 +282,7 @@ const adventure={
     }
    }
   ]
- };
+};
 if(typeof module!=='undefined')module.exports=adventure;
 else (root.AdventureModules||(root.AdventureModules={}))[adventure.id]=adventure;
 })(typeof window!=='undefined'?window:globalThis);

@@ -1,5 +1,16 @@
 # Owner polish follow-up
 
+## Phase 2 (current)
+- Retain 30 adventures, 169 stars and all completed credit. Replace clock-password with reversible clock links, Gingerbread’s trail with a three-reflector signal, Pipkin’s hiding investigation with projection/footprint reconstruction, and Homework’s final investigation with direct graph painting.
+- Reduce four investigation clue sets while retaining meaningful distractions and explicit discovery gates where authored. Keep the other four investigations and their answers; retained compatible inspection history is filtered, not reset.
+- Lost Papers now needs genuine four-slot assembly from six scraps plus the riddle answer. Homework gears use two gears with tooth-count entry and a non-solving continuous preview. Periodic previews advance one observed beat at a time. Arrangement puzzles use direct numbered seats.
+- Separate word/number memory criteria in `memory-rules.js`; update bases, variants and solo overrides. Gingerbread retains its published word-detective pantry lock; its obsolete memory definition and pantry generator are removed. Lantern Gardens keeps its effective algebra variation and loses its obsolete recall override.
+- Retain one mobile puzzle presentation with canonical358px tablet cards; change only outer page arrangement. Add non-destructive phone rotation guard and optional story-only narration.
+- Incompatible attempts are scoped by scene state versions: the four replaced puzzles, Lost Papers, Homework gears, shortened word lists, revised Ghost/Library number lists and arrangement inputs. No adventure/profile reset or star removal.
+
+## Earlier increment (historical memory counts below are superseded)
+
+
 This increment follows the Gemini handoff. Current main contains 30 adventures / 169 stars; it preserves that catalog and all earned credit.
 
 ## Changed chapters

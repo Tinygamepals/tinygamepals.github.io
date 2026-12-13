@@ -19,7 +19,7 @@ const adventure={
     "puzzle": {
      "type": "inspection",
      "fixed": true,
-     "displayMode": "single",
+     "displayMode": "inline",
      "prompt": "Inspect the clues.",
      "objects": [
       {
@@ -45,24 +45,6 @@ const adventure={
        "label": "Town clock",
        "icon": "🕰️",
        "text": "Its hands show morning, but the moon is shining behind it."
-      },
-      {
-       "id": "calendar",
-       "label": "Calendar",
-       "icon": "📅",
-       "text": "A birthday cake is drawn on tomorrow’s date."
-      },
-      {
-       "id": "toy-watch",
-       "label": "Toy watch",
-       "icon": "⌚",
-       "text": "It has no hands."
-      },
-      {
-       "id": "dinner-menu",
-       "label": "Dinner menu",
-       "icon": "🥣",
-       "text": "Carrot soup and sandwiches."
       }
      ],
      "fields": [
@@ -95,7 +77,8 @@ const adventure={
      "hints": [
       "What do the bakery and the school bell have in common?",
       "Compare the town clock with the moon outside."
-     ]
+     ],
+     "inspectInline": true
     },
     "generator": {
      "fixed": true
@@ -300,27 +283,21 @@ const adventure={
      "type": "memory",
      "fixed": true,
      "recallMode": "backward",
-     "prompt": "Study these 6 parade props. Hide them, then put them back in reverse order, from last to first.",
+     "prompt": "Study these 4 parade props. Hide them, then put them back in reverse order, from last to first.",
      "items": [
       "Mask",
       "Ribbon",
       "Drum",
-      "Hat",
-      "Flag",
-      "Bell"
+      "Hat"
      ],
      "answer": [
-      "Bell",
-      "Flag",
       "Hat",
       "Drum",
       "Ribbon",
       "Mask"
      ],
      "options": [
-      "Bell",
       "Drum",
-      "Flag",
       "Hat",
       "Mask",
       "Ribbon"
@@ -337,26 +314,20 @@ const adventure={
        "type": "memory",
        "fixed": true,
        "recallMode": "backward",
-       "prompt": "Study these 6 parade props. Hide them, then put them back in reverse order, from last to first.",
+       "prompt": "Study these 4 parade props. Hide them, then put them back in reverse order, from last to first.",
        "items": [
         "Ribbon",
         "Flag",
         "Mask",
-        "Hat",
-        "Drum",
-        "Bell"
+        "Hat"
        ],
        "answer": [
-        "Bell",
-        "Drum",
         "Hat",
         "Mask",
         "Flag",
         "Ribbon"
        ],
        "options": [
-        "Bell",
-        "Drum",
         "Flag",
         "Hat",
         "Mask",
@@ -371,18 +342,14 @@ const adventure={
        "type": "memory",
        "fixed": true,
        "recallMode": "backward",
-       "prompt": "Study these 6 parade props. Hide them, then put them back in reverse order, from last to first.",
+       "prompt": "Study these 4 parade props. Hide them, then put them back in reverse order, from last to first.",
        "items": [
         "Drum",
         "Hat",
         "Bell",
-        "Ribbon",
-        "Cape",
-        "Whistle"
+        "Ribbon"
        ],
        "answer": [
-        "Whistle",
-        "Cape",
         "Ribbon",
         "Bell",
         "Hat",
@@ -390,11 +357,9 @@ const adventure={
        ],
        "options": [
         "Bell",
-        "Cape",
         "Drum",
         "Hat",
-        "Ribbon",
-        "Whistle"
+        "Ribbon"
        ],
        "activityHints": [
         "Make small groups in your mind.",
@@ -405,27 +370,21 @@ const adventure={
        "type": "memory",
        "fixed": true,
        "recallMode": "backward",
-       "prompt": "Study these 6 parade props. Hide them, then put them back in reverse order, from last to first.",
+       "prompt": "Study these 4 parade props. Hide them, then put them back in reverse order, from last to first.",
        "items": [
         "Flag",
         "Crown",
         "Mask",
-        "Lantern",
-        "Drum",
-        "Bell"
+        "Lantern"
        ],
        "answer": [
-        "Bell",
-        "Drum",
         "Lantern",
         "Mask",
         "Crown",
         "Flag"
        ],
        "options": [
-        "Bell",
         "Crown",
-        "Drum",
         "Flag",
         "Lantern",
         "Mask"
@@ -439,18 +398,14 @@ const adventure={
        "type": "memory",
        "fixed": true,
        "recallMode": "backward",
-       "prompt": "Study these 6 parade props. Hide them, then put them back in reverse order, from last to first.",
+       "prompt": "Study these 4 parade props. Hide them, then put them back in reverse order, from last to first.",
        "items": [
         "Hat",
         "Scarf",
         "Bell",
-        "Flag",
-        "Mask",
-        "Cape"
+        "Flag"
        ],
        "answer": [
-        "Cape",
-        "Mask",
         "Flag",
         "Bell",
         "Scarf",
@@ -458,10 +413,8 @@ const adventure={
        ],
        "options": [
         "Bell",
-        "Cape",
         "Flag",
         "Hat",
-        "Mask",
         "Scarf"
        ],
        "activityHints": [
@@ -471,131 +424,28 @@ const adventure={
       }
      ]
     },
-    "stateVersion": 3
+    "stateVersion": 4
    },
    {
     "id": "clock-password",
-    "title": "The Clock Keeper’s Secret",
-    "story": "A sign on the cupboard reads: “My favorite breakfast, my favorite pet, and my birthday day.” The birthday day means the number on the birthday calendar, not the weekday or hour.\n\nMr Hops investigates the objects around the cupboard.",
+    "title": "The Broken Clock Chain",
+    "story": "The clock’s chain has snapped! Its numbered links lie beside the cupboard. “Connect the clock to the bell,” reads a note.\n\nMr Hops hears a sniffle from inside. Someone is hiding with the clock’s key.",
     "after": "CLICK! The cupboard opens. Inside sits Milo, holding the big clock’s key. “I wanted my birthday to come sooner,” he whispers. “So I moved the hands!”\n\nThe caretaker smiles. “Moving the clock hands doesn’t make tomorrow arrive any faster.” Together, they return the key and set the clock correctly.",
     "puzzle": {
-     "type": "inspection",
-     "fixed": true,
-     "displayMode": "single",
-     "prompt": "Inspect the objects to discover the cupboard password.",
-     "objects": [
-      {
-       "id": "diary",
-       "label": "Diary",
-       "icon": "📓",
-       "text": "“Pancakes are my favorite breakfast. I only eat cereal when I’m late.”"
-      },
-      {
-       "id": "breakfast-tray",
-       "label": "Breakfast tray",
-       "icon": "🍽️",
-       "text": "Contains cereal, toast and pancakes."
-      },
-      {
-       "id": "pet-photo",
-       "label": "Pet photograph",
-       "icon": "🐢",
-       "text": "“My pet is a turtle named Slowpoke.”"
-      },
-      {
-       "id": "calendar",
-       "label": "Calendar",
-       "icon": "📅",
-       "text": "Birthday cake on the 12th, parade on the 9th, school on the 18th."
-      },
-      {
-       "id": "invitation",
-       "label": "Birthday invitation",
-       "icon": "💌",
-       "text": "The birthday is on the 12th."
-      },
-      {
-       "id": "toy-clock",
-       "label": "Toy clock",
-       "icon": "⏰",
-       "text": "Its hands point to six o’clock."
-      },
-      {
-       "id": "drawing",
-       "label": "Drawing",
-       "icon": "🎈",
-       "text": "Three colorful balloons."
-      }
-     ],
-     "fields": [
-      {
-       "id": "breakfast",
-       "kind": "choice",
-       "label": "Favorite breakfast",
-       "options": [
-        {
-         "id": "pancakes",
-         "label": "Pancakes",
-         "icon": "🥞"
-        },
-        {
-         "id": "toast",
-         "label": "Toast",
-         "icon": "🍞"
-        },
-        {
-         "id": "cereal",
-         "label": "Cereal",
-         "icon": "🥣"
-        }
-       ]
-      },
-      {
-       "id": "pet",
-       "kind": "choice",
-       "label": "Favorite pet",
-       "options": [
-        {
-         "id": "turtle",
-         "label": "Turtle",
-         "icon": "🐢"
-        },
-        {
-         "id": "cat",
-         "label": "Cat",
-         "icon": "🐱"
-        },
-        {
-         "id": "dog",
-         "label": "Dog",
-         "icon": "🐶"
-        }
-       ]
-      },
-      {
-       "id": "day",
-       "kind": "number",
-       "label": "Birthday day",
-       "inputLabel": "Birthday day (number on the calendar)",
-       "length": 2
-      }
-     ],
-     "answer": {
-      "breakfast": "pancakes",
-      "pet": "turtle",
-      "day": "12"
-     },
-     "hints": [
-      "Finding something on a breakfast tray does not mean it is someone’s favorite.",
-      "The birthday number comes from the calendar or invitation, not the toy clock."
-     ]
+     "type": "reasoning",
+     "roomID": "clock-chain"
     },
     "generator": {
      "fixed": true
-    }
+    },
+    "stateVersion": 1,
+    "hints": [
+     "Try a link that matches the number at the end of your chain.",
+     "A shorter route might leave useful links behind. Try another branch before heading to the bell."
+    ]
    }
   ]
- };
+};
 if(typeof module!=='undefined')module.exports=adventure;
 else (root.AdventureModules||(root.AdventureModules={}))[adventure.id]=adventure;
 })(typeof window!=='undefined'?window:globalThis);

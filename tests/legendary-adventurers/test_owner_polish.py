@@ -69,14 +69,14 @@ class OwnerPolishUI(unittest.TestCase):
 
     def test_inspection_white_history_and_selected_state(self):
         p=self.page
-        self.open_scene(38,'dragon-hiding-clues')
+        self.open_scene(22,'delivery-clues')
         first=p.locator('[data-inspect]').nth(0);second=p.locator('[data-inspect]').nth(1)
         self.assertEqual(p.locator('.inspection-question').first.evaluate('(e)=>getComputedStyle(e).fontWeight'),'400')
         self.assertEqual(p.locator('.inspection-choices button').first.evaluate('(e)=>getComputedStyle(e).fontWeight'),'400')
         first_id=first.get_attribute('data-inspect');second_id=second.get_attribute('data-inspect')
         first.tap();second.tap()
         first=p.locator(f'[data-inspect="{first_id}"]');second=p.locator(f'[data-inspect="{second_id}"]')
-        self.assertEqual(first.evaluate('(e)=>getComputedStyle(e).backgroundColor'),'rgb(255, 255, 255)')
+        self.assertEqual(first.evaluate('(e)=>getComputedStyle(e).backgroundColor'),'rgb(240, 247, 242)')
         self.assertEqual(second.evaluate('(e)=>getComputedStyle(e).backgroundColor'),'rgb(213, 235, 223)')
         expect(first.locator('.inspection-check')).to_have_text('✓')
         p.reload();expect(second).to_have_attribute('aria-pressed','true')

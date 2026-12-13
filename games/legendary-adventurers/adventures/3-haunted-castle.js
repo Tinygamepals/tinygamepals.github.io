@@ -105,40 +105,28 @@ const adventure={
    {
     "id": "silver",
     "title": "Oliver’s keepsakes",
-    "story": "At the bottom of the disappearing staircase, a little ghost named Oliver is trapped in an enchanted cage. He holds the Silver Key.\n\n“Remember my eight treasures and you can open the cage!”",
+    "story": "At the bottom of the disappearing staircase, a little ghost named Oliver is trapped in an enchanted cage. He holds the Silver Key.\n\n“Remember my four treasures and you can open the cage!”",
     "after": "The cage opens! Oliver hands you the Silver Key and does a happy loop. Together you enter a hallway with three golden chests.",
     "puzzle": {
      "type": "memory",
-     "prompt": "Study all 8 objects in order. Hide them, then tap the cards in the same order. You can look again anytime.",
+     "prompt": "Study all 4 objects in order. Hide them, then tap the cards in the same order. You can look again anytime.",
      "items": [
       "key",
       "moon",
       "book",
-      "bell",
-      "leaf",
-      "cup",
-      "star",
-      "hat"
+      "bell"
      ],
      "answer": [
       "key",
       "moon",
       "book",
-      "bell",
-      "leaf",
-      "cup",
-      "star",
-      "hat"
+      "bell"
      ],
      "options": [
-      "key",
-      "moon",
-      "book",
       "bell",
-      "leaf",
-      "cup",
-      "star",
-      "hat"
+      "book",
+      "key",
+      "moon"
      ],
      "fixed": true,
      "activityHints": [
@@ -151,36 +139,51 @@ const adventure={
      "variants": [
       {
        "type": "memory",
-       "prompt": "Study all 8 objects in order. Hide them, then tap the cards in the same order. You can look again anytime.",
+       "prompt": "Study all 4 objects in order. Hide them, then tap the cards in the same order. You can look again anytime.",
        "items": [
         "bell",
         "moon",
         "key",
+        "leaf"
+       ],
+       "answer": [
+        "bell",
+        "moon",
+        "key",
+        "leaf"
+       ],
+       "options": [
+        "bell",
+        "key",
         "leaf",
-        "cup",
-        "book",
+        "moon"
+       ],
+       "fixed": true,
+       "activityHints": [
+        "Make little groups of three or four objects in your mind.",
+        "Picture the objects together in a silly story, then try again."
+       ]
+      },
+      {
+       "type": "memory",
+       "prompt": "Study all 4 objects in order. Hide them, then tap the cards in the same order. You can look again anytime.",
+       "items": [
+        "bell",
         "hat",
+        "key",
         "star"
        ],
        "answer": [
         "bell",
-        "moon",
-        "key",
-        "leaf",
-        "cup",
-        "book",
         "hat",
+        "key",
         "star"
        ],
        "options": [
-        "key",
-        "moon",
-        "book",
         "bell",
-        "leaf",
-        "cup",
-        "star",
-        "hat"
+        "hat",
+        "key",
+        "star"
        ],
        "fixed": true,
        "activityHints": [
@@ -190,114 +193,24 @@ const adventure={
       },
       {
        "type": "memory",
-       "prompt": "Study all 8 objects in order. Hide them, then tap the cards in the same order. You can look again anytime.",
-       "items": [
-        "bell",
-        "hat",
-        "key",
-        "star",
-        "cup",
-        "leaf",
-        "book",
-        "moon"
-       ],
-       "answer": [
-        "bell",
-        "hat",
-        "key",
-        "star",
-        "cup",
-        "leaf",
-        "book",
-        "moon"
-       ],
-       "options": [
-        "key",
-        "moon",
-        "book",
-        "bell",
-        "leaf",
-        "cup",
-        "star",
-        "hat"
-       ],
-       "fixed": true,
-       "activityHints": [
-        "Make little groups of three or four objects in your mind.",
-        "Picture the objects together in a silly story, then try again."
-       ]
-      },
-      {
-       "type": "memory",
-       "prompt": "Study all 8 objects in order. Hide them, then tap the cards in the same order. You can look again anytime.",
+       "prompt": "Study all 4 objects in order. Hide them, then tap the cards in the same order. You can look again anytime.",
        "items": [
         "star",
         "hat",
         "leaf",
-        "bell",
-        "moon",
-        "cup",
-        "book",
-        "key"
-       ],
-       "answer": [
-        "star",
-        "hat",
-        "leaf",
-        "bell",
-        "moon",
-        "cup",
-        "book",
-        "key"
-       ],
-       "options": [
-        "key",
-        "moon",
-        "book",
-        "bell",
-        "leaf",
-        "cup",
-        "star",
-        "hat"
-       ],
-       "fixed": true,
-       "activityHints": [
-        "Make little groups of three or four objects in your mind.",
-        "Picture the objects together in a silly story, then try again."
-       ]
-      },
-      {
-       "type": "memory",
-       "prompt": "Study all 8 objects in order. Hide them, then tap the cards in the same order. You can look again anytime.",
-       "items": [
-        "book",
-        "moon",
-        "leaf",
-        "star",
-        "hat",
-        "cup",
-        "key",
         "bell"
        ],
        "answer": [
-        "book",
-        "moon",
-        "leaf",
         "star",
         "hat",
-        "cup",
-        "key",
+        "leaf",
         "bell"
        ],
        "options": [
-        "key",
-        "moon",
-        "book",
         "bell",
+        "hat",
         "leaf",
-        "cup",
-        "star",
-        "hat"
+        "star"
        ],
        "fixed": true,
        "activityHints": [
@@ -307,36 +220,51 @@ const adventure={
       },
       {
        "type": "memory",
-       "prompt": "Study all 8 objects in order. Hide them, then tap the cards in the same order. You can look again anytime.",
+       "prompt": "Study all 4 objects in order. Hide them, then tap the cards in the same order. You can look again anytime.",
+       "items": [
+        "book",
+        "moon",
+        "leaf",
+        "star"
+       ],
+       "answer": [
+        "book",
+        "moon",
+        "leaf",
+        "star"
+       ],
+       "options": [
+        "book",
+        "leaf",
+        "moon",
+        "star"
+       ],
+       "fixed": true,
+       "activityHints": [
+        "Make little groups of three or four objects in your mind.",
+        "Picture the objects together in a silly story, then try again."
+       ]
+      },
+      {
+       "type": "memory",
+       "prompt": "Study all 4 objects in order. Hide them, then tap the cards in the same order. You can look again anytime.",
        "items": [
         "moon",
         "bell",
         "hat",
-        "book",
-        "key",
-        "star",
-        "leaf",
-        "cup"
+        "book"
        ],
        "answer": [
         "moon",
         "bell",
         "hat",
-        "book",
-        "key",
-        "star",
-        "leaf",
-        "cup"
+        "book"
        ],
        "options": [
-        "key",
-        "moon",
-        "book",
         "bell",
-        "leaf",
-        "cup",
-        "star",
-        "hat"
+        "book",
+        "hat",
+        "moon"
        ],
        "fixed": true,
        "activityHints": [
@@ -346,7 +274,7 @@ const adventure={
       }
      ]
     },
-    "stateVersion": 1
+    "stateVersion": 2
    },
    {
     "id": "gold",
@@ -669,7 +597,7 @@ const adventure={
    }
   ],
   "storySequence": true
- };
+};
 if(typeof module!=='undefined')module.exports=adventure;
 else (root.AdventureModules||(root.AdventureModules={}))[adventure.id]=adventure;
 })(typeof window!=='undefined'?window:globalThis);

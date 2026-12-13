@@ -495,60 +495,25 @@ const adventure={
      "type": "inspection",
      "fixed": true,
      "prompt": "Inspect the golden mask, the feather and the secret-passage record.",
-     "displayMode": "single",
+     "displayMode": "inline",
      "objects": [
       {
        "id": "mask",
        "label": "Golden mask",
        "icon": "🎭",
-       "text": "The mask has a crescent-shaped clasp.",
-       "group": "evidence"
+       "text": "The mask has a crescent-shaped clasp."
       },
       {
        "id": "feather",
        "label": "Dropped feather",
        "icon": "🪶",
-       "text": "A golden feather fell from the wizard’s cloak outside the library.",
-       "group": "evidence"
+       "text": "A golden feather fell from the wizard’s cloak outside the library."
       },
       {
        "id": "passage",
        "label": "Passage record",
        "icon": "📜",
-       "text": "Only a teacher with a silver passage seal could enter the headmaster’s hidden room.",
-       "group": "evidence"
-      },
-      {
-       "id": "quill",
-       "label": "Professor Quill",
-       "icon": "🧙",
-       "text": "Crescent clasp, golden-feather cloak, silver passage seal.",
-       "group": "suspect",
-       "shortLabel": "Quill"
-      },
-      {
-       "id": "moss",
-       "label": "Teacher Moss",
-       "icon": "🧙",
-       "text": "Crescent clasp, green-leaf cloak, silver passage seal.",
-       "group": "suspect",
-       "shortLabel": "Moss"
-      },
-      {
-       "id": "ember",
-       "label": "Professor Ember",
-       "icon": "🧙",
-       "text": "Sun-shaped clasp, golden-feather cloak, silver passage seal.",
-       "group": "suspect",
-       "shortLabel": "Ember"
-      },
-      {
-       "id": "mist",
-       "label": "Professor Mist",
-       "icon": "🧙",
-       "text": "Crescent clasp, golden-feather cloak, bronze passage seal.",
-       "group": "suspect",
-       "shortLabel": "Mist"
+       "text": "Only a teacher with a silver passage seal could enter the headmaster’s hidden room."
       }
      ],
      "fields": [
@@ -587,16 +552,46 @@ const adventure={
       "Look at the mask’s clasp, the cloak material and the passage seal separately.",
       "A teacher who matches two clues might still fail the third. Compare all three."
      ],
-     "groups": [
-      {
-       "id": "evidence",
-       "label": "Evidence"
-      },
-      {
-       "id": "suspect",
-       "label": "Suspects"
-      }
-     ]
+     "reference": {
+      "headers": [
+       "Teacher",
+       "Clasp",
+       "Feather",
+       "Seal"
+      ],
+      "rows": [
+       [
+        "Quill",
+        "Crescent",
+        "Gold",
+        "Silver"
+       ],
+       [
+        "Moss",
+        "Crescent",
+        "Leaf",
+        "Silver"
+       ],
+       [
+        "Ember",
+        "Sun",
+        "Gold",
+        "Silver"
+       ],
+       [
+        "Mist",
+        "Crescent",
+        "Gold",
+        "Bronze"
+       ]
+      ]
+     },
+     "requiredEvidence": [
+      "mask",
+      "feather",
+      "passage"
+     ],
+     "inspectInline": true
     },
     "generator": {
      "fixed": true
@@ -937,7 +932,7 @@ const adventure={
     }
    }
   ]
- };
+};
 if(typeof module!=='undefined')module.exports=adventure;
 else (root.AdventureModules||(root.AdventureModules={}))[adventure.id]=adventure;
 })(typeof window!=='undefined'?window:globalThis);

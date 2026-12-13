@@ -178,7 +178,7 @@ class RestorationBatch2UI(unittest.TestCase):
         # 1. memory (5 words) + read-aloud privacy + shared word-card styling
         expect(p.locator('#sceneTitle')).to_have_text('The missing Diamond of Destiny')
         data = p.evaluate('AdventureProgress.resolved()')
-        expect(p.locator('.memory-items .memory-word-card')).to_have_count(8)
+        expect(p.locator('.memory-items .memory-word-card')).to_have_count(6)
         p.get_by_role('button', name='Hide and recall', exact=True).tap()
         p.locator('#readAloud').tap()
         spoken = p.evaluate('window.lastSpoken || ""')
@@ -352,7 +352,8 @@ class RestorationBatch2UI(unittest.TestCase):
 
         # 8. wizard (inspection — Professor Quill has neutral icon, no feather)
         expect(p.locator('#sceneTitle')).to_have_text('The golden mask')
-        self.assertNotIn('🪶', p.locator('[data-inspect="quill"]').inner_text())
+        expect(p.locator('.inspection-reference')).to_contain_text('Quill')
+        for clue in ['mask','feather','passage']:p.locator('[data-inspect="'+clue+'"]').tap()
         self.assertNotIn('🪶', p.locator('[data-evidence-field="teacher"][data-evidence-choice="quill"]').inner_text())
         p.locator('[data-evidence-field="teacher"][data-evidence-choice="quill"]').tap()
         p.get_by_role('button', name='Check answer', exact=True).tap()

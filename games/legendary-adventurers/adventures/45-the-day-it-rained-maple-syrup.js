@@ -225,13 +225,13 @@ const adventure={
     "story": "Lily follows the falling syrup to a floating weather workshop. An inventor has connected a rain machine to his enormous breakfast machine. Something has gone very wrong!",
     "after": "“The pipes are mixed up!” says Lily. The inventor looks at his breakfast plate. “That explains why my pancakes are swimming.” Lily opens the machine’s repair panel.",
     "hints": [
-     "Compare what the Weather machine manual says with the Pipe connection diagram.",
-     "Check the Water tank too — does it rule out running out of water?"
+     "Compare the two manuals with the pipe diagram.",
+     "Trace where each liquid goes, and what the machine does with it."
     ],
     "puzzle": {
      "type": "inspection",
      "fixed": true,
-     "displayMode": "single",
+     "displayMode": "inline",
      "prompt": "Inspect the evidence in the workshop.",
      "objects": [
       {
@@ -253,25 +253,23 @@ const adventure={
        "label": "Pipe connection diagram",
        "icon": "🗺️",
        "text": "The Rain pipe is attached to the tank marked Maple Syrup. The Pancake pipe is attached to the tank marked Water.",
-       "shortLabel": "Pipe diagram"
-      },
-      {
-       "id": "water-tank",
-       "label": "Water tank",
-       "icon": "💧",
-       "text": "Full of ordinary water."
-      },
-      {
-       "id": "breakfast-menu",
-       "label": "Breakfast menu",
-       "icon": "🥞",
-       "text": "Pancakes, toast and orange juice."
-      },
-      {
-       "id": "broom",
-       "label": "Broom",
-       "icon": "🧹",
-       "text": "Completely dry, standing beside the door."
+       "shortLabel": "Pipe diagram",
+       "table": {
+        "headers": [
+         "Tank",
+         "Connected pipe"
+        ],
+        "rows": [
+         [
+          "Water",
+          "Pancake"
+         ],
+         [
+          "Maple Syrup",
+          "Rain"
+         ]
+        ]
+       }
       }
      ],
      "fields": [
@@ -300,7 +298,13 @@ const adventure={
      ],
      "answer": {
       "cause": "mixed-pipes"
-     }
+     },
+     "requiredEvidence": [
+      "weather-manual",
+      "breakfast-manual",
+      "pipe-diagram"
+     ],
+     "inspectInline": true
     },
     "generator": {
      "fixed": true
@@ -472,7 +476,7 @@ const adventure={
     "stateVersion": 2
    }
   ]
- };
+};
 if(typeof module!=='undefined')module.exports=adventure;
 else (root.AdventureModules||(root.AdventureModules={}))[adventure.id]=adventure;
 })(typeof window!=='undefined'?window:globalThis);

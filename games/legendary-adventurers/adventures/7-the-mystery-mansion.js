@@ -18,7 +18,7 @@ const adventure={
     "after": "Whiskers nods. “Excellent memory! You’ll need it. The thief left more than one clue.” A strange mark beside the bookshelf catches your eye.",
     "puzzle": {
      "type": "memory",
-     "prompt": "Study these 8 objects. Hide them, then tap them in their original order. You may look again at any time.",
+     "prompt": "Study these 6 objects. Hide them, then tap them in their original order. You may look again at any time.",
      "activityHints": [
       "Make small groups in your mind.",
       "Link the groups together with a funny story."
@@ -30,9 +30,7 @@ const adventure={
       "bell",
       "feather",
       "ribbon",
-      "map",
-      "candle",
-      "brush"
+      "map"
      ],
      "answer": [
       "key",
@@ -40,14 +38,10 @@ const adventure={
       "bell",
       "feather",
       "ribbon",
-      "map",
-      "candle",
-      "brush"
+      "map"
      ],
      "options": [
       "bell",
-      "brush",
-      "candle",
       "feather",
       "glove",
       "key",
@@ -60,7 +54,7 @@ const adventure={
      "variants": [
       {
        "type": "memory",
-       "prompt": "Study these 8 objects. Hide them, then tap them in their original order. You may look again at any time.",
+       "prompt": "Study these 6 objects. Hide them, then tap them in their original order. You may look again at any time.",
        "activityHints": [
         "Make small groups in your mind.",
         "Link the groups together with a funny story."
@@ -72,9 +66,7 @@ const adventure={
         "lantern",
         "shell",
         "book",
-        "map",
-        "candle",
-        "brush"
+        "map"
        ],
        "answer": [
         "coin",
@@ -82,14 +74,10 @@ const adventure={
         "lantern",
         "shell",
         "book",
-        "map",
-        "candle",
-        "brush"
+        "map"
        ],
        "options": [
         "book",
-        "brush",
-        "candle",
         "coin",
         "hat",
         "lantern",
@@ -99,7 +87,7 @@ const adventure={
       },
       {
        "type": "memory",
-       "prompt": "Study these 8 objects. Hide them, then tap them in their original order. You may look again at any time.",
+       "prompt": "Study these 6 objects. Hide them, then tap them in their original order. You may look again at any time.",
        "activityHints": [
         "Make small groups in your mind.",
         "Link the groups together with a funny story."
@@ -111,9 +99,7 @@ const adventure={
         "ring",
         "spoon",
         "clock",
-        "map",
-        "candle",
-        "brush"
+        "map"
        ],
        "answer": [
         "button",
@@ -121,14 +107,10 @@ const adventure={
         "ring",
         "spoon",
         "clock",
-        "map",
-        "candle",
-        "brush"
+        "map"
        ],
        "options": [
-        "brush",
         "button",
-        "candle",
         "clock",
         "leaf",
         "map",
@@ -138,7 +120,7 @@ const adventure={
       },
       {
        "type": "memory",
-       "prompt": "Study these 8 objects. Hide them, then tap them in their original order. You may look again at any time.",
+       "prompt": "Study these 6 objects. Hide them, then tap them in their original order. You may look again at any time.",
        "activityHints": [
         "Make small groups in your mind.",
         "Link the groups together with a funny story."
@@ -150,9 +132,7 @@ const adventure={
         "scarf",
         "rose",
         "envelope",
-        "map",
-        "candle",
-        "brush"
+        "map"
        ],
        "answer": [
         "star",
@@ -160,13 +140,9 @@ const adventure={
         "scarf",
         "rose",
         "envelope",
-        "map",
-        "candle",
-        "brush"
+        "map"
        ],
        "options": [
-        "brush",
-        "candle",
         "cup",
         "envelope",
         "map",
@@ -177,7 +153,7 @@ const adventure={
       }
      ]
     },
-    "stateVersion": 2
+    "stateVersion": 3
    },
    {
     "id": "books",
@@ -1358,7 +1334,7 @@ const adventure={
     "stateVersion": 2
    }
   ]
- };
+};
 if(typeof module!=='undefined')module.exports=adventure;
 else (root.AdventureModules||(root.AdventureModules={}))[adventure.id]=adventure;
 })(typeof window!=='undefined'?window:globalThis);

@@ -91,7 +91,9 @@ const adventure={
       "level": {
        "count": 4,
        "min": 1,
-       "max": 9
+       "max": 9,
+       "single": 4,
+       "double": 0
       }
      },
      "variation": null,
@@ -199,7 +201,7 @@ const adventure={
     "puzzle": {
      "type": "periodic-sync",
      "fixed": true,
-     "prompt": "After their first simultaneous transmission, at which beat will the satellites next transmit together? Predict the beat, then run the signals.",
+     "prompt": "After their first simultaneous transmission, at which beat will the satellites next transmit together? Use Next beat to observe, then enter your prediction and check your answer.",
      "answerLabel": "Next shared beat",
      "afterBeat": 1,
      "signals": [
@@ -233,7 +235,7 @@ const adventure={
     "stateVersion": 2
    }
   ]
- };
+};
 if(typeof module!=='undefined')module.exports=adventure;
 else (root.AdventureModules||(root.AdventureModules={}))[adventure.id]=adventure;
 })(typeof window!=='undefined'?window:globalThis);

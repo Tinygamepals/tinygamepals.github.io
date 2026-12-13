@@ -75,34 +75,28 @@ const adventure={
    {
     "id": "memory",
     "title": "The royal pantry",
-    "story": "The pantry door will open only for someone who remembers its ten labels. Pip finds a shelf of jars. “Please don't eat the clues!”",
+    "story": "The pantry door will open only for someone who remembers its four labels. Pip finds a shelf of jars. “Please don't eat the clues!”",
     "after": "The pantry opens! Two more Rainbow Candies—a blue mint and a green jelly—are hidden behind the jars.\n\n3 of 6 Rainbow Candies found. Pip spots a diary with its pages mixed up.",
     "puzzle": {
      "type": "memory",
-     "prompt": "Study these 6 objects. Hide them, then tap them in their original order. You may look again at any time.",
+     "prompt": "Study these 4 objects. Hide them, then tap them in their original order. You may look again at any time.",
      "items": [
       "apple",
       "cake",
       "pear",
-      "mint",
-      "plum",
-      "bun"
+      "mint"
      ],
      "answer": [
       "apple",
       "cake",
       "pear",
-      "mint",
-      "plum",
-      "bun"
+      "mint"
      ],
      "options": [
       "apple",
-      "bun",
       "cake",
       "mint",
-      "pear",
-      "plum"
+      "pear"
      ],
      "fixed": true,
      "activityHints": [
@@ -115,29 +109,23 @@ const adventure={
      "variants": [
       {
        "type": "memory",
-       "prompt": "Study these 6 objects. Hide them, then tap them in their original order. You may look again at any time.",
+       "prompt": "Study these 4 objects. Hide them, then tap them in their original order. You may look again at any time.",
        "items": [
         "tea",
         "mint",
         "apple",
-        "pear",
-        "jam",
-        "pie"
+        "pear"
        ],
        "answer": [
         "tea",
         "mint",
         "apple",
-        "pear",
-        "jam",
-        "pie"
+        "pear"
        ],
        "options": [
         "apple",
-        "jam",
         "mint",
         "pear",
-        "pie",
         "tea"
        ],
        "fixed": true,
@@ -148,93 +136,75 @@ const adventure={
       },
       {
        "type": "memory",
-       "prompt": "Study these 6 objects. Hide them, then tap them in their original order. You may look again at any time.",
+       "prompt": "Study these 4 objects. Hide them, then tap them in their original order. You may look again at any time.",
        "items": [
         "jam",
         "nut",
         "apple",
-        "lime",
-        "mint",
-        "pear"
-       ],
-       "answer": [
-        "jam",
-        "nut",
-        "apple",
-        "lime",
-        "mint",
-        "pear"
-       ],
-       "options": [
-        "apple",
-        "jam",
-        "lime",
-        "mint",
-        "nut",
-        "pear"
-       ],
-       "fixed": true,
-       "activityHints": [
-        "Make small groups in your mind.",
-        "Link the groups together with a funny story."
-       ]
-      },
-      {
-       "type": "memory",
-       "prompt": "Study these 6 objects. Hide them, then tap them in their original order. You may look again at any time.",
-       "items": [
-        "tea",
-        "cake",
-        "nut",
-        "mint",
-        "pie",
         "lime"
        ],
        "answer": [
-        "tea",
-        "cake",
+        "jam",
         "nut",
-        "mint",
-        "pie",
+        "apple",
         "lime"
        ],
        "options": [
-        "cake",
+        "apple",
+        "jam",
         "lime",
-        "mint",
-        "nut",
-        "pie",
-        "tea"
-       ],
-       "fixed": true,
-       "activityHints": [
-        "Make small groups in your mind.",
-        "Link the groups together with a funny story."
-       ]
-      },
-      {
-       "type": "memory",
-       "prompt": "Study these 6 objects. Hide them, then tap them in their original order. You may look again at any time.",
-       "items": [
-        "pie",
-        "bun",
-        "tea",
-        "plum",
-        "fig",
         "nut"
        ],
+       "fixed": true,
+       "activityHints": [
+        "Make small groups in your mind.",
+        "Link the groups together with a funny story."
+       ]
+      },
+      {
+       "type": "memory",
+       "prompt": "Study these 4 objects. Hide them, then tap them in their original order. You may look again at any time.",
+       "items": [
+        "tea",
+        "cake",
+        "nut",
+        "mint"
+       ],
+       "answer": [
+        "tea",
+        "cake",
+        "nut",
+        "mint"
+       ],
+       "options": [
+        "cake",
+        "mint",
+        "nut",
+        "tea"
+       ],
+       "fixed": true,
+       "activityHints": [
+        "Make small groups in your mind.",
+        "Link the groups together with a funny story."
+       ]
+      },
+      {
+       "type": "memory",
+       "prompt": "Study these 4 objects. Hide them, then tap them in their original order. You may look again at any time.",
+       "items": [
+        "pie",
+        "bun",
+        "tea",
+        "plum"
+       ],
        "answer": [
         "pie",
         "bun",
         "tea",
-        "plum",
-        "fig",
-        "nut"
+        "plum"
        ],
        "options": [
         "bun",
-        "fig",
-        "nut",
         "pie",
         "plum",
         "tea"
@@ -247,28 +217,22 @@ const adventure={
       },
       {
        "type": "memory",
-       "prompt": "Study these 6 objects. Hide them, then tap them in their original order. You may look again at any time.",
+       "prompt": "Study these 4 objects. Hide them, then tap them in their original order. You may look again at any time.",
        "items": [
         "pie",
         "jam",
         "mint",
-        "tea",
-        "pear",
-        "lime"
+        "tea"
        ],
        "answer": [
         "pie",
         "jam",
         "mint",
-        "tea",
-        "pear",
-        "lime"
+        "tea"
        ],
        "options": [
         "jam",
-        "lime",
         "mint",
-        "pear",
         "pie",
         "tea"
        ],
@@ -280,7 +244,7 @@ const adventure={
       }
      ]
     },
-    "stateVersion": 3
+    "stateVersion": 4
    },
    {
     "id": "diary",
@@ -687,7 +651,7 @@ const adventure={
    }
   ],
   "storySequence": true
- };
+};
 if(typeof module!=='undefined')module.exports=adventure;
 else (root.AdventureModules||(root.AdventureModules={}))[adventure.id]=adventure;
 })(typeof window!=='undefined'?window:globalThis);

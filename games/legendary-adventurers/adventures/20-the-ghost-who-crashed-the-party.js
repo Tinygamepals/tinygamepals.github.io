@@ -207,57 +207,32 @@ const adventure={
     "puzzle": {
      "type": "inspection",
      "fixed": true,
-     "displayMode": "single",
+     "displayMode": "inline",
      "prompt": "Inspect the clues.",
      "objects": [
       {
        "id": "birthday-cake",
        "label": "Birthday cake",
        "icon": "🎂",
-       "text": "Tiny bites and purple glitter."
+       "text": "Purple glitter around tiny bite marks."
       },
       {
        "id": "chair-seat",
        "label": "Chair seat",
        "icon": "🪑",
-       "text": "Purple glitter and a tiny jingle bell."
-      },
-      {
-       "id": "guest-list",
-       "label": "Guest list",
-       "icon": "📋",
-       "text": "Bat, Cat, Owl, Frog and Nib."
-      },
-      {
-       "id": "ghost-picture",
-       "label": "Picture of three ghosts",
-       "icon": "🖼️",
-       "text": "Wisp wears a purple glitter scarf with a bell. Puff wears a purple glitter scarf with buttons. Boo wears a blue scarf with a bell.",
-       "shortLabel": "Ghost picture"
-      },
-      {
-       "id": "window",
-       "label": "Window",
-       "icon": "🪟",
-       "text": "Closed, with the moon outside."
-      },
-      {
-       "id": "plate",
-       "label": "Plate",
-       "icon": "🍽️",
-       "text": "Ordinary cupcake crumbs."
+       "text": "A tiny jingle bell caught between the cushions."
       },
       {
        "id": "gift-tag",
        "label": "Gift tag",
        "icon": "🏷️",
-       "text": "Blue ribbon."
+       "text": "Blue ribbon attached; “To Nib, from Boo.”"
       },
       {
-       "id": "dance-card",
-       "label": "Nib’s dance card",
-       "icon": "💃",
-       "text": "Lists the original welcome dances."
+       "id": "party-photo",
+       "label": "Party photograph",
+       "icon": "📸",
+       "text": "Puff, wearing a purple glitter scarf, was helping decorate before the party."
       }
      ],
      "fields": [
@@ -290,7 +265,36 @@ const adventure={
      "hints": [
       "Look for objects or marks left behind in the room.",
       "Which ghost matches both the glitter and the bell?"
-     ]
+     ],
+     "reference": {
+      "headers": [
+       "Ghost",
+       "Scarf",
+       "Decoration"
+      ],
+      "rows": [
+       [
+        "Wisp",
+        "Purple glitter",
+        "Bell"
+       ],
+       [
+        "Puff",
+        "Purple glitter",
+        "Buttons"
+       ],
+       [
+        "Boo",
+        "Blue",
+        "Bell"
+       ]
+      ]
+     },
+     "requiredEvidence": [
+      "birthday-cake",
+      "chair-seat"
+     ],
+     "inspectInline": true
     },
     "generator": {
      "fixed": true
@@ -313,7 +317,8 @@ const adventure={
     },
     "generator": {
      "fixed": true
-    }
+    },
+    "stateVersion": 1
    },
    {
     "id": "ghost-swap-followup-1",
@@ -353,11 +358,15 @@ const adventure={
       "level": {
        "count": 6,
        "min": 10,
-       "max": 49
-      }
+       "max": 49,
+       "single": 2,
+       "double": 4
+      },
+      "recallRevision": "composition-v3"
      },
      "variation": null
-    }
+    },
+    "stateVersion": 1
    },
    {
     "id": "ghost-swap-followup-2",
@@ -731,7 +740,7 @@ const adventure={
     }
    }
   ]
- };
+};
 if(typeof module!=='undefined')module.exports=adventure;
 else (root.AdventureModules||(root.AdventureModules={}))[adventure.id]=adventure;
 })(typeof window!=='undefined'?window:globalThis);

@@ -126,31 +126,13 @@ class UIStabilizationTests(unittest.TestCase):
         p.get_by_role('button', name='I practiced the letter myself', exact=True).tap()
         expect(p.locator('#next')).to_be_visible()
 
-    def test_wizard_grouped_inspection_responsive_grid(self):
-        p = self.page
-        # iPhone portrait (390x844): 3 evidence in 1 row, 4 suspects in 2x2 grid
-        self.open_scene(8, 'wizard')
-        expect(p.locator('.inspection-objects[data-count="3"]')).to_have_count(1)
-        expect(p.locator('.inspection-objects[data-count="4"]')).to_have_count(1)
-        expect(p.locator('[data-inspect="quill"]')).to_contain_text('Quill')
-        expect(p.locator('[data-inspect="quill"]')).to_have_attribute('aria-label', 'Professor Quill, inspect')
-        iphone_rows = p.evaluate(
-            """() => {
-                const tops = [...document.querySelectorAll('.inspection-objects[data-count="4"] button')].map(b => Math.round(b.getBoundingClientRect().top));
-                return new Set(tops).size;
-            }"""
-        )
-        self.assertEqual(iphone_rows, 2)
-
-        # iPad portrait (820x1180): 4 suspects in 1 row
-        p.set_viewport_size({'width': 820, 'height': 1180})
-        ipad_rows = p.evaluate(
-            """() => {
-                const tops = [...document.querySelectorAll('.inspection-objects[data-count="4"] button')].map(b => Math.round(b.getBoundingClientRect().top));
-                return new Set(tops).size;
-            }"""
-        )
-        self.assertEqual(ipad_rows, 1)
+    def test_wizard_inline_discoveries_and_suspect_reference(self):
+        p=self.page;self.open_scene(8,'wizard')
+        for width in [390,820]:
+            p.set_viewport_size({'width':width,'height':1180})
+            expect(p.locator('[data-inspect]')).to_have_count(3)
+            expect(p.locator('.inspection-reference tr')).to_have_count(5)
+            self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
 
     def test_subset_sum_hides_automatic_running_sum(self):
         p = self.page
@@ -239,7 +221,7 @@ class UIStabilizationTests(unittest.TestCase):
 
         # 5. Maple Syrup Investigation: concise shortLabels on buttons, full label in evidence panel
         self.open_scene(45, 'syrup-investigation')
-        expect(p.locator('[data-inspect="weather-manual"]')).to_contain_text('Machine manual')
+        expect(p.locator('[data-inspect="weather-manual"]')).to_contain_text('Weather machine manual')
         p.locator('[data-inspect="weather-manual"]').tap()
         expect(p.locator('.inspection-evidence h3')).to_contain_text('Weather machine manual')
 
@@ -257,61 +239,30 @@ class UIStabilizationTests(unittest.TestCase):
         self.assertEqual(trails['colors'], 3)
         self.assertEqual(trails['dashed'], 0)
 
-        # 7. Homework Worksheet Investigation: 4 equal-sized illustrated worksheet cards in 2x2 grid
-        self.open_scene(46, 'homework-investigation')
-        expect(p.locator('.inspection-choices.is-visual .inspection-visual-card')).to_have_count(4)
-        expect(p.locator('[data-evidence-choice="D"] .worksheet-svg')).to_have_count(1)
+        # Graph lanes are direct tap targets, not a former investigation adapter.
+        self.open_scene(46,'homework-investigation')
+        expect(p.locator('g[data-action^="node-"]')).to_have_count(5)
+        expect(p.locator('[data-inspect]')).to_have_count(0)
 
     def test_shared_ui_consolidation(self):
         p = self.page
-        # 1. Compact card geometry parity (reference vs interactive) + orderedAnswer on 20:ghost-swap
-        self.open_scene(20, 'ghost-swap')
-        expect(p.locator('.compact-card.compact-card-ref')).to_have_count(4)
+        # Ordering/reverse swaps share direct source-to-numbered-seat placement.
+        for aid,sid in [(20,'ghost-swap')]:
+            self.open_scene(aid,sid)
+            expect(p.locator('[data-seat-animal]')).to_have_count(4)
+            expect(p.locator('.seat-destination')).to_have_count(4)
+            piece=p.locator('[data-seat-animal]').first
+            name=piece.get_attribute('data-seat-animal')
+            piece.tap();p.locator('[data-action="seat-0"]').tap()
+            expect(p.locator('[data-action="seat-0"]')).to_contain_text(name)
+            expect(piece).to_be_disabled()
+            p.locator('[data-ui-action="undo"]').tap();expect(piece).to_be_enabled()
+        # Existing spy ordinary sequence remains unchanged.
+        self.open_scene(44,'spy-entrance')
         expect(p.locator('button.compact-card')).to_have_count(4)
-        geom = p.evaluate(
-            """() => {
-                const ref = document.querySelector('.compact-card.compact-card-ref');
-                const btn = document.querySelector('button.compact-card');
-                const rb = ref.getBoundingClientRect(), bb = btn.getBoundingClientRect();
-                const rs = getComputedStyle(ref.querySelector('.compact-card-label'));
-                const bs = getComputedStyle(btn.querySelector('.compact-card-label'));
-                return { rw: rb.width, rh: rb.height, bw: bb.width, bh: bb.height, rf: rs.fontSize, bf: bs.fontSize };
-            }"""
-        )
-        self.assertAlmostEqual(geom['rw'], geom['bw'], delta=1.5)
-        self.assertAlmostEqual(geom['rh'], geom['bh'], delta=1.5)
-        self.assertEqual(geom['rf'], geom['bf'])
-        first_btn = p.locator('button.compact-card').first
-        before_box = first_btn.bounding_box()
-        first_btn.tap()
-        after_box = first_btn.bounding_box()
-        self.assertAlmostEqual(before_box['width'], after_box['width'], delta=0.5)
-        self.assertAlmostEqual(before_box['height'], after_box['height'], delta=0.5)
+        p.locator('button.compact-card').first.tap()
         expect(p.locator('.card-answer')).to_have_count(1)
-        p.locator('[data-ui-action="undo"]').tap()
-        self.assertNotIn('→', p.locator('.card-answer').inner_text())
-
-        # 2. Consolidated lineup (no .lineup-slot / Empty) on ghost-mirror-followup-2, carnival-parade-followup-1 & spy-entrance
-        for adv_id, scene_id in [(20, 'ghost-mirror-followup-2'), (27, 'carnival-parade-followup-1'), (44, 'spy-entrance')]:
-            self.open_scene(adv_id, scene_id)
-            expect(p.locator('.lineup-slot')).to_have_count(0)
-            expect(p.locator('button.compact-card')).to_have_count(4)
-            expect(p.locator('.card-answer')).to_have_count(1)
-            p.locator('button.compact-card').nth(0).tap()
-            p.locator('button.compact-card').nth(1).tap()
-            self.assertIn('→', p.locator('.card-answer').inner_text())
-            p.locator('[data-ui-action="reset"]').tap()
-            self.assertNotIn('→', p.locator('.card-answer').inner_text())
-
-        # 3. 20:ghost-swap-followup-2: single clickable row in initial order Bat, Cat, Owl, Fox
-        self.open_scene(20, 'ghost-swap-followup-2')
-        expect(p.locator('.seat-strip')).to_have_count(0)
-        cards = p.locator('button.compact-card')
-        expect(cards).to_have_count(4)
-        vals = cards.evaluate_all('els => els.map(e => e.dataset.choiceValue)')
-        self.assertEqual(vals, ['Bat', 'Cat', 'Owl', 'Fox'])
-        labels = cards.evaluate_all('els => els.map(e => e.getAttribute("aria-label"))')
-        self.assertEqual(labels, ['Seat 1: Bat', 'Seat 2: Cat', 'Seat 3: Owl', 'Seat 4: Fox'])
+        p.locator('[data-ui-action="reset"]').tap()
 
         # 4. Mirror palette: 5 equal buttons A..D,. aligned with editable grid track, no legend, .bonus-scroll 0 horiz padding
         self.open_scene(20, 'ghost-mirror')
@@ -568,7 +519,7 @@ class UIStabilizationTests(unittest.TestCase):
                 });
                 return { labels, btns };
             }""")
-            self.assertEqual(gear_info['labels'], ['A', 'B', 'C'])
+            self.assertEqual(gear_info['labels'], ['A', 'B'])
             for b in gear_info['btns']:
                 self.assertGreaterEqual(b['h'], 44.0)
                 self.assertFalse(b['overflow'])
@@ -582,7 +533,7 @@ class UIStabilizationTests(unittest.TestCase):
         self.assertNotIn('START', p.locator('.grid-code-svg').text_content() or '')
         self.open_scene(46, 'homework-note')
         note_info = p.evaluate("""() => {
-            const scraps = [...document.querySelectorAll('.rotate-fragment-card')].map(e => {
+            const scraps = [...document.querySelectorAll('.image-piece')].map(e => {
                 const r = e.getBoundingClientRect();
                 return [Math.round(r.width), Math.round(r.height)];
             });

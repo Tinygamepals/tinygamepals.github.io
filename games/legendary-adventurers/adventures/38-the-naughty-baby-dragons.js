@@ -11,88 +11,22 @@ const adventure={
   "scenes": [
    {
     "id": "dragon-hiding-clues",
-    "title": "Where Is Pipkin?",
-    "story": "Professor Pickles looks after five baby dragons, but today everything is going wrong! One tries to wear his glasses case, another chews his slippers, and two chase each other around the nursery.\n\nThe smallest dragon has disappeared! “Pipkin! Where are you?” cries Pickles. Help him figure out where to look.",
+    "title": "Pipkin’s Secret Hideout",
+    "story": "Professor Pickles looks after five baby dragons, but today everything is going wrong! One wears his glasses case, another chews his slippers, and two chase each other.\n\nPipkin is hiding behind a wall of toy blocks. His hideout plan shows the floor and two views. Rebuild the wall to find a safe way to reach him.",
     "puzzle": {
-     "type": "inspection",
-     "fixed": true,
-     "prompt": "Inspect the clues.",
-     "objects": [
-      {
-       "id": "basket",
-       "label": "Blanket basket",
-       "icon": "🧺",
-       "text": "The blankets are warm. There are tiny pieces of apple peel inside."
-      },
-      {
-       "id": "diary",
-       "label": "Pipkin’s diary",
-       "icon": "📓",
-       "text": "I hate cold places! I always curl up somewhere warm."
-      },
-      {
-       "id": "bench",
-       "label": "Garden bench",
-       "icon": "🪑",
-       "text": "The stone bench is cold. There are tiny pieces of apple peel underneath."
-      },
-      {
-       "id": "snacks",
-       "label": "Snack chart",
-       "icon": "🥕",
-       "text": "Pipkin loves apples. Ember loves carrots. The other dragons love crackers."
-      },
-      {
-       "id": "glasses",
-       "label": "Glasses case",
-       "icon": "👓",
-       "text": "The glasses are missing. A blue ribbon is inside."
-      },
-      {
-       "id": "cupboard",
-       "label": "Toy cupboard",
-       "icon": "🧸",
-       "text": "The sunshine has made the cupboard warm. There are cracker crumbs inside."
-      }
-     ],
-     "fields": [
-      {
-       "id": "hiding",
-       "kind": "choice",
-       "label": "Where should Professor Pickles look for Pipkin?",
-       "options": [
-        {
-         "id": "cupboard",
-         "label": "Toy cupboard",
-         "icon": "🧸"
-        },
-        {
-         "id": "bench",
-         "label": "Garden bench",
-         "icon": "🪑"
-        },
-        {
-         "id": "basket",
-         "label": "Blanket basket",
-         "icon": "🧺"
-        }
-       ]
-      }
-     ],
-     "answer": {
-      "hiding": "basket"
-     },
-     "hints": [
-      "Have you inspected all the objects? Find out what Pipkin likes.",
-      "Read Pipkin’s diary and the snack chart.",
-      "Compare the warmth and snack clues at each hiding place."
-     ],
-     "displayMode": "single"
+     "type": "reasoning",
+     "roomID": "pipkin-hideout"
     },
     "after": "Pipkin pops out, yawns and sneezes a little puff of glitter.\n\nMeanwhile, the other dragons have rolled all their magical warming eggs out of their beds! The eggs cracked when they hit the floor, so Pickles needs replacements.",
     "generator": {
      "fixed": true
-    }
+    },
+    "hints": [
+     "An empty footprint square cannot hold any cubes. Compare a row and a column together.",
+     "Each view shows the tallest stack along that line, not the sum.",
+     "Use the total to decide how tall the smaller stacks can be."
+    ],
+    "stateVersion": 1
    },
    {
     "id": "dragon-trade",
@@ -454,7 +388,7 @@ const adventure={
    }
   ],
   "storySequence": true
- };
+};
 if(typeof module!=='undefined')module.exports=adventure;
 else (root.AdventureModules||(root.AdventureModules={}))[adventure.id]=adventure;
 })(typeof window!=='undefined'?window:globalThis);

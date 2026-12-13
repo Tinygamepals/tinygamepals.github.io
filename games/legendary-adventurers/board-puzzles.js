@@ -1,6 +1,5 @@
-(function(root){
-'use strict';
-const records = [
+(function(root){'use strict';
+const records=[
   {
     "id": "rune-floor",
     "title": "Rune Floor Workshop",
@@ -668,8 +667,137 @@ const records = [
         ]
       ]
     }
+  },
+  {
+    "id": "clock-chain",
+    "title": "The Broken Clock Chain",
+    "tier": "Adventurer",
+    "icon": "🧩",
+    "mechanic": "domino_chain",
+    "instruction": "Build the longest possible chain from the clock to the bell. Connect matching numbers. Each link can be used once and turned around.",
+    "data": {
+      "stones": [
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          3,
+          5
+        ]
+      ],
+      "start": 1,
+      "end": 4
+    }
+  },
+  {
+    "id": "pipkin-hideout",
+    "title": "Pipkin’s Secret Hideout",
+    "tier": "Expert",
+    "icon": "🧩",
+    "mechanic": "voxel_reconstruction",
+    "instruction": "Rebuild Pipkin’s block wall. Match the footprint, both views and the total of 12 cubes.",
+    "data": {
+      "footprint": [
+        [
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          1
+        ],
+        [
+          0,
+          1,
+          1
+        ]
+      ],
+      "front": [
+        3,
+        2,
+        4
+      ],
+      "side": [
+        2,
+        3,
+        4
+      ],
+      "cubeCount": 12,
+      "maxHeight": 4
+    }
+  },
+  {
+    "id": "homework-traffic",
+    "title": "Homework Traffic Jam",
+    "tier": "Adventurer",
+    "icon": "🧩",
+    "mechanic": "graph_coloring",
+    "instruction": "Paint the lanes using the fewest colors. Connected lanes must have different colors.",
+    "data": {
+      "nodes": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "edges": [
+        [
+          "A",
+          "B"
+        ],
+        [
+          "B",
+          "C"
+        ],
+        [
+          "C",
+          "D"
+        ],
+        [
+          "D",
+          "E"
+        ],
+        [
+          "E",
+          "A"
+        ],
+        [
+          "A",
+          "C"
+        ]
+      ],
+      "colors": [
+        "red",
+        "blue",
+        "green",
+        "gold"
+      ]
+    }
   }
 ];
-if(typeof module!=='undefined')module.exports=records;
-root.BoardPuzzles=records;
+if(typeof module!=='undefined')module.exports=records;else root.BoardPuzzles=records;
 })(typeof window!=='undefined'?window:globalThis);

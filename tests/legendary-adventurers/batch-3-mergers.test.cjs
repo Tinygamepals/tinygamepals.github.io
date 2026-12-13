@@ -97,8 +97,8 @@ test('ID 27 Time Town — all 6 chapters validate uniquely across seeds and mode
   // Ch 1: time-mystery inspection (7 objects, unique town-clock answer)
   const ch1=gen(27,'time-mystery','tt-1',mode);
   assert.equal(ch1.p.type,'inspection');
-  assert.equal(ch1.p.displayMode,'single');
-  assert.equal(ch1.p.objects.length,7);
+  assert.equal(ch1.p.displayMode,'inline');
+  assert.equal(ch1.p.objects.length,4);
   assert(I.validate(ch1.p,{target:'town-clock'}));
   for(const opt of ch1.p.fields[0].options){
    assert.equal(I.validate(ch1.p,{target:opt.id}),opt.id==='town-clock');
@@ -140,8 +140,8 @@ test('ID 27 Time Town — all 6 chapters validate uniquely across seeds and mode
    const ch5=gen(27,'carnival-parade-followup-2','tt-mem-'+i,mode);
    assert.equal(ch5.p.type,'memory');
    assert.equal(ch5.p.recallMode,'backward');
-   assert.equal(ch5.p.items.length,6);
-   assert.equal(new Set(ch5.p.items).size,6);
+   assert.equal(ch5.p.items.length,4);
+   assert.equal(new Set(ch5.p.items).size,4);
    assert(!ch5.p.prompt.toLowerCase().includes('paper'));
    assert(E.validate(ch5.p,[...ch5.p.items].reverse()));
    assert(!E.validate(ch5.p,ch5.p.items));
@@ -149,21 +149,12 @@ test('ID 27 Time Town — all 6 chapters validate uniquely across seeds and mode
   }
   assert.equal(seenSets.size,5,'all 5 parade-prop memory variants should be reachable');
 
-  // Ch 6: clock-password (7 objects, 3 fields: pancakes, turtle, 12)
-  const ch6=gen(27,'clock-password','tt-6',mode);
-  assert.equal(ch6.p.type,'inspection');
-  assert.equal(ch6.p.displayMode,'single');
-  assert.equal(ch6.p.objects.length,7);
-  assert.equal(ch6.p.fields.length,3);
-  assert(I.validate(ch6.p,{breakfast:'pancakes',pet:'turtle',day:'12'}));
-  assert(!I.validate(ch6.p,{breakfast:'pancakes',pet:'turtle',day:'10'}));
-  assert(!I.validate(ch6.p,{breakfast:'toast',pet:'turtle',day:'12'}));
-  assert(!I.validate(ch6.p,{breakfast:'pancakes',pet:'rabbit',day:'12'}));
-  assert(!I.validate(ch6.p,{breakfast:'pancakes',pet:'turtle',day:''}));
-  const ch6Hints=H.hints(ch6.p).join(' ').toLowerCase();
-  assert(!ch6Hints.includes('pancakes'));
-  assert(!ch6Hints.includes('turtle'));
-  assert(!ch6Hints.includes('12'));
+  // Ch 6: reversible clock links; every longest route is accepted.
+  const chain=BP.find(x=>x.id==='clock-chain');
+  assert.equal(B.solve(chain).optimum,5);
+  assert.equal(B.solve(chain).examples.length,2);
+  for(const solution of B.solve(chain).examples)assert(B.validate(chain,solution));
+
  }
 });
 
@@ -214,18 +205,15 @@ test('ID 20 Ghost Party — all 8 chapters (Act I + Act II) validate uniquely ac
   // Ch 5: party-crasher-clues (8 objects, 2 glitter + 2 bell -> unique Wisp, neutral ghost icons)
   const ch5=gen(20,'party-crasher-clues','gp-5',mode);
   assert.equal(ch5.p.type,'inspection');
-  assert.equal(ch5.p.displayMode,'single');
-  assert.equal(ch5.p.objects.length,8);
+  assert.equal(ch5.p.displayMode,'inline');
+  assert.equal(ch5.p.objects.length,4);
   const opts=ch5.p.fields[0].options;
   assert.deepEqual(opts.map(o=>o.id),['wisp','puff','boo']);
   assert(opts.every(o=>o.icon==='👻'),'suspect icons must stay neutral');
-  const clueText=ch5.p.objects.map(o=>o.text).join('\n');
-  assert(clueText.includes('Wisp wears a purple glitter scarf with a bell'));
-  assert(clueText.includes('Puff wears a purple glitter scarf with buttons'));
-  assert(clueText.includes('Boo wears a blue scarf with a bell'));
-  assert(I.validate(ch5.p,{ghost:'wisp'}));
-  assert(!I.validate(ch5.p,{ghost:'puff'}));
-  assert(!I.validate(ch5.p,{ghost:'boo'}));
+  assert.deepEqual(ch5.p.reference.rows,[['Wisp','Purple glitter','Bell'],['Puff','Purple glitter','Buttons'],['Boo','Blue','Bell']]);
+  assert(!I.validate(ch5.p,{ghost:'wisp'}));
+  assert(I.validate(ch5.p,{answers:{ghost:'wisp'},inspected:['birthday-cake','chair-seat']}));
+  assert(!I.validate(ch5.p,{answers:{ghost:'puff'},inspected:['birthday-cake','chair-seat']}));
 
   // Ch 6: ghost-swap (reverse swaps -> Bat, Cat, Owl, Fox)
   const ch6=gen(20,'ghost-swap','gp-6',mode);
@@ -245,7 +233,7 @@ test('ID 20 Ghost Party — all 8 chapters (Act I + Act II) validate uniquely ac
   assert.equal(ch7a.p.type,'memory');
   assert.equal(ch7a.p.items.length,6);
   assert.equal(new Set(ch7a.p.items).size,6);
-  assert(ch7a.p.items.every(n=>Number(n)>=10&&Number(n)<=49));
+  assert.equal(ch7a.p.items.filter(n=>Number(n)<10).length,2);assert.equal(ch7a.p.items.filter(n=>Number(n)>=10&&Number(n)<=49).length,4);
   assert.deepEqual(ch7a.p.items,ch7b.p.items);
   assert(ch7a.s.story.includes('puppet'));
   assert(E.validate(ch7a.p,ch7a.p.items));

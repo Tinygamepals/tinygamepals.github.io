@@ -10,12 +10,17 @@ function speak(text,rate=.88){
  if(playing){stop();return;}
  if(root.AdventureListening)root.AdventureListening.stop({cancelSpeech:false});
  stop({cancel:false});
- if(!root.speechSynthesis||typeof root.SpeechSynthesisUtterance!=='function')return;
- const mine=token,u=new root.SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=rate;current=u;
- u.onend=u.onerror=()=>{if(mine!==token)return;playing=false;current=null;labels();};
- playing=true;labels();
- try{root.speechSynthesis.cancel();}catch(_){}
- root.speechSynthesis.speak(u);
+ if(!available()||!String(text).trim())return;
+ const mine=token;
+ try{
+  const u=new root.SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=rate;current=u;
+  u.onend=u.onerror=()=>{if(mine!==token)return;playing=false;current=null;labels();};
+  playing=true;labels();
+  try{root.speechSynthesis.cancel();}catch(_){}
+  root.speechSynthesis.speak(u);
+ }catch(_){if(mine===token){playing=false;current=null;labels();}}
+
 }
-root.AdventureSpeech={stop,speak,isPlaying:()=>playing};
+function available(){return !!root.speechSynthesis&&typeof root.SpeechSynthesisUtterance==='function';}
+root.AdventureSpeech={stop,speak,available,isPlaying:()=>playing};
 })(window);

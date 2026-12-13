@@ -174,11 +174,11 @@ class RestorationBatch1UI(unittest.TestCase):
         # Chapter 2: memory (10 pantry items, shared word-card styling, no duplicate selection, no read-aloud leak)
         expect(p.locator('#sceneTitle')).to_have_text('The royal pantry')
         data = p.evaluate('AdventureProgress.resolved()')
-        self.assertEqual(len(data['items']), 6)
-        expect(p.locator('.memory-items .memory-word-card')).to_have_count(6)
+        self.assertEqual(len(data['items']), 4)
+        expect(p.locator('.memory-items .memory-word-card')).to_have_count(4)
         p.locator('#readAloud').tap()
         spoken_visible = p.evaluate('window.lastSpoken')
-        self.assertIn(data['items'][0], spoken_visible)
+        self.assertEqual(spoken_visible,p.locator('#storyText').inner_text())
         p.locator('#readAloud').tap()
         p.get_by_role('button', name='Hide and recall', exact=True).tap()
         expect(p.locator('.memory-items')).to_be_hidden()
@@ -314,8 +314,8 @@ class RestorationBatch1UI(unittest.TestCase):
         # Chapter 2: silver 8-item memory
         expect(p.locator('#sceneTitle')).to_have_text('Oliver’s keepsakes')
         data = p.evaluate('AdventureProgress.resolved()')
-        self.assertEqual(len(data['items']), 8)
-        expect(p.locator('.memory-items .memory-word-card')).to_have_count(8)
+        self.assertEqual(len(data['items']), 4)
+        expect(p.locator('.memory-items .memory-word-card')).to_have_count(4)
         p.get_by_role('button', name='Hide and recall', exact=True).tap()
         expect(p.locator('.memory-items')).to_be_hidden()
         p.locator('#readAloud').tap()
@@ -403,16 +403,16 @@ class RestorationBatch1UI(unittest.TestCase):
 
     def test_phone_and_tablet_layouts_mode_parity_and_neighbor_navigation(self):
         p = self.page
-        for width, height, expected_pad in [(375, 812, '16px'), (390, 844, '16px'), (768, 1024, '24px'), (1280, 800, '24px')]:
+        for width, height, expected_pad in [(375, 812, '16px'), (390, 844, '16px'), (768, 1024, '16px'), (1280, 800, '16px')]:
             p.set_viewport_size({'width': width, 'height': height})
             # 10 pantry memory cards (study & recall shared word-card styling + story padding)
             self.open_scene(5, 'memory')
             self.assertEqual(p.locator('.adventure-story').evaluate('e=>getComputedStyle(e).paddingLeft'), expected_pad)
-            expect(p.locator('.memory-items .memory-word-card')).to_have_count(6)
+            expect(p.locator('.memory-items .memory-word-card')).to_have_count(4)
             self.assert_no_overflow()
             p.get_by_role('button', name='Hide and recall', exact=True).tap()
             cards = p.locator('.sequence-pad button[data-card-value]')
-            expect(cards).to_have_count(6)
+            expect(cards).to_have_count(4)
             for box in cards.evaluate_all('ns=>ns.map(n=>n.getBoundingClientRect())'):
                 self.assertGreaterEqual(box['height'], 44)
                 self.assertLessEqual(box['right'], width + 1)

@@ -24,7 +24,7 @@ function render(p,box,api){
  const geom=G.geometry(p,minTeeth<=5?7.5:6.5);
  const colors=['#4a8b8c','#d68a3e','#6a65a6','#3b8d69','#b85c5c'];
  const wrap=el('div',undefined,'gear-stage');
- const art=svg('svg',{viewBox:`0 0 ${geom.width.toFixed(0)} ${(geom.height-14).toFixed(0)}`,role:'img','aria-label':p.gears.map(g=>`${g.label} has ${g.teeth} teeth`).join(', ')},wrap);
+ const art=svg('svg',{viewBox:`0 0 ${geom.width.toFixed(0)} ${(geom.height-14).toFixed(0)}`,role:'img','aria-label':p.countTeeth?'Count the teeth on each meshed gear.':p.gears.map(g=>`${g.label} has ${g.teeth} teeth`).join(', ')},wrap);
  art.classList.add('gear-svg');
  const minHub=Math.max(Math.min(...geom.gears.map(g=>g.rootRadius))*0.56,7.4);
  const labelSize=Math.max(9.5,Math.min(13,minHub*1.15));
@@ -36,7 +36,7 @@ function render(p,box,api){
   svg('path',{d:gearPath(g.teeth,g.rootRadius,g.outerRadius),fill:colors[i%colors.length],stroke:'#153541','stroke-width':2,'stroke-linejoin':'round'},rotor);
   svg('circle',{cx:0,cy:0,r:hubR.toFixed(1),fill:'#f6faf7',stroke:'#153541','stroke-width':1.8},host);
   svg('text',{x:'0',y:'0','text-anchor':'middle','dominant-baseline':'central','font-size':labelSize.toFixed(1),'font-weight':'800',fill:'#153541',class:'gear-hub-label'},host,g.shortLabel||g.id);
-  groups.push({g,rotor});
+  svg('circle',{cx:g.pitchRadius,cy:0,r:3.3,fill:'#fff0a9',stroke:'#153541','stroke-width':1},rotor);groups.push({g,rotor});
  });
  box.append(wrap);
 
@@ -47,26 +47,31 @@ function render(p,box,api){
    rotor.setAttribute('transform',`rotate(${a.toFixed(2)})`);
   }
  }
+ let driverAngle=Number.isFinite(local.gearPreviewAngle)?local.gearPreviewAngle:0;setDriverAngle(driverAngle);
  function animateDelta(totalDeg,ms,done){
+  const from=p.preview?driverAngle:0;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(reduced){setDriverAngle(totalDeg);done?.();return;}
+  if(reduced){setDriverAngle(from+totalDeg);driverAngle=from+totalDeg;done?.();return;}
   const start=performance.now();
   running=true;
   function frame(now){
    if(!api.active()){running=false;return;}
    const t=Math.min(1,(now-start)/ms),ease=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
-   setDriverAngle(totalDeg*ease);
+   setDriverAngle(from+totalDeg*ease);
    if(t<1)raf=requestAnimationFrame(frame);
-   else{running=false;done?.();}
+   else{running=false;driverAngle=from+totalDeg;done?.();}
   }
   raf=requestAnimationFrame(frame);
  }
 
+ if(p.preview){const preview=el('div',undefined,'puzzle-button-group gear-preview'),turn=btn('Turn A once',()=>{if(running)return;turn.disabled=true;animateDelta(360,2400,()=>{local.gearPreviewAngle=driverAngle;api.save();turn.disabled=api.solved;});}),reset=btn('Reset preview',()=>{cancelAnimationFrame(raf);running=false;driverAngle=0;local.gearPreviewAngle=0;api.save();setDriverAngle(0);turn.disabled=api.solved;});turn.dataset.gearPreview='turn';reset.dataset.gearPreview='reset';preview.append(turn,reset);box.append(preview);}
  const form=el('form',undefined,'answer-form gear-form');
+ if(p.countTeeth)for(const gear of p.gears){const label=el('label','How many teeth on '+gear.label+'?'),input=root.PuzzleControls.input({id:'gearTeeth-'+gear.id,mode:'numeric',value:s.counts?.[gear.id]||'',maxLength:3});label.htmlFor=input.id;input.dataset.gearTeeth=gear.id;input.addEventListener('input',()=>{local.gears=G.reduce(p,local.gears,{kind:'teeth',id:gear.id,value:input.value});api.save();});form.append(label,input);}
+
  const turnsLabel=el('label',`How many full turns does ${p.gears[p.targetIndex].label} make?`);
  const turnsInput=root.PuzzleControls.input({id:'gearTurns',mode:'numeric',value:s.turns,maxLength:4});
  turnsLabel.htmlFor=turnsInput.id;turnsInput.dataset.gearInput='turns';
- turnsInput.addEventListener('input',()=>{if(running)return;local.gears=G.reduce(p,local.gears,{kind:'turns',value:turnsInput.value});api.save();});
+ turnsInput.addEventListener('input',()=>{if(running&&!p.preview)return;local.gears=G.reduce(p,local.gears,{kind:'turns',value:turnsInput.value});api.save();});
 
  const dirLabel=el('p',`Which direction does ${p.gears[p.targetIndex].label} turn?`,'gear-dir-label');
  const dirGroup=el('div',undefined,'gear-directions');dirGroup.setAttribute('role','group');dirGroup.setAttribute('aria-label','Target gear direction');
@@ -79,7 +84,8 @@ function render(p,box,api){
  const checkBtn=btn('Check answer',()=>{
   if(running)return;
   const state=api.local().gears;
-  if(!G.validate(p,state)){api.check(state,'Check both the number of full turns and the turning direction.');return;}
+  if(!G.validate(p,state)){api.check(state,p.countTeeth?'Check your tooth counts, full turns and turning direction.':'Check both the number of full turns and the turning direction.');return;}
+  if(p.preview){api.check(state);return;}
   for(const ctrl of form.querySelectorAll('input,button'))ctrl.disabled=true;
   animateDelta(360*p.driverTurns,1100,()=>api.check(state));
  },'primary');

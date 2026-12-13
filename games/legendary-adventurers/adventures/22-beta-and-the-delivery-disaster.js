@@ -432,7 +432,9 @@ const adventure={
        "count": 6,
        "min": 1,
        "max": 49,
-       "mixed": true
+       "mixed": true,
+       "single": 2,
+       "double": 4
       }
      },
      "variation": null,
@@ -680,7 +682,7 @@ const adventure={
    }
   ],
   "storySequence": true
- };
+};
 if(typeof module!=='undefined')module.exports=adventure;
 else (root.AdventureModules||(root.AdventureModules={}))[adventure.id]=adventure;
 })(typeof window!=='undefined'?window:globalThis);

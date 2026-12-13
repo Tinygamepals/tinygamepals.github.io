@@ -56,11 +56,11 @@ test('8:silent uses deterministic letter-charades across T, Y, X, M, K and scope
   assert.deepEqual(normalized.adventures[8].puzzles.silent, { stateVersion: 3 });
 });
 
-test('8:wizard uses semantic Evidence and Suspects groups with concise suspect button labels', () => {
-  const p = findScene(8, 'wizard').puzzle;
-  assert.deepEqual(p.groups.map(g => g.id), ['evidence', 'suspect']);
-  assert.deepEqual(p.objects.filter(o => o.group === 'evidence').map(o => o.id), ['mask', 'feather', 'passage']);
-  assert.deepEqual(p.objects.filter(o => o.group === 'suspect').map(o => o.shortLabel), ['Quill', 'Moss', 'Ember', 'Mist']);
+test('Golden Mask combines three discoveries with an inline four-suspect reference',()=>{
+ const p=findScene(8,'wizard').puzzle;
+ assert.deepEqual(p.objects.map(o=>o.id),['mask','feather','passage']);
+ assert.deepEqual(p.requiredEvidence,['mask','feather','passage']);
+ assert.deepEqual(p.reference.rows,[['Quill','Crescent','Gold','Silver'],['Moss','Crescent','Leaf','Silver'],['Ember','Sun','Gold','Silver'],['Mist','Crescent','Gold','Bronze']]);
 });
 
 test('all base word-memory item lists stay capped at 10 items or fewer', () => {

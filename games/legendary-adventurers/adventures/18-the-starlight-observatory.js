@@ -358,7 +358,7 @@ const adventure={
     "puzzle": {
      "type": "periodic-sync",
      "fixed": true,
-     "prompt": "At which beat will all three stars flash together for the first time? Predict the beat, then run the lights.",
+     "prompt": "At which beat will all three stars flash together for the first time? Use Next beat to observe, then enter your prediction and check your answer.",
      "answerLabel": "First shared beat",
      "afterBeat": 0,
      "signals": [
@@ -400,7 +400,7 @@ const adventure={
     "stateVersion": 2
    }
   ]
- };
+};
 if(typeof module!=='undefined')module.exports=adventure;
 else (root.AdventureModules||(root.AdventureModules={}))[adventure.id]=adventure;
 })(typeof window!=='undefined'?window:globalThis);

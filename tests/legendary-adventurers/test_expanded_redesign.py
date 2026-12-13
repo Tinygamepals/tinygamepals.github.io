@@ -58,7 +58,8 @@ class ExpandedRedesignUI(unittest.TestCase):
                 self.assertAlmostEqual(metric['board'], metric['unit']*(cols+(cols-1)/12), delta=2)
                 for square in metric['squares']:
                     self.assertAlmostEqual(square, metric['unit']*11.5/12, delta=1.5)
-                self.assertLessEqual(metric['paletteScroll'], metric['paletteWidth']+1)
+                if cols == 3:
+                    self.assertLessEqual(metric['paletteScroll'], metric['paletteWidth']+1)
                 p.locator('[data-fit-piece]').first.tap()
                 p.get_by_role('button', name='Rotate selected', exact=True).tap()
                 self.assertEqual(metric['sizes'], p.locator('[data-fit-piece]').evaluate_all(

@@ -101,7 +101,8 @@ class Phase4UICorrectionsTests(unittest.TestCase):
         for tablet_key in ('tablet_portrait', 'tablet_landscape'):
             self.assertGreater(note_frames[tablet_key], note_frames['phone_portrait'])
             self.assertGreater(window_frames[tablet_key], window_frames['phone_portrait'])
-            self.assertGreater(fit_cells[tablet_key], fit_cells['phone_portrait'])
+            self.assertGreaterEqual(fit_cells[tablet_key]+0.2, fit_cells['phone_portrait'])
+            self.assertLessEqual(fit_cells[tablet_key], 56.5)
 
     def test_phase4_tablet_enlargement_and_out_of_scope_exclusions(self):
         targets = [

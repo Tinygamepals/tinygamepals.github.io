@@ -1892,7 +1892,6 @@
 
 
 .image-piece--placed { visibility: hidden; pointer-events: none; }
-
 /* Moving fragments use one coordinate scale in their source pool and frame. */
 .note-assembly { container: note-fragments / inline-size; --fragment-columns:3; --fragment-unit:min(70px,max(44px,calc((100cqi - 58px)/3))); }
 .note-assembly .image-palette { display:grid;grid-template-columns:repeat(var(--fragment-columns),calc(var(--fragment-unit) + 14px));gap:8px;width:max-content;max-width:none;margin-inline:auto; }
@@ -1902,8 +1901,11 @@
 .note-assembly .assembly-art { display:block;box-sizing:content-box;width:calc(2 * var(--fragment-unit));height:calc(2 * var(--fragment-unit));max-width:none;max-height:none;margin:8px auto;flex:none; }
 .image-assembly { container: image-fragments / inline-size; --image-unit:min(18px,calc((100cqi - 4px) / var(--frame-pixels-x))); }
 .image-assembly .image-palette { display:flex;flex-wrap:wrap;justify-content:center;gap:8px; }
+.image-assembly .image-palette.image-palette--quad { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:260px;margin:0 auto; }
 .image-assembly .image-piece .image-art { box-sizing:content-box;width:calc(var(--fragment-pixels-x)*var(--image-unit));height:calc(var(--fragment-pixels-y)*var(--image-unit));max-width:none;max-height:none;flex:none; }
 .image-assembly .assembly-art { box-sizing:content-box;width:calc(var(--frame-pixels-x)*var(--image-unit));height:calc(var(--frame-pixels-y)*var(--image-unit));max-width:none!important;max-height:none;flex:none; }
 @container puzzle (max-width:270px) {
  .note-assembly { --fragment-columns:2;--fragment-unit:min(70px,max(44px,calc((100cqi - 36px)/2))); }
 }
+.parcel-slots--uneven { grid-template-columns: repeat(2,minmax(44px,1fr)); }
+.timetable-leg-title { margin: 8px 0 6px; font-size: calc(.96 * var(--game-rem, 1rem)); }

@@ -797,6 +797,309 @@ const records=[
         "gold"
       ]
     }
+  },
+  {
+    "id": "backward-robot",
+    "title": "The Backward Breakfast",
+    "tier": "Expert",
+    "icon": "🤖",
+    "mechanic": "restricted_navigation",
+    "instruction": "Guide the robot to collect the wrench, then reach the control panel. Use Forward and Turn left. Find a shortest program.",
+    "data": {
+      "grid": [
+        "...G",
+        ".#..",
+        "S..."
+      ],
+      "start": [
+        0,
+        2
+      ],
+      "waypoint": [
+        2,
+        0
+      ],
+      "goal": [
+        3,
+        0
+      ],
+      "facing": "E",
+      "requireTurnCount": false
+    }
+  },
+  {
+    "id": "mouse-conveyor",
+    "title": "Catch That Mouse!",
+    "tier": "Expert",
+    "icon": "🧀",
+    "mechanic": "cycle_prediction",
+    "instruction": "The mouse runs around the loop one station per move starting at A (Cheese) on move 0. Caught at B (Hat) after 17 moves, where did he drop the key 8 moves earlier?",
+    "data": {
+      "cycle": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "C",
+        "B"
+      ],
+      "moves": 17,
+      "offset": -8,
+      "stationNames": {
+        "A": "Cheese",
+        "B": "Hat",
+        "C": "Tools",
+        "D": "Toast"
+      }
+    }
+  },
+  {
+    "id": "moon-maps",
+    "title": "The Night That Got Too Dark",
+    "tier": "Adventurer",
+    "icon": "🗺️",
+    "mechanic": "set_deduction",
+    "instruction": "The real map has no landmark that appears only on that map. Each fake map has at least one landmark that appears nowhere else. Which map is real?",
+    "data": {
+      "rule": "no-unique-landmark",
+      "copies": {
+        "A": [
+          "Oak",
+          "Mushroom",
+          "Pond"
+        ],
+        "B": [
+          "Oak",
+          "Rock",
+          "Tower"
+        ],
+        "C": [
+          "Mushroom",
+          "Rock",
+          "Igloo"
+        ],
+        "D": [
+          "Pond",
+          "Rock",
+          "Castle"
+        ]
+      },
+      "landmarks": {
+        "Oak": {
+          "icon": "🌳",
+          "name": "Oak"
+        },
+        "Mushroom": {
+          "icon": "🍄",
+          "name": "Mushroom"
+        },
+        "Pond": {
+          "icon": "💧",
+          "name": "Pond"
+        },
+        "Rock": {
+          "icon": "🪨",
+          "name": "Rock"
+        },
+        "Tower": {
+          "icon": "🗼",
+          "name": "Tower"
+        },
+        "Igloo": {
+          "icon": "🧊",
+          "name": "Igloo"
+        },
+        "Castle": {
+          "icon": "🏰",
+          "name": "Castle"
+        }
+      }
+    }
+  },
+  {
+    "id": "moth-garden",
+    "title": "The Moth’s Secret Garden",
+    "tier": "Adventurer",
+    "icon": "🌸",
+    "mechanic": "graph_coloring",
+    "instruction": "Give connected flowers different colors. Use as few colors as possible.",
+    "data": {
+      "nodes": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "edges": [
+        "AB",
+        "BC",
+        "CD",
+        "DE",
+        "EA"
+      ],
+      "colors": [
+        "sun",
+        "moon",
+        "leaf",
+        "star"
+      ],
+      "positions": [
+        [
+          175,
+          48
+        ],
+        [
+          282,
+          118
+        ],
+        [
+          242,
+          232
+        ],
+        [
+          108,
+          232
+        ],
+        [
+          68,
+          118
+        ]
+      ],
+      "theme": "flowers"
+    }
+  },
+  {
+    "id": "frozen-postal-map",
+    "title": "The Frozen Postal Map",
+    "tier": "Expert",
+    "icon": "📮",
+    "mechanic": "coordinate_decode",
+    "instruction": "Start at B1. Move down one square and record its letter. Move down one more square and record its letter. Move right one square and record its letter. Tap the three letters along this route, in order.",
+    "data": {
+      "columns": "ABCD",
+      "rows": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "grid": [
+        "SNOW",
+        "RHEF",
+        "CATP",
+        "IULM"
+      ],
+      "start": [
+        1,
+        0
+      ],
+      "steps": [
+        "down",
+        "down",
+        "right"
+      ]
+    }
+  },
+  {
+    "id": "bridge-support",
+    "title": "The Missing Bridge Supports",
+    "tier": "Adventurer",
+    "icon": "🧱",
+    "mechanic": "voxel_reconstruction",
+    "instruction": "Rebuild both supports, then enter the total number of blocks you added.",
+    "data": {
+      "heights": [
+        [
+          1,
+          2,
+          0
+        ],
+        [
+          4,
+          3,
+          1
+        ],
+        [
+          0,
+          2,
+          3
+        ]
+      ],
+      "damagedColumns": [
+        {
+          "pos": [
+            0,
+            1
+          ],
+          "remaining": 1
+        },
+        {
+          "pos": [
+            2,
+            2
+          ],
+          "remaining": 1
+        }
+      ],
+      "countMode": "added"
+    }
+  },
+  {
+    "id": "garden-partition",
+    "title": "The Great Garden Mix-Up",
+    "tier": "Adventurer",
+    "icon": "🌷",
+    "mechanic": "partition",
+    "instruction": "Divide the garden into four matching T shapes. Each must contain exactly one flower, with no gaps or overlaps.",
+    "data": {
+      "width": 4,
+      "height": 4,
+      "lanterns": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          1,
+          3
+        ]
+      ],
+      "shape": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "shapeName": "T",
+      "markerIcon": "🌸",
+      "markerName": "flower",
+      "piecePrefix": "Bed ",
+      "rules": [
+        "Each bed is four squares in a T shape. Shapes may rotate or flip.",
+        "Each 🌸 flower belongs to one bed, with no gaps or overlaps."
+      ]
+    }
   }
 ];
 if(typeof module!=='undefined')module.exports=records;else root.BoardPuzzles=records;

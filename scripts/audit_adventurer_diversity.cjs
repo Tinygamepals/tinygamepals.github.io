@@ -18,7 +18,7 @@ function orderGraph(p){
 function rawFingerprint(orig){
  const p=resolveRuntime(orig),family=p.mechanic==='reflection'?'mirror-reflection':p.type==='reflection'?'creative-choice':p.mechanic||p.type;
  if(p.mechanic)return{family,room:p.id,data:p.data};
- return{family,raw:pick(p,['width','height','movement','start','end','walls','currents','orderedPath','ports','blocked','networks','capacities','initial','operations','goal','grid','budget','operands','target','solution','answer','answers','options','items','recallMode','clues','matchMode','lever','toggleOptions','answerSet','startColors','rules','allowRepeat','starGrid','switches','trains','letter','pose','factClues','factClueLabels','spaces','pieces','constraint','fixedPlacements','illustration','portals','visualGroups','visualCards','scoopRecipe','illustratedBooks','mirrorRow','question','tasks','audioClues','codeOrder','clueTable','direction','heights','signals','afterBeat','rowCounts','columnCounts','bellCount','availableDirections','objects','kind','people','statements','fields','groups','displayMode','twoStepMath','dynamicMath','exchange','review','prompt'])};
+ return{family,raw:pick(p,['width','height','movement','objective','start','end','walls','currents','orderedPath','ports','blocked','networks','capacities','initial','operations','goal','grid','budget','operands','target','solution','answer','answers','options','items','recallMode','clues','matchMode','lever','toggleOptions','answerSet','startColors','rules','allowRepeat','starGrid','switches','trains','letter','pose','factClues','factClueLabels','spaces','pieces','constraint','fixedPlacements','illustration','portals','visualGroups','visualCards','scoopRecipe','illustratedBooks','mirrorRow','question','tasks','audioClues','codeOrder','clueTable','direction','heights','signals','afterBeat','rowCounts','columnCounts','bellCount','availableDirections','objects','kind','people','statements','fields','groups','displayMode','twoStepMath','dynamicMath','exchange','review','gears','driverIndex','targetIndex','driverTurns','driverDirection','targetTurns','targetDirection','questionMode','legs','minTransfer','deadlineInclusive','slotsBySide','pictureKey','numberKey','cards','targetRows','prompt'])};
 }
 function describe(orig){
  const p=resolveRuntime(orig),family=p.mechanic==='reflection'?'mirror-reflection':p.type==='reflection'?'creative-choice':p.mechanic||p.type;let variation;
@@ -48,7 +48,7 @@ function describe(orig){
   const mode=p.networks?(p.networks.some(n=>Array.isArray(n.exits))?'branching-network':'dual-network'):'single-path';
   variation={mode,w:p.width||3,h:p.height||3,blocked:(p.blocked||[]).length,source:p.generated?'generated':'fixed',style:p.trackStyle||'circuit',portsHash:p.generated?'pool':JSON.stringify(p.ports)};
  }
- else if(family==='maze')variation={w:p.width,h:p.height,movement:p.movement||'step',orderedPath:!!p.orderedPath,currents:!!p.currents,source:p.generated?'generated':'fixed'};
+ else if(family==='maze')variation={w:p.width,h:p.height,movement:p.movement||'step',objective:p.objective||null,orderedPath:!!p.orderedPath,currents:!!p.currents,source:p.generated?'generated':'fixed'};
  else if(family==='score-path')variation={mode:Number.isInteger(p.budget)?'exact-budget':'max-score',w:p.width,h:p.height,budget:p.budget??null,pool:p.generated?'generated':'fixed'};
  else if(family==='tower-view')variation=pick(p,['width','height','direction','heights']);
  else if(family==='layer-lift')variation={kind:p.kind,geometry:p.objects.map(q=>pick(q,['points','line']))};
@@ -64,9 +64,9 @@ function describe(orig){
  else if(family==='inspection')variation={display:p.displayMode||'single',grouped:!!p.groups,audio:!!p.audioClues,fields:p.fields.map(f=>({id:f.id,label:f.label,opts:f.options?.length||0})),clues:p.objects.map(o=>o.clue||o.text).sort()};
  else if(family==='expression')variation={count:p.operands.length,fixed:!!p.fixed,pool:p.generated?'generated':JSON.stringify([p.operands,p.target])};
  else if(family==='crossing')variation={weights:p.items.map(q=>q.weight??null),...pick(p,['maxPassengers','maxWeight','allowEmpty']),forbiddenPairs:(p.forbiddenPairs||[]).map(q=>q.items.map(id=>p.items.findIndex(i=>i.id===id)))};
- else if(family==='equal-distribution')variation={weights:p.items.map(q=>q.weight),slotsPerSide:p.slotsPerSide};
+ else if(family==='equal-distribution')variation={weights:p.items.map(q=>q.weight),slots:p.slotsBySide||[p.slotsPerSide,p.slotsPerSide]};
  else if(family==='periodic-sync')variation={signals:p.signals.map(q=>pick(q,['first','interval'])),afterBeat:p.afterBeat};
- else if(family==='timetable')variation={columns:p.columns.map(q=>q.key),...pick(p,['readyAt','deadline','requiredPlatform']),rows:p.rows.map(q=>pick(q,['departure','arrival','duration','platform']))};
+ else if(family==='timetable')variation=Array.isArray(p.legs)?{...pick(p,['readyAt','deadline','minTransfer','deadlineInclusive']),legs:p.legs.map(leg=>({columns:leg.columns.map(q=>q.key),rows:leg.rows.map(q=>pick(q,['departure','arrival','duration','platform']))}))}:{columns:p.columns.map(q=>q.key),...pick(p,['readyAt','deadline','requiredPlatform']),rows:p.rows.map(q=>pick(q,['departure','arrival','duration','platform']))};
  else if(family==='reflector-relay')variation=pick(p,['width','height','source','receiver','direction','reflectors']);
  else if(['fragment-assembly','transparent-overlay'].includes(family))variation={...pick(p,['columns','rows','allowedTurns']),pieces:p.pieces.map(q=>({width:q.pixels?.[0]?.length??120,height:q.pixels?.length??120,pixels:q.pixels,note:q.noteArt||p.noteArt,crop:[q.col,q.row]}))};
  else if(family==='water-sync')variation={paths:p.pipes.map(q=>q.path),releaseRange:p.releaseRange};
@@ -74,6 +74,8 @@ function describe(orig){
  else if(family==='railway-switches')variation=pick(p,['switches','trains','initial']);
  else if(family==='one-liar')variation={answerMode:p.answerMode||'liar',statements:p.statements.map(q=>q.predicate)};
  else if(family==='grid-select')variation={w:p.width,h:p.height,codeInput:!!p.codeInput,answer:p.answer,steps:p.steps?.length||p.trail?.length||p.prompt.replace(/\d+/g,'#')};
+ else if(family==='gear-train')variation={questionMode:p.questionMode||'forward',gears:p.gears.map(g=>g.teeth),driverIndex:p.driverIndex,targetIndex:p.targetIndex,driverTurns:p.driverTurns??null,driverDirection:p.driverDirection??null,targetTurns:p.targetTurns??null,targetDirection:p.targetDirection??null};
+ else if(family==='escape-cipher')variation={cards:p.cards.map(c=>[c.position,c.id]),pictureKey:p.pictureKey.map(k=>[k.id,k.glyph]),numberKey:p.numberKey.map(k=>[k.glyph,k.digit])};
  else variation=pick(p,['audit','width','height','movement','ports','grid','items','operands','target','max','options','answer','answers','tasks']);
  return{family,variation};
 }
@@ -99,8 +101,7 @@ const approvedCloseRelatives=[
  {group:['5:rainbow','43:rainbow'],distinction:'Candy Kingdom uses six-color clue ordering; Gingerbread uses a rule-based reverse-and-recolor transformation allowing repeated Yellow.'},
  {group:['1:shelter','44:spy-final'],distinction:'Both are 4-option choice cards, but Shadow Cave matches three static visual-card facts while Spy compares two played audio clues.'},
  {group:['1:chest','8:phoenix','18:code','42:kingdom-split-followup-1','44:spy-radio'],distinction:'Three-digit codes with distinct deduction mechanics: linear word clues, full-feedback Mastermind, position-only Mastermind, lantern algebra symbols, and spoken audio radio clues.'},
- {group:['8:silent','10:parade'],distinction:'Both use letter-charades, but Silent Magicians draws from {M,T,Y,X,K} while Firefly Island draws from disjoint {I,L,V}.'},
- {group:['16:route','31:frost-fold-followup-1','34:stone-bridge-followup-1'],distinction:'Coral and Snowflake generate 5x5 vs 6x6 fruit-score optimization paths; Stone Bridge uses a fixed 4x4 exact-12-unit stone budget path.'},
+ {group:['16:route','34:stone-bridge-followup-1'],distinction:'Coral Express generates a 5x5 fruit-score optimization path; Bridge That Walked Away uses a fixed 4x4 exact-12-unit stone budget path.'},
  {group:['8:thirteenth','38:dragon-trade-followup-2'],distinction:'Linked-switch patterns have distinct switch-to-light wiring graphs and targets.'},
  {group:['3:escape-bridge','10:path','45:syrup-cart'],distinction:'Crossing puzzles enforce distinct boat capacities, weights, and forbidden pairs.'},
  {group:['9:launch','18:signal','46:homework-bells'],distinction:'Periodic-sync puzzles test distinct signal intervals, phase offsets, and post-zero coincidence targets.'}
@@ -138,7 +139,7 @@ function audit(){
   structuralDuplicates:listDups(signatures).map(v=>({family:v.family,scenes:[...v.scenes.values()],variation:v.variation})),
   generatorPoolDuplicates:listDups(poolMap).map(v=>({pool:v.pool,scenes:[...v.scenes.values()]})),
   approvedCloseRelatives,
-  note:'Reports raw exact duplicates, normalized structural deduction duplicates, and non-fixed generator-pool collisions across all 169 active chapters.'
+  note:'Reports raw exact duplicates, normalized structural deduction duplicates, and non-fixed generator-pool collisions across all 173 active chapters.'
  };
 }
 function unapprovedStructural(auditResult){return auditResult.structuralDuplicates.filter(d=>!approvedCloseRelatives.some(g=>d.scenes.every(s=>g.group.includes(s.id))));}

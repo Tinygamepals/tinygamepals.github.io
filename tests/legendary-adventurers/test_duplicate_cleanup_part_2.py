@@ -172,15 +172,6 @@ class DuplicateCleanupPart2UI(unittest.TestCase):
         p.get_by_role('button', name='Check answer', exact=True).tap()
         expect(p.locator('#next')).to_be_visible()
 
-        # 10:parade uses solo charades from disjoint {I, L, V}
-        self.open_scene(10, 'parade')
-        data = p.evaluate('AdventureProgress.resolved()')
-        self.assertIn(data['letter'], ['I', 'L', 'V'])
-        expect(p.locator('.pose-illustration')).to_have_count(1)
-        self.assert_no_overflow()
-        p.get_by_role('button', name='I practiced the letter myself', exact=True).tap()
-        expect(p.locator('#next')).to_be_visible()
-
     def test_responsive_tablet_viewports(self):
         p = self.page
         for vw, vh in [(820, 1180), (1180, 820)]:

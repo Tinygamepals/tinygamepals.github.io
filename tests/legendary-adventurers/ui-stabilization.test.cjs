@@ -6,9 +6,9 @@ const P = require('../../games/legendary-adventurers/progress.js');
 
 const findScene = (wid, sid) => C.campaigns.find(c => c.id === wid).scenes.find(s => s.id === sid);
 
-test('final catalog retirement keeps 30 adventures, 169 stars, and 6 classics with retired IDs absent', () => {
+test('final catalog retirement keeps 30 adventures, 173 stars, and 6 classics with retired IDs absent', () => {
   assert.equal(C.visibleCampaigns.length, 30);
-  assert.equal(C.visibleCampaigns.reduce((n, c) => n + c.scenes.length, 0), 169);
+  assert.equal(C.visibleCampaigns.reduce((n, c) => n + c.scenes.length, 0), 173);
   for (const id of [2, 4, 13, 14, 21, 23, 28, 37]) assert(!C.visibleCampaigns.some(c => c.id === id), `retired #${id} must be absent`);
   for (const id of [1, 3, 5, 6, 7, 8]) {
     const c = C.visibleCampaigns.find(x => x.id === id);

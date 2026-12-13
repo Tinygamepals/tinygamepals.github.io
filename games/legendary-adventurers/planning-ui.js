@@ -6,49 +6,40 @@ function render(p,box,api){if(!['crossing','equal-distribution','reflector-relay
 if(p.type==='crossing')crossing(p,box,api,s,apply);else if(p.type==='equal-distribution')distribution(p,box,api,s,apply);else if(p.type==='reflector-relay')relay(p,box,api,s,apply);else if(p.type==='periodic-sync')periodic(p,box,api,s,apply);else timetable(p,box,api,s,apply);return true;
 }
 function history(box,s,apply){const undo=button('Undo',()=>apply({kind:'undo'}));undo.disabled=!s.history.length;box.append(undo,button('Reset puzzle',()=>apply({kind:'reset'})));}
+// Crossing template: The Sticky Rescue Cart (The Day It Rained Maple Syrup).
+// Match its compact two-bank layout, passenger cards, active-bank highlight and vehicle icon.
+// Show weights and trip counts only when required; omit redundant vehicle panels and selection summaries.
 function crossing(p,box,api,s,apply){
- const bankNames=p.bankLabels||['Left bank','Right bank'],vLabel=p.vehicleLabel||(p.vehicleKind==='cart'?'Rescue cart':p.vehicleKind==='platform'?'Floating platform':'Ferry'),unit=p.weightUnit||'',isCart=p.vehicleKind==='cart'||p.objective==='fewestLoadedOutboundTrips';
- const banks=el('div',undefined,'crossing-banks'+(isCart?' crossing-banks--compact':''));
+ const bankNames=p.bankLabels||['Left bank','Right bank'],vLabel=p.vehicleLabel||(p.vehicleKind==='cart'?'Rescue cart':p.vehicleKind==='platform'?'Floating platform':'Ferry'),unit=p.weightUnit||'',vehicleIcon=p.vehicleIcon||(p.vehicleKind==='cart'?'🛒':p.vehicleKind==='platform'?'🛸':'⛵');
+ const banks=el('div',undefined,'crossing-banks crossing-banks--compact');
  banks.style.setProperty('--crossing-rows',String(p.items.length));
  for(let side=0;side<2;side++){
-  const bank=el('section',undefined,'crossing-bank'+(side===s.side&&isCart?' is-active-side':''));
+  const bank=el('section',undefined,'crossing-bank'+(side===s.side?' is-active-side':''));
   const head=el('div',undefined,'crossing-bank-head');
   head.append(el('h3',bankNames[side]));
-  if(isCart){
-   const cartSlot=el('span',side===s.side?'🛒':'','crossing-side-cart');
-   if(side===s.side){cartSlot.setAttribute('role','img');cartSlot.setAttribute('aria-label',vLabel+' is here');}
-   else cartSlot.setAttribute('aria-hidden','true');
-   head.append(cartSlot);
-  }
+  const vehicleSlot=el('span',side===s.side?vehicleIcon:'','crossing-side-vehicle');
+  if(side===s.side){vehicleSlot.setAttribute('role','img');vehicleSlot.setAttribute('aria-label',vLabel+' is here'+(p.operator?' with '+p.operator.label:''));}
+  else vehicleSlot.setAttribute('aria-hidden','true');
+  head.append(vehicleSlot);
   bank.append(head);
   const list=el('div',undefined,'crossing-bank-list');
   const here=p.items.filter((_,i)=>s.banks[i]===side);
-  if(!here.length)list.append(el('p',isCart?'Empty':'Nobody here.','crossing-empty'));
+  if(!here.length)list.append(el('p','Empty','crossing-empty'));
   for(const item of here){
-   const b=button('',()=>apply({kind:'select',id:item.id}),'secondary crossing-passenger');
+   const b=button('',()=>{if(api.solved)return;const before=api.local().planning,next=P.reduce(p,before,{kind:'select',id:item.id});api.local().planning=next;if(JSON.stringify(before.selected)!==JSON.stringify(next.selected))api.feedback('');for(const passenger of banks.querySelectorAll('[data-passenger]'))passenger.setAttribute('aria-pressed',String(next.selected.includes(passenger.dataset.passenger)));},'secondary crossing-passenger');
    b.disabled=side!==s.side;b.dataset.passenger=item.id;b.setAttribute('aria-pressed',String(s.selected.includes(item.id)));
    const wText=p.maxWeight!==undefined?(unit?`${item.weight} ${unit}`:`${item.weight} points`):'';
    b.setAttribute('aria-label',item.label+(wText?', '+wText:'')+', '+bankNames[side].toLowerCase());
    b.append(el('span',item.icon||'👻','passenger-icon'));
-   if(isCart){const meta=el('span',undefined,'passenger-meta');meta.append(el('span',item.label,'passenger-name'),...(wText?[el('span',wText,'passenger-weight')]:[]));b.append(meta);}
-   else b.append(el('span',item.label+(p.maxWeight!==undefined?(unit?' · '+item.weight+' '+unit:' · '+item.weight):'')));
+   const meta=el('span',undefined,'passenger-meta');meta.append(el('span',item.label,'passenger-name'),...(wText?[el('span',wText,'passenger-weight')]:[]));b.append(meta);
    list.append(b);
   }
   bank.append(list);
   banks.append(bank);
  }
  box.append(banks);
- if(isCart){
-  if(p.objective==='fewestLoadedOutboundTrips'){const count=el('p','Trips taken: '+(s.trips||0),'planning-facts crossing-trips');count.setAttribute('role','status');box.append(count);}
- }else{
-  const dock=el('section',undefined,'crossing-dock'),caption=el('p',(p.operator?p.operator.label+' is at the ':vLabel+' is at the ')+bankNames[s.side].toLowerCase()+'.','planning-facts');caption.setAttribute('role','status');
-  const water=el('div',undefined,'crossing-water'),vehicle=el('div',undefined,'crossing-vehicle'+(p.vehicleKind==='platform'?' crossing-platform':''));
-  water.style.justifyContent=s.side?'flex-end':'flex-start';vehicle.setAttribute('aria-label',vLabel);
-  vehicle.append(el('span',(p.operator?p.operator.icon+' ':'')+s.selected.map(id=>p.items.find(x=>x.id===id).icon).join(' '),'vehicle-passengers'),el('span','','vehicle-base'));
-  water.append(vehicle);dock.append(caption,water);
-  box.append(dock,el('p','Selected: '+(s.selected.map(id=>p.items.find(x=>x.id===id).label).join(', ')||'none'),'planning-facts'));
- }
- const actionText=isCart?(s.side===0?'Cross to '+bankNames[1].toLowerCase():'Return to '+bankNames[0].toLowerCase()):(p.actionLabel||'Cross the river');
+ if(p.objective==='fewestLoadedOutboundTrips'){const count=el('p','Trips taken: '+(s.trips||0),'planning-facts crossing-trips');count.setAttribute('role','status');box.append(count);}
+ const actionText=p.actionLabel||(s.side===0?'Cross to '+bankNames[1].toLowerCase():'Return to '+bankNames[0].toLowerCase());
  const cross=button(actionText,()=>{const current=api.local().planning,result=P.crossingMove(p,current,current.selected);if(!result.valid){api.feedback(result.reason==='unsupervised'?result.pair.message:result.reason==='empty'?'At least one passenger must ride the platform.':result.reason==='capacity'?'Too many passengers! The '+vLabel.toLowerCase()+' carries at most '+p.maxPassengers+'.':result.reason==='weight'?'That load is too heavy'+(unit?` (max ${p.maxWeight} ${unit})`:'')+'. Try a lighter load.':'Choose passengers from the side where the '+vLabel.toLowerCase()+' is waiting.');return;}const next=P.reduce(p,current,{kind:'cross'});api.local().planning=next;if(P.validate(p,next)){api.check(next);return;}api.feedback('');api.render();if(p.objective==='fewestLoadedOutboundTrips'&&P.crossingGoal(next))api.feedback('Everyone reached the '+bankNames[1].toLowerCase()+', but it can be done in fewer trips. Use Undo or Reset puzzle to try a better plan.');},'primary ui-check');
  box.append(cross);history(box,s,apply);
 }

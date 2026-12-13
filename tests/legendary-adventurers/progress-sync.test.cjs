@@ -116,3 +116,5 @@ test('catalog revision 1-to-2 upgrade preserves offline completions in unchanged
   }
  }
 });
+
+test('parser excerpts, private records and error payload objects never enter copied diagnostics',async()=>{const remote=server(),c=client(remote);await c.sync.syncNow();const original=new SyntaxError('Unexpected token x, "private-family-payload" is not valid JSON');original.stack='SyntaxError: '+original.message+'\n    at parse (game.js:1234:7)';original.request={headers:{Authorization:'Bearer synthetic-session-token'},body:{completedScenes:['private-scene']}};remote.get=async()=>{throw original;};await assert.rejects(c.sync.syncNow(),e=>e===original);const text=c.sync.diagnostics();assert(!text.includes('private-family-payload'));assert(!text.includes('private-scene'));assert(!text.includes('Authorization'));assert(!text.includes('synthetic-session-token'));assert(text.includes('game.js:1234:7'));assert.equal(JSON.parse(text).errors[0].name,'SyntaxError');});

@@ -445,7 +445,7 @@
   width: 100%;
 }
 .adventure-challenge #puzzleControls .maze {
-  max-width: 420px;
+  max-width: 480px;
   gap: 4px;
 }
 .adventure-challenge :is(.bonus-actions,.bonus-palette,.bonus-token-row,.scale-tools,.fit-palette,.sequence-pad,.digit-pad,.expression-pad,.birthday-cards,.puzzle-button-group) {
@@ -772,6 +772,7 @@
 #playScreen {
  --game-phone-width:390px; --game-side-inset:16px;
  --game-card-width:calc(var(--game-phone-width) - 2 * var(--game-side-inset));
+ --game-wide-card-width:540px;
  --game-story-width:420px; --game-landscape-gap:24px; --game-card-padding:16px;
  --game-rem:16px; --adventure-body-size:16px;
  font-size:16px; container:gameplay / inline-size;
@@ -781,6 +782,8 @@
 #playScreen .adventure-challenge { inline-size:100%;min-inline-size:0;padding:var(--game-card-padding);container:puzzle / inline-size; }
 #playScreen .adventure-story { min-inline-size:0;padding-inline:16px; }
 #playScreen[data-device=tablet] .adventure-challenge,#playScreen[data-device=desktop] .adventure-challenge { max-inline-size:var(--game-card-width); }
+#playScreen[data-page-layout=landscape]:is([data-device=tablet],[data-device=desktop]) { --game-wide-card-width:580px; }
+#playScreen:is([data-device=tablet],[data-device=desktop]) .adventure-challenge:has(.note-assembly,.image-assembly,.consistent-fit,.maze,.count-route-board,.score-path-board,.grid-select-wrap,.route-grid-board,.relay-board,.crossing-banks,.escape-scale,.sled-art,.balance-scale-art,.gear-stage,.signal-lamps,.battery-grid) { max-inline-size:var(--game-wide-card-width); }
 #playScreen[data-page-layout=stacked]:not([data-device=phone]) .adventure-story { inline-size:100%;max-inline-size:var(--game-card-width);justify-self:center; }
 #playScreen[data-page-layout=stacked]:not([data-device=phone]) :is(.adventure-nav,.adventure-header) { max-inline-size:540px;margin-inline:auto;inline-size:100%; }
 /* Controller already verifies the available shell width, including split-screen. */
@@ -796,6 +799,9 @@
  .reasoning-table { min-width:0;table-layout:fixed; }
  .reasoning-table th,.reasoning-table td { padding:8px 4.8px;overflow-wrap:anywhere; }
  .reasoning-table th:first-child { width:35%; }
+}
+@container puzzle (min-width:440px) {
+ .directions { max-width:320px; }
 }
 #puzzleBody { display:flex;flex-direction:column;gap:12px;min-width:0; }
 #puzzleBody>* { margin-block:0; }

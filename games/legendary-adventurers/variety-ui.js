@@ -35,7 +35,7 @@ function picture(label,viewBox='0 0 360 320'){const s=svgNode('svg',{'viewBox':v
 function renderNew(p,box,api,state,refresh){
  if(root.EscapeUI.render(p,box,api,state,refresh))return true;
  if(p.type==='tile-fit'){
-  const T=root.TilingPuzzles;state.fit=T.restore(p,state.fit);const fit=state.fit,act=a=>{state.fit=T.act(p,fit,a);if(!['tool','turn'].includes(a.kind))api.feedback('');refresh();},palette=el('div',undefined,'fit-palette');
+  const T=root.TilingPuzzles;state.fit=T.restore(p,state.fit);const fit=state.fit,act=a=>{state.fit=T.act(p,fit,a);if(!['tool','turn'].includes(a.kind))api.feedback?.('');refresh(false);},palette=el('div',undefined,'fit-palette');
   // A common square canvas includes every allowed rotation, so one unit stays one size.
   const canvas=Math.max(...p.pieces.flatMap(piece=>T.variants(piece.shape).flatMap(shape=>[Math.max(...shape.map(q=>q[0]))+1,Math.max(...shape.map(q=>q[1]))+1])))*13+2;
   p.pieces.forEach((piece,i)=>{const b=button('',()=>act({kind:'tool',id:piece.id}),'fit-tool');b.setAttribute('data-fit-piece',piece.id);b.setAttribute('aria-pressed',String(fit.tool===piece.id));const shape=T.turn(piece.shape,fit.turns[piece.id]||0),w=Math.max(...shape.map(q=>q[0]))+1,h=Math.max(...shape.map(q=>q[1]))+1,s=picture('Piece '+piece.id,'0 0 '+canvas+' '+canvas);for(const[x,y]of shape)svgNode('rect',{x:(canvas-(w*13-1))/2+x*13+.25,y:(canvas-(h*13-1))/2+y*13+.25,width:11.5,height:11.5,fill:colors[i],stroke:'#355567','stroke-width':.5,'data-fit-square':''},s);b.append(el('strong',piece.id),s,el('small',fit.cells.filter(x=>x===piece.id).length+' / '+piece.shape.length));palette.append(b);});
@@ -71,7 +71,7 @@ function render(p,box,api){
  box.classList.add('variety-controls');
  const local=api.local();if(local.varietyVersion!==p.varietyVersion){local.varietyVersion=p.varietyVersion;local.varietyState={};}
  if(!local.varietyState||typeof local.varietyState!=='object'||Array.isArray(local.varietyState))local.varietyState={};
- const state=local.varietyState,refresh=()=>{api.render();};
+ const state=local.varietyState,refresh=(clear=true)=>{if(clear&&!api.solved)api.feedback?.('');api.render();};
  if(renderNew(p,box,api,state,refresh))return;
  if(p.type==='date-sort'){
   const order=Array.isArray(state.order)?state.order.filter((id,i,a)=>p.cards.some(c=>c.id===id)&&a.indexOf(id)===i):[],cards=el('div',undefined,'date-cards');
@@ -136,7 +136,7 @@ const TRAIL_STYLES={
 };
 function renderSubsetSum(p,box){
  const validIds=p.items.map(x=>x.id),selected=Array.isArray(local().subset)?local().subset.filter((x,i,a)=>validIds.includes(x)&&a.indexOf(x)===i):[],history=Array.isArray(local().subsetUndo)?local().subsetUndo:[];
- const commit=next=>{local().subsetUndo=[...history,[...selected]].slice(-50);local().subset=next;renderPlay();};
+ const commit=next=>{local().subsetUndo=[...history,[...selected]].slice(-50);local().subset=next;if(!isSolved())say('');renderPlay();};
  const maxCols=Math.max(...p.items.map(x=>x.cols)),maxRows=Math.max(...p.items.map(x=>x.rows));
  const grid=node('div',undefined,'battery-grid');grid.setAttribute('role','group');grid.setAttribute('aria-label','Battery packs');
  grid.style.setProperty('--battery-max-cols',String(maxCols));grid.style.setProperty('--battery-max-rows',String(maxRows));
@@ -150,8 +150,8 @@ function renderSubsetSum(p,box){
   for(let k=0;k<item.rows*item.cols;k++)cells.append(node('span','','battery-cell'));
   stage.append(cells);b.append(header,stage);grid.append(b);
  }
- const undo=button('Undo',()=>{if(!history.length)return;local().subset=history.at(-1);local().subsetUndo=history.slice(0,-1);renderPlay();});undo.disabled=!history.length;
- const reset=button('Reset puzzle',()=>{local().subset=[];local().subsetUndo=[];renderPlay();});reset.disabled=!selected.length&&!history.length;
+ const undo=button('Undo',()=>{if(!history.length)return;local().subset=history.at(-1);local().subsetUndo=history.slice(0,-1);if(!isSolved())say('');renderPlay();});undo.disabled=!history.length;
+ const reset=button('Reset puzzle',()=>{local().subset=[];local().subsetUndo=[];if(!isSolved())say('');renderPlay();});reset.disabled=!selected.length&&!history.length;
  box.append(grid,node('p',selected.length?'Selected: '+selected.map(id=>p.items.find(x=>x.id===id).label).join(', '):'Tap battery packs to select them.','card-answer'),undo,reset,button('Check answer',()=>check(selected),'primary'));
 }
 function renderGridSelect(p,box){
@@ -200,7 +200,7 @@ function renderGridSelect(p,box){
   return;
  }
  const picked=Array.isArray(local().gridPick)&&local().gridPick.length===2?local().gridPick:null,history=Array.isArray(local().gridUndo)?local().gridUndo:[];
- const commit=pt=>{local().gridUndo=[...history,picked].slice(-50);local().gridPick=pt;renderPlay();};
+ const commit=pt=>{local().gridUndo=[...history,picked].slice(-50);local().gridPick=pt;if(!isSolved())say('');renderPlay();};
  if(p.compass){const comp=node('p','↑ North (up) · ↓ South (down) · ← West (left) · → East (right)','compass-bar');box.append(comp);}
  if(p.steps&&p.steps.length){const ul=node('ul',undefined,'clues reasoning-facts');for(const st of p.steps)ul.append(node('li',st));box.append(ul);}
  const w=p.width,h=p.height,cellSize=56,W=w*cellSize,H=h*cellSize;
@@ -216,14 +216,14 @@ function renderGridSelect(p,box){
   g.addEventListener('keydown',e=>{if(!isSolved()&&['Enter',' '].includes(e.key)){e.preventDefault();commit([x,y]);}});
  }
  box.append(wrap);
- const undo=button('Undo',()=>{if(!history.length)return;local().gridPick=history.at(-1);local().gridUndo=history.slice(0,-1);renderPlay();});undo.disabled=!history.length;
- const reset=button('Reset puzzle',()=>{local().gridPick=null;local().gridUndo=[];renderPlay();});reset.disabled=!picked&&!history.length;
+ const undo=button('Undo',()=>{if(!history.length)return;local().gridPick=history.at(-1);local().gridUndo=history.slice(0,-1);if(!isSolved())say('');renderPlay();});undo.disabled=!history.length;
+ const reset=button('Reset puzzle',()=>{local().gridPick=null;local().gridUndo=[];if(!isSolved())say('');renderPlay();});reset.disabled=!picked&&!history.length;
  box.append(node('p',picked?`Selected square: column ${picked[0]+1}, row ${picked[1]+1}`:'Tap a square on the map to choose it.','card-answer'),undo,reset,button('Check answer',()=>check(picked||[-1,-1]),'primary'));
 }
 function renderEqualSector(p,box){
  const validCuts=arr=>Array.isArray(arr)?[...new Set(arr.map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<p.directions&&(!p.availableDirections||p.availableDirections.includes(n+1))))]:[];
  const selected=validCuts(local().sectorCuts),history=Array.isArray(local().sectorHistory)?local().sectorHistory.map(validCuts):[];
- const commit=next=>{local().sectorHistory=[...history,[...selected]].slice(-50);local().sectorCuts=next;renderPlay();};
+ const commit=next=>{local().sectorHistory=[...history,[...selected]].slice(-50);local().sectorCuts=next;if(!isSolved())say('');renderPlay();};
  const svg=svgEl('svg',{viewBox:'0 0 260 260',role:'img',class:'sector-cake','aria-label':`Round chocolate cake with ${selected.length} of ${p.cuts} straight cuts selected`});
  svgEl('circle',{cx:130,cy:130,r:108,fill:'#f7e6c9',stroke:'#c79a56','stroke-width':4},svg);
  svgEl('circle',{cx:130,cy:130,r:96,fill:'#6c4129',stroke:'#4a2b19','stroke-width':4},svg);
@@ -246,8 +246,8 @@ function renderEqualSector(p,box){
   svgEl('line',{x1:16+11*Math.cos(rad),y1:16+11*Math.sin(rad),x2:16-11*Math.cos(rad),y2:16-11*Math.sin(rad),stroke:'#175c4f','stroke-width':3,'stroke-linecap':'round'},mini);
   b.append(mini,node('span','Cut '+(i+1)));controls.append(b);
  }
- const undo=button('Undo',()=>{if(!history.length)return;local().sectorCuts=history.at(-1);local().sectorHistory=history.slice(0,-1);renderPlay();});undo.disabled=!history.length;
- const reset=button('Reset puzzle',()=>{local().sectorCuts=[];local().sectorHistory=[];renderPlay();});reset.disabled=!selected.length&&!history.length;
+ const undo=button('Undo',()=>{if(!history.length)return;local().sectorCuts=history.at(-1);local().sectorHistory=history.slice(0,-1);if(!isSolved())say('');renderPlay();});undo.disabled=!history.length;
+ const reset=button('Reset puzzle',()=>{local().sectorCuts=[];local().sectorHistory=[];if(!isSolved())say('');renderPlay();});reset.disabled=!selected.length&&!history.length;
  box.append(svg,status,controls,undo,reset,button('Check answer',()=>check(selected),'primary'));
 }
 function renderGrid(p,box){

@@ -56,3 +56,14 @@ Help-only import and manual override recheck the current admin after async file 
 ## Optional family credit sync
 
 Cloud is disabled by default. `sync-rules.js` defines strict anonymous credit records, generation-fenced merges and catalog compatibility; `github-progress-api.js` pins the private Contents endpoint and SHA compare-and-swap transport. `progress-sync.js` owns a separate per-admin local journal, request lifecycle, projection and online destructive transactions. It does not change V2 normalization or puzzle engines. `cloud-credential.js` owns PIN envelope unlock and per-tab session handoff; only owner provisioning can supply ciphertext configuration. See [staged rollout and recovery](../../docs/family-progress-sync.md). No real credentials or family data belong in this public repository.
+
+## Phase 2 mechanic extensions
+- `memory-rules.js` owns separate per-tier number compositions and word lengths. Generation applies it after solo/variation overrides; catalog validation checks fixed variants. Missing-object recall remains its own rule.
+- Voxel reconstruction optionally accepts `footprint`, `front` column maxima, `side` row maxima (front-to-back), `cubeCount` and `maxHeight`. The pure solver enumerates valid structures; the renderer shows projections instead of a solved reference. Authored row 0 is front and is explicitly reversed only for isometric rendering.
+- Image note assembly uses destination `columns × rows` independently of source count, per-piece artwork/crops and declarative `solutionPieces`. Saved assembly and response remain independent.
+- Gear definitions may request tooth counts and preview; periodic states optionally retain an observed `previewBeat`. Neither preview awards completion. Arrangement board state keeps the existing `order` field with empty slots and pure `seat` moves.
+- The shared page controller changes only the story/challenge arrangement; puzzle renderers retain the same mobile presentation at a local width.
+
+## Page layout and optional narration
+`responsive-layout.js` is created once by app.js. It observes shell width and stable screen orientation, fences phone-landscape interaction with inert plus event fallback, and restores focus without resetting puzzle state. Only the outer story/challenge grid changes. The challenge is the named local CSS query container; renderers retain mobile content order. No visual-viewport height engine or alternate workspaces.
+`AdventureSpeech` retains its shared ownership token and synchronous pending flag. The navigation handler passes only storyText; stale callbacks cannot clear a newer utterance. stopVoice remains the page audio boundary. Real orientation changes stop optional narration; only blocked phone gameplay calls the full audio boundary. AdventureListening and its session coordination are unchanged.

@@ -16,19 +16,19 @@ Simplicity is a product requirement.
 - Evaluate visual length using paragraph count, content density, and scrolling, not word count alone.
 
 ## Primary devices and testing priorities
-- **Primary targets:** iPhone portrait (`390×844`), iPad portrait (`820×1180`), and iPad landscape (`1180×820`), plus desktop side-by-side (`1280px+`).
+- **Primary targets:** iPhone portrait (`390×844`), iPad portrait (`820×1180`), and iPad landscape (`1180×820`), compact landscape (`1024×768`), plus desktop side-by-side (`1280px+`).
 - **Mandatory visual QA before publish:** Capture actual WebKit screenshots of modified UI states (`390×844` full set + representative iPad portrait/landscape) into gitignored `artifacts/adventurers-visual/` using the shared Playwright runtime, open and visually inspect every captured PNG before merge, fix defects and re-capture, and back key geometry contracts with automated computed-layout invariant tests (not pixel-diff goldens).
 - **Automated verification:** Prioritize Playwright WebKit core suites plus a Chromium smoke subset, alongside pure Node math/catalog tests. WebKit/Chromium emulation is not physical iPhone/iPad Safari verification.
 - **Developer preview:** Open `reference/ui-preview.html` locally to inspect representative shared components across iPhone, iPad, and desktop frames with isolated in-memory state (excluded from production builds by `scripts/build_adventurers.mjs`).
 
 ## Shared shell, spacing, and actions
-- **Story panel padding:** `16px` horizontal padding on mobile; `24px` on tablet and desktop, applied consistently to chapter titles and story paragraphs.
+- **Story panel padding:** `16px` horizontal padding on mobile; `16px` on tablet and desktop, applied consistently to chapter titles and story paragraphs.
 - **Single instruction source:** Render the primary puzzle instruction once in `#puzzlePrompt`. Individual renderers must not duplicate `p.prompt` or `p.instruction`.
 - **Action hierarchy:** Place secondary reset/undo actions above or beside secondary controls, with the full-width primary action (`Check answer`, etc.) underneath. Maintain ≥ 44px touch targets.
 - **One ordinary selected-state and active-playback contract:** Ordinary selectable answer cards, direction toggles, battery packs, bonus tools/filters, and momentary playback buttons (`.is-playing` / `[data-playing="true"]`) inside `.adventure-challenge` share one light-green selected style (`var(--adventure-selected)`, `var(--green)` border, dark-green foreground `var(--adventure-selected-ink)`, non-shifting inset ring) with identical border width, padding, and box geometry across normal and active states. Reserve solid green + white text strictly for primary action buttons. Momentary replay/preview buttons never display selection checkmarks or misrepresent playback via `aria-pressed`. Semantic puzzle states (`.bonus-cell`, `.fit-cell`, `.tower-photo [aria-pressed="true"]`, `.tile`, `.path-cell`, `.scale-box`, `.page-order-badge`) retain domain-specific fills.
 - **Audio-only listening puzzles:** Listening clues (`listening-audio.js`) render one Listen button (`🔊 Listen`) per clip with unlimited tap-to-restart replay (every tap restarts from the beginning; no Stop toggle, no speed switcher, and no Transcript / Sound pattern / visual tone fallback DOM anywhere). Keep Listen controls outside `<fieldset disabled>` so solved chapters remain replayable. Playback failures show only a neutral accessible retry status (`Couldn't play audio. Tap Listen to try again.`). Story Read aloud and listening audio are mutually interrupting through central session-token invalidation. Tone testing rows use compact single-row layout (`Test: | ♪ Low | ♪ Middle | ♪ High`). Tone-pattern answer choices (`.tone-btn`) are always silent (including when slots are full or during active playback); only explicit `Test:` preview buttons play individual reference tones, and `Test:` buttons never alter the player's answer.
 - **Stable container geometry:** Interactive containers (such as crossing banks) must reserve capacity-based space independent of current game state so heights and downstream control Y positions never jump during moves, splits, undo, or reset.
-- **Read aloud:** Narrate only visible, revealed content (including `.inspection-inline-clue` paragraphs once and explicit field questions). Deduplicate identical phrases and exclude secret targets (`.performance-secret`), hidden memory items, uninspected interactive evidence, and hidden listening clues.
+- **Read aloud:** Optional story-only narration reads the displayed `#storyText` from the beginning, never puzzle content, clues, instructions, hints or answers. See the exact lifecycle contract below.
 
 ## Component contracts
 
@@ -71,7 +71,9 @@ Simplicity is a product requirement.
 
 ### 8. Memory activities (`memory`, `number-memory`)
 - Share one word-card component across study and recall screens: natural content-based width, flexible wrapping, ≥ 44px height, `10px 14px` padding, `8px` gap, white card with neutral border and `8px` radius inside a light green container.
-- Cap base word-memory item lists at ≤ 10 items.
+- Sequence word recall: Explorer 3 words forward; Adventurer 4, Expert 6, Legendary 8. Preserve the authored forward/backward direction; study and retry are unlimited. Missing-object recall is distinct: Penguin keeps five familiar objects with one missing.
+- Number recall uses distinct values, in seeded shuffled order: Explorer 4 single digits (1–9); Adventurer 2 single + 4 double digits (10–49); Expert 3 single + 5 double; Legendary 8 double. `memory-rules.js` is authoritative for resolved puzzles and fixed variants. Keep existing turn-taking number-memory rules separate.
+- A changed list invalidates only its scene-local attempt/version. Keep recall layout, reveal/retry controls and earned credit.
 
 ### 9. Board and reasoning puzzles
 - Never display automatic running sums or computed deductions (e.g., `subset_sum` shows selected count and target, never the current sum).
@@ -113,13 +115,29 @@ Simplicity is a product requirement.
 
 ### Owner polish: references and controls
 - Ordinary buttons explicitly inherit `--ink`; unselected choices/tools are white. Selection uses `--adventure-selected` / `--adventure-selected-ink` (`#d5ebdf` / `#285b3d`) and the shared green border. Inspection checkmarks preserve visit history without tinting unselected evidence. Keep semantic board colors, admin gold, hints and success states.
-- Put references/conditions before a subtle divider and the question, immediately followed by answers. Do not repeat the question above the evidence. Short conditions use plain wrapping lines; inspection questions/options use regular body weight. Read aloud follows the visible order.
+- Put references/conditions before a subtle divider and the question, immediately followed by answers. Do not repeat the question above the evidence. Short conditions use plain wrapping lines; inspection questions/options use regular body weight. Optional Read aloud remains story-only.
 - Grid assignments use matching three-column package/destination grids with common padding and minimum height; omit visible empty captions. Keep spatial row/circle/triangle/crown geometry separate. Destination names and piece icons identify filled grid slots; full placed-piece names remain in accessible labels.
 - History/restart controls precede final submission, including controls belonging to forms. A weighing's Clear plan empties pans without erasing evidence; Start over resets the experiment. Never judge a guessed box before conclusive proof.
-- Tier memory ranges apply to effective generated outputs and authored variants: Explorer 4–6, Adventurer 6–10, Expert/Legendary 8–10. Position recall uses four columns for eight pages. Preserve hidden-memory speech privacy.
+- Apply the separate word/number criteria above to effective generated outputs, solo overrides and authored variants. Position recall keeps four columns for eight pages. Preserve hidden-memory speech privacy.
 - Bell exact-cover selections and room-count routes use shared declarative controls and pure validators. Validate complete selections/routes; do not show partial correctness or automatic totals. Route grids grow to the available panel width; direction labels stay unbroken.
 
 ### Optional family sync
 - Keep guest UI unchanged and cloud disabled by default. Admin Help reports local-only state when disabled. Enabled sync uses one compact status near the profile, plus Sync now and the last-success time in Help.
 - Preserve gold admin names and the existing four-digit login. Never show tokens, provider error bodies, repository details or hidden puzzle data in the child interface.
 - Remote stars update without rebuilding or scrolling the active puzzle. Generation resets invalidate the old board. Destructive shared changes require online confirmation; offline play and export remain available.
+
+
+## Reusable interaction contracts
+- Inspection references contain only known suspect/record data. Short interactive clue sets reveal evidence on inspection; speech never exposes unseen evidence. Declarative required-evidence IDs gate only discoveries explicitly required by the authored puzzle, with neutral premature-submission feedback.
+- Fragment assembly has a source pool independent of destination capacity. Note scraps retain their own art/crop, including decoys. Construction and riddle answers are independent; neither alone awards credit. Rotation, placement, relocation, removal, Undo and Reset use scene-local state.
+- Gear previews rotate continuously with countable teeth, matching pitch, moving reference marks and accumulated angles. Preview reset preserves answer fields; previews never calculate or fill answers and cancel on scene exit.
+- Periodic signal observation starts at beat 0; Next beat advances all signals together, with visible on/quiet state and only observed history. Reset preview preserves the prediction. Checking remains explicit.
+- Arrangement boards use numbered destinations and stable source slots. Placed sources are unavailable; children can relocate, swap or remove placed pieces. Do not apply seat placement to ordinary sequence or memory recall.
+
+## Universal gameplay presentation
+- One internal mobile puzzle presentation. Only the page is stacked or side-by-side; never split puzzle tools/reference/response into tablet workspaces. Renderers do not classify devices.
+- Canonical challenge border box: 358px (390px phone minus 16px outer insets); padding16px and mobile-equivalent16px typography on larger devices. Phones retain their available width. Tablet portrait story/challenge center at358px; navigation/header shell max540px. Landscape tablet/desktop use a40/60 page grid only when the gameplay shell is at least760px wide; story max420px, challenge centered358px.
+- Component responsiveness uses the named puzzle content container, intrinsic geometry and shared gameplay rem unit. No height budgets, auto-shrink, CSS zoom, nested vertical scrolling or device-specific puzzle templates. Ordinary page scrolling and necessary board-local horizontal scrolling remain available.
+- Phones block only gameplay in landscape with an accessible rotate/Home notice; mounted state, inputs and memory phase survive. Unknown desktops/narrow multitasking windows remain playable with stacked fallback. Never disable zoom.
+- Read aloud is optional story-only narration: tap starts current displayed story from the beginning; a second tap cancels even pending speech. Natural end/error restores idle. No clues, instructions, hints or answers are narrated. Ordinary puzzle updates do not stop narration; chapter/navigation/profile/reset and real orientation transitions do. No autoplay or persistent preference.
+- Essential Listen remains independent, audio-only and tap-to-restart, with unchanged previews, validation and replay. Supported tablet rotation stops optional narration only; blocked phone landscape stops gameplay audio through the existing lifecycle boundary.

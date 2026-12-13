@@ -80,16 +80,6 @@ const adventure={
       "guide": "Detective Whiskers",
       "instructionSequence": true
      },
-     "solo": {
-      "namespace": "42:kingdom-split-followup-1",
-      "kind": "number-recall",
-      "story": "The welcome lanterns flash a line of numbers. Remember their order to light the path for every guest.",
-      "level": {
-       "count": 8,
-       "min": 10,
-       "max": 99
-      }
-     },
      "variation": {
       "family": "reasoning",
       "kind": "lanterns",
@@ -141,7 +131,7 @@ const adventure={
     }
    }
   ]
- };
+};
 if(typeof module!=='undefined')module.exports=adventure;
 else (root.AdventureModules||(root.AdventureModules={}))[adventure.id]=adventure;
 })(typeof window!=='undefined'?window:globalThis);

@@ -151,8 +151,8 @@ test('all 64 Batch 2 authored definitions satisfy independent math, logic, memor
      assert(E.validate(p,{...pick,countEntry:'27'}));
      assert(!E.validate(p,{...pick,countEntry:'9'}));
     }else if(key==='7:memory'){
-     assert.equal(p.items.length,8);
-     assert.equal(new Set(p.items).size,8);
+     assert.equal(p.items.length,6);
+     assert.equal(new Set(p.items).size,6);
      assert(E.validate(p,p.items.join(' ')));
      assert(!E.validate(p,[...p.items].reverse().join(' ')));
     }else if(key==='7:books'){
@@ -233,7 +233,7 @@ test('all 64 Batch 2 authored definitions satisfy independent math, logic, memor
      const teachers=p.objects.filter(o=>['quill','moss','ember','mist'].includes(o.id));
      assert(teachers.every(t=>t.icon!=='🪶'),'Professor Quill must not have feather icon');
      assert(p.fields[0].options.every(o=>o.icon!=='🪶'),'Teacher answer options must not have feather icon');
-     assert(I.validate(p,{teacher:'quill'}));
+     assert(I.validate(p,{answers:{teacher:'quill'},inspected:['mask','feather','passage']}));
      assert(!I.validate(p,{teacher:'moss'}));
     }else if(key==='8:thirteenth'){
      assert(M.validateDefinition(p));

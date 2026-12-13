@@ -14,6 +14,15 @@ ACTIONS = {'rune-floor':['cell-0'], 'ghost-mirror':['tool-A','cell-0'], 'lava-cr
 def settle_layout(page):
     page.evaluate('()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)))')
 
+def solve_note(p):
+    data=p.evaluate('AdventureProgress.resolved()')
+    for i,id in enumerate(data['solutionPieces']):
+        p.locator('[data-image-piece="'+id+'"]').tap()
+        turns=p.evaluate('(id)=>AdventureProgress.snapshot().adventures[46].puzzles["homework-note"].image.turns[id]',id)
+        for _ in range((4-turns)%4):p.locator('[data-image-action="rotate"]').tap()
+        p.locator('[data-image-slot="'+str(i)+'"]').tap()
+    p.locator('[data-image-answer="pencil"]').tap()
+
 class BonusMobileTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -163,7 +172,7 @@ class BonusMobileTests(unittest.TestCase):
         expect(p.locator('.robot-command')).to_have_count(0);self.assertNotIn('Your program',p.locator('#puzzleControls').inner_text());self.assertNotIn('commands, including turns',p.locator('#puzzleControls').text_content());expect(p.locator('.bonus-live')).to_have_count(0)
         p.locator('#robotLeftTurns').fill('');p.reload();expect(p.locator('#robotLeftTurns')).to_have_value('')
         p.locator('#hint').tap();expect(p.locator('#hintArea p')).to_have_count(1)
-        p.evaluate("()=>{window.SpeechSynthesisUtterance=function(text){this.text=text};Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{cancel(){},speak(u){window.betaSpeech=u.text}}});}");p.locator('#readAloud').tap();spoken=p.evaluate('window.betaSpeech');self.assertIn('How many left turns',spoken);self.assertIn('Beta starts facing right',spoken);self.assertNotIn('13 commands',spoken)
+        p.evaluate("()=>{window.SpeechSynthesisUtterance=function(text){this.text=text};Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{cancel(){},speak(u){window.betaSpeech=u.text}}});}");p.locator('#readAloud').tap();spoken=p.evaluate('window.betaSpeech');self.assertEqual(spoken,p.locator('#storyText').inner_text());self.assertNotIn('13 commands',spoken)
         p.locator('#robotLeftTurns').fill(str(count));p.locator('#robotLeftTurns').press('Enter');expect(p.locator('#next')).to_be_visible();p.reload();expect(p.locator('#next')).to_be_visible()
 
     def add_profile(self,name):

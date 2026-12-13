@@ -1,21 +1,21 @@
 /* Gameplay styles. Component responsive rules stay beside their rules. */
 .map-note {
-  font-size: .9rem;
+  font-size: calc(.9 * var(--game-rem, 1rem));
   color: var(--muted);
   line-height: 1.6;
-  margin: 1rem 0 1.4rem;
+  margin: calc(1 * var(--game-rem, 1rem)) 0 calc(1.4 * var(--game-rem, 1rem));
 }
 .journey {
-  padding: 1rem 1.2rem;
+  padding: calc(1 * var(--game-rem, 1rem)) calc(1.2 * var(--game-rem, 1rem));
   background: #e6efeb;
   border-radius: 16px;
-  margin-bottom: 1.8rem;
+  margin-bottom: calc(1.8 * var(--game-rem, 1rem));
 }
 .journey-top {
   display: flex;
   justify-content: space-between;
-  gap: 1rem;
-  font-size: .9rem;
+  gap: calc(1 * var(--game-rem, 1rem));
+  font-size: calc(.9 * var(--game-rem, 1rem));
   font-weight: 800;
 }
 .progress-track {
@@ -23,7 +23,7 @@
   background: #cfdfd6;
   border-radius: 20px;
   overflow: hidden;
-  margin: .8rem 0;
+  margin: calc(.8 * var(--game-rem, 1rem)) 0;
 }
 .progress-track>div {
   height: 100%;
@@ -31,12 +31,12 @@
   transition: width .3s;
 }
 .milestones {
-  font-size: .82rem;
+  font-size: calc(.82 * var(--game-rem, 1rem));
   color: var(--muted);
 }
 .guide-icon {
-  font-size: 4.5rem;
-  margin-bottom: 1rem;
+  font-size: calc(4.5 * var(--game-rem, 1rem));
+  margin-bottom: calc(1 * var(--game-rem, 1rem));
   filter: drop-shadow(0 5px 0 #dae8df);
 }
 .story-text {
@@ -45,35 +45,35 @@
 .puzzle-label {
   display: flex;
   justify-content: space-between;
-  gap: 1rem;
-  font-size: .7rem;
+  gap: calc(1 * var(--game-rem, 1rem));
+  font-size: calc(.7 * var(--game-rem, 1rem));
   letter-spacing: .08em;
   color: var(--green);
   font-weight: 850;
-  margin-bottom: 1.1rem;
+  margin-bottom: calc(1.1 * var(--game-rem, 1rem));
 }
 .clues {
   display: grid;
-  gap: .4rem;
+  gap: calc(.4 * var(--game-rem, 1rem));
   padding: 0;
-  margin: 0 0 1rem;
+  margin: 0 0 calc(1 * var(--game-rem, 1rem));
   list-style: none;
 }
 .clues li {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: calc(1 * var(--game-rem, 1rem));
   background: #eff5f2;
   border-radius: 10px;
-  padding: .7rem;
+  padding: calc(.7 * var(--game-rem, 1rem));
 }
 .clues strong {
-  font-size: 1.2rem;
+  font-size: calc(1.2 * var(--game-rem, 1rem));
   letter-spacing: .2em;
   font-variant-numeric: tabular-nums;
 }
 .hint-area p {
-  padding: .9rem;
+  padding: calc(.9 * var(--game-rem, 1rem));
   background: #fff7df;
   border-left: 3px solid #deb154;
   border-radius: 0 10px 10px 0;
@@ -84,29 +84,29 @@
 .help-controls {
   display: flex;
   flex-wrap: wrap;
-  gap: .5rem;
-  margin-top: 1rem;
+  gap: calc(.5 * var(--game-rem, 1rem));
+  margin-top: calc(1 * var(--game-rem, 1rem));
 }
 .repair {
-  font-size: .82rem;
+  font-size: calc(.82 * var(--game-rem, 1rem));
   color: var(--muted);
-  margin-top: 1.1rem;
+  margin-top: calc(1.1 * var(--game-rem, 1rem));
   line-height: 1.6;
 }
 .repair summary {
-  padding: .4rem 0;
+  padding: calc(.4 * var(--game-rem, 1rem)) 0;
 }
 .next {
   width: 100%;
-  margin-top: 1.1rem;
+  margin-top: calc(1.1 * var(--game-rem, 1rem));
 }
 #feedback:empty {
   display: none;
 }
 #feedback {
-  padding: 1rem;
+  padding: calc(1 * var(--game-rem, 1rem));
   border-radius: 12px;
-  margin: 1rem 0;
+  margin: calc(1 * var(--game-rem, 1rem)) 0;
   background: #fff2d3;
 }
 #feedback.success {
@@ -114,62 +114,62 @@
   color: #1e593d;
 }
 .ending-stars {
-  font-size: 3rem;
+  font-size: calc(3 * var(--game-rem, 1rem));
   color: #ad7817;
   text-align: center;
-  margin: 1rem 0;
+  margin: calc(1 * var(--game-rem, 1rem)) 0;
 }
 @media(max-width:650px) {
   .guide-icon {
-    font-size: 3.5rem;
-    margin: .2rem 0 .6rem;
+    font-size: calc(3.5 * var(--game-rem, 1rem));
+    margin: calc(.2 * var(--game-rem, 1rem)) 0 calc(.6 * var(--game-rem, 1rem));
   }
   .journey {
-    margin-bottom: 1rem;
-    padding: .9rem;
+    margin-bottom: calc(1 * var(--game-rem, 1rem));
+    padding: calc(.9 * var(--game-rem, 1rem));
   }
   .journey-top {
-    font-size: .83rem;
+    font-size: calc(.83 * var(--game-rem, 1rem));
   }
   .clues li {
-    gap: .7rem;
+    gap: calc(.7 * var(--game-rem, 1rem));
   }
 }
 .adventure-rating {
   align-self: flex-start;
-  font-size: .77rem;
+  font-size: calc(.77 * var(--game-rem, 1rem));
 }
 .bonus-back {
   color: var(--green);
   font-weight: 750;
-  padding: .5rem 0;
-  margin-bottom: 1rem;
+  padding: calc(.5 * var(--game-rem, 1rem)) 0;
+  margin-bottom: calc(1 * var(--game-rem, 1rem));
 }
 .bonus-instruction {
   max-width: 850px;
 }
 .bonus-rules {
-  padding-left: 1.25rem;
+  padding-left: calc(1.25 * var(--game-rem, 1rem));
 }
 .bonus-rules li {
-  margin-bottom: .4rem;
+  margin-bottom: calc(.4 * var(--game-rem, 1rem));
 }
 .bonus-live {
-  padding: .8rem;
+  padding: calc(.8 * var(--game-rem, 1rem));
   background: #eaf3ed;
   border-radius: 10px;
-  margin: .8rem 0;
+  margin: calc(.8 * var(--game-rem, 1rem)) 0;
 }
 #puzzleControls {
   min-width: 0;
 }
 #puzzleControls h3 {
-  font-size: 1rem;
+  font-size: calc(1 * var(--game-rem, 1rem));
   line-height: 1.6;
-  margin: 1rem 0 .5rem;
+  margin: calc(1 * var(--game-rem, 1rem)) 0 calc(.5 * var(--game-rem, 1rem));
 }
 #bonusFeedback:not(:empty) {
-  padding: 1rem;
+  padding: calc(1 * var(--game-rem, 1rem));
   background: #fff1ce;
   border-radius: 12px;
 }
@@ -181,12 +181,12 @@
   min-width: 44px;
 }
 .journey .story-text {
-  margin: 1rem 0 0;
+  margin: calc(1 * var(--game-rem, 1rem)) 0 0;
 }
 .completion-card {
   max-width: 760px;
-  margin: 3rem auto;
-  padding: 2rem;
+  margin: calc(3 * var(--game-rem, 1rem)) auto;
+  padding: calc(2 * var(--game-rem, 1rem));
   background: #fff;
   border: 1px solid var(--line);
   border-radius: 24px;
@@ -195,32 +195,32 @@
 }
 .completion-card h1 {
   color: var(--green);
-  font-size: clamp(2.2rem,5vw,3.4rem);
+  font-size: clamp(calc(2.2 * var(--game-rem, 1rem)),5vw,calc(3.4 * var(--game-rem, 1rem)));
 }
 .completion-card h2 {
-  font-size: 1.4rem;
+  font-size: calc(1.4 * var(--game-rem, 1rem));
   line-height: 1.5;
 }
 .completion-actions {
   display: flex;
   justify-content: center;
-  gap: .8rem;
+  gap: calc(.8 * var(--game-rem, 1rem));
   flex-wrap: wrap;
-  margin: 1.4rem 0;
+  margin: calc(1.4 * var(--game-rem, 1rem)) 0;
 }
 .completion-tools {
   display: flex;
   justify-content: center;
-  gap: 1rem;
+  gap: calc(1 * var(--game-rem, 1rem));
   flex-wrap: wrap;
 }
 .completion-card .ending-stars {
-  font-size: 2.3rem;
+  font-size: calc(2.3 * var(--game-rem, 1rem));
 }
 @media(max-width:650px) {
   .completion-card {
-    margin: 1.5rem auto;
-    padding: 1.3rem;
+    margin: calc(1.5 * var(--game-rem, 1rem)) auto;
+    padding: calc(1.3 * var(--game-rem, 1rem));
   }
   .completion-actions {
     display: grid;
@@ -231,11 +231,11 @@
 }
 .adventure-summary {
   display: inline-block;
-  margin: .8rem 0;
-  padding: .6rem .9rem;
+  margin: calc(.8 * var(--game-rem, 1rem)) 0;
+  padding: calc(.6 * var(--game-rem, 1rem)) calc(.9 * var(--game-rem, 1rem));
   background: #e1eee6;
   border-radius: 12px;
-  font-size: 1rem;
+  font-size: calc(1 * var(--game-rem, 1rem));
   font-weight: 800;
   color: #20573c;
 }
@@ -265,7 +265,7 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: .6rem;
+  gap: calc(.6 * var(--game-rem, 1rem));
 }
 .journey-title {
   min-width: 0;
@@ -277,7 +277,7 @@
   flex-shrink: 0;
 }
 .reasoning-title {
-  margin-bottom: 1rem;
+  margin-bottom: calc(1 * var(--game-rem, 1rem));
 }
 .reasoning-title h1 {
   margin: 0;
@@ -293,14 +293,14 @@
   width: 100%;
   max-width: 430px;
   max-height: 360px;
-  margin: 1rem auto;
+  margin: calc(1 * var(--game-rem, 1rem)) auto;
 }
 .reasoning-facts {
   list-style: none;
   padding: 0;
-  margin: 1rem 0;
+  margin: calc(1 * var(--game-rem, 1rem)) 0;
   display: grid;
-  gap: .5rem;
+  gap: calc(.5 * var(--game-rem, 1rem));
 }
 .reasoning-facts li {
   padding: 0;
@@ -310,29 +310,29 @@
   display: block;
 }
 .reasoning-code-order {
-  font-size: 1.4rem;
+  font-size: calc(1.4 * var(--game-rem, 1rem));
   letter-spacing: .2em;
   font-weight: 800;
 }
 .puzzle-table-scroll {
   max-width: 100%;
   overflow-x: auto;
-  margin: 1rem 0;
+  margin: calc(1 * var(--game-rem, 1rem)) 0;
 }
 .reasoning-table {
   width: 100%;
   border-collapse: collapse;
   min-width: 350px;
   background: #fff;
-  font-size: .9rem;
+  font-size: calc(.9 * var(--game-rem, 1rem));
 }
 .reasoning-table caption {
   text-align: left;
   font-weight: 800;
-  padding: .5rem 0;
+  padding: calc(.5 * var(--game-rem, 1rem)) 0;
 }
 .reasoning-table th,.reasoning-table td {
-  padding: .65rem;
+  padding: calc(.65 * var(--game-rem, 1rem));
   border: 1px solid var(--line);
   text-align: left;
 }
@@ -344,10 +344,10 @@
   .reasoning-table {
     min-width: 0;
     table-layout: fixed;
-    font-size: .8rem;
+    font-size: calc(.8 * var(--game-rem, 1rem));
   }
   .reasoning-table th,.reasoning-table td {
-    padding: .5rem .3rem;
+    padding: calc(.5 * var(--game-rem, 1rem)) calc(.3 * var(--game-rem, 1rem));
     overflow-wrap: anywhere;
   }
   .reasoning-table th:first-child {
@@ -382,7 +382,7 @@
   min-width: 0;
 }
 .adventure-header .journey-title h1 {
-  font: 800 1rem/1.3 var(--adventure-body-family);
+  font: 800 calc(1 * var(--game-rem, 1rem))/1.3 var(--adventure-body-family);
   letter-spacing: normal;
   margin: 0;
   overflow-wrap: anywhere;
@@ -390,20 +390,16 @@
 .adventure-screen .adventure-layout {
   margin: 0 0 var(--space-4);
   display: grid;
-  grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr);
+  grid-template-columns: minmax(0,1fr);
   gap: var(--space-5);
   align-items: start;
-}
-.adventure-screen .adventure-layout--wide {
-  grid-template-columns: minmax(0,1fr);
-  gap: var(--space-4);
 }
 .adventure-screen .adventure-story {
   padding: 0 var(--space-5);
   min-width: 0;
 }
 .adventure-chapter-title {
-  font: 800 1.6rem/1.25 var(--adventure-body-family);
+  font: 800 calc(1.6 * var(--game-rem, 1rem))/1.25 var(--adventure-body-family);
   letter-spacing: normal;
   margin: 0 0 var(--space-4);
   overflow-wrap: anywhere;
@@ -419,7 +415,7 @@
   background: #fff;
   border: 1px solid var(--line);
   border-radius: 20px;
-  padding: var(--space-5);
+  padding: 16px;
   box-shadow: var(--adventure-panel-shadow);
   min-width: 0;
 }
@@ -488,10 +484,10 @@
   min-width: 0;
 }
 .adventure-challenge .answer-form label {
-  font: 700 1rem/1.3 var(--adventure-body-family);
+  font: 700 calc(1 * var(--game-rem, 1rem))/1.3 var(--adventure-body-family);
 }
 .adventure-challenge .answer-form input:not(.code) {
-  font: 400 1rem/1.65 var(--adventure-body-family);
+  font: 400 calc(1 * var(--game-rem, 1rem))/1.65 var(--adventure-body-family);
   min-height: 48px;
   padding: 12px 16px;
   border-radius: 12px;
@@ -500,7 +496,7 @@
 }
 .adventure-challenge :is(.map-note,.scale-pans,.scale-history,.scale-history li,.path-legend,.pose-instruction,.liar-claim p,.bonus-token,.layer-order,.memory-status,.scale-result,.scale-count,.date-format,.wheel-turns,.wheel-turns li,.birthday-story,.birthday-line) {
   font-family: var(--adventure-body-family);
-  font-size: 1rem;
+  font-size: calc(1 * var(--game-rem, 1rem));
   font-weight: 400;
   line-height: 1.65;
 }
@@ -548,12 +544,6 @@
   color: var(--ink);
   -webkit-text-fill-color: var(--ink);
 }
-@media(max-width:800px) {
-  .adventure-screen .adventure-layout {
-    grid-template-columns: minmax(0,1fr);
-    gap: var(--space-4);
-  }
-}
 @media(max-width:650px) {
   .adventure-screen .adventure-story {
     padding: 0 var(--space-4);
@@ -569,7 +559,7 @@
   display: flex;
   justify-content: space-between;
   gap: var(--space-2);
-  font-size: .85rem;
+  font-size: calc(.85 * var(--game-rem, 1rem));
   line-height: 1.3;
   font-weight: 800;
 }
@@ -583,17 +573,17 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: .7rem;
-  padding: 1.3rem 0;
+  gap: calc(.7 * var(--game-rem, 1rem));
+  padding: calc(1.3 * var(--game-rem, 1rem)) 0;
   margin: 0;
 }
 .adventure-screen .adventure-nav>:is(button,a.secondary) {
   flex: 0 0 auto;
   font-family: inherit;
-  font-size: 1rem;
+  font-size: calc(1 * var(--game-rem, 1rem));
   font-weight: 750;
   line-height: normal;
-  padding: .7rem var(--adventure-nav-padding,1rem);
+  padding: calc(.7 * var(--game-rem, 1rem)) var(--adventure-nav-padding,calc(1 * var(--game-rem, 1rem)));
   border-radius: 13px;
   max-inline-size: 100%;
 }
@@ -606,23 +596,23 @@
   border: 1px solid var(--line);
 }
 .adventure-header {
-  padding: 1rem 1.2rem;
-  margin: 0 0 1.8rem;
+  padding: calc(1 * var(--game-rem, 1rem)) calc(1.2 * var(--game-rem, 1rem));
+  margin: 0 0 calc(1.8 * var(--game-rem, 1rem));
   background: #e6efeb;
   border-radius: 16px;
 }
 .adventure-header .journey-top {
   align-items: center;
-  font-size: .9rem;
+  font-size: calc(.9 * var(--game-rem, 1rem));
   font-weight: 800;
   line-height: normal;
-  gap: 1rem;
+  gap: calc(1 * var(--game-rem, 1rem));
 }
 .adventure-header .journey-title {
   flex: 0 1 auto;
   flex-wrap: nowrap;
   min-width: 0;
-  gap: .6rem;
+  gap: calc(.6 * var(--game-rem, 1rem));
 }
 .adventure-header .journey-title>:first-child {
   flex: 0 0 auto;
@@ -638,7 +628,7 @@
   overflow-wrap: anywhere;
 }
 .adventure-header .difficulty-badge {
-  font-size: .9rem;
+  font-size: calc(.9 * var(--game-rem, 1rem));
 }
 .adventure-header .journey-top>span:last-child {
   flex: 0 0 auto;
@@ -646,23 +636,23 @@
 }
 @media(max-width:700px) {
   .adventure-screen .adventure-nav {
-    gap: .4rem;
+    gap: calc(.4 * var(--game-rem, 1rem));
   }
   .adventure-screen .adventure-nav>:is(button,a.secondary) {
-    font-size: .83rem;
-    padding: .6rem var(--adventure-nav-padding,.8rem);
+    font-size: calc(.83 * var(--game-rem, 1rem));
+    padding: calc(.6 * var(--game-rem, 1rem)) var(--adventure-nav-padding,calc(.8 * var(--game-rem, 1rem)));
   }
   .adventure-screen .adventure-nav>:is(button,a.secondary):first-child {
-    font-size: .85rem;
+    font-size: calc(.85 * var(--game-rem, 1rem));
   }
 }
 @media(max-width:650px) {
   .adventure-header {
-    padding: .9rem;
-    margin-bottom: 1rem;
+    padding: calc(.9 * var(--game-rem, 1rem));
+    margin-bottom: calc(1 * var(--game-rem, 1rem));
   }
   .adventure-header .journey-top {
-    font-size: .83rem;
+    font-size: calc(.83 * var(--game-rem, 1rem));
   }
 }
 .story-route {
@@ -693,7 +683,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font: 700 1rem/1.65 var(--adventure-body-family);
+  font: 700 calc(1 * var(--game-rem, 1rem))/1.65 var(--adventure-body-family);
   margin: 0 0 8px;
 }
 .compact-card,.adventure-screen .adventure-challenge button.compact-card {
@@ -728,7 +718,7 @@
 }
 .story-attribution {
   margin: 24px 0 0;
-  font-size: .88rem;
+  font-size: calc(.88 * var(--game-rem, 1rem));
   font-style: italic;
   color: #4a676c;
 }
@@ -775,4 +765,35 @@
 }
 .clue-phrase {
   white-space: normal;
+}
+
+
+/* One mobile puzzle presentation; only the surrounding page arrangement changes. */
+#playScreen {
+ --game-phone-width:390px; --game-side-inset:16px;
+ --game-card-width:calc(var(--game-phone-width) - 2 * var(--game-side-inset));
+ --game-story-width:420px; --game-landscape-gap:24px; --game-card-padding:16px;
+ --game-rem:16px; --adventure-body-size:16px;
+ font-size:16px; container:gameplay / inline-size;
+}
+#playScreen .adventure-layout { grid-template-columns:minmax(0,1fr);gap:16px;margin:0 0 16px;align-items:start; }
+#playScreen .game-puzzle-column { min-inline-size:0;display:grid;justify-items:center;align-items:start; }
+#playScreen .adventure-challenge { inline-size:100%;min-inline-size:0;padding:var(--game-card-padding);container:puzzle / inline-size; }
+#playScreen .adventure-story { min-inline-size:0;padding-inline:16px; }
+#playScreen[data-device=tablet] .adventure-challenge,#playScreen[data-device=desktop] .adventure-challenge { max-inline-size:var(--game-card-width); }
+#playScreen[data-page-layout=stacked]:not([data-device=phone]) .adventure-story { inline-size:100%;max-inline-size:var(--game-card-width);justify-self:center; }
+#playScreen[data-page-layout=stacked]:not([data-device=phone]) :is(.adventure-nav,.adventure-header) { max-inline-size:540px;margin-inline:auto;inline-size:100%; }
+/* Controller already verifies the available shell width, including split-screen. */
+#playScreen[data-page-layout=landscape] .adventure-layout { grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:var(--game-landscape-gap); }
+#playScreen[data-page-layout=landscape] .adventure-story { max-inline-size:var(--game-story-width);inline-size:100%;justify-self:center; }
+#playScreen .adventure-chapter-title { font-size:25.6px; }
+#playScreen .puzzle-reference,#playScreen .puzzle-working { min-width:0; }
+#phoneRotationNotice { position:fixed;inset:0;z-index:1000;min-block-size:100vh;min-block-size:100dvh;background:var(--paper);display:grid;place-items:center;padding:24px;padding:max(24px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left)); }
+.phone-rotation-card { max-width:440px;text-align:center; }
+.phone-rotation-card>span { font-size:48px; }
+.gameplay-blocked { pointer-events:none;user-select:none; }
+@container puzzle (max-width:434px) {
+ .reasoning-table { min-width:0;table-layout:fixed; }
+ .reasoning-table th,.reasoning-table td { padding:8px 4.8px;overflow-wrap:anywhere; }
+ .reasoning-table th:first-child { width:35%; }
 }

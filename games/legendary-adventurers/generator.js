@@ -67,7 +67,7 @@ function puzzle(scene,{seed,sceneId,mode='explorer',adventure}){
  // Presentation order is stable across modes, puzzle resets and reloads; state uses object IDs.
  if(p.type==='inspection'){const rng=random(seed+'|'+sceneId+'|inspection-order-v1');for(let i=p.objects.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[p.objects[i],p.objects[j]]=[p.objects[j],p.objects[i]];}}
  if(adventure.storySequence){p=structuredClone(p);p.story=scene.story;p.chapterTitle=scene.title;p.after=scene.after;p.ending=adventure.ending;for(const [from,to]of scene.presentationReplacements||[])for(const field of ['prompt','story'])if(typeof p[field]==='string')p[field]=p[field].split(from).join(to);}
- if(p.type==='memory'&&adventure?.rating){const tier=adventure.rating.split(' ')[0],range=tier==='Explorer'?[4,6]:tier==='Adventurer'?[6,10]:[8,10];if(!Array.isArray(p.items)||p.items.length<range[0]||p.items.length>range[1])throw Error('Memory count outside '+tier+' range');}
+ if(adventure?.rating)load('memory-rules','MemoryRules').validate(p,adventure.rating);
  return p;
 }
 const load=(name,global)=>typeof module!=='undefined'?require('./'+name+'.js'):root[global];

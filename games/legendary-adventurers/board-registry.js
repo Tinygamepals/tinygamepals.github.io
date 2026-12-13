@@ -6,7 +6,8 @@ const UNIQUE_MECHANICS=new Set(['reflection','ordering','reverse_swaps','constra
 function bounded(p){
  const d=p.data,m=p.mechanic;
  if(!d||JSON.stringify(d).length>12000)return false;
- const grid=d.grid||d.board||d.heights;
+ const grid=d.grid||d.board||d.heights||d.footprint;
+ if(m==='voxel_reconstruction'&&d.footprint&&(!Array.isArray(d.front)||!Array.isArray(d.side)||d.front.length!==d.footprint[0].length||d.side.length!==d.footprint.length||!Number.isInteger(d.maxHeight)||d.maxHeight<1||d.maxHeight>6||!Number.isInteger(d.cubeCount)||d.cubeCount<1||d.footprint.some(row=>row.some(n=>n!==0&&n!==1))))return false;
  if(grid&&(!Array.isArray(grid)||grid.length>6||grid.length<1||grid.some(r=>!r||r.length>6||r.length<1)))return false;
  if(['tile_placement','partition'].includes(m)){
   const w=m==='partition'?d.width:d.board[0].length,h=m==='partition'?d.height:d.board.length,pieces=m==='partition'?Array(4).fill(d.shape):Object.values(d.pieces);

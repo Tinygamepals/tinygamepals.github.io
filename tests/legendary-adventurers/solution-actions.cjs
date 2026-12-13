@@ -5,7 +5,8 @@ case'tile_placement':case'partition':s.cells.forEach((v,i)=>paint(v,'cell-'+i));
 case'reflection':s.cells.forEach((v,i)=>{if(v!=='.')paint(v,'cell-'+i);});break;
 case'weighted_path':for(let i=1;i<s.path.length;i++)out.push(s.path[i][0]>s.path[i-1][0]?'right':'down');break;
 case'restricted_navigation':for(const c of s.commands)out.push(c==='F'?'forward':'left');break;
-case'layer_order':case'ordering':case'reverse_swaps':for(const v of s.order)out.push('pick-'+v);break;
+case'layer_order':for(const v of s.order)out.push('pick-'+v);break;
+case'ordering':case'reverse_swaps':s.order.forEach((v,i)=>out.push('seat-tool-'+v,'seat-'+i));break;
 case'top_view':case'fold_unfold':for(const i of s.selected)out.push('cell-'+i);break;
 case'subset_sum':for(const i of s.selected)out.push('crystal-'+i);break;
 case'resource_exchange':case'resource_optimization':{const queue=[{state:E.initial(p),path:[]}],seen=new Set();while(queue.length){const x=queue.shift(),key=JSON.stringify(x.state);if(seen.has(key))continue;seen.add(key);if(E.validate(p,x.state))return x.path;for(let i=0;i<(p.mechanic==='resource_exchange'?d.rules.length:3);i++){const state=E.apply(p,x.state,{kind:'trade',index:i});if(JSON.stringify(state)!==key)queue.push({state,path:[...x.path,'trade-'+i]});}}throw Error('No trade plan');}
@@ -14,9 +15,9 @@ case'sequential_transform':s.row.forEach((v,i)=>{if(v!==d.initial[i])paint(v,'ce
 case'coordinate_decode':for(const i of s.taps)out.push('cell-'+i);break;
 case'clock':{let left=s.elapsed;for(const v of [60,30,15])while(left>=v){out.push('time-'+v);left-=v;}if(left)throw Error('Unsupported clock target');break;}
 case'graph_coloring':s.colors.forEach((v,i)=>paint(v,'node-'+i));break;
-case'domino_chain':for(const i of s.chain)out.push('stone-'+i);break;
+case'domino_chain':{let tip=d.start;for(const i of s.chain){out.push('stone-'+i);if(d.stones[i][0]!==tip)out.push('turn-link');out.push('connect-link');tip=d.stones[i][0]===tip?d.stones[i][1]:d.stones[i][0];}break;}
 case'cycle_prediction':out.push('station-'+s.station);break;
-case'voxel_reconstruction':for(let i=d.remaining;i<d.heights[d.damaged[1]][d.damaged[0]];i++)out.push('cube-plus');out.push('total-answer-'+s.total);break;
+case'voxel_reconstruction':if(d.footprint){for(let y=0;y<d.footprint.length;y++)for(let x=0;x<d.footprint[y].length;x++)if(d.footprint[y][x]){out.push('stack-'+(y*d.footprint[0].length+x));for(let n=1;n<s.heights[y][x];n++)out.push('cube-plus');}break;}for(let i=d.remaining;i<d.heights[d.damaged[1]][d.damaged[0]];i++)out.push('cube-plus');out.push('total-answer-'+s.total);break;
 case'constraint_assignment':s.assignments.forEach((v,i)=>paint(v,'creature-'+i));break;
 case'latin_grid':s.cells.forEach((v,i)=>{if(!d.grid.flat()[i])paint(v,'cell-'+i);});break;
 case'set_deduction':out.push('map-'+s.choice);break;

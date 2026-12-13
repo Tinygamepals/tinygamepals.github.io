@@ -43,123 +43,94 @@ const adventure={
    },
    {
     "id": "gingerbread-trail",
-    "title": "The Sticky Footprints",
-    "story": "The gingerbread army has vanished down one of three passages. Pip must find its route to the palace.\n\nPip examines the entrances. “Even a biscuit leaves clues!”",
-    "after": "Pip follows the syrupy, star-shaped trail to the royal pantry.\n\nA cookie boot disappears through the door. CLICK! A password lock snaps shut behind it.",
+    "title": "The Gingerbread Signal",
+    "story": "The gingerbread soldiers dash behind a sugar wall. Pip spots the royal pantry’s signal lamp beyond it.\n\n“If I light that lamp, the pantry gate will open!” Three dusty mirrors can carry the beam around the wall.",
+    "after": "The signal lamp lights up, and the pantry gate swings open. Pip hurries through.\n\nCLICK! A gingerbread guard slams the pantry’s password lock. “No spoons allowed!”",
     "generator": {
      "fixed": true
     },
     "puzzle": {
-     "type": "inspection",
+     "type": "reflector-relay",
      "fixed": true,
-     "displayMode": "single",
-     "prompt": "Inspect the clues.",
-     "objects": [
+     "width": 5,
+     "height": 5,
+     "source": [
+      0,
+      4
+     ],
+     "direction": [
+      1,
+      0
+     ],
+     "receiver": [
+      4,
+      3
+     ],
+     "reflectors": [
       {
-       "id": "floor-sample",
-       "label": "Floor sample",
-       "icon": "👣",
-       "text": "The fresh footprints contain sticky golden syrup."
+       "id": "A",
+       "position": [
+        2,
+        4
+       ],
+       "initial": "\\"
       },
       {
-       "id": "witness-note",
-       "label": "Witness note",
-       "icon": "📝",
-       "text": "A witness saw that the soldiers’ boots had tiny star-shaped soles."
+       "id": "B",
+       "position": [
+        2,
+        1
+       ],
+       "initial": "/"
       },
       {
-       "id": "royal-pantry",
-       "label": "Royal pantry entrance",
-       "icon": "🚪",
-       "text": "Sticky golden syrup and star-shaped footprints.",
-       "shortLabel": "Royal pantry"
-      },
-      {
-       "id": "sugar-shed",
-       "label": "Sugar shed entrance",
-       "icon": "🏚️",
-       "text": "Sticky golden syrup and round footprints.",
-       "shortLabel": "Sugar shed"
-      },
-      {
-       "id": "flour-mill",
-       "label": "Flour mill entrance",
-       "icon": "🌾",
-       "text": "Dry flour and star-shaped footprints.",
-       "shortLabel": "Flour mill"
-      },
-      {
-       "id": "kitchen-bell",
-       "label": "Kitchen bell",
-       "icon": "🔔",
-       "text": "The bell rang just before breakfast."
+       "id": "C",
+       "position": [
+        4,
+        1
+       ],
+       "initial": "/"
       }
      ],
-     "fields": [
-      {
-       "id": "passage",
-       "label": "Which passage did the gingerbread army take?",
-       "kind": "choice",
-       "options": [
-        {
-         "id": "royal-pantry",
-         "label": "Royal pantry",
-         "icon": "🚪"
-        },
-        {
-         "id": "sugar-shed",
-         "label": "Sugar shed",
-         "icon": "🏚️"
-        },
-        {
-         "id": "flour-mill",
-         "label": "Flour mill",
-         "icon": "🌾"
-        }
-       ]
-      }
-     ],
-     "answer": {
-      "passage": "royal-pantry"
-     },
+     "prompt": "Turn the mirrors, then test the beam. Carry the signal from the transmitter to the pantry lamp.",
      "activityHints": [
-      "Have you inspected the objects? Look for clues about the soldiers’ footprints.",
-      "Compare what the floor sample and witness note tell you.",
-      "An entrance must match both clues, not just one."
+      "Follow the beam from the transmitter to the first mirror.",
+      "A mirror turns the beam through a right angle. Look ahead to the next mirror or lamp."
      ]
-    }
+    },
+    "stateVersion": 1
    },
    {
     "id": "memory",
     "title": "The Royal Pantry Password",
     "story": "The pantry door needs a secret three-letter word. Its recipe cards hold the clues.\n\nFrom inside comes a tiny voice: “No grown-ups! Or spoons!”",
     "puzzle": {
-     "type": "memory",
-     "prompt": "Look at the objects. Say them together, then hide them and recall them in order. You can look again anytime.",
-     "items": [
-      "apple",
-      "cake",
-      "pear",
-      "mint",
-      "plum",
-      "bun",
-      "lime",
-      "jam",
-      "fig",
-      "nut"
+     "type": "word-detective",
+     "answer": "jam",
+     "clues": [
+      {
+       "guess": "ham",
+       "exact": 2,
+       "misplaced": 0
+      },
+      {
+       "guess": "jar",
+       "exact": 2,
+       "misplaced": 0
+      },
+      {
+       "guess": "hen",
+       "exact": 0,
+       "misplaced": 0
+      },
+      {
+       "guess": "bed",
+       "exact": 0,
+       "misplaced": 0
+      }
      ],
-     "answer": [
-      "apple",
-      "cake",
-      "pear",
-      "mint",
-      "plum",
-      "bun",
-      "lime",
-      "jam",
-      "fig",
-      "nut"
-     ]
+     "story": "The pantry door has a secret three-letter word. Its recipe cards hold the clues.",
+     "prompt": "Find the three-letter English word. Each clue counts letters in the right spot and matching letters in a different spot. A letter is counted only once. Use every clue together."
     },
     "after": "Inside, Pip finds a note from the royal baker: “The cookies stole three magical sweets from the Chocolate King’s crown. The damaged crown is bringing the gingerbread to life! Put the sweets back to stop the enchantment.”\n\nThe army has retreated behind two locked candy vaults. A goblin’s key stall stands outside.",
     "generator": {
@@ -168,10 +139,6 @@ const adventure={
       "namespace": "5:1",
       "guide": "Peppermint Pip",
       "instructionSequence": false
-     },
-     "solo": {
-      "namespace": "5:memory",
-      "kind": "pantry"
      },
      "variation": {
       "family": "variety",
@@ -391,7 +358,7 @@ const adventure={
    }
   ],
   "storySequence": true
- };
+};
 if(typeof module!=='undefined')module.exports=adventure;
 else (root.AdventureModules||(root.AdventureModules={}))[adventure.id]=adventure;
 })(typeof window!=='undefined'?window:globalThis);

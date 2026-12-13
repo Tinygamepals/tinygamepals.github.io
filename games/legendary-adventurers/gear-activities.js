@@ -21,8 +21,8 @@ function expected(p){
  return{turns,direction};
 }
 
-function initial(){return{version:1,turns:'',direction:'',history:[]};}
-function validSnapshot(s){return !!s&&s.version===1&&typeof s.turns==='string'&&s.turns.length<=4&&['','clockwise','counterclockwise'].includes(s.direction);}
+function initial(){return{version:1,turns:'',direction:'',counts:{},history:[]};}
+function validSnapshot(s){return !!s&&s.version===1&&typeof s.turns==='string'&&s.turns.length<=4&&['','clockwise','counterclockwise'].includes(s.direction)&&(s.counts===undefined||s.counts&&typeof s.counts==='object'&&!Array.isArray(s.counts)&&Object.values(s.counts).every(v=>typeof v==='string'&&v.length<=3));}
 function validState(p,s){return validSnapshot(s)&&Array.isArray(s.history)&&s.history.length<=100&&s.history.every(validSnapshot);}
 const snapshot=s=>{const {history,...rest}=s;return clone(rest);};
 
@@ -31,7 +31,8 @@ function reduce(p,s,a){
  if(a.kind==='reset')return initial();
  const next=clone(s);
  if(a.kind==='undo'){if(next.history.length){const old=next.history.pop();return{...old,history:next.history};}return next;}
- if(a.kind==='turns'){if(typeof a.value!=='string'||a.value.length>4)return next;next.turns=a.value;}
+ if(a.kind==='teeth'){if(!p.gears.some(g=>g.id===a.id)||typeof a.value!=='string'||a.value.length>3)return next;next.counts={...s.counts,[a.id]:a.value};}
+ else if(a.kind==='turns'){if(typeof a.value!=='string'||a.value.length>4)return next;next.turns=a.value;}
  else if(a.kind==='direction'){if(!['clockwise','counterclockwise'].includes(a.value))return next;next.direction=a.value;}
  else return next;
  if(!same(snapshot(s),snapshot(next)))next.history=[...s.history,snapshot(s)].slice(-100);
@@ -41,7 +42,7 @@ function reduce(p,s,a){
 function validate(p,s){
  if(!validState(p,s)||!/^\d{1,4}$/.test(s.turns.trim()))return false;
  const exp=expected(p);
- return Number(s.turns.trim())===exp.turns&&s.direction===exp.direction;
+ return Number(s.turns.trim())===exp.turns&&s.direction===exp.direction&&(!p.countTeeth||p.gears.every(g=>/^\d+$/.test(s.counts?.[g.id]||'')&&Number(s.counts[g.id])===g.teeth));
 }
 
 function geometry(p,moduleSize=7){

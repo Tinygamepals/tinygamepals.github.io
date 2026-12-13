@@ -151,11 +151,11 @@ const adventure={
     "story": "Worksheets flutter through the air like birds. “Have you checked your spelling?” asks a passing spelling test. Max spots a torn note on the floor.",
     "after": "The note’s riddle points toward a giant pencil with two little shoes. Unfortunately, it walks backward and has forgotten where it started.",
     "hints": [
-     "Tap each paper scrap to rotate it upright, then look for four scraps whose words fit together across the torn edges.",
-     "Two scraps belong to other notes! Read the real four-piece riddle and choose the object it describes."
+     "Look at the torn edges and half-lines of writing. Turn and place scraps to join them.",
+     "Two scraps belong to other notes. Your assembled note and riddle answer must both fit."
     ],
     "puzzle": {
-     "type": "fragment-rotate",
+     "type": "fragment-assembly",
      "noteArt": {
       "hidePencil": true,
       "layout": "four-line-riddle",
@@ -170,7 +170,8 @@ const adventure={
       {
        "id": "p3",
        "col": 0,
-       "row": 1
+       "row": 1,
+       "label": "Scrap 1"
       },
       {
        "id": "d1",
@@ -185,22 +186,26 @@ const adventure={
          "I draw straight lines.",
          "Who am I?"
         ]
-       }
+       },
+       "label": "Scrap 2"
       },
       {
        "id": "p2",
        "col": 1,
-       "row": 0
+       "row": 0,
+       "label": "Scrap 3"
       },
       {
        "id": "p4",
        "col": 1,
-       "row": 1
+       "row": 1,
+       "label": "Scrap 4"
       },
       {
        "id": "p1",
        "col": 0,
-       "row": 0
+       "row": 0,
+       "label": "Scrap 5"
       },
       {
        "id": "d2",
@@ -215,7 +220,8 @@ const adventure={
          "I cut through paper.",
          "Who am I?"
         ]
-       }
+       },
+       "label": "Scrap 6"
       }
      ],
      "initialTurns": {
@@ -256,11 +262,21 @@ const adventure={
       }
      ],
      "answer": "pencil",
-     "prompt": "Rotate the pieces of the torn note, find the real message, and solve its riddle. Beware of extra scraps!"
+     "prompt": "Choose and turn scraps, then fit four into the empty frame to rebuild the note. Solve its riddle too. Beware of extra scraps!",
+     "columns": 2,
+     "rows": 2,
+     "noteAssembly": true,
+     "solutionPieces": [
+      "p1",
+      "p2",
+      "p3",
+      "p4"
+     ]
     },
     "generator": {
      "fixed": true
-    }
+    },
+    "stateVersion": 1
    },
    {
     "id": "homework-reverse-route",
@@ -385,11 +401,11 @@ const adventure={
    {
     "id": "homework-gears",
     "title": "The Homework Factory",
-    "story": "The Homework Factory makes the strangest assignments: Why do socks disappear? How many hairs does a hamster have? Why can’t bananas be used as telephones?\n\nThree connected gears control the factory’s sorting machine.",
-    "after": "The gears turn correctly, and the factory stops. Max grabs a worksheet. “Oh no! This is somebody else’s homework!” Four suspicious worksheets slide out of the sorting machine.",
+    "story": "The Homework Factory makes the strangest assignments: Why do socks disappear? How many hairs does a hamster have? Why can’t bananas be used as telephones?\n\nTwo meshed gears control the factory’s sorting machine.",
+    "after": "The sorting machine stops. Max’s worksheet swoops toward a tangle of flying paper lanes. “Wait! That one’s mine!”",
     "hints": [
-     "Think about how many teeth move past the point where two gears meet.",
-     "The first and third gears turn in the same direction."
+     "Count the teeth. Think about how many pass the place where the gears meet.",
+     "Touching gears turn in opposite directions. Try the preview and watch the reference marks."
     ],
     "puzzle": {
      "type": "gear-train",
@@ -402,133 +418,39 @@ const adventure={
       {
        "id": "B",
        "label": "Gear B",
-       "teeth": 6
-      },
-      {
-       "id": "C",
-       "label": "Gear C",
        "teeth": 4
       }
      ],
      "driverIndex": 0,
-     "targetIndex": 2,
+     "targetIndex": 1,
      "driverTurns": 3,
      "driverDirection": "clockwise",
-     "prompt": "Gear A makes 3 full turns clockwise. How many full turns does Gear C make, and in which direction?"
+     "prompt": "Count the teeth on A and B. Gear A turns clockwise three times. Predict how many turns B makes and its direction.",
+     "countTeeth": true,
+     "preview": true
     },
     "generator": {
      "fixed": true
-    }
+    },
+    "stateVersion": 1
    },
    {
     "id": "homework-investigation",
-    "title": "The Great Homework Detective",
-    "story": "Four worksheets claim to belong to Max, and they look almost identical. Max remembers three little details about his real homework.",
-    "after": "“That’s mine!” cries Max, reaching for the worksheet. Suddenly, it grows two little paper legs and runs away.",
+    "title": "Homework Traffic Jam",
+    "story": "The factory spits Max’s worksheet into a tangle of flying paper lanes. Papers on connected lanes keep bumping into each other!\n\nGive connected lanes different signal colors. Use as few colors as possible so Max can follow his worksheet.",
+    "after": "The paper lanes untangle. “That’s mine!” cries Max, reaching for his worksheet. Suddenly, it grows two little paper legs and runs away.",
     "hints": [
-     "Check the Homework diary, Teacher’s reward note, and Memory of the desk.",
-     "All three details — subject, sticker, and corner mark — must match the same worksheet."
+     "Look for a group of lanes that are all connected to each other.",
+     "After coloring a small group, check which colors can be reused elsewhere."
     ],
     "puzzle": {
-     "type": "inspection",
-     "fixed": true,
-     "displayMode": "single",
-     "prompt": "Tap the objects to discover clues.",
-     "objects": [
-      {
-       "id": "homework-diary",
-       "label": "Homework diary",
-       "icon": "📓",
-       "text": "“Tonight’s assignment: finish the math worksheet.”"
-      },
-      {
-       "id": "reward-note",
-       "label": "Teacher’s reward note",
-       "icon": "⭐",
-       "text": "“Max earned a star sticker on his homework today.”",
-       "shortLabel": "Reward note"
-      },
-      {
-       "id": "desk-memory",
-       "label": "Memory of the desk",
-       "icon": "🐾",
-       "text": "Max remembers a little paw-shaped mark on the corner of his worksheet."
-      },
-      {
-       "id": "pencil-case",
-       "label": "Pencil case",
-       "icon": "✏️",
-       "text": "Contains two pencils and an eraser."
-      },
-      {
-       "id": "school-timetable",
-       "label": "School timetable",
-       "icon": "🗓️",
-       "text": "Math, spelling and art."
-      },
-      {
-       "id": "water-bottle",
-       "label": "Water bottle",
-       "icon": "🧴",
-       "text": "Closed, standing upright beside the books."
-      }
-     ],
-     "fields": [
-      {
-       "id": "worksheet",
-       "label": "Which worksheet belongs to Max?",
-       "kind": "choice",
-       "options": [
-        {
-         "id": "A",
-         "title": "A",
-         "label": "Worksheet A: Math (2 + 3 = ?), Star sticker, Coffee ring",
-         "worksheetArt": {
-          "subject": "2 + 3 = ?",
-          "sticker": "⭐",
-          "mark": "coffee"
-         }
-        },
-        {
-         "id": "B",
-         "title": "B",
-         "label": "Worksheet B: Spelling (ABC), Star sticker, Paw print",
-         "worksheetArt": {
-          "subject": "ABC",
-          "sticker": "⭐",
-          "mark": "paw"
-         }
-        },
-        {
-         "id": "C",
-         "title": "C",
-         "label": "Worksheet C: Math (2 + 3 = ?), Moon sticker, Paw print",
-         "worksheetArt": {
-          "subject": "2 + 3 = ?",
-          "sticker": "🌙",
-          "mark": "paw"
-         }
-        },
-        {
-         "id": "D",
-         "title": "D",
-         "label": "Worksheet D: Math (2 + 3 = ?), Star sticker, Paw print",
-         "worksheetArt": {
-          "subject": "2 + 3 = ?",
-          "sticker": "⭐",
-          "mark": "paw"
-         }
-        }
-       ]
-      }
-     ],
-     "answer": {
-      "worksheet": "D"
-     }
+     "type": "reasoning",
+     "roomID": "homework-traffic"
     },
     "generator": {
      "fixed": true
-    }
+    },
+    "stateVersion": 1
    },
    {
     "id": "homework-bells",
@@ -542,7 +464,6 @@ const adventure={
     "puzzle": {
      "type": "periodic-sync",
      "theme": "bells",
-     "runLabel": "Ring the bells",
      "onLabel": "DING!",
      "offLabel": "Quiet",
      "answerLabel": "First beat when both bells ring together",
@@ -571,7 +492,7 @@ const adventure={
     }
    }
   ]
- };
+};
 if(typeof module!=='undefined')module.exports=adventure;
 else (root.AdventureModules||(root.AdventureModules={}))[adventure.id]=adventure;
 })(typeof window!=='undefined'?window:globalThis);

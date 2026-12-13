@@ -13,7 +13,10 @@ class GingerbreadUI(unittest.TestCase):
     solve=mobile.BonusMobileTests.solve
     def solve_followup(self,advance=True):
         p=self.page;data=p.evaluate('AdventureProgress.resolved()')
-        if data.get('type')=='inspection':p.locator('[data-evidence-choice="royal-pantry"]').tap();p.get_by_role('button',name='Check answer',exact=True).tap()
+        if data.get('type')=='reflector-relay':
+            for i,target in enumerate(['/','/','\\']):
+                if data['reflectors'][i]['initial']!=target:p.locator('[data-mirror="'+str(i)+'"]').tap()
+            p.emulate_media(reduced_motion='reduce');p.get_by_role('button',name='Test beam',exact=True).tap()
         elif data.get('type')=='jug':
             for action in p.evaluate('AdventureEngine.shortestJug(AdventureProgress.resolved())'):p.locator('[data-jug-action="'+action+'"]').tap()
             p.get_by_role('button',name='Check answer',exact=True).tap()
@@ -30,7 +33,7 @@ class GingerbreadUI(unittest.TestCase):
                 if i==0:
                     self.assertEqual(data['twoStepMath']['kind'],'subtract-divide');p.locator('#answer').fill('0');p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible();p.reload();expect(p.locator('#answer')).to_have_value('0')
                 if i==1:
-                    p.locator('[data-inspect="floor-sample"]').tap();p.locator('#readAloud').tap();self.assertIn('sticky golden syrup',p.evaluate('hostText'));self.assertNotIn('star-shaped',p.evaluate('hostText'));p.locator('#readAloud').tap();p.locator('[data-evidence-choice="sugar-shed"]').tap();p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible();p.reload();expect(p.locator('[data-evidence-choice="sugar-shed"]')).to_have_attribute('aria-pressed','true');expect(p.locator('.is-inspected')).to_have_count(1);p.get_by_role('button',name='Undo',exact=True).tap();expect(p.locator('.inspection-choice-selected')).to_have_count(0)
+                    p.locator('[data-mirror="0"]').tap();p.reload();p.get_by_role('button',name='Undo',exact=True).tap()
                 if i==2:self.assertEqual(data['type'],'word-detective')
                 if i==4:
                     p.locator('[data-jug-action="fill A"]').tap();p.reload();p.get_by_role('button',name='Undo',exact=True).tap();expect(p.locator('.jug-vessels .jug strong').first).to_have_text('0 L');expect(p.locator('[data-jug-source]')).to_have_count(2)

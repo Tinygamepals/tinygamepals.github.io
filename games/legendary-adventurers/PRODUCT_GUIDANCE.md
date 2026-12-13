@@ -12,7 +12,7 @@ Fun and curiosity first, then story/puzzle quality, usability, simplicity and ma
 - Use shared declarative mechanics with meaningful variation, not merely different digits or names. Consult [reference/CHALLENGE_BANK.md](reference/CHALLENGE_BANK.md) and the runtime diversity audit in [ARCHITECTURE.md](ARCHITECTURE.md). Prefer families used in fewer than three distinct adventures; listening-dependent challenges remain exclusive to adventure 44. Structural similarity is a review prompt; document approved close relatives.
 - Preserve actual approved authored content and validate all fixed variants and representative deterministic seeds in both modes. Certify solvability and uniqueness where required with pure validators.
 
-- Tile-fitting board sizes, piece counts and rotational shape diversity follow the authoritative difficulty contract in [`tiling-puzzles.js`](tiling-puzzles.js); partition is separate.
+- Tile-fitting board sizes, piece counts and rotational shape diversity follow the authoritative difficulty contract in [`tiling-puzzles.js`](tiling-puzzles.js); partition is separate and follows the board/section difficulty contract in [`board-registry.js`](board-registry.js).
 
 ## Product QA
 Use [ADVENTURE_EVALUATION_RUBRIC.md](ADVENTURE_EVALUATION_RUBRIC.md) as the authoritative weighted scoring rubric for adventure evaluations.

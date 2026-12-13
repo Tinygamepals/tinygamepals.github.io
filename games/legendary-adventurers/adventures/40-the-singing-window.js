@@ -271,7 +271,7 @@ const adventure={
     },
     "hints": [
      "Begin with a flower near an edge.",
-     "Consider rotated T shapes so every bed holds one flower with no gaps or overlaps."
+     "Consider rotated L shapes so every bed holds one flower with no gaps or overlaps."
     ],
     "generator": {
      "fixed": true

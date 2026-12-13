@@ -3,7 +3,7 @@
 // Strategy prompts only. Never interpolate answers, solution paths or filled boards.
 const strategies={
  tile_placement:['Start with the largest piece and look at the corners it could fit.','Count the uncovered squares. Can the remaining pieces cover them without changing shape?'],
- partition:['Every garden needs the same L outline and one lantern. Try the outer edges first.','After placing a garden, check that the leftover space can still hold matching shapes. Turning or flipping is allowed.'],
+ partition:['Every section needs the same outline and exactly one marked object. Try the outer edges first.','After placing a garden, check that the leftover space can still hold matching shapes. Turning or flipping is allowed.'],
  reflection:['A side mirror keeps symbols in the same row. Compare the left and right edges.','The middle column stays in the middle. Think about where each outside column lands.'],
  weighted_path:['Compare the energy of whole routes, not just the next step. The start is free.','Try different first steps. A route with more low-cost tiles may beat one that crosses an expensive tile.'],
  restricted_navigation:['Track which way the robot faces after every turn. A turn is not a forward step.','Repeated left turns can change its heading without a right-turn button. Compare complete programs, including turns.'],

@@ -215,7 +215,7 @@ test('Adventure 34 chapters verify domino chain, exact 12-unit route, uneven 2/4
  assert.equal(B.solve(room('temple-blocks')).examples[0].total,14);
 });
 
-test('Adventure 40 chapters verify latin grid, CATP->6193 cipher, unique 4-piece banana assembly, and T-tetromino partition',()=>{
+test('Adventure 40 chapters verify latin grid, CATP->6193 cipher, unique 4-piece banana assembly, and L-triomino partition',()=>{
  assert.equal(B.solve(room('rune-security')).examples.length,1);
 
  const cipher=runtime(40,'rune-security-followup-1');
@@ -238,7 +238,7 @@ test('Adventure 40 chapters verify latin grid, CATP->6193 cipher, unique 4-piece
 
  const part=room('garden-partition');
  assert.equal(B.solve(part).examples.length,24);
- assert(B.validate(part,{cells:['B','B','B','C','A','B','C','C','A','A','D','C','A','D','D','D']}));
+ assert(B.validate(part,{cells:['A','A','B','B','A','C','B','D','C','C','D','D']}));
 });
 
 test('diversity audit reports clean 30/173 catalog with zero raw or generator-pool duplicates',()=>{

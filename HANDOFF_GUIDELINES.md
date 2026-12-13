@@ -31,6 +31,10 @@ For substantial packages, include a README with scope, reading order and kickoff
 - Use the existing game architecture, shared controls and reusable mechanics by default. Preserve unaffected behavior and data. For bug fixes, identify the intended invariant and require a concise comment immediately above the relevant fix when appropriate under the game's engineering contract.
 - If there is a material unresolved product decision, settle it with the owner or clearly flag it; otherwise proceed autonomously with reasonable implementation details.
 
+## Context and token efficiency
+
+Select relevant files and sections using targeted searches. Reuse context already read; avoid duplicate reads, generated copies and unrelated files unless needed for correctness.
+
 ## QA, release and reporting
 
 - Do not repeat routine testing, publishing or deployment instructions in ordinary handoffs unless requested. The receiving agent must follow applicable repository and game-local engineering, testing and release contracts. Include focused acceptance checks or verification material when needed to define the requested outcome, especially for complex projects.

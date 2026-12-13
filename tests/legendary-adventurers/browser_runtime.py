@@ -5,12 +5,26 @@ import http.server
 import os
 from pathlib import Path
 import threading
+from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
 _shared = None
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
+    def do_GET(self):
+        # Default browser regressions must never load production credential envelopes.
+        # Sync integration tests explicitly intercept this request with synthetic fixtures.
+        if urlsplit(self.path).path.endswith('/cloud-progress-config.js'):
+            body = b"window.CloudProgressConfig={enabled:false,game:'legendary-adventurers',owner:'Tinygamepals',repo:'game-progress',branch:'main',catalogRevision:1,credentialVersion:1,sessionMinutes:30,profiles:{}};"
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/javascript')
+            self.send_header('Content-Length', str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        super().do_GET()
+
     def log_message(self, *args):
         pass
 

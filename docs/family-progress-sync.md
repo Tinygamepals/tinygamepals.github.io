@@ -1,10 +1,12 @@
-# Family progress sync — staged rollout
+# Family progress sync — production rollout
 
 ## Current release
 
-Cloud sync is **disabled** in `games/legendary-adventurers/cloud-progress-config.js`. No production credential, real family export or progress file ships with this PR. Local gameplay, profiles and current-format exports remain available. Only Legendary Adventurers is integrated.
+Production sync is **enabled** in `games/legendary-adventurers/cloud-progress-config.js` for the three provisioned permanent profiles. Guest gameplay remains local. The owner reports that offline provisioning, production repository initialization, record verification and upload of the verified ciphertext configuration are complete. This release preserves those envelopes, profile mappings and existing records; it does not initialize or replace them again.
 
-Implementation verification uses synthetic credentials, synthetic identities and an intercepted GitHub Contents service. This does **not** establish private-repository access, real browser preflight behavior, token scope or physical iPhone/iPad compatibility. The public API accepted the pinned `2022-11-28` version during implementation.
+On December 13, 2026, the owner explicitly authorized activation and waived disposable-repository CORS/preflight testing and physical iPhone/iPad verification, including device unlock benchmarking. Those checks were **not performed**, and the waiver is not evidence of browser or physical-device compatibility. Repository/token scope and initial star totals were verified through the owner-operated process, not independently accessed by the assistant.
+
+Automated verification continues to use synthetic credentials, identities and intercepted GitHub Contents responses. Ordinary browser regression tests receive a disabled configuration from their loopback test server; they never load production credential envelopes. The actual production build retains the enabled configuration. Only Legendary Adventurers is integrated. The pinned API version remains `2022-11-28`.
 
 ## Owner-only prerequisites
 
@@ -32,16 +34,16 @@ Output must be a new private directory **outside the repository**. Press Enter a
 
 Initialize them locally with `node scripts/initialize_family_sync.cjs /absolute/path/to/the/private-output-directory`. Re-enter the three PINs at masked prompts; this decrypts the already wrapped token in memory, so no token argument or second plaintext token file is needed. Review the star totals and type `INITIALIZE`. The utility verifies the repository is private and correctly named, preflights all three paths, creates only missing files, and verifies exact contents and star counts by GET. It refuses to overwrite any different existing record. A partial initialization is safe to rerun: matching records are read back, not rewritten. It never writes to the public game repository. The local outputs `verification.json` and `cloud-progress-config.verified.disabled.js` prepare the production configuration with sync still disabled. Do not publish the ciphertext configuration until the remaining rollout gate is complete. Initial cloud state is authoritative; additional pre-cloud credit needs a reviewed import, not an automatic snapshot union.
 
-## Required rollout gate
+## Rollout decision and remaining verification
 
-Before enabling production:
+The owner has completed the owner-only setup and explicitly approved production activation in PR #125. The disposable-repository and physical-device checks below were waived for this rollout; they remain useful follow-up checks, not activation prerequisites:
 
-- Use a disposable private repo/token to verify real HTTPS CORS/preflight and GET/PUT on Safari/iOS and Chromium. The runtime only allows the dedicated production repository, so test the transport with a temporary **local-only** config build pointing at the disposable equivalent, then discard that build and revoke the disposable token. Do not loosen production destination validation or bypass scanning/push protection.
-- Benchmark PIN unlock on the family's actual iPhone/iPad. Verify session expiry, reload, new tabs, switching and logout.
-- Verify intended records and scopes with the production repository selected in GitHub settings. Preserve independent backups.
-- After explicit owner rollout confirmation, copy only the reviewed ciphertext `.js` configuration into the public game, set `enabled:true`, run regression checks, and publish. Do not enable it in the implementation PR. Never suppress provider security controls; if GitHub rejects or revokes the credential, disable sync and retain local play.
+- Real HTTPS CORS/preflight and GET/PUT using a disposable private repo/token on Safari/iOS and Chromium, with any alternate destination confined to a temporary local-only transport build.
+- PIN unlock performance, session expiry, reload, new tabs, switching and logout on the family's physical iPhone/iPad.
 
-The offline provisioner makes no network requests; the separate initializer is an explicit owner-operated network step. It does not prove browser CORS or token scope exclusivity; verify those separately. The parent performs real provisioning locally. The assistant must not request or receive the real PAT or PINs in chat.
+Production destination validation, token restrictions, PIN/session handling and GitHub scanning/push protection remain unchanged. Never suppress security controls or loosen allowed destinations. If GitHub rejects or revokes the credential, disable sync and retain local play. Keep independent exports and the local provisioning verification report.
+
+The offline provisioner performs no network requests; the initializer is an explicit owner-operated step. Do not repeat provisioning or initialization for this activation. The assistant must not request or receive the real PAT or PINs in chat. Future rotations retain the existing masked local workflow and require a configuration cache-version bump.
 
 ## Runtime contract
 
@@ -80,4 +82,4 @@ On first contact, existing local credit absent from the seeded cloud record is r
 
 ## Implementation verification
 
-Synthetic WebKit/Chromium tests observed a seeded star loading after PIN login, a new star reaching a second device, offline credit surviving reload, stale queued credit disappearing after a remote reset, and a conflicting reset requiring confirmation again. A fresh tab required the same PIN; offline import did not replace shared progress. Phone, iPad portrait/landscape and desktop screenshots were inspected with synthetic profiles. These checks do not verify production credentials, real private-repository preflight/permissions or physical Safari devices; those remain owner rollout gates.
+Synthetic WebKit/Chromium tests observed a seeded star loading after PIN login, a new star reaching a second device, offline credit surviving reload, stale queued credit disappearing after a remote reset, and a conflicting reset requiring confirmation again. A fresh tab required the same PIN; offline import did not replace shared progress. Phone, iPad portrait/landscape and desktop screenshots were inspected with synthetic profiles. These checks do not verify production credentials, real private-repository preflight/permissions or physical Safari devices; the owner explicitly waived the disposable-repository and physical-device checks for this production rollout.

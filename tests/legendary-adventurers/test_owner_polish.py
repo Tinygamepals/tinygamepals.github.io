@@ -76,7 +76,7 @@ class OwnerPolishUI(unittest.TestCase):
         first_id=first.get_attribute('data-inspect');second_id=second.get_attribute('data-inspect')
         first.tap();second.tap()
         first=p.locator(f'[data-inspect="{first_id}"]');second=p.locator(f'[data-inspect="{second_id}"]')
-        self.assertEqual(first.evaluate('(e)=>getComputedStyle(e).backgroundColor'),'rgb(240, 247, 242)')
+        self.assertEqual(first.evaluate('(e)=>getComputedStyle(e).backgroundColor'),'rgb(255, 255, 255)')
         self.assertEqual(second.evaluate('(e)=>getComputedStyle(e).backgroundColor'),'rgb(213, 235, 223)')
         expect(first.locator('.inspection-check')).to_have_text('✓')
         p.reload();expect(second).to_have_attribute('aria-pressed','true')

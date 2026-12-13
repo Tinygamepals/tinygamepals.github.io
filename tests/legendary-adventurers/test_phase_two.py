@@ -18,7 +18,10 @@ class PhaseTwoUI(unittest.TestCase):
     def test_replacement_boards_relay_and_saved_attempts(self):
         p=self.page
         for aid,sid,room in [(27,'clock-password','clock-chain'),(38,'dragon-hiding-clues','pipkin-hideout'),(46,'homework-investigation','homework-traffic')]:
-            self.open_scene(aid,sid);self.check();expect(p.locator('#next')).not_to_be_visible();self.plan(room);p.reload();self.check();expect(p.locator('#next')).to_be_visible()
+            self.open_scene(aid,sid);self.check();expect(p.locator('#next')).not_to_be_visible();
+            if room=='homework-traffic':
+                node=p.get_by_role('button',name='Lane A: unpainted. Paint with red',exact=True);node.focus();node.press('Enter');expect(p.locator('[data-action="node-0"]')).to_have_attribute('aria-label','Lane A: red. Paint with red');p.get_by_role('button',name='Undo',exact=True).click()
+            self.plan(room);p.reload();self.check();expect(p.locator('#next')).to_be_visible()
         self.open_scene(43,'gingerbread-trail');p.emulate_media(reduced_motion='reduce');p.get_by_role('button',name='Test beam',exact=True).click();expect(p.locator('#next')).not_to_be_visible()
         for i in [0,2]:p.locator('[data-mirror="'+str(i)+'"]').click()
         p.get_by_role('button',name='Test beam',exact=True).click();expect(p.locator('#next')).to_be_visible()

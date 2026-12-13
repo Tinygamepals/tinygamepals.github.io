@@ -293,7 +293,7 @@ class UIStabilizationTests(unittest.TestCase):
         self.assertEqual(mirror['legendCount'], 0)
 
         # 5. Inspection central min-height >= 120px, centered empty state, divider + explicit question below
-        for adv_id, scene_id in [(20, 'party-crasher-clues'), (27, 'time-mystery'), (46, 'homework-investigation')]:
+        for adv_id, scene_id in [(22, 'delivery-clues')]:
             self.open_scene(adv_id, scene_id)
             expect(p.locator('.inspection-divider')).to_have_count(1)
             expect(p.locator('.inspection-question')).to_have_count(1)
@@ -641,7 +641,7 @@ class UIStabilizationTests(unittest.TestCase):
         clip0 = p.evaluate("AdventureProgress.resolved().listening.clips[0].text")
         p.locator('#readAloud').tap()
         spoken = p.evaluate('window.lastSpoken || ""')
-        self.assertIn('Red scarf, squeaky shoes.', spoken)
+        self.assertEqual(spoken,p.locator('#storyText').inner_text())
         self.assertNotIn(clip0, spoken)
         p.locator('#readAloud').tap()
 

@@ -8,3 +8,22 @@ test('invalid shapes, repeated tiles, bad routes and impossible inventories reje
 test('source transformations, coordinates, folds and reverse operations agree with independent examples',()=>{assert.deepEqual(E.solve(get('ghost-swap')).examples[0].order,['Bat','Cat','Owl','Fox']);assert.deepEqual(E.solve(get('ghost-mirror')).examples[0].cells,['.','B','A','C','.','.','.','.','D']);assert.deepEqual(E.solve(get('color-cauldron')).examples[0].row,['red','yellow','red','blue','blue']);assert.equal(E.solve(get('patrol-clock')).examples[0].station,'B');assert.deepEqual(E.foldCells(get('frost-fold')),[2,3,6,11,24,29,32,33]);assert.equal(E.solve(get('temple-blocks')).examples[0].total,14);assert(!H.hints(get('crystal-reactor')).some(h=>h.includes('14')));});
 test('actions conserve resources; undo, reset and hints work for every room',()=>{for(const p of pack){let s=E.session(p);s=E.reduce(p,s,{kind:'hint'});s=E.reduce(p,s,{kind:'hint'});s=E.reduce(p,s,{kind:'hint'});assert.equal(s.hints,2);assert.throws(()=>E.reduce(p,s,{kind:'guide'}),/Unsupported/);s.undo.push(structuredClone(s.state));s.state=structuredClone(E.solve(p).examples[0]);assert(E.validate(p,s.state),p.id);if(p.mechanic==='restricted_navigation'&&E.needsTurnCount(p))s=E.reduce(p,s,{kind:'left-turn-answer',value:String([...s.state.commands].filter(c=>c==='L').length)});s=E.reduce(p,s,{kind:'check'});assert(s.solved);assert.deepEqual(E.restore(p,JSON.stringify(s)),s);s=E.reduce(p,s,{kind:'undo'});assert.deepEqual(s.state,E.initial(p));s=E.reduce(p,s,{kind:'reset'});assert.deepEqual(s,E.session(p));}let p=get('goblin-market'),s=E.session(p);assert.deepEqual(E.reduce(p,s,{kind:'trade',index:1}).state,s.state);for(let i=0;i<3;i++)s=E.reduce(p,s,{kind:'trade',index:0});assert.deepEqual(s.state.inventory,{emerald:0,silver:7,key:0});for(let i=0;i<2;i++)s=E.reduce(p,s,{kind:'trade',index:1});assert(E.validate(p,s.state));});
 test('registry rejects duplicate IDs and disables unverified or unsatisfiable content',()=>{assert.throws(()=>R.create([raw[0],raw[0]]),/Duplicate puzzle ID/);assert(!R.create([{id:'unknown-room',title:'Unknown',tier:'Explorer',icon:'?',mechanic:'unknown',instruction:'Test',data:{}}])[0].enabled);const bad=structuredClone(raw.find(p=>p.id==='kingdom-split'));bad.data.lanterns=[];assert(!R.create([bad])[0].enabled);assert.equal(E.restore(get('rune-floor'),'broken'),null);});
+
+// Verify all four fold tiers against a separately calculated reflection oracle and reject malformed definitions.
+test('fold/unfold enforces tier size and distinct punch count, accepts exact reflected sets in any order',()=>{
+ const specs=[['Explorer',4,[[0,0]]],['Adventurer',4,[[0,0],[1,1]]],['Expert',6,[[0,1],[2,0]]],['Legendary',6,[[0,1],[1,2],[2,0]]]];
+ for(const [tier,size,holes] of specs){
+  const raw={id:'fold-'+tier,title:'Fold test',tier,icon:'📄',mechanic:'fold_unfold',instruction:'Unfold the sheet.',data:{size,holes}};
+  const p=R.create([raw])[0];assert(p.enabled,p.validation.reason);
+  const expected=[];for(let y=0;y<size;y++)for(let x=0;x<size;x++)if(holes.some(([a,b])=>Math.min(x,size-1-x)===a&&Math.min(y,size-1-y)===b))expected.push(y*size+x);
+  assert.equal(expected.length,holes.length*4);assert.deepEqual(E.foldCells(p),expected);assert(E.validate(p,{selected:[...expected].reverse()}));assert(!E.validate(p,{selected:expected.slice(1)}));assert(!E.validate(p,{selected:[...expected,expected[0]]}));
+  for(const bad of [{...raw.data,size:8},{...raw.data,holes:[]},{...raw.data,holes:holes.map(()=>[0,0]).concat([[0,0]])},{...raw.data,holes:holes.map((h,i)=>i===0?[size/2,0]:h)},{...raw.data,holes:holes.map((h,i)=>i===0?[0]:h)}])assert(!R.create([{...raw,data:bad}])[0].enabled);
+  if(holes.length>1){const duplicate=holes.map(()=>holes[0]);assert(!R.create([{...raw,data:{size,holes:duplicate}}])[0].enabled);}
+ }
+ const existing=get('frost-fold');assert.equal(existing.tier,'Expert');assert.deepEqual(existing.data.holes,[[0,1],[2,0]]);assert.equal(existing.data.size,6);assert.deepEqual(E.foldCells(existing),[2,3,6,11,24,29,32,33]);
+ const C=require('../../games/legendary-adventurers/adventure-catalog.js'),G=require('../../games/legendary-adventurers/generator.js');
+ for(const a of C.visibleCampaigns)for(const s of a.scenes)for(const mode of ['explorer','challenge']){
+  const p=G.puzzle(s,{seed:'fold-contract',sceneId:a.id+':'+s.id,mode,adventure:a});const room=p.mechanic?p:C.rooms.find(r=>r.id===p.roomID);
+  if(room?.mechanic==='fold_unfold')assert.equal(room.tier,a.rating.split(' ')[0]);
+ }
+});

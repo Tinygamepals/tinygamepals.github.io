@@ -137,3 +137,23 @@ class ProgressSyncUI(unittest.TestCase):
             expect(new.locator('#confirmDialog')).not_to_be_visible()
             self.assertEqual(self.puts,0)
         finally:new.close()
+
+    def test_puzzle_interactions_do_not_sync_and_retry_is_event_driven(self):
+        p=self.page;self.login(p);p.evaluate("location.hash='#adventure-1'")
+        expect(p.locator('#sceneTitle')).to_have_text('The storm shelter')
+        gets,puts=self.gets,self.puts
+        wrong=p.evaluate('AdventureProgress.resolved().options.find(x=>!AdventureProgress.resolved().answers.includes(x))')
+        p.locator('[data-choice-value="'+wrong+'"]').click()
+        p.locator('#hint').click()
+        p.evaluate('new Promise(requestAnimationFrame)')
+        self.assertEqual((self.gets,self.puts),(gets,puts))
+        p.evaluate("sessionStorage.setItem('test-offline','1')")
+        answer=p.evaluate('AdventureProgress.resolved().answers[0]')
+        p.locator('[data-choice-value="'+answer+'"]').click()
+        expect(p.locator('#syncStatus')).to_have_text('Saved locally')
+        self.assertEqual(self.puts,puts)
+        p.evaluate("sessionStorage.removeItem('test-offline')")
+        self.assertEqual(self.puts,puts)
+        p.evaluate('FamilyCloud.syncNow()')
+        expect(p.locator('#syncStatus')).to_have_text('Synced')
+        self.assertEqual(self.puts,puts+1)

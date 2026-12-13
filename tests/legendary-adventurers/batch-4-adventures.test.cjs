@@ -16,7 +16,7 @@ const byId=id=>C.campaigns.find(c=>c.id===id);
 test('Batch 4 catalog totals, IDs 44-46, chapter counts, attribution and save preservation',()=>{
  assert(C.validate());
  assert.equal(C.campaigns.length,30);
- assert.equal(C.campaigns.reduce((n,c)=>n+c.scenes.length,0),173);
+ assert.equal(C.campaigns.reduce((n,c)=>n+c.scenes.length,0),177);
  assert.equal(new Set(C.campaigns.map(c=>c.id)).size,30);
 
  const spy=byId(44),syrup=byId(45),hw=byId(46);

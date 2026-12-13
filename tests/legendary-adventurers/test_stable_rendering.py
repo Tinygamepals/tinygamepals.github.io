@@ -107,7 +107,7 @@ class StableRenderingUI(unittest.TestCase):
                 scale=p.evaluate('()=>[document.querySelector(".image-piece svg").getScreenCTM().a,document.querySelector(".assembly-art").getScreenCTM().a]')
                 self.assertAlmostEqual(*scale,delta=.02)
                 self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
-            self.open_scene(33,'tower-network-followup-2');mobile.settle_layout(p)
+            self.open_scene(42,'kingdom-split-followup-2');mobile.settle_layout(p)
             geometry=p.evaluate("""()=>{const r=document.querySelector('[data-fit-square]'),svg=r.ownerSVGElement,board=document.querySelector('.fit-board'),cell=document.querySelector('[data-fit-cell]'),u=r.getScreenCTM().a;return{source:(Number(r.getAttribute('width'))+Number(r.getAttribute('stroke-width')))*u,target:cell.getBoundingClientRect().width,pitch:13*u,boardPitch:cell.getBoundingClientRect().width+parseFloat(getComputedStyle(board).columnGap)};}""")
             self.assertAlmostEqual(geometry['source'],geometry['target'],delta=.2)
             self.assertAlmostEqual(geometry['pitch'],geometry['boardPitch'],delta=.2)
@@ -206,8 +206,8 @@ class StableRenderingUI(unittest.TestCase):
         expect(p.locator('#feedback')).to_have_text(wrong)
         p.get_by_role('button',name='Undo',exact=True).click();expect(p.locator('#feedback')).to_be_empty()
 
-        # 33:tower-network-followup-2 (tile-fit) — retain on tool/rotate/blocked paint/no-op reset; clear on real paint/undo/reset
-        self.open_scene(33,'tower-network-followup-2')
+        # 42:kingdom-split-followup-2 (tile-fit) — retain on tool/rotate/blocked paint/no-op reset; clear on real paint/undo/reset
+        self.open_scene(42,'kingdom-split-followup-2')
         p.get_by_role('button',name='Check answer',exact=True).click();expect(p.locator('#feedback')).not_to_be_empty()
         wrong=p.locator('#feedback').inner_text()
         p.get_by_role('button',name='Reset puzzle',exact=True).click();expect(p.locator('#feedback')).to_have_text(wrong)

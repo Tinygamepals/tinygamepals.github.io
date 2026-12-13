@@ -73,7 +73,8 @@ function timetable(p,box,api,s,apply){
  if(Array.isArray(p.legs)){
   p.legs.forEach((leg,i)=>{const sec=el('section',undefined,'timetable-leg');if(leg.label)sec.append(el('h3',leg.label,'timetable-leg-title'));sec.append(timetableTable(leg.columns,leg.rows,s.choices[i],id=>apply({kind:'choose-leg',leg:i,id}),i));box.append(sec);});
   history(box,s,apply);
-  box.append(button('Check answer',()=>api.check(api.local().planning,'Check ready time, minimum transfer minutes between trains, and the arrival deadline together.'),'primary'));
+  // Keep two-leg timetable failure guidance vehicle-neutral so non-train legs do not read 'between trains'.
+  box.append(button('Check answer',()=>api.check(api.local().planning,p.transferCheckFeedback||'Check ready time, minimum transfer minutes between legs, and the arrival deadline together.'),'primary'));
   return;
  }
  box.append(timetableTable(p.columns,p.rows,s.choice,id=>apply({kind:'choose',id})));

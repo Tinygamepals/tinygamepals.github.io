@@ -13,7 +13,7 @@ class DeductionUI(unittest.TestCase):
     def check(self):self.page.get_by_role('button',name='Check answer',exact=True).tap()
     def test_exact_position_and_both_placement_geometries(self):
         p=self.page;self.open_scene(18,'code');self.assertNotIn('wrong spot',p.locator('#puzzleControls').inner_text());p.locator('#answer').fill('283');self.check();expect(p.locator('#next')).not_to_be_visible();p.locator('#answer').fill('583');self.check();expect(p.locator('#next')).to_be_visible()
-        for ident,scene,order in [(19,'rune-floor-followup-1',['sun','moon','star','cloud','leaf']),(27,'carnival-parade',['cat','owl','frog','fox','rabbit','bat'])]:
+        for ident,scene,order in [(38,'dragon-bedrooms',['pipkin','ember','dot','noodle','flick']),(27,'carnival-parade',['cat','owl','frog','fox','rabbit','bat'])]:
             self.open_scene(ident,scene)
             for i,piece in enumerate(order):
                 if ident==27 and i==0:continue

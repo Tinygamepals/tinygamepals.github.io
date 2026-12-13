@@ -7,20 +7,20 @@ const runtime=(id,sid,mode='explorer',seed='pr2-audit')=>{
 };
 const perms=a=>a.length?a.flatMap((x,i)=>perms(a.filter((_,j)=>j!==i)).map(r=>[x,...r])):[[]];
 
-test('PR 2 preserves 30 adventures, 173 chapters, all 6 classics, and mode parity across all 10 replaced scenes',()=>{
+test('PR 2 preserves 30 adventures, 177 chapters, all 6 classics, and mode parity across all active scenes',()=>{
  assert.equal(C.visibleCampaigns.length,30);
- assert.equal(C.visibleCampaigns.reduce((n,c)=>n+c.scenes.length,0),173);
+ assert.equal(C.visibleCampaigns.reduce((n,c)=>n+c.scenes.length,0),177);
  for(const cid of [1,3,5,6,7,8])assert(C.visibleCampaigns.some(c=>c.id===cid));
  const replaced=[
   [27,'carnival-parade-followup-1','sequence'],
   [27,'carnival-parade-followup-2','memory'],
   [5,'diary','choice'],
   [5,'silent-cookie','performance'],
-  [19,'rune-floor-followup-2','maze'],
-  [11,'stamps','number'],
+  [19,'rune-floor-followup-2','water-sync'],
+  [11,'stamps','escape-balance'],
   [11,'packing','memory'],
-  [11,'cocoa','number'],
-  [9,'snacks','number'],
+  [11,'cocoa','railway-switches'],
+  [9,'snacks','reasoning'],
   [18,'square','small-assignment'],
   [18,'circuit','choice']
  ];
@@ -71,8 +71,8 @@ test('3.2 Candy Kingdom: diary missing-event deduction and non-overlapping nonsh
  }
 });
 
-test('3.3 Crooked Fountain: 5x5 directional-current canal maze enforces arrows and accepts all legal routes',()=>{
- const p=runtime(19,'rune-floor-followup-2');
+test('3.3 Directional-current canal maze enforces arrows and accepts all legal routes',()=>{
+ const p={type:'maze',width:5,height:5,start:[0,0],end:[4,4],walls:[[2,0],[2,1],[0,3],[1,3],[2,3],[3,4]],currents:{'1,0':'down','1,1':'up','2,2':'right','3,2':'down','3,3':'right'}};
  assert.deepEqual(p.currents,{'1,0':'down','1,1':'up','2,2':'right','3,2':'down','3,3':'right'});
  const example=['down','down','right','right','right','down','right','down'];
  assert.deepEqual(E.shortestMaze(p),example);
@@ -91,14 +91,7 @@ test('3.3 Crooked Fountain: 5x5 directional-current canal maze enforces arrows a
  assert(E.validate(p,{position:[4,4],moves:longer}));
 });
 
-test('3.4 Penguin stamps/packing/cocoa and Moonbase snacks validate accurately without old generator pools',()=>{
- const stamps=runtime(11,'stamps');
- assert.equal(stamps.visualGroups.length,2);
- assert.equal(stamps.answer,5);
- assert(E.validate(stamps,'5'));
- assert(!E.validate(stamps,'6'));
- assert(!E.validate(stamps,'24'));
-
+test('3.4 Penguin packing validates missing-object recall and rejects malformed variants',()=>{
  const packing=runtime(11,'packing');
  assert.equal(packing.recallMode,'missing-object');
  assert.equal(packing.items.length,5);
@@ -110,19 +103,6 @@ test('3.4 Penguin stamps/packing/cocoa and Moonbase snacks validate accurately w
  const badScene=badCat.find(c=>c.id===11).scenes.find(s=>s.id==='packing');
  badScene.puzzle.remainingItems=['Hat','Fish','Rope','Bell','Map'];
  assert.throws(()=>C.validate(badCat));
-
- const cocoa=runtime(11,'cocoa');
- assert.equal(cocoa.visualCards.length,3);
- assert.equal(cocoa.answer,3);
- assert(E.validate(cocoa,'3'));
- assert(!E.validate(cocoa,'4'));
-
- const snacks=runtime(9,'snacks');
- assert.equal(snacks.visualCards.length,2);
- assert.equal(snacks.answer,4);
- assert(E.validate(snacks,'4'));
- assert(!E.validate(snacks,'2'));
- assert(!E.validate(snacks,'6'));
 });
 
 test('3.5 Starlight Observatory: magic triangle accepts all 6 of 720 permutations; rotated sky chart has 4 distinct non-mirror grids',()=>{

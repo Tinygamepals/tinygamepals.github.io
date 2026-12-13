@@ -88,8 +88,8 @@ class Phase4UICorrectionsTests(unittest.TestCase):
                 ys = p.locator('[data-image-piece]').evaluate_all('ns=>ns.map(n=>Math.round(n.getBoundingClientRect().y))')
                 self.assertEqual(len(set(ys)), 1)
 
-            # 33:tower-network-followup-2 — tile-fit matching source square & destination cell
-            self.open_scene(33, 'tower-network-followup-2')
+            # 42:kingdom-split-followup-2 — tile-fit matching source square & destination cell
+            self.open_scene(42, 'kingdom-split-followup-2')
             mobile.settle_layout(p)
             self.assert_no_overflow()
             fit = p.evaluate('()=>{const r=document.querySelector("[data-fit-square]"),b=document.querySelector(".fit-board"),c=document.querySelector("[data-fit-cell]"),u=r.getScreenCTM().a;return{source:(Number(r.getAttribute("width"))+Number(r.getAttribute("stroke-width")))*u,target:c.getBoundingClientRect().width,pitch:13*u,boardPitch:c.getBoundingClientRect().width+parseFloat(getComputedStyle(b).columnGap)};}')
@@ -105,7 +105,7 @@ class Phase4UICorrectionsTests(unittest.TestCase):
 
     def test_phase4_tablet_enlargement_and_out_of_scope_exclusions(self):
         targets = [
-            (19, 'rune-floor-followup-2', '.maze'),
+            (10, 'seeds', '.maze'),
             (7, 'accuse', '.count-route-board'),
             (34, 'stone-bridge-followup-1', '.score-path-board'),
             (46, 'homework-footprints', '.grid-select-svg'),
@@ -152,7 +152,7 @@ class Phase4UICorrectionsTests(unittest.TestCase):
                 self.assertEqual(len(set(cell_widths)), 1)
 
                 # Out-of-scope families (memory recall, visual investigations) stay at canonical 358px
-                for aid, sid in [(9, 'cargo'), (22, 'delivery-clues')]:
+                for aid, sid in [(20, 'ghost-swap-followup-1'), (22, 'delivery-clues')]:
                     self.open_scene(aid, sid)
                     mobile.settle_layout(p)
                     self.assertAlmostEqual(p.locator('.adventure-challenge').bounding_box()['width'], 358, delta=1)

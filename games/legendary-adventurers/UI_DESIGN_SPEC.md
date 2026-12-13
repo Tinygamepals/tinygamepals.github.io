@@ -35,7 +35,8 @@ Simplicity is a product requirement.
 ### 1. Numeric and code inputs
 - Use direct typing only for ordinary numeric answers and numeric passwords (`inputMode="numeric"` to open the native numeric keyboard).
 - Do not render redundant on-screen `0–9` keypads or `Delete digit` buttons.
-- Preserve leading zeros in codes and support native form submission (`Enter` / keyboard Go).
+- Preserve leading zeros in codes and support native form submission (`Enter` / keyboard Go) for ordinary typed answers.
+- Expression puzzles use a read-only answer display (`inputMode="none"`); enter numbers and operators only through the supplied buttons, clear with Clear, and submit with Check answer. Tapping the display must not open a keyboard; typing, paste and implicit form submission must not edit or submit expressions.
 - Keep interactive number cards only when selecting or arranging cards is essential to the puzzle mechanic (e.g., `number-memory`, `expression`, `small-assignment`, or shell-digit selection).
 
 ### 2. Code deduction clues

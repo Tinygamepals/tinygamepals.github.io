@@ -13,6 +13,8 @@ Fun and curiosity first, then story/puzzle quality, usability, simplicity and ma
 - Preserve actual approved authored content and validate all fixed variants and representative deterministic seeds in both modes. Certify solvability and uniqueness where required with pure validators.
 
 ## Product QA
+Use [ADVENTURE_EVALUATION_RUBRIC.md](ADVENTURE_EVALUATION_RUBRIC.md) as the authoritative weighted scoring rubric for adventure evaluations.
+
 Evaluate each changed adventure for enjoyment, story logic, puzzle relevance, instruction clarity, difficulty, variety, answer leakage, visual readability, interaction stability and ending quality. Use children's actual gameplay feedback as the primary evidence for enjoyment; distinguish observed feedback from inferred quality. Do not redesign working features merely to satisfy a historical pixel size or speculative issue.
 
 Preserve compact story paragraphs, natural clue wrapping, shared controls and consistent visual scale per [UI_DESIGN_SPEC.md](UI_DESIGN_SPEC.md). Avoid redundant text, unnecessary buttons and decorative panels. Fix usability at the shared component level, keeping unaffected puzzles intact.

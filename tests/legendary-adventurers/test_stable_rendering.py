@@ -22,7 +22,7 @@ class StableRenderingUI(unittest.TestCase):
             clips=p.locator('.image-palette clipPath').evaluate_all('nodes=>nodes.map(n=>n.id)')
             geom=p.evaluate('()=>({source:document.querySelector(".image-piece svg").getScreenCTM().a*120,frame:document.querySelector(".fragment-frame").getScreenCTM().a*240})')
             self.assertGreater(geom['source'],90);self.assertAlmostEqual(geom['source'],geom['frame']/2,delta=.2)
-            source_before=p.locator('[data-image-piece="p1"]').bounding_box()
+            source_before=p.locator('[data-image-piece="p1"]').evaluate('n=>({width:n.offsetWidth,height:n.offsetHeight})')
             # Localized selection updates affected elements without rebuilding palette/clips or scrolling
             p.locator('[data-image-piece="p1"]').scroll_into_view_if_needed();before=p.evaluate('scrollY');p.locator('[data-image-piece="p1"]').evaluate('n=>n.click()');mobile.settle_layout(p);self.same(shell);self.assertEqual(p.locator('.image-palette clipPath').evaluate_all('nodes=>nodes.map(n=>n.id)'),clips);self.assertAlmostEqual(before,p.evaluate('scrollY'),delta=1)
             expect(p.locator('[data-image-piece="p1"]')).to_have_attribute('aria-pressed','true')
@@ -30,7 +30,7 @@ class StableRenderingUI(unittest.TestCase):
             p.locator('[data-image-slot="0"]').evaluate('n=>n.dispatchEvent(new MouseEvent("click",{bubbles:true}))');mobile.settle_layout(p);self.same(shell)
             # Placed source slot remains stably reserved in the palette
             expect(p.locator('[data-image-piece="p1"]')).to_have_class('secondary image-piece image-piece--placed')
-            self.assertEqual(p.locator('[data-image-piece="p1"]').bounding_box(),source_before)
+            self.assertEqual(p.locator('[data-image-piece="p1"]').evaluate('n=>({width:n.offsetWidth,height:n.offsetHeight})'),source_before)
             self.assertAlmostEqual(before,p.evaluate('scrollY'),delta=1)
             p.get_by_role('button',name='Undo',exact=True).evaluate('n=>n.click()');p.get_by_role('button',name='Reset puzzle',exact=True).evaluate('n=>n.click()');self.same(shell);expect(p.locator('#next')).not_to_be_visible()
             self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))

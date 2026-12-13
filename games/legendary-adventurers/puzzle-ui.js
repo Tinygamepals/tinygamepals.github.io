@@ -18,7 +18,8 @@ const byType={
 };
 
 function render(p,box){
- const ctx={...api,scope:key(),scene:current(),solved:isSolved(),active:captureActive()};
+ const ctx={...api,scope:key(),scene:current(),active:captureActive()};
+ Object.defineProperty(ctx,'solved',{get:isSolved});
  for(const ui of [root.GearUI,root.ImageUI,root.JugUI,root.MechanicalUI,root.InspectionUI])if(ui.render(p,box,ctx))return;
  for(const [version,fields] of [['codeVersion',['text']],['sequenceVersion',['cardTokens','text']],['mathVersion',['text']]])if(p[version]&&local()[version]!==p[version]){local()[version]=p[version];if(!isSolved())for(const field of fields)local()[field]=field==='cardTokens'?[]:'';if(version==='sequenceVersion')save();}
  root.PuzzleFactsUI.render(p,box);
@@ -26,6 +27,6 @@ function render(p,box){
  if(root.VarietyUI.supports(p.type)){root.VarietyUI.render(p,box,ctx);return;}
  const renderer=byType[p.type];if(!renderer)throw Error('No puzzle renderer: '+p.type);renderer(p,box,ctx);
 }
-return {render,placeQuestion:root.PuzzleFactsUI.placeQuestion,move:maze.move,cancel:maze.cancel};
+return {render,placeQuestion:root.PuzzleFactsUI.placeQuestion,move:maze.move,cancel(){maze.cancel();root.GearUI.cancel?.();root.VarietyUI.cancel?.();}};
 }};
 })(window);

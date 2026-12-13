@@ -67,3 +67,13 @@ Cloud is disabled by default. `sync-rules.js` defines strict anonymous credit re
 ## Page layout and optional narration
 `responsive-layout.js` is created once by app.js. It observes shell width and stable screen orientation, fences phone-landscape interaction with inert plus event fallback, and restores focus without resetting puzzle state. Only the outer story/challenge grid changes. The challenge is the named local CSS query container; renderers retain mobile content order. No visual-viewport height engine or alternate workspaces.
 `AdventureSpeech` retains its shared ownership token and synchronous pending flag. The navigation handler passes only storyText; stale callbacks cannot clear a newer utterance. stopVoice remains the page audio boundary. Real orientation changes stop optional narration; only blocked phone gameplay calls the full audio boundary. AdventureListening and its session coordination are unchanged.
+
+## Stable chapter rendering
+- `app.js` separates `renderChapter` (navigation to a new or revisited chapter), `refreshPuzzle` (rebuilding `#puzzleBody` for complex state changes), `updateChapterProgress` and `renderSolvedState`. Navigation owns heading focus and top scrolling. Reducers never call chapter mounting.
+- Rendering follows a four-tier contract without a custom DOM reconciliation engine:
+  1. **Update affected elements** for localized changes (tool selection, answer input editing, active animations, hints, countdown status).
+  2. **Refresh puzzle area** (`refreshPuzzle` rebuilding `#puzzleBody` with ordinary DOM via `puzzle-dom.js`) for complex state changes (undo, reset, multi-element board/frame updates).
+  3. **Render entire chapter** (`renderChapter`) only on chapter navigation.
+  4. **CSS layout only** for viewport size or orientation changes.
+- `#puzzleControls` keeps `#puzzleListening` and `#puzzleBody` mounted across puzzle updates so story text, revealed hints, active narration and feedback survive. `puzzle-viewport.js` captures window scroll, `[data-puzzle-scroll]` positions, semantic focus keys and text selection before `refreshPuzzle` and restores them afterwards, yielding to new user gestures.
+- `token` and `timers` own chapter lifetime; activities manage their own animations/timers (`GearUI.cancel`, `VarietyUI.cancel`, `MazeUI.cancel`) and cancel them on navigation and `pagehide`. Back-forward-cache `pageshow` reuses the existing lifecycle (`renderChapter` for local gameplay without scrolling to top, and reload when cloud sync is enabled).

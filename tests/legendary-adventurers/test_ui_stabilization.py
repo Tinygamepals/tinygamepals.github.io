@@ -494,6 +494,7 @@ class UIStabilizationTests(unittest.TestCase):
             self.assertEqual(len({b['y'] for b in before}), 2)
             self.assertFalse(any(b['headOverflow'] for b in before))
             p.locator('[data-subset-item="A"]').tap()
+            expect(p.locator('[data-subset-item="A"]')).to_have_css('background-color','rgb(213, 235, 223)')
             sel = p.evaluate("""() => {
                 const b = document.querySelector('[data-subset-item="A"]');
                 const cs = getComputedStyle(b);
@@ -510,6 +511,7 @@ class UIStabilizationTests(unittest.TestCase):
             p.set_viewport_size({'width': vw, 'height': vh})
             self.open_scene(46, 'homework-gears')
             p.locator('[data-gear-direction="counterclockwise"]').tap()
+            expect(p.locator('[data-gear-direction="counterclockwise"]')).to_have_css('background-color', 'rgb(213, 235, 223)')
             gear_info = p.evaluate("""() => {
                 const labels = [...document.querySelectorAll('.gear-svg text')].map(t => t.textContent.trim());
                 const btns = [...document.querySelectorAll('.gear-dir-btn')].map(b => {

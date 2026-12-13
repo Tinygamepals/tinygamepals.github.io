@@ -1,6 +1,8 @@
 (function(root){
 'use strict';
 const G=root.GearActivities,NS='http://www.w3.org/2000/svg';
+let activeRaf=0;
+function cancel(){if(activeRaf){cancelAnimationFrame(activeRaf);activeRaf=0;}}
 function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
 function svg(tag,attrs,parent,text){const n=document.createElementNS(NS,tag);for(const [k,v]of Object.entries(attrs))n.setAttribute(k,String(v));if(text!==undefined)n.textContent=text;parent?.append(n);return n;}
 
@@ -15,6 +17,7 @@ function gearPath(teeth,rRoot,rOuter){
 
 function render(p,box,api){
  if(p.type!=='gear-train')return false;
+ cancel();
  const local=api.local();
  if(!G.validState(p,local.gears))local.gears=G.initial();
  const s=local.gears,btn=root.PuzzleControls.button;
@@ -40,7 +43,7 @@ function render(p,box,api){
  });
  box.append(wrap);
 
- let raf=0,running=false;
+ let running=false,undo=null;
  function setDriverAngle(deg){
   for(const {g,rotor}of groups){
    const a=g.baseAngle*180/Math.PI+deg*g.sign*g.ratio;
@@ -49,34 +52,40 @@ function render(p,box,api){
  }
  let driverAngle=Number.isFinite(local.gearPreviewAngle)?local.gearPreviewAngle:0;setDriverAngle(driverAngle);
  function animateDelta(totalDeg,ms,done){
+  cancel();
   const from=p.preview?driverAngle:0;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(reduced){setDriverAngle(from+totalDeg);driverAngle=from+totalDeg;done?.();return;}
   const start=performance.now();
   running=true;
   function frame(now){
-   if(!api.active()){running=false;return;}
+   if(!api.active()||!art.isConnected){running=false;activeRaf=0;return;}
    const t=Math.min(1,(now-start)/ms),ease=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
    setDriverAngle(from+totalDeg*ease);
-   if(t<1)raf=requestAnimationFrame(frame);
-   else{running=false;driverAngle=from+totalDeg;done?.();}
+   if(t<1)activeRaf=requestAnimationFrame(frame);
+   else{activeRaf=0;running=false;driverAngle=from+totalDeg;done?.();}
   }
-  raf=requestAnimationFrame(frame);
+  activeRaf=requestAnimationFrame(frame);
  }
 
- if(p.preview){const preview=el('div',undefined,'puzzle-button-group gear-preview'),turn=btn('Turn A once',()=>{if(running)return;turn.disabled=true;animateDelta(360,2400,()=>{local.gearPreviewAngle=driverAngle;api.save();turn.disabled=api.solved;});}),reset=btn('Reset preview',()=>{cancelAnimationFrame(raf);running=false;driverAngle=0;local.gearPreviewAngle=0;api.save();setDriverAngle(0);turn.disabled=api.solved;});turn.dataset.gearPreview='turn';reset.dataset.gearPreview='reset';preview.append(turn,reset);box.append(preview);}
+ if(p.preview){const preview=el('div',undefined,'puzzle-button-group gear-preview'),turn=btn('Turn A once',()=>{if(running)return;turn.disabled=true;animateDelta(360,2400,()=>{local.gearPreviewAngle=driverAngle;api.save();turn.disabled=api.solved;});}),reset=btn('Reset preview',()=>{cancel();running=false;driverAngle=0;local.gearPreviewAngle=0;api.save();setDriverAngle(0);turn.disabled=api.solved;});turn.dataset.gearPreview='turn';reset.dataset.gearPreview='reset';preview.append(turn,reset);box.append(preview);}
  const form=el('form',undefined,'answer-form gear-form');
- if(p.countTeeth)for(const gear of p.gears){const label=el('label','How many teeth on '+gear.label+'?'),input=root.PuzzleControls.input({id:'gearTeeth-'+gear.id,mode:'numeric',value:s.counts?.[gear.id]||'',maxLength:3});label.htmlFor=input.id;input.dataset.gearTeeth=gear.id;input.addEventListener('input',()=>{local.gears=G.reduce(p,local.gears,{kind:'teeth',id:gear.id,value:input.value});api.save();});form.append(label,input);}
+ if(p.countTeeth)for(const gear of p.gears){const label=el('label','How many teeth on '+gear.label+'?'),input=root.PuzzleControls.input({id:'gearTeeth-'+gear.id,mode:'numeric',value:s.counts?.[gear.id]||'',maxLength:3});label.htmlFor=input.id;input.dataset.gearTeeth=gear.id;input.addEventListener('input',()=>{local.gears=G.reduce(p,local.gears,{kind:'teeth',id:gear.id,value:input.value});api.save();if(undo)undo.disabled=!local.gears.history.length;});form.append(label,input);}
 
  const turnsLabel=el('label',`How many full turns does ${p.gears[p.targetIndex].label} make?`);
  const turnsInput=root.PuzzleControls.input({id:'gearTurns',mode:'numeric',value:s.turns,maxLength:4});
  turnsLabel.htmlFor=turnsInput.id;turnsInput.dataset.gearInput='turns';
- turnsInput.addEventListener('input',()=>{if(running&&!p.preview)return;local.gears=G.reduce(p,local.gears,{kind:'turns',value:turnsInput.value});api.save();});
+ turnsInput.addEventListener('input',()=>{if(running&&!p.preview)return;local.gears=G.reduce(p,local.gears,{kind:'turns',value:turnsInput.value});api.save();if(undo)undo.disabled=!local.gears.history.length;});
 
  const dirLabel=el('p',`Which direction does ${p.gears[p.targetIndex].label} turn?`,'gear-dir-label');
  const dirGroup=el('div',undefined,'gear-directions');dirGroup.setAttribute('role','group');dirGroup.setAttribute('aria-label','Target gear direction');
  for(const [val,txt]of [['clockwise','↻ Clockwise'],['counterclockwise','↺ Counterclockwise']]){
-  const b=btn(txt,()=>{if(!running)apply({kind:'direction',value:val});},'secondary gear-dir-btn');
+  const b=btn(txt,()=>{
+   if(api.solved||(running&&!p.preview))return;
+   local.gears=G.reduce(p,local.gears,{kind:'direction',value:val});api.save();
+   for(const btnEl of dirGroup.querySelectorAll('.gear-dir-btn'))btnEl.setAttribute('aria-pressed',String(btnEl.dataset.gearDirection===local.gears.direction));
+   if(undo)undo.disabled=!local.gears.history.length;
+  },'secondary gear-dir-btn');
   b.dataset.gearDirection=val;b.setAttribute('aria-pressed',String(s.direction===val));
   dirGroup.append(b);
  }
@@ -93,10 +102,10 @@ function render(p,box,api){
  form.addEventListener('submit',e=>{e.preventDefault();checkBtn.click();});
  box.append(form);
 
- const undo=btn('Undo',()=>apply({kind:'undo'}));undo.disabled=!s.history.length;
+ undo=btn('Undo',()=>apply({kind:'undo'}));undo.disabled=!s.history.length;
  box.append(undo,btn('Reset puzzle',()=>apply({kind:'reset'})));
  return true;
 }
 
-root.GearUI={render};
+root.GearUI={render,cancel};
 })(window);

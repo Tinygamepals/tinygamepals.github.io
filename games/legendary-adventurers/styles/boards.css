@@ -127,6 +127,10 @@
   background: #e8d9f3;
   color: #54386b;
 }
+.bonus-cell[data-piece=E] {
+  background: #f5d6a7;
+  color: #68491f;
+}
 .bonus-cell[data-piece=D] {
   background: #d2ead4;
   color: #234f33;

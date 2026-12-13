@@ -11,8 +11,20 @@ function bounded(p){
  if(m==='voxel_reconstruction'&&!d.footprint&&Array.isArray(d.damagedColumns)&&(!d.damagedColumns.length||d.damagedColumns.some(c=>!Array.isArray(c?.pos)||c.pos.length!==2||!Number.isInteger(c.pos[0])||!Number.isInteger(c.pos[1])||c.pos[1]<0||c.pos[1]>=d.heights.length||c.pos[0]<0||c.pos[0]>=d.heights[0].length||!Number.isInteger(c.remaining)||c.remaining<0||c.remaining>=d.heights[c.pos[1]][c.pos[0]])))return false;
  if(m==='coordinate_decode'&&(!E.decodeTaps(p)||!E.decodeTaps(p).length))return false;
  if(grid&&(!Array.isArray(grid)||grid.length>6||grid.length<1||grid.some(r=>!r||r.length>6||r.length<1)))return false;
- if(['tile_placement','partition'].includes(m)){
-  const w=m==='partition'?d.width:d.board[0].length,h=m==='partition'?d.height:d.board.length,pieces=m==='partition'?Array(4).fill(d.shape):Object.values(d.pieces);
+ // Universal partition difficulty: Explorer 3×2 / 2×3; Adventurer 4×3 / 4×3;
+ // Expert 4×4 / 4×4; Legendary 5×4 / 5×4 (sections × squares).
+ // Every section is congruent, may rotate/flip, and must contain exactly one marker.
+ // UI template: The Window That Went Bananas / The Great Garden Mix-Up (board-ui.js).
+ if(m==='partition'){
+  const [w,h,count,size]=({Explorer:[3,2,2,3],Adventurer:[4,3,4,3],Expert:[4,4,4,4],Legendary:[5,4,5,4]})[p.tier]||[];
+  if(d.width!==w||d.height!==h||!Array.isArray(d.shape)||d.shape.length!==size||!Array.isArray(d.lanterns)||d.lanterns.length!==count)return false;
+  const coords=(a,x,y)=>Array.isArray(a)&&a.length===2&&a.every(Number.isInteger)&&a[0]>=0&&a[0]<x&&a[1]>=0&&a[1]<y;
+  if(!d.lanterns.every(a=>coords(a,w,h))||new Set(d.lanterns.map(a=>a.join(','))).size!==count||!d.shape.every(a=>coords(a,size,size))||new Set(d.shape.map(a=>a.join(','))).size!==size)return false;
+  const connected=new Set([d.shape[0].join(',')]);for(let i=0;i<size;i++)for(const [x,y] of d.shape)if([[x-1,y],[x+1,y],[x,y-1],[x,y+1]].some(a=>connected.has(a.join(','))))connected.add([x,y].join(','));
+  if(connected.size!==size)return false;
+ }
+ if(m==='tile_placement'){
+  const w=d.board[0].length,h=d.board.length,pieces=Object.values(d.pieces);
   if(w>4||h>4||w<1||h<1||pieces.length>4||pieces.some(c=>c.length<1||c.length>4)||pieces.reduce((n,c)=>n+c.length,0)!==w*h)return false;
  }
  if(m==='resource_exchange'&&(!d.rules||d.rules.length!==2||d.rules[0][1]!=='emerald'||d.rules[0][3]!=='silver'||d.rules[1][1]!=='silver'||d.rules[1][3]!=='key'||Object.values(d.inventory).some(n=>!Number.isInteger(n)||n<0||n>30)||d.rules.some(r=>!Number.isInteger(r[0])||r[0]<1||r[0]>10||!Number.isInteger(r[2])||r[2]<1||r[2]>10)))return false;

@@ -15,25 +15,54 @@ const adventure={
     "story": "Professor Pickles lands beside a fountain whose floor has fallen apart. “My toothbrush cannot swim!” Help him rebuild the path before his floating toothbrush drifts away.",
     "after": "The first puzzle is solved. Your new clue leads to the fountain’s labels.",
     "puzzle": {
-     "type": "reasoning",
-     "roomID": "rune-floor"
+     "type": "tile-fit",
+     "width": 3,
+     "height": 2,
+     "pieces": [
+      {
+       "id": "A",
+       "shape": [
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         1
+        ],
+        [
+         1,
+         1
+        ]
+       ]
+      },
+      {
+       "id": "B",
+       "shape": [
+        [
+         0,
+         0
+        ],
+        [
+         1,
+         0
+        ]
+       ]
+      },
+      {
+       "id": "C",
+       "shape": [
+        [
+         0,
+         0
+        ]
+       ]
+      }
+     ],
+     "prompt": "Choose a piece, then tap the floor squares it should cover. Fit all three pieces with no gaps or overlaps. You may turn pieces, but not flip them over."
     },
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "19:0",
-      "guide": "Professor Pickles",
-      "instructionSequence": true
-     },
-     "solo": {},
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "19:rune-floor",
-      "tier": "Explorer",
-      "guide": "Professor Pickles"
-     }
+     "fixed": true
     }
    },
    {

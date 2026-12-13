@@ -626,9 +626,9 @@ const records=[
     "tier": "Legendary",
     "icon": "🏮",
     "mechanic": "partition",
-    "instruction": "Divide the whole festival floor into four matching gardens, with no gaps or overlaps. Follow the garden rules below.",
+    "instruction": "Divide the festival floor into five matching gardens. Each must contain exactly one lantern, with no gaps or overlaps.",
     "data": {
-      "width": 4,
+      "width": 5,
       "height": 4,
       "lanterns": [
         [
@@ -636,16 +636,20 @@ const records=[
           0
         ],
         [
-          0,
-          3
-        ],
-        [
-          1,
+          4,
           0
         ],
         [
-          2,
+          0,
           1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          3,
+          3
         ]
       ],
       "shape": [
@@ -654,17 +658,25 @@ const records=[
           0
         ],
         [
-          0,
-          1
-        ],
-        [
-          0,
-          2
-        ],
-        [
           1,
-          2
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
         ]
+      ],
+      "shapeName": "Straight",
+      "markerIcon": "🏮",
+      "markerName": "lantern",
+      "piecePrefix": "Garden ",
+      "rules": [
+        "Each garden is four squares in a straight line. Shapes may rotate or flip.",
+        "Each 🏮 lantern belongs to one garden, with no gaps or overlaps."
       ]
     }
   },
@@ -1051,26 +1063,26 @@ const records=[
     "tier": "Adventurer",
     "icon": "🌷",
     "mechanic": "partition",
-    "instruction": "Divide the garden into four matching T shapes. Each must contain exactly one flower, with no gaps or overlaps.",
+    "instruction": "Divide the garden into four matching L shapes. Each must contain exactly one flower, with no gaps or overlaps.",
     "data": {
       "width": 4,
-      "height": 4,
+      "height": 3,
       "lanterns": [
         [
           0,
+          1
+        ],
+        [
+          3,
           0
         ],
         [
           0,
-          1
+          2
         ],
         [
-          2,
+          3,
           1
-        ],
-        [
-          1,
-          3
         ]
       ],
       "shape": [
@@ -1079,24 +1091,20 @@ const records=[
           0
         ],
         [
-          1,
-          0
-        ],
-        [
-          2,
-          0
+          0,
+          1
         ],
         [
           1,
           1
         ]
       ],
-      "shapeName": "T",
+      "shapeName": "L",
       "markerIcon": "🌸",
       "markerName": "flower",
       "piecePrefix": "Bed ",
       "rules": [
-        "Each bed is four squares in a T shape. Shapes may rotate or flip.",
+        "Each bed is three squares in an L shape. Shapes may rotate or flip.",
         "Each 🌸 flower belongs to one bed, with no gaps or overlaps."
       ]
     }

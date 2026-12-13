@@ -7,12 +7,12 @@ const adventure={
   "color": "#477c9d",
   "rating": "Legendary 🔥🔥",
   "guide": "Detective Whiskers",
-  "ending": "Every family plants a matching lantern garden. At dusk, the four gardens glow together like one enormous welcome sign.",
+  "ending": "Every family plants a matching lantern garden. At dusk, the five gardens glow together like one enormous welcome sign.",
   "scenes": [
    {
     "id": "kingdom-split",
     "title": "The Lantern Garden Promise",
-    "story": "Four families want matching gardens for the lantern festival. Each garden needs one lantern, and no square can be left out. Turn and flip the L shapes to make a fair plan.",
+    "story": "Five families want matching gardens for the lantern festival. Each garden needs one lantern, and no square can be left out. Turn the straight four-square shapes to make a fair plan.",
     "after": "The first puzzle is solved. Your new clue leads to the lantern welcome line.",
     "puzzle": {
      "type": "reasoning",
@@ -100,7 +100,7 @@ const adventure={
     "id": "kingdom-split-followup-2",
     "title": "The festival’s number lantern",
     "story": "Use every number card to switch on the final lantern.",
-    "after": "Every family plants a matching lantern garden. At dusk, the four gardens glow together like one enormous welcome sign.",
+    "after": "Every family plants a matching lantern garden. At dusk, the five gardens glow together like one enormous welcome sign.",
     "puzzle": {
      "type": "expression",
      "fixed": true,

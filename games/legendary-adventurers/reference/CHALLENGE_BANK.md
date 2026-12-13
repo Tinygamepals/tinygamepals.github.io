@@ -74,8 +74,7 @@ This inventory is derived from the live effective runtime catalog via `Adventure
 | `reverse_swaps` | 1 | 1 | 20 | Preferred (<3) |
 | `subset_sum` | 1 | 1 | 39 | Preferred (<3) |
 | `subset-sum` | 1 | 1 | 45 | Preferred (<3) |
-| `tile_placement` | 1 | 1 | 19 | Preferred (<3) |
-| `tile-fit` | 1 | 1 | 33 | Preferred (<3) |
+| `tile-fit` | 2 | 2 | 19, 33 | Preferred (<3) |
 | `top_view` | 1 | 1 | 24 | Preferred (<3) |
 | `water-sync` | 1 | 1 | 38 | Preferred (<3) |
 | `word-detective` | 1 | 1 | 43 | Preferred (<3) |

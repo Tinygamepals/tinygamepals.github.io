@@ -178,7 +178,7 @@ test('all 68 Batch 1 authored puzzle definitions satisfy independent mathematica
      assert(!E.validate(p,String(p.answer-1)));
      assert(!hints.join(' ').includes(String(p.answer)));
     }else if(p.type==='memory'){
-     const expectedCount=id===5?6:8;
+     const expectedCount=4;
      assert.equal(p.items.length,expectedCount);
      assert.equal(new Set(p.items).size,expectedCount);
      assert.deepEqual(p.answer,p.items);

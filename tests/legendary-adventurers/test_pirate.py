@@ -28,7 +28,7 @@ def story(self):
     p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#feedback')).to_contain_text('pile of books');p.locator('#next').tap()
     p.get_by_role('button',name='Books and art for the whole island',exact=True).tap();p.locator('#next').tap()
     p.locator('[data-inspect="receipt"]').tap();expect(p.locator('.evidence-section')).to_have_count(2);expect(p.locator('.evidence-section').first.locator('li')).to_have_count(3)
-    p.locator('#readAloud').tap();self.assertIn('Currently borrowed: Boats, Shells, Silly Hats.',p.evaluate('hostText'));self.assertNotIn('Yesterday, I left exactly one',p.evaluate('hostText'));p.locator('#readAloud').tap()
+    p.locator('#readAloud').tap();self.assertEqual(p.evaluate('window.hostText ?? window.lastSpoken'),p.locator('#storyText').inner_text());self.assertNotIn('Yesterday, I left exactly one',p.evaluate('hostText'));p.locator('#readAloud').tap()
     p.locator('[data-inspect="catalog"]').tap();expect(p.locator('.evidence-table tbody tr')).to_have_count(4);p.locator('#evidence-password').fill('0460');p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
     for _ in range(3):p.locator('#hint').tap()
     p.reload();expect(p.locator('#hintArea p')).to_have_count(3);expect(p.locator('#evidence-password')).to_have_value('0460');p.locator('#evidence-password').fill('4602');p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).to_be_visible();p.locator('#next').tap()

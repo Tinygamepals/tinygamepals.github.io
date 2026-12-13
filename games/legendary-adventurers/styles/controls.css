@@ -12,7 +12,7 @@ button {
   color: var(--ink);
   min-height: 48px;
   border-radius: 13px;
-  padding: .7rem 1rem;
+  padding: calc(.7 * var(--game-rem, 1rem)) calc(1 * var(--game-rem, 1rem));
   font-weight: 750;
   border: 1px solid transparent;
   transition: background .15s,border-color .15s;
@@ -36,17 +36,17 @@ input,select {
   border-radius: 12px;
   background: #fff;
   color: var(--ink);
-  padding: .65rem;
-  font-size: 1rem;
+  padding: calc(.65 * var(--game-rem, 1rem));
+  font-size: calc(1 * var(--game-rem, 1rem));
   max-width: 100%;
 }
 select {
   appearance: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23183d48' stroke-width='2' d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
-  background-position: right .8rem center;
+  background-position: right calc(.8 * var(--game-rem, 1rem)) center;
   background-size: 16px;
-  padding-right: 2.5rem;
+  padding-right: calc(2.5 * var(--game-rem, 1rem));
 }
 .primary {
   background: var(--green);
@@ -63,31 +63,31 @@ select {
   color: var(--green);
   text-decoration: underline;
   text-underline-offset: 4px;
-  padding: .5rem .25rem;
+  padding: calc(.5 * var(--game-rem, 1rem)) calc(.25 * var(--game-rem, 1rem));
 }
 .answer-form {
   display: grid;
-  gap: .6rem;
+  gap: calc(.6 * var(--game-rem, 1rem));
 }
 .answer-form label {
-  font-size: .85rem;
+  font-size: calc(.85 * var(--game-rem, 1rem));
   font-weight: 700;
 }
 .answer-form input {
   width: 100%;
-  font-size: 1.2rem;
+  font-size: calc(1.2 * var(--game-rem, 1rem));
 }
 .answer-form input.code {
   text-align: center;
   letter-spacing: .3em;
-  font-size: 1.8rem;
+  font-size: calc(1.8 * var(--game-rem, 1rem));
 }
 .answer-form .primary {
-  margin-top: .2rem;
+  margin-top: calc(.2 * var(--game-rem, 1rem));
 }
 .choices {
   display: grid;
-  gap: .65rem;
+  gap: calc(.65 * var(--game-rem, 1rem));
 }
 .choice {
   background: #fff;
@@ -109,12 +109,12 @@ select {
 .task {
   display: flex;
   align-items: start;
-  gap: .8rem;
+  gap: calc(.8 * var(--game-rem, 1rem));
   background: #eff6f2;
   border: 1px solid var(--line);
   border-radius: 12px;
-  padding: 1rem;
-  margin-bottom: .6rem;
+  padding: calc(1 * var(--game-rem, 1rem));
+  margin-bottom: calc(.6 * var(--game-rem, 1rem));
   line-height: 1.5;
 }
 .task input {
@@ -132,8 +132,8 @@ dialog {
   border: 1px solid var(--line);
   border-radius: 20px;
   max-width: 460px;
-  width: calc(100% - 2rem);
-  padding: 1.5rem;
+  width: calc(100% - calc(2 * var(--game-rem, 1rem)));
+  padding: calc(1.5 * var(--game-rem, 1rem));
   color: var(--ink);
 }
 dialog::backdrop {
@@ -145,7 +145,7 @@ dialog p {
 .dialog-actions {
   display: flex;
   justify-content: flex-end;
-  gap: .7rem;
+  gap: calc(.7 * var(--game-rem, 1rem));
 }
 .number-choices,.month-number-choices,.digit-pad {
   display: flex;
@@ -162,10 +162,10 @@ dialog p {
   border: 1px solid #dfb6b2;
 }
 .variety-controls>button {
-  margin: .3rem .35rem .3rem 0;
+  margin: calc(.3 * var(--game-rem, 1rem)) calc(.35 * var(--game-rem, 1rem)) calc(.3 * var(--game-rem, 1rem)) 0;
 }
 .adventure-screen :is(button,a.secondary):not(.bonus-cell,.fit-cell,.path-cell,.tile,.scale-box,.memory-word-card),#completionScreen :is(button,a.secondary) {
-  font: 700 1rem/1.3 var(--adventure-body-family);
+  font: 700 calc(1 * var(--game-rem, 1rem))/1.3 var(--adventure-body-family);
   min-height: 48px;
   border-radius: 12px;
   padding: 12px 16px;
@@ -214,7 +214,7 @@ dialog p {
   border: 2px solid var(--line);
   border-radius: 12px;
   background: #f1f7f3;
-  font-size: 1.5rem;
+  font-size: calc(1.5 * var(--game-rem, 1rem));
   font-weight: 800;
 }
 .shell-digit-pad {
@@ -229,14 +229,14 @@ dialog p {
   gap: 4px;
 }
 .shell-icon {
-  font-size: 1.5rem;
+  font-size: calc(1.5 * var(--game-rem, 1rem));
 }
 .compact-card-icon {
-  font-size: 1.45rem;
+  font-size: calc(1.45 * var(--game-rem, 1rem));
   line-height: 1.1;
 }
 .compact-card-label {
-  font: 700 .84rem/1.2 var(--adventure-body-family);
+  font: 700 calc(.84 * var(--game-rem, 1rem))/1.2 var(--adventure-body-family);
   overflow-wrap: normal;
   white-space: nowrap;
   color: inherit;

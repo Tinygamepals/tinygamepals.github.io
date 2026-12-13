@@ -8,8 +8,6 @@ const labels={
 };
 const label=text=>labels[text]||text;
 const copy=text=>Object.entries(labels).reduce((value,[from,to])=>from===to?value:value.replaceAll(from,to),String(text||''));
-const wide=new Set(['reflector-relay','periodic-sync','timetable','crossing','equal-distribution','transparent-overlay','fragment-assembly','water-sync','linked-switches','railway-switches','small-assignment','grouped-choice','tile-fit','layer-lift','tower-view','score-path','maze','grid','rotation','escape-balance','escape-digital','escape-wheel','escape-shoes','escape-cipher','escape-punch','tile_placement','partition','reflection','weighted_path','restricted_navigation','layer_order','top_view','balance','sequential_transform','coordinate_decode','fold_unfold','graph_coloring','domino_chain','cycle_prediction','voxel_reconstruction','constraint_assignment','latin_grid','set_deduction']);
-function layout(element,puzzle){element.className='adventure-layout'+(wide.has(puzzle.mechanic||puzzle.type)?' adventure-layout--wide':'');}
 let formSequence=0;
 const parent=node=>node.parentNode||node.parent;
 function formFor(node){for(let n=parent(node);n;n=parent(n))if(n.tagName==='FORM')return n;return null;}
@@ -41,5 +39,5 @@ if(root.document&&root.ResizeObserver&&root.MutationObserver){
  for(const nav of navs){resize.observe(nav);labels.observe(nav,{childList:true,characterData:true,subtree:true});}
  root.addEventListener('resize',update);root.document.fonts?.ready.then(update);root.document.fonts?.addEventListener('loadingdone',update);update();
 }
-const api={label,copy,layout,prepare,decorate};if(typeof module!=='undefined')module.exports=api;root.AdventureUI=api;
+const api={label,copy,prepare,decorate};if(typeof module!=='undefined')module.exports=api;root.AdventureUI=api;
 })(typeof window!=='undefined'?window:globalThis);

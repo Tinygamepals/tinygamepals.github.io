@@ -69,7 +69,7 @@ class OwnerPolishUI(unittest.TestCase):
 
     def test_inspection_white_history_and_selected_state(self):
         p=self.page
-        self.open_scene(38,'dragon-hiding-clues')
+        self.open_scene(22,'delivery-clues')
         first=p.locator('[data-inspect]').nth(0);second=p.locator('[data-inspect]').nth(1)
         self.assertEqual(p.locator('.inspection-question').first.evaluate('(e)=>getComputedStyle(e).fontWeight'),'400')
         self.assertEqual(p.locator('.inspection-choices button').first.evaluate('(e)=>getComputedStyle(e).fontWeight'),'400')

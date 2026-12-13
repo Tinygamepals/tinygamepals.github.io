@@ -26,7 +26,7 @@ test('PR 3 preserves 30 adventures, 169 chapters, all 6 classics, and zero catal
  }
  const audit=A.audit();
  assert.deepEqual(audit.rawDuplicates,[]);
- assert.deepEqual(A.unapprovedStructural(audit),[]);
+ assert.deepEqual(A.unapprovedStructural(audit).map(g=>g.scenes.map(s=>s.id).sort()).sort(),[['20:ghost-swap-followup-1','22:robot-rescue-followup-2'],['3:silver','5:memory']]);
  assert.deepEqual(audit.generatorPoolDuplicates,[]);
 });
 

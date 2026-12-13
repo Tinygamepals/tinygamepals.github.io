@@ -1,5 +1,6 @@
 (function(root){
 'use strict';
+const M=typeof module!=='undefined'?require('./memory-rules'):root.MemoryRules;
 const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
 function random(seed){let h=2166136261;for(const c of seed)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h+=0x6D2B79F5;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
 function shuffled(values,seed){const a=[...values],rng=random(seed);for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
@@ -24,15 +25,14 @@ const poses=[
 function generate(base,config,seed){
  const recallID=config.namespace;
  if(config.kind==='number-recall'&&['memory','sequence'].includes(base.type)){
-  const level=config.level,version=level.mixed?'number-recall-v2':'number-recall-v1',recallSeed=String(seed)+'|'+recallID+'|'+version;
-  const values=level.mixed?shuffled([...shuffled(Array.from({length:9},(_,i)=>i+1),recallSeed+'|single').slice(0,Math.min(2,level.count)),...shuffled(Array.from({length:40},(_,i)=>i+10),recallSeed+'|double').slice(0,Math.max(0,level.count-2))],recallSeed):shuffled(Array.from({length:level.max-level.min+1},(_,i)=>i+level.min),recallSeed).slice(0,level.count);
+  const level=config.level,composition=config.tier?M.rule(config.tier):{single:level.single??(level.mixed?2:level.min<10?level.count:0),double:level.double??(level.mixed?level.count-2:level.min>=10?level.count:0)},version=level.mixed?'number-recall-v2':'number-recall-v1',recallSeed=String(seed)+'|'+recallID+'|'+version+(config.recallRevision?'|'+config.recallRevision:'');
+  const values=composition.double===0?shuffled(Array.from({length:9},(_,i)=>i+1),recallSeed).slice(0,composition.single):shuffled([...shuffled(Array.from({length:9},(_,i)=>i+1),recallSeed+'|single').slice(0,composition.single),...shuffled(Array.from({length:40},(_,i)=>i+10),recallSeed+'|double').slice(0,composition.double)],recallSeed);
   const items=values.map(String),{audit,memoryBank,...p}=base;
   const mode=config.recallMode||'forward',answer=mode==='backward'?[...items].reverse():[...items],prompt=mode==='backward'?`Study these ${level.count} numbers. Hide them, then recall them from last to first. Showing the numbers again restarts your answer.`:mode==='positions'?`Study the numbers on these ${level.count} dream pages. Hide them, then put each number back on its original page. Showing the numbers again restarts your answer.`:`Remember these ${level.count} numbers in order. Hide them, then tap the number cards in the same order. Showing the numbers again restarts your answer.`;
-  return{...p,type:'memory',recallKind:'numbers',recallMode:mode,recallVersion:version+'|'+recallID+(mode==='forward'?'':'|'+mode),story:config.story,items,answer,options:[...items],solution:answer.join(', '),prompt,...(config.activityHints?{activityHints:config.activityHints,hints:config.activityHints}:{})};
+  return{...p,type:'memory',recallKind:'numbers',recallMode:mode,recallVersion:version+'|'+recallID+(config.recallRevision?'|'+config.recallRevision:'')+(mode==='forward'?'':'|'+mode),story:config.story,items,answer,options:[...items],solution:answer.join(', '),prompt,...(config.activityHints?{activityHints:config.activityHints,hints:config.activityHints}:{})};
  }
 
  if(config.kind==='diary'&&base.type==='sequence'){const events=['wake up','eat breakfast','visit the carnival','go to sleep'];const pages=base.answer.map((label,i)=>({label,event:events[i]})).sort((a,b)=>a.label.localeCompare(b.label));return{...base,story:pages.map(page=>page.label+': '+page.event+'.').join(' '),prompt:'Put the diary pages in the order of a normal day. Tap the letter cards in that order.'};}
- if(config.kind==='pantry'&&base.type==='memory'){const items=base.items.slice(0,6);return{...base,items,answer:[...items],solution:items.join(', '),prompt:'Remember these 6 pantry labels in order. Hide them, then tap the words in the same order. You can show the words again to restart your answer.'};}
  if(base.type!=='physical')return base.type==='sequence'&&!base.answer.every(x=>/^\d+$/.test(String(x)))?{...base,prompt:base.prompt.replace(/type or tap/gi,'Tap').replace(/\btype\b/gi,'Tap cards for')}:base;
  const p={...base},tag=config.namespace;delete p.tasks;
  if(config.kind==='birthday')return{...p,type:'birthday',prompt:'Choose your birthday month and enter its month number. Then arrange your month and two pretend teammates’ months in calendar order.',friends:[{id:'mia',name:'Mia',month:2},{id:'leo',name:'Leo',month:3}]};

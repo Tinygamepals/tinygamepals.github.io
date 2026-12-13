@@ -68,7 +68,7 @@ function describe(orig){
  else if(family==='periodic-sync')variation={signals:p.signals.map(q=>pick(q,['first','interval'])),afterBeat:p.afterBeat};
  else if(family==='timetable')variation={columns:p.columns.map(q=>q.key),...pick(p,['readyAt','deadline','requiredPlatform']),rows:p.rows.map(q=>pick(q,['departure','arrival','duration','platform']))};
  else if(family==='reflector-relay')variation=pick(p,['width','height','source','receiver','direction','reflectors']);
- else if(['fragment-assembly','transparent-overlay'].includes(family))variation={...pick(p,['columns','rows','allowedTurns']),pieces:p.pieces.map(q=>({width:q.pixels[0].length,height:q.pixels.length,pixels:q.pixels}))};
+ else if(['fragment-assembly','transparent-overlay'].includes(family))variation={...pick(p,['columns','rows','allowedTurns']),pieces:p.pieces.map(q=>({width:q.pixels?.[0]?.length??120,height:q.pixels?.length??120,pixels:q.pixels,note:q.noteArt||p.noteArt,crop:[q.col,q.row]}))};
  else if(family==='water-sync')variation={paths:p.pipes.map(q=>q.path),releaseRange:p.releaseRange};
  else if(family==='linked-switches')variation={...pick(p,['initial','target']),connections:p.switches.map(q=>q.affects)};
  else if(family==='railway-switches')variation=pick(p,['switches','trains','initial']);

@@ -278,14 +278,14 @@ test('ID 17 Library: Bookmark lock story in both modes, 8-page positions, unique
   assert(!B.validate(end, { order: end.data.final }));
 });
 
-test('ID 19 Fountain: 4->8 gear train (1 ccw) and 6/4/2-edge water sync (1,3,5 & 2,4,6)', () => {
+test('ID 19 Fountain: 6->6 gear train (2 ccw) and 6/4/2-edge water sync (1,3,5 & 2,4,6)', () => {
   const g = runtime(19, 'rune-floor-followup-1');
   assert.equal(g.type, 'gear-train');
   assert.equal(g.countTeeth, true);
-  assert.deepEqual(GA.expected(g), { turns: 1, direction: 'counterclockwise' });
-  assert(GA.validate(g, { version: 1, turns: '1', direction: 'counterclockwise', counts: { A: '4', B: '8' }, history: [] }));
-  assert(!GA.validate(g, { version: 1, turns: '1', direction: 'clockwise', counts: { A: '4', B: '8' }, history: [] }));
-  assert(!GA.validate(g, { version: 1, turns: '1', direction: 'counterclockwise', counts: { A: '4', B: '6' }, history: [] }));
+  assert.deepEqual(GA.expected(g), { turns: 2, direction: 'counterclockwise' });
+  assert(GA.validate(g, { version: 1, turns: '2', direction: 'counterclockwise', counts: { A: '6', B: '6' }, history: [] }));
+  assert(!GA.validate(g, { version: 1, turns: '2', direction: 'clockwise', counts: { A: '6', B: '6' }, history: [] }));
+  assert(!GA.validate(g, { version: 1, turns: '2', direction: 'counterclockwise', counts: { A: '6', B: '8' }, history: [] }));
 
   const w = runtime(19, 'rune-floor-followup-2');
   assert.equal(w.type, 'water-sync');

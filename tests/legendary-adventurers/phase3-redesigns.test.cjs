@@ -18,11 +18,11 @@ const room=id=>C.rooms.find(r=>r.id===id);
 const runtime=(id,sid,mode='explorer',seed='p3-test')=>{const c=adv(id),s=c.scenes.find(q=>q.id===sid);return G.puzzle(s,{seed,sceneId:id+':'+sid,mode,adventure:c});};
 const perms=a=>a.length<=1?[a]:a.flatMap((v,i)=>perms([...a.slice(0,i),...a.slice(i+1)]).map(r=>[v,...r]));
 
-test('catalog totals, six preserved classics, unique icons, and listening isolation hold across 173 chapters',()=>{
+test('catalog totals, six preserved classics, unique icons, and listening isolation hold across 177 chapters',()=>{
  assert(C.validate());
  assert.equal(C.visibleCampaigns.length,30);
- assert.equal(C.visibleCampaigns.reduce((n,c)=>n+c.scenes.length,0),173);
- assert.equal(C.rooms.length,34);
+ assert.equal(C.visibleCampaigns.reduce((n,c)=>n+c.scenes.length,0),177);
+ assert.equal(C.rooms.length,44);
  assert.equal(new Set(C.visibleCampaigns.map(c=>c.icon)).size,30);
  for(const cid of [1,3,5,6,7,8])assert(C.visibleCampaigns.some(c=>c.id===cid));
  for(const c of C.visibleCampaigns)for(const s of c.scenes){
@@ -41,7 +41,7 @@ test('five redesigned adventures match authored metadata, subtitles, chapter IDs
   {id:34,title:'The Bridge That Walked Away',subtitle:'Find a runaway bridge and its very unusual thief.',guide:'Coral the octopus',rating:'Adventurer',icon:'🦀',color:'#477c9d',scenes:['stone-bridge','stone-bridge-followup-1','stone-bridge-followup-2','bridge-support']},
   {id:40,title:'The Window That Went Bananas',subtitle:'Stop a magical garden from growing the wrong things!',guide:'Oliver the ghost',rating:'Adventurer',icon:'🪟',color:'#75609d',scenes:['rune-security','rune-security-followup-1','rune-security-followup-2','garden-partition']}
  ];
- assert.equal(Cfg.catalogRevision,2);
+ assert.equal(Cfg.catalogRevision,3);
  for(const exp of spec){
   const c=adv(exp.id);
   assert.equal(c.version,2);
@@ -241,10 +241,10 @@ test('Adventure 40 chapters verify latin grid, CATP->6193 cipher, unique 4-piece
  assert(B.validate(part,{cells:['A','A','B','B','A','C','B','D','C','C','D','D']}));
 });
 
-test('diversity audit reports clean 30/173 catalog with zero raw or generator-pool duplicates',()=>{
+test('diversity audit reports clean 30/177 catalog with zero raw or generator-pool duplicates',()=>{
  const audit=A.audit();
  assert.equal(audit.adventures,30);
- assert.equal(audit.stars,173);
+ assert.equal(audit.stars,177);
  assert.deepEqual(audit.rawDuplicates,[]);
  assert.deepEqual(audit.generatorPoolDuplicates,[]);
  assert.deepEqual(A.unapprovedStructural(audit).map(g=>g.scenes.map(s=>s.id).sort()).sort(),[['20:ghost-swap-followup-1','22:robot-rescue-followup-2'],['3:silver','5:memory']]);

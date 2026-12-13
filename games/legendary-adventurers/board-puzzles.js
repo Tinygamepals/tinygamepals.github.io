@@ -1108,6 +1108,318 @@ const records=[
         "Each 🌸 flower belongs to one bed, with no gaps or overlaps."
       ]
     }
+  },
+  {
+    "id": "moon-seed-shop",
+    "title": "The Moon Seed Shop",
+    "tier": "Legendary",
+    "icon": "🌱",
+    "mechanic": "resource_optimization",
+    "instruction": "Trade sparks for moon tokens, then moon tokens for moon seeds. Get as many moon seeds as possible. Unused supplies are allowed.",
+    "data": {
+      "sparks": 19,
+      "trades": [
+        [
+          5,
+          4
+        ],
+        [
+          3,
+          2
+        ]
+      ],
+      "moonsPerEgg": 3
+    }
+  },
+  {
+    "id": "airship-platform-supports",
+    "title": "The Wobbly Landing Platform",
+    "tier": "Legendary",
+    "icon": "🧱",
+    "mechanic": "voxel_reconstruction",
+    "instruction": "Rebuild the landing platform’s support blocks. Match the footprint, both views and the total of 17 cubes.",
+    "data": {
+      "footprint": [
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          0,
+          1
+        ],
+        [
+          0,
+          1,
+          1
+        ]
+      ],
+      "front": [
+        1,
+        3,
+        4
+      ],
+      "side": [
+        3,
+        2,
+        4
+      ],
+      "cubeCount": 17,
+      "maxHeight": 4
+    }
+  },
+  {
+    "id": "airship-landing-sign",
+    "title": "The Spinning Landing Sign",
+    "tier": "Legendary",
+    "icon": "🪧",
+    "mechanic": "cycle_prediction",
+    "instruction": "The landing sign starts at the first A and advances one station per move along this repeating sequence. Which station is displayed after 31 moves?",
+    "data": {
+      "cycle": [
+        "A",
+        "B",
+        "C",
+        "B",
+        "D",
+        "C",
+        "B"
+      ],
+      "moves": 31
+    }
+  },
+  {
+    "id": "lighthouse-mirror",
+    "title": "The Reflected Signal",
+    "tier": "Expert",
+    "icon": "🪞",
+    "mechanic": "reflection",
+    "instruction": "A mirror stands at the right edge of the signal card. Rebuild the image you would see in the mirror.",
+    "data": {
+      "grid": [
+        ".AD",
+        "B..",
+        "CDA"
+      ],
+      "legend": {
+        "A": "star",
+        "B": "moon",
+        "C": "triangle",
+        "D": "gem",
+        ".": "empty"
+      }
+    }
+  },
+  {
+    "id": "lighthouse-storage-chart",
+    "title": "The Missing Lens Cabinet",
+    "tier": "Expert",
+    "icon": "🗂️",
+    "mechanic": "coordinate_decode",
+    "instruction": "Start at B1. Follow each arrow one square at a time and record the letter of every square you enter. Tap all six squares along this route, in order.",
+    "data": {
+      "columns": "ABCD",
+      "rows": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "grid": [
+        "ABCD",
+        "XLEY",
+        "ZQNS",
+        "FGSE"
+      ],
+      "start": [
+        1,
+        0
+      ],
+      "steps": [
+        "down",
+        "right",
+        "down",
+        "right",
+        "down",
+        "left"
+      ]
+    }
+  },
+  {
+    "id": "dream-character-seats",
+    "title": "The Mixed-Up Dream Characters",
+    "tier": "Expert",
+    "icon": "🦉",
+    "mechanic": "reverse_swaps",
+    "instruction": "Work backward from the final seats and the swaps below to recover the starting order.",
+    "data": {
+      "final": [
+        "Bat",
+        "Cat",
+        "Owl",
+        "Fox"
+      ],
+      "swaps": [
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          1,
+          2
+        ]
+      ]
+    }
+  },
+  {
+    "id": "moon-boot-fold",
+    "title": "The Punched Space Map",
+    "tier": "Explorer",
+    "icon": "🗺️",
+    "mechanic": "fold_unfold",
+    "instruction": "Use the folded-map clues below to mark every hole on the unfolded map.",
+    "data": {
+      "size": 4,
+      "holes": [
+        [
+          0,
+          0
+        ]
+      ],
+      "coordinates": "zero-based x,y from top left"
+    }
+  },
+  {
+    "id": "moon-cargo-records",
+    "title": "The Suspicious Cargo Records",
+    "tier": "Explorer",
+    "icon": "📋",
+    "mechanic": "set_deduction",
+    "instruction": "Every object on the real record appears on at least one other record. Each fake record has at least one object that appears nowhere else. Which record is real?",
+    "data": {
+      "rule": "no-unique-landmark",
+      "copies": {
+        "A": [
+          "Battery",
+          "Glove",
+          "Cheese"
+        ],
+        "B": [
+          "Torch",
+          "Battery",
+          "Moon rock"
+        ],
+        "C": [
+          "Glove",
+          "Battery",
+          "Banana"
+        ],
+        "D": [
+          "Torch",
+          "Glove",
+          "Battery"
+        ]
+      },
+      "landmarks": {
+        "Battery": {
+          "icon": "🔋",
+          "name": "Battery"
+        },
+        "Glove": {
+          "icon": "🧤",
+          "name": "Glove"
+        },
+        "Cheese": {
+          "icon": "🧀",
+          "name": "Cheese"
+        },
+        "Torch": {
+          "icon": "🔦",
+          "name": "Torch"
+        },
+        "Moon rock": {
+          "icon": "🪨",
+          "name": "Moon rock"
+        },
+        "Banana": {
+          "icon": "🍌",
+          "name": "Banana"
+        }
+      }
+    }
+  },
+  {
+    "id": "moon-boot-robot",
+    "title": "The Robot With a Broken Button",
+    "tier": "Explorer",
+    "icon": "🤖",
+    "mechanic": "restricted_navigation",
+    "instruction": "Guide the delivery robot to the moon boot using as few commands as possible. The robot starts facing right and can only move forward or turn left.",
+    "data": {
+      "grid": [
+        "S#G",
+        ".#.",
+        "..."
+      ],
+      "start": [
+        0,
+        0
+      ],
+      "goal": [
+        2,
+        0
+      ],
+      "facing": "E",
+      "requireTurnCount": false
+    }
+  },
+  {
+    "id": "ice-bridge-chain",
+    "title": "The Broken Ice Bridge",
+    "tier": "Explorer",
+    "icon": "🧊",
+    "mechanic": "domino_chain",
+    "instruction": "Build the longest possible ice bridge from Start to Café. Connect matching numbers. Each ice block can be used once and turned around.",
+    "data": {
+      "stones": [
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          4,
+          6
+        ]
+      ],
+      "start": 2,
+      "end": 6
+    }
   }
 ];
 if(typeof module!=='undefined')module.exports=records;else root.BoardPuzzles=records;

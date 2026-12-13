@@ -1,102 +1,71 @@
 (function(root){'use strict';
 const adventure={
   "id": 39,
-  "title": "The Crystal Lighthouse",
-  "subtitle": "Light the harbor with three magical crystals.",
+  "version": 2,
+  "title": "The Lighthouse That Shone Backward",
+  "subtitle": "Guide a lost supply ship through the fog.",
   "icon": "💎",
   "color": "#497c78",
   "rating": "Expert 🔥",
   "guide": "Professor Pickles",
-  "ending": "The lighthouse shines at just the right strength. The keeper’s hat stays ordinary, which is exactly how the keeper likes it.",
+  "ending": "The keeper finally takes off his sunglasses. The captain delivers a box labeled “EMERGENCY SUNGLASSES.” Pickles laughs.",
   "scenes": [
    {
     "id": "crystal-reactor",
-    "title": "The Three-Crystal Lighthouse",
-    "story": "The lighthouse needs exactly three crystals to shine with the right energy. Too little leaves the harbor dark; too much makes the keeper’s hat glow. Find a balanced set.",
-    "after": "The first puzzle is solved. Your new clue leads to the lighthouse’s balance seal.",
+    "title": "The Lighthouse That Shone Backward",
+    "story": "Pickles finds a lighthouse shining straight into the keeper’s bedroom instead of out to sea. A supply ship is approaching through thick fog. The keeper is wearing sunglasses in bed. “Please fix the lighthouse!”",
+    "after": "The reactor powers up. Pickles discovers that the directional control is reading a reflected signal card.",
     "puzzle": {
      "type": "reasoning",
      "roomID": "crystal-reactor"
     },
+    "hints": [
+     "After choosing one crystal, think about how much energy the remaining two must add up to.",
+     "Remember you must turn on exactly three different crystals."
+    ],
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "39:0",
-      "guide": "Professor Pickles",
-      "instructionSequence": true
-     },
-     "solo": {},
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "39:crystal-reactor",
-      "tier": "Expert",
-      "guide": "Professor Pickles"
-     }
+     "fixed": true
     }
    },
    {
     "id": "crystal-reactor-followup-1",
-    "title": "The lighthouse’s balance seal",
-    "story": "The crystals are steady. Restore the lighthouse’s nine-square seal.",
-    "after": "That challenge is complete. One more clue is waiting.",
+    "title": "The Reflected Signal",
+    "story": "The lighthouse reads its direction from a card reflected in a mirror. The original is clear, but the control needs its mirror image.",
+    "after": "The directional control points out to sea again, but the beam is still too dim. The keeper has misplaced the lenses. A storage chart on the wall contains their location clue.",
     "puzzle": {
-     "type": "grid",
-     "prompt": "Complete the nine-square rune seal. Use 1–9 once each. Every row, column and diagonal must total 15.",
-     "answer": [
-      8,
-      1,
-      6,
-      3,
-      5,
-      7,
-      4,
-      9,
-      2
-     ],
-     "givens": [
-      8,
-      0,
-      0,
-      0,
-      5,
-      0,
-      0,
-      0,
-      2
-     ]
+     "type": "reasoning",
+     "roomID": "lighthouse-mirror"
     },
+    "hints": [
+     "A mirror at the right edge swaps left and right within each row while keeping every row on the same level.",
+     "Remember to copy empty squares cleanly too."
+    ],
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "39:1",
-      "guide": "Professor Pickles",
-      "instructionSequence": true
-     },
-     "solo": {},
-     "variation": {
-      "family": "variety",
-      "kind": "view",
-      "side": "right",
-      "namespace": "39:crystal-reactor-followup-1",
-      "tier": "Expert",
-      "level": 2
-     },
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "39:crystal-reactor-followup-1",
-      "tier": "Expert",
-      "guide": "Professor Pickles"
-     }
+     "fixed": true
+    }
+   },
+   {
+    "id": "lighthouse-storage-chart",
+    "title": "The Missing Lens Cabinet",
+    "story": "The keeper remembers a route through the storage chart but not the letters it spells. Pickles follows the instructions to discover what is hidden behind the next cabinet door.",
+    "after": "The clue leads Pickles to a cabinet with three transparent lenses. The supply ship’s horn sounds through the fog. There is just enough time to align them.",
+    "puzzle": {
+     "type": "reasoning",
+     "roomID": "lighthouse-storage-chart"
+    },
+    "hints": [
+     "B is a column, and row 1 is at the top. Move from B1 without tapping B1 itself.",
+     "After tapping a square’s letter, keep your place on the chart before following the next arrow."
+    ],
+    "generator": {
+     "fixed": true
     }
    },
    {
     "id": "crystal-reactor-followup-2",
-    "title": "The Broken Lighthouse Lens",
-    "story": "The lighthouse lens has split into three transparent layers. Each carries only part of an activation code.\n\n“Some assembly required,” reads a very unhelpful label.",
-    "after": "The lens clicks into place. The activation code wakes the lighthouse, and its beam guides the waiting boat safely home.",
+    "title": "The Three Lighthouse Lenses",
+    "story": "Three transparent lenses contain fragments of the lighthouse’s activation code. Pickles needs to align them before the ship reaches the rocks.",
+    "after": "A bright beam cuts through the fog. The supply ship follows it safely into the harbor.",
     "puzzle": {
      "type": "transparent-overlay",
      "fixed": true,

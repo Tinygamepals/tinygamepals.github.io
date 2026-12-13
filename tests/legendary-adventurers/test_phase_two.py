@@ -40,8 +40,8 @@ class PhaseTwoUI(unittest.TestCase):
         p=self.page;self.open_scene(20,'ghost-swap');p.locator('[data-seat-animal="Bat"]').click();p.locator('[data-action="seat-0"]').click();expect(p.locator('[data-seat-animal="Bat"]')).to_be_disabled();p.locator('[data-seat-animal="Cat"]').click();p.locator('[data-action="seat-1"]').click();p.locator('[data-action="seat-0"]').click();p.locator('[data-action="seat-1"]').click();self.assertEqual(p.evaluate('AdventureProgress.challenge().board.state.order[:2]'.replace('[:2]','.slice(0,2)')),['Cat','Bat']);p.get_by_role('button',name='Undo',exact=True).click();mobile.refresh_puzzle(p);expect(p.locator('[data-action="seat-0"]')).to_contain_text('Bat');p.get_by_role('button',name='Reset puzzle',exact=True).click();self.plan('ghost-swap');self.check();expect(p.locator('#next')).to_be_visible()
     def test_same_mobile_card_geometry_on_larger_screens(self):
         p=self.page
-        scenes=[(45,'syrup-pipes'),(33,'tower-network-followup-2'),(27,'carnival-parade'),(7,'piano'),(7,'pedestal'),(46,'homework-note'),(31,'frost-fold'),(24,'temple-blocks'),(38,'dragon-hiding-clues'),(22,'correct-deliveries')]
-        wide={(33,'tower-network-followup-2'),(7,'pedestal'),(46,'homework-note')}
+        scenes=[(45,'syrup-pipes'),(42,'kingdom-split-followup-2'),(27,'carnival-parade'),(7,'piano'),(7,'pedestal'),(46,'homework-note'),(31,'frost-fold'),(24,'temple-blocks'),(38,'dragon-hiding-clues'),(22,'correct-deliveries')]
+        wide={(42,'kingdom-split-followup-2'),(7,'pedestal'),(46,'homework-note')}
         for aid,sid in scenes:
             geometry=[]
             for width,height in [(390,844),(820,1180),(1180,820)]:

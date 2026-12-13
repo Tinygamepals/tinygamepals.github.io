@@ -1,46 +1,37 @@
 (function(root){'use strict';
 const adventure={
   "id": 33,
-  "title": "The Lantern Towers",
-  "subtitle": "Light the way for a lost airship.",
+  "version": 2,
+  "title": "The Airship That Wouldn't Land",
+  "subtitle": "Untangle the signals before two airships run out of patience.",
   "icon": "🏯",
   "color": "#a0753c",
   "rating": "Legendary 🔥🔥",
   "guide": "Mango the monkey",
-  "ending": "The towers send their signal with the smallest set of runes. A lost airship sees the lights and sails safely into town.",
+  "ending": "One airship carries six spare seatbelts. The other carries a mountain of pillows. A passenger dives into the pillows and declares, “Best airport EVER!”",
   "scenes": [
    {
     "id": "tower-network",
-    "title": "The Lantern Tower Signal",
-    "story": "Five lantern towers are ready to send a welcome signal. Connected towers must use different runes, and the city has only a small rune supply. Find a clever way to reuse it.",
-    "after": "The first puzzle is solved. Your new clue leads to the airship cable.",
+    "title": "The Mixed-Up Landing Signals",
+    "story": "Two airships circle the city. Every time the captains try to land, the towers flash conflicting signals. One captain shouts, “My passengers have eaten all the emergency biscuits!” Mango must untangle the landing signals.",
+    "after": "The towers finally agree, but the landing signal still has no power. Mango discovers disconnected cables leading to both airships’ signal lamps.",
     "puzzle": {
      "type": "reasoning",
      "roomID": "tower-network"
     },
+    "hints": [
+     "Find three towers that are all linked to one another first.",
+     "Once connected towers have different runes, see where you can reuse the smallest rune set."
+    ],
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "33:0",
-      "guide": "Mango the monkey",
-      "instructionSequence": true
-     },
-     "solo": {},
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "33:tower-network",
-      "tier": "Legendary",
-      "guide": "Mango the monkey"
-     }
+     "fixed": true
     }
    },
    {
     "id": "tower-network-followup-1",
-    "title": "The two airship signals",
-    "story": "One signal tower must reach both lost airships at the same time. Rotate the cable tiles so the signal branches to each airship.",
-    "after": "Both airships receive the tower message at once.",
+    "title": "The Tangled Signal Cables",
+    "story": "The two airships need working signal lamps before they can land. Mango opens the cable box. “Who installed this? A spaghetti chef?”",
+    "after": "Both lamps light up. A gust of wind knocks the landing platform’s support blocks into a heap. Mango finds the builder’s plans.",
     "puzzle": {
      "type": "rotation",
      "fixed": true,
@@ -144,58 +135,101 @@ const adventure={
     "stateVersion": 2
    },
    {
-    "id": "tower-network-followup-2",
-    "title": "The landing-pad seal",
-    "story": "Balance the landing-pad numbers before the airship arrives.",
-    "after": "The towers send their signal with the smallest set of runes. A lost airship sees the lights and sails safely into town.",
+    "id": "airship-platform-supports",
+    "title": "The Wobbly Landing Platform",
+    "story": "The landing platform is leaning like a pancake sliding off a plate. Mango needs to rebuild its supports using the footprint, front view, side view and all seventeen spare cubes.",
+    "after": "The platform stands straight again. The final landing sign keeps cycling through different stations, and the captains need to know which station it will show.",
     "puzzle": {
-     "type": "grid",
-     "prompt": "Complete the nine-square rune seal. Use 1–9 once each. Every row, column and diagonal must total 15.",
-     "answer": [
-      8,
-      1,
-      6,
-      3,
-      5,
-      7,
-      4,
-      9,
-      2
+     "type": "reasoning",
+     "roomID": "airship-platform-supports"
+    },
+    "hints": [
+     "An empty footprint square cannot hold any cubes. Start from columns or rows with forced tallest stacks.",
+     "Use the total of 17 cubes together with both views to settle the smaller stacks."
+    ],
+    "generator": {
+     "fixed": true
+    }
+   },
+   {
+    "id": "tower-network-followup-2",
+    "title": "The Spinning Landing Sign",
+    "story": "The sign repeats the same sequence forever. Mango must predict its next signal so the captains can coordinate their landing.",
+    "after": "Both airships land safely at Station B. Unfortunately, the terminal shuttle is about to stop running. Mango must reserve a route that gets the passengers to the terminal before it closes.",
+    "puzzle": {
+     "type": "reasoning",
+     "roomID": "airship-landing-sign"
+    },
+    "widgetCopy": {
+     "cycleQuestion": "Which station is displayed after 31 moves?",
+     "stationLabel": "Station "
+    },
+    "hints": [
+     "Count the stations in one full cycle, keeping repeated stations at their exact positions.",
+     "Divide 31 by the length of the whole loop and step forward by the remainder."
+    ],
+    "generator": {
+     "fixed": true
+    }
+   },
+   {
+    "id": "airship-docking-schedule",
+    "title": "The Last Docking Slot",
+    "story": "The airship passengers must take a shuttle from Station B to the docking platform, then a second shuttle to the terminal. Mango arrives at Station B at 10:00 AM, needs at least five minutes to change shuttles, and must reach the terminal by 10:50 AM. Which two shuttles should Mango reserve?",
+    "after": "The shuttles carry the passengers to the terminal just before it closes.",
+    "puzzle": {
+     "type": "timetable",
+     "fixed": true,
+     "readyAt": 600,
+     "deadline": 650,
+     "minTransfer": 5,
+     "deadlineInclusive": true,
+     "transferCheckFeedback": "Check ready time at Station B, minimum transfer minutes between shuttles, and the 10:50 AM terminal deadline together.",
+     "prompt": "Mango arrives at Station B at 10:00 AM and needs at least 5 minutes to change shuttles. Choose one shuttle for each leg to reach the terminal by 10:50 AM.",
+     "factClues": [
+      "Ready to board at Station B: 10:00 AM.",
+      "Minimum transfer time at the docking platform: 5 minutes.",
+      "Must reach the terminal by 10:50 AM."
      ],
-     "givens": [
-      8,
-      0,
-      0,
-      0,
-      5,
-      0,
-      0,
-      0,
-      2
+     "legs": [
+      {
+       "label": "Leg 1 · Station B → Platform",
+       "columns": [
+        { "key": "label", "label": "Shuttle" },
+        { "key": "departure", "label": "Departs" },
+        { "key": "arrival", "label": "Arrives" }
+       ],
+       "rows": [
+        { "id": "A", "label": "Shuttle A", "departure": 598, "arrival": 613 },
+        { "id": "B", "label": "Shuttle B", "departure": 604, "arrival": 619 },
+        { "id": "C", "label": "Shuttle C", "departure": 610, "arrival": 628 }
+       ]
+      },
+      {
+       "label": "Leg 2 · Platform → Terminal",
+       "columns": [
+        { "key": "label", "label": "Shuttle" },
+        { "key": "departure", "label": "Departs" },
+        { "key": "arrival", "label": "Arrives" }
+       ],
+       "rows": [
+        { "id": "D", "label": "Shuttle D", "departure": 622, "arrival": 642 },
+        { "id": "E", "label": "Shuttle E", "departure": 624, "arrival": 649 },
+        { "id": "F", "label": "Shuttle F", "departure": 634, "arrival": 654 }
+       ]
+      }
+     ],
+     "activityHints": [
+      "Discard shuttles that depart before Mango arrives at 10:00 AM.",
+      "Add five transfer minutes to the first shuttle’s arrival before picking the second shuttle."
      ]
     },
+    "hints": [
+     "Discard shuttles that depart before Mango arrives at 10:00 AM.",
+     "Add five transfer minutes to the first shuttle’s arrival before picking the second shuttle."
+    ],
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "33:2",
-      "guide": "Mango the monkey",
-      "instructionSequence": true
-     },
-     "solo": {},
-     "variation": {
-      "family": "variety",
-      "kind": "tiles",
-      "namespace": "33:tower-network-followup-2",
-      "tier": "Legendary",
-      "level": 3
-     },
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "33:tower-network-followup-2",
-      "tier": "Legendary",
-      "guide": "Mango the monkey"
-     }
+     "fixed": true
     }
    }
   ]

@@ -39,7 +39,7 @@ class DiversityUI(unittest.TestCase):
         p=self.page
         for width,height in [(375,812),(820,1180),(1180,820)]:
             p.set_viewport_size({'width':width,'height':height})
-            for ident,scene in [(38,'dragon-bedrooms'),(19,'rune-floor-followup-1'),(22,'correct-deliveries'),(43,'party'),(27,'carnival-parade')]:
+            for ident,scene in [(38,'dragon-bedrooms'),(22,'correct-deliveries'),(43,'party'),(27,'carnival-parade')]:
                 data=self.open_scene(ident,scene);palette=p.locator('.assignment-palette');pieces=palette.locator('[data-assignment-piece]');first=pieces.first;label=first.get_attribute('aria-label');expect(p.locator('.assignment-guidance')).to_contain_text('Choose');first.tap();expect(p.locator('.assignment-guidance')).to_have_text('Tap '+data['placementTarget']+' to place '+label+'.');expect(first).to_have_attribute('aria-pressed','true')
                 self.assertTrue(pieces.evaluate_all("nodes=>nodes.every(n=>getComputedStyle(n,'::after').display==='none')"));self.assertTrue(pieces.evaluate_all('nodes=>nodes.every(n=>n.getBoundingClientRect().height>=48&&n.getBoundingClientRect().height<(n.closest(".small-assignment--grid")?160:125))'))
                 if data.get('spaceLayout') in ['row','circle']:

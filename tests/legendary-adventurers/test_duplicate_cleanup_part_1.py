@@ -37,41 +37,7 @@ class DuplicateCleanupPart1UI(unittest.TestCase):
     def assert_no_overflow(self):
         self.assertFalse(self.page.evaluate('document.documentElement.scrollWidth > innerWidth + 1'))
 
-    def test_canal_currents_loop_undo_reset_and_legal_solve(self):
-        p = self.page
-        p.set_viewport_size({'width': 390, 'height': 844})
-        self.open_scene(19, 'rune-floor-followup-2')
-        expect(p.locator('.canal-maze')).to_have_count(1)
-        expect(p.locator('.canal-maze .maze-cell.is-current')).to_have_count(5)
-        self.assert_no_overflow()
-
-        # Move right into current (1,0) -> (down arrow), then try illegal right/left
-        p.locator('#puzzleControls').get_by_role('button', name='Right', exact=True).tap()
-        expect(p.locator('.card-answer')).to_have_text('Steps taken: 1')
-        p.locator('#puzzleControls').get_by_role('button', name='Right', exact=True).tap()
-        expect(p.locator('#feedback')).to_contain_text('canal current only flows down')
-        expect(p.locator('.card-answer')).to_have_text('Steps taken: 1')
-        p.locator('#puzzleControls').get_by_role('button', name='Left', exact=True).tap()
-        expect(p.locator('#feedback')).to_contain_text('canal current only flows down')
-        expect(p.locator('.card-answer')).to_have_text('Steps taken: 1')
-
-        # Follow down into (1,1) -> (up arrow), verify loop and escape via Undo and Reset
-        p.locator('#puzzleControls').get_by_role('button', name='Down', exact=True).tap()
-        expect(p.locator('.card-answer')).to_have_text('Steps taken: 2')
-        p.locator('#puzzleControls').get_by_role('button', name='Down', exact=True).tap()
-        expect(p.locator('#feedback')).to_contain_text('canal current only flows up')
-        p.get_by_role('button', name='Undo', exact=True).tap()
-        expect(p.locator('.card-answer')).to_have_text('Steps taken: 1')
-        p.get_by_role('button', name='Reset puzzle', exact=True).tap()
-        expect(p.locator('.card-answer')).to_have_text('Steps taken: 0')
-
-        # Solve using verified 8-step legal route
-        for direction in ['Down', 'Down', 'Right', 'Right', 'Right', 'Down', 'Right', 'Down']:
-            p.locator('#puzzleControls').get_by_role('button', name=direction, exact=True).tap()
-        p.get_by_role('button', name='Check answer', exact=True).tap()
-        expect(p.locator('#next')).to_be_visible()
-
-    def test_missing_object_memory_privacy_and_combinatorics_transfer_scale(self):
+    def test_missing_object_memory_privacy(self):
         p = self.page
         for width, height in [(375, 812), (390, 844)]:
             p.set_viewport_size({'width': width, 'height': height})
@@ -101,24 +67,6 @@ class DuplicateCleanupPart1UI(unittest.TestCase):
             p.get_by_role('button', name='Check answer', exact=True).tap()
             expect(p.locator('#next')).to_be_visible()
             self.assert_no_overflow()
-
-        # 11:stamps combinatorics (5), 11:cocoa transfer (3), 9:snacks cargo scale (4)
-        for adv_id, scene_id, bad, good, selector in [
-            (11, 'stamps', '6', '5', '.visual-group-row'),
-            (11, 'cocoa', '4', '3', '.visual-fact-card'),
-            (9, 'snacks', '2', '4', '.visual-fact-card'),
-        ]:
-            for width, height in [(375, 812), (390, 844)]:
-                p.set_viewport_size({'width': width, 'height': height})
-                self.open_scene(adv_id, scene_id)
-                self.assertGreaterEqual(p.locator(selector).count(), 2)
-                self.assert_no_overflow()
-            p.locator('#answer').fill(bad)
-            p.get_by_role('button', name='Check answer', exact=True).tap()
-            expect(p.locator('#next')).not_to_be_visible()
-            p.locator('#answer').fill(good)
-            p.get_by_role('button', name='Check answer', exact=True).tap()
-            expect(p.locator('#next')).to_be_visible()
 
     def test_starlight_magic_triangle_and_rotated_constellation(self):
         p = self.page

@@ -535,7 +535,7 @@ class Batch4AdventuresUI(unittest.TestCase):
 
         expect(p.locator('#completionAdventure')).to_have_text('✏️ My Homework Grew Wings!')
         expect(p.locator('#completionStars')).to_have_text('★ 6 / 6')
-        expect(p.locator('#completionStory')).to_contain_text('It was a dream!')
+        expect(p.locator('#completionStory')).to_contain_text('It was only a dream!')
         expect(p.locator('#completionAttribution')).to_have_text('Inspired by an original story by Bella Qi.')
         attr_gap = p.evaluate("()=>document.querySelector('#completionAttribution').getBoundingClientRect().top - document.querySelector('#completionStory').getBoundingClientRect().bottom")
         self.assertGreaterEqual(attr_gap, 23.5)

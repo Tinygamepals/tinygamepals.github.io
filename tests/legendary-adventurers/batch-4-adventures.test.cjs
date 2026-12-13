@@ -41,7 +41,7 @@ test('Batch 4 catalog totals, IDs 44-46, chapter counts, attribution and save pr
  // Bella's dream reveal must NOT leak before the ending
  const preEnding=(hw.subtitle+' '+hw.scenes.map(s=>s.title+' '+s.story+' '+s.after+' '+(s.puzzle.prompt||'')).join(' ')).toLowerCase();
  for(const spoiler of ['dream','wakes','pillow','cat slept','was a dream'])assert(!preEnding.includes(spoiler),`spoiler leaked: ${spoiler}`);
- assert(hw.ending.toLowerCase().includes('it was a dream')&&hw.ending.toLowerCase().includes('pillow'));
+ assert(hw.ending.toLowerCase().includes('it was only a dream')&&hw.ending.toLowerCase().includes('pillow'));
 
  // Version 2 reset affects Adventure 46 while preserving unrelated saves
  const saved=Store.fresh();

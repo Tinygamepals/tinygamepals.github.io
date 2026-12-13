@@ -10,12 +10,12 @@ const adventure={
   "rating": "Expert 🔥",
   "guide": "Andy",
   "attribution": "Inspired by an original story by Bella Qi.",
-  "ending": "Suddenly, Andy wakes up.\n\nIt was only a dream! Books are scattered across his bedroom floor, and his mischievous cat is snoring with Andy’s homework under its fluffy head like a pillow.\n\nAndy gently pulls it out, but the cat pulls it back.\n\nAndy laughs. From that day on, he packs his backpack the night before.\n\nTHE HOMEWORK MYSTERY IS SOLVED!",
+  "ending": "Suddenly, Andy wakes up.\n\nIt was only a dream! Books are scattered across his bedroom floor, and his mischievous cat is snoring with Andy’s homework under its fluffy head like a pillow. Andy gently pulls it out, but the cat pulls it back. Andy laughs. From that day on, he packs his backpack the night before. THE HOMEWORK MYSTERY IS SOLVED!",
   "scenes": [
    {
     "id": "homework-footprints",
     "title": "The Empty Desk",
-    "story": "Every morning, Andy proudly turns in his homework. Today, he opens his backpack and freezes. His homework is gone!\n\nHe searches every pocket, under his desk and inside his cubby. Nothing!\n\nBehind the classroom bookshelf, Andy discovers a tiny footprint shaped like folded paper.",
+    "story": "Every morning, Andy proudly turns in his homework. Today, he opens his backpack and freezes. His homework is gone!\n\nHe searches every pocket, under his desk and inside his cubby. Nothing! Behind the classroom bookshelf, Andy discovers a tiny footprint shaped like folded paper.",
     "after": "The paper footprints lead to the bookshelf, where a book swings open like a tiny door. Andy steps through and falls into a mountain of worksheets.",
     "hints": [
      "Use code 13 to find the beginning of the green trail.",
@@ -457,7 +457,7 @@ const adventure={
     "id": "homework-bells",
     "title": "The Door That Never Opens",
     "story": "The homework runs through a giant door. Two strange bells control its lock. The door will open only when both bells ring on the same beat.",
-    "after": "DING! Both bells ring together, and the door opens. Andy sees his homework on an enormous throne and rushes toward it.\n\nThe throne begins to purr, and the room shakes. Andy tries to grab his homework, but it slips away again.\n\nTears roll down his cheeks. “What am I going to do?” he cries.",
+    "after": "DING! Both bells ring together, and the door opens. Andy sees his homework on an enormous throne and rushes toward it.\n\nThe throne begins to purr, and the room shakes. Andy tries to grab his homework, but it slips away again. Tears roll down his cheeks. “What am I going to do?” he cries.",
     "hints": [
      "Count forward by 4s from beat 2 for Bell A, and by 3s from beat 5 for Bell B.",
      "Find the very first beat number that appears in both lists."

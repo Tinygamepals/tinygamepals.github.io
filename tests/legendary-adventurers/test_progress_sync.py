@@ -32,8 +32,8 @@ class ProgressSyncUI(unittest.TestCase):
         self.context.close()
         self.assertEqual(self.errors,[])
 
-    def device(self):
-        context=self.browser.new_context(viewport={'width':390,'height':844},has_touch=os.environ.get('GAME_BROWSER')!='chromium')
+    def device(self, state=None):
+        context=self.browser.new_context(viewport={'width':390,'height':844},has_touch=os.environ.get('GAME_BROWSER')!='chromium',storage_state=state)
         context.add_init_script("Object.defineProperty(navigator,'onLine',{get:()=>sessionStorage.getItem('test-offline')!=='1'});")
         context.route('**/cloud-progress-config.js*',lambda route: route.fulfill(status=200,content_type='application/javascript',body='window.CloudProgressConfig='+json.dumps(self.config)+';'))
         context.route('**/admin-accounts.js*',lambda route: route.fulfill(status=200,content_type='application/javascript',body=REGISTRY))
@@ -191,3 +191,37 @@ class ProgressSyncUI(unittest.TestCase):
         expect(p.locator('#syncStatus')).to_have_text('Synced');expect(p.locator('#copySyncError')).to_be_hidden()
         self.assertIsNone(p.evaluate('FamilyCloud.diagnostics()'))
         self.assertTrue(p.locator('#syncNow').evaluate('e=>e.hidden'))
+
+    def test_browser_restart_restores_family_credit_offline_and_cloud_without_login(self):
+        p=self.page;self.login(p);self.earn_shelter(p);p.evaluate('FamilyCloud.syncNow()')
+        saved=self.context.storage_state()
+        context,page=self.device(saved)
+        try:
+            context.add_init_script("sessionStorage.setItem('test-offline','1')")
+            page.goto(self.base+'#home')
+            expect(page.locator('#profileButton')).to_contain_text('Demo family')
+            expect(page.locator('#totalStars')).to_have_text('2')
+            expect(page.locator('#syncStatus')).to_be_visible()
+            expect(page.locator('#syncStatus')).to_have_text('Saved locally')
+            # Even loss of the main local record must not lose the verified cached cloud credit.
+            page.evaluate("localStorage.removeItem(AdventureStore.KEY+'admin:demo')")
+            page.reload();expect(page.locator('#totalStars')).to_have_text('2')
+            expect(page.locator('#syncStatus')).to_have_text('Saved locally')
+            page.evaluate("sessionStorage.removeItem('test-offline')")
+            page.evaluate('FamilyCloud.syncNow()')
+            expect(page.locator('#syncStatus')).to_have_text('Synced')
+            expect(page.locator('#copySyncError')).to_be_hidden()
+            expect(page.locator('#totalStars')).to_have_text('2')
+        finally:context.close()
+
+    def test_initialization_failure_keeps_visible_status_diagnostics_and_original_record(self):
+        p=self.page;self.login(p)
+        p.evaluate("localStorage.setItem('tinygamepals-sync-v1:legendary-adventurers:admin:demo:meta','{broken metadata')")
+        p.reload()
+        expect(p.locator('#profileButton')).to_contain_text('Demo family')
+        expect(p.locator('#syncStatus')).to_be_visible()
+        expect(p.locator('#syncStatus')).to_have_text('Sync failed · Retry')
+        expect(p.locator('#copySyncError')).to_be_visible()
+        expect(p.locator('#totalStars')).to_have_text('1')
+        self.assertEqual(p.evaluate("localStorage.getItem('tinygamepals-sync-v1:legendary-adventurers:admin:demo:meta')"),'{broken metadata')
+        self.assertIn('Invalid sync metadata JSON',p.evaluate('FamilyCloud.diagnostics()'))

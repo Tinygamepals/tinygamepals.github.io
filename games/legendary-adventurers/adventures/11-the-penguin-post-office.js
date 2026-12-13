@@ -21,9 +21,10 @@ const adventure={
      "heavy": 4,
      "maxWeighings": 2,
      "prompt": "Exactly one of these six parcels is heavier. Use the balance scale (at most two weighings) to prove which one it is. Then enter its parcel number.",
+     // Cover both possible first-weighing outcomes without revealing the heavy parcel.
      "activityHints": [
       "Weigh equal groups first, keeping some parcels off the scale—balanced pans rule out everything on the scale.",
-      "Compare two parcels against two parcels first, then weigh one against one from the heavier pair."
+      "Weigh two parcels against two. If the scale balances, compare the two parcels left off. Otherwise, compare the two parcels on the heavier side."
      ]
     },
     "after": "Pip removes the magnet. The sled shoots forward down the hill, dropping supplies as it goes.",
@@ -144,13 +145,14 @@ const adventure={
      "type": "equal-distribution",
      "fixed": true,
      "prompt": "Put exactly three parcels on each side of the sled. Both sides must have the same total weight.",
+     // Parcel labels describe weight, not game points; retain numeric weights and stable IDs.
      "items": [
-      { "id": "parcel-1", "label": "1 points", "icon": "📦", "weight": 1 },
-      { "id": "parcel-2", "label": "2 points", "icon": "📦", "weight": 2 },
-      { "id": "parcel-3", "label": "3 points", "icon": "📦", "weight": 3 },
-      { "id": "parcel-4", "label": "4 points", "icon": "📦", "weight": 4 },
-      { "id": "parcel-5", "label": "5 points", "icon": "📦", "weight": 5 },
-      { "id": "parcel-7", "label": "7 points", "icon": "📦", "weight": 7 }
+      { "id": "parcel-1", "label": "1 weight unit", "icon": "📦", "weight": 1 },
+      { "id": "parcel-2", "label": "2 weight units", "icon": "📦", "weight": 2 },
+      { "id": "parcel-3", "label": "3 weight units", "icon": "📦", "weight": 3 },
+      { "id": "parcel-4", "label": "4 weight units", "icon": "📦", "weight": 4 },
+      { "id": "parcel-5", "label": "5 weight units", "icon": "📦", "weight": 5 },
+      { "id": "parcel-7", "label": "7 weight units", "icon": "📦", "weight": 7 }
      ],
      "slotsPerSide": 3,
      "activityHints": [

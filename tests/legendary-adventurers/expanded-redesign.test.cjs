@@ -410,3 +410,24 @@ test('version 2 bump & catalogRevision 3 reset only IDs 9,11,17,19,33,39,42 whil
     assert.deepEqual(merged.adventures[id].completedScenes, [], `redesigned #${id} must reset on v2 bump`);
   }
 });
+
+
+test('redesign copy polish connects the pump, covers balanced and unbalanced weighing outcomes, and labels parcel weights', () => {
+  const fountain = C.visibleCampaigns.find(c => c.id === 19);
+  assert.match(fountain.scenes.find(s => s.id === 'rune-floor').after, /toothbrush.*pump/);
+  const stamps = runtime(11, 'stamps');
+  const hints = H.hints(stamps).join(' ');
+  assert.match(hints, /balances, compare the two parcels left off/);
+  assert.match(hints, /heavier side/);
+  for (let heavy = 1; heavy <= 6; heavy++) {
+    const p = {...stamps, heavy};
+    const left = [1, 2], right = [3, 4];
+    const result = EP.resultFor(left, right, heavy);
+    const candidates = result === 'even' ? [5, 6] : result === 'left' ? left : right;
+    const l = [candidates[0]], r = [candidates[1]];
+    const trials = [{left, right, result}, {left:l, right:r, result:EP.resultFor(l,r,heavy)}];
+    assert(EP.validate(p, {left:[],right:[],trials,tool:'left',guess:String(heavy)}));
+  }
+  const sled = runtime(11, 'sign');
+  for (const item of sled.items) assert.equal(item.label, item.weight + (item.weight === 1 ? ' weight unit' : ' weight units'));
+});

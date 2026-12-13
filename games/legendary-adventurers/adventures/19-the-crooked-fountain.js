@@ -14,7 +14,8 @@ const adventure={
     "id": "rune-floor",
     "title": "The Crooked Fountain",
     "story": "Professor Pickles lands beside a fountain whose floor has fallen apart. “My toothbrush cannot swim!” Help him rebuild the path before his floating toothbrush drifts away.",
-    "after": "The first puzzle is solved. Your new clue leads to the fountain’s labels.",
+    // Connect the repaired path to the next story challenge rather than a generic success message.
+    "after": "Pickles crosses the repaired floor just in time to see his toothbrush disappear into the fountain’s pump. Two gears are spinning beside it.",
     "puzzle": {
      "type": "tile-fit",
      "width": 3,

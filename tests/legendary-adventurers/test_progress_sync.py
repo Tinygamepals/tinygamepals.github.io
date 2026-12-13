@@ -128,6 +128,7 @@ class ProgressSyncUI(unittest.TestCase):
         try:
             new.goto(self.base+'#home')
             expect(new.locator('#syncStatus')).to_have_text('Synced')
+            self.assertTrue(new.locator('#syncNow').evaluate('e=>e.hidden'))
             self.assertFalse(new.evaluate('FamilyCloud.needsUnlock()'))
             new.locator('.about > summary').click()
             self.capture(new,'help-phone')
@@ -153,6 +154,7 @@ class ProgressSyncUI(unittest.TestCase):
         answer=p.evaluate('AdventureProgress.resolved().answers[0]')
         p.locator('[data-choice-value="'+answer+'"]').click()
         expect(p.locator('#syncStatus')).to_have_text('Saved locally')
+        self.assertFalse(p.locator('#syncNow').evaluate('e=>e.hidden'))
         self.assertEqual(self.puts,puts)
         p.evaluate("sessionStorage.removeItem('test-offline')")
         self.assertEqual(self.puts,puts)
@@ -166,6 +168,7 @@ class ProgressSyncUI(unittest.TestCase):
         self.failure_status=403;p.evaluate('FamilyCloud.syncNow().catch(()=>{})')
         expect(p.locator('#syncStatus')).to_have_text('Sync failed · Retry')
         expect(p.locator('#copySyncError')).to_have_text('Copy error')
+        self.assertFalse(p.locator('#syncNow').evaluate('e=>e.hidden'))
         for w,h in [(320,568),(390,844)]:
             p.set_viewport_size({'width':w,'height':h})
             self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
@@ -187,3 +190,4 @@ class ProgressSyncUI(unittest.TestCase):
         self.failure_status=None;p.locator('#syncStatus').click()
         expect(p.locator('#syncStatus')).to_have_text('Synced');expect(p.locator('#copySyncError')).to_be_hidden()
         self.assertIsNone(p.evaluate('FamilyCloud.diagnostics()'))
+        self.assertTrue(p.locator('#syncNow').evaluate('e=>e.hidden'))

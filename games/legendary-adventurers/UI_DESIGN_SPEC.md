@@ -112,7 +112,7 @@ Catalog counts, reuse eligibility and duplicate/collision checks are governed au
 - Put admin `Reset all progress` at the bottom of Manual override, using the shared fresh-progress replacement primitive. It affects only the effective active account key and retains identity/association.
 
 ### Optional family sync UI
-- Keep guest UI unchanged with no sync status. Admin Help reports local-only state when disabled. Use `Synced`, `Syncing…`, `Saved locally`, and `Sync failed · Retry`; last success time and `Retry` appear in Help.
+- Keep guest UI unchanged with no sync status. Admin Help reports local-only state when disabled. Use `Synced`, `Syncing…`, `Saved locally`, and `Sync failed · Retry`; last success time appears in Help. Show Help's `Retry` only when status is `Saved locally` or `Sync failed · Retry`; hide it when `Synced`, `Syncing…`, or sync is disabled.
 - On sync failure, show `Copy error` inline beside the status (fitting naturally without overflow on narrow phones), briefly show `Copied` after native clipboard copy, and hide on success. Never show tokens, provider response messages, parser payload excerpts, repository details or hidden puzzle data in the child interface; follow [family progress sync](../../docs/family-progress-sync.md) for redacted diagnostics and sync lifecycle.
 - Preserve gold admin names and the existing four-digit login. Remote star updates refresh progress without rebuilding or scrolling the active puzzle.
 

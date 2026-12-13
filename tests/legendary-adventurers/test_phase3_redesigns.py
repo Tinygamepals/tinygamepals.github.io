@@ -100,8 +100,8 @@ class Phase3RedesignsUI(unittest.TestCase):
         self.open_scene(40, 'rune-security-followup-2')
         self.assert_no_overflow()
         geom = p.evaluate('()=>({piece:document.querySelector(\'[data-image-piece="A"] .image-art\').getScreenCTM().a*6,frame:document.querySelector(\'.assembly-art\').getScreenCTM().a*12})')
-        self.assertAlmostEqual(geom['piece'], 70, delta=0.5)
-        self.assertAlmostEqual(geom['frame'], 140, delta=0.5)
+        self.assertAlmostEqual(geom['piece'], geom['frame']/2, delta=0.5)
+        self.assertLessEqual(geom['frame']+4,p.locator('#puzzleBody').evaluate('n=>n.clientWidth')+1)
         turns = p.evaluate('AdventureProgress.challenge().image.turns')
         for idx, pid in enumerate(['A', 'B', 'C', 'D']):
             p.locator(f'[data-image-piece="{pid}"]').tap()

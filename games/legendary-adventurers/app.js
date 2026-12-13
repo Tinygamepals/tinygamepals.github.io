@@ -3,6 +3,8 @@
 const E=window.AdventureEngine,G=window.AdventureGenerator,P=window.AdventureStore,C=window.AdventureCatalog,campaigns=C.visibleCampaigns,$=id=>document.getElementById(id),profiles=window.AdventureProfiles,profileID=profiles.effectiveKey();
 const loaded=P.load(profileID,profiles.storage);let state=loaded.state,pending=null,token=0,cache=null,cloud=null,viewport=null,challengeState={};
 $('storageNotice').textContent=loaded.notice;
+// Editing an answer invalidates old failed-attempt feedback, without rebuilding the board.
+for(const event of ['input','change'])$('puzzleControls').addEventListener(event,e=>{if(e.target.matches('input,select,textarea')&&!isSolved())say('');});
 function save(){try{if(!profiles.isCurrent())throw Error('Profile changed. Reload to continue.');cloud?.assertLocalContext();P.save(profileID,state,profiles.storage);}catch(e){$('storageNotice').textContent=e?.code==='reset'?cloudError(e):'Progress cannot be saved in this browser right now. You can still play until you leave the page.';}}
 const {node,button}=window.PuzzleDOM;
 function difficultyBadge(rating,extra=''){const b=node('span',rating,('difficulty-badge '+extra).trim());b.dataset.tier=rating.split(' ')[0].toLowerCase();return b;}

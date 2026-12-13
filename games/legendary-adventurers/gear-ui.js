@@ -22,7 +22,7 @@ function render(p,box,api){
  if(!G.validState(p,local.gears))local.gears=G.initial();
  const s=local.gears,btn=root.PuzzleControls.button,inverse=p.questionMode==='inverse';
  if(p.factClues&&root.PuzzleFactsUI)root.PuzzleFactsUI.render({factClues:p.factClues},box);
- const apply=a=>{if(api.solved)return;local.gears=G.reduce(p,local.gears,a);api.render();};
+ const apply=a=>{if(api.solved)return;local.gears=G.reduce(p,local.gears,a);api.feedback('');if(a.kind==='undo'&&p.preview&&!inverse){turnsInput.value=local.gears.turns;for(const n of form.querySelectorAll('[data-gear-teeth]'))n.value=local.gears.counts?.[n.dataset.gearTeeth]||'';for(const n of dirGroup.querySelectorAll('[data-gear-direction]'))n.setAttribute('aria-pressed',String(n.dataset.gearDirection===local.gears.direction));undo.disabled=!local.gears.history.length;}else api.render();};
 
  const minTeeth=Math.min(...p.gears.map(g=>g.teeth));
  const geom=G.geometry(p,minTeeth<=5?7.5:6.5);
@@ -84,7 +84,7 @@ function render(p,box,api){
  for(const [val,txt]of [['clockwise','↻ Clockwise'],['counterclockwise','↺ Counterclockwise']]){
   const b=btn(txt,()=>{
    if(api.solved||(running&&(!p.preview||inverse)))return;
-   local.gears=G.reduce(p,local.gears,{kind:'direction',value:val});
+   local.gears=G.reduce(p,local.gears,{kind:'direction',value:val});api.feedback('');
    for(const btnEl of dirGroup.querySelectorAll('.gear-dir-btn'))btnEl.setAttribute('aria-pressed',String(btnEl.dataset.gearDirection===local.gears.direction));
    if(undo)undo.disabled=!local.gears.history.length;
   },'secondary gear-dir-btn');

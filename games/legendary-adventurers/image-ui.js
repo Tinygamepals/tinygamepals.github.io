@@ -25,10 +25,11 @@ function drawNoteMaster(parent,note){
   D.text(t,line);D.append(parent,t);
  });
 }
-let noteClipSeq=0;
+let noteClipSeq=0;const noteClips=new WeakMap();
+function clipId(node){if(!noteClips.has(node))noteClips.set(node,'note-clip-'+ ++noteClipSeq);return noteClips.get(node);}
 function notePieceSvg(piece,turn,note,label){
  const s=D.element('svg',NS);D.attr(s,'viewBox','0 0 120 120');D.attr(s,'preserveAspectRatio','xMidYMid meet');if(label){D.attr(s,'role','img');D.attr(s,'aria-label',label);}else D.attr(s,'aria-hidden','true');D.addClass(s,'image-art');
- const cid='nc-'+ ++noteClipSeq,defs=shape(s,'defs',{}),cp=shape(defs,'clipPath',{id:cid});shape(cp,'rect',{x:0,y:0,width:120,height:120});
+ const defs=shape(s,'defs',{}),cp=shape(defs,'clipPath',{}),cid=clipId(cp);D.attr(cp,'id',cid);shape(cp,'rect',{x:0,y:0,width:120,height:120});
  const outer=shape(s,'g',{'clip-path':`url(#${cid})`}),rot=shape(outer,'g',{transform:`rotate(${(turn%4+4)%4*90} 60 60)`}),shift=shape(rot,'g',{transform:`translate(${-piece.col*120} ${-piece.row*120})`});
  drawNoteMaster(shift,note);return s;
 }
@@ -39,7 +40,7 @@ function noteFrameSvg(p,s,api,apply){
  for(let i=0;i<p.columns*p.rows;i++){
   const x=(i%p.columns)*120,y=Math.floor(i/p.columns)*120,pid=s.cells[i];
   if(pid){
-   const piece=p.pieces.find(q=>q.id===pid),cid='nf-'+ ++noteClipSeq,cp=shape(defs,'clipPath',{id:cid});shape(cp,'rect',{x,y,width:120,height:120});
+   const piece=p.pieces.find(q=>q.id===pid),cp=shape(defs,'clipPath',{}),cid=clipId(cp);D.attr(cp,'id',cid);shape(cp,'rect',{x,y,width:120,height:120});
    const clipped=shape(frame,'g',{'clip-path':`url(#${cid})`}),atSlot=shape(clipped,'g',{transform:`translate(${x} ${y})`}),rot=shape(atSlot,'g',{transform:`rotate(${(s.turns[pid]%4+4)%4*90} 60 60)`}),shift=shape(rot,'g',{transform:`translate(${-piece.col*120} ${-piece.row*120})`});
    drawNoteMaster(shift,piece.noteArt||p.noteArt);
   }

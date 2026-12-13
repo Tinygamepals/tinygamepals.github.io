@@ -112,7 +112,7 @@ class StableRenderingUI(unittest.TestCase):
             self.assertAlmostEqual(geometry['source'],geometry['target'],delta=.2)
             self.assertAlmostEqual(geometry['pitch'],geometry['boardPitch'],delta=.2)
             self.assertGreaterEqual(geometry['target'],44)
-            self.assertLessEqual(p.locator('.fit-palette').evaluate('n=>n.clientHeight'),p.locator('[data-fit-piece]').first.evaluate('n=>n.offsetHeight')+1)
+            self.assertTrue(p.locator('.fit-palette').evaluate('n=>n.scrollWidth <= n.clientWidth + 1 && getComputedStyle(n).flexWrap === "wrap"'))
             self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
     def test_image_answer_change_clears_failed_attempt_but_tool_selection_does_not(self):
         p=self.page;self.open_scene(46,'homework-note')

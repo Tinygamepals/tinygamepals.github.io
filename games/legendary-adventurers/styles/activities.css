@@ -710,11 +710,7 @@
 .passenger-icon {
   font-size: calc(1.5 * var(--game-rem, 1rem));
 }
-.crossing-dock {
-  padding: 12px;
-  border-radius: 12px;
-  background: #e4f1f7;
-}
+
 .parcel-palette {
   display: grid;
   grid-template-columns: repeat(3,minmax(0,1fr));
@@ -772,39 +768,7 @@
   top: 3px;
   margin: 0!important;
 }
-.crossing-water {
-  display: flex;
-  min-height: 78px;
-  align-items: center;
-  background: repeating-linear-gradient(0deg,#d5ebf4 0,#d5ebf4 14px,#c0e0ee 15px,#d5ebf4 16px);
-  border-radius: 12px;
-  padding: 8px;
-}
-.crossing-vehicle {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  width: 120px;
-  min-height: 60px;
-}
-.vehicle-passengers {
-  font-size: calc(1.5 * var(--game-rem, 1rem));
-  min-height: 32px;
-}
-.vehicle-base {
-  display: block;
-  width: 100%;
-  height: 18px;
-  border-radius: 4px 4px 50% 50%;
-  background: #9e7855;
-  border: 2px solid #6b5744;
-}
-.crossing-platform .vehicle-base {
-  border-radius: 3px;
-  background: #adb9b5;
-  box-shadow: 0 4px 8px #9b86bb;
-}
+
 .adventure-screen .adventure-challenge button.timetable-choice {
   white-space: nowrap;
   word-break: normal;
@@ -1557,7 +1521,7 @@
 .crossing-bank-head h3 {
   margin: 0;
 }
-.crossing-side-cart {
+.crossing-side-vehicle {
   width: 24px;
   height: 24px;
   display: inline-flex;
@@ -1926,11 +1890,8 @@
  .crossing-bank-list { grid-template-rows:repeat(var(--crossing-rows,4),minmax(64px,auto));gap:10px; }
  .adventure-screen .adventure-challenge button.crossing-passenger { padding:10px 28px 10px 10px;gap:10px;min-height:56px; }
  .passenger-icon { font-size:calc(1.85 * var(--game-rem,1rem)); }
- .crossing-side-cart { width:30px;height:30px;font-size:calc(1.65 * var(--game-rem,1rem)); }
- .crossing-water { min-height:94px;padding:12px; }
- .crossing-vehicle { width:156px;min-height:70px; }
- .vehicle-passengers { font-size:calc(1.85 * var(--game-rem,1rem));min-height:38px; }
- .vehicle-base { height:22px; }
+ .crossing-side-vehicle { width:30px;height:30px;font-size:calc(1.65 * var(--game-rem,1rem)); }
+
  .parcel-palette { gap:12px; }
  .parcel-icon { font-size:calc(2.15 * var(--game-rem,1rem)); }
  .distribution-pans { gap:20px; }

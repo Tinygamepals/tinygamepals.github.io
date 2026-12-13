@@ -139,3 +139,11 @@ class ProgressSyncUI(unittest.TestCase):
             expect(new.locator('#confirmDialog')).not_to_be_visible()
             self.assertEqual(self.puts,0)
         finally:new.close()
+
+    def test_bfcache_resume_keeps_board_and_reconnects_synthetic_session(self):
+        p=self.page;self.login(p);p.evaluate("location.hash='#adventure-1'")
+        expect(p.locator('#puzzleBody')).to_be_visible()
+        p.evaluate("window.heldBody=document.querySelector('#puzzleBody');window.heldCloud=FamilyCloud;window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true}));window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}));")
+        expect(p.locator('#syncStatus')).to_have_text('Synced')
+        self.assertTrue(p.evaluate("heldBody===document.querySelector('#puzzleBody')&&heldBody.isConnected&&heldCloud!==FamilyCloud"))
+        self.assertEqual(self.puts,0)

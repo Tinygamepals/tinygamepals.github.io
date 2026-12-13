@@ -1,8 +1,10 @@
 (function(root){
 'use strict';
+const D=root.PuzzleDOM;
+const views=new WeakMap();
 const G=root.GearActivities,NS='http://www.w3.org/2000/svg';
-function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
-function svg(tag,attrs,parent,text){const n=document.createElementNS(NS,tag);for(const [k,v]of Object.entries(attrs))n.setAttribute(k,String(v));if(text!==undefined)n.textContent=text;parent?.append(n);return n;}
+function el(tag,text,cls){const n=D.element(tag);if(text!==undefined)D.text(n,text);if(cls)D.prop(n,'className',cls);return n;}
+function svg(tag,attrs,parent,text){const n=D.element(tag,NS);for(const [k,v]of Object.entries(attrs))D.attr(n,k,String(v));if(text!==undefined)D.text(n,text);D.append(parent,n);return n;}
 
 function gearPath(teeth,rRoot,rOuter){
  const pts=[];
@@ -17,15 +19,16 @@ function render(p,box,api){
  if(p.type!=='gear-train')return false;
  const local=api.local();
  if(!G.validState(p,local.gears))local.gears=G.initial();
+ let view=views.get(box);if(!view){view={driverAngle:Number(local.gearPreviewAngle)||0,running:false,raf:0,groups:[]};views.set(box,view);api.onDispose?.('gears',()=>{cancelAnimationFrame(view.raf);view.running=false;views.delete(box);});}
  const s=local.gears,btn=root.PuzzleControls.button;
- const apply=a=>{if(api.solved)return;local.gears=G.reduce(p,local.gears,a);api.save();api.render();};
+ const apply=a=>{if(api.solved)return;if(a.kind==='reset'||!p.preview&&a.kind==='undo'){cancelAnimationFrame(view.raf);view.running=false;view.driverAngle=Number(local.gearPreviewAngle)||0;}local.gears=G.reduce(p,local.gears,a);api.save();api.refresh();};
 
  const minTeeth=Math.min(...p.gears.map(g=>g.teeth));
  const geom=G.geometry(p,minTeeth<=5?7.5:6.5);
  const colors=['#4a8b8c','#d68a3e','#6a65a6','#3b8d69','#b85c5c'];
  const wrap=el('div',undefined,'gear-stage');
  const art=svg('svg',{viewBox:`0 0 ${geom.width.toFixed(0)} ${(geom.height-14).toFixed(0)}`,role:'img','aria-label':p.countTeeth?'Count the teeth on each meshed gear.':p.gears.map(g=>`${g.label} has ${g.teeth} teeth`).join(', ')},wrap);
- art.classList.add('gear-svg');
+ D.addClass(art,'gear-svg');
  const minHub=Math.max(Math.min(...geom.gears.map(g=>g.rootRadius))*0.56,7.4);
  const labelSize=Math.max(9.5,Math.min(13,minHub*1.15));
  const groups=[];
@@ -38,63 +41,63 @@ function render(p,box,api){
   svg('text',{x:'0',y:'0','text-anchor':'middle','dominant-baseline':'central','font-size':labelSize.toFixed(1),'font-weight':'800',fill:'#153541',class:'gear-hub-label'},host,g.shortLabel||g.id);
   svg('circle',{cx:g.pitchRadius,cy:0,r:3.3,fill:'#fff0a9',stroke:'#153541','stroke-width':1},rotor);groups.push({g,rotor});
  });
- box.append(wrap);
+ D.append(box,wrap);
 
- let raf=0,running=false;
+ view.groups=groups;
  function setDriverAngle(deg){
-  for(const {g,rotor}of groups){
+  for(const {g,rotor}of view.groups){
    const a=g.baseAngle*180/Math.PI+deg*g.sign*g.ratio;
-   rotor.setAttribute('transform',`rotate(${a.toFixed(2)})`);
+   D.attr(rotor,'transform',`rotate(${a.toFixed(2)})`);
   }
  }
- let driverAngle=Number.isFinite(local.gearPreviewAngle)?local.gearPreviewAngle:0;setDriverAngle(driverAngle);
+ setDriverAngle(view.driverAngle);
  function animateDelta(totalDeg,ms,done){
-  const from=p.preview?driverAngle:0;
+  const from=p.preview?view.driverAngle:0;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(reduced){setDriverAngle(from+totalDeg);driverAngle=from+totalDeg;done?.();return;}
+  if(reduced){setDriverAngle(from+totalDeg);view.driverAngle=from+totalDeg;done?.();return;}
   const start=performance.now();
-  running=true;
+  view.running=true;
   function frame(now){
-   if(!api.active()){running=false;return;}
+   if(!api.active()){view.running=false;return;}
    const t=Math.min(1,(now-start)/ms),ease=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
-   setDriverAngle(from+totalDeg*ease);
-   if(t<1)raf=requestAnimationFrame(frame);
-   else{running=false;driverAngle=from+totalDeg;done?.();}
+   view.driverAngle=from+totalDeg*ease;setDriverAngle(view.driverAngle);
+   if(t<1)view.raf=requestAnimationFrame(frame);
+   else{view.running=false;view.driverAngle=from+totalDeg;done?.();}
   }
-  raf=requestAnimationFrame(frame);
+  view.raf=requestAnimationFrame(frame);
  }
 
- if(p.preview){const preview=el('div',undefined,'puzzle-button-group gear-preview'),turn=btn('Turn A once',()=>{if(running)return;turn.disabled=true;animateDelta(360,2400,()=>{local.gearPreviewAngle=driverAngle;api.save();turn.disabled=api.solved;});}),reset=btn('Reset preview',()=>{cancelAnimationFrame(raf);running=false;driverAngle=0;local.gearPreviewAngle=0;api.save();setDriverAngle(0);turn.disabled=api.solved;});turn.dataset.gearPreview='turn';reset.dataset.gearPreview='reset';preview.append(turn,reset);box.append(preview);}
+ if(p.preview){const preview=el('div',undefined,'puzzle-button-group gear-preview'),turn=btn('Turn A once',()=>{if(view.running)return;D.prop(turn,'disabled',true);animateDelta(360,2400,()=>{local.gearPreviewAngle=view.driverAngle;api.save();D.prop(turn,'disabled',api.solved);});}),reset=btn('Reset preview',()=>{cancelAnimationFrame(view.raf);view.running=false;view.driverAngle=0;local.gearPreviewAngle=0;api.save();setDriverAngle(0);D.prop(turn,'disabled',api.solved);});D.prop(turn,'disabled',api.solved||view.running);D.data(turn,'gearPreview','turn');D.data(reset,'gearPreview','reset');D.append(preview,turn,reset);D.append(box,preview);}
  const form=el('form',undefined,'answer-form gear-form');
- if(p.countTeeth)for(const gear of p.gears){const label=el('label','How many teeth on '+gear.label+'?'),input=root.PuzzleControls.input({id:'gearTeeth-'+gear.id,mode:'numeric',value:s.counts?.[gear.id]||'',maxLength:3});label.htmlFor=input.id;input.dataset.gearTeeth=gear.id;input.addEventListener('input',()=>{local.gears=G.reduce(p,local.gears,{kind:'teeth',id:gear.id,value:input.value});api.save();});form.append(label,input);}
+ if(p.countTeeth)for(const gear of p.gears){const label=el('label','How many teeth on '+gear.label+'?'),input=root.PuzzleControls.input({id:'gearTeeth-'+gear.id,mode:'numeric',value:s.counts?.[gear.id]||'',maxLength:3});D.prop(label,'htmlFor',input.id);D.data(input,'gearTeeth',gear.id);D.on(input,'input',()=>{local.gears=G.reduce(p,local.gears,{kind:'teeth',id:gear.id,value:input.value});api.save();});D.append(form,label,input);}
 
  const turnsLabel=el('label',`How many full turns does ${p.gears[p.targetIndex].label} make?`);
  const turnsInput=root.PuzzleControls.input({id:'gearTurns',mode:'numeric',value:s.turns,maxLength:4});
- turnsLabel.htmlFor=turnsInput.id;turnsInput.dataset.gearInput='turns';
- turnsInput.addEventListener('input',()=>{if(running&&!p.preview)return;local.gears=G.reduce(p,local.gears,{kind:'turns',value:turnsInput.value});api.save();});
+ D.prop(turnsLabel,'htmlFor',turnsInput.id);D.data(turnsInput,'gearInput','turns');
+ D.on(turnsInput,'input',()=>{if(view.running&&!p.preview)return;local.gears=G.reduce(p,local.gears,{kind:'turns',value:turnsInput.value});api.save();});
 
  const dirLabel=el('p',`Which direction does ${p.gears[p.targetIndex].label} turn?`,'gear-dir-label');
- const dirGroup=el('div',undefined,'gear-directions');dirGroup.setAttribute('role','group');dirGroup.setAttribute('aria-label','Target gear direction');
+ const dirGroup=el('div',undefined,'gear-directions');D.attr(dirGroup,'role','group');D.attr(dirGroup,'aria-label','Target gear direction');
  for(const [val,txt]of [['clockwise','↻ Clockwise'],['counterclockwise','↺ Counterclockwise']]){
-  const b=btn(txt,()=>{if(!running)apply({kind:'direction',value:val});},'secondary gear-dir-btn');
-  b.dataset.gearDirection=val;b.setAttribute('aria-pressed',String(s.direction===val));
-  dirGroup.append(b);
+  const b=btn(txt,()=>{if(p.preview||!view.running)apply({kind:'direction',value:val});},'secondary gear-dir-btn');
+  D.data(b,'gearDirection',val);D.attr(b,'aria-pressed',String(s.direction===val));
+  D.append(dirGroup,b);
  }
 
  const checkBtn=btn('Check answer',()=>{
-  if(running)return;
+  if(view.running)return;
   const state=api.local().gears;
   if(!G.validate(p,state)){api.check(state,p.countTeeth?'Check your tooth counts, full turns and turning direction.':'Check both the number of full turns and the turning direction.');return;}
   if(p.preview){api.check(state);return;}
-  for(const ctrl of form.querySelectorAll('input,button'))ctrl.disabled=true;
+  for(const ctrl of D.queryAll(form,'input,button'))D.prop(ctrl,'disabled',true);
   animateDelta(360*p.driverTurns,1100,()=>api.check(state));
  },'primary');
- form.append(turnsLabel,turnsInput,dirLabel,dirGroup,checkBtn);
- form.addEventListener('submit',e=>{e.preventDefault();checkBtn.click();});
- box.append(form);
+ D.append(form,turnsLabel,turnsInput,dirLabel,dirGroup,checkBtn);
+ D.on(form,'submit',e=>{e.preventDefault();checkBtn.click();});
+ D.append(box,form);
 
- const undo=btn('Undo',()=>apply({kind:'undo'}));undo.disabled=!s.history.length;
- box.append(undo,btn('Reset puzzle',()=>apply({kind:'reset'})));
+ const undo=btn('Undo',()=>apply({kind:'undo'}));D.prop(undo,'disabled',!s.history.length);
+ D.append(box,undo,btn('Reset puzzle',()=>apply({kind:'reset'})));
  return true;
 }
 

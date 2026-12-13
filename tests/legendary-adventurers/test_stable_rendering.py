@@ -13,15 +13,16 @@ class StableRenderingUI(unittest.TestCase):
         self.page.evaluate('(selectors)=>window.retained=selectors.map(s=>document.querySelector(s))',selectors)
     def same(self,selectors):
         self.assertEqual(self.page.evaluate('(selectors)=>selectors.filter((s,i)=>document.querySelector(s)!==retained[i]||!retained[i]?.isConnected)',selectors),[])
-    def test_note_identity_scroll_and_exact_shared_artwork_scale(self):
+    def test_note_responsive_shared_artwork_scale_and_stable_slots(self):
         p=self.page
-        for width,height in [(390,844),(820,1180),(1180,820)]:
+        for width,height in [(320,720),(390,844),(820,1180),(1180,820)]:
             p.set_viewport_size({'width':width,'height':height});self.open_scene(46,'homework-note');mobile.settle_layout(p)
             shell=['#storyText','#sceneTitle','#puzzleBody','#puzzleListening','#hintArea']
             self.remember(shell)
             clips=p.locator('.image-palette clipPath').evaluate_all('nodes=>nodes.map(n=>n.id)')
             geom=p.evaluate('()=>({source:document.querySelector(".image-piece svg").getScreenCTM().a*120,frame:document.querySelector(".fragment-frame").getScreenCTM().a*240})')
-            self.assertAlmostEqual(geom['source'],70,delta=.2);self.assertAlmostEqual(geom['frame']/2,70,delta=.2)
+            self.assertGreater(geom['source'],90);self.assertAlmostEqual(geom['source'],geom['frame']/2,delta=.2)
+            source_before=p.locator('[data-image-piece="p1"]').bounding_box()
             # Localized selection updates affected elements without rebuilding palette/clips or scrolling
             p.locator('[data-image-piece="p1"]').scroll_into_view_if_needed();before=p.evaluate('scrollY');p.locator('[data-image-piece="p1"]').evaluate('n=>n.click()');mobile.settle_layout(p);self.same(shell);self.assertEqual(p.locator('.image-palette clipPath').evaluate_all('nodes=>nodes.map(n=>n.id)'),clips);self.assertAlmostEqual(before,p.evaluate('scrollY'),delta=1)
             expect(p.locator('[data-image-piece="p1"]')).to_have_attribute('aria-pressed','true')
@@ -29,6 +30,7 @@ class StableRenderingUI(unittest.TestCase):
             p.locator('[data-image-slot="0"]').evaluate('n=>n.dispatchEvent(new MouseEvent("click",{bubbles:true}))');mobile.settle_layout(p);self.same(shell)
             # Placed source slot remains stably reserved in the palette
             expect(p.locator('[data-image-piece="p1"]')).to_have_class('secondary image-piece image-piece--placed')
+            self.assertEqual(p.locator('[data-image-piece="p1"]').bounding_box(),source_before)
             self.assertAlmostEqual(before,p.evaluate('scrollY'),delta=1)
             p.get_by_role('button',name='Undo',exact=True).evaluate('n=>n.click()');p.get_by_role('button',name='Reset puzzle',exact=True).evaluate('n=>n.click()');self.same(shell);expect(p.locator('#next')).not_to_be_visible()
             self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
@@ -45,6 +47,7 @@ class StableRenderingUI(unittest.TestCase):
         p.evaluate('window.SpeechSynthesisUtterance=function(t){this.text=t};window.speechCancelCount=0;Object.defineProperty(window,"speechSynthesis",{configurable:true,value:{speaking:true,cancel(){window.speechCancelCount++;},speak(){}}});')
         p.locator('#cubeTotal').fill('1234');p.locator('#cubeTotal').evaluate('n=>{n.focus();n.setSelectionRange(1,3)}');p.locator('[data-action="view-right"]').evaluate('n=>n.click()');self.same(shell);expect(p.locator('#cubeTotal')).to_be_focused();self.assertEqual(p.locator('#cubeTotal').evaluate('n=>[n.selectionStart,n.selectionEnd]'),[1,3]);self.assertEqual(p.evaluate('window.speechCancelCount'),0)
         p.get_by_role('button',name='Check answer',exact=True).evaluate('n=>n.click()');self.same(shell);wrong=p.locator('#feedback').inner_text();p.locator('#hint').evaluate('n=>n.click()');self.assertEqual(p.locator('#feedback').inner_text(),wrong);self.assertEqual(p.evaluate('window.speechCancelCount'),0)
+        p.locator('#cubeTotal').fill('123');expect(p.locator('#feedback')).to_be_empty()
         p.get_by_role('button',name='Reset puzzle',exact=True).evaluate('n=>n.click()');self.same(shell);self.assertEqual(p.evaluate('window.speechCancelCount'),0)
         for _ in range(3):p.locator('[data-action="cube-plus"]').evaluate('n=>n.click()')
         p.locator('#cubeTotal').fill('14');p.get_by_role('button',name='Check answer',exact=True).evaluate('n=>n.click()');expect(p.locator('#next')).to_be_visible();self.same(shell)
@@ -52,6 +55,7 @@ class StableRenderingUI(unittest.TestCase):
     def test_gear_preview_survives_answer_selection_and_navigation_cancels(self):
         p=self.page;p.clock.install();self.open_scene(46,'homework-gears');selectors=['.gear-svg','#gearTurns','[data-gear-preview="turn"]'];self.remember(selectors)
         p.get_by_role('button',name='Turn A once',exact=True).click();p.clock.run_for(500);before=p.locator('.gear-svg g[transform^="rotate"]').first.get_attribute('transform');p.locator('[data-gear-direction="counterclockwise"]').evaluate('n=>n.click()');self.same(selectors);p.clock.run_for(500);self.assertNotEqual(before,p.locator('.gear-svg g[transform^="rotate"]').first.get_attribute('transform'));expect(p.locator('[data-gear-preview="turn"]')).to_be_disabled()
+        p.locator('#gearTurns').fill('4');p.get_by_role('button',name='Undo',exact=True).evaluate('n=>n.click()');self.same(selectors);expect(p.locator('#gearTurns')).to_have_value('');middle=p.locator('.gear-svg g[transform^="rotate"]').first.get_attribute('transform');p.clock.run_for(300);self.assertNotEqual(middle,p.locator('.gear-svg g[transform^="rotate"]').first.get_attribute('transform'))
         p.locator('#backMap').click();p.clock.run_for(3000);expect(p.locator('#mapScreen')).to_be_visible()
     def test_listening_nodes_survive_answers_and_solved_replay(self):
         p=self.page;self.open_scene(44,'spy-sounds');selectors=['#puzzleListening','#puzzleListening button','#storyText','#puzzleBody'];self.remember(selectors)
@@ -80,3 +84,26 @@ class StableRenderingUI(unittest.TestCase):
           await new Promise(requestAnimationFrame);const after=scrollY;viewport.destroy();outer.destroy();host.remove();return{restored,after};
         }""")
         self.assertEqual(result['restored'],80);self.assertAlmostEqual(result['after'],160,delta=1)
+
+    def test_image_and_fitting_share_source_destination_units(self):
+        p=self.page
+        for width,height in [(320,720),(390,844),(820,1180),(1180,820)]:
+            p.set_viewport_size({'width':width,'height':height})
+            for aid,sid in [(7,'pedestal'),(39,'crystal-reactor-followup-2')]:
+                self.open_scene(aid,sid);mobile.settle_layout(p)
+                scale=p.evaluate('()=>[document.querySelector(".image-piece svg").getScreenCTM().a,document.querySelector(".assembly-art").getScreenCTM().a]')
+                self.assertAlmostEqual(*scale,delta=.02)
+                self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
+            self.open_scene(33,'tower-network-followup-2');mobile.settle_layout(p)
+            geometry=p.evaluate("""()=>{const r=document.querySelector('[data-fit-square]'),svg=r.ownerSVGElement,board=document.querySelector('.fit-board'),cell=document.querySelector('[data-fit-cell]'),u=r.getScreenCTM().a;return{source:(Number(r.getAttribute('width'))+Number(r.getAttribute('stroke-width')))*u,target:cell.getBoundingClientRect().width,pitch:13*u,boardPitch:cell.getBoundingClientRect().width+parseFloat(getComputedStyle(board).columnGap)};}""")
+            self.assertAlmostEqual(geometry['source'],geometry['target'],delta=.2)
+            self.assertAlmostEqual(geometry['pitch'],geometry['boardPitch'],delta=.2)
+            self.assertGreaterEqual(geometry['target'],44)
+            self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
+    def test_image_answer_change_clears_failed_attempt_but_tool_selection_does_not(self):
+        p=self.page;self.open_scene(46,'homework-note')
+        p.get_by_role('button',name='Check answer',exact=True).click();expect(p.locator('#feedback')).not_to_be_empty()
+        wrong=p.locator('#feedback').inner_text();p.locator('[data-image-piece="p1"]').click()
+        expect(p.locator('#feedback')).to_have_text(wrong)
+        p.locator('[data-image-answer="pencil"]').click();expect(p.locator('#feedback')).to_be_empty()
+        expect(p.locator('#next')).not_to_be_visible()

@@ -2,7 +2,7 @@
 function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
 function shape(parent,tag,attrs){const n=document.createElementNS(NS,tag);for(const [k,v]of Object.entries(attrs))n.setAttribute(k,v);parent.append(n);return n;}
 function pixels(parent,rows,colors,offsetX=0,offsetY=0){rows.forEach((row,y)=>[...row].forEach((ink,x)=>{if(ink!=='.')shape(parent,'rect',{x:offsetX+x,y:offsetY+y,width:1.01,height:1.01,fill:colors?.[ink]||'#244c66'});}));}
-function art(rows,p,label,cls='image-art'){const s=document.createElementNS(NS,'svg');s.setAttribute('viewBox',`0 0 ${rows[0].length} ${rows.length}`);s.setAttribute('role','img');s.setAttribute('aria-label',label);s.classList.add(cls);if(cls==='assembly-art'){s.style.maxWidth=Math.min(480,360*rows[0].length/rows.length)+'px';s.style.height='auto';}shape(s,'rect',{x:0,y:0,width:rows[0].length,height:rows.length,fill:p.type==='transparent-overlay'?'#eaf6f7':'#e9e7e1'});pixels(s,rows,p.colors);return s;}
+function art(rows,p,label,cls='image-art'){const s=document.createElementNS(NS,'svg');s.setAttribute('viewBox',`0 0 ${rows[0].length} ${rows.length}`);s.setAttribute('role','img');s.setAttribute('aria-label',label);s.classList.add(cls);shape(s,'rect',{x:0,y:0,width:rows[0].length,height:rows.length,fill:p.type==='transparent-overlay'?'#eaf6f7':'#e9e7e1'});pixels(s,rows,p.colors);return s;}
 function drawNoteMaster(parent,note){
  shape(parent,'rect',{x:6,y:6,width:228,height:228,rx:8,fill:'#fffdf4',stroke:'#c49a6c','stroke-width':4});
  shape(parent,'rect',{x:16,y:16,width:208,height:208,rx:4,fill:'none',stroke:'#e3c79b','stroke-width':2,'stroke-dasharray':'6 4'});
@@ -49,12 +49,12 @@ function noteFrameSvg(p,s,api,apply){
  }
  return frame;
 }
-function render(p,box,api){if(!['transparent-overlay','fragment-assembly','fragment-rotate'].includes(p.type))return false;const local=api.local();if(!I.validState(p,local.image))local.image=I.initial(p);box.classList.toggle('note-assembly',!!p.noteAssembly);box.classList.toggle('image-assembly',!p.noteAssembly&&p.type!=='fragment-rotate');if(!p.noteArt){const unitWidth=p.type==='transparent-overlay'?p.targetRows[0].length:I.tileWidth(p),unitHeight=p.type==='transparent-overlay'?p.targetRows.length:I.tileHeight(p);box.style.setProperty('--fragment-pixels-x',String(unitWidth));box.style.setProperty('--fragment-pixels-y',String(unitHeight));box.style.setProperty('--frame-pixels-x',String(p.targetRows[0].length));box.style.setProperty('--frame-pixels-y',String(p.targetRows.length));}
+function render(p,box,api){if(!['transparent-overlay','fragment-assembly','fragment-rotate'].includes(p.type))return false;const local=api.local();if(!I.validState(p,local.image))local.image=I.initial(p);box.classList.toggle('note-assembly',!!p.noteAssembly);box.classList.toggle('image-assembly',!p.noteAssembly&&p.type!=='fragment-rotate');box.classList.toggle('image-overlay',p.type==='transparent-overlay');if(!p.noteArt){const unitWidth=p.type==='transparent-overlay'?p.targetRows[0].length:I.tileWidth(p),unitHeight=p.type==='transparent-overlay'?p.targetRows.length:I.tileHeight(p);box.style.setProperty('--fragment-pixels-x',String(unitWidth));box.style.setProperty('--fragment-pixels-y',String(unitHeight));box.style.setProperty('--frame-pixels-x',String(p.targetRows[0].length));box.style.setProperty('--frame-pixels-y',String(p.targetRows.length));}
 const s=local.image,button=root.PuzzleControls.button;
 let rotateBtn=null,placeBtn=null,removeBtn=null,paletteEl=null;
 const apply=(a,focusSel)=>{
  if(api.solved)return;
- local.image=I.reduce(p,local.image,a);
+ const before=local.image;local.image=I.reduce(p,local.image,a);if(a.kind!=='select'&&JSON.stringify(before)!==JSON.stringify(local.image))api.feedback('');
 
  if(a.kind==='select'&&paletteEl){
   const cur=local.image;

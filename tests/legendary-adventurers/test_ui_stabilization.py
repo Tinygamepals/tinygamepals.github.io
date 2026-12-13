@@ -251,6 +251,8 @@ class UIStabilizationTests(unittest.TestCase):
             self.open_scene(aid,sid)
             expect(p.locator('[data-seat-animal]')).to_have_count(4)
             expect(p.locator('.seat-destination')).to_have_count(4)
+            expect(p.locator('[data-action="seat-0"]')).not_to_contain_text('Empty')
+            expect(p.locator('[data-action="seat-0"]')).to_have_attribute('aria-label','Seat 1: empty')
             piece=p.locator('[data-seat-animal]').first
             name=piece.get_attribute('data-seat-animal')
             piece.tap();p.locator('[data-action="seat-0"]').tap()

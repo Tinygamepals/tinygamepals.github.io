@@ -501,7 +501,7 @@
 }
 .gear-svg {
   width: 100%;
-  max-width: 420px;
+  max-width: 540px;
   height: auto;
   display: block;
   margin: 0 auto;
@@ -633,3 +633,16 @@
 .pipe-grid .tile { width: 48px; height: 48px; aspect-ratio: 1; padding: 0; }
 .pipe-endpoints { padding: 0; }
 .gear-preview { margin-block: 12px; }
+@container puzzle (min-width:440px) {
+ .relay-board { max-width:520px; }
+ .relay-cell { font-size:calc(1.85 * var(--game-rem,1rem)); }
+ .adventure-screen .adventure-challenge .relay-mirror { padding:6px; }
+ .gear-stage { padding:16px; }
+ .adventure-screen .adventure-challenge button.gear-dir-btn { font-size:calc(.95 * var(--game-rem,1rem));padding:12px 8px; }
+ .signal-lamps { gap:12px; }
+ .signal-lamp { padding:16px 8px;gap:10px; }
+ .signal-symbol { font-size:calc(2.6 * var(--game-rem,1rem)); }
+ .signal-state { font-size:calc(.95 * var(--game-rem,1rem)); }
+ .pulse-clock { font-size:calc(1.1 * var(--game-rem,1rem)); }
+ .pulse-timeline th,.pulse-timeline td { padding:8px 10px; }
+}

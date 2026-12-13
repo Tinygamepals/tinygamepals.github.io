@@ -41,11 +41,22 @@ class PhaseTwoUI(unittest.TestCase):
     def test_same_mobile_card_geometry_on_larger_screens(self):
         p=self.page
         scenes=[(45,'syrup-pipes'),(33,'tower-network-followup-2'),(27,'carnival-parade'),(7,'piano'),(7,'pedestal'),(46,'homework-note'),(31,'frost-fold'),(24,'temple-blocks'),(38,'dragon-hiding-clues'),(22,'correct-deliveries')]
+        wide={(33,'tower-network-followup-2'),(7,'pedestal'),(46,'homework-note')}
         for aid,sid in scenes:
             geometry=[]
             for width,height in [(390,844),(820,1180),(1180,820)]:
                 p.set_viewport_size({'width':width,'height':height});self.open_scene(aid,sid);mobile.settle_layout(p)
                 self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'),(width,aid,sid))
-                self.assertAlmostEqual(p.locator('.adventure-challenge').bounding_box()['width'],358,delta=1)
+                card_w=p.locator('.adventure-challenge').bounding_box()['width']
+                if width==390 or (aid,sid) not in wide:
+                    self.assertAlmostEqual(card_w,358,delta=1)
+                elif width==820:
+                    self.assertGreater(card_w,430);self.assertLessEqual(card_w,581)
+                else:
+                    self.assertAlmostEqual(card_w,580,delta=1)
                 geometry.append(p.locator('#puzzleControls').evaluate('(n)=>({w:n.getBoundingClientRect().width,font:getComputedStyle(n).fontSize})'))
-            self.assertEqual(geometry[0],geometry[1]);self.assertEqual(geometry[0],geometry[2])
+            if (aid,sid) in wide:
+                self.assertEqual(geometry[0]['font'],geometry[1]['font']);self.assertEqual(geometry[0]['font'],geometry[2]['font'])
+                self.assertLess(geometry[0]['w'],geometry[1]['w']);self.assertLess(geometry[1]['w'],geometry[2]['w'])
+            else:
+                self.assertEqual(geometry[0],geometry[1]);self.assertEqual(geometry[0],geometry[2])

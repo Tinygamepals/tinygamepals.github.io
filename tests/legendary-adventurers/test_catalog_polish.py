@@ -47,8 +47,8 @@ class CatalogPolishUI(unittest.TestCase):
         p=self.page;self.open_scene(19,'rune-floor-followup-2')
         p.set_viewport_size({'width':390,'height':844});maze=p.locator('.maze').bounding_box();parent=p.locator('#puzzleControls').bounding_box()
         self.assertGreaterEqual(maze['width'],parent['width']-2);self.assertGreaterEqual(maze['width'],280);self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
-        p.set_viewport_size({'width':768,'height':1024});maze=p.locator('.maze').bounding_box()
-        self.assertAlmostEqual(maze['width'],324,delta=2);self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
+        p.set_viewport_size({'width':768,'height':1024});maze=p.locator('.maze').bounding_box();parent=p.locator('#puzzleControls').bounding_box()
+        self.assertGreater(maze['width'],380);self.assertLessEqual(maze['width'],parent['width']+1);self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
     def test_mirror_palette_stays_single_row_on_mobile(self):
         p=self.page;self.open_scene(20,'ghost-mirror')
         for width,height in [(375,812),(390,844)]:

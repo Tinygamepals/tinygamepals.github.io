@@ -224,8 +224,8 @@ test('Adventure 40 chapters verify latin grid, CATP->6193 cipher, unique 4-piece
  assert(!Esc.validate(cipher,'9631'));
 
  const frag=runtime(40,'rune-security-followup-2');
- assert.equal(frag.pieceSize,70);
- assert.equal(frag.frameSize,140);
+ assert.equal(frag.pieceSize,undefined);
+ assert.equal(frag.frameSize,undefined);
  const fragWins=[];
  for(const p of perms(['A','B','C','D'])){
   for(let t0=0;t0<4;t0++)for(let t1=0;t1<4;t1++)for(let t2=0;t2<4;t2++)for(let t3=0;t3<4;t3++){

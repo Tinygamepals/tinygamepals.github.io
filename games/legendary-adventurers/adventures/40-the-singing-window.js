@@ -138,8 +138,6 @@ const adventure={
      "columns": 2,
      "rows": 2,
      "tileSize": 6,
-     "pieceSize": 70,
-     "frameSize": 140,
      "allowedTurns": [
       0,
       1,

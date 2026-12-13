@@ -86,5 +86,6 @@ window.AdventureProgress={snapshot:()=>P.normalize(state),challenge:()=>local(),
 const layout=window.AdventureLayout.create({playScreen:$('playScreen'),notice:$('phoneRotationNotice'),onHome:()=>showHome(),onBlock:stopVoice,onOrientation:()=>window.AdventureSpeech.stop()});
 const puzzleUI=window.PuzzleUI.create({$,local,check,current,puzzle,isSolved,key,stopVoice,seed:()=>record().seed,refresh:refreshPuzzle,render:refreshPuzzle,feedback:say,captureActive:()=>{const mine=token;return()=>mine===token&&profiles.isCurrent()&&!$('playScreen').hidden;},schedule});
 if('scrollRestoration'in history)history.scrollRestoration='manual';
-route();cloud.start();
+cloudStatus(cloud.status());
+cloud.start();cloudStatus(cloud.status());route();
 })();

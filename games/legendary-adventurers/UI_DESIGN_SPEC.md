@@ -10,14 +10,14 @@ Simplicity is a product requirement.
 - One interaction pattern uses one shared implementation across engines. Same objects use matching card dimensions, typography, icon size, and spacing in reference and interactive views; selection must not change geometry.
 - Present each instruction, clue, or choice once. Use text when sufficient; add visuals only when they improve understanding or interaction. Compact ordered answers use one display, not unnecessary slots or simulations.
 - Shared action styling and placement: selection → answer display → Undo/Reset → Check answer. Maintain consistent board/palette alignment, stable inspection panels, and intentional spacing around movement controls.
-- Inspect resolved/generated puzzles and representative consumers on iPhone/iPad before publishing; preserve existing working UI and puzzle semantics.
+- Inspect resolved/generated puzzles and representative phone/tablet consumers in browser checks before publishing; preserve existing working UI and puzzle semantics.
 - Decorative illustrations can be simple emojis; remove misleading illustrations rather than making them unnecessarily elaborate.
 - Functional diagrams must accurately represent information needed to solve the puzzle.
 - Evaluate visual length using paragraph count, content density, and scrolling, not word count alone.
 
 ## Primary devices and testing priorities
 - **Primary targets:** iPhone portrait (`390×844`), iPad portrait (`820×1180`), and iPad landscape (`1180×820`), compact landscape (`1024×768`), plus desktop side-by-side (`1280px+`).
-- **Mandatory visual QA before publish:** Capture actual WebKit screenshots of modified UI states (`390×844` full set + representative iPad portrait/landscape) into gitignored `artifacts/adventurers-visual/` using the shared Playwright runtime, open and visually inspect every captured PNG before merge, fix defects and re-capture, and back key geometry contracts with automated computed-layout invariant tests (not pixel-diff goldens).
+- **Visual QA:** Use computed-layout and interaction invariants in CI for representative affected viewports. Capture and inspect screenshots when useful for a concrete visual issue; no mandatory screenshot collection, pixel-diff fixtures or manual review gate.
 - **Automated verification:** Prioritize Playwright WebKit core suites plus a Chromium smoke subset, alongside pure Node math/catalog tests. WebKit/Chromium emulation is not physical iPhone/iPad Safari verification.
 - **Developer preview:** Open `reference/ui-preview.html` locally to inspect representative shared components across iPhone, iPad, and desktop frames with isolated in-memory state (excluded from production builds by `scripts/build_adventurers.mjs`).
 
@@ -46,7 +46,7 @@ Simplicity is a product requirement.
 - Left-align `.grid-board` with `max-width: 252px` and nine equal square cells (`aspect-ratio: 1 / 1`).
 - Use one standard input border per cell (no nested boxes), centered digits, and direct numeric entry.
 - Clear stale incorrect feedback immediately on edit or reset.
-- Provide `Reset puzzle` (clears editable cells, preserves givens, persists cleared state) and full-width `Check answer` underneath. Accept every mathematically valid magic square.
+- Provide `Reset puzzle` (clears editable cells, preserves givens, clears in-memory state) and full-width `Check answer` underneath. Accept every mathematically valid magic square.
 
 ### 4. Jug and barrel instructions
 - Write capacities and goals in natural prose without parenthesized capacities (e.g., *"Jug A holds 5 liters, and jug B holds 3 liters. Your goal is to get exactly 4 liters in jug A."*), followed by the allowed operations and pouring stop rule.
@@ -73,7 +73,7 @@ Simplicity is a product requirement.
 - Share one word-card component across study and recall screens: natural content-based width, flexible wrapping, ≥ 44px height, `10px 14px` padding, `8px` gap, white card with neutral border and `8px` radius inside a light green container.
 - Sequence word recall: Explorer 3 words forward; Adventurer 4, Expert 6, Legendary 8. Preserve the authored forward/backward direction; study and retry are unlimited. Missing-object recall is distinct: Penguin keeps five familiar objects with one missing.
 - Number recall uses distinct values, in seeded shuffled order: Explorer 4 single digits (1–9); Adventurer 2 single + 4 double digits (10–49); Expert 3 single + 5 double; Legendary 8 double. `memory-rules.js` is authoritative for resolved puzzles and fixed variants. Keep existing turn-taking number-memory rules separate.
-- A changed list invalidates only its scene-local attempt/version. Keep recall layout, reveal/retry controls and earned credit.
+- A changed list does not invalidate earned credit. Unfinished attempts are memory-only; keep recall layout and reveal/retry controls.
 
 ### 9. Board and reasoning puzzles
 - Never display automatic running sums or computed deductions (e.g., `subset_sum` shows selected count and target, never the current sum).
@@ -99,20 +99,20 @@ Simplicity is a product requirement.
 - Use concise, accurate visual choice cards with consistent dimensions and full accessible descriptions when comparing visual attributes (e.g., illustrated worksheets), and keep countable diagrams (such as gears) free of redundant text labels (upright hub labels only, no tooth-count captions) while reusing lightweight post-answer animation.
 
 ## Catalog diversity and duplicate-prevention gate
-- Keep the active catalog at 30 adventures and 173 stars (including all 6 classics) without introducing archive catalogs, silent namespace exemptions, or adventure-ID-specific UI overrides.
+- Current approved baseline is 30 adventures and 173 stars (including all 6 classics); change counts only in approved content work without introducing archive catalogs, silent namespace exemptions, or adventure-ID-specific UI overrides.
 - Track per-family distinct adventure usage and reuse eligibility in `reference/CHALLENGE_BANK.md` (`< 3` distinct adventures preferred for reuse; `>= 3` capped from preferred new reuse; listening-dependent puzzles exclusive to ID 44).
 - Every shipped puzzle—including branching signal networks, switch-routing panels, current-constrained mazes, missing-object recall, triangle constraints, and exact-budget routes—must be implemented via reusable declarative schemas and shared engines/renderers.
-- Validate uniqueness across all 173 chapters in `scripts/audit_adventurer_diversity.cjs` by explicitly enumerating every fixed base plus all authored variants and sampling Explorer + Challenge modes across at least 13 deterministic seeds (`3 + 10`), separating **raw exact duplicates**, **normalized structural deduction duplicates**, and **non-fixed generator-pool collisions**. Zero unaddressed exact duplicates or generator-pool collisions are allowed; approved classic-preserved or domain-distinct close relatives (e.g., distinct jug capacities, separate clue mechanics) are documented in `approvedCloseRelatives`.
+- Validate uniqueness across all active chapters in `scripts/audit_adventurer_diversity.cjs` by explicitly enumerating every fixed base plus all authored variants and sampling Explorer + Challenge modes across at least 13 deterministic seeds (`3 + 10`), separating **raw exact duplicates**, **normalized structural deduction duplicates**, and **non-fixed generator-pool collisions**. Zero unaddressed exact duplicates or generator-pool collisions are allowed; approved classic-preserved or domain-distinct close relatives (e.g., distinct jug capacities, separate clue mechanics) are documented in `approvedCloseRelatives`.
 
 
 
 
 ### Family admin profiles
-- Entry is the quiet `Admin code` action inside collapsed home Help only. The four-digit client-side lock is a convenience, not authentication; no cloud sync or automatic imports.
+- Entry is the quiet `Admin code` action inside collapsed home Help only. The four-digit client-side lock is bypassable; remembered cloud credentials follow the family sync contract. No automatic imports.
 - Use the shared dialog, secondary-button and confirmation styles. Keep exact permanent names naturally wrapped. Color only `.profile-name.is-admin` dark gold; no additional avatar, crown, badge, label or account roster. Guest treatment remains unchanged.
 - Hide inactive associated accounts in the player picker. A verified association chooser labels locked slots neutrally without exposing saved progress; guest replacement requires confirmation and one local recovery record.
 - Only active admins see Import progress and Manual override. Guard handlers and pending async/confirmation callbacks as well as visibility. Keep guest export and ordinary self-reset.
-- Put admin `Reset all progress` at the bottom of Manual override, using the shared fresh-progress replacement primitive. It affects only the effective active account key and retains identity/association. Export/import is explicit browser-to-browser replacement, never synchronization.
+- Put admin `Reset all progress` at the bottom of Manual override, using the shared fresh-progress replacement primitive. It affects only the effective active account key and retains identity/association. Export/import is explicit backup/replacement, not routine synchronization; enabled shared replacements are cloud-first.
 
 ### Owner polish: references and controls
 - Ordinary buttons explicitly inherit `--ink`; unselected choices/tools are white. Selection uses `--adventure-selected` / `--adventure-selected-ink` (`#d5ebdf` / `#285b3d`) and the shared green border. Inspection checkmarks preserve visit history without tinting unselected evidence. Keep semantic board colors, admin gold, hints and success states.
@@ -123,7 +123,7 @@ Simplicity is a product requirement.
 - Bell exact-cover selections and room-count routes use shared declarative controls and pure validators. Validate complete selections/routes; do not show partial correctness or automatic totals. Route grids grow to the available panel width; direction labels stay unbroken.
 
 ### Optional family sync
-- Keep guest UI unchanged and cloud disabled by default. Admin Help reports local-only state when disabled. Enabled sync uses one compact status near the profile, plus Sync now and the last-success time in Help.
+- Keep guest UI unchanged with no sync status. Admin Help reports local-only state when disabled. Production is owner-authorized and enabled. Use Synced, Syncing…, Saved locally, and Sync failed · Retry; last success and Retry in Help. On failure show Copy error beside the status, briefly show Copied after clipboard success, and hide on success. Follow the redacted memory-only diagnostics contract in ../../docs/family-progress-sync.md.
 - Preserve gold admin names and the existing four-digit login. Never show tokens, provider error bodies, repository details or hidden puzzle data in the child interface.
 - Remote stars update without rebuilding or scrolling the active puzzle. Generation resets invalidate the old board. Destructive shared changes require online confirmation; offline play and export remain available.
 
@@ -136,7 +136,7 @@ Simplicity is a product requirement.
 - Arrangement boards use numbered destinations and stable source slots. Placed sources are unavailable; children can relocate, swap or remove placed pieces. Do not apply seat placement to ordinary sequence or memory recall.
 
 ## Universal gameplay presentation
-- One internal mobile puzzle presentation. Only the page is stacked or side-by-side; never split puzzle tools/reference/response into tablet workspaces. Renderers do not classify devices.
+- One internal puzzle presentation. The page is stacked or side-by-side and approved visual activities scale responsively; never split puzzle tools/reference/response into tablet workspaces. Renderers do not classify devices.
 - Canonical challenge border box: 358px (390px phone minus 16px outer insets); padding16px and mobile-equivalent16px typography on larger devices. Phones retain their available width. Tablet portrait story/default challenges center at 358px; navigation/header shell max 540px. Landscape tablet/desktop use a 40/60 page grid only when the gameplay shell is at least 760px wide, with story max 420px. Approved visual puzzle families on tablet/desktop (mazes and route grids, mirror relays, river crossings, balance scales, gear and bell simulations, battery arrays, plus responsive paper, image, overlay, and shape-fitting assemblies) expand `.adventure-challenge` up to `540px` stacked / `580px` landscape via container queries without separate tablet renderers; out-of-scope activities (including memory recall and visual investigations) remain at 358px.
 - Component responsiveness uses the named puzzle content container, intrinsic geometry and shared gameplay rem unit. No height budgets, auto-shrink, CSS zoom, nested vertical scrolling or device-specific puzzle templates. Ordinary page scrolling and necessary board-local horizontal scrolling remain available.
 - Phones block only gameplay in landscape with an accessible rotate/Home notice; mounted state, inputs and memory phase survive. Unknown desktops/narrow multitasking windows remain playable with stacked fallback. Never disable zoom.
@@ -148,7 +148,7 @@ Simplicity is a product requirement.
 - Preserve scroll position, caret/selection, board-local horizontal scroll, revealed hints and unrelated audio across puzzle updates via semantic control keys (`data-puzzle-focus`, `id`, `data-*`) and `puzzle-viewport.js`. Only genuine navigation focuses the new heading at the top.
 - Manage timers and animations within their relevant activities, check chapter ownership before mutating state, and cancel them on navigation/reset. Listen remains tap-to-restart, silent answers remain silent, and optional narration stays story-only.
 - The same physical object uses one visual unit in source and destination. Matching SVG coordinate scales, fixed capacity slots and non-shifting selected borders matter more than matching outer card padding. Abstract list controls, different projections and intentionally enlarged references are distinct cases.
-- Prioritize readable artwork and text: derive shared source/destination units from the available puzzle content width, including card padding, borders, gaps and board capacity. Do not impose fixed artwork caps or fixed palette column counts. Adapt columns to preserve readable objects; larger panels may use more columns. Reference sizes such as a roughly100px paper scrap/200px note board illustrate comfortable reading, not limits.
-- Note assembly uses one `--fragment-unit`: each120-unit source crop matches a120-unit destination square. Scale the entire frame proportionally. Placed sources reserve their slots and selected borders never resize objects. Crop art, rotations, decoys and validation remain unchanged.
+- Prioritize readable artwork and text: derive shared source/destination units from the available puzzle content width, including card padding, borders, gaps and board capacity. Do not impose fixed artwork caps or fixed palette column counts. Adapt columns to preserve readable objects; larger panels may use more columns. Reference sizes such as a roughly 100px paper scrap/200px note board illustrate comfortable reading, not limits.
+- Note assembly uses one `--fragment-unit`: each 120-unit source crop matches a120-unit destination square. Scale the entire frame proportionally. Placed sources reserve their slots and selected borders never resize objects. Crop art, rotations, decoys and validation remain unchanged.
 - Image fragments and overlays share their SVG coordinate scale with the frame. Fitting previews and working cells share both square dimensions and gaps; derive both from one unit and account for SVG stroke extents. Do not scale source previews independently. Keep touch targets practical; when equal-scale pieces cannot fit together readably, use a single scrollable palette row beside the working area rather than stacking many oversized cards. Allow board-local horizontal scrolling where the geometry requires it. Parcel and seat artwork use shared icon sizes on both sides.
 - Clear stale failed-attempt feedback when the relevant answer changes. Retain it during unrelated inspection, tool selection or view changes. Editing or undoing an answer must not interrupt an unrelated active preview; update affected controls in place. Reset/navigation retain their intentional animation-cancellation behavior.

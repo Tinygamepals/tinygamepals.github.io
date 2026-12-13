@@ -5,6 +5,7 @@ Read the applicable authoritative documents before planning or editing:
 - [Root AGENTS.md](../../AGENTS.md): mandatory repository entry point and scope boundary.
 - This file (`AGENTS.md`): engineering, execution, testing, deployment and reporting rules.
 - [PRODUCT_GUIDANCE.md](PRODUCT_GUIDANCE.md): adventure design, enjoyment, puzzle quality and product QA.
+- [ADVENTURE_EVALUATION_RUBRIC.md](ADVENTURE_EVALUATION_RUBRIC.md): original weighted, child-centered adventure evaluation rubric (for design and product audits).
 - [ARCHITECTURE.md](ARCHITECTURE.md): code structure, rendering tiers, state lifetime and compatibility.
 - [UI_DESIGN_SPEC.md](UI_DESIGN_SPEC.md): UI components, sizing, selection and interaction contracts.
 - [Family progress sync](../../docs/family-progress-sync.md): sync behavior, authentication, recovery and diagnostics (when touching progress or sync).

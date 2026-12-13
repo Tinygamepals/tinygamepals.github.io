@@ -14,23 +14,21 @@ function crossing(p,box,api,s,apply){
   const bank=el('section',undefined,'crossing-bank'+(side===s.side?' is-active-side':''));
   const head=el('div',undefined,'crossing-bank-head');
   head.append(el('h3',bankNames[side]));
-  {
-   const cartSlot=el('span',side===s.side?vehicleIcon:'','crossing-side-vehicle');
-   if(side===s.side){cartSlot.setAttribute('role','img');cartSlot.setAttribute('aria-label',vLabel+' is here'+(p.operator?' with '+p.operator.label:''));}
-   else cartSlot.setAttribute('aria-hidden','true');
-   head.append(cartSlot);
-  }
+  const vehicleSlot=el('span',side===s.side?vehicleIcon:'','crossing-side-vehicle');
+  if(side===s.side){vehicleSlot.setAttribute('role','img');vehicleSlot.setAttribute('aria-label',vLabel+' is here'+(p.operator?' with '+p.operator.label:''));}
+  else vehicleSlot.setAttribute('aria-hidden','true');
+  head.append(vehicleSlot);
   bank.append(head);
   const list=el('div',undefined,'crossing-bank-list');
   const here=p.items.filter((_,i)=>s.banks[i]===side);
   if(!here.length)list.append(el('p','Empty','crossing-empty'));
   for(const item of here){
-   const b=button('',()=>apply({kind:'select',id:item.id}),'secondary crossing-passenger');
+   const b=button('',()=>{if(api.solved)return;const before=api.local().planning,next=P.reduce(p,before,{kind:'select',id:item.id});api.local().planning=next;if(JSON.stringify(before.selected)!==JSON.stringify(next.selected))api.feedback('');for(const passenger of banks.querySelectorAll('[data-passenger]'))passenger.setAttribute('aria-pressed',String(next.selected.includes(passenger.dataset.passenger)));},'secondary crossing-passenger');
    b.disabled=side!==s.side;b.dataset.passenger=item.id;b.setAttribute('aria-pressed',String(s.selected.includes(item.id)));
    const wText=p.maxWeight!==undefined?(unit?`${item.weight} ${unit}`:`${item.weight} points`):'';
    b.setAttribute('aria-label',item.label+(wText?', '+wText:'')+', '+bankNames[side].toLowerCase());
    b.append(el('span',item.icon||'👻','passenger-icon'));
-   {const meta=el('span',undefined,'passenger-meta');meta.append(el('span',item.label,'passenger-name'),...(wText?[el('span',wText,'passenger-weight')]:[]));b.append(meta);}
+   const meta=el('span',undefined,'passenger-meta');meta.append(el('span',item.label,'passenger-name'),...(wText?[el('span',wText,'passenger-weight')]:[]));b.append(meta);
    list.append(b);
   }
   bank.append(list);

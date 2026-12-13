@@ -12,21 +12,41 @@ function validate(p,cells){
  if(!validDefinition(p)||!Array.isArray(cells)||cells.length!==p.width*p.height||cells.some(id=>!p.pieces.some(piece=>piece.id===id)))return false;
  return p.pieces.every(piece=>{const placed=cells.flatMap((id,i)=>id===piece.id?[[i%p.width,Math.floor(i/p.width)]]:[]);return placed.length===piece.shape.length&&variants(piece.shape).some(shape=>same(shape,normalize(placed)));});
 }
-function make(seed,legendary=false){
- const rng=random(seed),width=legendary?6:5,height=legendary?5:4,area=legendary?5:4,count=legendary?6:5;
- for(let attempt=0;attempt<64;attempt++){
+// Universal tile-fitting difficulty contract (width × height; piece sizes):
+// Explorer 3×2: [1,2,3], with one square, domino and L triomino.
+// Adventurer 4×3: four triominoes, including both straight and L shapes.
+// Expert 4×4: four tetrominoes, at least three rotationally distinct shapes.
+// Legendary 5×4: five tetrominoes, at least four rotationally distinct shapes.
+// All pieces must fit exactly; rotation is allowed, flipping is not. Accept every valid cover.
+// UI template: The Lantern Towers / The landing-pad seal (shared tile-fit renderer in variety-ui.js).
+// Keep palette and board at one square scale, with counters, Rotate, Erase, Undo, Reset and explicit Check.
+// Partition is a separate mechanic and is not governed by this contract.
+const levels=[
+ {width:3,height:2,sizes:[1,2,3],minShapes:3,fallback:[2,5,4,1,0,3]},
+ {width:4,height:3,sizes:[3,3,3,3],minShapes:2,fallback:[8,4,0,1,2,3,7,11,10,6,5,9]},
+ {width:4,height:4,sizes:[4,4,4,4],minShapes:3,fallback:[10,11,15,14,13,12,8,4,0,1,2,3,7,6,5,9]},
+ {width:5,height:4,sizes:[4,4,4,4,4],minShapes:4,fallback:[4,9,14,19,18,13,8,3,2,1,0,5,10,15,16,17,12,11,6,7]}
+];
+function make(seed,level=2){
+ const spec=levels[level];if(!spec)throw Error('Unknown tile-fitting difficulty');
+ const rng=random(seed),{width,height,sizes,minShapes,fallback}=spec,count=sizes.length;
+ for(let attempt=0;attempt<=64;attempt++){
   let path=[];for(let y=0;y<height;y++)for(let k=0;k<width;k++)path.push(y*width+(y%2?width-1-k:k));
   for(let step=0;step<160;step++){
    const first=rng()<.5,end=first?path[0]:path.at(-1),near=path.flatMap((cell,i)=>Math.abs(cell%width-end%width)+Math.abs(Math.floor(cell/width)-Math.floor(end/width))===1&&i!==(first?1:path.length-2)?[i]:[]);
    if(!near.length)continue;const j=near[Math.floor(rng()*near.length)];path=first?[...path.slice(0,j).reverse(),...path.slice(j)]:[...path.slice(0,j+1),...path.slice(j+1).reverse()];
   }
+  // A prevalidated path guarantees a legal fallback if random shape diversity is not reached.
+  if(attempt===64)path=[...fallback];
   const ids=shuffle('ABCDEFGH'.slice(0,count).split(''),rng),witness=Array(width*height).fill(''),pieces=[];
-  for(let i=0;i<count;i++){const cells=path.slice(i*area,(i+1)*area),shape=normalize(cells.map(n=>[n%width,Math.floor(n/width)]));for(const cell of cells)witness[cell]=ids[i];pieces.push({id:ids[i],shape:turn(shape,Math.floor(rng()*4))});}
-  const families=new Set(pieces.map(piece=>variants(piece.shape).map(s=>JSON.stringify(s)).sort()[0]));if(families.size<(legendary?4:3))continue;
+  let offset=0;
+  for(let i=0;i<count;i++){const cells=path.slice(offset,offset+sizes[i]),shape=normalize(cells.map(n=>[n%width,Math.floor(n/width)]));offset+=sizes[i];for(const cell of cells)witness[cell]=ids[i];pieces.push({id:ids[i],shape:turn(shape,Math.floor(rng()*4))});}
+  const families=new Set(pieces.map(piece=>variants(piece.shape).map(s=>JSON.stringify(s)).sort()[0]));if(families.size<minShapes)continue;
+  if(level===0){const tri=pieces.find(piece=>piece.shape.length===3).shape;if(new Set(tri.map(q=>q[0])).size===1||new Set(tri.map(q=>q[1])).size===1)continue;}
   const p={type:'tile-fit',width,height,pieces:pieces.sort((a,b)=>a.id.localeCompare(b.id)),prompt:'Choose a piece, then tap the floor squares it should cover. Fit all '+count+' pieces with no gaps or overlaps. You may turn pieces, but not flip them over.'};
   if(validate(p,witness))return p;
  }
- throw Error('No validated large tiling was generated.');
+ throw Error('No validated tier-appropriate tiling was generated.');
 }
 // Bounded exact-cover search for verification. Gameplay checks shapes directly.
 function solve(p,{limit=2,maxNodes=50000}={}){

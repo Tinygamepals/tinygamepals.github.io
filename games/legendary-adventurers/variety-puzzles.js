@@ -58,7 +58,7 @@ function makeBooks(seed){
 function generate(base,config,seed){const id=config.namespace,tier=config.level,key=String(seed)+'|'+id+'|variety-v1',kind=config.kind;let p;
  if(kind==='random-balance'){const pose=['flamingo','airplane','star'][Math.floor(random(key)()*3)];p={type:'balance-pose',pose,...balanceInstructions[pose],story:'The creatures welcome you with their wonderfully wobbly balancing parade.',prompt:'Join their parade: copy the illustrated pose for 10 seconds. Choose standing or seated, and use a steady chair for support if you like. Wobbling is fine—try again for free.'};}
  else if(kind==='books')return makeBooks(key);
- else if(kind==='tiles')p={...T.make(key,tier===3),story:'Fit the patterned floor plates to unlock the next part of the adventure.'};
+ else if(kind==='tiles')p={...T.make(key,tier),story:'Fit the patterned floor plates to unlock the next part of the adventure.'};
  else if(kind==='layers')p=L.make(key,...config.args);
  else if(kind==='view')p=B.make(key,config.side,tier===3);
  else if(kind==='word')p=W.make(key);

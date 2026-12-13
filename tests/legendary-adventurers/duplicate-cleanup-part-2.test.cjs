@@ -8,7 +8,7 @@ const runtime=(id,sid,mode='explorer',seed='pr3-audit')=>{
 
 test('PR 3 preserves 30 adventures, 173 chapters, all 6 classics, and zero catalog/generator-pool duplicates',()=>{
  assert.equal(C.visibleCampaigns.length,30);
- assert.equal(C.visibleCampaigns.reduce((n,c)=>n+c.scenes.length,0),173);
+ assert.equal(C.visibleCampaigns.reduce((n,c)=>n+c.scenes.length,0),177);
  for(const cid of [1,3,5,6,7,8])assert(C.visibleCampaigns.some(c=>c.id===cid));
  const fixedPairs=[
   [33,'tower-network-followup-1','rotation'],

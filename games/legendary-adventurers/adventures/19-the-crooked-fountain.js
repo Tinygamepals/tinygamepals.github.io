@@ -1,13 +1,14 @@
 (function(root){'use strict';
 const adventure={
   "id": 19,
+  "version": 2,
   "title": "The Crooked Fountain",
-  "subtitle": "Rescue a wizard’s runaway toothbrush.",
+  "subtitle": "Rescue a runaway toothbrush from a very silly fountain.",
   "icon": "🧩",
   "color": "#497c78",
   "rating": "Explorer",
   "guide": "Professor Pickles",
-  "ending": "The rune fountain flows again. Pickles retrieves his toothbrush and crowns your team Keepers of the Crooked Fountain.",
+  "ending": "Pickles smiles. The toothbrush is perfectly clean. A tiny bubble lands on his nose and pops. “Next time, I’m bringing a spare.”",
   "scenes": [
    {
     "id": "rune-floor",
@@ -67,72 +68,27 @@ const adventure={
    },
    {
     "id": "rune-floor-followup-1",
-    "title": "Five Magical Statues",
-    "story": "Five statues block the fountain’s secret canal. Each stands on the wrong pedestal.\n\n“Even the clouds are getting their feet wet!” grumbles Pickles.",
-    "after": "The statues lift their stone feet. A hidden canal opens beneath them, and something bristly splashes inside.",
+    "title": "The Toothbrush Pump",
+    "story": "Pickles spots his toothbrush spinning inside the fountain’s pump. Two gears control the release mechanism. “My toothbrush is not a propeller!”",
+    "after": "The pump releases the toothbrush, but the fountain sneezes a giant bubble and sends it flying into a tangled water pipe system.",
+    "hints": [
+     "Count the teeth on both meshed gears and compare how many teeth meet each turn.",
+     "Touching gears always turn in opposite directions. Try turning Gear A once with the preview and watch the reference dots."
+    ],
     "puzzle": {
-     "type": "small-assignment",
+     "type": "gear-train",
      "fixed": true,
-     "activityVersion": 1,
-     "layout": "slots",
-     "pieces": [
-      {
-       "id": "moon",
-       "label": "Moon",
-       "icon": "🌙"
-      },
-      {
-       "id": "sun",
-       "label": "Sun",
-       "icon": "☀️"
-      },
-      {
-       "id": "leaf",
-       "label": "Leaf",
-       "icon": "🍃"
-      },
-      {
-       "id": "star",
-       "label": "Star",
-       "icon": "⭐"
-      },
-      {
-       "id": "cloud",
-       "label": "Cloud",
-       "icon": "☁️"
-      }
+     "gears": [
+      { "id": "A", "label": "Gear A", "teeth": 4 },
+      { "id": "B", "label": "Gear B", "teeth": 8 }
      ],
-     "spaces": [
-      "1",
-      "2",
-      "3",
-      "4",
-      "5"
-     ],
-     "answer": [
-      "sun",
-      "moon",
-      "star",
-      "cloud",
-      "leaf"
-     ],
-     "prompt": "Use all the clues to arrange the pieces.",
-     "factClues": [
-      "Star is in the middle.",
-      "Cloud is exactly two positions to the right of Moon.",
-      "Leaf is immediately to the right of Cloud.",
-      "Sun is somewhere to the left of Moon."
-     ],
-     "activityHints": [
-      "Start with a clue that fixes an exact place.",
-      "Consider the pieces whose positions are linked.",
-      "Check every clue against your complete arrangement."
-     ],
-     "spaceLayout": "row",
-     "paletteHeading": "Statues",
-     "paletteLabel": "Choose a statue",
-     "spacesHeading": "Pedestals, left to right",
-     "placementTarget": "a pedestal"
+     "driverIndex": 0,
+     "targetIndex": 1,
+     "driverTurns": 2,
+     "driverDirection": "clockwise",
+     "prompt": "Count the teeth on A and B. Gear A turns clockwise two times. Predict how many turns B makes and its direction.",
+     "countTeeth": true,
+     "preview": true
     },
     "generator": {
      "fixed": true
@@ -141,65 +97,45 @@ const adventure={
    },
    {
     "id": "rune-floor-followup-2",
-    "title": "The toothbrush canal",
-    "story": "The rune fountain’s canal has swift water currents. Guide the floating toothbrush along the canal to Professor Pickles.",
-    "after": "The rune fountain flows again. Pickles retrieves his toothbrush and crowns your team Keepers of the Crooked Fountain.",
+    "title": "The Fountain That Sneezed",
+    "story": "Three tanks feed the fountain. When their water arrives together, the fountain will stop sneezing and the toothbrush will float safely back to Pickles.",
+    "after": "All three streams arrive together. The fountain stops sneezing, and the toothbrush sails into Pickles’ hand.",
     "puzzle": {
-     "type": "maze",
+     "type": "water-sync",
      "fixed": true,
-     "prompt": "Guide the toothbrush to Pickles. On an arrow tile, your next move must follow the current.",
-     "width": 5,
-     "height": 5,
-     "start": [
-      0,
-      0
+     "prompt": "Water travels one marked section every beat. Choose when to open each tank so that all three streams arrive together.",
+     "pipes": [
+      {
+       "id": "A",
+       "path": [
+        [0, 1], [0, 2], [1, 2], [1, 3], [2, 3], [2, 4], [3, 4]
+       ]
+      },
+      {
+       "id": "B",
+       "path": [
+        [3, 0], [3, 1], [3, 2], [3, 3], [3, 4]
+       ]
+      },
+      {
+       "id": "C",
+       "path": [
+        [5, 4], [4, 4], [3, 4]
+       ]
+      }
      ],
-     "end": [
-      4,
-      4
-     ],
-     "walls": [
-      [
-       2,
-       0
-      ],
-      [
-       2,
-       1
-      ],
-      [
-       0,
-       3
-      ],
-      [
-       1,
-       3
-      ],
-      [
-       2,
-       3
-      ],
-      [
-       3,
-       4
-      ]
-     ],
-     "currents": {
-      "1,0": "down",
-      "1,1": "up",
-      "2,2": "right",
-      "3,2": "down",
-      "3,3": "right"
-     },
-     "actor": "🪥",
-     "goalIcon": "🐉",
-     "boardAria": "Canal map",
-     "blockedMessage": "A canal wall or edge blocks that move. Try another direction.",
+     "releaseRange": [1, 6],
      "activityHints": [
-      "Watch out for the two arrows near the top that loop back and forth—try heading down first.",
-      "Cross through the lower open water to the middle, then follow the currents toward Pickles."
-     ]
+      "Count how many marked sections water travels through from each tank to the fountain.",
+      "A longer pipe needs its tank opened earlier so the shorter pipes catch up at the same beat."
+     ],
+     "engineLabel": "Fountain",
+     "engineIcon": "⛲"
     },
+    "hints": [
+     "Count how many marked sections water travels through from each tank to the fountain.",
+     "A longer pipe needs its tank opened earlier so the shorter pipes catch up at the same beat."
+    ],
     "generator": {
      "fixed": true
     },

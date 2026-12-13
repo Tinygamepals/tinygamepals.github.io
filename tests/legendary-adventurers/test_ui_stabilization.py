@@ -337,7 +337,7 @@ class UIStabilizationTests(unittest.TestCase):
             self.assertAlmostEqual(info['qToCh'], 8.0, delta=2.0)
 
         # 6. Direction pad centered max-width <= 250px with ~24px visible vertical separation
-        self.open_scene(19, 'rune-floor-followup-2')
+        self.open_scene(10, 'seeds')
         dir_info = p.evaluate(
             """() => {
                 const d = document.querySelector('.directions');

@@ -1,63 +1,32 @@
 (function(root){'use strict';
 const adventure={
   "id": 11,
-  "title": "The Penguin Post Office",
-  "subtitle": "Deliver snow mail and rescue a seal.",
+  "version": 2,
+  "title": "The Runaway Penguin Sled",
+  "subtitle": "Catch a runaway parcel sled before the snow café opens.",
   "icon": "🐧",
   "color": "#347c94",
   "rating": "Explorer",
   "guide": "Pip the penguin postmaster",
-  "ending": "The seal family is together again. Pip opens a cozy snow café, where every explorer gets a pretend mug of warm cocoa.",
+  "ending": "The seal family opens the parcel. Inside is a tiny snowplow for clearing their front step. Pip puts a sign on his sled: “NO MORE MAGNETS, PLEASE!”",
   "scenes": [
    {
     "id": "stamps",
-    "title": "The slippery stamp desk",
-    "story": "Pip needs a different postage design for each envelope before the sled departs.",
+    "title": "The Secret Parcel",
+    "story": "Pip’s delivery sled starts pulling sideways toward a giant metal snowplow. Someone has hidden a powerful magnet inside one of six identical parcels. Find the heavier parcel before the sled takes off again!",
     "puzzle": {
-     "type": "number",
+     "type": "escape-balance",
      "fixed": true,
-     "prompt": "Each envelope gets one red stamp and one blue stamp. The Star stamp cannot be paired with the Fish stamp. How many different valid pairs are possible?",
-     "visualGroups": [
-      {
-       "heading": "Red stamps",
-       "tone": "red",
-       "items": [
-        {
-         "icon": "⭐",
-         "label": "Star"
-        },
-        {
-         "icon": "❤️",
-         "label": "Heart"
-        },
-        {
-         "icon": "🌙",
-         "label": "Moon"
-        }
-       ]
-      },
-      {
-       "heading": "Blue stamps",
-       "tone": "blue",
-       "items": [
-        {
-         "icon": "🐟",
-         "label": "Fish"
-        },
-        {
-         "icon": "🔔",
-         "label": "Bell"
-        }
-       ]
-      }
-     ],
-     "answer": 5,
+     "boxes": 6,
+     "heavy": 4,
+     "maxWeighings": 2,
+     "prompt": "Exactly one of these six parcels is heavier. Use the balance scale (at most two weighings) to prove which one it is. Then enter its parcel number.",
      "activityHints": [
-      "Count the valid blue stamp partners for each red stamp.",
-      "Star can only pair with Bell, while Heart and Moon can each pair with either blue stamp."
+      "Weigh equal groups first, keeping some parcels off the scale—balanced pans rule out everything on the scale.",
+      "Compare two parcels against two parcels first, then weigh one against one from the heavier pair."
      ]
     },
-    "after": "The letters have all the stamp designs they need.",
+    "after": "Pip removes the magnet. The sled shoots forward down the hill, dropping supplies as it goes.",
     "generator": {
      "fixed": true
     },
@@ -108,40 +77,60 @@ const adventure={
    },
    {
     "id": "cocoa",
-    "title": "Warm cocoa for everyone",
-    "story": "A seal family poured three mugs of warm cocoa, but the marshmallows are uneven. Equalize the mugs by moving marshmallows from the fullest mug to the emptiest mug.",
+    "title": "The Sled Junction",
+    "story": "Pip catches up with two parcel sleds racing toward different stations. One is red, one is blue. Their tracks split at three switches. Send both sleds to their matching stations before they disappear into the snow.",
     "puzzle": {
-     "type": "number",
+     "type": "railway-switches",
      "fixed": true,
-     "prompt": "Move marshmallows only from the fullest mug to the emptiest mug until all three mugs have equal amounts. How many marshmallows must you move?",
-     "visualCardsAria": "Three cocoa mugs with marshmallow counts",
-     "visualCards": [
+     "vehicleLabel": "sled",
+     "prompt": "Set the switches so both sleds reach their own station.",
+     "switches": [
       {
-       "icon": "☕",
-       "label": "Mug 1",
-       "value": "2",
-       "detail": "marshmallows"
+       "id": "S1",
+       "states": ["left", "right"],
+       "routes": {
+        "left": "siding",
+        "right": "S3.upper"
+       }
       },
       {
-       "icon": "☕",
-       "label": "Mug 2",
-       "value": "5",
-       "detail": "marshmallows"
+       "id": "S2",
+       "states": ["left", "right"],
+       "routes": {
+        "left": "S3.lower",
+        "right": "siding"
+       }
       },
       {
-       "icon": "☕",
-       "label": "Mug 3",
-       "value": "8",
-       "detail": "marshmallows"
+       "id": "S3",
+       "states": ["straight", "crossed"],
+       "routes": {
+        "straight": {
+         "upper": "Blue Station",
+         "lower": "Red Station"
+        },
+        "crossed": {
+         "upper": "Red Station",
+         "lower": "Blue Station"
+        }
+       }
       }
      ],
-     "answer": 3,
+     "trains": [
+      { "id": "Red", "start": "S1", "station": "Red Station" },
+      { "id": "Blue", "start": "S2", "station": "Blue Station" }
+     ],
+     "initial": {
+      "S1": "left",
+      "S2": "right",
+      "S3": "straight"
+     },
      "activityHints": [
-      "The middle mug already has the right amount.",
-      "Count how many marshmallows must move from the mug with 8 to the mug with 2 so both reach 5."
+      "Turn S1 and S2 away from their sidings toward S3 first.",
+      "Notice S3 straight sends the upper track to Blue Station and lower track to Red Station, so check whether S3 needs to cross."
      ]
     },
-    "after": "Every mug holds five marshmallows, and the helpers are warm and ready to go.",
+    "after": "Both sleds reach the correct stations, and Pip gathers the parcels. Now the loaded sled is leaning dangerously to one side.",
     "generator": {
      "fixed": true
     },
@@ -156,42 +145,12 @@ const adventure={
      "fixed": true,
      "prompt": "Put exactly three parcels on each side of the sled. Both sides must have the same total weight.",
      "items": [
-      {
-       "id": "parcel-1",
-       "label": "1 points",
-       "icon": "📦",
-       "weight": 1
-      },
-      {
-       "id": "parcel-2",
-       "label": "2 points",
-       "icon": "📦",
-       "weight": 2
-      },
-      {
-       "id": "parcel-3",
-       "label": "3 points",
-       "icon": "📦",
-       "weight": 3
-      },
-      {
-       "id": "parcel-4",
-       "label": "4 points",
-       "icon": "📦",
-       "weight": 4
-      },
-      {
-       "id": "parcel-5",
-       "label": "5 points",
-       "icon": "📦",
-       "weight": 5
-      },
-      {
-       "id": "parcel-7",
-       "label": "7 points",
-       "icon": "📦",
-       "weight": 7
-      }
+      { "id": "parcel-1", "label": "1 points", "icon": "📦", "weight": 1 },
+      { "id": "parcel-2", "label": "2 points", "icon": "📦", "weight": 2 },
+      { "id": "parcel-3", "label": "3 points", "icon": "📦", "weight": 3 },
+      { "id": "parcel-4", "label": "4 points", "icon": "📦", "weight": 4 },
+      { "id": "parcel-5", "label": "5 points", "icon": "📦", "weight": 5 },
+      { "id": "parcel-7", "label": "7 points", "icon": "📦", "weight": 7 }
      ],
      "slotsPerSide": 3,
      "activityHints": [
@@ -212,59 +171,21 @@ const adventure={
    },
    {
     "id": "welcome",
-    "title": "The Last Delivery",
-    "story": "Pip reaches the delivery station with one final parcel. The seal family needs it before their snow café opens.",
+    "title": "The Broken Ice Bridge",
+    "story": "The snow café is just across a frozen stream. The bridge has broken into numbered ice blocks. Pip needs to connect them into the longest possible safe bridge.",
     "puzzle": {
-     "type": "timetable",
-     "fixed": true,
-     "prompt": "Which sled should Pip take?",
-     "readyAt": 600,
-     "deadline": 630,
-     "columns": [
-      {
-       "key": "label",
-       "label": "Sled"
-      },
-      {
-       "key": "departure",
-       "label": "Departure"
-      },
-      {
-       "key": "arrival",
-       "label": "Arrival"
-      }
-     ],
-     "rows": [
-      {
-       "id": "A",
-       "label": "A",
-       "departure": 595,
-       "arrival": 615
-      },
-      {
-       "id": "B",
-       "label": "B",
-       "departure": 605,
-       "arrival": 625
-      },
-      {
-       "id": "C",
-       "label": "C",
-       "departure": 610,
-       "arrival": 635
-      }
-     ],
-     "factClues": [
-      "Pip reaches the station at 10:00 AM.",
-      "The parcel must arrive before 10:30 AM."
-     ],
-     "activityHints": [
-      "Pip cannot catch a sled that has already left.",
-      "Compare the arrival times with the café’s opening time.",
-      "The chosen sled must fit both time requirements."
-     ]
+     "type": "reasoning",
+     "roomID": "ice-bridge-chain"
     },
-    "after": "The final parcel arrives before the café opens. The seal family waves Pip inside, where cocoa is already waiting.",
+    "widgetCopy": {
+     "startLabel": "Start",
+     "endLabel": "Café"
+    },
+    "hints": [
+     "Start with a 2 on the left and remember each ice block can be turned around.",
+     "Try building the longer 4-block route ending at 6 instead of taking the shorter two-block path."
+    ],
+    "after": "The sled crosses the bridge and reaches the café with the last parcel just in time.",
     "generator": {
      "fixed": true
     },

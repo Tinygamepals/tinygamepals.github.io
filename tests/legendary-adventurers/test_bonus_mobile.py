@@ -9,7 +9,7 @@ from browser_runtime import BrowserRuntime
 
 ROOT = Path(__file__).resolve().parents[2]
 PLANS=json.loads((ROOT/'tests/legendary-adventurers/solution-actions.json').read_text())
-ACTIONS = {'rune-floor':['cell-0'], 'ghost-mirror':['tool-A','cell-0'], 'lava-crossing':['down'], 'robot-rescue':['left'], 'carpet-clues':['pick-leaf'], 'sky-castle':['cell-0'], 'goblin-market':['trade-0'], 'dragon-scale':['plus'], 'carnival-parade':['pick-Cat'], 'color-cauldron':['tool-blue','cell-0'], 'star-chart':['cell-0'], 'clock-portal':['time-60'], 'frost-fold':['cell-0'], 'ghost-swap':['pick-Bat'], 'tower-network':['node-0'], 'stone-bridge':['stone-0'], 'patrol-clock':['station-B'], 'temple-blocks':['cube-plus'], 'creature-gates':['creature-0'], 'dragon-trade':['trade-0'], 'crystal-reactor':['crystal-0'], 'rune-security':['cell-1'], 'map-forgery':['map-A'], 'kingdom-split':['cell-0'], 'backward-robot':['left'], 'mouse-conveyor':['station-D'], 'moon-maps':['map-A'], 'moth-garden':['node-0'], 'frozen-postal-map':['cell-5'], 'bridge-support':['cube-plus'], 'garden-partition':['cell-0']}
+ACTIONS = {'rune-floor':['cell-0'], 'ghost-mirror':['tool-A','cell-0'], 'lava-crossing':['down'], 'robot-rescue':['left'], 'carpet-clues':['pick-leaf'], 'sky-castle':['cell-0'], 'goblin-market':['trade-0'], 'dragon-scale':['plus'], 'carnival-parade':['pick-Cat'], 'color-cauldron':['tool-blue','cell-0'], 'star-chart':['cell-0'], 'clock-portal':['time-60'], 'frost-fold':['cell-0'], 'ghost-swap':['pick-Bat'], 'tower-network':['node-0'], 'stone-bridge':['stone-0'], 'patrol-clock':['station-B'], 'temple-blocks':['cube-plus'], 'creature-gates':['creature-0'], 'dragon-trade':['trade-0'], 'crystal-reactor':['crystal-0'], 'rune-security':['cell-1'], 'map-forgery':['map-A'], 'kingdom-split':['cell-0'], 'backward-robot':['left'], 'mouse-conveyor':['station-D'], 'moon-maps':['map-A'], 'moth-garden':['node-0'], 'frozen-postal-map':['cell-5'], 'bridge-support':['cube-plus'], 'garden-partition':['cell-0'], 'moon-seed-shop':['trade-0'], 'airship-platform-supports':['cube-plus'], 'airship-landing-sign':['station-B'], 'lighthouse-mirror':['tool-D','cell-0'], 'lighthouse-storage-chart':['cell-5'], 'dream-character-seats':['seat-tool-Fox','seat-0'], 'moon-boot-fold':['cell-0'], 'moon-cargo-records':['map-D'], 'moon-boot-robot':['left'], 'ice-bridge-chain':['stone-0']}
 
 def settle_layout(page):
     page.evaluate('()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)))')
@@ -285,7 +285,7 @@ class BonusMobileTests(unittest.TestCase):
 
     def test_memory_timer_cancels_on_navigation(self):
         p=self.page
-        self.open_scene(9,'cargo');p.get_by_role('button',name='Hide and recall',exact=True).tap();p.locator('.sequence-pad button').first.tap();p.get_by_role('button',name='Show numbers again',exact=True).tap();expect(p.locator('.card-answer')).to_have_count(0);self.assertEqual(p.evaluate("()=>{return AdventureProgress.challenge().cardTokens}"),[])
+        self.open_scene(20,'ghost-swap-followup-1');p.get_by_role('button',name='Hide and recall',exact=True).tap();p.locator('.sequence-pad button').first.tap();p.get_by_role('button',name='Show numbers again',exact=True).tap();expect(p.locator('.card-answer')).to_have_count(0);self.assertEqual(p.evaluate("()=>{return AdventureProgress.challenge().cardTokens}"),[])
 
     def test_profile_resume_reset_isolation(self):
         p=self.page;self.open_scene(1,'pattern');p.locator('#answer').fill('999');p.reload();expect(p.locator('#answer')).to_have_value('')

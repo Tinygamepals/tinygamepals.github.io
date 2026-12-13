@@ -1,142 +1,71 @@
 (function(root){'use strict';
 const adventure={
   "id": 9,
-  "title": "The Moonbase Mail Run",
-  "subtitle": "Deliver special letters on the moon.",
+  "version": 2,
+  "title": "The Moon Boot Mystery",
+  "subtitle": "Find a missing moon boot before the rocket leaves.",
   "icon": "🚀",
   "color": "#426e9d",
   "rating": "Explorer",
   "guide": "Nia the astronaut mouse",
-  "ending": "Every moon letter reaches its home. The robot opens its friend’s reply: “Found Nia’s moon boot! We’re using it as a flowerpot. The moon daisies love it.”\n\nNia looks down at her sock. “Could they post it back before lunch?”",
+  "ending": "The robot hands the explorer a note: “NEXT TIME, PLEASE LABEL BOTH BOOTS.” The explorer looks down. One boot is on backward.",
   "scenes": [
    {
     "id": "mailbags",
-    "title": "A rocket full of letters",
-    "story": "Nia floats past wearing one enormous moon boot. “The other boot is delivering itself!” Help sort the mail.",
+    "title": "The Punched Space Map",
+    "story": "A moon explorer discovers that one boot is missing. A robot has punched a hole through a folded map showing where to search.",
+    "after": "The map leads to the cargo room, where four robots disagree about what they packed.",
     "puzzle": {
-     "type": "number",
-     "prompt": "There are 4 mailbags with 6 letters each. How many letters altogether?",
-     "answer": 24,
-     "dynamicMath": {
-      "kind": "multiply",
-      "noun": "letters",
-      "container": "mailbags"
-     }
+     "type": "reasoning",
+     "roomID": "moon-boot-fold"
     },
-    "after": "The delivery rocket has room for every letter.",
+    "hints": [
+     "Each fold mirrors every hole across that crease.",
+     "Remember two perpendicular folds mirror one hole into all four quarters."
+    ],
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "9:0",
-      "guide": "Nia the astronaut mouse",
-      "instructionSequence": true
-     },
-     "solo": {},
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "9:mailbags",
-      "tier": "Explorer",
-      "guide": "Nia the astronaut mouse"
-     }
+     "fixed": true
     }
    },
    {
     "id": "cargo",
-    "title": "The cargo checklist",
-    "story": "A robot wants to remember the cargo before the airlock closes. Study together, then hide the list.",
+    "title": "The Suspicious Cargo Records",
+    "story": "Four robots claim they checked the cargo. Three added objects that were never there. Find the real record.",
+    "after": "The real record confirms that a delivery robot carried the boot toward the launch area.",
     "puzzle": {
-     "type": "memory",
-     "prompt": "Look at the objects. Say them together, then hide them and recall them in order. You can look again anytime.",
-     "items": [
-      "moon",
-      "boot",
-      "flag",
-      "star"
-     ],
-     "answer": [
-      "moon",
-      "boot",
-      "flag",
-      "star"
-     ],
-     "memoryBank": [
-      "moon",
-      "boot",
-      "flag",
-      "star",
-      "ship",
-      "rock",
-      "map",
-      "dish",
-      "bolt",
-      "lamp",
-      "rope",
-      "ring"
-     ]
+     "type": "reasoning",
+     "roomID": "moon-cargo-records"
     },
-    "after": "The cargo is checked. The robot gives a cheerful beep.",
+    "widgetCopy": {
+     "cardPrefix": "Record "
+    },
+    "hints": [
+     "Look for an item that appears on only one record—that record must be fake.",
+     "Choose the single record where every listed object also appears on at least one other record."
+    ],
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "9:1",
-      "guide": "Nia the astronaut mouse",
-      "instructionSequence": true
-     },
-     "solo": {
-      "namespace": "9:cargo",
-      "kind": "number-recall",
-      "story": "Nia’s cargo scanner flashes the crate numbers. Memorize their order before hiding the scanner display.",
-      "level": {
-       "count": 4,
-       "min": 1,
-       "max": 9,
-       "single": 4,
-       "double": 0
-      }
-     },
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "9:cargo",
-      "tier": "Explorer",
-      "guide": "Nia the astronaut mouse"
-     }
+     "fixed": true
     },
     "stateVersion": 2
    },
    {
     "id": "snacks",
-    "title": "Snacks for the crew",
-    "story": "Before launch, Nia and the crew must check the snack cargo weight on the moonbase scale.",
+    "title": "The Robot With a Broken Button",
+    "story": "The delivery robot spots the boot across a wall. Its right-turn button squeaks like a toy duck. Only Forward and Turn left still work.",
+    "after": "The robot retrieves the boot. It cannot cross the dark landing tunnel until the landing light works.",
     "puzzle": {
-     "type": "number",
-     "fixed": true,
-     "prompt": "An empty lunchbox weighs 2 units. The same lunchbox with 3 identical snack packs weighs 14 units. How many units does one snack pack weigh?",
-     "visualCardsAria": "Cargo scale readings",
-     "visualCards": [
-      {
-       "icon": "⚖️",
-       "label": "Empty lunchbox",
-       "value": "2 units",
-       "detail": "📦 box only"
-      },
-      {
-       "icon": "⚖️",
-       "label": "Lunchbox + 3 packs",
-       "value": "14 units",
-       "detail": "📦 + 🥪🥪🥪"
-      }
-     ],
-     "answer": 4,
-     "activityHints": [
-      "Remove the empty lunchbox’s weight before dividing.",
-      "Subtract 2 from 14 to find the weight of three snack packs, then divide by 3."
-     ]
+     "type": "reasoning",
+     "roomID": "moon-boot-robot"
     },
-    "after": "Every snack pack is weighed and logged for the flight.",
+    "widgetCopy": {
+     "robotGoal": "Moon boot",
+     "robotGoalIcon": "🥾",
+     "robotInstruction": "Guide the delivery robot to the moon boot using as few commands as possible. The robot starts facing right and can only move forward or turn left."
+    },
+    "hints": [
+     "Check which way the robot starts facing: turning three times left turns you right.",
+     "Look for the shortest clear path along the bottom row and up the far right column."
+    ],
     "generator": {
      "fixed": true
     },
@@ -145,42 +74,19 @@ const adventure={
    {
     "id": "friend",
     "title": "The Moonbeam Relay",
-    "story": "The little robot has a letter for its friend, but the transmitter cannot reach the satellite directly. Nia finds two adjustable reflectors.\n\n“While we’re looking,” she says, “has anyone seen my other moon boot?”",
+    "story": "The boot is safe inside the robot’s delivery compartment, but the landing tunnel is dark. Guide the beam through the reflectors so the robot can return.",
     "puzzle": {
      "type": "reflector-relay",
      "fixed": true,
      "prompt": "Turn the reflectors, then test the beam. Send the transmitter’s signal to the receiver.",
      "width": 5,
      "height": 5,
-     "source": [
-      0,
-      3
-     ],
-     "direction": [
-      1,
-      0
-     ],
-     "receiver": [
-      4,
-      1
-     ],
+     "source": [0, 3],
+     "direction": [1, 0],
+     "receiver": [4, 1],
      "reflectors": [
-      {
-       "id": "lower",
-       "position": [
-        2,
-        3
-       ],
-       "initial": "\\"
-      },
-      {
-       "id": "upper",
-       "position": [
-        2,
-        1
-       ],
-       "initial": "\\"
-      }
+      { "id": "lower", "position": [2, 3], "initial": "\\" },
+      { "id": "upper", "position": [2, 1], "initial": "\\" }
      ],
      "activityHints": [
       "Think about where each diagonal sends a beam coming from the left.",
@@ -188,7 +94,7 @@ const adventure={
       "The first reflector needs to send the beam toward the other reflector."
      ]
     },
-    "after": "The beam reaches the satellite. The robot slides its letter into the transmitter.\n\n“Ready for the next shared signal!”",
+    "after": "The tunnel lights up. The robot arrives at the rocket with the missing boot. Only the launch signals remain.",
     "generator": {
      "fixed": true
     },
@@ -197,7 +103,7 @@ const adventure={
    {
     "id": "launch",
     "title": "Synchronize the Satellites",
-    "story": "Both satellites sent a startup test together at beat 1. Now they must send the robot’s letter together on their next shared transmission.",
+    "story": "The rocket can launch only when its signals align. The explorer pulls on the recovered boot while the countdown lights blink.",
     "puzzle": {
      "type": "periodic-sync",
      "fixed": true,
@@ -205,22 +111,8 @@ const adventure={
      "answerLabel": "Next shared beat",
      "afterBeat": 1,
      "signals": [
-      {
-       "id": "A",
-       "label": "Satellite A",
-       "icon": "🛰️",
-       "color": "#3f8dab",
-       "first": 1,
-       "interval": 3
-      },
-      {
-       "id": "B",
-       "label": "Satellite B",
-       "icon": "🛰️",
-       "color": "#9970ba",
-       "first": 1,
-       "interval": 4
-      }
+      { "id": "A", "label": "Satellite A", "icon": "🛰️", "color": "#3f8dab", "first": 1, "interval": 3 },
+      { "id": "B", "label": "Satellite B", "icon": "🛰️", "color": "#9970ba", "first": 1, "interval": 4 }
      ],
      "activityHints": [
       "Start at each satellite’s first beat and make jumps of its interval.",
@@ -228,14 +120,14 @@ const adventure={
       "Their opening transmission was just a test. You need the next shared beat after that."
      ]
     },
-    "after": "The satellites send together. The robot’s letter reaches its friend!\n\nA reply arrives: “About Nia’s missing moon boot…”",
+    "after": "The signals align and the rocket is ready.",
     "generator": {
      "fixed": true
     },
     "stateVersion": 2
    }
   ]
-};
+ };
 if(typeof module!=='undefined')module.exports=adventure;
 else (root.AdventureModules||(root.AdventureModules={}))[adventure.id]=adventure;
 })(typeof window!=='undefined'?window:globalThis);

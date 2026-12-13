@@ -7,7 +7,7 @@ const paragraphs = text => String(text || '').trim().split(/\n\s*\n/).filter(Boo
 
 test('authored story, success, and ending passages stay within two compact paragraphs', () => {
   assert.equal(C.visibleCampaigns.length, 30);
-  assert.equal(C.visibleCampaigns.reduce((n, c) => n + c.scenes.length, 0), 173);
+  assert.equal(C.visibleCampaigns.reduce((n, c) => n + c.scenes.length, 0), 177);
 
   let checked = 0;
   for (const adv of C.visibleCampaigns) {
@@ -22,7 +22,7 @@ test('authored story, success, and ending passages stay within two compact parag
       assert(afterParas.length >= 1 && afterParas.length <= 2, `${adv.id}:${sc.id}:after has ${afterParas.length} paragraphs`);
     }
   }
-  assert.equal(checked, 376);
+  assert.equal(checked, 384);
 });
 
 test('resolved generator story overrides do not introduce fragmented multi-paragraph prose', () => {

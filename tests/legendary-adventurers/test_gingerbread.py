@@ -23,6 +23,12 @@ class GingerbreadUI(unittest.TestCase):
         else:return mobile.BonusMobileTests.solve_followup(self,advance)
         expect(p.locator('#next')).to_be_visible()
         if advance:p.locator('#next').tap()
+    def test_expression_entry_uses_buttons_only(self):
+        p=self.page;self.open_scene(43,'goblin-market-followup-2');answer=p.locator('#answer')
+        expect(answer).to_have_attribute('readonly','');expect(answer).to_have_attribute('inputmode','none')
+        answer.tap();p.keyboard.type('234');p.keyboard.press('Enter');expect(answer).to_have_value('');expect(p.locator('#next')).not_to_be_visible()
+        pad=p.locator('.expression-pad');pad.get_by_role('button',name='2',exact=True).tap();expect(answer).to_have_value('2');pad.get_by_role('button',name='Clear',exact=True).tap();expect(answer).to_have_value('')
+        self.solve_followup(False);expect(p.locator('#next')).to_be_visible()
     def test_eight_chapter_story_both_modes_and_retained_interactions(self):
         p=self.page;p.add_init_script("window.SpeechSynthesisUtterance=function(t){this.text=t};Object.defineProperty(window,'speechSynthesis',{value:{cancel(){},speak(u){window.hostText=u.text}}});")
         for mode in ['explorer','challenge']:

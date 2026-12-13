@@ -91,7 +91,7 @@ class ProgressSyncUI(unittest.TestCase):
                 p.set_viewport_size({'width':width,'height':height})
                 self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
                 self.capture(p,'synced-'+str(width))
-            self.assertFalse(p.evaluate("Object.values(localStorage).some(v=>v.includes('synthetic-browser-token'))"))
+            self.assertFalse(p.evaluate("Object.entries(localStorage).filter(([k])=>k.startsWith('legendary-adventurers-progress')).some(([,v])=>v.includes('synthetic-browser-token'))"))
             p.evaluate("location.hash='#home'");p.locator('.about > summary').click();p.locator('#adminLogout').click()
             expect(p.locator('#profileButton')).to_contain_text('Player 1')
             self.assertEqual(p.evaluate("Object.keys(sessionStorage).filter(k=>k.startsWith('tinygamepals-cloud-session')).length"),0)
@@ -102,7 +102,7 @@ class ProgressSyncUI(unittest.TestCase):
         p.evaluate("sessionStorage.setItem('test-offline','1')")
         p.locator('#next').click();answer=p.evaluate('AdventureProgress.resolved().answer');p.locator('#answer').fill(str(answer));p.get_by_role('button',name='Check answer',exact=True).click()
         expect(p.locator('#totalStars')).to_have_text('3')
-        p.reload();expect(p.locator('#syncStatus')).to_have_text('Offline · saved on this device');expect(p.locator('#totalStars')).to_have_text('3');self.capture(p,'offline-phone')
+        p.reload();expect(p.locator('#syncStatus')).to_have_text('Saved locally');expect(p.locator('#totalStars')).to_have_text('3');self.capture(p,'offline-phone')
         p.locator('#newPlaythrough').click();expect(p.locator('#confirmDialog')).not_to_be_visible();expect(p.locator('#totalStars')).to_have_text('3')
         self.record['adventures']['1']['epoch']=str(uuid.uuid4());self.record['adventures']['1']['completedScenes']=[];self.record['revision']+=1;self.blob+=1
         p.evaluate("sessionStorage.removeItem('test-offline')");p.evaluate('FamilyCloud.syncNow()')
@@ -120,15 +120,13 @@ class ProgressSyncUI(unittest.TestCase):
             Path(directory).mkdir(parents=True,exist_ok=True)
             p.screenshot(path=str(Path(directory)/(name+'.png')),full_page=True)
 
-    def test_new_tab_requires_pin_again_and_offline_import_cannot_replace_cloud(self):
+    def test_new_tab_remembers_login_and_offline_import_cannot_replace_cloud(self):
         p=self.page;self.login(p)
         new=self.context.new_page();new.on('pageerror',lambda error:self.errors.append(str(error)))
         try:
-            gets=self.gets;new.goto(self.base+'#home')
-            expect(new.locator('#syncStatus')).to_have_text('Sync unavailable · contact parent')
-            self.assertTrue(new.evaluate('FamilyCloud.needsUnlock()'));self.assertEqual(self.gets,gets)
-            new.locator('.about > summary').click();new.locator('#adminCodeEntry').click();new.locator('#adminCode').fill('0042');new.locator('#adminLoginSubmit').click()
+            new.goto(self.base+'#home')
             expect(new.locator('#syncStatus')).to_have_text('Synced')
+            self.assertFalse(new.evaluate('FamilyCloud.needsUnlock()'))
             new.locator('.about > summary').click()
             self.capture(new,'help-phone')
             new.evaluate("sessionStorage.setItem('test-offline','1')")

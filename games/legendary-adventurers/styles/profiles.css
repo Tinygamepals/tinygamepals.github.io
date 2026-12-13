@@ -252,3 +252,6 @@
   font-size: .85rem;
   color: var(--muted);
 }
+
+.sync-inline { display:inline-flex;align-items:center;gap:6px;max-width:100%; }
+.sync-copy-error { min-inline-size:6rem;padding:4px 8px;font-size:.85rem; }

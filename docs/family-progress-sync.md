@@ -50,3 +50,6 @@ Revoke a compromised token in GitHub and rerun owner provisioning to rotate cred
 
 ## Unfinished challenges
 Only earned progress, chapter checkpoints, adventure seeds and preferences persist. Placement, answers, Undo, hints and countdowns live in memory for the active chapter, survive view refresh/device rotation, and restart when leaving or returning to it. Existing temporary save entries are discarded on load/import/export without losing earned credit. Cloud credit never contains unfinished state. Tests of individual mechanics cover in-session refresh; focused lifecycle tests separately cover real reload and reentry.
+
+## Copying sync diagnostics
+When a failure is available, Copy error beside the unchanged sync status copies a redacted diagnostic snapshot and briefly shows Copied. Success hides the control and discards the failure. Details live only in the current client's memory: original error/cause stacks, HTTP method/status where known, catalog revisions, pending-star count, last success and the loaded app cache/build version. Credentials, PINs, headers, response bodies and progress records are excluded. Nothing is logged persistently or sent to monitoring.

@@ -29,7 +29,8 @@ function renderRainbowBridge(p,box){
  for(let i=0;i<p.answer.length;i++){
   const color=tokens[i],slot=node('div',undefined,'rainbow-slot'+(color?' is-filled':''));slot.dataset.slotIndex=String(i);
   const dot=node('span',color?'':String(i+1),'rainbow-dot');if(color)dot.style.background=colorHex[color]||'#ccc';
-  slot.append(dot,node('span',color||'Empty','rainbow-slot-label'));slot.setAttribute('aria-label',`Light ${i+1}: ${color||'empty'}`);slots.append(slot);
+  // Blank slots keep their geometry and accessible empty label.
+  slot.append(dot,node('span',color||'','rainbow-slot-label'));slot.setAttribute('aria-label',`Light ${i+1}: ${color||'empty'}`);slots.append(slot);
  }
  bridge.append(slots);
  const pad=node('div',undefined,'sequence-pad visual-order-palette rainbow-palette');pad.setAttribute('role','group');pad.setAttribute('aria-label','Bridge light colors');

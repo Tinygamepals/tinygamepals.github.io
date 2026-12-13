@@ -16,6 +16,8 @@ class CrossingUI(unittest.TestCase):
             data=self.open_scene(ident,scene);route=p.evaluate('PlanningActivities.shortestCrossing(AdventureProgress.resolved())');action=data['actionLabel']
             expect(p.locator('.crossing-banks--compact')).to_have_count(1)
             expect(p.locator('.crossing-dock')).to_have_count(0)
+            expect(p.locator('.crossing-bank-list').last).to_have_text('')
+            expect(p.locator('.crossing-bank-list').last).to_have_attribute('aria-label','Right bank: empty')
             expect(p.locator('.crossing-trips')).to_have_count(0)
             expect(p.locator('.crossing-bank.is-active-side h3')).to_have_text('Left bank')
             expect(p.locator('.crossing-bank.is-active-side .crossing-side-vehicle')).to_have_text(data['vehicleIcon'])

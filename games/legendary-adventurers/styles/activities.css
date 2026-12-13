@@ -1000,6 +1000,7 @@
   border-color: #264653;
 }
 .rainbow-slot-label {
+  min-height: 1.2em;
   font: 700 calc(.72 * var(--game-rem, 1rem))/1.2 var(--adventure-body-family);
   color: var(--ink);
   text-align: center;
@@ -1545,16 +1546,6 @@
 .adventure-screen .adventure-challenge .crossing-bank-list button.crossing-passenger {
   margin-bottom: 0;
   height: 100%;
-}
-.crossing-empty {
-  grid-row: 1 / -1;
-  align-self: center;
-  justify-self: center;
-  color: var(--muted);
-  font-size: calc(.9 * var(--game-rem, 1rem));
-  font-style: italic;
-  margin: 0;
-  text-align: center;
 }
 .crossing-banks--compact .crossing-passenger {
   padding: 8px 24px 8px 6px;

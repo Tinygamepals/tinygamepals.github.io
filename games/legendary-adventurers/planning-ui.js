@@ -24,7 +24,8 @@ function crossing(p,box,api,s,apply){
   bank.append(head);
   const list=el('div',undefined,'crossing-bank-list');
   const here=p.items.filter((_,i)=>s.banks[i]===side);
-  if(!here.length)list.append(el('p','Empty','crossing-empty'));
+  // Empty banks reserve their grid rows without a visible placeholder.
+  list.setAttribute('aria-label',bankNames[side]+(here.length?' passengers':': empty'));
   for(const item of here){
    const b=button('',()=>{if(api.solved)return;const before=api.local().planning,next=P.reduce(p,before,{kind:'select',id:item.id});api.local().planning=next;if(JSON.stringify(before.selected)!==JSON.stringify(next.selected))api.feedback('');for(const passenger of banks.querySelectorAll('[data-passenger]'))passenger.setAttribute('aria-pressed',String(next.selected.includes(passenger.dataset.passenger)));},'secondary crossing-passenger');
    b.disabled=side!==s.side;b.dataset.passenger=item.id;b.setAttribute('aria-pressed',String(s.selected.includes(item.id)));

@@ -48,6 +48,8 @@ class ProgressSyncUI(unittest.TestCase):
         self.assertIn('/game-progress/contents/legendary-adventurers/demo-family-progress.json',req.url)
         self.assertEqual(req.headers.get('authorization'),'Bearer synthetic-browser-token')
         if req.method=='GET':
+            if getattr(self,'failure_status',None):
+                route.fulfill(status=self.failure_status,headers=headers,json={'message':'Resource not accessible by integration'});return
             self.gets+=1
             encoded=json.dumps(self.record,separators=(',',':')).encode()
             route.fulfill(status=200,headers=headers,json={'type':'file','path':'legendary-adventurers/demo-family-progress.json','encoding':'base64','size':len(encoded),'sha':str(self.blob).zfill(40),'content':base64.b64encode(encoded).decode()})
@@ -157,3 +159,22 @@ class ProgressSyncUI(unittest.TestCase):
         p.evaluate('FamilyCloud.syncNow()')
         expect(p.locator('#syncStatus')).to_have_text('Synced')
         self.assertEqual(self.puts,puts+1)
+
+    def test_copy_error_redacts_diagnostics_and_hides_after_recovery(self):
+        p=self.page;p.add_init_script("Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{window.copiedDiagnostic=text}}});")
+        self.login(p);expect(p.locator('#copySyncError')).to_be_hidden()
+        self.failure_status=403;p.evaluate('FamilyCloud.syncNow().catch(()=>{})')
+        expect(p.locator('#syncStatus')).to_have_text('Sync failed · Retry')
+        expect(p.locator('#copySyncError')).to_have_text('Copy error')
+        p.locator('#copySyncError').click();expect(p.locator('#copySyncError')).to_have_text('Copied')
+        text=p.evaluate('window.copiedDiagnostic');report=json.loads(text)
+        self.assertEqual(report['http'],{'method':'GET','status':403})
+        self.assertEqual(report['errors'][0]['code'],'permission')
+        self.assertTrue(report['errors'][0]['stack']);self.assertTrue(report['timestamp'])
+        self.assertTrue(report['gameBuildVersion']);self.assertEqual(report['pendingStars'],0)
+        self.assertNotIn('synthetic-browser-token',text);self.assertNotIn('0042',text)
+        self.assertNotIn('demo-family-progress',text);self.assertNotIn('completedScenes',text)
+        expect(p.locator('#copySyncError')).to_have_text('Copy error')
+        self.failure_status=None;p.locator('#syncStatus').click()
+        expect(p.locator('#syncStatus')).to_have_text('Synced');expect(p.locator('#copySyncError')).to_be_hidden()
+        self.assertIsNone(p.evaluate('FamilyCloud.diagnostics()'))

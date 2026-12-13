@@ -121,3 +121,110 @@ class StableRenderingUI(unittest.TestCase):
         expect(p.locator('#feedback')).to_have_text(wrong)
         p.locator('[data-image-answer="pencil"]').click();expect(p.locator('#feedback')).to_be_empty()
         expect(p.locator('#next')).not_to_be_visible()
+
+    def test_placed_piece_selection_across_placement_activities(self):
+        p=self.page
+        # 46:homework-note — placed piece keeps inset selection border without shifting geometry or rebuilding palette
+        self.open_scene(46,'homework-note');mobile.settle_layout(p)
+        p.locator('[data-image-piece="p1"]').tap()
+        p.locator('[data-image-slot="0"]').tap();mobile.settle_layout(p)
+        slot0=p.locator('[data-image-slot="0"]');sel0=slot0.locator('.fragment-slot-selection')
+        expect(slot0).to_have_attribute('aria-pressed','false');expect(sel0).to_be_hidden()
+        box_before=slot0.bounding_box();clips=p.locator('.image-palette clipPath').evaluate_all('ns=>ns.map(n=>n.id)')
+        slot0.tap();mobile.settle_layout(p)
+        expect(slot0).to_have_attribute('aria-pressed','true');expect(sel0).to_be_visible()
+        expect(p.locator('[data-image-piece="p1"]')).to_have_attribute('aria-pressed','false')
+        expect(p.locator('.fragment-frame [aria-pressed="true"]')).to_have_count(1)
+        self.assertEqual(p.locator('.image-palette clipPath').evaluate_all('ns=>ns.map(n=>n.id)'),clips)
+        self.assertEqual(slot0.bounding_box(),box_before)
+        self.assertEqual(sel0.evaluate('n=>getComputedStyle(n).stroke'),'rgb(21, 107, 93)')
+        # Selecting another piece clears placed highlight locally without rebuild
+        p.locator('[data-image-piece="p2"]').tap();mobile.settle_layout(p)
+        expect(slot0).to_have_attribute('aria-pressed','false');expect(sel0).to_be_hidden()
+        expect(p.locator('[data-image-piece="p2"]')).to_have_attribute('aria-pressed','true')
+        self.assertEqual(p.locator('.image-palette clipPath').evaluate_all('ns=>ns.map(n=>n.id)'),clips)
+        # Place p2 in slot 1 (clearing selection), re-select slot 0 (p1), rotate, relocate to slot 2, remove, then undo
+        slot1=p.locator('[data-image-slot="1"]');slot2=p.locator('[data-image-slot="2"]')
+        slot1.tap()
+        slot0.tap();expect(slot0).to_have_attribute('aria-pressed','true')
+        p.locator('[data-image-action="rotate"]').tap()
+        expect(slot0).to_have_attribute('aria-pressed','true');expect(slot0.locator('.fragment-slot-selection')).to_be_visible()
+        slot2.tap();expect(slot0).to_have_attribute('aria-pressed','false');expect(slot2).to_have_attribute('aria-pressed','false')
+        slot2.tap();expect(slot2).to_have_attribute('aria-pressed','true')
+        p.locator('[data-image-action="remove"]').tap()
+        expect(slot2).to_have_attribute('aria-pressed','false')
+        expect(p.locator('[data-image-piece="p1"]')).to_be_visible()
+        expect(p.locator('[data-image-piece="p1"]')).to_have_attribute('aria-pressed','true')
+        p.get_by_role('button',name='Undo',exact=True).tap()
+        expect(slot2).to_have_attribute('aria-pressed','true')
+
+        # 40:rune-security-followup-2 — non-note fragment assembly highlights placed frame slot and syncs with palette
+        self.open_scene(40,'rune-security-followup-2');mobile.settle_layout(p)
+        p.locator('[data-image-piece="A"]').tap()
+        f_slot0=p.locator('[data-image-slot="0"]')
+        f_slot0.tap()
+        expect(f_slot0).to_have_attribute('aria-pressed','true')
+        expect(f_slot0.locator('.fragment-slot-selection')).to_be_visible()
+        p.locator('[data-image-piece="B"]').tap()
+        expect(f_slot0).to_have_attribute('aria-pressed','false')
+        expect(f_slot0.locator('.fragment-slot-selection')).to_be_hidden()
+
+        # 20:ghost-swap — seat placement highlights selected seated animal only on its destination seat
+        self.open_scene(20,'ghost-swap');mobile.settle_layout(p)
+        animal=p.locator('.seat-animal').first;name=animal.get_attribute('data-seat-animal')
+        animal.tap();p.locator('[data-action="seat-0"]').tap()
+        expect(p.locator('[data-action="seat-0"]')).to_have_attribute('aria-pressed','false')
+        p.locator('[data-action="seat-0"]').tap()
+        expect(p.locator('[data-action="seat-0"]')).to_have_attribute('aria-pressed','true')
+        expect(p.locator(f'[data-seat-animal="{name}"]')).to_have_attribute('aria-pressed','false')
+        expect(p.locator('#puzzleBody [aria-pressed="true"]')).to_have_count(1)
+        p.locator('[data-action="seat-0"]').tap()
+        expect(p.locator('[data-action="seat-0"]')).to_have_attribute('aria-pressed','false')
+
+        # 34:stone-bridge-followup-2 — balance parcel selection syncs across palette and placed slots without rebuilding beam
+        self.open_scene(34,'stone-bridge-followup-2');mobile.settle_layout(p)
+        p.locator('[data-parcel]').nth(0).tap();p.locator('[data-parcel-slot="0"]').tap()
+        p.evaluate('window._beam = document.querySelector(".sled-beam")')
+        expect(p.locator('[data-parcel-slot="0"]')).to_have_attribute('aria-pressed','true')
+        p.locator('[data-parcel]').nth(1).tap()
+        expect(p.locator('[data-parcel-slot="0"]')).to_have_attribute('aria-pressed','false')
+        expect(p.locator('[data-parcel]').nth(1)).to_have_attribute('aria-pressed','true')
+        self.assertTrue(p.evaluate('window._beam === document.querySelector(".sled-beam")'))
+
+    def test_feedback_clearing_and_retention_consistency(self):
+        p=self.page
+        # 46:homework-note — retain on tool selection, placed-piece selection & no-op Reset; clear on answer-changing Undo/Reset
+        self.open_scene(46,'homework-note')
+        p.get_by_role('button',name='Check answer',exact=True).click();expect(p.locator('#feedback')).not_to_be_empty()
+        wrong=p.locator('#feedback').inner_text()
+        p.get_by_role('button',name='Reset puzzle',exact=True).click();expect(p.locator('#feedback')).to_have_text(wrong)
+        p.locator('[data-image-piece="p1"]').click();expect(p.locator('#feedback')).to_have_text(wrong)
+        p.locator('[data-image-slot="0"]').evaluate('n=>n.dispatchEvent(new MouseEvent("click",{bubbles:true}))')
+        expect(p.locator('#feedback')).to_be_empty()
+        p.get_by_role('button',name='Check answer',exact=True).click();wrong=p.locator('#feedback').inner_text()
+        p.locator('[data-image-slot="0"]').evaluate('n=>n.dispatchEvent(new MouseEvent("click",{bubbles:true}))')
+        expect(p.locator('#feedback')).to_have_text(wrong)
+        p.get_by_role('button',name='Undo',exact=True).click();expect(p.locator('#feedback')).to_be_empty()
+
+        # 33:tower-network-followup-2 (tile-fit) — retain on tool/rotate/blocked paint/no-op reset; clear on real paint/undo/reset
+        self.open_scene(33,'tower-network-followup-2')
+        p.get_by_role('button',name='Check answer',exact=True).click();expect(p.locator('#feedback')).not_to_be_empty()
+        wrong=p.locator('#feedback').inner_text()
+        p.get_by_role('button',name='Reset puzzle',exact=True).click();expect(p.locator('#feedback')).to_have_text(wrong)
+        p.locator('[data-fit-piece]').nth(0).click();expect(p.locator('#feedback')).to_have_text(wrong)
+        p.get_by_role('button',name='Rotate selected',exact=True).click();expect(p.locator('#feedback')).to_have_text(wrong)
+        p.locator('[data-fit-cell="0"]').click();expect(p.locator('#feedback')).to_be_empty()
+        p.get_by_role('button',name='Check answer',exact=True).click();wrong=p.locator('#feedback').inner_text()
+        # Tapping cell 0 with piece 1 selected is blocked ("belongs to piece ...") and leaves cells unchanged
+        p.locator('[data-fit-piece]').nth(1).click();p.locator('[data-fit-cell="0"]').click()
+        expect(p.locator('#feedback')).to_have_text(wrong)
+        p.get_by_role('button',name='Undo',exact=True).click();expect(p.locator('#feedback')).to_be_empty()
+
+        # 46:homework-bells (periodic-sync) — retain on preview Next beat / Reset preview / no-op Reset; clear on prediction change
+        self.open_scene(46,'homework-bells')
+        p.get_by_role('button',name='Check answer',exact=True).click();expect(p.locator('#feedback')).not_to_be_empty()
+        wrong=p.locator('#feedback').inner_text()
+        p.get_by_role('button',name='Next beat',exact=True).click();expect(p.locator('#feedback')).to_have_text(wrong)
+        p.get_by_role('button',name='Reset preview',exact=True).click();expect(p.locator('#feedback')).to_have_text(wrong)
+        p.get_by_role('button',name='Reset puzzle',exact=True).click();expect(p.locator('#feedback')).to_have_text(wrong)
+        p.locator('#signalPrediction').fill('12');expect(p.locator('#feedback')).to_be_empty()

@@ -1,6 +1,8 @@
-# Owner polish follow-up
+# Owner polish follow-up (historical)
 
-## Phase 2 (current)
+> Historical implementation notes, not current assignments. Follow AGENTS.md, PRODUCT_GUIDANCE.md, ARCHITECTURE.md and UI_DESIGN_SPEC.md for current requirements. Older catalog counts, sizing and persistence decisions below are superseded.
+
+## Phase 2 (historical)
 - Retain 30 adventures, 169 stars and all completed credit. Replace clock-password with reversible clock links, Gingerbread’s trail with a three-reflector signal, Pipkin’s hiding investigation with projection/footprint reconstruction, and Homework’s final investigation with direct graph painting.
 - Reduce four investigation clue sets while retaining meaningful distractions and explicit discovery gates where authored. Keep the other four investigations and their answers; retained compatible inspection history is filtered, not reset.
 - Lost Papers now needs genuine four-slot assembly from six scraps plus the riddle answer. Homework gears use two gears with tooth-count entry and a non-solving continuous preview. Periodic previews advance one observed beat at a time. Arrangement puzzles use direct numbered seats.

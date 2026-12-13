@@ -36,7 +36,7 @@ GAME_BROWSER=webkit python -m unittest discover -s tests/legendary-adventurers -
 ```
 
 The GitHub Actions workflow runs Node, static-build and both browser checks.
-Run focused checks during development; CI is the release gate.
+Use GitHub PR CI as the release gate; run focused local checks only when necessary.
 WebKit emulation does not replace physical iPhone/iPad Safari testing.
 
 ## Deployment
@@ -51,7 +51,11 @@ versions in HTML entry points when publishing runtime changes.
 ## References
 
 - [Architecture and storage](ARCHITECTURE.md)
-- [Engineering guidance](AGENTS.md)
+- [Agent entry point and engineering workflow](AGENTS.md)
+- [Product guidance](PRODUCT_GUIDANCE.md)
+- [UI design contracts](UI_DESIGN_SPEC.md)
+- [Family sync contract](../../docs/family-progress-sync.md)
+- [CI guidance](../../docs/adventurers-ci.md)
 - Historical adventure records are preserved in `reference/` (`ADVENTURES.md`,
   `PUZZLES.json`, `GAME_STATE.json`).
 

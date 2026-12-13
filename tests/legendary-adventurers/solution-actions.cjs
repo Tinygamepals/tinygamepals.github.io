@@ -17,7 +17,7 @@ case'clock':{let left=s.elapsed;for(const v of [60,30,15])while(left>=v){out.pus
 case'graph_coloring':s.colors.forEach((v,i)=>paint(v,'node-'+i));break;
 case'domino_chain':{let tip=d.start;for(const i of s.chain){out.push('stone-'+i);if(d.stones[i][0]!==tip)out.push('turn-link');out.push('connect-link');tip=d.stones[i][0]===tip?d.stones[i][1]:d.stones[i][0];}break;}
 case'cycle_prediction':out.push('station-'+s.station);break;
-case'voxel_reconstruction':if(d.footprint){for(let y=0;y<d.footprint.length;y++)for(let x=0;x<d.footprint[y].length;x++)if(d.footprint[y][x]){out.push('stack-'+(y*d.footprint[0].length+x));for(let n=1;n<s.heights[y][x];n++)out.push('cube-plus');}break;}for(let i=d.remaining;i<d.heights[d.damaged[1]][d.damaged[0]];i++)out.push('cube-plus');out.push('total-answer-'+s.total);break;
+case'voxel_reconstruction':if(d.footprint){for(let y=0;y<d.footprint.length;y++)for(let x=0;x<d.footprint[y].length;x++)if(d.footprint[y][x]){out.push('stack-'+(y*d.footprint[0].length+x));for(let n=1;n<s.heights[y][x];n++)out.push('cube-plus');}break;}if(Array.isArray(d.damagedColumns)){d.damagedColumns.forEach((col,idx)=>{out.push('support-'+idx);for(let i=col.remaining;i<d.heights[col.pos[1]][col.pos[0]];i++)out.push('cube-plus');});out.push('total-answer-'+s.total);break;}for(let i=d.remaining;i<d.heights[d.damaged[1]][d.damaged[0]];i++)out.push('cube-plus');out.push('total-answer-'+s.total);break;
 case'constraint_assignment':s.assignments.forEach((v,i)=>paint(v,'creature-'+i));break;
 case'latin_grid':s.cells.forEach((v,i)=>{if(!d.grid.flat()[i])paint(v,'cell-'+i);});break;
 case'set_deduction':out.push('map-'+s.choice);break;

@@ -8,6 +8,8 @@ function bounded(p){
  if(!d||JSON.stringify(d).length>12000)return false;
  const grid=d.grid||d.board||d.heights||d.footprint;
  if(m==='voxel_reconstruction'&&d.footprint&&(!Array.isArray(d.front)||!Array.isArray(d.side)||d.front.length!==d.footprint[0].length||d.side.length!==d.footprint.length||!Number.isInteger(d.maxHeight)||d.maxHeight<1||d.maxHeight>6||!Number.isInteger(d.cubeCount)||d.cubeCount<1||d.footprint.some(row=>row.some(n=>n!==0&&n!==1))))return false;
+ if(m==='voxel_reconstruction'&&!d.footprint&&Array.isArray(d.damagedColumns)&&(!d.damagedColumns.length||d.damagedColumns.some(c=>!Array.isArray(c?.pos)||c.pos.length!==2||!Number.isInteger(c.pos[0])||!Number.isInteger(c.pos[1])||c.pos[1]<0||c.pos[1]>=d.heights.length||c.pos[0]<0||c.pos[0]>=d.heights[0].length||!Number.isInteger(c.remaining)||c.remaining<0||c.remaining>=d.heights[c.pos[1]][c.pos[0]])))return false;
+ if(m==='coordinate_decode'&&(!E.decodeTaps(p)||!E.decodeTaps(p).length))return false;
  if(grid&&(!Array.isArray(grid)||grid.length>6||grid.length<1||grid.some(r=>!r||r.length>6||r.length<1)))return false;
  if(['tile_placement','partition'].includes(m)){
   const w=m==='partition'?d.width:d.board[0].length,h=m==='partition'?d.height:d.board.length,pieces=m==='partition'?Array(4).fill(d.shape):Object.values(d.pieces);

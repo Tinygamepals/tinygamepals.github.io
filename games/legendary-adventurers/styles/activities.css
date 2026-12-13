@@ -1910,3 +1910,5 @@
  .note-assembly { --fragment-columns:3;--fragment-overhead:58px; }
  .image-assembly:not(.image-overlay) { --image-columns:3;--image-overhead:58px; }
 }
+.parcel-slots--uneven { grid-template-columns: repeat(2,minmax(44px,1fr)); }
+.timetable-leg-title { margin: 8px 0 6px; font-size: calc(.96 * var(--game-rem, 1rem)); }

@@ -1088,7 +1088,6 @@
 .seat-animal:disabled { visibility:hidden; }
 .seat-animal::after,.seat-destination::after { display:none!important; }
 .seat-destination strong { font-size:13.6px; }
-/* Shared fitting pitch: a 48px square plus its 4px board gap. */
 /* SVG artwork uses 12 units per square and one unit between squares. */
 .consistent-fit { container:fit / inline-size;--fit-unit:max(44px,min(calc(100cqi/var(--fit-board-units)),calc((100cqi - 22px)/var(--fit-preview-units))));--fit-gap:calc(var(--fit-unit)/12); }
 .consistent-fit .fit-board { grid-template-columns:repeat(var(--fit-columns),var(--fit-unit));width:max-content;gap:var(--fit-gap); }
@@ -1096,3 +1095,13 @@
 .consistent-fit .fit-palette { grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:calc(var(--fit-preview-units)*var(--fit-unit) + 22px);gap:8px;overflow-x:auto;max-width:100%; }
 .consistent-fit .fit-tool { padding:10px; }
 .consistent-fit .fit-tool .reasoning-picture { box-sizing:content-box;border:0;width:calc(var(--fit-preview-units)*var(--fit-unit));min-width:calc(var(--fit-preview-units)*var(--fit-unit));max-width:none;flex:none; }
+.station-choices--named { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.adventure-screen .moon-map-card { display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:10px;text-align:left;min-width:0; }
+.moon-map-title { font-size:calc(.96 * var(--game-rem, 1rem));text-align:center; }
+.moon-map-landmarks { list-style:none;margin:0;padding:0;display:grid;gap:6px; }
+.moon-map-landmark { display:flex;align-items:center;gap:6px;font-size:calc(.88 * var(--game-rem, 1rem));font-weight:650; }
+.moon-map-icon { width:22px;text-align:center;flex:none; }
+.partition-shape-ref { display:flex;flex-direction:column;align-items:center;gap:6px;margin:4px 0 8px; }
+.partition-shape-grid { display:grid;grid-template-columns:repeat(var(--cols),28px);gap:3px; }
+.partition-shape-cell { width:28px;height:28px;display:grid;place-items:center;border-radius:5px;font-size:.9rem;color:#34565a; }
+.partition-shape-cell.is-filled { background:#eef4f1;border:1.5px solid #8aaea4; }

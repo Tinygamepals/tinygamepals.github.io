@@ -64,11 +64,21 @@ class StableRenderingUI(unittest.TestCase):
         if buttons.count():buttons.first.evaluate('n=>n.click()');self.same(selectors)
     def test_pose_countdown_and_bfcache_keep_the_mounted_chapter(self):
         p=self.page;p.clock.install();self.open_scene(15,'festival');chapterShell=['#storyText','#sceneTitle','#puzzleControls']
-        p.get_by_role('button',name='Start 10 seconds',exact=True).click()
-        self.remember([*chapterShell,'#puzzleBody','.pose-clock'])
-        p.clock.run_for(1000);expect(p.locator('.pose-clock')).to_have_text('9 seconds');self.same([*chapterShell,'#puzzleBody','.pose-clock'])
+        p.locator('[data-switch="A"]').click()
+        expect(p.locator('[data-light="0"]')).to_have_class('linked-light is-on')
         self.remember(chapterShell)
-        p.evaluate('window.dispatchEvent(new PageTransitionEvent("pagehide",{persisted:true}));window.dispatchEvent(new PageTransitionEvent("pageshow",{persisted:true}));');self.same(chapterShell);expect(p.locator('.pose-clock')).to_have_text('10 seconds');expect(p.get_by_role('button',name='I held the pose',exact=True)).to_be_disabled();p.get_by_role('button',name='Start 10 seconds',exact=True).click();p.clock.run_for(10000);expect(p.get_by_role('button',name='I held the pose',exact=True)).to_be_enabled();expect(p.locator('#next')).not_to_be_visible()
+        p.evaluate('window.dispatchEvent(new PageTransitionEvent("pagehide",{persisted:true}));window.dispatchEvent(new PageTransitionEvent("pageshow",{persisted:true}));');self.same(chapterShell);expect(p.locator('[data-light="0"]')).to_have_class('linked-light')
+        p.evaluate("""()=>{
+          const host=document.createElement('div');host.id='poseHarness';document.querySelector('#puzzleBody').append(host);
+          const puzzle={type:'balance-pose',pose:'airplane',name:'Airplane balance',instruction:'Hold.',seated:'Hold.'},local={};
+          const ctx={local:()=>local,save(){},check(){},active:()=>true,render(){host.replaceChildren();VarietyUI.render(puzzle,host,ctx);}};
+          ctx.render();
+        }""")
+        p.locator('#poseHarness').get_by_role('button',name='Start 10 seconds',exact=True).click()
+        self.remember([*chapterShell,'#puzzleBody','.pose-clock'])
+        p.clock.run_for(1000);expect(p.locator('#poseHarness .pose-clock')).to_have_text('9 seconds');self.same([*chapterShell,'#puzzleBody','.pose-clock'])
+        p.clock.run_for(9000);expect(p.locator('#poseHarness').get_by_role('button',name='I held the pose',exact=True)).to_be_enabled();expect(p.locator('#next')).not_to_be_visible()
+        p.evaluate('document.getElementById("poseHarness")?.remove();VarietyUI.cancel();')
 
     def test_viewport_preserves_local_scroll_and_yields_to_new_input(self):
         p=self.page;self.open_scene(46,'homework-note')

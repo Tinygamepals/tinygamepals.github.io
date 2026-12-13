@@ -28,7 +28,7 @@ function solveRotation(p){
 test('catalog totals, chapter counts, versions and isolation match Batch 2',()=>{
  assert(C.validate());
  assert.equal(C.campaigns.length,30);
- assert.equal(C.campaigns.reduce((n,c)=>n+c.scenes.length,0),169);
+ assert.equal(C.campaigns.reduce((n,c)=>n+c.scenes.length,0),173);
  assert.equal(new Set(C.campaigns.map(c=>c.id)).size,30);
 
  const carnival=byId(6),mansion=byId(7),school=byId(8);

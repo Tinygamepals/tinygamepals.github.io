@@ -1,164 +1,254 @@
 (function(root){'use strict';
 const adventure={
   "id": 31,
-  "title": "The Snowflake Letter",
-  "subtitle": "Decode a magical letter to winter.",
+  "version": 2,
+  "title": "Oops! Too Much Snow!",
+  "subtitle": "Stop a magical snow delivery before it buries the town.",
   "icon": "❄️",
   "color": "#497c78",
-  "rating": "Legendary 🔥🔥",
+  "rating": "Expert 🔥",
   "guide": "Professor Pickles",
-  "ending": "The snowflake address sparkles across the sky. Winter replies with a soft flurry and a promise to keep every doorstep clear.",
+  "ending": "The snow stops. All the snowmen are melting. Pickles opens a cupboard and finds one final snowman happily eating his cereal. A letter arrives from Winter: ‘Sorry about the snow. Here is your replacement order.’ A truck pulls up carrying fifty enormous ice creams. Pickles grins. ‘Don’t cancel that one.’ THE SNOW EMERGENCY IS OVER!",
   "scenes": [
    {
     "id": "frost-fold",
-    "title": "The Snowflake Letter",
-    "story": "A frost sprite folds a sheet of magical paper and punches two holes. The unfolded pattern is the address on a letter to winter. Predict the whole pattern before opening the sheet.",
-    "after": "The first puzzle is solved. Your new clue leads to the snow-mail trail.",
+    "title": "Snowflakes for Breakfast",
+    "story": "Professor Pickles wakes up to find a snowman in his kitchen. Another snowman is in his bathtub. A third is wearing his pajamas! He asked Winter for a few snowflakes, but thousands have arrived. The folded delivery receipt contains the address of the Snow Factory.",
     "puzzle": {
      "type": "reasoning",
      "roomID": "frost-fold"
     },
+    "hints": [
+     "Each punched hole appears in each mirrored quarter.",
+     "Reflect across both fold lines without counting any spot twice."
+    ],
+    "after": "The unfolded receipt reveals the snowy postal route. Pickles heads for the post office. His map is frozen onto a window, upside down!",
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "31:0",
-      "guide": "Professor Pickles",
-      "instructionSequence": true
-     },
-     "solo": {},
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "31:frost-fold",
-      "tier": "Legendary",
-      "guide": "Professor Pickles"
-     }
+     "fixed": true
     }
    },
    {
     "id": "frost-fold-followup-1",
-    "title": "The snow-mail trail",
-    "story": "The unfolded letter points through a snowy maze. Find a clear path.",
-    "after": "That challenge is complete. One more clue is waiting.",
+    "title": "The Frozen Postal Map",
+    "story": "The postman has frozen his map against the window. Pickles can still read the little grid, and the delivery receipt gives a route across it. The three letters along the route spell Winter’s office.",
     "puzzle": {
-     "type": "maze",
-     "prompt": "Guide the paw to the gem through the clear squares. Use direction buttons or arrow keys. Walls cannot be crossed.",
-     "width": 5,
-     "height": 5,
-     "start": [
-      0,
-      0
-     ],
-     "end": [
-      4,
-      4
-     ],
-     "walls": [
-      [
-       1,
-       1
-      ],
-      [
-       2,
-       1
-      ],
-      [
-       3,
-       1
-      ],
-      [
-       1,
-       3
-      ],
-      [
-       2,
-       3
-      ],
-      [
-       3,
-       3
-      ]
-     ]
+     "type": "reasoning",
+     "roomID": "frozen-postal-map"
     },
+    "hints": [
+     "B is a column, and row 1 is at the top.",
+     "After recording a letter, keep your place before moving again."
+    ],
+    "after": "H-A-T! Winter’s postal office is inside an enormous woolly hat. The postman points to a little station. ‘The next shipment leaves soon. Take two trains to the factory!’",
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "31:1",
-      "guide": "Professor Pickles",
-      "instructionSequence": true
-     },
-     "solo": {},
-     "variation": {
-      "family": "variety",
-      "kind": "path",
-      "namespace": "31:frost-fold-followup-1",
-      "tier": "Legendary",
-      "level": 3
-     },
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "31:frost-fold-followup-1",
-      "tier": "Legendary",
-      "guide": "Professor Pickles"
-     }
+     "fixed": true
     }
    },
    {
     "id": "frost-fold-followup-2",
-    "title": "The winter rune seal",
-    "story": "Restore the balanced number seal that keeps the letter warm.",
-    "after": "The snowflake address sparkles across the sky. Winter replies with a soft flurry and a promise to keep every doorstep clear.",
+    "title": "The Last Snow Express",
+    "story": "Pickles reaches the station at 9:00 AM. He must reach the Snow Factory by 9:55 AM. He needs at least five minutes to change trains at Snow Junction.",
     "puzzle": {
-     "type": "grid",
-     "prompt": "Complete the nine-square rune seal. Use 1–9 once each. Every row, column and diagonal must total 15.",
-     "answer": [
-      8,
-      1,
-      6,
-      3,
-      5,
-      7,
-      4,
-      9,
-      2
+     "type": "timetable",
+     "fixed": true,
+     "readyAt": 540,
+     "deadline": 595,
+     "minTransfer": 5,
+     "deadlineInclusive": true,
+     "prompt": "Pickles arrives at Town Station at 9:00 AM and needs at least 5 minutes at Snow Junction. Choose one train for each leg to reach the Snow Factory by 9:55 AM.",
+     "factClues": [
+      "Ready to board at Town Station: 9:00 AM.",
+      "Minimum transfer time at Snow Junction: 5 minutes.",
+      "Must reach the Snow Factory by 9:55 AM."
      ],
-     "givens": [
-      8,
-      0,
-      0,
-      0,
-      5,
-      0,
-      0,
-      0,
-      2
+     "legs": [
+      {
+       "label": "Leg 1 · Town Station → Snow Junction",
+       "columns": [
+        {
+         "key": "label",
+         "label": "Train"
+        },
+        {
+         "key": "departure",
+         "label": "Departs"
+        },
+        {
+         "key": "arrival",
+         "label": "Arrives"
+        }
+       ],
+       "rows": [
+        {
+         "id": "A",
+         "label": "Train A",
+         "departure": 540,
+         "arrival": 560
+        },
+        {
+         "id": "B",
+         "label": "Train B",
+         "departure": 545,
+         "arrival": 570
+        },
+        {
+         "id": "C",
+         "label": "Train C",
+         "departure": 535,
+         "arrival": 555
+        }
+       ]
+      },
+      {
+       "label": "Leg 2 · Snow Junction → Snow Factory",
+       "columns": [
+        {
+         "key": "label",
+         "label": "Train"
+        },
+        {
+         "key": "departure",
+         "label": "Departs"
+        },
+        {
+         "key": "arrival",
+         "label": "Arrives"
+        }
+       ],
+       "rows": [
+        {
+         "id": "D",
+         "label": "Train D",
+         "departure": 563,
+         "arrival": 585
+        },
+        {
+         "id": "E",
+         "label": "Train E",
+         "departure": 568,
+         "arrival": 592
+        },
+        {
+         "id": "F",
+         "label": "Train F",
+         "departure": 577,
+         "arrival": 600
+        }
+       ]
+      }
+     ],
+     "activityHints": [
+      "Discard trains that have already left before 9:00 AM.",
+      "After arriving at Snow Junction, add five minutes before looking for a second train."
      ]
     },
+    "hints": [
+     "Discard trains that have already left before 9:00 AM.",
+     "After arriving at Snow Junction, add five minutes before looking for a second train."
+    ],
+    "after": "The train carries Pickles straight into the chimney of the Snow Factory. Snowmen are being packed into enormous boxes. ‘STOP!’ he cries. The worker holds up a broken cancellation stamp.",
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "31:2",
-      "guide": "Professor Pickles",
-      "instructionSequence": true
+     "fixed": true
+    }
+   },
+   {
+    "id": "snow-cancel-stamp",
+    "title": "The Broken Cancellation Stamp",
+    "story": "The factory’s cancellation code is split across two transparent stamp sheets. Rotate both sheets and put them together to read the code.",
+    "puzzle": {
+     "type": "transparent-overlay",
+     "fixed": true,
+     "prompt": "Rotate each transparent stamp sheet and place both into the frame so their marks combine cleanly. Then enter the two-digit cancellation code.",
+     "frameLabel": "Stamp frame",
+     "answerMode": "numeric",
+     "answerLabel": "Cancellation code",
+     "allowedTurns": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "initialTurns": {
+      "A": 1,
+      "B": 3
      },
-     "solo": {},
-     "variation": {
-      "family": "variety",
-      "kind": "view",
-      "side": "back",
-      "namespace": "31:frost-fold-followup-2",
-      "tier": "Legendary",
-      "level": 3
+     "colors": {
+      "#": "#17426b"
      },
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "31:frost-fold-followup-2",
-      "tier": "Legendary",
-      "guide": "Professor Pickles"
-     }
+     "targetRows": [
+      "...............",
+      "...............",
+      "...............",
+      "...............",
+      "...###...###...",
+      "...#.......#...",
+      "...###...###...",
+      "...#.#...#.....",
+      "...###...###...",
+      "...............",
+      "...............",
+      "...............",
+      "...............",
+      "...............",
+      "..............."
+     ],
+     "pieces": [
+      {
+       "id": "A",
+       "label": "Sheet A",
+       "pixels": [
+        "...............",
+        "...............",
+        "...............",
+        "...............",
+        "....#.....#....",
+        "...#.......#...",
+        "....#.....#....",
+        "...#.#...#.....",
+        "....#.....#....",
+        "...............",
+        "...............",
+        "...............",
+        "...............",
+        "...............",
+        "..............."
+       ]
+      },
+      {
+       "id": "B",
+       "label": "Sheet B",
+       "pixels": [
+        "...............",
+        "...............",
+        "...............",
+        "...............",
+        "...#.#...#.#...",
+        "...............",
+        "...#.#...#.#...",
+        "...............",
+        "...#.#...#.#...",
+        "...............",
+        "...............",
+        "...............",
+        "...............",
+        "...............",
+        "..............."
+       ]
+      }
+     ],
+     "answer": "62",
+     "activityHints": [
+      "Align the marks until they join into straight strokes.",
+      "Read the two digits from left to right."
+     ]
+    },
+    "hints": [
+     "Align the marks until they join into straight strokes.",
+     "Read the two digits from left to right."
+    ],
+    "after": "STAMP! The order is canceled. The factory shuts off its snow cannon. Pickles hurries home.",
+    "generator": {
+     "fixed": true
     }
    }
   ]

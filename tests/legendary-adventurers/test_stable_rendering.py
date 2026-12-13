@@ -64,7 +64,7 @@ class StableRenderingUI(unittest.TestCase):
         self.remember([*chapterShell,'#puzzleBody','.pose-clock'])
         p.clock.run_for(1000);expect(p.locator('.pose-clock')).to_have_text('9 seconds');self.same([*chapterShell,'#puzzleBody','.pose-clock'])
         self.remember(chapterShell)
-        p.evaluate('window.dispatchEvent(new PageTransitionEvent("pagehide",{persisted:true}));window.dispatchEvent(new PageTransitionEvent("pageshow",{persisted:true}));');self.same(chapterShell);expect(p.locator('.pose-clock')).to_have_text('9 seconds');p.clock.run_for(9000);expect(p.get_by_role('button',name='I held the pose',exact=True)).to_be_enabled();expect(p.locator('#next')).not_to_be_visible()
+        p.evaluate('window.dispatchEvent(new PageTransitionEvent("pagehide",{persisted:true}));window.dispatchEvent(new PageTransitionEvent("pageshow",{persisted:true}));');self.same(chapterShell);expect(p.locator('.pose-clock')).to_have_text('10 seconds');expect(p.get_by_role('button',name='I held the pose',exact=True)).to_be_disabled();p.get_by_role('button',name='Start 10 seconds',exact=True).click();p.clock.run_for(10000);expect(p.get_by_role('button',name='I held the pose',exact=True)).to_be_enabled();expect(p.locator('#next')).not_to_be_visible()
 
     def test_viewport_preserves_local_scroll_and_yields_to_new_input(self):
         p=self.page;self.open_scene(46,'homework-note')

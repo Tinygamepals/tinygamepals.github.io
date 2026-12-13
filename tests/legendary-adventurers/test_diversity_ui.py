@@ -15,7 +15,7 @@ class DiversityUI(unittest.TestCase):
     def test_three_jug_instances_and_history(self):
         p=self.page
         for ident,scene,length in [(38,'dragon-bath-jugs',6),(43,'goblin-market-followup-1',6),(8,'jug',6)]:
-            self.open_scene(ident,scene);path=p.evaluate('AdventureEngine.shortestJug(AdventureProgress.resolved())');self.assertEqual(len(path),length);p.locator('[data-jug-action="'+path[0]+'"]').tap();mobile.refresh_puzzle(p);before=p.evaluate('AdventureProgress.snapshot().adventures[AdventureProgress.snapshot().activeAdventure].puzzles[AdventureProgress.snapshot().adventures[AdventureProgress.snapshot().activeAdventure].currentScene].jugs');p.get_by_role('button',name='Undo',exact=True).tap();p.get_by_role('button',name='Reset puzzle',exact=True).tap()
+            self.open_scene(ident,scene);path=p.evaluate('AdventureEngine.shortestJug(AdventureProgress.resolved())');self.assertEqual(len(path),length);p.locator('[data-jug-action="'+path[0]+'"]').tap();mobile.refresh_puzzle(p);before=p.evaluate('AdventureProgress.challenge().jugs');p.get_by_role('button',name='Undo',exact=True).tap();p.get_by_role('button',name='Reset puzzle',exact=True).tap()
             for action in path:p.locator('[data-jug-action="'+action+'"]').tap()
             p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).to_be_visible();self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
     def test_single_evidence_selection_reload_and_accumulated_mode(self):

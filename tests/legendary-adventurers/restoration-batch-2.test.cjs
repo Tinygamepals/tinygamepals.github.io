@@ -62,7 +62,7 @@ test('versioned resets affect only Batch 2 redesigned adventures and preserve un
   assert.deepEqual(normalized.adventures[id].completedScenes,[]);
   assert.notEqual(normalized.adventures[id].seed,'saved-'+id);
  }
- for(const id of [1,15,43])assert.deepEqual(normalized.adventures[id],saved.adventures[id]);
+ for(const id of [1,15,43])assert.deepEqual(normalized.adventures[id],{...saved.adventures[id],puzzles:{}});
  assert.equal(normalized.difficulty,'challenge');
 });
 

@@ -29,7 +29,7 @@ class ImageUI(unittest.TestCase):
             p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).to_be_visible();self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
     def test_previously_completed_painting_keeps_credit(self):
         p=self.page;self.open_scene(7,'pedestal')
-        p.evaluate("""()=>{const s=AdventureProgress.snapshot(),c=AdventureCatalog.campaigns.find(c=>c.id===7),a=s.adventures[7];a.completedScenes=c.scenes.map(x=>x.id);a.currentScene='pedestal';a.puzzles.pedestal.image.text='B';AdventureProgress.replace(s);}""")
+        p.evaluate("""()=>{const s=AdventureProgress.snapshot(),c=AdventureCatalog.campaigns.find(c=>c.id===7),a=s.adventures[7];a.completedScenes=c.scenes.map(x=>x.id);a.currentScene='pedestal';a.puzzles.pedestal={image:{text:'B'}};AdventureProgress.replace(s);}""")
         p.goto(self.base+'#adventure-7');p.reload()
         expect(p.get_by_text('This chapter was already completed.',exact=True)).to_be_visible()
         self.assertIn('pedestal',p.evaluate('AdventureProgress.snapshot().adventures[7].completedScenes'))

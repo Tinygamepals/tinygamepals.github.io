@@ -14,6 +14,12 @@ class CrossingUI(unittest.TestCase):
         p=self.page
         for ident,scene in [(3,'escape-bridge'),(10,'path')]:
             data=self.open_scene(ident,scene);route=p.evaluate('PlanningActivities.shortestCrossing(AdventureProgress.resolved())');action=data['actionLabel']
+            expect(p.locator('.crossing-banks--compact')).to_have_count(1)
+            expect(p.locator('.crossing-dock')).to_have_count(0)
+            expect(p.locator('.crossing-trips')).to_have_count(0)
+            expect(p.locator('.crossing-bank.is-active-side h3')).to_have_text('Left bank')
+            expect(p.locator('.crossing-bank.is-active-side .crossing-side-vehicle')).to_have_text(data['vehicleIcon'])
+            expect(p.locator('.passenger-weight')).to_have_count(len(data['items']) if ident==3 else 0)
             if ident==3:
                 p.locator('[data-passenger="grandma"]').tap();p.locator('[data-passenger="grandpa"]').tap();p.get_by_role('button',name=action,exact=True).tap();expect(p.locator('#feedback')).to_contain_text('too heavy');expect(p.locator('#next')).not_to_be_visible();p.get_by_role('button',name='Reset puzzle',exact=True).tap()
             else:
@@ -24,7 +30,7 @@ class CrossingUI(unittest.TestCase):
             after_h=p.evaluate("()=>[...document.querySelectorAll('.crossing-bank')].map(e=>Math.round(e.getBoundingClientRect().height))")
             self.assertAlmostEqual(before_h[0],after_h[0],delta=2)
             self.assertAlmostEqual(before_h[1],after_h[1],delta=2)
-            mobile.refresh_puzzle(p);expect(p.locator('.crossing-dock')).to_contain_text('right bank');p.get_by_role('button',name='Undo',exact=True).tap();expect(p.locator('.crossing-dock')).to_contain_text('left bank');p.get_by_role('button',name='Reset puzzle',exact=True).tap()
+            mobile.refresh_puzzle(p);expect(p.locator('.crossing-bank.is-active-side h3')).to_have_text('Right bank');p.get_by_role('button',name='Undo',exact=True).tap();expect(p.locator('.crossing-bank.is-active-side h3')).to_have_text('Left bank');p.get_by_role('button',name='Reset puzzle',exact=True).tap()
             for load in route:
                 for passenger in load:p.locator('[data-passenger="'+passenger+'"]').tap()
                 p.get_by_role('button',name=action,exact=True).tap()

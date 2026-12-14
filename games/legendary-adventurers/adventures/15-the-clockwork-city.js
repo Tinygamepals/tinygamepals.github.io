@@ -6,7 +6,7 @@ const adventure={
   "subtitle": "Fix a city where everything runs in reverse!",
   "icon": "⚙️",
   "color": "#657d85",
-  "rating": "Legendary 🔥🔥",
+  "rating": "Explorer",
   "guide": "Cogsworth the clockwork hedgehog",
   "ending": "The fountains flow normally. Robots deliver packages. Festival balloons float upward. Cogsworth puts a fresh slice of bread into the toaster. POP! An enormous wedding cake flies out. The mouse quietly slides a sign over the control panel: DO NOT TOUCH. ESPECIALLY IF HUNGRY. THE CITY IS SAVED!",
   "scenes": [
@@ -100,17 +100,17 @@ const adventure={
    {
     "id": "power",
     "title": "Catch That Mouse!",
-    "story": "The mouse rides the same conveyor loop again and again. He goes forward 46 moves, backward 8, then forward 13 before dropping the key. Where did it fall?",
+    "story": "The mouse rides the same conveyor loop again and again. He goes forward 8 moves before dropping the key. Where did it fall?",
     "puzzle": {
      "type": "reasoning",
      "roomID": "mouse-conveyor"
     },
     "widgetCopy": {
-     "cycleQuestion": "Starting at Cheese, go forward 46 moves, backward 8, then forward 13. Where is the key?"
+     "cycleQuestion": "Starting at Cheese, go forward 8 moves. Where is the key?"
     },
     "hints": [
      "Find the length of one complete loop.",
-     "Combine the forward and backward moves before tracing the remaining stops."
+     "Trace eight moves, starting at Cheese."
     ],
     "after": "The key is underneath a toolbox. The mouse pops out of it. ‘I only wanted to turn burnt toast back into bread!’ he squeaks. ‘I didn’t mean to reverse the whole city!’ He shows you the gear control.",
     "generator": {
@@ -122,44 +122,37 @@ const adventure={
     "title": "The Gear That Goes the Wrong Way",
     "story": "The mouse explains that Gear C must turn exactly six times clockwise to put the city back into forward mode. Cogsworth can turn only Gear A. He needs you to work out how far to turn it.",
     "puzzle": {
-     // Legendary gear trains require direction reasoning across three meshed gears.
-     "type": "gear-train",
-     "fixed": true,
-     "questionMode": "inverse",
-     "prompt": "How many full turns must you give Gear A, and in which direction?",
-     "gears": [
-      {
-       "id": "A",
-       "label": "Gear A",
-       "shortLabel": "A",
-       "teeth": 9
-      },
-      {
-       "id": "B",
-       "label": "Gear B",
-       "shortLabel": "B",
-       "teeth": 9
-      },
-      {
-       "id": "C",
-       "label": "Gear C",
-       "shortLabel": "C",
-       "teeth": 6
-      }
-     ],
-     "driverIndex": 0,
-     "targetIndex": 2,
-     "targetTurns": 6,
-     "targetDirection": "clockwise",
-     "factClues": [
-      "Teeth: Gear A has 9, Gear B has 9, Gear C has 6.",
-      "Target: Gear C must make 6 full clockwise turns.",
-      "Meshed neighbors move the same number of teeth and turn opposite ways."
-     ],
-     "activityHints": [
-      "The same number of teeth pass every mesh.",
-      "Neighboring gears turn opposite ways."
-     ]
+      "type": "gear-train",
+      "fixed": true,
+      "questionMode": "inverse",
+      "prompt": "How many full turns must you give Gear A, and in which direction?",
+      "gears": [
+        {
+          "id": "A",
+          "label": "Gear A",
+          "shortLabel": "A",
+          "teeth": 6
+        },
+        {
+          "id": "C",
+          "label": "Gear C",
+          "shortLabel": "C",
+          "teeth": 6
+        }
+      ],
+      "driverIndex": 0,
+      "targetIndex": 1,
+      "targetTurns": 6,
+      "targetDirection": "clockwise",
+      "factClues": [
+        "Teeth: Gear A has 6 and Gear C has 6.",
+        "Target: Gear C must make 6 full clockwise turns.",
+        "Meshed neighbors move the same number of teeth and turn opposite ways."
+      ],
+      "activityHints": [
+        "The same number of teeth pass every mesh.",
+        "Neighboring gears turn opposite ways."
+      ]
     },
     "hints": [
      "The same number of teeth pass every mesh.",

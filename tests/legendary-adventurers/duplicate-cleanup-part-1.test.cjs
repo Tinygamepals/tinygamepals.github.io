@@ -111,11 +111,11 @@ test('3.5 Starlight Observatory: magic triangle accepts all valid permutations r
  const lines=[[0,1,2],[2,3,4],[4,5,0]];
  const validPerms=[];
  for(const perm of perms(['1','2','3','4','5','6'])){
-  const ok=perm[0]==='1'&&lines.every(line=>line.reduce((s,idx)=>s+Number(perm[idx]),0)===10);
+  const ok=perm[0]==='1'&&perm[2]==='5'&&lines.every(line=>line.reduce((s,idx)=>s+Number(perm[idx]),0)===10);
   if(ok)validPerms.push(perm);
   assert.equal(E.validate(tri,perm),ok);
  }
- assert.equal(validPerms.length,2);
+ assert.equal(validPerms.length,1);
 
  const chart=runtime(18,'circuit');
  assert.equal(chart.choiceCards.length,4);

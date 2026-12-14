@@ -1,3 +1,4 @@
+import {costumeFeedbackText} from './cosmetics'
 import {costumeById,costumeCooldown,type CostumeId} from './costumes'
 import {defaultWorld,worlds,type World,type WorldId} from './worlds'
 import {type Difficulty, money, random, tuning as c} from './config'
@@ -71,7 +72,7 @@ export function makeRace(seed:number,difficulty:Difficulty,wins=0,loadout:readon
   }
   const slots:(PowerSlot|null)[]=[0,1].map(i=>loadout[i]?{power:loadout[i]!,source:'owned'}:null)
   const costume=costumeId?costumeById(costumeId).ability:undefined
-  return {eggTier,eggCollected:false,seed,difficulty,track,racers,costume,costumeReady:0,costumeActiveUntil:0,slots,boxRewards,rivalPowers,effects:createEffects(),feedback:'',feedbackUntil:0,tick:0,time:0,phase:'countdown' as Phase,paused:false,queued:false,picked:new Set<number>(),loot:money(),falls:0,rescues:0,rng}
+  return {eggTier,eggCollected:false,seed,difficulty,track,racers,costumeId,costume,costumeReady:0,costumeActiveUntil:0,costumeActivatedAt:-Infinity,costumeTriggeredAt:-Infinity,slots,boxRewards,rivalPowers,effects:createEffects(),feedback:'',feedbackUntil:0,tick:0,time:0,phase:'countdown' as Phase,paused:false,queued:false,picked:new Set<number>(),loot:money(),falls:0,rescues:0,rng}
 }
 export type Race=ReturnType<typeof makeRace>
 export function jump(race:Race) {
@@ -121,7 +122,9 @@ export function activateCostume(race:Race) {
     applyEffect(race.effects,ability.effect,race.time,player.x,race.racers.slice(1),peelPosition(player,race.track),ability)
   } else return false
   race.costumeActiveUntil=race.time+ability.seconds
+  race.costumeActivatedAt=race.time
   race.costumeReady=race.time+costumeCooldown
+  if(race.costumeId) announce(race,costumeFeedbackText[race.costumeId])
   return true
 }
 
@@ -257,7 +260,10 @@ export function step(race:Race) {
     if(!r.id) {
       const effect=race.costume?.effect
       const boost=effect==='jump'||(effect==='bounce'&&r.grounded)?race.costume?.amount??1:1
-      if(race.queued) takeOff(r,race.time,boost)
+      if(race.queued) {
+        takeOff(r,race.time,boost)
+        if(effect==='jump'||effect==='gravity'||(effect==='bounce'&&boost>1)) race.costumeTriggeredAt=race.time
+      }
     } else if(aiTap(r,race.track)&&r.ignored!==r.safe) {
       const power=race.rivalPowers[r.id]
       if(r.grounded&&r.safe>=1&&power?.ready) {
@@ -295,6 +301,7 @@ export function step(race:Race) {
         const pulls=costume?.effect===p.kind
         const radius=Math.max(magnetic?perks.magnetRadius:0,pulls?costume.radius??0:0)
         if(!(x<23&&y<25)&&!(radius>0&&x<=radius&&Math.hypot(x,y)<=radius)) continue
+        if(pulls) race.costumeTriggeredAt=race.time
         race.picked.add(p.id)
         race.loot[p.kind]+=p.kind==='coins'&&hasEffect(race.effects,'double',race.time)?2:1
       }

@@ -1,6 +1,8 @@
 import {expect,it} from 'vitest'
 import {money,tuning} from '../src/config'
-import {costumeById,costumeCooldown,costumeIds,costumeItemId,costumeSlots,neutralTransform,type CostumeId} from '../src/costumes'
+import {costumeFeedbackText,isMuted,setMuted} from '../src/cosmetics'
+import {costumeCardState,costumeStoreCards,dressingControls} from '../src/costume-ui'
+import {costumeById,costumeCooldown,costumeIds,costumeItemId,costumeSlots,footwearIds,neutralTransform,type CostumeId} from '../src/costumes'
 import {hasEffect,speedFactor} from '../src/effects'
 import {addChicken,buySlot,chooseCostumeAbility,claim,equipOutfit,equippedAbility,finish,fresh,migrate,ownsCostume,purchase,setCostumePiece,transformPiece} from '../src/profile'
 import {activateCostume,activatePower,dt,jump,makeRace,step} from '../src/race'
@@ -128,4 +130,67 @@ it('never replaces a stronger consumable protection or gravity modifier with a c
   activatePower(astronaut,0)
   jump(astronaut);step(astronaut)
   expect(astronaut.racers[0].vy).toBeCloseTo(tuning.jump-tuning.gravity*.55*dt)
+})
+it('supports decorative footwear in the feet slot with transforms and persistence but zero gameplay impact',()=>{
+  expect(costumeSlots).toContain('feet')
+  expect(footwearIds).toEqual(expect.arrayContaining(['oversized-shoes','rainbow-socks','mismatched-boots']))
+  const p=fresh()
+  p.wallet=money(500,0)
+  purchase(p,costumeItemId('banana'),'shoe-mix')
+  expect(setCostumePiece(p,'starter','head','oversized-shoes')).toBe(false)
+  for(const shoe of footwearIds) {
+    expect(setCostumePiece(p,'starter','feet',shoe)).toBe(true)
+    expect(p.chickens.starter.outfit?.pieces.feet?.id).toBe(shoe)
+  }
+  expect(transformPiece(p,'starter','feet','duck-flippers',{x:12,y:-8,scale:1.4,rotation:-20})).toBe(true)
+  expect(chooseCostumeAbility(p,'starter','oversized-shoes' as CostumeId)).toBe(false)
+  expect(equippedAbility(p)).toBeUndefined()
+  expect(equipOutfit(p,'starter','banana')).toBe(true)
+  expect(setCostumePiece(p,'starter','feet','rainbow-socks')).toBe(true)
+  expect(chooseCostumeAbility(p,'starter','banana')).toBe(true)
+  expect(setCostumePiece(p,'starter','feet','mismatched-boots')).toBe(true)
+  expect(equippedAbility(p)).toBe('banana')
+  const restored=migrate(structuredClone(p))
+  expect(restored.chickens.starter.outfit?.pieces.feet?.id).toBe('mismatched-boots')
+  const bare=makeRace(61,'Easy',0,[])
+  const shod=makeRace(61,'Easy',0,[],'tropical-island',equippedAbility(fresh()))
+  expect(shod.costume).toBeUndefined()
+  expect(speedFactor(shod.effects,0,0)).toBe(speedFactor(bare.effects,0,0))
+})
+it('renders shop state badges/thumbnails, visual dressing markup without selects, ability feedback and mute state',()=>{
+  const p=fresh()
+  p.wallet=money(200,0)
+  p.wins=3
+  migrate(p)
+  expect(costumeCardState(p,'superhero')).toBe('owned')
+  expect(costumeCardState(p,'ninja')).toBe('locked')
+  expect(costumeCardState(p,'princess')).toBe('affordable')
+  expect(costumeCardState(p,'dinosaur')).toBe('unaffordable')
+  const shopHtml=costumeStoreCards(p,'dinosaur')
+  expect((shopHtml.match(/data-costume-canvas="/g)??[])).toHaveLength(14)
+  expect(shopHtml).toContain('data-costume-card="dinosaur" data-state="unaffordable" aria-current="true"')
+  const roomHtml=dressingControls(p,p.chickens.starter.outfit)
+  expect(roomHtml).not.toContain('<select')
+  expect(roomHtml).toContain('data-slot-panel="feet"')
+  expect(roomHtml).toContain('data-adjust-slot="feet" hidden')
+  for(const id of costumeIds) expect(costumeFeedbackText[id].length).toBeGreaterThan(0)
+  for(const id of ['dinosaur','clown','crazy-hair','superhero','ghost','mummy'] as const) {
+    const race=ready(id)
+    expect(activateCostume(race)).toBe(true)
+    expect(race.costumeId).toBe(id)
+    expect(race.costumeActivatedAt).toBe(0)
+    expect(race.feedback).toBe(costumeFeedbackText[id])
+  }
+  const ast=ready('astronaut')
+  jump(ast);step(ast)
+  expect(ast.costumeTriggeredAt).toBe(ast.time)
+  const pir=fresh()
+  const pirResult=finish(pir,'pir-fb',1,money(),9,'tropical-island',costumeById('pirate').ability.amount)
+  expect(pirResult.pirateBonus).toBeGreaterThan(0)
+  const initialMute=isMuted()
+  setMuted(true)
+  expect(isMuted()).toBe(true)
+  setMuted(false)
+  expect(isMuted()).toBe(false)
+  setMuted(initialMute)
 })

@@ -166,6 +166,7 @@ th,td{padding:3px;border:1px solid var(--edge);text-align:center}
 .shop-item p,.shop-preview p{margin:6px 0}
 .shop-item .actions{justify-content:flex-start;flex-wrap:wrap;margin:8px 0 0}
 #premium-status{font-size:.86rem;color:#583675}
+@media(min-width:641px){.shop-preview{position:sticky;top:12px}}
 @media(max-width:640px){.shop-layout{grid-template-columns:1fr}.shop-preview canvas{max-width:245px}}
 .loadouts{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}
 .loadouts label{display:grid;gap:4px;min-width:155px}
@@ -186,13 +187,45 @@ th,td{padding:3px;border:1px solid var(--edge);text-align:center}
 .world-card button{margin-top:auto;min-height:44px}
 .world-card small{color:#633950}
 .costume-actions{display:flex;align-items:end;flex-wrap:wrap;gap:9px;margin-bottom:12px}
-.costume-actions label,.costume-ability-label,[data-piece-slot]{max-width:100%}
-.costume-ability-label{display:block;margin-bottom:12px}
-.costume-actions select,.costume-ability-label select,[data-piece-slot]{display:block;min-height:44px;max-width:100%;border:1px solid #ded2bd;border-radius:9px;background:#fffdf7;padding:5px;font:inherit}
+.costume-card{display:flex;flex-direction:column;gap:5px}
+.costume-card[aria-current=true]{outline:3px solid #6947a1;outline-offset:-3px}
+.costume-card-badges{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:24px}
+.state-pill,.selected-pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:99px;font-size:.76rem;font-weight:800;line-height:1.25}
+.state-owned{background:#dcf2e5;color:#1f5839;border:1px solid #8ec9a8}
+.state-affordable{background:#fff0c2;color:#624112;border:1px solid #d5ab55}
+.state-unaffordable{background:#f7e4df;color:#6e313a;border:1px solid #d8a3ab}
+.state-locked{background:#ece6f3;color:#4f3e66;border:1px solid #c3b1d9}
+.selected-pill{background:#6947a1;color:#fffdf7}
+.costume-thumb-btn{display:block;width:100%;padding:0;min-height:44px;border-radius:10px;overflow:hidden;border:1px solid #dfd3c0;background:#eef8f3}
+.costume-thumb-btn canvas{display:block;width:100%;height:auto;aspect-ratio:4/3}
+.costume-card small{color:#633950}
+.dressing-layout{display:grid;gap:16px}
+.dressing-stage{display:grid;justify-items:center;text-align:center;gap:8px;padding:14px;border:1px solid #e2d9ca;border-radius:16px;background:linear-gradient(#f5fbf8,#fffdf7)}
+.dressing-stage canvas{display:block;width:min(100%,300px);height:auto;border-radius:12px;border:1px solid #d7e7df}
+.dressing-stage p{margin:0;font-weight:800;font-size:1.1rem}
+.dressing-section{display:grid;gap:9px;margin-bottom:14px}
+.section-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.outfit-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px}
+.outfit-tile,.piece-tile{display:grid;justify-items:center;align-content:start;gap:4px;padding:7px 6px;min-height:44px;text-align:center;position:relative;font-size:.83rem;border-radius:12px;background:#fffdf7;border:1px solid #ded2bd}
+.outfit-tile canvas,.piece-tile canvas{display:block;width:100%;max-width:80px;height:auto;border-radius:8px}
+.outfit-tile small,.ability-hint,.muted-note{color:var(--muted);font-size:.82rem}
+.outfit-tile[aria-pressed=true],.piece-tile[aria-pressed=true],.ability-pill[aria-pressed=true]{background:#efe3fa;border-color:#6947a1;color:#3d2461;box-shadow:inset 0 0 0 2px #6947a1}
+.ability-pills{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ability-pill{min-height:44px;padding:6px 12px;font-size:.88rem}
+.slot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px}
+.slot-panel{display:grid;gap:10px;align-content:start}
+.slot-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.slot-equipped-label{font-size:.85rem;font-weight:700;color:var(--purple)}
+.piece-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:7px}
+.piece-none-icon{display:grid;place-items:center;width:68px;height:54px;border-radius:8px;background:#f4ece0;color:#5b4d68;font-size:1.2rem}
+.piece-check{display:none;position:absolute;top:5px;right:6px;font-style:normal;font-size:.78rem;background:#6947a1;color:#fffdf7;border-radius:99px;width:18px;height:18px;place-items:center}
+.piece-tile[aria-pressed=true] .piece-check{display:grid}
 .shop-item details label{display:grid;align-items:center}
 .shop-item details input{width:100%;min-height:44px}
 .race-powers .costume-power{background:#f2e0fb;color:#512e6c}
-.shop-item details summary{min-height:44px;padding-block:10px;cursor:pointer}
+.shop-item details summary{min-height:44px;padding-block:10px;cursor:pointer;font-weight:700}
+.mute-btn{min-width:44px;min-height:44px;padding:0 10px;font-size:1.1rem}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0.001ms!important;animation-duration:0.001ms!important}}
 
 .pet-page .actions { align-items: center; }
 .pet-page button,.pet-page select,.pet-page input { min-height:44px; }

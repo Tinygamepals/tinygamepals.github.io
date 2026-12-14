@@ -104,23 +104,102 @@ export class RaceView {
       const image=this.rivals[r.look]
       const {width:rw,height:rh}=fitRivalFrame(image.width,image.height)
       const hop=Math.max(0,stride)*2
+      const frozen=(race.effects.frozen[r.id]??0)>race.time
+      const slowed=(race.effects.slowed[r.id]??0)>race.time
+      if(frozen) oval(ctx,x,footY-rh*.48-hop,rw*.56+4,rh*.54+3,'#b8e3ff80')
+      else if(slowed) oval(ctx,x,footY-rh*.48-hop,rw*.54+4,rh*.52+3,'#ffe28480')
       if(race.rivalPowers[r.id]?.effect.shield) oval(ctx,x,footY-rh*.48-hop,rw*.54+4,rh*.52+3,'#e7f6ff88')
       // Preserve each kid-drawn rival's aspect ratio and align its lowest visible pixels (feet) to footY without stretching.
       ctx.drawImage(image,x-rw/2+stride,footY-rh-hop,rw,rh)
+      if(frozen||slowed) {
+        ctx.save()
+        ctx.fillStyle=frozen?'#3c6089':'#8d5c28'
+        ctx.font='bold 11px system-ui'
+        ctx.textAlign='center'
+        ctx.fillText(frozen?'*':'~',x,footY-rh-hop-3)
+        ctx.restore()
+      }
     }
     if(race.phase==='fallen') {
       if(this.fall?.race!==race||this.fall.count!==race.falls) this.fall={race,count:race.falls,started:race.time}
       paintFall(ctx,world,sprite,player.x,37,race.time-this.fall.started)
     } else {
+      const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches
       const size=Math.max(48,30/zoom)
       const scale=size/Math.max(sprite.width,sprite.height), sw=sprite.width*scale, sh=sprite.height*scale
       const x=xAt(0),y=-yAt(0)
+      const cid=race.costumeId
+      const costumeActive=race.costumeActiveUntil>race.time
+      const actAge=race.time-race.costumeActivatedAt
+      const trigAge=race.time-race.costumeTriggeredAt
       if(player.grounded) oval(ctx,x,y+2,19,5,'#21354744')
       // Give very light drawings a backdrop without altering their exported pixels.
       oval(ctx,x,y-sh/2,Math.max(sw/2+3,6),Math.max(sh/2+3,6),'#fff9e4aa')
       if(race.effects.shield||hasEffect(race.effects,'star',race.time)||hasEffect(race.effects,'magnet',race.time)) {
         const star=hasEffect(race.effects,'star',race.time)
         oval(ctx,x,y-sh*.49,Math.max(sw/2+8,14),Math.max(sh/2+7,14),star?'#fff1a9a0':'#c0e9ffb3')
+      }
+      if(costumeActive&&(cid==='superhero'||cid==='taco')) {
+        ctx.save()
+        const colors=cid==='superhero'?['#e35d68','#f8cc58','#568de2']:['#f59f47','#f8d153','#7ecb8f']
+        for(let i=0;i<3;i++) {
+          const offset=reduced?0:((race.time*55+i*7)%14)
+          ctx.strokeStyle=colors[i]
+          ctx.lineWidth=3.2
+          ctx.lineCap='round'
+          ctx.globalAlpha=.85-i*.15
+          const sy=y-sh*(.28+i*.22)
+          ctx.beginPath()
+          ctx.moveTo(x-sw*.45-offset,sy)
+          ctx.lineTo(x-sw*.45-26-offset,sy)
+          ctx.stroke()
+        }
+        ctx.restore()
+      }
+      if(cid==='astronaut'&&!player.grounded) {
+        ctx.save()
+        ctx.strokeStyle='#9fdaf0'
+        ctx.lineWidth=2
+        ctx.globalAlpha=reduced?.7:.55+.25*Math.sin(race.time*8)
+        ctx.beginPath()
+        ctx.ellipse(x,y+5,sw*.42,5,0,0,Math.PI*2)
+        ctx.stroke()
+        ctx.restore()
+      }
+      if((cid==='princess'||cid==='unicorn')&&trigAge>=0&&trigAge<.55) {
+        ctx.save()
+        ctx.fillStyle=cid==='princess'?'#ffd263':'#d6a8f5'
+        ctx.globalAlpha=1-trigAge/.55
+        for(let i=0;i<4;i++) {
+          const angle=i*1.57+(reduced?0:trigAge*4)
+          const sx=x+Math.cos(angle)*(sw*.55+trigAge*14), sy=y-sh*.5+Math.sin(angle)*(sh*.5+trigAge*10)
+          ctx.beginPath();ctx.arc(sx,sy,3.2,0,Math.PI*2);ctx.fill()
+        }
+        ctx.restore()
+      }
+      if(cid==='donut'&&trigAge>=0&&trigAge<.45) {
+        ctx.save()
+        ctx.strokeStyle='#ec87ae'
+        ctx.lineWidth=2.4
+        ctx.globalAlpha=1-trigAge/.45
+        ctx.beginPath();ctx.ellipse(x,y+2,reduced?20:16+trigAge*24,reduced?7:6+trigAge*7,0,0,Math.PI*2);ctx.stroke()
+        ctx.restore()
+      }
+      if(cid==='ninja'&&trigAge>=0&&trigAge<.4) {
+        ctx.save()
+        ctx.strokeStyle='#5a4577'
+        ctx.lineWidth=2.5
+        ctx.globalAlpha=1-trigAge/.4
+        ctx.beginPath();ctx.arc(x,y-sh*.2,sw*.48,Math.PI*.15,Math.PI*.85);ctx.stroke()
+        ctx.restore()
+      }
+      if(cid==='banana'&&actAge>=0&&actAge<.7) {
+        ctx.save()
+        ctx.strokeStyle='#f5cf47'
+        ctx.lineWidth=2.2
+        ctx.globalAlpha=1-actAge/.7
+        ctx.beginPath();ctx.arc(x-sw*.55,y-6,reduced?12:6+actAge*16,0,Math.PI*2);ctx.stroke()
+        ctx.restore()
       }
       jumpEffect(ctx,this.equipment['Jump effects'],x,y-sh*.35,race.time-player.lastTap)
       const parade=x-Math.max(sw*.5+21,38)
@@ -143,10 +222,75 @@ export class RaceView {
       }
       ctx.restore()
       const frame={x:x-sw/2,y:y-sh,width:sw,height:sh}
+      const ghosted=costumeActive&&cid==='ghost'
+      if(ghosted) {
+        oval(ctx,x-sw*.35,y-sh*.45,sw*.42,sh*.4,'#e4dcff75')
+        ctx.save()
+        ctx.globalAlpha=reduced?.58:.5+.08*Math.sin(race.time*12)
+      }
       drawWearables(ctx,this.outfit,frame,true)
       ctx.drawImage(sprite,frame.x,frame.y,sw,sh)
       drawWearables(ctx,this.outfit,frame)
       if(!this.outfit?.pieces.head&&!this.outfit?.pieces.face) accessory(ctx,this.equipment.Accessories,x,y-sh,Math.max(.55,Math.min(1.05,sw/35)))
+      if(ghosted) ctx.restore()
+      if(costumeActive&&cid==='mummy') {
+        ctx.save()
+        ctx.strokeStyle='#8c7450'
+        ctx.fillStyle='#f3e4c3cc'
+        ctx.lineWidth=1.4
+        for(const [ry,rot] of [[.34,-.22],[.58,.2],[.78,-.16]] as const) {
+          ctx.save()
+          ctx.translate(x,y-sh*ry)
+          ctx.rotate(rot)
+          ctx.beginPath();ctx.roundRect(-sw*.48,-3.5,sw*.96,7,3);ctx.fill();ctx.stroke()
+          ctx.restore()
+        }
+        ctx.restore()
+      }
+      if(cid==='dinosaur'&&actAge>=0&&actAge<1.1) {
+        ctx.save()
+        ctx.strokeStyle='#5aa878'
+        ctx.lineWidth=2.5
+        ctx.globalAlpha=1-actAge/1.1
+        for(let wave=0;wave<2;wave++) {
+          const r=12+(reduced?wave*14:actAge*28+wave*11)
+          ctx.beginPath();ctx.arc(x+sw*.45,y-sh*.55,r,-.55,.55);ctx.stroke()
+        }
+        ctx.fillStyle='#2b533b'
+        ctx.font='bold 12px system-ui'
+        ctx.fillText('ROAR!',x+sw*.55,y-sh*.78)
+        ctx.restore()
+      }
+      if(cid==='clown'&&actAge>=0&&actAge<1) {
+        ctx.save()
+        ctx.strokeStyle='#ef657b'
+        ctx.lineWidth=2.2
+        ctx.globalAlpha=1-actAge
+        const r=8+(reduced?10:actAge*22)
+        ctx.beginPath();ctx.arc(x+sw*.52,y-sh*.55,r,0,Math.PI*2);ctx.stroke()
+        ctx.fillStyle='#a8384d'
+        ctx.font='bold 12px system-ui'
+        ctx.fillText('HONK!',x+sw*.55,y-sh*.78)
+        ctx.restore()
+      }
+      if(cid==='crazy-hair'&&actAge>=0&&actAge<1) {
+        ctx.save()
+        ctx.strokeStyle='#b478df'
+        ctx.lineWidth=2.4
+        ctx.globalAlpha=1-actAge
+        for(let ray=0;ray<5;ray++) {
+          const ang=-Math.PI*.85+ray*.42+(reduced?0:Math.sin(race.time*24+ray)*.12)
+          const r1=sw*.48, r2=r1+12+(reduced?0:4)
+          ctx.beginPath()
+          ctx.moveTo(x+Math.cos(ang)*r1,y-sh*.62+Math.sin(ang)*r1)
+          ctx.lineTo(x+Math.cos(ang)*r2,y-sh*.62+Math.sin(ang)*r2)
+          ctx.stroke()
+        }
+        ctx.fillStyle='#6d3e94'
+        ctx.font='bold 12px system-ui'
+        ctx.fillText('BOING!',x+sw*.5,y-sh*.85)
+        ctx.restore()
+      }
       const labelScale=Math.max(1,.73/zoom)
       ctx.save();ctx.translate(x,y-sh-(this.equipment.Accessories==='crown'?28:14)*labelScale);ctx.scale(labelScale,labelScale)
       ctx.fillStyle='#2d304c';ctx.beginPath();ctx.roundRect(-21,-13,42,20,7);ctx.fill()

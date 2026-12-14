@@ -112,7 +112,7 @@ R10 is exercised by 144 deterministic finishes across eight worlds, three base d
 
 ## M3 Costume Shop and Dressing Room
 
-C01–C04 use `tests/costumes.test.ts` for purchases and ownership, chest reservations, victory entitlements, per-chicken placement, exact-once rewards, all passive and button effects and consumable priority. `tests/game.browser.ts` covers outfit previews, mixed pieces, an unusual original drawing, persistence, tablet and phone layouts, and an activated costume ability beside the two consumable slots. Physical-device play and broader balance remain open.
+C01–C04 use `tests/costumes.test.ts` for purchases and ownership, chest reservations, victory entitlements, shop card states and thumbnails, visual Dressing Room markup, decorative `feet`-slot footwear isolation, per-chicken placement, exact-once rewards, all passive and button effects with feedback state/mute coverage, and consumable priority. `tests/game.browser.ts` (Chromium and WebKit emulation plus visual QA screenshots) covers Costume Shop thumbnails and state indicators, dropdown-free visual Dressing Room with scroll/focus/expanded-panel preservation across equipment edits, footwear in the `feet` slot, an unusual original drawing, mute persistence, tablet and phone layouts, and an activated costume ability with on-screen feedback beside the two consumable slots. Physical iPhone/iPad testing and broader balance remain open.
 
 ## M4 core pets
 

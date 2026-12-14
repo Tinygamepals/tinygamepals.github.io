@@ -25,6 +25,23 @@ class CatalogPolishUI(unittest.TestCase):
         expect(counts).to_have_text(['2 of 7 adventures','1 of 8 adventures','1 of 7 adventures','1 of 8 adventures'])
         expect(p.locator('#chooseScreen .map-note').last).to_have_text('Difficulty tiers describe the whole adventure. Hints and retries are free at every rating.')
 
+    def test_completion_next_follows_displayed_world_order(self):
+        p=self.page;p.goto(self.base+'#map')
+        order=p.locator('.world-card').evaluate_all('ns=>ns.map(n=>Number(n.dataset.adventureId))')
+        cases=[(0,[0,1],2),(6,[6],7),(len(order)-1,[len(order)-1],0),(0,list(range(len(order))),None)]
+        for current,done,target in cases:
+            p.evaluate("""([order,current,done])=>{const s=AdventureStore.fresh();s.activeAdventure=order[current];for(const i of done){const c=AdventureCatalog.visibleCampaigns.find(c=>c.id===order[i]),a=AdventureStore.getAdventure(s,c);a.completedScenes=c.scenes.map(s=>s.id);}AdventureProgress.replace(s)}""",[order,current,done])
+            p.goto(self.base+'#adventure-'+str(order[current]))
+            expect(p.locator('#completionScreen')).to_be_visible()
+            if target is None:
+                expect(p.locator('#completionNext')).to_be_hidden()
+            else:
+                title=p.evaluate('id=>AdventureCatalog.visibleCampaigns.find(c=>c.id===id).title',order[target])
+                expect(p.locator('#completionNextTitle')).to_have_text('Next: '+title)
+                p.locator('#completionNext').click()
+                expect(p.locator('#playScreen')).to_be_visible()
+                self.assertEqual(p.evaluate('location.hash'),'#adventure-'+str(order[target]))
+
     def test_catalog_statuses_shared_difficulty_and_responsive_cards(self):
         p=self.page;self.seed_catalog();expect(p.locator('#featuredTitle')).to_contain_text('🍼');expect(p.locator('#featuredMeta .difficulty-badge')).to_have_css('color','rgb(147, 97, 44)')
         for width,height in [(375,812),(820,1180),(1180,820),(1440,1000)]:

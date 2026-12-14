@@ -12,6 +12,10 @@ class CatalogPolishUI(unittest.TestCase):
     open_checkpoint=mobile.BonusMobileTests.open_checkpoint
     def seed_catalog(self):
         p=self.page;p.goto(self.base+'#home');p.evaluate("()=>{const s=AdventureStore.fresh();s.activeAdventure=38;for(const id of [1,19,38]){const c=AdventureCatalog.campaigns.find(c=>c.id===id),a=AdventureStore.getAdventure(s,c);if(id===1)a.completedScenes=c.scenes.map(s=>s.id);}AdventureProgress.replace(s)}")
+    def test_chooser_shows_only_completed_summary_and_no_instruction_paragraph(self):
+        p=self.page;self.seed_catalog();p.goto(self.base+'#map')
+        expect(p.locator('#adventureSummary')).to_have_text('1 of 30 completed')
+        expect(p.locator('#chooseScreen .map-note')).to_have_count(0)
     def test_catalog_statuses_shared_difficulty_and_responsive_cards(self):
         p=self.page;self.seed_catalog();expect(p.locator('#featuredTitle')).to_contain_text('🍼');expect(p.locator('#featuredMeta .difficulty-badge')).to_have_css('color','rgb(147, 97, 44)')
         for width,height in [(375,812),(820,1180),(1180,820),(1440,1000)]:

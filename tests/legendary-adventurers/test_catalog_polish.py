@@ -15,7 +15,9 @@ class CatalogPolishUI(unittest.TestCase):
     def test_chooser_shows_only_completed_summary_and_no_instruction_paragraph(self):
         p=self.page;self.seed_catalog();p.goto(self.base+'#map')
         expect(p.locator('#adventureSummary')).to_have_text('1 of 30 completed')
-        expect(p.locator('#chooseScreen .map-note')).to_have_count(0)
+        # Only the introductory paragraph was removed; the separate difficulty footer remains.
+        expect(p.locator('#chooseScreen').get_by_text('Play on one device.', exact=False)).to_have_count(0)
+        expect(p.locator('#chooseScreen .map-note')).to_have_text('Difficulty tiers describe the whole adventure. Hints and retries are free at every rating.')
     def test_catalog_statuses_shared_difficulty_and_responsive_cards(self):
         p=self.page;self.seed_catalog();expect(p.locator('#featuredTitle')).to_contain_text('🍼');expect(p.locator('#featuredMeta .difficulty-badge')).to_have_css('color','rgb(147, 97, 44)')
         for width,height in [(375,812),(820,1180),(1180,820),(1440,1000)]:

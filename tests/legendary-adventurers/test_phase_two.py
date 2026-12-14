@@ -23,7 +23,7 @@ class PhaseTwoUI(unittest.TestCase):
             expect(p.locator('.domino-palette button')).to_have_count(count)
             p.locator('[data-action="stone-0"]').click()
             expect(p.locator('[data-action="turn-link"]')).to_have_count(0)
-            p.locator('[data-action="connect-link"]').click()
+            expect(p.locator('[data-action="connect-link"]')).to_have_count(0)
             expect(p.locator('[data-action="stone-0"]')).to_be_disabled()
             p.locator('[data-ui-action="undo"]').click()
             expect(p.locator('[data-action="stone-0"]')).to_be_enabled()

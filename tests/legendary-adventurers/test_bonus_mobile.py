@@ -134,7 +134,9 @@ class BonusMobileTests(unittest.TestCase):
             if data['type']=='memory' or (data['type']=='sequence' and not all(str(x).isdigit() for x in data['answer'])):
                 for x in data['answer']:p.locator('.sequence-pad').get_by_role('button',name=str(data.get('optionLabels',{}).get(x,x)),exact=True).tap()
             elif data['type']=='expression':
-                for token in __import__('re').findall(r'\d+|[^\s]',answer):
+                tokens=__import__('re').findall(r'\d+|[^\s]',answer)
+                if p.locator('[data-fraction-slot]').count():tokens=[tokens[0],tokens[3],tokens[4]]
+                for token in tokens:
                     p.locator('.expression-pad').get_by_role('button',name={'*':'×','/':'÷','-':'−'}.get(token,token),exact=True).tap()
             else:p.locator('#answer').fill(answer)
             p.get_by_role('button',name='Check answer',exact=True).tap()

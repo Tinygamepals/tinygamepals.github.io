@@ -28,7 +28,7 @@
  * Domino chain (domino_chain)
  * Canonical UI: The Town Where Time Went Crazy — The Broken Clock Chain (board-ui.js).
  * Explorer 4 pieces, Adventurer 5, Expert 6, Legendary 6. Only Legendary allows rotation; derive this from the owning adventure rating, not a puzzle override. The longest legal chain must leave at least one piece unused. No fixed solution length or uniqueness requirement; accept all equally long legal routes.
- * Display start and goal, the placed chain, and a stable palette with used pieces disabled. Select then connect; hide the Turn selected link button entirely in fixed-orientation tiers. Legendary permits explicit turning before connection. Match adjoining numbers, never reuse a piece, and keep the goal fixed. Undo/Reset and explicit Check remain available. Preserve existing earned credit and stable IDs.
+ * Display start and goal, the placed chain, and a stable palette with used pieces disabled. Tap a matching piece to connect immediately in fixed-orientation tiers; hide both Turn selected link and Connect link. Legendary selects, optionally turns, then explicitly connects. Match adjoining numbers, never reuse a piece, and keep the goal fixed. Undo/Reset and explicit Check remain available. Preserve existing earned credit and stable IDs.
  *
  * Partition
  * Partition uses The Window That Went Bananas — The Great Garden Mix-Up as the canonical template (`board-ui.js`): one shape reference, visible markers, colored section tools, tap-to-paint/erase, Undo/Reset and explicit Check. Section count and shape size are data-driven; see the tier contract in `board-registry.js`.

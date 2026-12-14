@@ -28,7 +28,8 @@ class CatalogPolishUI(unittest.TestCase):
     def test_completion_next_follows_displayed_world_order(self):
         p=self.page;p.goto(self.base+'#map')
         order=p.locator('.world-card').evaluate_all('ns=>ns.map(n=>Number(n.dataset.adventureId))')
-        cases=[(0,[0,1],2),(6,[6],7),(len(order)-1,[len(order)-1],0),(0,list(range(len(order))),None)]
+        self.assertEqual(order,[15,22,27,31,11,34,40,1,19,24,5,43,42,45,46,9,10,33,12,16,39,18,44,20,3,6,7,8,38,17])
+        cases=[(0,[0,1],2),(6,[6],7),(21,[21],22),(22,[22],23),(len(order)-1,[len(order)-1],0),(0,list(range(len(order))),None)]
         for current,done,target in cases:
             p.evaluate("""([order,current,done])=>{const s=AdventureStore.fresh();s.activeAdventure=order[current];for(const i of done){const c=AdventureCatalog.visibleCampaigns.find(c=>c.id===order[i]),a=AdventureStore.getAdventure(s,c);a.completedScenes=c.scenes.map(s=>s.id);a.currentScene=null;}AdventureProgress.replace(s)}""",[order,current,done])
             p.goto(self.base+'#adventure-'+str(order[current]))

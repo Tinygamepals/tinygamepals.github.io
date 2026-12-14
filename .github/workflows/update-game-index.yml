@@ -51,12 +51,14 @@ jobs:
           echo "Unable to push catalog after three attempts" >&2
           exit 1
 
-      # Commits made with GITHUB_TOKEN do not trigger Pages builds themselves.
-      # Keep the existing main / root publishing source and explicitly rebuild it.
+      # Legacy branch publishing needs a rebuild for bot commits. Custom Actions
+      # publishing generates its own catalog in the artifact, so never request a second build.
       - name: Rebuild GitHub Pages
         uses: actions/github-script@v7
         with:
           script: |
+            const {data: pages} = await github.rest.repos.getPages(context.repo);
+            if (pages.build_type === 'workflow') return;
             await github.request('POST /repos/{owner}/{repo}/pages/builds', {
               owner: context.repo.owner,
               repo: context.repo.repo

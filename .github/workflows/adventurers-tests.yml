@@ -243,10 +243,18 @@ jobs:
       - run: npx playwright install --with-deps chromium webkit
       - run: npm run browser -- --grep 'M2 buys|iPad emulation|costumes'
 
+  pages-build:
+    name: Pages / asset fingerprinting
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s tests/pages -v
+      - run: python3 scripts/build_pages.py "${{ runner.temp }}/site"
+
   repository-ci:
     name: Repository CI
     if: ${{ always() }}
-    needs: [plan, validate, bonus-mobile-chromium, bonus-mobile-webkit, detective-rules, detective-browser, mafia-browser, hanzi, game-shelf, guidance, doodle]
+    needs: [plan, validate, bonus-mobile-chromium, bonus-mobile-webkit, detective-rules, detective-browser, mafia-browser, hanzi, game-shelf, guidance, doodle, pages-build]
     runs-on: ubuntu-24.04
     steps:
       - name: Require every applicable suite to succeed
@@ -257,6 +265,7 @@ jobs:
           import os,json
           jobs=json.loads(os.environ['RESULTS'])
           assert jobs['plan']['result']=='success',jobs['plan']
+          assert jobs['pages-build']['result']=='success',jobs['pages-build']
           scope=jobs['plan']['outputs']
           groups={'adventurers':['validate','bonus-mobile-chromium','bonus-mobile-webkit'],'detective':['detective-rules','detective-browser'],'mafia':['mafia-browser'],'hanzi':['hanzi'],'shelf':['game-shelf'],'guidance':['guidance'],'doodle':['doodle']}
           for group, names in groups.items():

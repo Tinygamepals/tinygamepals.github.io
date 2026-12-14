@@ -299,309 +299,295 @@ const adventure={
       "story": "The roller-coaster rails have twisted into a jumble. Two carriages wait at the entrances.\n\nRepair both tracks so the carriages can reach their own stations.",
       "after": "Both empty carriages roll through the repaired tracks. One delivers Ticket 4 of 7. Under its seat is a scrap of a diary.",
       "puzzle": {
-        "type": "rotation",
-        "fixed": true,
-        "width": 4,
-        "height": 4,
-        "blocked": [],
-        "ports": [
-          [
-            2,
-            3
-          ],
-          [
-            1,
-            2
-          ],
-          [
-            2,
-            3
-          ],
-          [
-            1,
-            2
-          ],
-          [
-            0,
-            1
-          ],
-          [
-            0,
-            3
-          ],
-          [
-            0,
-            1
-          ],
-          [
-            0,
-            3
-          ],
-          [
-            1,
-            2
-          ],
-          [
-            2,
-            3
-          ],
-          [
-            1,
-            2
-          ],
-          [
-            2,
-            3
-          ],
-          [
-            0,
-            3
-          ],
-          [
-            0,
-            1
-          ],
-          [
-            0,
-            3
-          ],
-          [
-            0,
-            1
-          ]
+       "type": "rotation",
+       "fixed": true,
+       "width": 4,
+       "height": 4,
+       "blocked": [
+        6,
+        7,
+        8,
+        11
+       ],
+       "ports": [
+        [
+         2,
+         3
         ],
-        "initial": [
-          2,
-          3,
-          1,
-          2,
-          3,
-          1,
-          2,
-          3,
-          1,
-          2,
-          3,
-          1,
-          2,
-          3,
-          1,
-          2
+        [
+         1,
+         2
         ],
-        "answer": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
+        [
+         1,
+         3
         ],
-        "networks": [
-          {
-            "id": "red",
-            "entry": {
-              "cell": 0,
-              "dir": 3
-            },
-            "exit": {
-              "cell": 3,
-              "dir": 1
-            },
-            "entryLabel": "🔴 Red carriage",
-            "exitLabel": "🚩 Red station"
-          },
-          {
-            "id": "blue",
-            "entry": {
-              "cell": 12,
-              "dir": 3
-            },
-            "exit": {
-              "cell": 15,
-              "dir": 1
-            },
-            "entryLabel": "🔵 Blue carriage",
-            "exitLabel": "🏁 Blue station"
-          }
+        [
+         1,
+         3
         ],
-        "prompt": "Rotate the track tiles so each carriage reaches its own station. Every opening must connect, and every tile must be used. Keep the two networks separate.",
-        "checkLabel": "Check answer",
-        "activityHints": [
-          "Start with corners, edges, and the fixed input and output positions.",
-          "Follow each network from its input to its destination. Check every opening."
+        [
+         0,
+         1
         ],
-        "networkMessages": {
-          "mixed": "The two networks are connected to each other. Keep them separate.",
-          "leak": "Some openings are unconnected. Match every open end.",
-          "uncovered": "Every tile must belong to a connected network."
+        [
+         0,
+         3
+        ],
+        [],
+        [],
+        [],
+        [
+         1,
+         2
+        ],
+        [
+         2,
+         3
+        ],
+        [],
+        [
+         1,
+         3
+        ],
+        [
+         0,
+         3
+        ],
+        [
+         0,
+         1
+        ],
+        [
+         1,
+         3
+        ]
+       ],
+       "initial": [
+        1,
+        2,
+        3,
+        1,
+        2,
+        3,
+        0,
+        0,
+        0,
+        1,
+        2,
+        0,
+        1,
+        2,
+        3,
+        1
+       ],
+       "answer": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "networks": [
+        {
+         "id": "red",
+         "entry": {
+          "cell": 0,
+          "dir": 3
+         },
+         "exit": {
+          "cell": 3,
+          "dir": 1
+         },
+         "entryLabel": "🔴 Red carriage",
+         "exitLabel": "🚩 Red station"
         },
-        "networkHint": "Check that each input reaches its correct destination."
+        {
+         "id": "blue",
+         "entry": {
+          "cell": 12,
+          "dir": 3
+         },
+         "exit": {
+          "cell": 15,
+          "dir": 1
+         },
+         "entryLabel": "🔵 Blue carriage",
+         "exitLabel": "🏁 Blue station"
+        }
+       ],
+       "prompt": "Rotate the track tiles so each carriage reaches its own station. Every opening must connect, and every pipe tile must be used. Keep the two networks separate.",
+       "checkLabel": "Check answer",
+       "activityHints": [
+        "Start with corners, edges, and the fixed input and output positions.",
+        "Follow each network from its input to its destination. Check every opening."
+       ],
+       "networkMessages": {
+        "mixed": "The two networks are connected to each other. Keep them separate.",
+        "leak": "Some openings are unconnected. Match every open end.",
+        "uncovered": "Every pipe tile must belong to a connected network."
+       },
+       "networkHint": "Check that each input reaches its correct destination."
       },
       "generator": {
         "fixed": true,
         "variants": [
           {
-            "type": "rotation",
-            "fixed": true,
-            "width": 4,
-            "height": 4,
-            "blocked": [],
-            "ports": [
-              [
-                1,
-                3
-              ],
-              [
-                2,
-                3
-              ],
-              [
-                1,
-                2
-              ],
-              [
-                2,
-                3
-              ],
-              [
-                1,
-                2
-              ],
-              [
-                0,
-                3
-              ],
-              [
-                0,
-                2
-              ],
-              [
-                0,
-                1
-              ],
-              [
-                0,
-                1
-              ],
-              [
-                1,
-                3
-              ],
-              [
-                0,
-                3
-              ],
-              [
-                1,
-                2
-              ],
-              [
-                1,
-                3
-              ],
-              [
-                1,
-                3
-              ],
-              [
-                1,
-                3
-              ],
-              [
-                0,
-                3
-              ]
+           "type": "rotation",
+           "fixed": true,
+           "width": 4,
+           "height": 4,
+           "blocked": [
+            4,
+            5,
+            6,
+            10
+           ],
+           "ports": [
+            [
+             1,
+             3
             ],
-            "initial": [
-              3,
-              1,
-              2,
-              3,
-              1,
-              2,
-              3,
-              1,
-              2,
-              3,
-              1,
-              2,
-              3,
-              1,
-              2,
-              3
+            [
+             1,
+             3
             ],
-            "answer": [
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0
+            [
+             1,
+             3
             ],
-            "networks": [
-              {
-                "id": "red",
-                "entry": {
-                  "cell": 0,
-                  "dir": 3
-                },
-                "exit": {
-                  "cell": 7,
-                  "dir": 1
-                },
-                "entryLabel": "🔴 Red carriage",
-                "exitLabel": "🚩 Red station"
-              },
-              {
-                "id": "blue",
-                "entry": {
-                  "cell": 12,
-                  "dir": 3
-                },
-                "exit": {
-                  "cell": 11,
-                  "dir": 1
-                },
-                "entryLabel": "🔵 Blue carriage",
-                "exitLabel": "🏁 Blue station"
-              }
+            [
+             2,
+             3
             ],
-            "prompt": "Rotate the track tiles so each carriage reaches its own station. Every opening must connect, and every tile must be used. Keep the two networks separate.",
-            "checkLabel": "Check answer",
-            "activityHints": [
-              "Start with corners, edges, and the fixed input and output positions.",
-              "Follow each network from its input to its destination. Check every opening."
+            [],
+            [],
+            [],
+            [
+             0,
+             1
             ],
-            "networkMessages": {
-              "mixed": "The two networks are connected to each other. Keep them separate.",
-              "leak": "Some openings are unconnected. Match every open end.",
-              "uncovered": "Every tile must belong to a connected network."
+            [
+             1,
+             2
+            ],
+            [
+             2,
+             3
+            ],
+            [],
+            [
+             1,
+             2
+            ],
+            [
+             0,
+             3
+            ],
+            [
+             0,
+             1
+            ],
+            [
+             1,
+             3
+            ],
+            [
+             0,
+             3
+            ]
+           ],
+           "initial": [
+            2,
+            3,
+            1,
+            2,
+            0,
+            0,
+            0,
+            3,
+            1,
+            2,
+            0,
+            1,
+            2,
+            3,
+            1,
+            2
+           ],
+           "answer": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+           ],
+           "networks": [
+            {
+             "id": "red",
+             "entry": {
+              "cell": 0,
+              "dir": 3
+             },
+             "exit": {
+              "cell": 7,
+              "dir": 1
+             },
+             "entryLabel": "🔴 Red carriage",
+             "exitLabel": "🚩 Red station"
             },
-            "networkHint": "Check that each input reaches its correct destination."
+            {
+             "id": "blue",
+             "entry": {
+              "cell": 12,
+              "dir": 3
+             },
+             "exit": {
+              "cell": 11,
+              "dir": 1
+             },
+             "entryLabel": "🔵 Blue carriage",
+             "exitLabel": "🏁 Blue station"
+            }
+           ],
+           "prompt": "Rotate the track tiles so each carriage reaches its own station. Every opening must connect, and every pipe tile must be used. Keep the two networks separate.",
+           "checkLabel": "Check answer",
+           "activityHints": [
+            "Start with corners, edges, and the fixed input and output positions.",
+            "Follow each network from its input to its destination. Check every opening."
+           ],
+           "networkMessages": {
+            "mixed": "The two networks are connected to each other. Keep them separate.",
+            "leak": "Some openings are unconnected. Match every open end.",
+            "uncovered": "Every pipe tile must belong to a connected network."
+           },
+           "networkHint": "Check that each input reaches its correct destination."
           }
         ]
       },
-      "stateVersion": 2
+      "stateVersion": 3
     },
     {
       "id": "marbles",

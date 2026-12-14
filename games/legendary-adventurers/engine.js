@@ -4,7 +4,7 @@
  * Update these specifications, implementation and tests together.
  *
  * Rotation connectivity
- * Rotation/connectivity uses complete networks: Explorer 3×3, one input/output, no branches; Adventurer 3×3, one input/two outputs, branching; Expert 4×4, two independent input/output pairs; Legendary 4×5, two independent input/output pairs. All active tiles covered, no leaks or mixing, accept every valid arrangement. The authoritative validator is `validateRotationDifficulty` in engine.js; each authored base and variant must include a valid answer certificate and start unsolved.
+ * Rotation/connectivity uses complete networks: Explorer 3×3 with 5 active tiles, one input/output, no branches; Adventurer 3×3 with 7 active tiles, one input/two outputs, branching; Expert 4×4 with 12 active tiles, two independent input/output pairs; Legendary 4×4 with all 16 tiles active, two independent input/output pairs. Empty cells share the exact active tile surface and border but have no pipe or interaction. All active tiles covered, no leaks or mixing, accept every valid arrangement. The authoritative validator is `validateRotationDifficulty` in engine.js; each authored base and variant must include a valid answer certificate and start unsolved.
  * Rotation connectivity uses The Day It Rained Maple Syrup — The Pancake Weather Machine as the canonical `renderNetworkPipes` template in `mechanical-ui.js`: same square tap-to-rotate tiles, emoji endpoints aligned to rows, concise legend, Undo/Reset, explicit Check, distinct network colors only after success. Use data-driven dimensions and labels for every tier and theme; no adventure-specific renderer. Adjacent two-port tiles use a smooth curved elbow joining the exact edge midpoints with matching tangents; straight, T and cross tiles retain their connections and stroke weight. Rotation changes the logical ports and corresponding artwork together. Maintain stable board scale and accessible controls.
  * Enforce complete connected-diagram semantics (all reciprocal openings, designated external ports only, full active-tile coverage, no leaks, mixing, or misleading overlaps).
  *
@@ -104,10 +104,11 @@ function circuit(puzzle,rotations){if(puzzle.networks)return circuitNetworks(puz
 // The authored answer certifies solvability; gameplay accepts any valid network.
 function validateRotationDifficulty(p,rating){
  if(p.type!=='rotation')return true;
- const tier=String(rating).split(' ')[0],rule={Explorer:[3,3,1,1],Adventurer:[3,3,1,2],Expert:[4,4,2,2],Legendary:[4,5,2,2]}[tier];
+ const tier=String(rating).split(' ')[0],rule={Explorer:[3,3,1,1,4],Adventurer:[3,3,1,2,2],Expert:[4,4,2,2,4],Legendary:[4,4,2,2,0]}[tier];
  const fail=()=>{throw Error('Invalid rotation difficulty: '+tier);};
  if(!rule||p.width!==rule[0]||p.height!==rule[1]||!Array.isArray(p.networks)||p.networks.length!==rule[2]||!Array.isArray(p.ports)||p.ports.length!==p.width*p.height||!Array.isArray(p.initial)||p.initial.length!==p.ports.length||!Array.isArray(p.answer)||p.answer.length!==p.ports.length)fail();
  const blocked=new Set(p.blocked||[]),ids=new Set(),endpoints=new Set(),rows=[new Set(),new Set()];
+ if(!Array.isArray(p.blocked)||blocked.size!==rule[4]||p.blocked.length!==blocked.size||[...blocked].some(i=>!Number.isInteger(i)||i<0||i>=p.ports.length||p.initial[i]!==0||p.answer[i]!==0))fail();
  let outputs=0;
  for(const n of p.networks){
   if(typeof n.id!=='string'||!n.id||ids.has(n.id)||!n.entry||(!n.exit&&!n.exits))fail();ids.add(n.id);

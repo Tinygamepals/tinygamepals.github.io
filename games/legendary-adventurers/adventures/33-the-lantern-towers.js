@@ -36,53 +36,10 @@ const adventure={
      "type": "rotation",
      "fixed": true,
      "width": 4,
-     "height": 5,
+     "height": 4,
      "blocked": [],
      "ports": [
       [
-       1,
-       2,
-       3
-      ],
-      [
-       1,
-       3
-      ],
-      [
-       1,
-       2,
-       3
-      ],
-      [
-       3
-      ],
-      [
-       0,
-       1,
-       2
-      ],
-      [
-       1,
-       3
-      ],
-      [
-       0,
-       1,
-       3
-      ],
-      [
-       1,
-       3
-      ],
-      [
-       0,
-       2
-      ],
-      [
-       1,
-       2
-      ],
-      [
        2,
        3
       ],
@@ -91,11 +48,12 @@ const adventure={
        2
       ],
       [
-       0
+       1,
+       3
       ],
       [
-       0,
-       2
+       2,
+       3
       ],
       [
        0,
@@ -103,17 +61,39 @@ const adventure={
       ],
       [
        0,
+       3
+      ],
+      [
+       2
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       2
+      ],
+      [
        2,
        3
       ],
       [
+       0,
+       1
+      ],
+      [
        1,
+       2,
        3
       ],
       [
        0,
-       1,
        3
+      ],
+      [
+       0,
+       1
       ],
       [
        1,
@@ -125,32 +105,24 @@ const adventure={
       ]
      ],
      "initial": [
-      1,
-      2,
+      3,
       1,
       2,
       3,
       1,
-      1,
+      2,
       3,
-      2,
-      2,
-      2,
       1,
       2,
       3,
-      3,
-      3,
-      2,
-      2,
       1,
+      2,
+      3,
+      1,
+      2,
       3
      ],
      "answer": [
-      0,
-      0,
-      0,
-      0,
       0,
       0,
       0,
@@ -185,7 +157,7 @@ const adventure={
       {
        "id": "tower-b",
        "entry": {
-        "cell": 16,
+        "cell": 12,
         "dir": 3
        },
        "exit": {
@@ -196,7 +168,7 @@ const adventure={
        "exitLabel": "🚁 Airship 2"
       }
      ],
-     "prompt": "Rotate the cables to connect each tower to its own airship. Every opening must connect, and every tile must be used. Keep the two networks separate.",
+     "prompt": "Rotate the cables to connect each tower to its own airship. Every opening must connect, and every pipe tile must be used. Keep the two networks separate.",
      "checkLabel": "Check answer",
      "activityHints": [
       "Start with corners, edges, and the fixed input and output positions.",
@@ -205,14 +177,14 @@ const adventure={
      "networkMessages": {
       "mixed": "The two networks are connected to each other. Keep them separate.",
       "leak": "Some openings are unconnected. Match every open end.",
-      "uncovered": "Every tile must belong to a connected network."
+      "uncovered": "Every pipe tile must belong to a connected network."
      },
      "networkHint": "Check that each input reaches its correct destination."
     },
     "generator": {
      "fixed": true
     },
-    "stateVersion": 3
+    "stateVersion": 4
    },
    {
     "id": "airship-platform-supports",

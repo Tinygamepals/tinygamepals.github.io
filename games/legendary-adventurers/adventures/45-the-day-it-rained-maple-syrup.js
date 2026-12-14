@@ -321,16 +321,19 @@ const adventure={
      "fixed": true,
      "width": 4,
      "height": 4,
-     "blocked": [],
+     "blocked": [
+      4,
+      5,
+      6,
+      10
+     ],
      "ports": [
       [
        1,
-       2,
        3
       ],
       [
        1,
-       2,
        3
       ],
       [
@@ -341,47 +344,35 @@ const adventure={
        2,
        3
       ],
+      [],
+      [],
+      [],
       [
        0,
+       2
+      ],
+      [
        1,
        2
       ],
       [
-       0,
+       2,
        3
       ],
+      [],
       [
-       2
+       0,
+       1
       ],
       [
        0,
-       2
+       3
       ],
       [
        0,
        1
       ],
       [
-       3
-      ],
-      [
-       0,
-       2
-      ],
-      [
-       0,
-       1
-      ],
-      [
-       1,
-       3
-      ],
-      [
-       1,
-       3
-      ],
-      [
-       0,
        1,
        3
       ],
@@ -391,22 +382,22 @@ const adventure={
       ]
      ],
      "initial": [
-      3,
-      3,
-      1,
       1,
       2,
       3,
+      1,
+      0,
+      0,
+      0,
+      2,
       3,
+      1,
+      0,
       3,
       1,
       2,
-      1,
-      1,
-      2,
-      2,
       3,
-      3
+      1
      ],
      "answer": [
       0,
@@ -454,7 +445,7 @@ const adventure={
        "exitLabel": "🥞 Pancakes"
       }
      ],
-     "prompt": "Rotate the pipes to connect Water to Rain and Syrup to Pancakes. Every opening must connect, and every tile must be used. Keep the two networks separate.",
+     "prompt": "Rotate the pipes to connect Water to Rain and Syrup to Pancakes. Every opening must connect, and every pipe tile must be used. Keep the two networks separate.",
      "checkLabel": "Check the pipes",
      "activityHints": [
       "Start with corners, edges, and the fixed input and output positions.",
@@ -463,14 +454,14 @@ const adventure={
      "networkMessages": {
       "mixed": "The two networks are connected to each other. Keep them separate.",
       "leak": "Some openings are unconnected. Match every open end.",
-      "uncovered": "Every tile must belong to a connected network."
+      "uncovered": "Every pipe tile must belong to a connected network."
      },
      "networkHint": "Check that each input reaches its correct destination."
     },
     "generator": {
      "fixed": true
     },
-    "stateVersion": 3
+    "stateVersion": 4
    }
   ]
 };

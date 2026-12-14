@@ -61,17 +61,31 @@ function validate(p,s){
  return Number(s.turns.trim())===exp.turns&&s.direction===exp.direction&&(!p.countTeeth||p.gears.every(g=>/^\d+$/.test(s.counts?.[g.id]||'')&&Number(s.counts[g.id])===g.teeth));
 }
 
+// Symmetric, shallow tapered teeth leave clearance through the entire mesh cycle.
+// The tooth center is angle zero, and the valley center is half a pitch away.
+function toothOutline(teeth,root,outer){
+ const pts=[],step=2*Math.PI/teeth;
+ for(let i=0;i<teeth;i++)for(const [fraction,radius] of [[-.5,root],[-.30,root],[-.13,outer],[.13,outer],[.30,root]]){
+  const angle=(i+fraction)*step;
+  pts.push([radius*Math.cos(angle),radius*Math.sin(angle)]);
+ }
+ return pts;
+}
+
 function geometry(p,moduleSize=7){
  definition(p);
  const list=[],gap=0,driverDir=p.questionMode==='inverse'?expected(p).direction:p.driverDirection;
  let x=0;
  for(let i=0;i<p.gears.length;i++){
-  const g=p.gears[i],pr=g.teeth*moduleSize/2,or=pr+moduleSize*0.82,rr=pr-moduleSize*0.95;
+  const g=p.gears[i],pr=g.teeth*moduleSize/2,or=pr+moduleSize*0.55,rr=pr-moduleSize*0.65;
   if(i===0)x=or+16;
   else x+=list[i-1].pitchRadius+pr+gap;
   const sign=Math.abs(i-p.driverIndex)%2===0?(driverDir==='clockwise'?1:-1):(driverDir==='clockwise'?-1:1);
-  // Align tooth/valley phase at contact point between gear i-1 and gear i
-  const baseAngle=i===0?0:(i%2===1?Math.PI/g.teeth:0);
+  // At each contact the two normalized tooth phases sum to half a pitch.
+  // Account for the left-facing contact and odd/even tooth counts, not gear index parity.
+  const step=2*Math.PI/g.teeth,prev=list[i-1];
+  const phase=prev?Math.PI-step*(.5+prev.baseAngle*prev.teeth/(2*Math.PI)):0;
+  const baseAngle=((phase%step)+step)%step;
   list.push({...g,cx:x,cy:0,pitchRadius:pr,outerRadius:or,rootRadius:rr,ratio:p.gears[p.driverIndex].teeth/g.teeth,sign,baseAngle});
  }
  const maxOr=Math.max(...list.map(g=>g.outerRadius)),cy=maxOr+26,width=list.at(-1).cx+list.at(-1).outerRadius+16,height=cy*2+20;
@@ -79,6 +93,6 @@ function geometry(p,moduleSize=7){
  return{gears:list,width,height,moduleSize};
 }
 
-const api={definition,expected,initial,validState,reduce,validate,geometry};
+const api={definition,expected,initial,validState,reduce,validate,geometry,toothOutline};
 if(typeof module!=='undefined')module.exports=api;else root.GearActivities=api;
 })(typeof window!=='undefined'?window:globalThis);

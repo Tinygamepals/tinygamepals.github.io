@@ -7,11 +7,7 @@ function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefine
 function svg(tag,attrs,parent,text){const n=document.createElementNS(NS,tag);for(const [k,v]of Object.entries(attrs))n.setAttribute(k,String(v));if(text!==undefined)n.textContent=text;parent?.append(n);return n;}
 
 function gearPath(teeth,rRoot,rOuter){
- const pts=[];
- for(let i=0;i<teeth;i++){
-  const step=2*Math.PI/teeth,a0=i*step,a1=a0+step*0.18,a2=a0+step*0.32,a3=a0+step*0.62,a4=a0+step*0.76;
-  pts.push([rRoot*Math.cos(a0),rRoot*Math.sin(a0)],[rRoot*Math.cos(a1),rRoot*Math.sin(a1)],[rOuter*Math.cos(a2),rOuter*Math.sin(a2)],[rOuter*Math.cos(a3),rOuter*Math.sin(a3)],[rRoot*Math.cos(a4),rRoot*Math.sin(a4)]);
- }
+ const pts=G.toothOutline(teeth,rRoot,rOuter);
  return'M '+pts.map(([x,y])=>x.toFixed(2)+' '+y.toFixed(2)).join(' L ')+' Z';
 }
 
@@ -38,7 +34,7 @@ function render(p,box,api){
   const host=svg('g',{transform:`translate(${g.cx.toFixed(2)} ${g.cy.toFixed(2)})`},art);
   const rotor=svg('g',{transform:`rotate(${(g.baseAngle*180/Math.PI).toFixed(2)})`},host);
   const hubR=Math.max(g.rootRadius*0.44,minHub);
-  svg('path',{d:gearPath(g.teeth,g.rootRadius,g.outerRadius),fill:colors[i%colors.length],stroke:'#153541','stroke-width':2,'stroke-linejoin':'round'},rotor);
+  svg('path',{d:gearPath(g.teeth,g.rootRadius,g.outerRadius),fill:colors[i%colors.length],stroke:'#153541','stroke-width':0.6,'stroke-linejoin':'round'},rotor);
   svg('circle',{cx:0,cy:0,r:hubR.toFixed(1),fill:'#f6faf7',stroke:'#153541','stroke-width':1.8},host);
   svg('text',{x:'0',y:'0','text-anchor':'middle','dominant-baseline':'central','font-size':labelSize.toFixed(1),'font-weight':'800',fill:'#153541',class:'gear-hub-label'},host,g.shortLabel||g.id);
   svg('circle',{cx:g.pitchRadius,cy:0,r:3.3,fill:'#fff0a9',stroke:'#153541','stroke-width':1},rotor);groups.push({g,rotor});

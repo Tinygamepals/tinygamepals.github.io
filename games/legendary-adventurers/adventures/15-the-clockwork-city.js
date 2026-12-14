@@ -112,7 +112,7 @@ const adventure={
      "Find the length of one complete loop.",
      "Combine the forward and backward moves before tracing the remaining stops."
     ],
-    "after": "The key is underneath a cheese wheel. The mouse pops out of it. ‘I only wanted to turn burnt toast back into bread!’ he squeaks. ‘I didn’t mean to reverse the whole city!’ He shows you the gear control.",
+    "after": "The key is underneath a toolbox. The mouse pops out of it. ‘I only wanted to turn burnt toast back into bread!’ he squeaks. ‘I didn’t mean to reverse the whole city!’ He shows you the gear control.",
     "generator": {
      "fixed": true
     }

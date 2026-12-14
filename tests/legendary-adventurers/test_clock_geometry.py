@@ -26,7 +26,7 @@ class ClockGeometry(unittest.TestCase):
     def assert_clock(self, minutes):
         p = self.page
         clock = p.locator('[data-clock]')
-        expect(clock).to_have_attribute('aria-label', 'Clock reads %d:%02d' % (minutes // 60 % 12 or 12, minutes % 60))
+        expect(clock).to_have_attribute('aria-label', 'Analog clock')
         geometry = clock.evaluate("""svg => {
             const point = (el, x, y) => {
                 const pt = svg.createSVGPoint(); pt.x = x; pt.y = y;
@@ -51,7 +51,7 @@ class ClockGeometry(unittest.TestCase):
         hands = {hand['name']:hand for hand in geometry['hands']}
         self.assertEqual(set(hands), {'hour','minute'})
         self.assertGreater(hands['hour']['width'], hands['minute']['width'])
-        for name, angle, length in [('hour', minutes * math.pi / 360, 58), ('minute', minutes * math.pi / 30, 82)]:
+        for name, angle, length in [('hour', minutes * math.pi / 360, 53), ('minute', minutes * math.pi / 30, 76)]:
             hand = hands[name]
             origin = geometry['origin']
             for i in range(2):
@@ -67,13 +67,14 @@ class ClockGeometry(unittest.TestCase):
             p.set_viewport_size({'width':width,'height':height})
             p.locator('[data-ui-action="reset"]').tap()
             self.assert_clock(420)
-            for step,time in [(15,435),(15,450),(30,480),(30,510)]:
-                p.locator('[data-action="time-%d"]' % step).tap()
-                self.assert_clock(time)
+            p.locator('#clockAnswer').fill('8:30')
+            self.assert_clock(420)
             p.locator('[data-ui-action="undo"]').tap()
-            self.assert_clock(480)
-            for _ in range(4):
-                p.locator('[data-action="time-60"]').tap()
-            self.assert_clock(720)
-            p.locator('[data-action="time-15"]').tap()
-            self.assert_clock(735)
+            expect(p.locator('#clockAnswer')).to_have_value('')
+            self.assert_clock(420)
+        p.locator('#clockAnswer').fill('8:25')
+        p.locator('[data-ui-action="check"]').tap()
+        expect(p.locator('#next')).not_to_be_visible()
+        p.locator('#clockAnswer').fill('8:30')
+        p.locator('[data-ui-action="check"]').tap()
+        expect(p.locator('#next')).to_be_visible()

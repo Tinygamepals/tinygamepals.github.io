@@ -14,7 +14,7 @@ case'resource_exchange':case'resource_optimization':{const queue=[{state:E.initi
 case'balance':for(let i=0;i<s.count;i++)out.push('plus');break;
 case'sequential_transform':s.row.forEach((v,i)=>{if(v!==d.initial[i])paint(v,'cell-'+i);});break;
 case'coordinate_decode':for(const i of s.taps)out.push('cell-'+i);break;
-case'clock':{let left=s.elapsed;for(const v of [60,30,15])while(left>=v){out.push('time-'+v);left-=v;}if(left)throw Error('Unsupported clock target');break;}
+case'clock':out.push('clock-answer-'+s.answer);break;
 case'graph_coloring':s.colors.forEach((v,i)=>paint(v,'node-'+i));break;
 case'domino_chain':{let tip=d.start;for(const i of s.chain){out.push('stone-'+i);if(d.stones[i][0]!==tip)out.push('turn-link');out.push('connect-link');tip=d.stones[i][0]===tip?d.stones[i][1]:d.stones[i][0];}break;}
 case'cycle_prediction':out.push('station-'+s.station);break;
@@ -24,6 +24,6 @@ case'latin_grid':s.cells.forEach((v,i)=>{if(!d.grid.flat()[i])paint(v,'cell-'+i)
 case'set_deduction':out.push('map-'+s.choice);break;
 default:throw Error('No test plan for '+p.mechanic);
 }return out;}
-function perform(a,id){if(id==='dragon-scale'){const input=a.$('featherAnswer');input.value=String(E.solve(C.rooms.find(p=>p.id===id)).examples[0].count);input.emit('input');return;}for(const name of plan(id)){if(name.startsWith('total-answer-')){const input=a.$('cubeTotal');input.value=name.slice(13);input.emit('input');continue;}const b=a.$('bonusWidget').querySelectorAll('button').find(b=>b.getAttribute('data-action')===name);if(!b)throw Error('Missing '+name);b.click();}if(id==='robot-rescue'){const input=a.$('robotLeftTurns');input.value=String(plan(id).filter(action=>action==='left').length);input.emit('input');}}
+function perform(a,id){if(id==='dragon-scale'){const input=a.$('featherAnswer');input.value=String(E.solve(C.rooms.find(p=>p.id===id)).examples[0].count);input.emit('input');return;}for(const name of plan(id)){if(name.startsWith('clock-answer-')){const input=a.$('clockAnswer');input.value=name.slice(13);input.emit('input');continue;}if(name.startsWith('total-answer-')){const input=a.$('cubeTotal');input.value=name.slice(13);input.emit('input');continue;}const b=a.$('bonusWidget').querySelectorAll('button').find(b=>b.getAttribute('data-action')===name);if(!b)throw Error('Missing '+name);b.click();}if(id==='robot-rescue'){const input=a.$('robotLeftTurns');input.value=String(plan(id).filter(action=>action==='left').length);input.emit('input');}}
 module.exports={plan,perform};
 if(require.main===module)process.stdout.write(JSON.stringify(Object.fromEntries(C.rooms.map(p=>[p.id,plan(p.id)]))));

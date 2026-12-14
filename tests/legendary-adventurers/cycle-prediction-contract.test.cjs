@@ -9,7 +9,7 @@ const cases=[
  ['Expert',['A','B','C','B','D'],25,39,{offset:-8}],
  ['Legendary',['A','B','C','B','D','C','B'],35,59,{offsets:[-8,6]}]
 ];
-const enabled=p=>R.create([p])[0].enabled;
+const enabled=p=>R.create([p],p.tier)[0].enabled;
 test('cycle tiers enforce exact lengths and inclusive move ranges',()=>{
  for(const [tier,cycle,min,max,extra] of cases){
   for(const moves of [min,max])assert(enabled(room(tier,cycle,moves,extra)),tier);

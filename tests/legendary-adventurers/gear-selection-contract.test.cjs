@@ -20,7 +20,7 @@ test('approved gear difficulty examples retain integral turns and direction',()=
 });
 test('exact-total canonical examples preserve all valid selections',()=>{
  const crystal=P.find(p=>p.id==='crystal-reactor');
- assert.equal(crystal.tier,'Adventurer');assert.equal(crystal.data.count,3);assert.equal(crystal.data.values.length,6);
+ assert.equal(crystal.tier,undefined);assert.equal(crystal.data.count,undefined);assert.equal(crystal.data.values.length,6);assert(crystal.data.packs.every(([cols,rows],i)=>cols*rows===crystal.data.values[i]));
  const battery=adventure(45).scenes.find(s=>s.puzzle.type==='subset-sum').puzzle;
  assert.equal(battery.items.length,6);assert.equal(battery.target,40);
  assert(battery.items.every(i=>i.rows*i.cols===i.value));

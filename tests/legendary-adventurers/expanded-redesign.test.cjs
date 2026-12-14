@@ -321,7 +321,7 @@ test('ID 9 Moon Boot: 4-corner fold/unfold, unique set deduction D, non-Beta sho
   assert(msg.includes('destination'));
 });
 
-test('ID 11 Penguin Sled: maxWeighings=2 balance, unique sled switches, unique 4-stone domino optimum', () => {
+test('ID 11 Penguin Sled: maxWeighings=2 balance, unique sled switches, unique 3-stone fixed-direction domino optimum', () => {
   const stamps = runtime(11, 'stamps');
   assert.equal(stamps.type, 'escape-balance');
   assert.equal(stamps.boxes, 6);
@@ -351,23 +351,25 @@ test('ID 11 Penguin Sled: maxWeighings=2 balance, unique sled switches, unique 4
   assert(MA.validate(cocoa, { S1: 'right', S2: 'left', S3: 'crossed' }));
   assert(!MA.validate(cocoa, cocoa.initial));
 
-  // Ice bridge domino chain: max 4 stones in graph cycle with even degrees
+  // Ice bridge domino chain: four fixed pieces, longest valid route uses three
   const bridge = room('ice-bridge-chain');
   const d = bridge.data;
   const chains = [];
   function dfs(tip, used) {
     if (tip === d.end && used.length) chains.push([...used]);
     d.stones.forEach(([a, b], idx) => {
-      if (!used.includes(idx) && (a === tip || b === tip)) {
-        dfs(a === tip ? b : a, [...used, idx]);
+      if (!used.includes(idx) && a === tip) {
+        dfs(b, [...used, idx]);
       }
     });
   }
   dfs(d.start, []);
   const best = Math.max(...chains.map(c => c.length));
-  assert.equal(best, 4);
-  for (const chain of chains) assert.equal(B.validate(bridge, { chain }), chain.length === 4);
-  assert.equal(B.solve(bridge).optimum, 4);
+  assert.equal(d.stones.length, 4);
+  assert.equal(best, 3);
+  assert.deepEqual(chains.filter(c=>c.length===best),[[0,1,2]]);
+  for (const chain of chains) assert.equal(B.validate(bridge, { chain }), chain.length === best);
+  assert.equal(B.solve(bridge).optimum, best);
 });
 
 test('version 2 bump & catalogRevision 3 reset only IDs 9,11,17,19,33,39,42 while preserving all other 23 adventures', () => {

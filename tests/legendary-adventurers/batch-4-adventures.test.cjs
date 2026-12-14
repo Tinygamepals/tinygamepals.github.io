@@ -22,7 +22,7 @@ test('Batch 4 catalog totals, IDs 44-46, chapter counts, attribution and save pr
  const spy=byId(44),syrup=byId(45),hw=byId(46);
  assert.equal(spy.title,"Oops! I'm a Spy! 🔊");
  assert.equal(spy.icon,'🕵️');
- assert.equal(spy.rating,'Adventurer');
+ assert.equal(spy.rating,'Explorer');
  assert.equal(spy.scenes.length,6);
 
  assert.equal(syrup.title,'The Day It Rained Maple Syrup');

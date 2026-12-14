@@ -383,7 +383,7 @@ const adventure={
     "puzzle": {
      "type": "performance",
      "prompt": "Act out your secret carnival character.",
-     "instruction": "Act out your secret character using simple seated or standing gestures. Can a friend guess who you are? Playing alone counts too!",
+     "instruction": "Act out your secret character using seated or standing gestures. Keep the card hidden and let another person guess who you are. Tap They guessed it when they guess correctly.",
      "target": {
       "icon": "🤡",
       "label": "Clown",
@@ -393,9 +393,9 @@ const adventure={
      "fixed": true,
      "activityHints": [
       "Simple seated or standing gestures work great—no actual acrobatics needed.",
-      "When you finish your performance, tap Challenge complete!"
+      "Keep the card hidden and try another gesture if they need another clue."
      ],
-     "completionLabel": "My friend guessed it!"
+     "completionLabel": "They guessed it"
     },
     "generator": {
      "fixed": true,
@@ -403,7 +403,7 @@ const adventure={
       {
        "type": "performance",
        "prompt": "Act out your secret carnival character.",
-       "instruction": "Act out your secret character using simple seated or standing gestures. Can a friend guess who you are? Playing alone counts too!",
+       "instruction": "Act out your secret character using seated or standing gestures. Keep the card hidden and let another person guess who you are. Tap They guessed it when they guess correctly.",
        "target": {
         "icon": "🦁",
         "label": "Lion",
@@ -413,14 +413,14 @@ const adventure={
        "fixed": true,
        "activityHints": [
         "Simple seated or standing gestures work great—no actual acrobatics needed.",
-        "When you finish your performance, tap Challenge complete!"
+        "Keep the card hidden and try another gesture if they need another clue."
        ],
-       "completionLabel": "My friend guessed it!"
+       "completionLabel": "They guessed it"
       },
       {
        "type": "performance",
        "prompt": "Act out your secret carnival character.",
-       "instruction": "Act out your secret character using simple seated or standing gestures. Can a friend guess who you are? Playing alone counts too!",
+       "instruction": "Act out your secret character using seated or standing gestures. Keep the card hidden and let another person guess who you are. Tap They guessed it when they guess correctly.",
        "target": {
         "icon": "🏋️",
         "label": "Strongman",
@@ -430,14 +430,14 @@ const adventure={
        "fixed": true,
        "activityHints": [
         "Simple seated or standing gestures work great—no actual acrobatics needed.",
-        "When you finish your performance, tap Challenge complete!"
+        "Keep the card hidden and try another gesture if they need another clue."
        ],
-       "completionLabel": "My friend guessed it!"
+       "completionLabel": "They guessed it"
       },
       {
        "type": "performance",
        "prompt": "Act out your secret carnival character.",
-       "instruction": "Act out your secret character using simple seated or standing gestures. Can a friend guess who you are? Playing alone counts too!",
+       "instruction": "Act out your secret character using seated or standing gestures. Keep the card hidden and let another person guess who you are. Tap They guessed it when they guess correctly.",
        "target": {
         "icon": "🎩",
         "label": "Magician",
@@ -447,14 +447,14 @@ const adventure={
        "fixed": true,
        "activityHints": [
         "Simple seated or standing gestures work great—no actual acrobatics needed.",
-        "When you finish your performance, tap Challenge complete!"
+        "Keep the card hidden and try another gesture if they need another clue."
        ],
-       "completionLabel": "My friend guessed it!"
+       "completionLabel": "They guessed it"
       },
       {
        "type": "performance",
        "prompt": "Act out your secret carnival character.",
-       "instruction": "Act out your secret character using simple seated or standing gestures. Can a friend guess who you are? Playing alone counts too!",
+       "instruction": "Act out your secret character using seated or standing gestures. Keep the card hidden and let another person guess who you are. Tap They guessed it when they guess correctly.",
        "target": {
         "icon": "🤖",
         "label": "Robot",
@@ -464,14 +464,14 @@ const adventure={
        "fixed": true,
        "activityHints": [
         "Simple seated or standing gestures work great—no actual acrobatics needed.",
-        "When you finish your performance, tap Challenge complete!"
+        "Keep the card hidden and try another gesture if they need another clue."
        ],
-       "completionLabel": "My friend guessed it!"
+       "completionLabel": "They guessed it"
       },
       {
        "type": "performance",
        "prompt": "Act out your secret carnival character.",
-       "instruction": "Act out your secret character using simple seated or standing gestures. Can a friend guess who you are? Playing alone counts too!",
+       "instruction": "Act out your secret character using seated or standing gestures. Keep the card hidden and let another person guess who you are. Tap They guessed it when they guess correctly.",
        "target": {
         "icon": "🎪",
         "label": "Circus acrobat",
@@ -481,9 +481,9 @@ const adventure={
        "fixed": true,
        "activityHints": [
         "Simple seated or standing gestures work great—no actual acrobatics needed.",
-        "When you finish your performance, tap Challenge complete!"
+        "Keep the card hidden and try another gesture if they need another clue."
        ],
-       "completionLabel": "My friend guessed it!"
+       "completionLabel": "They guessed it"
       }
      ]
     },

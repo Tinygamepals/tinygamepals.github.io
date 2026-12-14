@@ -53,6 +53,7 @@ function renderPoses(p,box){
  for(const pose of p.poseChoices){const card=button('',()=>{setLocal('poseChoice',pose.id);renderPlay();},'pose-card secondary');card.setAttribute('aria-pressed',String(chosen?.id===pose.id));card.setAttribute('data-pose',pose.id);card.append(node('span',pose.emoji,'pose-emoji'),node('strong',pose.title+'. '),node('span',pose.instruction));cards.append(card);}
  box.append(cards,node('p',chosen?'Your pose: '+chosen.title+'. '+chosen.instruction:'Choose one of the three cards before trying a pose.','selected-pose'),button('I tried this pose',()=>check({pose:local().poseChoice,tried:true}),'primary'));
 }
+// Guessing activities finish when another person identifies the target, not after solo practice.
 function renderPerformance(p,box){
  const card=node('div',undefined,'performance-card');
  const shownPrompt=$('puzzlePrompt')?.textContent?.trim()||'';
@@ -64,7 +65,7 @@ function renderPerformance(p,box){
  if(p.target.detail)target.append(node('p',p.target.detail,'performance-detail'));
  card.append(target);
  if(p.optionalNote)card.append(node('p',p.optionalNote,'performance-note'));
- box.append(card,button(p.completionLabel||'My friend guessed it!',()=>check({completed:true}),'primary ui-check'));
+ box.append(card,button(p.completionLabel||'They guessed it',()=>check({completed:true}),'primary ui-check'));
 }
 return {birthday:renderBirthday,poses:renderPoses,performance:renderPerformance,physical:renderPhysical};
 }

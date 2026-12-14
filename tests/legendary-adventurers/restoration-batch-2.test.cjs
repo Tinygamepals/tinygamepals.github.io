@@ -257,6 +257,9 @@ test('all 64 Batch 2 authored definitions satisfy independent math, logic, memor
      assert(E.validate(p,photo));
      assert(!E.validate(p,photo.map(v=>!v)));
     }else if(p.type==='performance'){
+     assert.equal(p.completionLabel,'They guessed it');
+     assert(/another person.*guess/.test(p.instruction));
+     assert(!/drawing|solo|playing alone/i.test([p.instruction,...p.activityHints].join(' ')));
      assert(p.target && p.target.label);
      assert(E.validate(p,{completed:true}));
      assert(!E.validate(p,{completed:false}));

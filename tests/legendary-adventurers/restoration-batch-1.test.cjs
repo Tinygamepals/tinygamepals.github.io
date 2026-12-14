@@ -289,6 +289,10 @@ test('all 68 Batch 1 authored puzzle definitions satisfy independent mathematica
      assert(!E.validate(p,{month:5,number:'5',order:[5,3,2]}));
     }else if(p.type==='performance'){
      assert(p.target && p.target.label);
+     assert.equal(p.completionLabel,'They guessed it');
+     assert(p.secret);
+     assert(/another person.*guess/.test(p.instruction));
+     assert(!/drawing|solo|playing alone/i.test([p.instruction,...p.activityHints].join(' ')));
      if(key==='5:silent-cookie')assert(!['Heart','Star','Circle'].includes(p.target.label));
      assert(E.validate(p,{completed:true}));
      assert(!E.validate(p,{completed:false}));

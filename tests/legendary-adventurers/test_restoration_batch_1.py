@@ -222,7 +222,7 @@ class RestorationBatch1UI(unittest.TestCase):
         p.locator('#readAloud').tap()
         self.assertNotIn(secret_label, p.evaluate('window.lastSpoken'))
         p.locator('#readAloud').tap()
-        p.get_by_role('button', name='My friend guessed it!', exact=True).tap()
+        p.get_by_role('button', name='They guessed it', exact=True).tap()
         expect(p.locator('#feedback')).to_contain_text('5 of 6 Rainbow Candies found')
         p.locator('#next').tap()
 
@@ -361,7 +361,7 @@ class RestorationBatch1UI(unittest.TestCase):
         # Chapter 6: unity performance card
         expect(p.locator('#sceneTitle')).to_have_text('The unity stone')
         expect(p.locator('.performance-card')).to_have_count(1)
-        p.get_by_role('button', name='We made the shape!', exact=True).tap()
+        p.get_by_role('button', name='They guessed it', exact=True).tap()
         expect(p.locator('#next')).to_be_visible()
         p.locator('#next').tap()
 

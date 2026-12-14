@@ -376,7 +376,7 @@ const adventure={
     "puzzle": {
      "type": "letter-charades",
      "letter": "M",
-     "prompt": "Make your secret letter with your body without speaking. Can your friend guess it? Don’t let your friend peek!",
+     "prompt": "Make your secret letter with your body without speaking. Keep the card hidden and let another person guess the letter. Tap They guessed it when they guess correctly.",
      "poseTip": "Bend both elbows up and out. Point your hands toward the middle to make the zigzag of an M.",
      "fixed": true
     },
@@ -386,28 +386,28 @@ const adventure={
       {
        "type": "letter-charades",
        "letter": "T",
-       "prompt": "Make your secret letter with your body without speaking. Can your friend guess it? Don’t let your friend peek!",
+       "prompt": "Make your secret letter with your body without speaking. Keep the card hidden and let another person guess the letter. Tap They guessed it when they guess correctly.",
        "poseTip": "Stand tall with feet together and stretch both arms straight out to the sides.",
        "fixed": true
       },
       {
        "type": "letter-charades",
        "letter": "Y",
-       "prompt": "Make your secret letter with your body without speaking. Can your friend guess it? Don’t let your friend peek!",
+       "prompt": "Make your secret letter with your body without speaking. Keep the card hidden and let another person guess the letter. Tap They guessed it when they guess correctly.",
        "poseTip": "Stand tall with feet together and reach both arms up and out like a fork.",
        "fixed": true
       },
       {
        "type": "letter-charades",
        "letter": "X",
-       "prompt": "Make your secret letter with your body without speaking. Can your friend guess it? Don’t let your friend peek!",
+       "prompt": "Make your secret letter with your body without speaking. Keep the card hidden and let another person guess the letter. Tap They guessed it when they guess correctly.",
        "poseTip": "Stand with feet apart and stretch both arms up and out to make four wide points.",
        "fixed": true
       },
       {
        "type": "letter-charades",
        "letter": "K",
-       "prompt": "Make your secret letter with your body without speaking. Can your friend guess it? Don’t let your friend peek!",
+       "prompt": "Make your secret letter with your body without speaking. Keep the card hidden and let another person guess the letter. Tap They guessed it when they guess correctly.",
        "poseTip": "Stand tall. Reach one arm up diagonally and stretch one leg gently out to the same side.",
        "fixed": true
       }

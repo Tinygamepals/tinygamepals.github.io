@@ -74,11 +74,12 @@ function group(campaigns){
  const other=campaigns.filter(c=>!seen.has(c.id));if(other.length)result.push({id:'other',name:'More Adventures',description:'New discoveries',adventures:other});
  return result.filter(w=>w.adventures.length);
 }
-function section(world,node){
+// Count completed adventures using the current profile's earned credit, never the number of started cards.
+function section(world,node,completed){
  const section=node('section',undefined,'catalog-world');section.dataset.world=world.id;
  const heading=node('header',undefined,'catalog-world-banner');const copy=node('div',undefined,'catalog-world-copy');
  const title=node('h3',world.name);title.id='catalog-world-'+world.id;section.setAttribute('aria-labelledby',title.id);
- copy.append(title,node('p',world.description,'catalog-world-description'),node('p',world.adventures.length+' adventures','catalog-world-count'));heading.append(copy);
+ copy.append(title,node('p',world.description,'catalog-world-description'),node('p',`${completed} of ${world.adventures.length} adventures`,'catalog-world-count'));heading.append(copy);
  if(illustrations[world.id]){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 140 92');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');svg.classList.add('catalog-world-art');svg.innerHTML=illustrations[world.id];heading.append(svg);}
  const grid=node('div',undefined,'campaign-grid');section.append(heading,grid);return {section,grid};
 }

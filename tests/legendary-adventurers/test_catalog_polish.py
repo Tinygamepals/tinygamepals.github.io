@@ -12,12 +12,19 @@ class CatalogPolishUI(unittest.TestCase):
     open_checkpoint=mobile.BonusMobileTests.open_checkpoint
     def seed_catalog(self):
         p=self.page;p.goto(self.base+'#home');p.evaluate("()=>{const s=AdventureStore.fresh();s.activeAdventure=38;for(const id of [1,19,38]){const c=AdventureCatalog.campaigns.find(c=>c.id===id),a=AdventureStore.getAdventure(s,c);if(id===1)a.completedScenes=c.scenes.map(s=>s.id);}AdventureProgress.replace(s)}")
-    def test_chooser_shows_only_completed_summary_and_no_instruction_paragraph(self):
+    def test_chooser_intro_and_per_world_completed_counts(self):
         p=self.page;self.seed_catalog();p.goto(self.base+'#map')
-        expect(p.locator('#adventureSummary')).to_have_text('1 of 30 completed')
-        # Only the introductory paragraph was removed; the separate difficulty footer remains.
+        expect(p.locator('#adventureSummary')).to_have_count(0)
+        expect(p.locator('#worldsIntro')).to_have_text('Four magical worlds are waiting for you! Discover secret places, solve tricky puzzles, and see what surprises await in each world.')
         expect(p.locator('#chooseScreen').get_by_text('Play on one device.', exact=False)).to_have_count(0)
-        expect(p.locator('#chooseScreen .map-note')).to_have_text('Difficulty tiers describe the whole adventure. Hints and retries are free at every rating.')
+        counts=p.locator('.catalog-world-count')
+        expect(counts).to_have_text(['0 of 7 adventures','1 of 8 adventures','0 of 7 adventures','0 of 8 adventures'])
+        # Completion and started status must not be confused; each world counts only earned completions.
+        p.evaluate("()=>{const s=AdventureStore.fresh();for(const id of [22,27,19,9,44]){const c=AdventureCatalog.campaigns.find(c=>c.id===id),a=AdventureStore.getAdventure(s,c);a.completedScenes=c.scenes.map(s=>s.id);}AdventureProgress.replace(s)}")
+        p.goto(self.base+'#map')
+        expect(counts).to_have_text(['2 of 7 adventures','1 of 8 adventures','1 of 7 adventures','1 of 8 adventures'])
+        expect(p.locator('#chooseScreen .map-note').last).to_have_text('Difficulty tiers describe the whole adventure. Hints and retries are free at every rating.')
+
     def test_catalog_statuses_shared_difficulty_and_responsive_cards(self):
         p=self.page;self.seed_catalog();expect(p.locator('#featuredTitle')).to_contain_text('🍼');expect(p.locator('#featuredMeta .difficulty-badge')).to_have_css('color','rgb(147, 97, 44)')
         for width,height in [(375,812),(820,1180),(1180,820),(1440,1000)]:

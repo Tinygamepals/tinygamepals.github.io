@@ -1196,6 +1196,10 @@
 .illustrated-choices--4 {
   grid-template-columns: repeat(2,minmax(0,1fr));
 }
+/* Full-width arrow rows prevent adjacent answer sequences from overlapping. */
+.choices.illustrated-choices--arrows {
+  grid-template-columns: minmax(0,1fr);
+}
 .adventure-screen .adventure-challenge button.illustrated-choice {
   display: flex;
   flex-direction: column;
@@ -1211,6 +1215,13 @@
   flex-direction: row;
   justify-content: space-between;
   padding: 10px 12px;
+}
+.arrow-choice .arrow-row {
+  min-width: 0;
+}
+.arrow-choice .arrow-card {
+  min-width: 0;
+  flex-shrink: 1;
 }
 .choice-card-icon {
   font-size: calc(1.75 * var(--game-rem, 1rem));

@@ -63,6 +63,34 @@ class FingerprintTests(unittest.TestCase):
             self.assertNotEqual(html(0), html(2))
             self.assertEqual(html(0).split("</script>")[0], html(2).split("</script>")[0])
 
+    def test_adventurers_version_tracks_only_its_emitted_assets(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "repo"
+            game = root / "games" / "legendary-adventurers"
+            game.mkdir(parents=True)
+            (game / "game.json").write_text(json.dumps(dict(title="Adventurers", description="Game", emoji="X", tags=["solo"], version="1", status="released", coverImage="cover.webp")))
+            (game / "cover.webp").write_bytes(b"cover")
+            entry = '<meta name="adventure-build" content=""><script src="app.js"></script>'
+            (game / "index.html").write_text(entry)
+            (game / "app.js").write_text("let x=1;")
+            (root / "index.html").write_text("Other game shelf")
+            def emit(n):
+                out = Path(tmp) / f"out{n}"
+                build(root, out)
+                deployed = out / "games" / "legendary-adventurers"
+                version = json.loads((deployed / "version.json").read_text())["version"]
+                self.assertRegex(version, r"^[a-f0-9]{16}$")
+                self.assertIn(f'<meta name="adventure-build" content="{version}">', (deployed / "index.html").read_text())
+                self.assertEqual((game / "index.html").read_text(), entry)
+                self.assertFalse((game / "version.json").exists())
+                return version
+            original = emit(0)
+            self.assertEqual(original, emit(1))
+            (root / "index.html").write_text("Unrelated update")
+            self.assertEqual(original, emit(2))
+            (game / "app.js").write_text("let x=2;")
+            self.assertNotEqual(original, emit(3))
+
     def test_invalid_local_reference_fails(self):
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp) / "index.html"

@@ -185,16 +185,16 @@ test('ID 39 Lighthouse: unique right-edge reflection and LENSES coordinate decod
   assert(!B.validate(chart, { taps: [5, 6, 10, 11, 15, 13] }));
 });
 
-test('ID 17 Library: Bookmark lock story in both modes, 8-page positions, unique 26^3 owl, torn-page clock + riddle, 4-swap reversal', () => {
+test('ID 17 Library: Bookmark lock story in both modes, 5-page missing recall, unique 26^3 owl, torn-page clock + riddle, 4-swap reversal', () => {
   for (const mode of ['explorer', 'challenge']) {
     const lock = runtime(17, 'lock', mode, 'story-check');
     assert(lock.story.includes('Bookmark'), `lock ${mode} missing Bookmark`);
     const pages = runtime(17, 'pages', mode, 'story-check');
-    assert.equal(pages.recallMode, 'positions');
-    assert.equal(pages.items.length, 8);
+    assert.equal(pages.recallMode, 'missing-object');
+    assert.equal(pages.items.length, 5);
     assert.equal(pages.items.filter(n => Number(n) < 10).length, 3);
-    assert.equal(pages.items.filter(n => Number(n) >= 10).length, 5);
-    assert.match(pages.story, /^Eight dream pages/);
+    assert.equal(pages.items.filter(n => Number(n) >= 10).length, 2);
+    assert.match(pages.story, /five magical dream pages/);assert.equal(pages.remainingItems.length,4);assert.equal(pages.answer.length,1);
   }
 
   // key: 26^3 brute-force uniqueness for owl, zero clue overlap with WP.pack[11], distinct digitPattern across all WP.pack

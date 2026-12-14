@@ -91,18 +91,12 @@ test('3.3 Directional-current canal maze enforces arrows and accepts all legal r
  assert(E.validate(p,{position:[4,4],moves:longer}));
 });
 
-test('3.4 Penguin packing validates missing-object recall and rejects malformed variants',()=>{
+test('3.4 Penguin packing uses three-word forward recall',()=>{
  const packing=runtime(11,'packing');
- assert.equal(packing.recallMode,'missing-object');
- assert.equal(packing.items.length,5);
- assert.equal(packing.remainingItems.length,4);
- assert(E.validate(packing,'Rope'));
- for(const item of packing.remainingItems)assert(!E.validate(packing,item));
- // Malformed missing-object variant rejected by catalog validator
- const badCat=structuredClone(C.campaigns);
- const badScene=badCat.find(c=>c.id===11).scenes.find(s=>s.id==='packing');
- badScene.puzzle.remainingItems=['Hat','Fish','Rope','Bell','Map'];
- assert.throws(()=>C.validate(badCat));
+ assert.equal(packing.recallMode,'forward');
+ assert.equal(packing.items.length,3);
+ assert(E.validate(packing,packing.items.join(' ')));
+ assert(!E.validate(packing,[...packing.items].reverse().join(' ')));
 });
 
 test('3.5 Starlight Observatory: magic triangle accepts all valid permutations respecting its fixed corner; rotated sky chart has 4 distinct non-mirror grids',()=>{

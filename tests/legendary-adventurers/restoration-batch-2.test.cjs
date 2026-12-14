@@ -150,8 +150,8 @@ test('all 67 Batch 2 authored definitions satisfy independent math, logic, memor
      assert(E.validate(p,{...pick,countEntry:'27'}));
      assert(!E.validate(p,{...pick,countEntry:'9'}));
     }else if(key==='7:memory'){
-     assert.equal(p.items.length,6);
-     assert.equal(new Set(p.items).size,6);
+     assert.equal(p.items.length,5);
+     assert.equal(new Set(p.items).size,5);
      assert(E.validate(p,p.items.join(' ')));
      assert(!E.validate(p,[...p.items].reverse().join(' ')));
     }else if(key==='7:books'){

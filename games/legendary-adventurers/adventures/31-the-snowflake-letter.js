@@ -19,8 +19,8 @@ const adventure={
      "roomID": "frost-fold"
     },
     "hints": [
-     "The punched hole appears in each mirrored quarter.",
-     "Reflect across both fold lines without counting any spot twice."
+     "The punch goes through both halves of the folded paper.",
+     "Mirror the hole across the single fold line, keeping the same row."
     ],
     "after": "The unfolded receipt reveals the snowy postal route. Pickles heads for the post office. His map is frozen onto a window, upside down!",
     "generator": {

@@ -20,8 +20,8 @@ const adventure={
      "roomID": "moon-boot-fold"
     },
     "hints": [
-     "Each fold mirrors every hole across that crease.",
-     "Remember two perpendicular folds mirror one hole into all four quarters."
+     "The punch goes through both layers of the folded map.",
+     "Mirror the hole across the single fold line, keeping the same row."
     ],
     "generator": {
      "fixed": true

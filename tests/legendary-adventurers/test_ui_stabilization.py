@@ -511,6 +511,10 @@ class UIStabilizationTests(unittest.TestCase):
                 }"""
             )
             self.assertAlmostEqual(scale['refW'], scale['ansW'], delta=1.5)
+            expect(p.locator('.bonus-board--scaled .bonus-reference-cell')).to_have_count(4)
+            expect(p.locator('.bonus-board:not(.bonus-board--scaled) .bonus-cell')).to_have_count(8)
+            self.assertEqual(p.locator('.bonus-board:not(.bonus-board--scaled) .bonus-cell').evaluate_all("ns=>ns.filter(n=>n.style.borderRightStyle==='dashed').length"),2)
+            self.assertEqual(p.locator('.bonus-board:not(.bonus-board--scaled) .bonus-cell').evaluate_all("ns=>ns.filter(n=>n.style.borderBottomStyle==='dashed').length"),0)
 
     def test_shared_polish_visual_invariants(self):
         p = self.page

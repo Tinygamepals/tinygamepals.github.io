@@ -1919,3 +1919,5 @@
 .mirror-pair .bonus-board { min-width: 0; }
 .mirror-pair .mirror-editable { border-style: dashed; }
 @container puzzle (max-width: 350px) { .mirror-pair { grid-template-columns: 1fr; } }
+
+.fraction-equation{display:flex;align-items:center;justify-content:center;gap:3px;flex-wrap:nowrap;font-size:1.1em;font-weight:700}.fraction-equation .fraction-slot{padding:4px;min-width:30px;width:36px;height:44px}.fixed-fraction{display:inline-flex;flex-direction:column;align-items:stretch;text-align:center;line-height:1.15;min-width:22px}.fixed-fraction span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px 2px}.fixed-fraction span:last-child{padding:2px 3px 0}

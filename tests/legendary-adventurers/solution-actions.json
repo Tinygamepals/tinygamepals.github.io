@@ -127,13 +127,9 @@
   ],
   "stone-bridge": [
     "stone-0",
-    "connect-link",
     "stone-1",
-    "connect-link",
     "stone-2",
-    "connect-link",
-    "stone-3",
-    "connect-link"
+    "stone-3"
   ],
   "patrol-clock": [
     "station-B"
@@ -240,13 +236,9 @@
   ],
   "clock-chain": [
     "stone-0",
-    "connect-link",
     "stone-1",
-    "connect-link",
     "stone-2",
-    "connect-link",
-    "stone-3",
-    "connect-link"
+    "stone-3"
   ],
   "pipkin-hideout": [
     "stack-0",
@@ -431,11 +423,8 @@
   ],
   "ice-bridge-chain": [
     "stone-0",
-    "connect-link",
     "stone-1",
-    "connect-link",
-    "stone-2",
-    "connect-link"
+    "stone-2"
   ],
   "carnival-mirror": [
     "tool-B",

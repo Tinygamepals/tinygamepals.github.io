@@ -1,6 +1,17 @@
 (function(root){'use strict';
 const load=(name,global)=>typeof module!=='undefined'?require('./'+name+'.js'):root[global],R=load('sync-rules','SyncRules'),API=load('github-progress-api','GitHubProgressAPI'),Credential=load('cloud-credential','CloudCredential');
 const PREFIX='tinygamepals-sync-v1:',texts={local:'Saved locally',syncing:'Syncing…',synced:'Synced',pending:'Saved locally',offline:'Saved locally',unavailable:'Sync failed · Retry',reset:'Synced',busy:'Sync failed · Retry'};
+// Presentation only: do not expose provider messages or change synchronization transitions.
+function presentation(code,failure){
+ if(code==='synced'||code==='reset')return {label:'Synced',tone:'neutral',retry:false,copy:false};
+ if(['local','pending','syncing'].includes(code))return {label:'Syncing…',tone:'neutral',retry:false,copy:false};
+ if(code==='offline')return {label:'No internet',tone:'warning',retry:true,copy:false};
+ let conflict=false,server=false;const seen=new Set();
+ for(let e=failure?.error;e&&!seen.has(e);e=e.cause){seen.add(e);if(e.code==='conflict'||e.code==='confirm'||e.httpStatus===409)conflict=true;if(Number.isInteger(e.httpStatus)&&e.httpStatus>=500&&e.httpStatus<600)server=true;}
+ if(!failure?.error&&failure?.reason)conflict=true;
+ if(Number.isInteger(failure?.http?.status)&&failure.http.status>=500&&failure.http.status<600)server=true;
+ return {label:conflict?'Sync conflict':server?'Server error':'Sync failed',tone:'error',retry:true,copy:!!failure};
+}
 function create({config,identity,storage,session,catalog,store,getLocal,commitLocal,onStatus=()=>{},buildVersion='unknown',onProjection=()=>{},isCurrent=()=>true,credentials,api,crypto=root.crypto,now=Date.now,locks=root.navigator?.locks,online=()=>root.navigator?.onLine!==false,random=Math.random}={}){
  const cs=R.catalog(catalog),account=identity.startsWith('admin:')?identity.slice(6):null,enabled=!!config.enabled&&!!account,profile=config.profiles[account],base=PREFIX+config.game+':'+identity,key=base+':meta',opPrefix=base+':op:',leaseKey=base+':lease',backupKey=base+':precloud',changeKey=base+':change',uuid=()=>crypto.randomUUID(),capable=!!crypto?.subtle&&typeof crypto?.randomUUID==='function';
  // This fallback identifies local-only unbound entries; it is never an epoch, credential or cloud authorization.
@@ -10,7 +21,7 @@ function create({config,identity,storage,session,catalog,store,getLocal,commitLo
  const active=()=>!stopped&&isCurrent(),guard=t=>{if(!active()||t!==generation)throw new R.SyncError('aborted');};
  function put(k,value){const bytes=JSON.stringify(value);storage.setItem(k,bytes);if(storage.getItem(k)!==bytes)throw new R.SyncError('storage');}
  function emit(code){if(code==='synced'||code==='reset')lastFailure=null;lastCode=code;if(active())onStatus(status());}
- function status(){return{enabled,code:lastCode,text:texts[lastCode]||texts.unavailable,lastSuccess:meta.lastSuccess,needsUnlock:enabled&&!creds.get(identity),hasError:!!lastFailure};}
+ function status(){return{enabled,code:lastCode,text:texts[lastCode]||texts.unavailable,lastSuccess:meta.lastSuccess,needsUnlock:enabled&&!creds.get(identity),hasError:!!lastFailure,view:presentation(lastCode,lastFailure)};}
  // Only this in-memory, whitelisted projection can be copied. Never serialize error objects or records.
  function remember(error,reason){let count=null;try{count=new Set(pending().map(op=>op.adventureId+':'+op.sceneId)).size;}catch(_){}lastFailure={error,reason:reason||(typeof error?.reason==='string'?error.reason:null),http:operationHTTP,timestamp:new Date(now()).toISOString(),lastSuccess:meta.lastSuccess,pendingStars:count,cloudCatalogRevision};}
  function parseJSON(raw,label){try{return JSON.parse(raw);}catch(cause){const e=new SyntaxError('Invalid '+label+' JSON');if(typeof cause?.stack==='string'){const frames=cause.stack.split('\n').slice(1).join('\n');e.stack='SyntaxError: '+e.message+(frames?'\n'+frames:'');}throw e;}}
@@ -89,5 +100,5 @@ function create({config,identity,storage,session,catalog,store,getLocal,commitLo
  async function beforeLogout(){stop({logout:true});}
  return{enabled,start,storageChanged,assertLocalContext,syncNow,refresh:syncNow,prepareChange,change,additions,editContext,recordCompletion:queue,stop,beforeLogout,status,diagnostics,needsUnlock:()=>enabled&&!creds.get(identity),prepareUnlock:(id,pin)=>creds.prepare(id,pin),pending:()=>pending().map(o=>({...o})),snapshot:()=>meta.observed&&structuredClone(meta.observed)};
 }
-const api={create,PREFIX,texts};if(typeof module!=='undefined')module.exports=api;else root.FamilyProgressSync=api;
+const api={create,PREFIX,texts,presentation};if(typeof module!=='undefined')module.exports=api;else root.FamilyProgressSync=api;
 })(typeof window!=='undefined'?window:globalThis);

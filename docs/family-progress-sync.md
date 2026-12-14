@@ -36,11 +36,13 @@ Local journals, precloud backups, SHA compare-and-swap conflict handling and gen
 ## Status
 
 - **Synced**: latest operation succeeded, no pending credit.
-- **Syncing…**: an operation is active.
-- **Saved locally**: locally saved progress awaits synchronization, including offline play.
-- **Sync failed · Retry**: the operation failed; tap the status or Help's Retry button.
+- **Syncing…**: an operation is active or locally saved credit awaits synchronization.
+- **No internet**: offline; yellow status and retry icon, no copy action.
+- **Sync conflict**: confirmed concurrency or generation conflict.
+- **Server error**: HTTP 5xx failure.
+- **Sync failed**: all other failures.
 
-The last successful time appears only in Help.
+The three failure states use red status text and refresh icon, and a separate neutral error-document icon for copying logs. The whole status/refresh pair retries; neither action appears in normal states. The last successful time appears only in Help. Presentation does not change the internal state machine or retry schedule.
 
 ## Maintenance and recovery
 
@@ -52,7 +54,7 @@ Revoke a compromised token in GitHub and rerun owner provisioning to rotate cred
 Cloud credit never contains unfinished puzzle state. Active-chapter memory lifetimes, refresh/rotation retention and UI presentation follow [ARCHITECTURE.md](../games/legendary-adventurers/ARCHITECTURE.md).
 
 ## Copying sync diagnostics
-When a failure is available, `Copy error` fits inline beside the unchanged sync status (including narrow phone viewports without overflow or clipping), copies a redacted diagnostic snapshot through the native clipboard (`navigator.clipboard.writeText`), and briefly shows `Copied`. Success hides the control and discards the in-memory failure.
+When a non-offline failure is available, a neutral error-document button beside the status copies a redacted diagnostic snapshot through the native clipboard (`navigator.clipboard.writeText`). A small right-aligned `Copied!` confirmation appears on a second line for two seconds without a popup or layout shift. The status sits beside the profile switch when space permits and wraps on narrow screens. Starting a new sync hides stale diagnostic controls; success discards the in-memory failure.
 
 - **Source-level exclusion:** `github-progress-api.js` and `progress-sync.js` exclude arbitrary provider HTTP response messages, raw JSON/parser payload excerpts (`SyntaxError` messages and message header lines), non-string failure reasons, credentials, PINs, headers and private progress records **at the source** rather than relying solely on pattern-based redaction. No credential copies are retained in the in-memory failure record.
 - **Preserved diagnostic metadata:** Useful error codes, safe messages, original stack frames, error causes, HTTP method and status where known, local and cloud catalog revisions, pending-star count, last successful sync timestamp, failure timestamp and loaded app build version remain available in memory only for explicit copy.

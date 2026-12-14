@@ -73,12 +73,30 @@ window.addEventListener('pagehide',()=>{cancelSceneWork();stopVoice();});window.
 function route(){const old=location.hash.match(/^#bonus\/([a-z0-9-]+)$/);if(old){const c=C.byRoom(old[1]);history.replaceState(null,'',c?'#adventure-'+c.id:'#map');if(c)openCampaign(c.id,false);else showMap(false);return;}const m=location.hash.match(/^#adventure-(\d+)$/);if(m)openCampaign(Number(m[1]),false);else if(location.hash==='#map')showMap(false);else showHome(false);}
 window.addEventListener('popstate',route);window.addEventListener('hashchange',route);
 function cloudProjection(next,{reset}){if(reset){cancelSceneWork();stopVoice();cache=null;if(!$('playScreen').hidden){renderCurrent();focusChapter();return;}}refreshStars();if(!$('mapScreen').hidden||!$('chooseScreen').hidden)renderMap();else if(!$('playScreen').hidden&&current()){updateChapterProgress();if(isSolved()){$('helpControls').hidden=true;const body=$('puzzleBody');if(body?.tagName==='FIELDSET'&&puzzle().type!=='inspection')body.disabled=true;}}}
-function cloudStatus(s){$('syncHelp').hidden=!profiles.isAdmin();$('syncStatus').hidden=!s.enabled;$('copySyncError').hidden=!s.enabled||!s.hasError;if(!s.hasError)$('copySyncError').textContent='Copy error';$('syncStatus').textContent=s.text;$('syncStatus').setAttribute('role',s.text==='Sync failed · Retry'?'button':'status');$('syncStatus').tabIndex=s.text==='Sync failed · Retry'?0:-1;$('syncHelpStatus').textContent=s.text;$('syncNow').hidden=!s.enabled||!['Saved locally','Sync failed · Retry'].includes(s.text);$('syncNow').textContent='Retry';$('syncLast').hidden=!s.lastSuccess;$('syncLast').textContent=s.lastSuccess?'Last synced: '+new Date(s.lastSuccess).toLocaleString():'';window.dispatchEvent(new Event('adventure-sync-status'));}
+let copiedTimer=0,syncViewRevision=0;
+function clearCopyFeedback(){clearTimeout(copiedTimer);$('syncCopyFeedback').textContent='';}
+function cloudStatus(s){
+ const v=s.view,enabled=s.enabled;
+ syncViewRevision++;clearCopyFeedback();
+ $('syncHelp').hidden=!profiles.isAdmin();$('syncInline').hidden=!enabled;
+ $('syncStatus').textContent=v.label;$('syncStatus').hidden=!enabled;
+ const retry=$('syncRetry');retry.disabled=!v.retry;retry.dataset.tone=v.tone;
+ if(v.retry)retry.setAttribute('aria-label',v.label+' — Retry sync');else retry.removeAttribute('aria-label');
+ $('syncRetryIcon').toggleAttribute('hidden',!v.retry);$('copySyncError').hidden=!enabled||!v.copy;
+ $('syncHelpStatus').textContent=enabled?v.label:'Saved locally';$('syncNow').hidden=!enabled||!v.retry;
+ $('syncNow').textContent='Retry';$('syncLast').hidden=!s.lastSuccess;$('syncLast').textContent=s.lastSuccess?'Last synced: '+new Date(s.lastSuccess).toLocaleString():'';
+ window.dispatchEvent(new Event('adventure-sync-status'));
+}
 let session;try{session=window.sessionStorage;}catch(_){session=null;}
 cloud=window.FamilyCloud=window.FamilyProgressSync.create({config:window.CloudProgressConfig,identity:profileID,buildVersion:new URL(document.querySelector('script[src^="app.js"]').src).searchParams.get('v')||'unknown',storage:profiles.storage,session,catalog:C.visibleCampaigns,store:P,getLocal:()=>state,commitLocal:writeLocal,isCurrent:()=>profiles.isCurrent(),onStatus:cloudStatus,onProjection:cloudProjection});
-$('syncStatus').addEventListener('click',()=>{if(cloud.status().text==='Sync failed · Retry')cloud.syncNow().catch(()=>{});});$('syncStatus').addEventListener('keydown',event=>{if(['Enter',' '].includes(event.key)&&cloud.status().text==='Sync failed · Retry'){event.preventDefault();cloud.syncNow().catch(()=>{});}});
-let copiedTimer=0;
-$('copySyncError').addEventListener('click',async()=>{const owner=cloud,text=owner.diagnostics();if(!text)return;try{await navigator.clipboard.writeText(text);if(owner!==cloud||!profiles.isCurrent()||!owner.status().hasError)return;$('copySyncError').textContent='Copied';}catch(_){if(owner!==cloud||!profiles.isCurrent())return;$('copySyncError').textContent='Copy failed';}clearTimeout(copiedTimer);copiedTimer=setTimeout(()=>{$('copySyncError').textContent='Copy error';},1500);});
+$('syncRetry').addEventListener('click',()=>{if(cloud.status().view.retry)cloud.syncNow().catch(()=>{});});
+$('copySyncError').addEventListener('click',async()=>{
+ const owner=cloud,revision=syncViewRevision;if(!owner.status().view.copy)return;const text=owner.diagnostics();if(!text)return;
+ let message;try{await navigator.clipboard.writeText(text);message='Copied!';}catch(_){message='Copy failed';}
+ if(owner!==cloud||revision!==syncViewRevision||!profiles.isCurrent()||!owner.status().view.copy)return;
+ clearCopyFeedback();$('syncCopyFeedback').textContent=message;
+ copiedTimer=setTimeout(clearCopyFeedback,2000);
+});
 $('syncNow').addEventListener('click',()=>cloud.syncNow().catch(()=>{}));window.addEventListener('storage',event=>cloud.storageChanged(event.key,event.newValue));
 
 window.addEventListener('pagehide',()=>cloud.stop({keepSession:true}));window.addEventListener('pageshow',event=>{if(event.persisted&&cloud.enabled)location.reload();});

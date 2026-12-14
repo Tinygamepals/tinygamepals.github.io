@@ -175,10 +175,11 @@ class ProgressSyncUI(unittest.TestCase):
         for w,h in [(320,568),(390,844)]:
             p.set_viewport_size({'width':w,'height':h})
             self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
-            geom=p.evaluate("""()=>{const s=document.querySelector('#syncStatus').getBoundingClientRect(),b=document.querySelector('#copySyncError').getBoundingClientRect(),p=document.querySelector('#profileButton').getBoundingClientRect();return{s,b,p,iw:innerWidth};}""")
+            geom=p.evaluate("""()=>{const s=document.querySelector('#syncStatus').getBoundingClientRect(),b=document.querySelector('#copySyncError').getBoundingClientRect(),p=document.querySelector('#profileButton').getBoundingClientRect();const strip=document.querySelector('.profile-strip'),style=getComputedStyle(strip);return{s,b,p,iw:innerWidth,edge:strip.getBoundingClientRect().right-parseFloat(style.paddingRight)-parseFloat(style.borderRightWidth)};}""")
             self.assertGreaterEqual(geom['b']['x'],0);self.assertLessEqual(geom['b']['right'],geom['iw']+1)
             self.assertGreater(geom['b']['height'],0);self.assertLessEqual(abs(geom['s']['y']+geom['s']['height']/2-(geom['b']['y']+geom['b']['height']/2)),20)
             self.assertGreaterEqual(geom['b']['x'],geom['s']['right']-1)
+            self.assertAlmostEqual(geom['b']['right'],geom['edge'],delta=1)
             if w==390:self.assertGreaterEqual(geom['s']['x'],geom['p']['right']-1)
         p.locator('#copySyncError').click();expect(p.locator('#syncCopyFeedback')).to_have_text('Copied!')
         expect(p.locator('#copySyncError')).to_have_accessible_name('Copy error logs')
@@ -203,6 +204,13 @@ class ProgressSyncUI(unittest.TestCase):
         expect(p.locator('#syncRetry')).to_be_disabled()
         self.assertIsNone(p.evaluate('FamilyCloud.diagnostics()'))
         self.assertTrue(p.locator('#syncNow').evaluate('e=>e.hidden'))
+        # The status text itself (not just its button) reaches the strip's right content edge.
+        for w,h in [(320,568),(390,844),(820,1180),(1280,800)]:
+            p.set_viewport_size({'width':w,'height':h})
+            geom=p.evaluate("""()=>{const strip=document.querySelector('.profile-strip'),style=getComputedStyle(strip),r=strip.getBoundingClientRect();return {edge:r.right-parseFloat(style.paddingRight)-parseFloat(style.borderRightWidth),status:document.querySelector('#syncStatus').getBoundingClientRect().right,group:document.querySelector('#syncInline').getBoundingClientRect().right};}""")
+            self.assertAlmostEqual(geom['status'],geom['edge'],delta=1)
+            self.assertAlmostEqual(geom['group'],geom['edge'],delta=1)
+            self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
 
     def test_browser_restart_restores_family_credit_offline_and_cloud_without_login(self):
         p=self.page;self.login(p);self.earn_shelter(p);p.evaluate('FamilyCloud.syncNow()')

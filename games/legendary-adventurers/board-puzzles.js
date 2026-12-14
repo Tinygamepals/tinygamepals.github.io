@@ -434,20 +434,19 @@ const records=[
   {
     "id": "patrol-clock",
     "title": "The Robot’s Repeating Patrol",
-    "tier": "Expert",
+    "tier": "Adventurer",
     "icon": "🛰️",
     "mechanic": "cycle_prediction",
-    "instruction": "Use the patrol loop below to predict the robot’s station after 23 moves.",
+    "instruction": "Use the patrol loop below to predict the robot’s station after 17 moves.",
     "data": {
       "cycle": [
         "A",
+        "C",
         "B",
-        "C",
         "D",
-        "C",
-        "B"
+        "C"
       ],
-      "moves": 23
+      "moves": 17
     }
   },
   {
@@ -845,17 +844,16 @@ const records=[
     "tier": "Expert",
     "icon": "🧀",
     "mechanic": "cycle_prediction",
-    "instruction": "The mouse runs around the loop one station per move starting at A (Cheese) on move 0. Caught at B (Hat) after 17 moves, where did he drop the key 8 moves earlier?",
+    "instruction": "The mouse runs around the loop one station per move starting at A (Cheese) on move 0. Caught at C (Tools) after 27 moves, where did he drop the key 8 moves earlier?",
     "data": {
       "cycle": [
         "A",
         "B",
         "C",
-        "D",
-        "C",
-        "B"
+        "B",
+        "D"
       ],
-      "moves": 17,
+      "moves": 27,
       "offset": -8,
       "stationNames": {
         "A": "Cheese",
@@ -1176,7 +1174,7 @@ const records=[
     "tier": "Legendary",
     "icon": "🪧",
     "mechanic": "cycle_prediction",
-    "instruction": "The landing sign starts at the first A and advances one station per move along this repeating sequence. Which station is displayed after 31 moves?",
+    "instruction": "The landing sign starts at the first A and advances one station per move along this repeating sequence. It advances 38 moves, goes back 8 moves, then advances 6 moves. Which station is displayed?",
     "data": {
       "cycle": [
         "A",
@@ -1187,7 +1185,8 @@ const records=[
         "C",
         "B"
       ],
-      "moves": 31
+      "moves": 38,
+      "offsets": [-8, 6]
     }
   },
   {

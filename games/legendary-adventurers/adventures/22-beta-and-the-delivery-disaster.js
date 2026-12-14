@@ -264,7 +264,7 @@ const adventure={
      }
     },
     "widgetCopy": {
-     "cycleQuestion": "Where will Pip be after 23 moves?",
+     "cycleQuestion": "Where will Pip be after 17 moves?",
      "stationLabel": ""
     }
    },

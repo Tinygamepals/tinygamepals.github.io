@@ -96,7 +96,8 @@ function renderWidget(p,s,box){checkButton.disabled=false;const d=p.data,m=p.mec
   const index=view.stoneTool,selected=Number.isInteger(index)&&!s.chain.includes(index),actions=el('div',undefined,'bonus-actions'),turn=btn('Turn selected link',()=>{if(!selected)return;view.stoneFlips={...view.stoneFlips,[index]:!view.stoneFlips?.[index]};api.render();}),connect=btn('Connect link',()=>{if(!selected)return;const stone=view.stoneFlips?.[index]?[...d.stones[index]].reverse():d.stones[index];if(stone[0]!==info.end){api.feedback('That end does not match the chain. Turn the link or choose another one.');return;}view.stoneTool=null;act({kind:'stone',index},'');});turn.dataset.action='turn-link';connect.dataset.action='connect-link';turn.disabled=connect.disabled=!selected;actions.append(turn,connect);box.append(actions);return;
  }
  if(m==='cycle_prediction'){
-  // Scale circle radius so 7+ station loops keep clear directional arrows without circle overlap.
+  // Canonical UI template: Beta and the Delivery Disaster / Catch That Robot! (patrol-clock).
+  // All tiers share this directed loop and distinct-station choices; scale circles to keep arrows clear.
   const named=!!d.stationNames,loop=svg(420,named?170:165,'Start at A. Route: '+d.cycle.map(st=>named?`${st} (${d.stationNames[st]})`:st).join(' to ')+'. The final '+d.cycle.at(-1)+' returns to the starting '+d.cycle[0]+'.');loop.classList.add('patrol-loop');
   const left=named?48:28,right=named?372:392,step=(right-left)/(d.cycle.length-1),r=named?22:(d.cycle.length>6?21:24),y=55;
   for(let i=0;i<d.cycle.length-1;i++){const x=left+i*step;shape(loop,'path',{d:`M${x+r+1} ${y} H${x+step-r-3} m-8 -6 l8 6 -8 6`,fill:'none',stroke:'#386b69','stroke-width':3});}

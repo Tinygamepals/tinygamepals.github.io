@@ -169,11 +169,12 @@ test('ID 33 Airship: 17-cube unique platform supports, 7-station cycle (31->B), 
   assert.deepEqual(found, [[[1, 3, 3], [1, 0, 2], [0, 3, 4]]]);
   assert(B.validate(sup, { heights: found[0], total: 17 }));
 
-  // Ch 4 airship-landing-sign: 7 stations A,B,C,B,D,C,B, 31 moves -> B
+  // Ch 4 airship-landing-sign: 7 stations A,B,C,B,D,C,B, 38 moves, -8, +6 -> B
   const sign = room('airship-landing-sign');
   assert.deepEqual(sign.data.cycle, ['A', 'B', 'C', 'B', 'D', 'C', 'B']);
-  assert.equal(sign.data.moves, 31);
-  assert.equal(sign.data.cycle[31 % 7], 'B');
+  assert.equal(sign.data.moves, 38);
+  assert.deepEqual(sign.data.offsets, [-8, 6]);
+  assert.equal(sign.data.cycle[(38 - 8 + 6) % 7], 'B');
   assert.equal(B.solve(sign).examples[0].station, 'B');
   assert(B.validate(sign, { station: 'B' }));
   assert(!B.validate(sign, { station: 'C' }));

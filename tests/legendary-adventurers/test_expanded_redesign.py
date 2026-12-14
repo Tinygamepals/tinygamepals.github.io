@@ -68,9 +68,36 @@ class ExpandedRedesignUI(unittest.TestCase):
                     self.assertGreater(metric['tops'][3], metric['tops'][2])
                 self.assertLessEqual(metric['paletteScroll'], metric['paletteWidth']+1)
                 p.locator('[data-fit-piece]').first.tap()
-                p.get_by_role('button', name='Rotate selected', exact=True).tap()
+                p.get_by_role('button', name='Rotate', exact=True).tap()
                 self.assertEqual(metric['sizes'], p.locator('[data-fit-piece]').evaluate_all(
                     'es=>es.map(e=>[e.getBoundingClientRect().width,e.getBoundingClientRect().height])'))
+
+    def test_tile_fit_used_cards_and_compact_edit_row(self):
+        p = self.page
+        self.open_scene(42, 'kingdom-split-followup-2')
+        rotate = p.get_by_role('button', name='Rotate', exact=True)
+        erase = p.get_by_role('button', name='Erase', exact=True)
+        expect(rotate).to_be_visible()
+        expect(erase).to_be_visible()
+        self.assertAlmostEqual(rotate.bounding_box()['y'], erase.bounding_box()['y'], delta=1)
+        self.assertAlmostEqual(rotate.bounding_box()['width'], erase.bounding_box()['width'], delta=1)
+        data = p.evaluate('AdventureProgress.resolved()')
+        piece = data['pieces'][0]
+        card = p.locator('[data-fit-piece="'+piece['id']+'"]')
+        card.tap()
+        for i in range(len(piece['shape'])):
+            p.locator('[data-fit-cell="'+str(i)+'"]').tap()
+        expect(card).to_be_disabled()
+        expect(card).to_have_attribute('aria-pressed', 'false')
+        expect(rotate).to_be_disabled()
+        self.assertLess(float(card.evaluate('e=>getComputedStyle(e).opacity')), 1)
+        erase.tap()
+        p.locator('[data-fit-cell="0"]').tap()
+        expect(card).to_be_enabled()
+        p.get_by_role('button', name='Undo', exact=True).tap()
+        expect(card).to_be_disabled()
+        p.get_by_role('button', name='Reset board', exact=True).tap()
+        expect(card).to_be_enabled()
 
     def test_garden_and_airship_new_and_parameterized_chapters(self):
         p = self.page

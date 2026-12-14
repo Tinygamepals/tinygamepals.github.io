@@ -86,11 +86,10 @@ class Phase3RedesignsUI(unittest.TestCase):
         p.get_by_role('button', name='Check answer', exact=True).tap()
         expect(p.locator('#next')).to_be_visible()
 
-        # 34:bridge-support dual damaged stacks and added-block entry
+        # 34:bridge-support right-view photo
         self.open_scene(34, 'bridge-support')
-        expect(p.locator('[data-action="support-0"]')).to_be_visible()
-        expect(p.locator('[data-action="support-1"]')).to_be_visible()
-        expect(p.locator('[data-action="cube-minus"]')).to_be_disabled()
+        expect(p.locator('[data-action="cell-0"]')).to_be_visible()
+        expect(p.locator('#cubeTotal')).to_have_count(0)
         self.assert_no_overflow()
         self.solve('bridge-support')
         p.locator('[data-ui-action="check"]').tap()

@@ -69,7 +69,7 @@ function solve(p){if(cache.has(p))return cache.get(p);const d=p.data,m=p.mechani
  else if(m==='reverse_swaps')examples=permutations(d.final).filter(order=>{const row=[...order];for(const [a,b]of d.swaps)[row[a-1],row[b-1]]=[row[b-1],row[a-1]];return eq(row,d.final);}).map(order=>({order}));
  else if(m==='graph_coloring'){for(let k=1;k<=d.colors.length&&!examples.length;k++){function walk(colors){if(colors.length===d.nodes.length){if(colorValid(p,colors))examples.push({colors});return;}for(const color of d.colors.slice(0,k)){const next=[...colors,color],i=colors.length;if(d.edges.every(edge=>{const a=d.nodes.indexOf(edge[0]),b=d.nodes.indexOf(edge[1]);return a>i||b>i||next[a]!==next[b];}))walk(next);}}walk([]);if(examples.length)optimum=k;}}
  else if(m==='domino_chain'){const result=dominoSolutions(p);examples=result.answers;optimum=result.best;}
- else if(m==='cycle_prediction'){const n=d.cycle.length,step=((d.moves+(d.offset||0))%n+n)%n;examples=[{station:d.cycle[step]}];}
+ else if(m==='cycle_prediction'){const n=d.cycle.length,step=((d.moves+(d.offset||0)+(d.offsets||[]).reduce((total,offset)=>total+offset,0))%n+n)%n;examples=[{station:d.cycle[step]}];}
  else if(m==='voxel_reconstruction')examples=d.footprint?voxelSolutions(p):[{heights:copy(d.heights),total:voxelTargetTotal(d)}];
  else if(m==='constraint_assignment')examples=permutations(d.gates).filter(a=>gatesValid(p,a)).map(assignments=>({assignments}));
  else if(m==='subset_sum'){for(let mask=0;mask<(1<<d.values.length);mask++){const selected=d.values.flatMap((_,i)=>mask&(1<<i)?[i]:[]);if(selected.length===d.count&&sum(selected.map(i=>d.values[i]))===d.target)examples.push({selected});}}

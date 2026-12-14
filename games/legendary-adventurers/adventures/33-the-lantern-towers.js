@@ -241,12 +241,12 @@ const adventure={
      "roomID": "airship-landing-sign"
     },
     "widgetCopy": {
-     "cycleQuestion": "Which station is displayed after 31 moves?",
+     "cycleQuestion": "The sign moves forward 38 steps, backward 8 steps, then forward 6 steps. Which station is displayed?",
      "stationLabel": "Station "
     },
     "hints": [
      "Count the stations in one full cycle, keeping repeated stations at their exact positions.",
-     "Divide 31 by the length of the whole loop and step forward by the remainder."
+     "Combine the forward and backward moves first. Then find how many steps remain after complete loops."
     ],
     "generator": {
      "fixed": true

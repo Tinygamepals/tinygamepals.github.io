@@ -7,6 +7,20 @@ function bounded(p){
  const d=p.data,m=p.mechanic;
  if(!d||JSON.stringify(d).length>12000)return false;
  const grid=d.grid||d.board||d.heights||d.footprint;
+ // Cycle prediction difficulty uses the fundamental period and stated initial move count, not completed loops.
+ if(m==='cycle_prediction'){
+  const [length,min,max]=({Explorer:[3,5,9],Adventurer:[5,10,19],Expert:[5,25,39],Legendary:[7,35,59]})[p.tier]||[];
+  if(!Array.isArray(d.cycle)||d.cycle.length!==length||d.cycle[0]!=='A'||!d.cycle.every(s=>typeof s==='string'&&s.trim())||new Set(d.cycle).size<2||!Number.isInteger(d.moves)||d.moves<min||d.moves>max)return false;
+  for(let period=1;period<length;period++)if(length%period===0&&d.cycle.every((s,i)=>s===d.cycle[i%period]))return false;
+  if(d.stationNames&&[...new Set(d.cycle)].some(s=>typeof d.stationNames[s]!=='string'||!d.stationNames[s].trim()))return false;
+  const validOffset=n=>Number.isSafeInteger(n)&&n!==0&&Math.abs(n)<=max;
+  if(p.tier==='Explorer'||p.tier==='Adventurer'){if(d.offset!==undefined||d.offsets!==undefined)return false;}
+  if(p.tier==='Expert'){if(!validOffset(d.offset)||d.offsets!==undefined||d.moves+d.offset<0)return false;}
+  if(p.tier==='Legendary'){
+   if(d.offset!==undefined||!Array.isArray(d.offsets)||d.offsets.length<2||!d.offsets.every(validOffset)||!d.offsets.some(n=>n>0)||!d.offsets.some(n=>n<0))return false;
+   let position=d.moves;for(const offset of d.offsets){position+=offset;if(position<0)return false;}
+  }
+ }
  if(m==='voxel_reconstruction'&&d.footprint&&(!Array.isArray(d.front)||!Array.isArray(d.side)||d.front.length!==d.footprint[0].length||d.side.length!==d.footprint.length||!Number.isInteger(d.maxHeight)||d.maxHeight<1||d.maxHeight>6||!Number.isInteger(d.cubeCount)||d.cubeCount<1||d.footprint.some(row=>row.some(n=>n!==0&&n!==1))))return false;
  if(m==='voxel_reconstruction'&&!d.footprint&&Array.isArray(d.damagedColumns)&&(!d.damagedColumns.length||d.damagedColumns.some(c=>!Array.isArray(c?.pos)||c.pos.length!==2||!Number.isInteger(c.pos[0])||!Number.isInteger(c.pos[1])||c.pos[1]<0||c.pos[1]>=d.heights.length||c.pos[0]<0||c.pos[0]>=d.heights[0].length||!Number.isInteger(c.remaining)||c.remaining<0||c.remaining>=d.heights[c.pos[1]][c.pos[0]])))return false;
  if(m==='coordinate_decode'&&(!E.decodeTaps(p)||!E.decodeTaps(p).length))return false;

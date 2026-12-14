@@ -313,19 +313,16 @@ const adventure={
    {
     "id": "fraction",
     "title": "The tiny-light lens",
-    "story": "This optional expert lens puzzle uses fractions. Hints and the repair spell are always available.",
+    "story": "Focus the lens by combining four number cards to make 24. Hints and the repair spell are always available.",
     "puzzle": {
      "type": "expression",
-     "prompt": "Use 3, 3, 8, 8 once each to make 24. Fractions are allowed.",
-     "operands": [
-      3,
-      3,
-      8,
-      8
-     ],
+     "prompt": "Use 1, 2, 3, 9 once each to make 24. Use +, −, ×, ÷ and brackets.",
+     "operands": [1,2,3,9],
+     "make24Pool": true,
      "target": 24,
-     "solution": "8/(3-8/3)"
+     "solution": "3*9-1-2"
     },
+    "stateVersion": 2,
     "after": "The lens makes one tiny light bright enough to guide a star.",
     "generator": {
      "base": {
@@ -337,7 +334,7 @@ const adventure={
      "solo": {},
      "variation": {
       "family": "reasoning",
-      "kind": "fraction",
+      "kind": "make24",
       "namespace": "18:fraction",
       "level": 3
      },

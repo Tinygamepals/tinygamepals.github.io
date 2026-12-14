@@ -13,6 +13,7 @@
  * Speaker names (`.logic-clue-speaker`) must use normal inline paragraph flow (`display: inline`), inherit body font size, line height, and normal letter spacing (bold inline only), wrapping naturally at word boundaries.
  * Keep visual/route/portal/shelter choices as direct selectable cards.
  *
+ * Legendary Make 24: four cards, target 24, at least one integer-intermediate solution; standard expression input, no scaffold or mandatory fractions. Accept any valid expression using each card once. Other expression puzzles unchanged.
  * Magic square
  * Left-align `.grid-board` with `max-width: 252px` and nine equal square cells (`aspect-ratio: 1 / 1`).
  * Use one standard input border per cell (no nested boxes), centered digits, and direct numeric entry.
@@ -41,7 +42,7 @@ function fraction(n,d=1){if(!d)throw Error('Cannot divide by zero.');if(!Number.
 // outer operation, and allow only two number slots and one operation slot. All cards
 // must be used once. The shared answer UI uses the existing combined keypad.
 function fractionScaffold(p){
- if(p.type!=='expression'||p.target!==24)return null;
+ if(p.type!=='expression'||p.target!==24||p.make24Pool)return null;
  const key=[...p.operands].sort((a,b)=>a-b).join(',');
  return ({'3,3,8,8':{numerator:8,denominator:3,outer:'÷'},'1,3,4,6':{numerator:3,denominator:4,outer:'÷'},'1,5,5,5':{numerator:1,denominator:5,outer:'×'}})[key]||null;
 }

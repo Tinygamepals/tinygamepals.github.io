@@ -275,16 +275,26 @@ class BonusMobileTests(unittest.TestCase):
         p.locator('[data-action="cube-plus"]').tap();p.locator('[data-ui-action="undo"]').tap();p.locator('[data-action="cube-plus"]').tap();p.locator('#hint').tap();refresh_puzzle(p)
         expect(p.locator('#hintArea p')).to_have_count(1)
         before=p.evaluate("localStorage.getItem('legendary-adventurers-progress-v2:profile:p1')")
+        expect(p.locator('[data-orientation]')).to_have_count(0)
         for turn in [1,2,3,0]:
             p.locator('[data-action="view-right"]').tap();self.assertEqual(p.locator('.support-model').evaluate_all('es=>es.map(e=>e.dataset.turn)'),[str(turn)]*2)
         self.assertEqual(p.evaluate("localStorage.getItem('legendary-adventurers-progress-v2:profile:p1')"),before)
         p.locator('[data-ui-action="reset"]').tap();self.solve('pipkin-hideout');p.locator('#cubeTotal').fill('99');p.locator('[data-ui-action="check"]').tap();expect(p.locator('#cubeTotal')).to_have_value('99')
         p.locator('#cubeTotal').fill('12');p.locator('[data-ui-action="check"]').tap();expect(p.locator('#next')).to_be_visible();p.reload();expect(p.locator('#next')).to_be_visible()
 
+    def test_fixed_camera_orientation_labels(self):
+        p=self.page
+        self.open_scene(24,'sky-castle')
+        expect(p.locator('[data-orientation="front"]')).to_have_text('Front')
+        expect(p.locator('[data-orientation="right"]')).to_have_text('Right')
+
     def test_legendary_fixed_photo_and_two_repairs(self):
         p=self.page
         self.open_scene(33,'airship-platform-supports')
         expect(p.locator('.support-photo')).to_have_attribute('data-direction','left')
+        expect(p.locator('.support-photo [data-orientation]')).to_have_count(0)
+        expect(p.locator('.support-model [data-orientation="front"]')).to_have_text('Front')
+        expect(p.locator('.support-model [data-orientation="right"]')).to_have_text('Right')
         expect(p.locator('[data-action="view-left"]')).to_be_disabled()
         expect(p.locator('[data-action="view-right"]')).to_be_disabled()
         expect(p.locator('[data-action="support-0"]')).to_be_visible()

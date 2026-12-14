@@ -15,6 +15,17 @@ function pathInfo(p,path){const d=p.data;if(!Array.isArray(path)||!path.length||
 const dirDeltas={up:[0,-1],right:[1,0],down:[0,1],left:[-1,0]};
 function decodeTaps(p){const d=p.data;if(Array.isArray(d.steps)&&Array.isArray(d.start)){let [x,y]=d.start;const out=[];for(const step of d.steps){const delta=dirDeltas[step];if(!delta)return null;x+=delta[0];y+=delta[1];if(x<0||y<0||x>=d.columns.length||y>=d.grid.length)return null;out.push(y*d.columns.length+x);}return out;}return Array.isArray(d.coordinates)?d.coordinates.map(c=>(Number(c.slice(1))-1)*d.columns.length+d.columns.indexOf(c[0])):null;}
 const needsTurnCount=p=>p.data.requireTurnCount!==false;
+// Shared block photo projection: row zero is the far edge. Side photos have
+// the ground at the bottom and use the tallest stack along each sightline.
+function blockPhoto(d){
+ const h=d.heights,w=h[0].length,dir=d.direction||'top';
+ if(dir==='top')return {width:w,height:h.length,selected:h.flatMap((row,y)=>row.flatMap((n,x)=>n>0?[y*w+x]:[]))};
+ const peaks=dir==='front'?Array.from({length:w},(_,x)=>Math.max(...h.map(row=>row[x]))):h.map(row=>Math.max(...row));
+ if(dir==='left')peaks.reverse();
+ const height=Math.max(...h.flat()),width=peaks.length,selected=[];
+ for(let y=0;y<height;y++)for(let x=0;x<width;x++)if(peaks[x]>=height-y)selected.push(y*width+x);
+ return {width,height,selected};
+}
 const damagedList=d=>Array.isArray(d.damagedColumns)?d.damagedColumns:(d.damaged?[{pos:d.damaged,remaining:d.remaining??0}]:[]);
 const voxelTargetTotal=d=>d.countMode==='added'?sum(damagedList(d).map(c=>d.heights[c.pos[1]][c.pos[0]]-c.remaining)):sum(d.heights.flat());
 function robot(p,commands){let [x,y]=p.data.start,dir=['N','E','S','W'].indexOf(p.data.facing),collected=!p.data.waypoint||eq([x,y],p.data.waypoint);for(const c of commands){if(c==='L')dir=(dir+3)%4;else if(c==='F'){const [dx,dy]=[[0,-1],[1,0],[0,1],[-1,0]][dir],nx=x+dx,ny=y+dy;if(ny<0||nx<0||ny>=p.data.grid.length||nx>=p.data.grid[0].length||p.data.grid[ny][nx]==='#')return null;x=nx;y=ny;if(p.data.waypoint&&eq([x,y],p.data.waypoint))collected=true;}else return null;}return{x,y,dir,collected};}
@@ -67,7 +78,7 @@ function solve(p){if(cache.has(p))return cache.get(p);const d=p.data,m=p.mechani
  else if(m==='weighted_path'){function walk(path){const info=pathInfo(p,path);if(eq(info.end,d.end)){if(optimum===null||info.cost<optimum){optimum=info.cost;examples=[];}if(info.cost===optimum)examples.push({path});return;}for(const move of ['R','D']){const next=apply(p,{path},{kind:'move',value:move}).path;if(next.length>path.length)walk(next);}}walk([d.start]);}
  else if(m==='restricted_navigation'){const commands=robotShortest(p);if(commands!==null){optimum=commands.length;examples=[{commands}];}}
  else if(m==='layer_order')examples=permutations(d.bottomToTop).filter(order=>layersValid(p,order)).map(order=>({order}));
- else if(m==='top_view')examples=[{selected:d.heights.flatMap((row,y)=>row.flatMap((h,x)=>h>0?[y*row.length+x]:[]))}];
+ else if(m==='top_view')examples=[{selected:blockPhoto(d).selected}];
  else if(m==='resource_exchange'||m==='resource_optimization'){const states=reachableTrades(p),value=s=>m==='resource_exchange'?s.inventory.key:s.eggs;optimum=Math.max(...states.map(value));examples=states.filter(s=>value(s)===optimum);}
  else if(m==='balance')examples=[{count:2*(d.moon+1)+d.moon}];
  else if(m==='ordering')examples=permutations(d.characters).filter(order=>order[0]==='Cat'&&order.indexOf('Frog')===order.indexOf('Owl')+1&&Math.abs(order.indexOf('Fox')-order.indexOf('Cat'))!==1).map(order=>({order}));
@@ -95,7 +106,7 @@ function safeState(p,s){
  const integer=(n,lo,hi)=>Number.isInteger(n)&&n>=lo&&n<=hi;
  const array=(a,n,test)=>Array.isArray(a)&&a.length===n&&a.every(test);
  if('cells'in base){let allowed,n;if(m==='tile_placement'||m==='partition'){const b=board(p);allowed=['',...Object.keys(b.pieces)];n=b.w*b.h;}else if(m==='reflection'){allowed=['.','A','B','C','D'];n=d.grid.length*d.grid[0].length;if(d.mirrored){const clues=mirrorClues(p);return array(s.cells,18,v=>[...allowed,'?'].includes(v))&&clues.every((v,i)=>v==='?'||s.cells[i]===v);}}else{allowed=['',...d.symbols];n=d.symbols.length**2;}return array(s.cells,n,v=>allowed.includes(v))&&(m!=='latin_grid'||d.grid.flat().every((v,i)=>!v||s.cells[i]===v));}
- if('selected'in base){const size=m==='subset_sum'?d.values.length:m==='fold_unfold'?d.size**2:d.heights.length*d.heights[0].length;return Array.isArray(s.selected)&&unique(s.selected)&&s.selected.every(i=>integer(i,0,size-1));}
+ if('selected'in base){const size=m==='subset_sum'?d.values.length:m==='fold_unfold'?d.size**2:blockPhoto(d).width*blockPhoto(d).height;return Array.isArray(s.selected)&&unique(s.selected)&&s.selected.every(i=>integer(i,0,size-1));}
  if(m==='weighted_path')return s.path.length<=d.grid.length+d.grid[0].length-1&&!!pathInfo(p,s.path);
  if(m==='restricted_navigation')return typeof s.commands==='string'&&s.commands.length<=100&&!!robot(p,s.commands);
  if('order'in base){const names=m==='layer_order'?d.bottomToTop:m==='ordering'?d.characters:d.final;return Array.isArray(s.order)&&s.order.length<=names.length&&unique(s.order.filter(Boolean))&&s.order.every(v=>v===''||names.includes(v));}
@@ -120,5 +131,5 @@ function restore(p,raw){try{const s=JSON.parse(raw);if(!s||!s.state||!Array.isAr
  if(p.mechanic==='restricted_navigation'&&s.leftTurnEntry!==undefined&&(typeof s.leftTurnEntry!=='string'||s.leftTurnEntry.length>64))return null;
  // Saved actions are replayable UI data, never trusted as a completion claim.
  s.solved=s.solved&&validate(p,s.state);if(p.mechanic==='restricted_navigation'&&needsTurnCount(p)&&s.leftTurnEntry!==undefined)s.solved=s.solved&&turnAnswerValid(s.state.commands,s.leftTurnEntry);if(p.mechanic==='voxel_reconstruction'&&s.totalEntry!==undefined)s.solved=s.solved&&/^\d+$/.test(s.totalEntry)&&Number(s.totalEntry)===s.state.total;return s;}catch(_){return null;}}
-const api={mirrorArrows,mirrorCells,voxelValid,voxelSolutions,turnAnswerValid,needsTurnCount,decodeTaps,damagedList,voxelTargetTotal,initial,apply,solve,validate,session,reduce,restore,safeState,robot,robotShortest,pathInfo,domino,dominoCanRotate,shapes,partitionNames,tilingValid,latinValid,reachableTrades,foldCells};if(typeof module!=='undefined')module.exports=api;root.BoardEngine=api;
+const api={blockPhoto,mirrorArrows,mirrorCells,voxelValid,voxelSolutions,turnAnswerValid,needsTurnCount,decodeTaps,damagedList,voxelTargetTotal,initial,apply,solve,validate,session,reduce,restore,safeState,robot,robotShortest,pathInfo,domino,dominoCanRotate,shapes,partitionNames,tilingValid,latinValid,reachableTrades,foldCells};if(typeof module!=='undefined')module.exports=api;root.BoardEngine=api;
 })(typeof window!=='undefined'?window:globalThis);

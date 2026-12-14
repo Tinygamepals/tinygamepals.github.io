@@ -30,6 +30,13 @@
  * Explorer 4 pieces, Adventurer 5, Expert 6, Legendary 6. Only Legendary allows rotation; derive this from the owning adventure rating, not a puzzle override. The longest legal chain must leave at least one piece unused. No fixed solution length or uniqueness requirement; accept all equally long legal routes.
  * Display start and goal, the placed chain, and a stable palette with used pieces disabled. Tap a matching piece to connect immediately in fixed-orientation tiers; hide both Turn selected link and Connect link. Legendary selects, optionally turns, then explicitly connects. Match adjoining numbers, never reuse a piece, and keep the goal fixed. Undo/Reset and explicit Check remain available. Preserve existing earned credit and stable IDs.
  *
+ * 3D block puzzles (top_view / voxel_reconstruction)
+ * Explorer photographs from above; Adventurer photographs from front, left or right.
+ * Canonical photo UI: Coral's Sky Camera, green cubes, numeric floor plan, tap photo squares.
+ * Expert repairs marked stacks against a rotatable reference and counts cubes.
+ * Legendary reconstructs a structure from its footprint, front and side silhouettes and total cube count.
+ * Use the shared board renderer, Undo/Reset/Check and stable chapter IDs. Preserve earned credit.
+ *
  * Partition
  * Partition uses The Window That Went Bananas — The Great Garden Mix-Up as the canonical template (`board-ui.js`): one shape reference, visible markers, colored section tools, tap-to-paint/erase, Undo/Reset and explicit Check. Section count and shape size are data-driven; see the tier contract in `board-registry.js`.
  */
@@ -93,6 +100,11 @@ function bounded(p,tier){
    let position=d.moves;for(const offset of d.offsets){position+=offset;if(position<0)return false;}
   }
  }
+ if(m==='top_view'){
+  if(!['Explorer','Adventurer'].includes(tier)||!Array.isArray(d.heights)||!d.heights.length||!d.heights.every(row=>Array.isArray(row)&&row.length===d.heights[0].length&&row.every(n=>Number.isInteger(n)&&n>=0&&n<=6))||!d.heights.flat().some(Boolean))return false;
+  if(tier==='Explorer'?(d.direction||'top')!=='top':!['front','left','right'].includes(d.direction))return false;
+ }
+ if(m==='voxel_reconstruction'&&(d.footprint?tier!=='Legendary':tier!=='Expert'))return false;
  if(m==='voxel_reconstruction'&&d.footprint&&(!Array.isArray(d.front)||!Array.isArray(d.side)||d.front.length!==d.footprint[0].length||d.side.length!==d.footprint.length||!Number.isInteger(d.maxHeight)||d.maxHeight<1||d.maxHeight>6||!Number.isInteger(d.cubeCount)||d.cubeCount<1||d.footprint.some(row=>row.some(n=>n!==0&&n!==1))))return false;
  if(m==='voxel_reconstruction'&&!d.footprint&&Array.isArray(d.damagedColumns)&&(!d.damagedColumns.length||d.damagedColumns.some(c=>!Array.isArray(c?.pos)||c.pos.length!==2||!Number.isInteger(c.pos[0])||!Number.isInteger(c.pos[1])||c.pos[1]<0||c.pos[1]>=d.heights.length||c.pos[0]<0||c.pos[0]>=d.heights[0].length||!Number.isInteger(c.remaining)||c.remaining<0||c.remaining>=d.heights[c.pos[1]][c.pos[0]])))return false;
  if(m==='coordinate_decode'&&(!E.decodeTaps(p)||!E.decodeTaps(p).length))return false;

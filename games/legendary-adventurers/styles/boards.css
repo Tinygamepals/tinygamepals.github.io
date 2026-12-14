@@ -274,12 +274,11 @@
   color: #153e72;
   font-size: calc(.8 * var(--game-rem, 1rem));
 }
-.path-visited {
-  position: absolute;
-  right: 2px;
-  top: 0;
-  color: #1b6e51;
-  font-size: calc(.8 * var(--game-rem, 1rem));
+.score-path-board:not(.exact-budget-board) .path-cell.path-traversed {
+  background: var(--adventure-selected);
+  border-color: var(--green);
+  color: var(--adventure-selected-ink);
+  box-shadow: inset 0 0 0 1px var(--green);
 }
 .path-points {
   font-size: calc(1.25 * var(--game-rem, 1rem));

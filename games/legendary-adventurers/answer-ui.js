@@ -11,7 +11,8 @@ function renderFraction(p,box,spec){
  const form=node('div',undefined,'answer-form'),equation=node('div',undefined,'fraction-equation'),pad=node('div',undefined,'expression-pad');
  function update(next){setLocal('fractionInput',next);renderPlay();}
  function fill(value){const next=[...slots];next[state.active]=value;const open=next.findIndex((v,i)=>!v&&i>state.active),any=next.findIndex(v=>!v);update({slots:next,active:open>=0?open:any>=0?any:state.active,history:[...state.history,{slots:[...slots],active:state.active}].slice(-50)});}
- function slot(i){const b=button(slots[i]||'?',()=>update({...state,active:i}),'secondary fraction-slot');b.dataset.fractionSlot=i;b.setAttribute('aria-label',(i===2?'Operator':'Number')+' blank '+(i+1)+': '+(slots[i]||'empty'));b.setAttribute('aria-pressed',String(state.active===i));return b;}
+ // Empty fraction slots stay visually blank while retaining their accessible labels.
+ function slot(i){const b=button(slots[i]||'',()=>update({...state,active:i}),'secondary fraction-slot');b.dataset.fractionSlot=i;b.setAttribute('aria-label',(i===2?'Operator':'Number')+' blank '+(i+1)+': '+(slots[i]||'empty'));b.setAttribute('aria-pressed',String(state.active===i));return b;}
  const frac=node('span',undefined,'fixed-fraction');frac.setAttribute('aria-label',spec.numerator+' divided by '+spec.denominator);frac.append(node('span',String(spec.numerator)),node('span',String(spec.denominator)));
  equation.append(slot(0),node('span',spec.outer),node('span','('),slot(1),slot(2),frac,node('span',')'),node('span','= 24'));
  const remaining=[...available];for(const i of [0,1])if(i!==state.active&&slots[i]){const j=remaining.indexOf(slots[i]);if(j>=0)remaining.splice(j,1);}

@@ -1,5 +1,12 @@
 {
   "title": "Number & Word Detective",
-  "description": "Choose numbers, Chinese pinyin, or English words up to 8 letters. Solo or multiplayer, with points and best records.",
-  "emoji": "🔎"
+  "description": "Crack secret numbers, Chinese pinyin and English words. Play alone or challenge your friends.",
+  "emoji": "🔎",
+  "tags": [
+    "social",
+    "solo"
+  ],
+  "version": "2026.12",
+  "status": "released",
+  "coverImage": "cover.webp"
 }

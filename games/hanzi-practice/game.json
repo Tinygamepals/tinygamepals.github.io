@@ -1,5 +1,11 @@
 {
   "title": "Chinese Character Practice",
-  "description": "Trace the stroke order, then practice writing Chinese characters and words in blank boxes.",
-  "emoji": "✏️"
+  "description": "Learn stroke order and practice writing Chinese characters and words.",
+  "emoji": "✏️",
+  "tags": [
+    "learning"
+  ],
+  "version": "2026.12",
+  "status": "released",
+  "coverImage": "cover.webp"
 }

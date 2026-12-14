@@ -1,3 +1,13 @@
+/**
+ * AUTHORITATIVE PUZZLE-FAMILY SPECIFICATIONS
+ * General product and UI rules: PRODUCT_GUIDANCE.md, UI_DESIGN_SPEC.md.
+ * Update these specifications, implementation and tests together.
+ *
+ * Gear rotation
+ * Gear rotation difficulty: every gear has 4–9 integer teeth, enforced by `GearActivities.definition` for all tiers and variants. Explorer uses two gears at 1:1; Adventurer two at 1:2 or 2:1; Expert two at more demanding reduced ratios such as 2:3 or 3:4 (or their inverses); Legendary three gears. Require whole-number turns and direction reasoning. The shared gear UI has one canonical template regardless of gear count.
+ * Gear rotation uses The City That Ran Backward — The Gear That Goes the Wrong Way as its sole canonical template (`gear-ui.js`). Two and three gears use the same proportional meshed diagram, upright hub labels, turn input, direction controls and explicit Check. Mesh all adjacent gears at their pitch circles using symmetric tapered teeth and a tooth-to-valley phase that accounts for odd/even tooth counts. Maintain visible clearance throughout rotation for all 4–9 tooth combinations; use the shared outline and geometry. Tooth counting and preview are optional configuration, not separate templates; inverse questions retain their existing no-preview behavior. Difficulty specified above.
+ * Gear previews rotate continuously with countable teeth, matching pitch, moving reference marks and accumulated angles. Preview reset preserves answer fields; previews never calculate or fill answers and cancel on scene exit.
+ */
 (function(root){
 'use strict';
 const clone=x=>structuredClone(x),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);

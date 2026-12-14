@@ -12,15 +12,31 @@ Follow [repository product guidance](../../docs/PRODUCT_GUIDANCE.md). Keep linea
 - Use shared declarative mechanics with meaningful variation, not merely different digits or names. Consult [reference/CHALLENGE_BANK.md](reference/CHALLENGE_BANK.md) and the runtime diversity audit in [ARCHITECTURE.md](ARCHITECTURE.md). Prefer families used in fewer than four distinct adventures; listening-dependent challenges remain exclusive to adventure 44. Structural similarity is a review prompt; document approved close relatives.
 - Preserve actual approved authored content and validate all fixed variants and representative deterministic seeds in both modes. Certify solvability and uniqueness where required with pure validators.
 
-- **Fragment-assembly difficulty contract** (enforced in `image-activities.js` for base, Challenge and authored variants): Explorer: 2×2 frame, 4 pieces, 0 decoys, no rotation (allowed turns [0]); Adventurer: 2×2 frame, 4 pieces, 0 decoys, quarter-turn rotation; Expert: 2×3 or 3×2 frame with 6 pieces and no decoys, or 2×2 frame with 6 pieces and 2 decoys, quarter-turn rotation; Legendary: 2×3 or 3×2 frame, 8 pieces, 2 decoys, quarter-turn rotation. Rotation tiers allow [0,1,2,3]. This applies equally to picture and note fragments; transparent-overlay and fragment-rotate are distinct mechanics. Existing four published fragment assemblies already satisfy this contract.
-- Tile-fitting board sizes, piece counts and rotational shape diversity follow the authoritative difficulty contract in [`tiling-puzzles.js`](tiling-puzzles.js); partition is separate and follows the board/section difficulty contract in [`board-registry.js`](board-registry.js).
+## Puzzle-family directory
+Each family has one authoritative source file for its difficulty, rules, canonical UI template, interaction, validation and exceptions. The source comments are the specification; renderers implement it and tests verify it. Do not invent a four-tier contract for a family without an approved one.
 
-- Fold/unfold uses two perpendicular folds; board sizes and punch counts by tier are authoritative in [`board-registry.js`](board-registry.js). Preserve compact sheets and validate exact reflected hole sets.
-
-- Exact-total selection difficulty: Explorer uses four numeric items, exactly two selected; Adventurer uses six numeric items, exactly three selected; Expert uses six visual items whose values must be calculated, with an exact total; Legendary uses six visual items, an exact total and multiple explicit selection constraints. Accept every valid combination. See the two canonical selection templates in UI_DESIGN_SPEC.md.
-- Gear rotation difficulty: every gear has 4–9 integer teeth, enforced by `GearActivities.definition` for all tiers and variants. Explorer uses two gears at 1:1; Adventurer two at 1:2 or 2:1; Expert two at more demanding reduced ratios such as 2:3 or 3:4 (or their inverses); Legendary three gears. Require whole-number turns and direction reasoning. The shared gear UI has one canonical template regardless of gear count.
-
-- Water synchronization difficulty follows the authoritative validator in [`mechanical-activities.js`](mechanical-activities.js): Explorer two unequal pipes; Adventurer three with exactly two equal lengths; Expert three distinct lengths; Legendary four distinct lengths, exactly one taking two beats per section, all others one. All pipes have 1–10 equal-sized sections. Release ranges must permit a solution; accept every valid plan. Length alone does not determine difficulty.
+| Family | Purpose | Authoritative source |
+| --- | --- | --- |
+| Mirror reflection | Reflect arrows or reconstruct mirrored grids; spatial symmetry. | [`board-registry.js`](board-registry.js) |
+| Cycle prediction | Predict a repeating route with forward/backward movement; periodic reasoning. | [`board-registry.js`](board-registry.js) |
+| Fold/unfold | Infer reflected punch holes; spatial transformations. | [`board-registry.js`](board-registry.js) |
+| Partition | Divide a marked board into congruent sections; geometric reasoning. | [`board-registry.js`](board-registry.js) |
+| Other reasoning boards | Ordering, routes, layering, allocation, coloring, reconstruction and deduction; logic and spatial planning. | [`board-registry.js`](board-registry.js) |
+| Tile fitting | Fit shapes into an exact cover; rotation and spatial reasoning. | [`tiling-puzzles.js`](tiling-puzzles.js) |
+| Exact-total selection | Choose a combination under numerical or visual constraints; number sense and constraint reasoning. | [`variety-puzzles.js`](variety-puzzles.js) |
+| Gear rotation | Predict meshed motion and turn ratios; proportional reasoning. | [`gear-activities.js`](gear-activities.js) |
+| Water synchronization | Coordinate releases along pipes; timing and relative speed. | [`mechanical-activities.js`](mechanical-activities.js) |
+| Rotation connectivity | Rotate tiles to connect complete networks; spatial planning. | [`engine.js`](engine.js) |
+| Fragment assembly and rotation | Reconstruct pictures or notes from fragments; spatial and visual reasoning. | [`image-activities.js`](image-activities.js) |
+| Transparent overlay | Combine layers to reveal a message; visual reasoning. | [`image-activities.js`](image-activities.js) |
+| Memory recall | Recall words, numbers, objects or positions; working memory. | [`memory-rules.js`](memory-rules.js) |
+| Inspection and weighing | Discover and compare evidence; deductive and experimental reasoning. | [`inspection-activities.js`](inspection-activities.js) |
+| Crossing and periodic signals | Plan legal transfers and predict synchronized signals; sequential reasoning. | [`planning-activities.js`](planning-activities.js) |
+| Jug and barrel | Measure target volumes using legal pours; conservation and planning. | [`jug-activities.js`](jug-activities.js) |
+| Logic, code deduction, magic squares, small assignment and charades | Deduce answers, assign objects, solve number constraints or communicate a hidden target; logic and creative reasoning. | [`engine.js`](engine.js) |
+| Listening | Recognize sounds, patterns and evidence by ear; auditory discrimination. | [`listening-audio.js`](listening-audio.js) |
+| Other planning and mechanical activities | Predict routes, switches, distributions and experiments using their shared definitions; causal reasoning. | [`planning-activities.js`](planning-activities.js) |
+| Other visual, word, arithmetic and escape activities | Use shared authored mechanics for visual deduction, language, number sense and escape-room reasoning. | [`variety-puzzles.js`](variety-puzzles.js) |
 
 ## Product QA
 Use [ADVENTURE_EVALUATION_RUBRIC.md](ADVENTURE_EVALUATION_RUBRIC.md) as the authoritative weighted scoring rubric for adventure evaluations.
@@ -32,8 +48,3 @@ Preserve compact story paragraphs, natural clue wrapping, shared controls and co
 ## Change management
 UI-only fixes preserve stars, versions, rules and story. Substantial approved adventure redesigns increment only those adventure versions and reset their incompatible progress; no bespoke credit-transfer logic. Catalog compatibility revision follows [ARCHITECTURE.md](ARCHITECTURE.md) and [family sync rules](../../docs/family-progress-sync.md). Keep current release guidance in the authoritative documents, not historical phase notes.
 
-- Rotation/connectivity uses complete networks: Explorer 3×3, one input/output, no branches; Adventurer 3×3, one input/two outputs, branching; Expert 4×4, two independent input/output pairs; Legendary 4×5, two independent input/output pairs. All active tiles covered, no leaks or mixing, accept every valid arrangement. The authoritative validator is `validateRotationDifficulty` in engine.js; each authored base and variant must include a valid answer certificate and start unsolved.
-
-- Cycle prediction (`cycle_prediction`) difficulty follows `board-registry.js`: Explorer 3 positions and 5–9 moves, Adventurer 5 and 10–19, Expert 5 and 25–39, Legendary 7 and 35–59. The count is the stated initial move count; no separate complete-cycle requirement. Explorer and Adventurer predict directly, Expert uses one signed offset, Legendary combines forward and backward offsets. Repeated station labels are allowed; show the smallest complete repeating sequence and start at move zero. Preserve a single correct station and shared UI.
-
-- Mirror reflection difficulty (authoritative `board-registry.js`): Explorer 3-arrow multiple choice (3 options); Adventurer 4-arrow multiple choice (4 options); Expert 3×3 grid with a complete original; Legendary two incomplete 3×3 grids, 3–5 missing cells each, every reflected pair has at least one fixed clue, matching fixed clues, unique solution, fixed cells immutable. Preserve all earned stars, scene IDs and adventure versions when changing formats.

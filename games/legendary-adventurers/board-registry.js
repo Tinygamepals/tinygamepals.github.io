@@ -1,3 +1,25 @@
+/**
+ * AUTHORITATIVE PUZZLE-FAMILY SPECIFICATIONS
+ * General product and UI rules: PRODUCT_GUIDANCE.md, UI_DESIGN_SPEC.md.
+ * Update these specifications, implementation and tests together.
+ *
+ * Mirror reflection
+ * Mirror reflection difficulty (authoritative `board-registry.js`): Explorer 3-arrow multiple choice (3 options); Adventurer 4-arrow multiple choice (4 options); Expert 3×3 grid with a complete original; Legendary two incomplete 3×3 grids, 3–5 missing cells each, every reflected pair has at least one fixed clue, matching fixed clues, unique solution, fixed cells immutable. Preserve all earned stars, scene IDs and adventure versions when changing formats.
+ * Arrow-row reflection choices use The Ghost Who Crashed the Party — Oliver’s Mirror Mail as the canonical template (`choice-ui.js`, `styles/activities.css`). Keep the reference row and vertical mirror, and render each labeled answer on its own full-width row at every viewport size. Preserve arrow order, readable symbols, accessible labels and existing answer checking. Never apply the generic two-column illustrated-choice layout to arrow sequences.
+ * Mirror rows: Oliver’s Mirror Mail (`board-ui.js`) is canonical. Label and arrows left-aligned, one option per row. Grid reflection: The Reflected Signal is canonical; Expert has one editable 3×3 image; Legendary has two editable 3×3 cards, fixed clues shaded and missing cells dashed with question marks distinct from empty dots. Share one palette and explicit Check, Undo and Reset.
+ * Arrow-reflection options keep their letter and first arrow together at the left edge, with a fixed label column and 12px gap. Extra width remains empty on the right.
+ *
+ * Cycle prediction
+ * Cycle prediction (`cycle_prediction`) difficulty follows `board-registry.js`: Explorer 3 positions and 5–9 moves, Adventurer 5 and 10–19, Expert 5 and 25–39, Legendary 7 and 35–59. The count is the stated initial move count; no separate complete-cycle requirement. Explorer and Adventurer predict directly, Expert uses one signed offset, Legendary combines forward and backward offsets. Repeated station labels are allowed; show the smallest complete repeating sequence and start at move zero. Preserve a single correct station and shared UI.
+ * Cycle prediction uses Beta and the Delivery Disaster — Catch That Robot! as the canonical shared `board-ui.js` template: one complete directed loop, Start label, identical appearance for repeated station labels, one choice per distinct station, standard selection and explicit Check. No calculated remainder, automatic counting or answer leakage. Difficulty specified above.
+ *
+ * Fold/unfold
+ * Fold/unfold uses two perpendicular folds; board sizes and punch counts by tier are authoritative in [`board-registry.js`](board-registry.js). Preserve compact sheets and validate exact reflected hole sets.
+ * Fold/unfold uses Oops! Too Much Snow! — Snowflakes for Breakfast as its canonical shared `board-ui.js` template: folded top-left quarter above the full sheet, equal square scale, visible fold guides, tap-to-toggle holes, Undo/Reset and explicit Check. The difficulty contract lives in `board-registry.js`.
+ *
+ * Partition
+ * Partition uses The Window That Went Bananas — The Great Garden Mix-Up as the canonical template (`board-ui.js`): one shape reference, visible markers, colored section tools, tap-to-paint/erase, Undo/Reset and explicit Check. Section count and shape size are data-driven; see the tier contract in `board-registry.js`.
+ */
 (function(root){
 'use strict';
 const E=typeof module!=='undefined'?require('./board-engine.js'):root.BoardEngine;

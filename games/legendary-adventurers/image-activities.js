@@ -1,3 +1,17 @@
+/**
+ * AUTHORITATIVE PUZZLE-FAMILY SPECIFICATIONS
+ * General product and UI rules: PRODUCT_GUIDANCE.md, UI_DESIGN_SPEC.md.
+ * Update these specifications, implementation and tests together.
+ *
+ * Fragment assembly and rotation
+ * Fragment assembly has a source pool independent of destination capacity. Note scraps retain their own art/crop, including decoys. Construction and riddle answers are independent; neither alone awards credit. Rotation, placement, relocation, removal, Undo and Reset use scene-local state.
+ * Note assembly uses one `--fragment-unit`: each 120-unit source crop matches a 120-unit destination square. Scale the entire frame proportionally. Placed sources stay visible and disabled in their original slots, and placed SVG frame selection rings use an inset stroke so borders never resize or shift artwork. Crop art, rotations, decoys and validation remain unchanged.
+ * Use direct tap-to-rotate true cropped fragments with minimal legible text (no assembly frame or multi-step placement controls when rotation alone is the reading aid).
+ * Canonical UI: My Homework Grew Wings! — The Land of Lost Papers. Shared image-ui.js, no artwork-specific interaction forks.
+ * Difficulty: Explorer 2×2 / 4 pieces / 0 decoys / no rotation; Adventurer 2×2 / 4 / 0 / quarter turns; Expert 2×2 / 6 / 2 or 2×3 (or 3×2) / 6 / 0 / quarter turns; Legendary 2×3 (or 3×2) / 8 / 2 / quarter turns. Enforced by validateFragmentDifficulty for every authored base, Challenge and variant.
+ * Placed sources stay visible, disabled, dimmed and unselected in stable slots; select placed fragments directly on the frame. Placement clears selection; remove or replace restores availability. Undo/reset/reload derive state from current placement. Artwork and answer validation may differ; transparent overlays retain adjustable-layer controls.
+ * Image fragments and overlays use the same SVG coordinate scale as their frame.
+ */
 (function(root){'use strict';
 const clone=x=>structuredClone(x),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),ids=p=>p.pieces.map(q=>q.id),blank=(w,h)=>Array.from({length:h},()=>Array(w).fill('.'));
 function rotate(rows,turn=1){let m=rows.map(row=>[...row]);for(let n=0;n<(turn%4+4)%4;n++)m=m[0].map((_,x)=>m.map(row=>row[x]).reverse());return m.map(row=>row.join(''));}

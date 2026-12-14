@@ -1,3 +1,19 @@
+/**
+ * AUTHORITATIVE PUZZLE-FAMILY SPECIFICATIONS
+ * General product and UI rules: PRODUCT_GUIDANCE.md, UI_DESIGN_SPEC.md.
+ * Update these specifications, implementation and tests together.
+ *
+ * Inspection and investigation
+ * Inspection references contain only known suspect/record data. Short interactive clue sets reveal evidence on inspection; speech never exposes unseen evidence. Declarative required-evidence IDs gate only discoveries explicitly required by the authored puzzle, with neutral premature-submission feedback.
+ * **All inspection modes** (single, grouped, accumulating, inline, one-field, multi-field, choice, visual cards, compact choice cards, code/number) follow one hierarchy: concise investigation instruction at top (`#puzzlePrompt`) → `.inspection-investigation` (or `.inspection-inline-evidence` for inline clues) → `<hr class="inspection-divider">` (`12px` above, `12px` below) → `.answer-form.inspection-answers` with explicit regular body weight (`400`) questions and choice labels (`8px` above choices or associated `<label for>` input). Short conditions use plain wrapping lines; never duplicate the question above clues or rely on heuristic suppression.
+ * **Short inline evidence rule:** When an inspection puzzle has 1–4 short plain-text objects and no explicit exploration/discovery gameplay reason (`discoveryReason`), use `displayMode: 'inline'` to render `.inspection-inline-clue` paragraphs (`icon` + `<strong>Name:</strong> description`) directly with natural inline word wrapping (no click-to-inspect buttons or empty central panel). Keep 5+ objects, structured records/tables/marks, and grouped/discovery scenes interactive (`displayMode: 'single'` or accumulated notebook).
+ * Use `groups` when evidence and suspects are conceptually distinct, placing evidence above the central panel and suspects below.
+ * Allow concise `shortLabel` text on suspect buttons while preserving full names in evidence text, answer options, and `aria-label`.
+ * Keep button grids balanced: `data-count="3"` uses 3 columns; `data-count="4"` uses 2×2 on iPhone portrait (`<640px`) and 4 columns on iPad/desktop (`>=640px`). Compact choice fields (`presentation: 'compact'`) use equal columns via `--compact-cols`.
+ *
+ * Weighing investigation
+ * A weighing puzzle's `Clear plan` empties pans without erasing collected evidence, `Start over` resets the experiment, and guessed boxes are never validated before conclusive proof.
+ */
 (function(root){
 'use strict';
 function validateDefinition(p){

@@ -20,3 +20,5 @@ Inspect current `main` and relevant code. Latest explicit owner decisions supers
 - free retries, one star per completed scene, forward gameplay and no answer leakage. See product and UI guidance.
 - Four-tier rendering and memory-only challenge lifecycle: preserve state and viewport during ordinary updates and rotation; see architecture.
 - Event-driven cloud earned credit only, compatible scene-ID union, cloud-first destructive replacements, generation and SHA protection. No polling or scheduled retries.
+
+- Before changing a puzzle, read its authoritative source file linked in PRODUCT_GUIDANCE.md. Keep all puzzle-specific difficulty, canonical UI template, layout, interaction, validation and exceptions together in comments beside the shared definition/validator. Do not split specifications between activity and UI files, duplicate them in Markdown, or put shared contracts into adventure content files. Update the authoritative comments, executable rules and regression tests in the same PR. UI_DESIGN_SPEC.md contains universal standards; PRODUCT_GUIDANCE.md is a brief family directory. If no approved tier contract exists, do not invent one.

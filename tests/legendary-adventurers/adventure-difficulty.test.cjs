@@ -10,7 +10,7 @@ test('clock contract supports all tiers, mirror, before/after, and twelve-hour w
  const fixtures=[['Explorer','07:35',0,false,'7:35'],['Adventurer','11:50',25,false,'12:15'],['Expert','02:15',0,true,'2:15'],['Legendary','01:05',-90,true,'11:35']];
  for(const [tier,start,minutes,mirrored,answer] of fixtures){
   const raw={id:'clock',title:'Clock',icon:'clock',mechanic:'clock',instruction:'Read the time',data:{start,minutes,mirrored}};
-  const p=R.create([raw],tier)[0];assert(p.enabled,p.validation.reason);assert.deepEqual(E.solve(p).examples,[{answer}]);assert(E.validate(p,{answer}));assert(!E.validate(p,{answer:'0:00'}));assert(!R.create([{...raw,data:{...raw.data,mirrored:!mirrored}}],tier)[0].enabled);
+  const p=R.create([raw],tier)[0];assert(p.enabled,p.validation.reason);assert.deepEqual(E.solve(p).examples,[{...E.initial(p),answer}]);assert(E.validate(p,{answer}));assert(!E.validate(p,{answer:'0:00'}));assert(!R.create([{...raw,data:{...raw.data,mirrored:!mirrored}}],tier)[0].enabled);
  }
 });
 

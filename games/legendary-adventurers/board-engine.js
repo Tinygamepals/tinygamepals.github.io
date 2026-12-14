@@ -71,7 +71,7 @@ function solve(p){if(cache.has(p))return cache.get(p);const d=p.data,m=p.mechani
  else if(m==='ordering')examples=permutations(d.characters).filter(order=>order[0]==='Cat'&&order.indexOf('Frog')===order.indexOf('Owl')+1&&Math.abs(order.indexOf('Fox')-order.indexOf('Cat'))!==1).map(order=>({order}));
  else if(m==='sequential_transform')examples=[{row:transform(p)}];
  else if(m==='coordinate_decode'){const taps=decodeTaps(p);if(taps)examples=[{taps}];}
- else if(m==='clock')examples=[{answer:clockAnswer(d)}];
+ else if(m==='clock')examples=[{...initial(p),answer:clockAnswer(d)}];
  else if(m==='fold_unfold')examples=[{selected:foldCells(p)}];
  else if(m==='reverse_swaps')examples=permutations(d.final).filter(order=>{const row=[...order];for(const [a,b]of d.swaps)[row[a-1],row[b-1]]=[row[b-1],row[a-1]];return eq(row,d.final);}).map(order=>({order}));
  else if(m==='graph_coloring'){for(let k=1;k<=d.colors.length&&!examples.length;k++){function walk(colors){if(colors.length===d.nodes.length){if(colorValid(p,colors))examples.push({colors});return;}for(const color of d.colors.slice(0,k)){const next=[...colors,color],i=colors.length;if(d.edges.every(edge=>{const a=d.nodes.indexOf(edge[0]),b=d.nodes.indexOf(edge[1]);return a>i||b>i||next[a]!==next[b];}))walk(next);}}walk([]);if(examples.length)optimum=k;}}

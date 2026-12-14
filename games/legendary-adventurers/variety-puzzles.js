@@ -6,7 +6,9 @@
  * Exact-total selection (numeric and visual)
  * Exact-total selection difficulty: Explorer uses four numeric items, exactly two selected; Adventurer uses six numeric items, exactly three selected; Expert uses six visual items whose values must be calculated, with an exact total; Legendary uses six visual items, an exact total and multiple explicit selection constraints. Accept every valid combination. 
  * Exact-total selection has two canonical templates: The Lighthouse That Shone Backward — The Three-Crystal Reactor (numeric, shared `board-ui.js` subset_sum); The Day It Rained Maple Syrup — The Super Syrup Sucker 3000 (visual, shared `variety-ui.js` subset-sum). Preserve selection states, common cell scale, explicit Check and no running sum; additional constraints are declarative, not a new UI. Difficulty specified above.
- * Never display automatic running sums, partial correctness or computed deductions (e.g., `subset_sum` shows selected count and target, never the current sum).
+ * Exact-total selection never displays automatic running sums, partial correctness or computed deductions.
+ *
+ * Exact-budget paths (score-path with integer budget): The Hungry Pumpkin is the canonical UI (`variety-ui.js`, `styles/boards.css`). Explorer 3 columns × 3 rows, Adventurer 4×3, Expert 4×4, Legendary 4×4. Exactly 3/3/3/0 empty intermediate cells respectively; Start and Finish excluded, both zero. Other intermediate cells have positive integer costs. Empty cells cost zero and are walkable, with the same appearance as numbered cells. Only numbers inside cells, no unit captions. Always show running total and target. Visited cells use background highlight only, current cell retains its dot; no lines or checkmarks. Move right/down, Undo, Reset, explicit Check. Require exactly one exact-budget route by exhaustive enumeration; no automatic route deductions. Preserve earned credit. Non-budget score-path maximization remains unchanged.
  */
 (function(root){
 'use strict';
@@ -94,6 +96,16 @@ function validate(p,value){
  if(p.type==='balance-pose')return !!value&&value.tried===true&&Number.isFinite(value.heldSeconds)&&value.heldSeconds>=10;
  return false;
 }
+function exactBudgetRoutes(p){
+ const found=[];function visit(at,path,sum){if(at===p.grid.length-1){if(sum===p.budget)found.push(path);return;}if(at%p.width<p.width-1)visit(at+1,[...path,at+1],sum+p.grid[at+1].value);if(at<p.grid.length-p.width)visit(at+p.width,[...path,at+p.width],sum+p.grid[at+p.width].value);}
+ visit(0,[0],0);return found;
+}
+function validateBudgetDifficulty(p,rating){
+ if(p.type!=='score-path'||p.budget===undefined)return true;
+ const rule=({Explorer:[3,3,3],Adventurer:[4,3,3],Expert:[4,4,3],Legendary:[4,4,0]})[String(rating).split(' ')[0]];
+ if(!rule||p.width!==rule[0]||p.height!==rule[1]||!Number.isSafeInteger(p.budget)||p.budget<1||!Array.isArray(p.grid)||p.grid.length!==p.width*p.height||!p.grid.every(c=>c?.kind==='stone'&&Number.isSafeInteger(c.value)&&c.value>=0)||p.grid[0].value!==0||p.grid.at(-1).value!==0||p.grid.slice(1,-1).filter(c=>c.value===0).length!==rule[2]||p.hideRunningSum===true)throw Error('Invalid exact-budget path difficulty');
+ if(exactBudgetRoutes(p).length!==1)throw Error('Exact-budget path must have one solution');return true;
+}
 function budgetRoute(p){
  const target=Number.isInteger(p.budget)?p.budget:pathOptimum(p).score;
  let found=null;
@@ -105,6 +117,6 @@ function budgetRoute(p){
  };
  visit(0,[0]);return found;
 }
-const api={generate,validate,makeBooks,makeDates,dateKey,makeLiar,liarSolutions,predicateTrue,makePath,pathOptimum,scorePath,budgetRoute};
+const api={generate,validate,makeBooks,makeDates,dateKey,makeLiar,liarSolutions,predicateTrue,makePath,pathOptimum,scorePath,budgetRoute,exactBudgetRoutes,validateBudgetDifficulty};
 if(typeof module!=='undefined')module.exports=api;else root.VarietyPuzzles=api;
 })(typeof window!=='undefined'?window:globalThis);

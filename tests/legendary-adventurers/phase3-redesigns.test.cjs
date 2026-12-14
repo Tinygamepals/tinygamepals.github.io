@@ -189,7 +189,7 @@ test('Adventure 31 chapters verify frost fold, HAT relative coordinates, two-leg
 
 test('Adventure 34 chapters verify domino chain, exact 12-unit route, uneven 2/4 balance, and dual damaged supports with added block count',()=>{
  assert.equal(B.solve(room('stone-bridge')).optimum,4);
- assert.deepEqual(Var.budgetRoute(runtime(34,'stone-bridge-followup-1')),[0,4,8,12,13,14,15]);
+ assert.deepEqual(Var.budgetRoute(runtime(34,'stone-bridge-followup-1')),[0,1,5,9,10,11]);
 
  const hat=runtime(34,'stone-bridge-followup-2');
  const leftWeights=[];

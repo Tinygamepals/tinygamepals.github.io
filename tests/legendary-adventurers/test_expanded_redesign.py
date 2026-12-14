@@ -87,15 +87,19 @@ class ExpandedRedesignUI(unittest.TestCase):
         p.locator('[data-ui-action="check"]').tap()
         expect(p.locator('#next')).to_be_visible()
 
-        # 42:seed-rescue-route score-path exact 20 with hideRunningSum (no running sum exposed)
+        # 42:seed-rescue-route exact 20 with visible running sum
         self.check_viewports(42, 'seed-rescue-route')
         expect(p.locator('.score-path-board')).to_have_count(1)
-        expect(p.locator('.path-points')).to_have_text('Target: 20 stone units.')
-        for idx in [5, 10, 11]:
+        expect(p.locator('.path-points')).to_have_text('Stones used: 0 of 20')
+        expect(p.locator('.path-cell')).to_have_count(16)
+        expect(p.locator('.path-cell small')).to_have_count(0)
+        for idx,total in [(4,3),(5,6),(9,11),(10,17),(11,20),(15,20)]:
             p.locator(f'[data-path-cell="{idx}"]').tap()
-            expect(p.locator('.path-points')).to_have_text('Target: 20 stone units.')
-        for idx in [16, 21, 22, 23, 24]:
-            p.locator(f'[data-path-cell="{idx}"]').tap()
+            expect(p.locator('.path-points')).to_have_text(f'Stones used: {total} of 20')
+            expect(p.locator('.path-position')).to_have_count(1)
+            expect(p.locator(f'[data-path-cell="{idx}"] .path-position')).to_be_visible()
+            expect(p.locator('.path-visited')).to_have_count(0)
+            expect(p.locator(f'[data-path-cell="{idx}"]')).to_have_class('path-cell path-stone path-traversed')
         p.get_by_role('button', name='Check answer', exact=True).tap()
         expect(p.locator('#next')).to_be_visible()
 

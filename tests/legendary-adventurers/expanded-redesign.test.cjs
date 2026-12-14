@@ -110,25 +110,26 @@ test('ID 42 Garden: partition kept, moon-seed-shop optimum 4, unique exact-20 pu
   assert.equal(sceneShop.widgetCopy.resourceNames.egg, 'moon seeds');
   assert.equal(sceneShop.widgetCopy.eggName, 'moon seed');
 
-  // Ch 3 seed-rescue-route: 70 monotone paths, unique exact cost 20, hideRunningSum
+  // Ch 3 seed-rescue-route: 20 monotone paths, unique exact cost 20, visible running sum
   const route = runtime(42, 'seed-rescue-route');
   assert.equal(route.type, 'score-path');
   assert.equal(route.budget, 20);
-  assert.equal(route.hideRunningSum, true);
+  assert.notEqual(route.hideRunningSum, true);
+  assert.equal(route.width,4);assert.equal(route.height,4);
   const paths = [];
   function walk(at, path, cost) {
-    if (at === 24) { paths.push({ path, cost }); return; }
-    const x = at % 5, y = Math.floor(at / 5);
-    if (x < 4) walk(at + 1, [...path, at + 1], cost + route.grid[at + 1].value);
-    if (y < 4) walk(at + 5, [...path, at + 5], cost + route.grid[at + 5].value);
+    if (at === 15) { paths.push({ path, cost }); return; }
+    const x = at % 4, y = Math.floor(at / 4);
+    if (x < 3) walk(at + 1, [...path, at + 1], cost + route.grid[at + 1].value);
+    if (y < 3) walk(at + 4, [...path, at + 4], cost + route.grid[at + 4].value);
   }
   walk(0, [0], 0);
-  assert.equal(paths.length, 70);
+  assert.equal(paths.length, 20);
   const exact20 = paths.filter(p => p.cost === 20);
-  assert.deepEqual(exact20.map(p => p.path), [[0, 5, 10, 11, 16, 21, 22, 23, 24]]);
-  assert.deepEqual(VP.budgetRoute(route), [0, 5, 10, 11, 16, 21, 22, 23, 24]);
-  assert(E.validate(route, [0, 5, 10, 11, 16, 21, 22, 23, 24]));
-  assert(!E.validate(route, [0, 1, 2, 3, 4, 9, 14, 19, 24]));
+  assert.deepEqual(exact20.map(p => p.path), [[0, 4, 5, 9, 10, 11, 15]]);
+  assert.deepEqual(VP.budgetRoute(route), [0, 4, 5, 9, 10, 11, 15]);
+  assert(E.validate(route, [0, 4, 5, 9, 10, 11, 15]));
+  assert(!E.validate(route, [0, 4, 8, 9, 10, 11, 15]));
 
   // Ch 4 kingdom-split-followup-2: Legendary 5x4 tile-fit, 5 tetrominoes, >= 4 distinct families
   const fit = runtime(42, 'kingdom-split-followup-2');

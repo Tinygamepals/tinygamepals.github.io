@@ -25,6 +25,7 @@ Each family has one authoritative source file for its difficulty, rules, canonic
 | Domino chain | Connect matching ends to build the longest legal chain; directional planning. | [`board-registry.js`](board-registry.js) |
 | Other reasoning boards | Ordering, routes, layering, allocation, coloring, reconstruction and deduction; logic and spatial planning. | [`board-registry.js`](board-registry.js) |
 | Tile fitting | Fit shapes into an exact cover; rotation and spatial reasoning. | [`tiling-puzzles.js`](tiling-puzzles.js) |
+| Exact-budget path | Plan a right/down route spending exactly the target; numerical reasoning. | [`variety-puzzles.js`](variety-puzzles.js) |
 | Exact-total selection | Choose a combination under numerical or visual constraints; number sense and constraint reasoning. | [`variety-puzzles.js`](variety-puzzles.js) |
 | Gear rotation | Predict meshed motion and turn ratios; proportional reasoning. | [`gear-activities.js`](gear-activities.js) |
 | Water synchronization | Coordinate releases along pipes; timing and relative speed. | [`mechanical-activities.js`](mechanical-activities.js) |

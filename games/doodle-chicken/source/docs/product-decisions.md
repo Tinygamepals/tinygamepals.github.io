@@ -27,7 +27,7 @@ Publish tested Doodle Chicken updates directly to the existing Tiny Game Pals ro
 
 ## Expanded M1
 
-Collection and paid slots, the shared functional store, decorative gem-purchase companions, the original eight powers with four acquisition paths, five complete new chest tiers, and win progression are now M1. Tropical Island remains free and is the only playable world in this milestone. The existing original rival library continues unchanged. Later world, costume and pet-expansion gates remain in effect.
+Collection and paid slots, the shared functional store, decorative gem-purchase companions, the original eight powers with four acquisition paths, five complete new chest tiers, and win progression are now M1. Tropical Island remains free and is the only playable world in this milestone. The rival roster keeps its 30 stable identifiers and seeded selection. Later world, costume and pet-expansion gates remain in effect.
 
 ## v3 Pet Paradise requirements
 
@@ -81,3 +81,15 @@ The Pet Fashion Studio reuses the existing editor and available tools, including
 ## M3 costume implementation defaults
 
 Crazy Hair uses a brief nearby honk and Mummy uses a short protective wrap. A single owned, equipped ability is selected per chicken, then snapshotted at race start independently from consumables. Activated abilities use a 20-second simulation cooldown. Pirate adds 10% to placement coins, rounded down. The first two victory outfits unlock at three and six wins. Ghost and Pirate discoveries use newly awarded Golden or better chests.
+
+## Rival artwork style contract
+
+Rival chickens must look like other elementary-school children drew them spontaneously in the same digital studio, not like teenager-polished character art or a unified professional vector mascot set. This section is the authoritative product/art contract for rival artwork and supersedes any earlier instruction permitting polished mascot-like rival illustrations.
+
+- **Reference hierarchy:** `src/rivals/01-pip.png` (Design 01) and `src/rivals/02-bean.png` (Design 02) are the primary positive visual references. Designs `03`–`09` are child-accepted references, and `10`–`30` are initial library candidates pending individual child review. Do not replace reviewed designs merely to make the set look uniform.
+- **Visual traits:** Use wobbly, imperfect, sometimes discontinuous outlines; scribbled uneven fills with visible gaps and occasional color outside the lines; simple shapes; irregular proportions; and expressive silly faces (uneven/googly eyes, crooked limbs, exaggerated beaks). Plain solid colors are fine; not every drawing needs every trait.
+- **Diversity over templates:** Achieve variety across the 30-design library (and 19 simultaneous racers) via genuinely different silhouettes (round, skinny, triangular, square, long-necked), poses, eye placements, and roughly drawn accessories—not palette swaps of one body template. Avoid sophisticated shading, smooth curves, symmetrical construction, coordinated fashion, or polished gradients.
+- **Runtime & framing invariant:** Store the 30 isolated whole-body transparent PNG assets in `src/rivals/` mapped to the existing stable rival identifiers (`01-pip.png` .. `30-pockets.png`). Preserve enclosed white details (eyes, white bodies/feathers) and ensure clean transparent edges over both light and dark racing backgrounds. Normalize visible bounds within the shared race art frame while preserving exact original aspect ratios and aligning each bird's feet (lowest visible pixels) to the platform lane baseline. Visual appearance remains independent of physics, colliders, speed, AI, deterministic selection, rewards, and player-authored drawings.
+
+**Reusable generation brief for future rival art:** "A funny chicken drawn by a young elementary-school child using simple digital crayons and markers. Rough uneven scribbles, wobbly outlines, silly mismatched eyes, awkward proportions, and a distinct unexpected silhouette. Flat bright colors, minimal detail, no professional illustration polish, no gradients, no background or text. Whole chicken including feet, isolated with generous margins. Match the child-reviewed references 01 and 02 in spirit, not as recolors."
+

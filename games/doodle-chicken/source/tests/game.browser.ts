@@ -177,6 +177,7 @@ async function drive(page:Page,model:Race,frames:number,policy:(race:Race)=>bool
 async function start(page:Page) {
   await page.locator('#race-button').click()
   await page.getByRole('button',{name:'Start race'}).click()
+  await page.locator('#track').waitFor()
 }
 const screenshots='docs/screenshots'
 test('D07/R01–R08/E01–E02 production loop, rescue, restart, hidden pause and persistent rewards',async({page},info)=>{
@@ -259,6 +260,9 @@ test('D07/R01–R08/E01–E02 production loop, rescue, restart, hidden pause and
 test('iPad emulation, portrait and landscape, touch drawing, tapping and HUD separation',async({browser},info)=>{
   const context=await browser.newContext({viewport:{width:820,height:1180},deviceScaleFactor:2,hasTouch:true})
   const page=await context.newPage()
+  const errors:string[]=[]
+  page.on('pageerror',error=>errors.push(error.message))
+  page.on('response',response=>{if(response.status()>=400&&response.url().includes('.png')) errors.push(`${response.status()} ${response.url()}`)})
   await fastClock(page)
   await page.goto('http://localhost:4173')
   const canvas=page.locator('#canvas-host canvas')
@@ -285,6 +289,42 @@ test('iPad emulation, portrait and landscape, touch drawing, tapping and HUD sep
   const model=makeRace(61,'Easy')
   await drive(page,model,181)
   await expect(page.locator('#position')).toBeVisible()
+  const rivalReport=await page.evaluate(async()=>{
+    const urls=Array.from(new Set(
+      performance.getEntriesByType('resource')
+        .map(entry=>entry.name)
+        .filter(url=>/\.png($|\?)/.test(url))
+    ))
+    const hashes=new Set<string>()
+    let badCorners=0
+    let emptySprites=0
+    let maxW=0
+    let maxH=0
+    for(const url of urls) {
+      const img=new Image()
+      img.src=url
+      await img.decode()
+      const w=img.naturalWidth, h=img.naturalHeight
+      maxW=Math.max(maxW,w);maxH=Math.max(maxH,h)
+      const c=document.createElement('canvas')
+      c.width=w;c.height=h
+      const ctx=c.getContext('2d')!
+      ctx.drawImage(img,0,0)
+      const data=ctx.getImageData(0,0,w,h).data
+      const corners=[[0,0],[w-1,0],[0,h-1],[w-1,h-1]]
+      if(corners.some(([cx,cy])=>data[(cy*w+cx)*4+3]!==0)) badCorners++
+      let visible=0
+      for(let i=3;i<data.length;i+=4) if(data[i]>=12) visible++
+      if(visible===0) emptySprites++
+      const digest=await crypto.subtle.digest('SHA-256',new Uint8ClampedArray(data))
+      hashes.add(Array.from(new Uint8Array(digest)).join(','))
+    }
+    return {count:urls.length,unique:hashes.size,badCorners,emptySprites,maxW,maxH}
+  })
+  expect(errors).toEqual([])
+  expect(rivalReport).toEqual({count:30,unique:30,badCorners:0,emptySprites:0,maxW:rivalReport.maxW,maxH:rivalReport.maxH})
+  expect(rivalReport.maxW).toBeLessThanOrEqual(256)
+  expect(rivalReport.maxH).toBeLessThanOrEqual(256)
   for(const [width,height] of [[820,1180],[1180,820],[390,844],[844,390]]) {
     await page.setViewportSize({width,height})
     const bounds=(await page.locator('.hud').boundingBox())!

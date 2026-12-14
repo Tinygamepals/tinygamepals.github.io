@@ -12,7 +12,8 @@ The transaction queue serializes balance changes and writes. Cosmetics reject ad
 
 `src/race.ts` owns the fixed-step simulation and independently seeded track, rivals and mystery boxes. `src/effects.ts` owns effect durations, fall protection, speed modifiers and peel contacts. Visual equipment applies at render time or, for sound, on actual jump events. Premium brushes and paints alter pixels only when the Brush tool is used. Box charges live only in the race. Overflow adds fixed pending coins directly. Purchased or awarded inventory charges are deducted atomically at activation, before the effect is applied. A restart keeps the layout seed, discards unbanked loot and box charges, and never charges a fee.
 
-Win progression affects the difficulty tier, with a capped increase to rival speed and gaps kept inside configured limits. Rival sprites still use their own random stream and fixed geometry. Race livery and the decorative gem shop companions have no gameplay effects. Tropical Island remains freely available. All eight worlds share the same race engine and purchase ledger.
+Win progression affects the difficulty tier, with a capped increase to rival speed and gaps kept inside configured limits. Rival sprites (`src/rivals/01-pip.png`..`30-pockets.png`) are loaded and trimmed to visible alpha bounds by `src/rival-art.ts`, then drawn by `src/render.ts` preserving original aspect ratios with feet aligned to the lane baseline under [the rival artwork style contract](docs/product-decisions.md#rival-artwork-style-contract); they keep their own random stream and fixed geometry. Race livery and the decorative gem shop companions have no gameplay effects. Tropical Island remains freely available. All eight worlds share the same race engine and purchase ledger.
+
 
 ## Racing worlds
 

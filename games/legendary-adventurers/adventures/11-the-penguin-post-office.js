@@ -58,7 +58,8 @@ const adventure={
       "Rope"
      ],
      "activityHints": [
-      "Picture the supplies together in a silly story."
+      "Picture the supplies together in a silly story.",
+      "Say the three supplies in order before hiding them."
      ]
     },
     "after": "Pip checks the supplies and packs the sled snugly.",
@@ -86,7 +87,8 @@ const adventure={
         "Hat"
        ],
        "activityHints": [
-        "Picture the supplies together in a silly story."
+        "Picture the supplies together in a silly story.",
+        "Say the three supplies in order before hiding them."
        ]
       },
       {
@@ -110,7 +112,8 @@ const adventure={
         "Fish"
        ],
        "activityHints": [
-        "Picture the supplies together in a silly story."
+        "Picture the supplies together in a silly story.",
+        "Say the three supplies in order before hiding them."
        ]
       },
       {
@@ -134,7 +137,8 @@ const adventure={
         "Rope"
        ],
        "activityHints": [
-        "Picture the supplies together in a silly story."
+        "Picture the supplies together in a silly story.",
+        "Say the three supplies in order before hiding them."
        ]
       }
      ]

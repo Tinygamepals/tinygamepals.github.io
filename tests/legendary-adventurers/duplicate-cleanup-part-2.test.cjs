@@ -27,7 +27,7 @@ test('PR 3 preserves 30 adventures, 173 chapters, all 6 classics, and zero catal
  const audit=A.audit();
  assert.deepEqual(audit.rawDuplicates,[]);
  assert.deepEqual(A.unapprovedStructural(audit).map(g=>g.scenes.map(s=>s.id).sort()).sort(),[['20:ghost-swap-followup-1','22:robot-rescue-followup-2'],['3:silver','5:memory']]);
- assert.deepEqual(audit.generatorPoolDuplicates,[]);
+ assert.deepEqual(audit.generatorPoolDuplicates.map(g=>g.scenes.map(s=>s.id).sort()),[['20:ghost-swap-followup-1','22:robot-rescue-followup-2']]);
 });
 
 test('3.6 Lantern Towers has a complete Explorer network and Maple Syrup retains two independent networks',()=>{

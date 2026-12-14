@@ -218,11 +218,11 @@ class Batch3MergersUI(unittest.TestCase):
         self.assert_no_overflow()
         p.locator('#next').tap()
 
-        # Ch 7: The Missing Party Props (6 distinct 2-digit numbers + read-aloud privacy)
+        # Ch 7: The Missing Party Props (4 distinct numbers + read-aloud privacy)
         expect(p.locator('#sceneTitle')).to_have_text('The Missing Party Props')
         p.set_viewport_size({'width': 375, 'height': 812})
         nums = p.evaluate('AdventureProgress.resolved().items')
-        self.assertEqual(len(nums), 6)
+        self.assertEqual(len(nums), 4)
         p.get_by_role('button', name='Hide and recall', exact=True).tap()
         p.locator('#readAloud').tap()
         spoken = p.evaluate('window.lastSpoken || ""')

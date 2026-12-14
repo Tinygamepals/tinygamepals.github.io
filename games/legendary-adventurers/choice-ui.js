@@ -33,7 +33,9 @@ function renderChoiceCards(p,box){
   box.append(choices);
   return;
  }
- const grid=node('div',undefined,'choices illustrated-choices'+(cards.length===3?' illustrated-choices--3':cards.length===4?' illustrated-choices--4':''));
+ // Arrow sequences need one full-width option per row, regardless of option count.
+ // Canonical template: The Cursed Carnival / The Hall of Mirrors.
+ const grid=node('div',undefined,'choices illustrated-choices'+(cards.some(c=>Array.isArray(c.arrows))?' illustrated-choices--arrows':cards.length===3?' illustrated-choices--3':cards.length===4?' illustrated-choices--4':''));
  for(const card of cards){
   const b=button('',()=>check(card.value),'choice illustrated-choice'+(card.arrows?' arrow-choice':'')+(card.stars?' star-grid-choice':''));b.dataset.choiceValue=String(card.value);
   if(card.illustration==='hiding-box')b.append(hidingBoxSvg(card));

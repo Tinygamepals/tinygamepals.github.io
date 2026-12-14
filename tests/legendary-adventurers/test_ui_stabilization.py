@@ -44,6 +44,27 @@ class UIStabilizationTests(unittest.TestCase):
         p.goto(self.base + f'#adventure-{adventure_id}')
         expect(p.locator('#playScreen')).to_be_visible()
 
+    def test_arrow_reflection_choices_never_share_a_row(self):
+        p = self.page
+        for width, height in [(375, 812), (820, 1180)]:
+            p.set_viewport_size({'width': width, 'height': height})
+            self.open_scene(6, 'mirror')
+            expect(p.locator('.arrow-choice')).to_have_count(4)
+            geometry = p.locator('.arrow-choice').evaluate_all("""buttons => buttons.map(b => {
+                const r = b.getBoundingClientRect();
+                const arrows = [...b.querySelectorAll('.arrow-card')].map(a => a.getBoundingClientRect());
+                const title = b.querySelector('.choice-card-title').getBoundingClientRect();
+                return {x:r.x, y:r.y, bottom:r.bottom, width:r.width,
+                    fits:arrows.length===4 && arrows.every(a=>a.left>=title.right && a.right<=r.right+1)
+                    && arrows.every((a,i)=>!i || a.left>=arrows[i-1].right-1)};
+            })""")
+            self.assertTrue(all(r['fits'] for r in geometry))
+            for previous, current in zip(geometry, geometry[1:]):
+                self.assertGreaterEqual(current['y'], previous['bottom'])
+                self.assertAlmostEqual(current['x'], previous['x'], delta=1)
+                self.assertAlmostEqual(current['width'], previous['width'], delta=1)
+            self.assertFalse(p.evaluate('document.documentElement.scrollWidth > innerWidth + 1'))
+
     def test_numeric_code_direct_entry_and_semantic_clue_wrapping(self):
         p = self.page
         self.open_scene(8, 'phoenix')

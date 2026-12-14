@@ -435,6 +435,8 @@ class UIStabilizationTests(unittest.TestCase):
         for vw, vh in [(390, 844), (820, 1180), (1180, 820)]:
             p.set_viewport_size({'width': vw, 'height': vh})
             self.open_scene(45, 'syrup-pipes')
+            expect(p.locator('[data-pipe-empty]')).to_have_count(4)
+            self.assertTrue(p.evaluate("""() => { const a=document.querySelector('[data-pipe-tile]'), b=document.querySelector('[data-pipe-empty]'); const keys=['backgroundColor','borderTopColor','borderTopWidth','borderTopStyle','borderRadius','opacity','width','height']; return keys.every(k=>getComputedStyle(a)[k]===getComputedStyle(b)[k]) && !b.querySelector('svg') && b.tagName!=='BUTTON' && b.tabIndex<0; }"""))
             pipe_metrics = p.evaluate(
                 """() => {
                     const puzzle = AdventureCatalog.visibleCampaigns.find(a => a.id === 45)

@@ -54,6 +54,7 @@ const adventure={
       "after": "The fountain opens. Six students are safe! Forest magic awakens Blooming Blossom and Healing Harmony. Pickles follows a trail of bubbles.",
       "puzzle": {
         "type": "grid",
+        "givens": [0,1,0,3,0,7,0,9,0],
         "prompt": "Use each digit 1–9 once. Every row, column and diagonal must add to 15.",
         "activityHints": [
           "The center belongs to 5.",
@@ -75,6 +76,7 @@ const adventure={
       "generator": {
         "fixed": true
       },
+      "stateVersion": 2,
       "students": 6,
       "ability": "Forest",
       "spells": [
@@ -129,181 +131,153 @@ const adventure={
       "story": "The second forbidden classroom is dark. Pickles’ six tails are full of static.\n\nHe casts a repair spell. Connect the two independent circuits to light the lamp and power the crystal.",
       "after": "The circuit lights up! Five students are safe. Learn Thunder, Lightning Strike and Speed of Thunder. Pickles’ hair stands straight up.",
       "puzzle": {
-        "type": "rotation",
-        "fixed": true,
-        "width": 4,
-        "height": 5,
-        "blocked": [],
-        "ports": [
-          [
-            1,
-            2,
-            3
-          ],
-          [
-            1,
-            2,
-            3
-          ],
-          [
-            2,
-            3
-          ],
-          [
-            2
-          ],
-          [
-            0,
-            1
-          ],
-          [
-            0,
-            2,
-            3
-          ],
-          [
-            0,
-            1
-          ],
-          [
-            0,
-            1,
-            3
-          ],
-          [
-            1
-          ],
-          [
-            0,
-            1,
-            3
-          ],
-          [
-            3
-          ],
-          [
-            1,
-            2
-          ],
-          [
-            1,
-            2
-          ],
-          [
-            2,
-            3
-          ],
-          [
-            1,
-            2
-          ],
-          [
-            0,
-            2,
-            3
-          ],
-          [
-            0,
-            1,
-            3
-          ],
-          [
-            0,
-            1,
-            3
-          ],
-          [
-            0,
-            3
-          ],
-          [
-            0
-          ]
+       "type": "rotation",
+       "fixed": true,
+       "width": 4,
+       "height": 4,
+       "blocked": [],
+       "ports": [
+        [
+         1,
+         3
         ],
-        "initial": [
-          1,
-          3,
-          1,
-          3,
-          2,
-          3,
-          3,
-          1,
-          2,
-          2,
-          2,
-          1,
-          3,
-          3,
-          1,
-          2,
-          2,
-          3,
-          1,
-          1
+        [
+         1,
+         3
         ],
-        "answer": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
+        [
+         1,
+         3
         ],
-        "networks": [
-          {
-            "id": "battery",
-            "entry": {
-              "cell": 0,
-              "dir": 3
-            },
-            "exit": {
-              "cell": 7,
-              "dir": 1
-            },
-            "entryLabel": "🔋 Battery",
-            "exitLabel": "💡 Lamp"
-          },
-          {
-            "id": "magic",
-            "entry": {
-              "cell": 16,
-              "dir": 3
-            },
-            "exit": {
-              "cell": 11,
-              "dir": 1
-            },
-            "entryLabel": "⚡ Magic power",
-            "exitLabel": "🔮 Crystal"
-          }
+        [
+         2,
+         3
         ],
-        "prompt": "Rotate the tiles to connect the battery to the lamp and magic power to the crystal. Every opening must connect, and every tile must be used. Keep the two networks separate.",
-        "checkLabel": "Check answer",
-        "activityHints": [
-          "Start with corners, edges, and the fixed input and output positions.",
-          "Follow each network from its input to its destination. Check every opening."
+        [
+         1,
+         2
         ],
-        "networkMessages": {
-          "mixed": "The two networks are connected to each other. Keep them separate.",
-          "leak": "Some openings are unconnected. Match every open end.",
-          "uncovered": "Every tile must belong to a connected network."
+        [
+         1,
+         3
+        ],
+        [
+         2,
+         3
+        ],
+        [
+         0,
+         1
+        ],
+        [
+         0,
+         2
+        ],
+        [
+         1,
+         2
+        ],
+        [
+         0,
+         3
+        ],
+        [
+         1,
+         2
+        ],
+        [
+         0,
+         3
+        ],
+        [
+         0,
+         1
+        ],
+        [
+         1,
+         3
+        ],
+        [
+         0,
+         3
+        ]
+       ],
+       "initial": [
+        2,
+        3,
+        1,
+        2,
+        3,
+        1,
+        2,
+        3,
+        1,
+        2,
+        3,
+        1,
+        2,
+        3,
+        1,
+        2
+       ],
+       "answer": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "networks": [
+        {
+         "id": "battery",
+         "entry": {
+          "cell": 0,
+          "dir": 3
+         },
+         "exit": {
+          "cell": 7,
+          "dir": 1
+         },
+         "entryLabel": "🔋 Battery",
+         "exitLabel": "💡 Lamp"
         },
-        "networkHint": "Check that each input reaches its correct destination."
+        {
+         "id": "magic",
+         "entry": {
+          "cell": 12,
+          "dir": 3
+         },
+         "exit": {
+          "cell": 11,
+          "dir": 1
+         },
+         "entryLabel": "⚡ Magic power",
+         "exitLabel": "🔮 Crystal"
+        }
+       ],
+       "prompt": "Rotate the tiles to connect the battery to the lamp and magic power to the crystal. Every opening must connect, and every pipe tile must be used. Keep the two networks separate.",
+       "checkLabel": "Check answer",
+       "activityHints": [
+        "Start with corners, edges, and the fixed input and output positions.",
+        "Follow each network from its input to its destination. Check every opening."
+       ],
+       "networkMessages": {
+        "mixed": "The two networks are connected to each other. Keep them separate.",
+        "leak": "Some openings are unconnected. Match every open end.",
+        "uncovered": "Every pipe tile must belong to a connected network."
+       },
+       "networkHint": "Check that each input reaches its correct destination."
       },
       "generator": {
         "fixed": true
@@ -314,7 +288,7 @@ const adventure={
         "Lightning Strike",
         "Speed of Thunder"
       ],
-      "stateVersion": 2
+      "stateVersion": 3
     },
     {
       "id": "owls",

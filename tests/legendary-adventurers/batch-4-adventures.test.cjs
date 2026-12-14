@@ -383,7 +383,7 @@ test('ID 45 Maple Syrup — flour, rescue cart, battery subset, syrup barrels, i
 
  // Ch 6: Complete dual-network 4x4 routing.
  const pipes=syrup.scenes[5].puzzle;
- assert.equal(pipes.width,4);assert.equal(pipes.height,4);assert.deepEqual(pipes.blocked,[]);
+ assert.equal(pipes.width,4);assert.equal(pipes.height,4);assert.equal(pipes.blocked.length,4);assert.equal(pipes.ports.filter(ps=>ps.length).length,12);
  assert(E.validateRotationDifficulty(pipes,syrup.rating));
  assert(E.validate(pipes,pipes.answer));
  assert(!E.validate(pipes,pipes.initial));
@@ -465,7 +465,7 @@ test('ID 46 Homework — footprints, fragment assembly, reverse route, gears, de
  assert.equal(B.solve(traffic).optimum,3);
  for(const candidate of B.solve(traffic).examples)assert(B.validate(traffic,candidate));
 
- // Ch 6: Bell synchronization first joint beat = 14
+ // Ch 6: Bell synchronization first joint beat = 13
  const bells=hw.scenes[5].puzzle;
  assert.equal(P.firstJoint(bells),13);
  assert(P.validate(bells,{version:1,prediction:'13',history:[]}));

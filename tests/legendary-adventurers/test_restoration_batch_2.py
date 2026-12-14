@@ -103,7 +103,8 @@ class RestorationBatch2UI(unittest.TestCase):
 
         # 4. coaster (rotation with START/FINISH badges)
         expect(p.locator('#sceneTitle')).to_have_text('The twisted roller coaster')
-        expect(p.locator('[data-pipe-tile]')).to_have_count(16)
+        expect(p.locator('[data-pipe-tile]')).to_have_count(12)
+        expect(p.locator('[data-pipe-empty]')).to_have_count(4)
         expect(p.locator('[data-pipe-endpoint^="entry-"]')).to_have_count(2)
         expect(p.locator('[data-pipe-endpoint^="exit-"]')).to_have_count(2)
         self.solve_rotation_in_ui()
@@ -292,7 +293,8 @@ class RestorationBatch2UI(unittest.TestCase):
         expect(p.locator('#sceneTitle')).to_have_text('The fountain room')
         inputs = p.locator('.grid-board input')
         for idx, val in enumerate([8, 1, 6, 3, 5, 7, 4, 9, 2]):
-            inputs.nth(idx).fill(str(val))
+            if not inputs.nth(idx).evaluate("e => e.readOnly"):
+                inputs.nth(idx).fill(str(val))
         p.get_by_role('button', name='Check answer', exact=True).tap()
         expect(p.locator('#milestones')).to_have_text('6/30 students safe · 2/12 spells · 1/6 abilities')
         expect(p.locator('#next')).to_be_visible()
@@ -308,7 +310,7 @@ class RestorationBatch2UI(unittest.TestCase):
 
         # 4. circuit (repaired 3x3 rotation with battery & lamp endpoints)
         expect(p.locator('#sceneTitle')).to_have_text('The lightning classroom')
-        expect(p.locator('[data-pipe-tile]')).to_have_count(20)
+        expect(p.locator('[data-pipe-tile]')).to_have_count(16)
         expect(p.locator('[data-pipe-endpoint^="entry-"]')).to_have_count(2)
         expect(p.locator('[data-pipe-endpoint^="exit-"]')).to_have_count(2)
         self.solve_rotation_in_ui()

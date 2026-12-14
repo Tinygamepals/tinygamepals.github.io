@@ -98,7 +98,7 @@ class StableRenderingUI(unittest.TestCase):
         }""")
         self.assertEqual(result['restored'],80);self.assertAlmostEqual(result['after'],160,delta=1)
 
-    def test_image_and_fitting_share_source_destination_units(self):
+    def test_image_matching_scale_and_fitting_miniature_proportions(self):
         p=self.page
         for width,height in [(320,720),(390,844),(820,1180),(1180,820)]:
             p.set_viewport_size({'width':width,'height':height})
@@ -109,10 +109,10 @@ class StableRenderingUI(unittest.TestCase):
                 self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
             self.open_scene(42,'kingdom-split-followup-2');mobile.settle_layout(p)
             geometry=p.evaluate("""()=>{const r=document.querySelector('[data-fit-square]'),svg=r.ownerSVGElement,board=document.querySelector('.fit-board'),cell=document.querySelector('[data-fit-cell]'),u=r.getScreenCTM().a;return{source:(Number(r.getAttribute('width'))+Number(r.getAttribute('stroke-width')))*u,target:cell.getBoundingClientRect().width,pitch:13*u,boardPitch:cell.getBoundingClientRect().width+parseFloat(getComputedStyle(board).columnGap)};}""")
-            self.assertAlmostEqual(geometry['source'],geometry['target'],delta=.2)
-            self.assertAlmostEqual(geometry['pitch'],geometry['boardPitch'],delta=.2)
+            self.assertLess(geometry['source'], geometry['target'])
+            self.assertAlmostEqual(geometry['pitch'] / geometry['source'], geometry['boardPitch'] / geometry['target'], delta=.02)
             self.assertGreaterEqual(geometry['target'],44)
-            self.assertTrue(p.locator('.fit-palette').evaluate('n=>n.scrollWidth <= n.clientWidth + 1 && getComputedStyle(n).flexWrap === "wrap"'))
+            self.assertTrue(p.locator('.fit-palette').evaluate('n=>n.scrollWidth <= n.clientWidth + 1 && getComputedStyle(n).gridTemplateColumns.split(" ").length === 3'))
             self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
     def test_image_answer_change_clears_failed_attempt_but_tool_selection_does_not(self):
         p=self.page;self.open_scene(46,'homework-note')

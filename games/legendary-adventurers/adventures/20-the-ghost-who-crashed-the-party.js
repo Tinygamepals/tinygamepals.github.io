@@ -33,7 +33,6 @@ const adventure={
       "kind": "math",
       "candy": false,
       "namespace": "20:ghost-mirror",
-      "tier": "Explorer",
       "guide": "Oliver the ghost"
      }
     }
@@ -96,7 +95,6 @@ const adventure={
       "kind": "math",
       "candy": false,
       "namespace": "20:ghost-mirror-followup-1",
-      "tier": "Explorer",
       "guide": "Oliver the ghost"
      }
     }

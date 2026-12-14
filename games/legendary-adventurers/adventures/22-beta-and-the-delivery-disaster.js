@@ -197,7 +197,6 @@ const adventure={
       "kind": "math",
       "candy": false,
       "namespace": "22:delivery-clues",
-      "tier": "Adventurer",
       "guide": "Beta"
      }
     }
@@ -231,7 +230,6 @@ const adventure={
       "kind": "math",
       "candy": false,
       "namespace": "22:robot-rescue",
-      "tier": "Adventurer",
       "guide": "Detective Whiskers"
      }
     }
@@ -259,7 +257,6 @@ const adventure={
       "kind": "math",
       "candy": false,
       "namespace": "35:patrol-clock",
-      "tier": "Adventurer",
       "guide": "Professor Pickles"
      }
     },
@@ -449,7 +446,6 @@ const adventure={
       "kind": "math",
       "candy": false,
       "namespace": "22:robot-rescue-followup-2",
-      "tier": "Adventurer",
       "guide": "Detective Whiskers"
      }
     }
@@ -596,7 +592,6 @@ const adventure={
       "kind": "math",
       "candy": false,
       "namespace": "22:sticky-mystery",
-      "tier": "Adventurer",
       "guide": "Beta"
      }
     }
@@ -682,7 +677,6 @@ const adventure={
       "kind": "math",
       "candy": false,
       "namespace": "22:correct-deliveries",
-      "tier": "Adventurer",
       "guide": "Beta"
      }
     }

@@ -36,14 +36,12 @@ const adventure={
       "family": "reasoning",
       "kind": "packs",
       "namespace": "16:tickets",
-      "tier": "Expert",
       "level": 2
      },
      "arithmetic": {
       "kind": "math",
       "candy": false,
       "namespace": "16:tickets",
-      "tier": "Expert",
       "guide": "Conductor Pearl the seahorse"
      }
     }
@@ -105,14 +103,12 @@ const adventure={
       "family": "variety",
       "kind": "path",
       "namespace": "16:route",
-      "tier": "Expert",
       "level": 2
      },
      "arithmetic": {
       "kind": "math",
       "candy": false,
       "namespace": "16:route",
-      "tier": "Expert",
       "guide": "Conductor Pearl the seahorse"
      }
     }
@@ -147,14 +143,12 @@ const adventure={
       "kind": "liar",
       "speakers": 4,
       "namespace": "16:signal",
-      "tier": "Expert",
       "level": 2
      },
      "arithmetic": {
       "kind": "math",
       "candy": false,
       "namespace": "16:signal",
-      "tier": "Expert",
       "guide": "Conductor Pearl the seahorse"
      }
     }

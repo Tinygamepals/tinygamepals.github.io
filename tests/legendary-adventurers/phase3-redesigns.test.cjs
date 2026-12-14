@@ -106,8 +106,8 @@ test('Adventure 15 chapters verify waypoint navigation, lever balance, reverse c
  for(const wrong of['1 unit','2 units','4 units'])assert.equal(E.validate(lock,wrong),false);
 
  const mouse=room('mouse-conveyor');
- assert.deepEqual(B.solve(mouse).examples,[{station:'D'}]);
- assert(B.validate(mouse,{station:'D'}));
+ assert.deepEqual(B.solve(mouse).examples,[{station:'C'}]);
+ assert(B.validate(mouse,{station:'C'}));
  assert(!B.validate(mouse,{station:'B'}));
 
  const gears=runtime(15,'reverse-gears');

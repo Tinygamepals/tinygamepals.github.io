@@ -43,14 +43,12 @@ const adventure={
        "upside-down"
       ],
       "namespace": "17:lock",
-      "tier": "Expert",
       "level": 2
      },
      "arithmetic": {
       "kind": "math",
       "candy": false,
       "namespace": "17:lock",
-      "tier": "Expert",
       "guide": "Bookmark the sleepy owl"
      }
     }
@@ -132,7 +130,6 @@ const adventure={
       "kind": "math",
       "candy": false,
       "namespace": "17:pages",
-      "tier": "Expert",
       "guide": "Bookmark the sleepy owl"
      }
     },

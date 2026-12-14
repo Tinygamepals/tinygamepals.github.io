@@ -49,14 +49,14 @@ class UIStabilizationTests(unittest.TestCase):
         for width, height in [(375, 812), (820, 1180)]:
             p.set_viewport_size({'width': width, 'height': height})
             self.open_scene(20, 'ghost-mirror')
-            expect(p.locator('.arrow-choice')).to_have_count(3)
+            expect(p.locator('.arrow-choice')).to_have_count(4)
             geometry = p.locator('.arrow-choice').evaluate_all("""buttons => buttons.map(b => {
                 const r = b.getBoundingClientRect();
                 const arrows = [...b.querySelectorAll('.arrow-card')].map(a => a.getBoundingClientRect());
                 const title = b.querySelector('.choice-card-title').getBoundingClientRect();
                 return {x:r.x, y:r.y, bottom:r.bottom, width:r.width,
                     labelInset:title.left-r.left, arrowGap:arrows[0].left-title.right,
-                    fits:arrows.length===3 && arrows.every(a=>a.left>=title.right && a.right<=r.right+1)
+                    fits:arrows.length===4 && arrows.every(a=>a.left>=title.right && a.right<=r.right+1)
                     && arrows.every((a,i)=>!i || a.left>=arrows[i-1].right-1)};
             })""")
             self.assertTrue(all(r['fits'] for r in geometry))

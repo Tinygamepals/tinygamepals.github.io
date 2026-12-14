@@ -20,8 +20,8 @@ const adventure={
      "roomID": "crystal-reactor"
     },
     "hints": [
-     "After choosing one crystal, think about how much energy the remaining two must add up to.",
-     "Remember you must turn on exactly three different crystals."
+     "Count the crystals in each pack by rows and columns.",
+     "Find packs that together contain exactly 24 crystals."
     ],
     "generator": {
      "fixed": true

@@ -36,7 +36,6 @@ const adventure={
       ],
       "candy": true,
       "namespace": "5:candies",
-      "tier": "Adventurer",
       "guide": "Peppermint Pip"
      }
     }
@@ -144,14 +143,12 @@ const adventure={
       "family": "variety",
       "kind": "word",
       "namespace": "5:memory",
-      "tier": "Adventurer",
       "level": 1
      },
      "arithmetic": {
       "kind": "math",
       "candy": false,
       "namespace": "5:memory",
-      "tier": "Adventurer",
       "guide": "Peppermint Pip"
      }
     }
@@ -178,7 +175,6 @@ const adventure={
       "kind": "math",
       "candy": false,
       "namespace": "25:goblin-market",
-      "tier": "Adventurer",
       "guide": "Mango the monkey"
      }
     }
@@ -250,7 +246,6 @@ const adventure={
       "kind": "math",
       "candy": false,
       "namespace": "25:goblin-market-followup-2",
-      "tier": "Adventurer",
       "guide": "Mango the monkey"
      }
     }

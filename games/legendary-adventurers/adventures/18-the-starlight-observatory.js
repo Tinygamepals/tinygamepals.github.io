@@ -339,14 +339,12 @@ const adventure={
       "family": "reasoning",
       "kind": "fraction",
       "namespace": "18:fraction",
-      "tier": "Legendary",
       "level": 3
      },
      "arithmetic": {
       "kind": "math",
       "candy": false,
       "namespace": "18:fraction",
-      "tier": "Legendary",
       "guide": "Nova the astronomer fox"
      }
     }

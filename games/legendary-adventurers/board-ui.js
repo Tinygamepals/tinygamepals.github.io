@@ -94,19 +94,20 @@ function renderWidget(p,s,box){checkButton.disabled=false;const d=p.data,m=p.mec
  if(m==='sequential_transform'){box.append(el('h3','Before the spells'));rowTokens(box,d.initial,'Starting rune row');box.append(el('h3','The three spells'));list(box,['1. All red runes become blue, and all blue runes become red.','2. Green becomes yellow.','3. Swap the first and last runes.']);box.append(el('h3','Your prediction'));const editor=placement(p,box,'Choose a rune below, then tap a square to place it.');board(editor,s.row.length,s.row.length,i=>cell(label(s.row[i]),{kind:'paint',index:i,value:tool},i,`Rune ${i+1}: ${s.row[i]}`,false));return;}
  if(m==='coordinate_decode'){if(d.steps){const dirText={up:'↑ Up',down:'↓ Down',left:'← Left',right:'→ Right'};rowTokens(box,['Start: '+d.columns[d.start[0]]+d.rows[d.start[1]],...d.steps.map(step=>dirText[step])],'Start square and moves');}else rowTokens(box,d.coordinates,'Tap coordinates in this order');const head=el('div',undefined,'bonus-column-labels');head.style.setProperty('--cols',d.columns.length);for(const c of d.columns)head.append(el('span',c));box.append(head);board(box,d.columns.length,d.grid.length*d.columns.length,i=>{const x=i%d.columns.length,y=Math.floor(i/d.columns.length),coordinate=d.columns[x]+d.rows[y];return cell(coordinate+' · '+d.grid[y][x],{kind:'coordinate',index:i},i,`${coordinate}, letter ${d.grid[y][x]}`,s.taps.includes(i));});summary(box,'Collected: '+(s.taps.map(i=>d.grid[Math.floor(i/d.columns.length)][i%d.columns.length]).join('')||'none'));return;}
  if(m==='clock'){
-  const start=d.start.split(':').map(Number),minutes=((start[0]*60+start[1]+s.elapsed)%720+720)%720,hour=minutes/60,minute=minutes%60,art=svg(300,260,`Clock reads ${Math.floor(hour)||12}:${String(minute).padStart(2,'0')}`);
-  const cx=150,cy=128,r=110;
-  art.setAttribute('data-clock','');
-  shape(art,'circle',{cx,cy,r,fill:'#f1f8f3',stroke:'#2c6665','stroke-width':5,'data-clock-face':''});
-  for(let n=1;n<=12;n++){const angle=n*Math.PI/6;shape(art,'text',{x:cx+88*Math.sin(angle),y:cy+7-88*Math.cos(angle),'text-anchor':'middle','font-size':17,fill:'#183d48'},n);}
-  // Use absolute SVG paths so both hand origins remain at the face center in every browser.
-  // The entire clock specification is in board-registry.js.
-  for(const [name,angle,length,width] of [['hour',hour*Math.PI/6,58,7],['minute',minute*Math.PI/30,82,4]]){
-   const x=cx+length*Math.sin(angle),y=cy-length*Math.cos(angle);
-   shape(art,'path',{d:`M ${cx} ${cy} L ${x} ${y}`,fill:'none',stroke:'#244b55','stroke-width':width,'stroke-linecap':'round','data-clock-hand':name});
+  const [h,minute]=d.start.split(':').map(Number),hour=h+minute/60,art=svg(300,260,d.mirrored?'Mirror reflection of an analog clock':'Analog clock');
+  const cx=150,cy=128,r=110;art.setAttribute('data-clock','');
+  const face=shape(art,'g',d.mirrored?{transform:`translate(${cx*2} 0) scale(-1 1)`}:{});
+  shape(face,'circle',{cx,cy,r,fill:'#f1f8f3',stroke:'#2c6665','stroke-width':5,'data-clock-face':''});
+  for(let n=0;n<60;n++){const a=n*Math.PI/30,outer=103,inner=n%5===0?97:101;shape(face,'path',{d:`M ${cx+outer*Math.sin(a)} ${cy-outer*Math.cos(a)} L ${cx+inner*Math.sin(a)} ${cy-inner*Math.cos(a)}`,stroke:'#2c6665','stroke-width':n%5===0?2:1,fill:'none'});}
+  for(let n=1;n<=12;n++){const angle=n*Math.PI/6;shape(face,'text',{x:cx+82*Math.sin(angle),y:cy+6-82*Math.cos(angle),'text-anchor':'middle','font-size':17,fill:'#183d48'},n);}
+  // Shared absolute paths and hub; see board-registry.js for the full contract.
+  for(const [name,angle,length,width] of [['hour',hour*Math.PI/6,53,7],['minute',minute*Math.PI/30,76,4]]){
+   shape(face,'path',{d:`M ${cx} ${cy} L ${cx+length*Math.sin(angle)} ${cy-length*Math.cos(angle)}`,fill:'none',stroke:'#244b55','stroke-width':width,'stroke-linecap':'round','data-clock-hand':name});
   }
-  shape(art,'circle',{cx,cy,r:5,fill:'#244b55','data-clock-hub':''});
-  box.append(art);const controls=el('div',undefined,'bonus-actions');for(const n of [15,30,60])controls.append(control(`Forward ${n} min`,{kind:'tick',value:n},'time-'+n));box.append(controls);summary(box,`Moved forward ${s.elapsed} minutes in total.`);return;
+  shape(face,'circle',{cx,cy,r:5,fill:'#244b55','data-clock-hub':''});
+  const form=el('form',undefined,'answer-form'),label=el('label','Enter the time (H:MM)'),input=root.PuzzleControls.input({id:'clockAnswer',mode:'text',value:s.answer,maxLength:5});label.htmlFor=input.id;input.placeholder='H:MM';
+  input.addEventListener('input',()=>{api.local().board=E.reduce(p,session(),{kind:'clock-answer',value:input.value});undoButton.disabled=!session().undo.length;document.getElementById('feedback').textContent='';});
+  form.append(label,input);form.addEventListener('submit',e=>{e.preventDefault();checkButton.click();});box.append(art,form);return;
  }
  // Canonical fold/unfold UI: Snowflakes for Breakfast. Keep the folded quarter and full sheet at the same cell scale, both fold guides, tap-to-toggle and explicit Check.
  if(m==='fold_unfold'){const n=d.size,half=n/2;box.append(el('h3','Punched holes in the folded top-left quarter'));const refGrid=board(box,half,half*half,i=>el('span',d.holes.some(([x,y])=>y*half+x===i)?'○ hole':'·','bonus-reference-cell'));refGrid.classList.add('bonus-board--scaled');refGrid.style.setProperty('--full-cols',String(n));list(box,['First: fold right onto left. Then: bottom onto top.','Predict before unfolding. Every punched hole goes through all layers.']);box.append(el('h3','Your unfolded sheet'));board(box,n,n*n,i=>{const b=cell(s.selected.includes(i)?'○':'·',{kind:'toggle',index:i},i,`Sheet column ${i%n+1}, row ${Math.floor(i/n)+1}${s.selected.includes(i)?', hole':', no hole'}`,s.selected.includes(i));if(i%n===half-1)b.style.borderRight='4px dashed #658d9a';if(Math.floor(i/n)===half-1)b.style.borderBottom='4px dashed #658d9a';return b;});return;}
@@ -172,7 +173,13 @@ function renderWidget(p,s,box){checkButton.disabled=false;const d=p.data,m=p.mec
   form.append(label,input);form.addEventListener('submit',event=>{event.preventDefault();checkButton.click();});box.append(form);return;
  }
  if(m==='constraint_assignment'){palette(p,box);const controls=el('div',undefined,'bonus-actions');d.creatures.forEach((name,i)=>controls.append(control(`${name}: ${s.assignments[i]||'choose gate'}`,{kind:'paint',index:i,value:tool},'creature-'+i)));box.append(controls);return;}
- if(m==='subset_sum'){const controls=el('div',undefined,'bonus-actions');d.values.forEach((value,i)=>{const b=control(`◇ ${value}`,{kind:'toggle',index:i},'crystal-'+i);b.setAttribute('aria-pressed',String(s.selected.includes(i)));controls.append(b);});box.append(controls);summary(box,`${s.selected.length} of ${d.count} crystals selected. Target: ${d.target} energy.`);return;}
+ if(m==='subset_sum'){
+  const controls=el('div',undefined,'bonus-actions');
+  if(d.packs){controls.style.display='grid';controls.style.gridTemplateColumns='repeat(3,minmax(0,1fr))';}
+  d.values.forEach((value,i)=>{const b=control(d.packs?'':`◇ ${value}`,{kind:'toggle',index:i},'crystal-'+i);b.setAttribute('aria-pressed',String(s.selected.includes(i)));
+   if(d.packs){const [cols,rows]=d.packs[i],art=svg(100,90,'Crystal pack '+String.fromCharCode(65+i));for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const cx=50-(cols-1)*9+x*18,cy=45-(rows-1)*12+y*24;shape(art,'path',{d:`M${cx} ${cy-9} l7 6 -2 10 -5 4 -5 -4 -2 -10 Z`,fill:'#a9dcea',stroke:'#467b9d','stroke-width':1});}b.append(art,el('span','Pack '+String.fromCharCode(65+i)));}controls.append(b);
+  });box.append(controls);summary(box,d.packs?`${s.selected.length} packs selected. Target: ${d.target} crystals.`:`${s.selected.length} of ${d.count} crystals selected. Target: ${d.target} energy.`);return;
+ }
  if(m==='latin_grid'){palette(p,box);board(box,d.symbols.length,s.cells.length,i=>{const given=!!d.grid.flat()[i],b=cell(label(s.cells[i]||'·'),{kind:'paint',index:i,value:tool},i,`Row ${Math.floor(i/4)+1}, column ${i%4+1}: ${s.cells[i]||'empty'}${given?', etched and fixed':''}`,!!s.cells[i]);b.disabled=given;return b;});return;}
  if(m==='set_deduction'&&copy.mapLandmarks){
   const landmarks=copy.mapLandmarks;

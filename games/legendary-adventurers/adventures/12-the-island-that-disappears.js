@@ -37,7 +37,6 @@ const adventure={
       "kind": "math",
       "candy": false,
       "namespace": "12:supplies",
-      "tier": "Adventurer",
       "guide": "Captain Buttons the otter"
      }
     }
@@ -64,7 +63,6 @@ const adventure={
       "kind": "math",
       "candy": false,
       "namespace": "41:map-forgery",
-      "tier": "Expert",
       "guide": "Mango the monkey"
      }
     },

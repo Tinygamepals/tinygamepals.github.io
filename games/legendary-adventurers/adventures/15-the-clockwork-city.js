@@ -100,19 +100,19 @@ const adventure={
    {
     "id": "power",
     "title": "Catch That Mouse!",
-    "story": "The mouse rides the same conveyor loop again and again. The camera catches him at the Tool Shop after 27 moves. Eight moves earlier he dropped the control key. Where did it fall?",
+    "story": "The mouse rides the same conveyor loop again and again. He goes forward 46 moves, backward 8, then forward 13 before dropping the key. Where did it fall?",
     "puzzle": {
      "type": "reasoning",
      "roomID": "mouse-conveyor"
     },
     "widgetCopy": {
-     "cycleQuestion": "After 27 moves he is at C (Tool Shop). Where did he drop the key 8 moves earlier?"
+     "cycleQuestion": "Starting at Cheese, go forward 46 moves, backward 8, then forward 13. Where is the key?"
     },
     "hints": [
-     "Work backward eight stops along the repeated route from Tools at move 27.",
-     "Or start with the exact move number when the key fell and trace forward from A (Cheese) at move 0."
+     "Find the length of one complete loop.",
+     "Combine the forward and backward moves before tracing the remaining stops."
     ],
-    "after": "The key is underneath a toaster. The mouse pops out of it. ‘I only wanted to turn burnt toast back into bread!’ he squeaks. ‘I didn’t mean to reverse the whole city!’ He shows you the gear control.",
+    "after": "The key is underneath a toolbox. The mouse pops out of it. ‘I only wanted to turn burnt toast back into bread!’ he squeaks. ‘I didn’t mean to reverse the whole city!’ He shows you the gear control.",
     "generator": {
      "fixed": true
     }

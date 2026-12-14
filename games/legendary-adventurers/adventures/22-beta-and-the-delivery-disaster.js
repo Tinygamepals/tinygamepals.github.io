@@ -271,31 +271,40 @@ const adventure={
    {
     "id": "robot-rescue-followup-1",
     "title": "Lights in the Delivery Room",
-    "story": "The delivery room is dark. Pip points to some toy-like light tiles.\n\n“Turn these until the line from the battery reaches the lamp.”",
+    "story": "The delivery room is dark. Pip points to some toy-like light tiles.\n\n“Turn these until the battery powers both lamps.”",
     "after": "The lights come on. Beta sees returned parcels behind a locked shelf—and a lunch area beside the packing table.",
     "puzzle": {
      "type": "rotation",
-     "prompt": "Turn the rune tiles to connect IN on the left to OUT on the right. Every touching edge must connect.",
+     "fixed": true,
+     "width": 3,
+     "height": 3,
+     "blocked": [],
      "ports": [
       [
-       1,
        2
       ],
       [
-       2,
-       3
+       1
       ],
       [
        1,
-       2
-      ],
-      [
        2,
        3
       ],
       [
        0,
-       2
+       1,
+       2,
+       3
+      ],
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       0,
+       3
       ],
       [
        0,
@@ -303,78 +312,76 @@ const adventure={
       ],
       [
        0,
-       1
-      ],
-      [
        1,
        3
       ],
       [
-       0,
+       1,
        3
       ]
      ],
      "initial": [
+      1,
       2,
+      1,
+      0,
       1,
       3,
       2,
-      1,
       3,
-      1,
-      2,
-      1
+      2
      ],
      "answer": [
-      1,
       0,
       0,
-      2,
-      1,
-      2,
       0,
       0,
-      1
-     ]
-    },
-    "widgetCopy": {
-     "circuitIn": "🔋 Battery",
-     "circuitOut": "💡 Lamp",
-     "circuitOutOn": "💡 Lamp on",
-     "showCircuitEndpoints": true
-    },
-    "presentationReplacements": [
-     [
-      "rune tiles",
-      "light tiles"
+      0,
+      0,
+      0,
+      0,
+      0
      ],
-     [
-      "IN on the left",
-      "the battery on the left"
+     "networks": [
+      {
+       "id": "power",
+       "entry": {
+        "cell": 3,
+        "dir": 3
+       },
+       "exits": [
+        {
+         "cell": 2,
+         "dir": 1,
+         "label": "💡 Lamp 1"
+        },
+        {
+         "cell": 8,
+         "dir": 1,
+         "label": "🏮 Lamp 2"
+        }
+       ],
+       "entryLabel": "🔋 Battery",
+       "exitLabel": "💡 Lamps"
+      }
      ],
-     [
-      "OUT on the right",
-      "the lamp on the right"
-     ]
-    ],
-    "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "22:1",
-      "guide": "Detective Whiskers",
-      "instructionSequence": true
+     "prompt": "Rotate the light tiles so the battery powers both lamps. Every opening must connect, and every tile must be used.",
+     "checkLabel": "Check answer",
+     "activityHints": [
+      "Start with corners, edges, and the fixed input and output positions.",
+      "Follow each network from its input to its destination. Check every opening."
+     ],
+     "networkMessages": {
+      "mixed": "The two networks are connected to each other. Keep them separate.",
+      "leak": "Some openings are unconnected. Match every open end.",
+      "uncovered": "Every tile must belong to a connected network."
      },
-     "solo": {},
-     "variation": null,
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "22:robot-rescue-followup-1",
-      "tier": "Adventurer",
-      "guide": "Detective Whiskers"
-     }
+     "networkHint": "Check that each input reaches its correct destination."
     },
-    "instruction": "Tap the tiles to turn them. Make a connected path from the battery to the lamp."
+    "generator": {
+     "fixed": true
+    },
+    "stateVersion": 2
    },
    {
     "id": "robot-rescue-followup-2",

@@ -126,19 +126,67 @@ const adventure={
    {
     "id": "circuit",
     "title": "The lightning classroom",
-    "story": "The second forbidden classroom is dark. Pickles’ six tails are full of static.\n\nHe notices tile 6 is broken and casts a repair spell. It is now a working corner tile. Connect the circuit to switch on the classroom.",
+    "story": "The second forbidden classroom is dark. Pickles’ six tails are full of static.\n\nHe casts a repair spell. Connect the two independent circuits to light the lamp and power the crystal.",
     "after": "The circuit lights up! Five students are safe. Learn Thunder, Lightning Strike and Speed of Thunder. Pickles’ hair stands straight up.",
     "puzzle": {
      "type": "rotation",
-     "prompt": "Rotate each tile to connect IN at the left of tile 1 to OUT at the right of tile 9. Paths must touch on both sides.",
-     "activityHints": [
-      "Start with the tile at IN. Find the next edge that can connect.",
-      "Trace a continuous path. The repaired corner can turn the path toward another tile."
-     ],
      "fixed": true,
+     "width": 4,
+     "height": 5,
+     "blocked": [],
      "ports": [
       [
        1,
+       2,
+       3
+      ],
+      [
+       1,
+       2,
+       3
+      ],
+      [
+       2,
+       3
+      ],
+      [
+       2
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2,
+       3
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       1,
+       3
+      ],
+      [
+       1
+      ],
+      [
+       0,
+       1,
+       3
+      ],
+      [
+       3
+      ],
+      [
+       1,
+       2
+      ],
+      [
+       1,
        2
       ],
       [
@@ -150,51 +198,112 @@ const adventure={
        2
       ],
       [
+       0,
        2,
        3
       ],
       [
        0,
-       2
+       1,
+       3
       ],
       [
        0,
-       1
-      ],
-      [
-       0,
-       1
-      ],
-      [
        1,
        3
       ],
       [
        0,
        3
+      ],
+      [
+       0
       ]
      ],
      "initial": [
-      2,
-      1,
-      3,
-      2,
       1,
       3,
       1,
+      3,
       2,
+      3,
+      3,
+      1,
+      2,
+      2,
+      2,
+      1,
+      3,
+      3,
+      1,
+      2,
+      2,
+      3,
+      1,
       1
      ],
-     "endpoints": {
-      "startIcon": "🔋",
-      "startAria": "Battery entrance, left of tile 1",
-      "endIcon": "💡",
-      "endAria": "Lamp exit, right of tile 9",
-      "endOnAria": "Lamp on, right of tile 9",
-      "captionIn": "🔋 IN · tile 1",
-      "captionOut": "💡 OUT · tile 9",
-      "captionOutOn": "💡 LIT · tile 9"
-     }
+     "answer": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "networks": [
+      {
+       "id": "battery",
+       "entry": {
+        "cell": 0,
+        "dir": 3
+       },
+       "exit": {
+        "cell": 7,
+        "dir": 1
+       },
+       "entryLabel": "🔋 Battery",
+       "exitLabel": "💡 Lamp"
+      },
+      {
+       "id": "magic",
+       "entry": {
+        "cell": 16,
+        "dir": 3
+       },
+       "exit": {
+        "cell": 11,
+        "dir": 1
+       },
+       "entryLabel": "⚡ Magic power",
+       "exitLabel": "🔮 Crystal"
+      }
+     ],
+     "prompt": "Rotate the tiles to connect the battery to the lamp and magic power to the crystal. Every opening must connect, and every tile must be used. Keep the two networks separate.",
+     "checkLabel": "Check answer",
+     "activityHints": [
+      "Start with corners, edges, and the fixed input and output positions.",
+      "Follow each network from its input to its destination. Check every opening."
+     ],
+     "networkMessages": {
+      "mixed": "The two networks are connected to each other. Keep them separate.",
+      "leak": "Some openings are unconnected. Match every open end.",
+      "uncovered": "Every tile must belong to a connected network."
+     },
+     "networkHint": "Check that each input reaches its correct destination."
     },
     "generator": {
      "fixed": true
@@ -205,12 +314,7 @@ const adventure={
      "Lightning Strike",
      "Speed of Thunder"
     ],
-    "widgetCopy": {
-     "showCircuitEndpoints": true,
-     "circuitIn": "IN · tile 1",
-     "circuitOut": "OUT · tile 9",
-     "circuitOutOn": "OUT · connected"
-    }
+    "stateVersion": 2
    },
    {
     "id": "owls",

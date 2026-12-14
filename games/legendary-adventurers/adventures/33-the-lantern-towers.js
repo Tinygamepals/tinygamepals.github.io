@@ -35,55 +35,129 @@ const adventure={
     "puzzle": {
      "type": "rotation",
      "fixed": true,
-     "width": 3,
-     "height": 3,
-     "blocked": [
-      0,
-      5,
-      6
-     ],
+     "width": 4,
+     "height": 5,
+     "blocked": [],
      "ports": [
-      [],
       [
+       1,
        2,
-       1
+       3
       ],
       [
-       3,
-       1
+       1,
+       3
       ],
       [
-       3,
-       1
+       1,
+       2,
+       3
       ],
       [
-       3,
+       3
+      ],
+      [
+       0,
+       1,
+       2
+      ],
+      [
+       1,
+       3
+      ],
+      [
+       0,
+       1,
+       3
+      ],
+      [
+       1,
+       3
+      ],
+      [
        0,
        2
       ],
-      [],
-      [],
+      [
+       1,
+       2
+      ],
+      [
+       2,
+       3
+      ],
+      [
+       1,
+       2
+      ],
+      [
+       0
+      ],
+      [
+       0,
+       2
+      ],
       [
        0,
        1
       ],
       [
-       3,
-       1
+       0,
+       2,
+       3
+      ],
+      [
+       1,
+       3
+      ],
+      [
+       0,
+       1,
+       3
+      ],
+      [
+       1,
+       3
+      ],
+      [
+       0,
+       3
       ]
      ],
      "initial": [
-      0,
       1,
-      1,
-      1,
-      1,
-      0,
-      0,
       2,
-      1
+      1,
+      2,
+      3,
+      1,
+      1,
+      3,
+      2,
+      2,
+      2,
+      1,
+      2,
+      3,
+      3,
+      3,
+      2,
+      2,
+      1,
+      3
      ],
      "answer": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
       0,
       0,
       0,
@@ -96,43 +170,49 @@ const adventure={
      ],
      "networks": [
       {
-       "id": "signal",
+       "id": "tower-a",
        "entry": {
-        "cell": 3,
+        "cell": 0,
         "dir": 3
        },
-       "exits": [
-        {
-         "cell": 2,
-         "dir": 1,
-         "label": "🛩️ Airship 1"
-        },
-        {
-         "cell": 8,
-         "dir": 1,
-         "label": "🚁 Airship 2"
-        }
-       ],
-       "entryLabel": "📡 Tower signal",
-       "exitLabel": "🛩️ Airships"
+       "exit": {
+        "cell": 7,
+        "dir": 1
+       },
+       "entryLabel": "📡 Tower A",
+       "exitLabel": "🛩️ Airship 1"
+      },
+      {
+       "id": "tower-b",
+       "entry": {
+        "cell": 16,
+        "dir": 3
+       },
+       "exit": {
+        "cell": 11,
+        "dir": 1
+       },
+       "entryLabel": "🗼 Tower B",
+       "exitLabel": "🚁 Airship 2"
       }
      ],
-     "networkHint": "Check that the tower signal reaches both airships and that every cable opening connects with no leaks.",
+     "prompt": "Rotate the cables to connect each tower to its own airship. Every opening must connect, and every tile must be used. Keep the two networks separate.",
      "checkLabel": "Check answer",
-     "networkMessages": {
-      "leak": "Some cable openings are unconnected. Make sure every opening connects cleanly.",
-      "uncovered": "Connect every cable tile into the tower signal network with no unused loops."
-     },
      "activityHints": [
-      "Start with the three-way cable piece in the middle so the signal can split upward and downward.",
-      "Make sure every open end connects cleanly to another cable, the tower, or one of the two airships."
+      "Start with corners, edges, and the fixed input and output positions.",
+      "Follow each network from its input to its destination. Check every opening."
      ],
-     "prompt": "Turn the cable tiles so the tower signal reaches both airships. Every opening must connect to another tile or to the tower or an airship, and every cable tile must be part of the network."
+     "networkMessages": {
+      "mixed": "The two networks are connected to each other. Keep them separate.",
+      "leak": "Some openings are unconnected. Match every open end.",
+      "uncovered": "Every tile must belong to a connected network."
+     },
+     "networkHint": "Check that each input reaches its correct destination."
     },
     "generator": {
      "fixed": true
     },
-    "stateVersion": 2
+    "stateVersion": 3
    },
    {
     "id": "airship-platform-supports",

@@ -147,3 +147,5 @@ Catalog counts, reuse eligibility and duplicate/collision checks are governed au
 
 
 Developer preview: open `reference/ui-preview.html` locally (excluded from production builds).
+
+- Rotation connectivity uses The Day It Rained Maple Syrup — The Pancake Weather Machine as the canonical `renderNetworkPipes` template in `mechanical-ui.js`: same square tap-to-rotate tiles, emoji endpoints aligned to rows, concise legend, Undo/Reset, explicit Check, distinct network colors only after success. Use data-driven dimensions and labels for every tier and theme; no adventure-specific renderer. Maintain stable board scale and accessible controls.

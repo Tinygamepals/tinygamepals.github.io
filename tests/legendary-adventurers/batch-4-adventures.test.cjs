@@ -381,49 +381,13 @@ test('ID 45 Maple Syrup — flour, rescue cart, battery subset, syrup barrels, i
  assert(!I.validate(inv,{cause:'no-water'}));
  assert(!I.validate(inv,{cause:'spilled-syrup'}));
 
- // Ch 6: Multi-network 4x5 pipe routing — exhaustive backtracking solver modulo symmetric rotations
+ // Ch 6: Complete dual-network 4x4 routing.
  const pipes=syrup.scenes[5].puzzle;
- assert.equal(pipes.width,4);assert.equal(pipes.height,5);assert.deepEqual(pipes.blocked,[]);
- const solvedRot=Array(20).fill(0);
- assert(E.validate(pipes,solvedRot),'all-zero base board must solve both networks');
- assert(!E.validate(pipes,pipes.initial),'initial scrambled board must not be solved');
- // Exhaustively find all sealed layouts modulo symmetric port orientations
- const extAllowed=new Set();
- for(const net of pipes.networks){extAllowed.add(net.entry.cell+':'+net.entry.dir);extAllowed.add(net.exit.cell+':'+net.exit.dir);}
- const uniqueRots=pipes.ports.map(ps=>{
-  const seen=new Set(),out=[];
-  for(let r=0;r<4;r++){
-   const p=ps.map(d=>(d+r)%4).sort((a,b)=>a-b),k=p.join(',');
-   if(!seen.has(k)){seen.add(k);out.push({r,mask:p.reduce((m,d)=>m|(1<<d),0)});}
-  }
-  return out;
- });
- const chosen=Array(20).fill(0),masks=Array(20).fill(0),sealedLayouts=[];
- function dfs(idx){
-  if(idx===20){sealedLayouts.push([...chosen]);return;}
-  const x=idx%4,y=Math.floor(idx/4);
-  for(const opt of uniqueRots[idx]){
-   const m=opt.mask;
-   // Check boundary ports against extAllowed
-   if(y===0&&((m&1)!==0)!==extAllowed.has(idx+':0'))continue;
-   if(x===3&&((m&2)!==0)!==extAllowed.has(idx+':1'))continue;
-   if(y===4&&((m&4)!==0)!==extAllowed.has(idx+':2'))continue;
-   if(x===0&&((m&8)!==0)!==extAllowed.has(idx+':3'))continue;
-   // Check reciprocal connections with already-placed top and left neighbors
-   if(y>0&&Boolean(m&1)!==Boolean(masks[idx-4]&4))continue;
-   if(x>0&&Boolean(m&8)!==Boolean(masks[idx-1]&2))continue;
-   chosen[idx]=opt.r;masks[idx]=m;
-   dfs(idx+1);
-  }
- }
- dfs(0);
- assert.equal(sealedLayouts.length,3,'exact 4x5 board must have exactly 3 sealed layouts');
- const validLayouts=sealedLayouts.filter(rot=>E.validate(pipes,rot));
- assert.equal(validLayouts.length,1,'only 1 of the 3 sealed layouts satisfies full two-network rules');
- assert.deepEqual(validLayouts[0],solvedRot);
- for(const invalidLayout of sealedLayouts.filter(rot=>!E.validate(pipes,rot))){
-  assert.equal(E.circuitNetworks(pipes,invalidLayout).valid,false);
- }
+ assert.equal(pipes.width,4);assert.equal(pipes.height,4);assert.deepEqual(pipes.blocked,[]);
+ assert(E.validateRotationDifficulty(pipes,syrup.rating));
+ assert(E.validate(pipes,pipes.answer));
+ assert(!E.validate(pipes,pipes.initial));
+
 });
 
 test('ID 46 Homework — footprints, fragment assembly, reverse route, gears, detective clues, bells',()=>{

@@ -42,8 +42,9 @@ class DuplicateCleanupPart2UI(unittest.TestCase):
         p.set_viewport_size({'width': 390, 'height': 844})
         self.open_scene(33, 'tower-network-followup-1')
         expect(p.locator('.pipe-grid')).to_have_count(1)
-        expect(p.locator('.tile-blocked')).to_have_count(3)
-        expect(p.locator('[data-pipe-endpoint^="exit-signal-"]')).to_have_count(2)
+        expect(p.locator('[data-pipe-tile]')).to_have_count(20)
+        expect(p.locator('[data-pipe-endpoint^="exit-"]')).to_have_count(2)
+        expect(p.locator('[data-pipe-endpoint^="entry-"]')).to_have_count(2)
         self.assert_no_overflow()
 
         # Check wrong orientation gives cable-appropriate feedback (no maple syrup leak)
@@ -53,10 +54,9 @@ class DuplicateCleanupPart2UI(unittest.TestCase):
         self.assertNotIn('syrup', feedback_text)
         self.assertNotIn('water', feedback_text)
 
-        # Solve with an alternate valid orientation: rotate initial [0,1,1,1,1,0,0,2,1] -> [0,0,2,0,0,0,0,0,2]
-        # taps needed: tile 1:3, tile 2:1, tile 3:3, tile 4:3, tile 7:2, tile 8:1
-        for idx, taps in [(1, 3), (2, 1), (3, 3), (4, 3), (7, 2), (8, 1)]:
-            for _ in range(taps):
+        data = p.evaluate('AdventureProgress.resolved()')
+        for idx, rot in enumerate(data['initial']):
+            for _ in range((data['answer'][idx] - rot) % 4):
                 p.locator(f'[data-pipe-tile="{idx}"]').tap()
         p.get_by_role('button', name='Check answer', exact=True).tap()
         expect(p.locator('#next')).to_be_visible()

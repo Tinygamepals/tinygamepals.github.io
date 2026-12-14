@@ -30,3 +30,5 @@ Preserve compact story paragraphs, natural clue wrapping, shared controls and co
 
 ## Change management
 UI-only fixes preserve stars, versions, rules and story. Substantial approved adventure redesigns increment only those adventure versions and reset their incompatible progress; no bespoke credit-transfer logic. Catalog compatibility revision follows [ARCHITECTURE.md](ARCHITECTURE.md) and [family sync rules](../../docs/family-progress-sync.md). Keep current release guidance in the authoritative documents, not historical phase notes.
+
+- Rotation/connectivity uses complete networks: Explorer 3×3, one input/output, no branches; Adventurer 3×3, one input/two outputs, branching; Expert 4×4, two independent input/output pairs; Legendary 4×5, two independent input/output pairs. All active tiles covered, no leaks or mixing, accept every valid arrangement. The authoritative validator is `validateRotationDifficulty` in engine.js; each authored base and variant must include a valid answer certificate and start unsolved.

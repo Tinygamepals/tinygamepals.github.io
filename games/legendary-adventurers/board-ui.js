@@ -21,19 +21,19 @@ function cell(text,action,i,aria,selected=false){const b=control(text,action,'ce
 function rowTokens(box,items,title){const area=el('div',undefined,'bonus-token-row');area.setAttribute('aria-label',title);for(const item of items)area.append(el('span',label(item),'bonus-token'));box.append(area);}
 function list(box,texts){const ul=el('ul',undefined,'bonus-rules');for(const text of texts)ul.append(el('li',text));box.append(ul);}
 function summary(box,text){box.append(el('p',text,'bonus-live'));}
-// Fixed models share orientation labels on the near (front) and right edges; never label a flat photo.
-function orientationLabels(art,front,right,angle){for(const [name,[x,y],rotation] of [['Front',front,angle],['Right',right,-angle]])shape(art,'text',{x,y,transform:`rotate(${rotation} ${x} ${y})`,'text-anchor':'middle','font-size':18,'font-weight':700,fill:'#2d5960','data-orientation':name.toLowerCase()},name);}
+// Label only the original Front and Right edges when visible; rotate labels with the model, never label a flat photo.
+function orientationLabels(art,front,right,angle,turn=0){const sides=[['Front','Right'],['Right',null],[null,null],[null,'Front']][((turn%4)+4)%4];for(const [name,[x,y],rotation] of [[sides[0],front,angle],[sides[1],right,-angle]].filter(([name])=>name))shape(art,'text',{x,y,transform:`rotate(${rotation} ${x} ${y})`,'text-anchor':'middle','font-size':18,'font-weight':700,fill:'#2d5960','data-orientation':name.toLowerCase()},name);}
 function cubes(box,heights,caption){const art=svg(360,250,caption+' Front is the near left edge; right is the near right edge.');const colors=['#a8d9cf','#6eb4ac','#e4f2e9'];for(let y=0;y<heights.length;y++)for(let x=0;x<heights[y].length;x++)for(let z=0;z<heights[y][x];z++){const cx=170+(x-y)*34,cy=112+(x+y)*19-z*22;shape(art,'path',{d:`M${cx} ${cy} l30 16 v22 l-30 -16z`,fill:colors[0],stroke:'#2e6065','stroke-width':1.5});shape(art,'path',{d:`M${cx+30} ${cy+16} l30 -16 v22 l-30 16z`,fill:colors[1],stroke:'#2e6065','stroke-width':1.5});shape(art,'path',{d:`M${cx} ${cy} l30 -16 30 16 -30 16z`,fill:colors[2],stroke:'#2e6065','stroke-width':1.5});}orientationLabels(art,[146,214],[240,214],28);box.append(art);}
 function supportModel(box,heights,damaged,turn,title,fixed=false){
  const marks=Array.isArray(damaged?.[0])?damaged:[damaged];
- const model=window.IsometricCubes.geometry(heights,damaged,turn),art=svg(360,320,title+(fixed?'. Front is the near left edge; right is the near right edge. ':'. Turn to inspect hidden cubes. ')+(marks.length>1?'A and B mark the adjustable stacks.':'The star marks the adjustable stack.'));art.classList.add('support-model');art.setAttribute('data-turn',String(model.turn));
+ const model=window.IsometricCubes.geometry(heights,damaged,turn),art=svg(360,320,title+'. Turn to inspect hidden cubes. Front and Right labels follow the original edges when visible. '+(marks.length>1?'A and B mark the adjustable stacks.':'The star marks the adjustable stack.'));art.classList.add('support-model');art.setAttribute('data-turn',String(model.turn));
  const points=ps=>ps.map(point=>point.join(',')).join(' ');
  for(const floor of model.floors)shape(art,'polygon',{points:points(floor.points),fill:floor.marked?'#eee4fb':'#f2f5f3',stroke:floor.marked?'#6a459c':'#c3d5cf','stroke-width':floor.marked?2:1});
  const colors={right:'#6faea7',left:'#a4d1c8',top:'#d9eee7'},marked={right:'#7653a2',left:'#ad8bd0',top:'#e0cef4'};
  for(const face of model.faces)shape(art,'polygon',{points:points(face.points),fill:(face.marked?marked:colors)[face.side],stroke:face.marked?'#49306f':'#2d5960','stroke-width':1.6,'stroke-linejoin':'round','data-stack':face.source.join(','),'data-side':face.side});
  const labels=model.markers.length>1?['A','B']:['★'];
  model.markers.forEach((m,i)=>{const [x,y]=m.flag,[ax,ay]=m.anchor;shape(art,'line',{x1:x,y1:y+12,x2:ax,y2:ay-3,stroke:'#67438f','stroke-width':1.5,'stroke-dasharray':'3 4',opacity:.7});const badge=shape(art,'circle',{cx:x,cy:y,r:15,fill:'#f4edfc',stroke:'#67438f','stroke-width':1.5});badge.classList.add('support-marker');shape(art,'text',{x,y:y+6,'text-anchor':'middle','font-size':labels[i]==='★'?21:16,'font-weight':'800',fill:'#58377d'},labels[i]);});
- if(fixed)orientationLabels(art,[132,288],[228,288],28);
+ orientationLabels(art,[132,288],[228,288],28,model.turn);
  box.append(art);
 }
 function renderWidget(p,s,box){checkButton.disabled=false;const d=p.data,m=p.mechanic,copy=api.scene.widgetCopy||{};
@@ -143,7 +143,7 @@ function renderWidget(p,s,box){checkButton.disabled=false;const d=p.data,m=p.mec
   const controls=el('div',undefined,'bonus-actions station-choices'+(named?' station-choices--named':''));for(const station of [...new Set(d.cycle)]){const b=control(named?`${station} · ${d.stationNames[station]}`:(copy.stationLabel??'Station ')+station,{kind:'station',value:station},'station-'+station);b.setAttribute('aria-pressed',String(s.station===station));controls.append(b);}box.append(controls);return;
  }
  if(m==='voxel_reconstruction'){
-  const fixedPhoto=!!d.direction,turn=fixedPhoto?0:(supportViews.get(p.id)||0),cols=E.damagedList(d),multi=Array.isArray(d.damagedColumns),marks=multi?cols.map(c=>c.pos):d.damaged;
+  const fixedPhoto=!!d.direction,turn=supportViews.get(p.id)||0,cols=E.damagedList(d),multi=Array.isArray(d.damagedColumns),marks=multi?cols.map(c=>c.pos):d.damaged;
   const selIdx=multi?Math.max(0,Math.min(cols.length-1,view.support||0)):0,selCol=cols[selIdx];
   box.append(el('h3',copy.repairHeading||(multi?'1. Rebuild both supports':'1. Repair the ★ stack')));
   box.append(el('p',copy.repairInstruction||(multi?'Choose Support A or Support B, then add or remove blocks to match the '+d.direction+' view.':'Turn the models to look at them from different sides. Add or remove cubes from the ★ stack to match the builder’s plan.'),'support-instructions'));
@@ -156,7 +156,7 @@ function renderWidget(p,s,box){checkButton.disabled=false;const d=p.data,m=p.mec
     for(let i=0;i<photo.width*4;i++){const row=Math.floor(i/photo.width),col=i%photo.width,on=photo.selected.includes((row-(4-photo.height))*photo.width+col)&&row>=4-photo.height;shape(art,'rect',{x:left+col*size,y:top+row*size,width:size,height:size,fill:on?'#a4d1c8':'#f2f5f3',stroke:on?'#2d5960':'#c3d5cf','stroke-width':1.6});}
     panel.append(art);
    }else supportModel(panel,heights,marks,turn,title,fixedPhoto);models.append(panel);}box.append(models);
-  const turns=el('div',undefined,'bonus-actions support-edit-controls');for(const [text,delta]of [['Turn left',-1],['Turn right',1]]){const name=delta<0?'view-left':'view-right',b=btn(text,()=>{if(fixedPhoto)return;supportViews.set(p.id,((supportViews.get(p.id)||0)+delta+4)%4);api.render();});b.setAttribute('data-action',name);b.setAttribute('data-view-turn','true');b.disabled=fixedPhoto;turns.append(b);}box.append(turns);
+  const turns=el('div',undefined,'bonus-actions support-edit-controls');for(const [text,delta]of [['Turn left',-1],['Turn right',1]]){const name=delta<0?'view-left':'view-right',b=btn(text,()=>{supportViews.set(p.id,((supportViews.get(p.id)||0)+delta+4)%4);api.render();});b.setAttribute('data-action',name);b.setAttribute('data-view-turn','true');turns.append(b);}box.append(turns);
   if(multi){
    const picker=el('div',undefined,'bonus-actions');
    cols.forEach((col,i)=>{const name=['A','B'][i]||String(i+1),b=btn(`Support ${name} (${s.heights[col.pos[1]][col.pos[0]]})`,()=>{view.support=i;api.render();focusAction('support-'+i);},'secondary');b.dataset.action='support-'+i;b.setAttribute('aria-pressed',String(selIdx===i));picker.append(b);});

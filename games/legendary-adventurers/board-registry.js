@@ -34,9 +34,9 @@
  * Explorer photographs from above; Adventurer photographs from front, left or right.
  * Canonical photo UI: Coral's Sky Camera, green cubes, numeric floor plan, tap photo squares.
  * All tiers use a 3 × 3 footprint and at most four cubes per stack.
- * Every fixed 3D model shows Front and Right labels on its base; rotatable models and 2D photos do not.
+ * Every 3D model shows only the original Front and Right edge labels when visible; labels move or disappear as the model turns. Never label Back, Left or flat 2D photos.
  * Expert repairs exactly one purple ★ stack against a rotatable 3D reference and counts all cubes; canonical UI: pre-183 Coral Cubes.
- * Legendary repairs exactly two purple A/B stacks against one fixed front, left or right photo; no rotation controls, count all cubes. Each damaged stack must uniquely determine a different silhouette column, above every intact stack on that sightline. Canonical UI: original two-point bridge repair.
+ * Legendary repairs exactly two purple A/B stacks against one fixed front, left or right photo; the editable 3D model can turn left/right while the reference photo stays fixed; count all cubes. Each damaged stack must uniquely determine a different silhouette column, above every intact stack on that sightline. Canonical UI: original two-point bridge repair.
  * Use the shared board renderer, Undo/Reset/Check and stable chapter IDs. Preserve earned credit.
  *
  * Partition

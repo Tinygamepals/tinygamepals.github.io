@@ -1,11 +1,11 @@
 const test=require('node:test'),assert=require('node:assert/strict'),C=require('../../games/legendary-adventurers/adventure-catalog.js'),W=require('../../games/legendary-adventurers/catalog-worlds.js');
-const expected=[[15,22,27,31,11,34,40],[1,19,24,5,43,42,45,46],[9,10,33,12,16,39,18],[44,20,3,6,7,8,38,17]];
-test('worlds preserve original relative catalog order except the two approved opening adventures',()=>{
+const expected=[[31,11,15,22,27,34,40],[1,19,24,5,43,42,45,46],[9,10,33,12,16,39,18],[44,20,3,6,7,8,38,17]];
+test('worlds preserve original relative catalog order except the approved opening sequences',()=>{
  const before=C.visibleCampaigns.map(c=>c.id),worlds=W.group(C.visibleCampaigns);
  assert.deepEqual(worlds.map(w=>w.id),['whimsy','wonder','starwave','moonshadow']);
  assert.deepEqual(worlds.map(w=>w.adventures.map(c=>c.id)),expected);
  assert.deepEqual(worlds.flatMap(w=>w.adventures.map(c=>c.id)).sort((a,b)=>a-b),[...before].sort((a,b)=>a-b));
- for(const w of worlds){const featured={whimsy:15,moonshadow:44}[w.id];assert.deepEqual(w.adventures.filter(c=>c.id!==featured).map(c=>c.id),before.filter(id=>w.ids.includes(id)&&id!==featured));}
+ for(const w of worlds){const featured={whimsy:[31,11,15],moonshadow:[44]}[w.id]||[];assert.deepEqual(w.adventures.slice(0,featured.length).map(c=>c.id),featured);assert.deepEqual(w.adventures.filter(c=>!featured.includes(c.id)).map(c=>c.id),before.filter(id=>w.ids.includes(id)&&!featured.includes(id)));}
  assert.deepEqual(C.visibleCampaigns.map(c=>c.id),before);
  const rerated=C.visibleCampaigns.map(c=>({...c,rating:'Legendary'}));assert.deepEqual(W.group(rerated).map(w=>w.adventures.map(c=>c.id)),expected);
 });

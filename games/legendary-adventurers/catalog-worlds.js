@@ -1,6 +1,6 @@
 (function(root){'use strict';
 // Shared chooser and next-adventure order: never mutate the gameplay catalog or alter progress.
-// Preserve the original catalog sequence within each world, except for its approved opening adventure.
+// Preserve original catalog order except for explicitly approved opening sequences.
 const definitions=[
   {
     "id": "whimsy",
@@ -67,9 +67,10 @@ const illustrations={
   "starwave": "<path d=\"M6 74Q70 60 134 74\" stroke=\"#8ab8d8\" stroke-width=\"3\" fill=\"none\"/><path d=\"M17 69Q43 50 70 69L44 86Z\" fill=\"#a8c7a0\"/><path d=\"M80 73Q101 56 125 73L103 88Z\" fill=\"#a8c7a0\"/><path d=\"M88 66L91 39H105L109 66Z\" fill=\"#fff2db\"/><path d=\"M89 47H107L108 54H88Z\" fill=\"#d97b75\"/><path d=\"M87 40L98 29L110 40Z\" fill=\"#6d8db7\"/><path d=\"M104 42L132 32V52Z\" fill=\"#ffe5a3\" opacity=\".8\"/><ellipse cx=\"43\" cy=\"25\" rx=\"30\" ry=\"13\" fill=\"#f7d395\" stroke=\"#b28d59\" stroke-width=\"2\"/><path d=\"M18 25Q43 9 68 25M18 25Q43 41 68 25M35 37L39 47H50L54 37\" stroke=\"#b28d59\" stroke-width=\"2\" fill=\"none\"/><rect x=\"36\" y=\"45\" width=\"18\" height=\"8\" rx=\"2\" fill=\"#b28d59\"/><circle cx=\"111\" cy=\"12\" r=\"9\" fill=\"#f8e5a9\"/><path d=\"M79 9V19M74 14H84M125 18V26M121 22H129\" stroke=\"#fff\" stroke-width=\"2\" stroke-linecap=\"round\"/>",
   "moonshadow": "<circle cx=\"107\" cy=\"21\" r=\"18\" fill=\"#f8e7ac\"/><circle cx=\"115\" cy=\"15\" r=\"17\" fill=\"#ece5f7\"/><path d=\"M7 79Q70 59 133 79L120 88H20Z\" fill=\"#a7a2c7\"/><g stroke=\"#705d91\" stroke-width=\"2\" stroke-linejoin=\"round\"><path d=\"M29 75V40H44V75M85 75V40H101V75M44 75V27H85V75Z\" fill=\"#b4a0ce\"/><path d=\"M24 41L36 22L49 41ZM80 41L93 22L106 41ZM40 28L64 7L89 28Z\" fill=\"#8067aa\"/><path d=\"M57 75V58Q64 47 71 58V75Z\" fill=\"#685581\"/><rect x=\"58\" y=\"33\" width=\"12\" height=\"13\" rx=\"6\" fill=\"#ffe8a5\"/><path d=\"M64 33V46M58 39H70\" stroke-width=\"1.5\"/></g><path d=\"M14 50Q14 39 25 39Q36 39 36 50V61L31 57L25 61L20 57L14 61Z\" fill=\"#fff\" stroke=\"#b4a0ce\" stroke-width=\"1.5\"/><circle cx=\"22\" cy=\"49\" r=\"1.8\" fill=\"#705d91\"/><circle cx=\"29\" cy=\"49\" r=\"1.8\" fill=\"#705d91\"/><path d=\"M116 51V59M112 55H120M13 13V23M8 18H18\" stroke=\"#a68cc7\" stroke-width=\"2\" stroke-linecap=\"round\"/>"
 };
-const featuredFirst={whimsy:15,moonshadow:44};
+// Whimsy starts with short, exciting adventures (4, 5, 6 chapters), not a difficulty sort.
+const openingOrder={whimsy:[31,11,15],moonshadow:[44]};
 function group(campaigns){
- const seen=new Set(),result=definitions.map(w=>{const ids=new Set(w.ids),adventures=campaigns.filter(c=>ids.has(c.id));const first=adventures.findIndex(c=>c.id===featuredFirst[w.id]);if(first>0)adventures.unshift(...adventures.splice(first,1));for(const c of adventures){if(seen.has(c.id))throw Error('Duplicate adventure world: '+c.id);seen.add(c.id);}return {...w,adventures};});
+ const seen=new Set(),result=definitions.map(w=>{const ids=new Set(w.ids),adventures=campaigns.filter(c=>ids.has(c.id));const opening=openingOrder[w.id]||[];const first=opening.map(id=>adventures.find(c=>c.id===id)).filter(Boolean);adventures.splice(0,adventures.length,...first,...adventures.filter(c=>!opening.includes(c.id)));for(const c of adventures){if(seen.has(c.id))throw Error('Duplicate adventure world: '+c.id);seen.add(c.id);}return {...w,adventures};});
  // A newly published adventure must remain playable even before a theme is assigned.
  const other=campaigns.filter(c=>!seen.has(c.id));if(other.length)result.push({id:'other',name:'More Adventures',description:'New discoveries',adventures:other});
  return result.filter(w=>w.adventures.length);

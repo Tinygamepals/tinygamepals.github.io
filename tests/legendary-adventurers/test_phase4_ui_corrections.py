@@ -93,9 +93,9 @@ class Phase4UICorrectionsTests(unittest.TestCase):
             mobile.settle_layout(p)
             self.assert_no_overflow()
             fit = p.evaluate('()=>{const r=document.querySelector("[data-fit-square]"),b=document.querySelector(".fit-board"),c=document.querySelector("[data-fit-cell]"),u=r.getScreenCTM().a;return{source:(Number(r.getAttribute("width"))+Number(r.getAttribute("stroke-width")))*u,target:c.getBoundingClientRect().width,pitch:13*u,boardPitch:c.getBoundingClientRect().width+parseFloat(getComputedStyle(b).columnGap)};}')
-            self.assertAlmostEqual(fit['source'], fit['target'], delta=0.2)
-            self.assertAlmostEqual(fit['pitch'], fit['boardPitch'], delta=0.2)
-            self.assertTrue(p.locator('.fit-palette').evaluate('n=>n.scrollWidth <= n.clientWidth + 1 && getComputedStyle(n).flexWrap === "wrap"'))
+            self.assertLess(fit['source'], fit['target'])
+            self.assertAlmostEqual(fit['pitch'] / fit['source'], fit['boardPitch'] / fit['target'], delta=0.02)
+            self.assertTrue(p.locator('.fit-palette').evaluate('n=>n.scrollWidth <= n.clientWidth + 1 && getComputedStyle(n).gridTemplateColumns.split(" ").length === 3'))
             fit_cells[key] = fit['target']
 
         for tablet_key in ('tablet_portrait', 'tablet_landscape'):

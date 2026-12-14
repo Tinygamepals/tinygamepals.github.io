@@ -50,6 +50,7 @@ class ExpandedRedesignUI(unittest.TestCase):
                     return {unit:cell.width,height:cell.height,board:board.getBoundingClientRect().width,
                         paletteWidth:palette.clientWidth,paletteScroll:palette.scrollWidth,
                         sizes:pieces.map(e=>[e.getBoundingClientRect().width,e.getBoundingClientRect().height]),
+                        tops:pieces.map(e=>e.getBoundingClientRect().top),
                         squares:pieces.flatMap(e=>[...e.querySelectorAll('[data-fit-square]')].map(s=>s.getBoundingClientRect().width))};
                 }""")
                 self.assertGreaterEqual(metric['unit'], 43.5)
@@ -57,7 +58,14 @@ class ExpandedRedesignUI(unittest.TestCase):
                 self.assertAlmostEqual(metric['unit'], metric['height'], delta=1)
                 self.assertAlmostEqual(metric['board'], metric['unit']*(cols+(cols-1)/12), delta=2)
                 for square in metric['squares']:
-                    self.assertAlmostEqual(square, metric['unit']*11.5/12, delta=1.5)
+                    self.assertAlmostEqual(square, metric['squares'][0], delta=0.5)
+                    self.assertLess(square, metric['unit'])
+                for width, height in metric['sizes']:
+                    self.assertAlmostEqual(width, metric['sizes'][0][0], delta=1)
+                    self.assertAlmostEqual(height, metric['sizes'][0][1], delta=1)
+                self.assertAlmostEqual(metric['tops'][0], metric['tops'][2], delta=1)
+                if cols == 5:
+                    self.assertGreater(metric['tops'][3], metric['tops'][2])
                 self.assertLessEqual(metric['paletteScroll'], metric['paletteWidth']+1)
                 p.locator('[data-fit-piece]').first.tap()
                 p.get_by_role('button', name='Rotate selected', exact=True).tap()

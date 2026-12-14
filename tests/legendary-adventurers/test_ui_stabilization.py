@@ -48,15 +48,15 @@ class UIStabilizationTests(unittest.TestCase):
         p = self.page
         for width, height in [(375, 812), (820, 1180)]:
             p.set_viewport_size({'width': width, 'height': height})
-            self.open_scene(6, 'mirror')
-            expect(p.locator('.arrow-choice')).to_have_count(4)
+            self.open_scene(20, 'ghost-mirror')
+            expect(p.locator('.arrow-choice')).to_have_count(3)
             geometry = p.locator('.arrow-choice').evaluate_all("""buttons => buttons.map(b => {
                 const r = b.getBoundingClientRect();
                 const arrows = [...b.querySelectorAll('.arrow-card')].map(a => a.getBoundingClientRect());
                 const title = b.querySelector('.choice-card-title').getBoundingClientRect();
                 return {x:r.x, y:r.y, bottom:r.bottom, width:r.width,
                     labelInset:title.left-r.left, arrowGap:arrows[0].left-title.right,
-                    fits:arrows.length===4 && arrows.every(a=>a.left>=title.right && a.right<=r.right+1)
+                    fits:arrows.length===3 && arrows.every(a=>a.left>=title.right && a.right<=r.right+1)
                     && arrows.every((a,i)=>!i || a.left>=arrows[i-1].right-1)};
             })""")
             self.assertTrue(all(r['fits'] for r in geometry))
@@ -306,7 +306,7 @@ class UIStabilizationTests(unittest.TestCase):
         p.locator('[data-ui-action="reset"]').tap()
 
         # 4. Mirror palette: 5 equal buttons A..D,. aligned with editable grid track, no legend, .bonus-scroll 0 horiz padding
-        self.open_scene(20, 'ghost-mirror')
+        self.open_scene(39, 'crystal-reactor-followup-1')
         mirror = p.evaluate(
             """() => {
                 const tools = [...document.querySelectorAll('.bonus-palette .bonus-tool')];
@@ -652,7 +652,7 @@ class UIStabilizationTests(unittest.TestCase):
             self.assertLess(abs(idle['h'] - act['h']), 0.5, f'{target_sel} height shift')
 
         # 7. Shared selection & active-playback contract across ordinary controls + primary & semantic exceptions
-        self.open_scene(20, 'ghost-mirror')
+        self.open_scene(39, 'crystal-reactor-followup-1')
         assert_shared_contract('.bonus-tool[aria-pressed="false"]', '.bonus-tool[aria-pressed="false"]', '.bonus-tool[aria-pressed="true"]')
 
         self.open_scene(44, 'spy-entrance')

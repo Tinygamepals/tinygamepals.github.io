@@ -2,11 +2,29 @@
 'use strict';
 const E=typeof module!=='undefined'?require('./board-engine.js'):root.BoardEngine;
 const TIERS=new Set(['Explorer','Adventurer','Expert','Legendary']);
-const UNIQUE_MECHANICS=new Set(['reflection','ordering','reverse_swaps','constraint_assignment','latin_grid','set_deduction','coordinate_decode','fold_unfold','cycle_prediction']);
+const UNIQUE_MECHANICS=new Set(['reflection','arrow_reflection','ordering','reverse_swaps','constraint_assignment','latin_grid','set_deduction','coordinate_decode','fold_unfold','cycle_prediction']);
 function bounded(p){
  const d=p.data,m=p.mechanic;
  if(!d||JSON.stringify(d).length>12000)return false;
  const grid=d.grid||d.board||d.heights||d.footprint;
+ // Mirror contract: Explorer 3 arrows; Adventurer 4 arrows; Expert complete 3×3 original;
+ // Legendary two incomplete 3×3 cards, each missing 3–5 cells, every pair has a clue.
+ if(m==='arrow_reflection'){
+  const n=({Explorer:3,Adventurer:4})[p.tier],valid=a=>Array.isArray(a)&&a.length===n&&a.every(x=>'←→↑↓↖↗↘↙'.includes(x)&&typeof x==='string'&&x.length===1);
+  if(!n||!valid(d.row)||!Array.isArray(d.options)||d.options.length!==(n===3?3:4)||!d.options.every(valid)||new Set(d.options.map(a=>a.join(''))).size!==d.options.length)return false;
+  if(d.options.filter(a=>a.join('')===E.mirrorArrows(d.row).join('')).length!==1)return false;
+ }
+ if(m==='reflection'){
+  const valid=(g,partial)=>Array.isArray(g)&&g.length===3&&g.every(r=>typeof r==='string'&&r.length===3&&(partial?/^[ABCD.?]+$/:/^[ABCD.]+$/).test(r));
+  if(!['Expert','Legendary'].includes(p.tier)||!valid(d.grid,p.tier==='Legendary'))return false;
+  if(p.tier==='Expert'){if(d.mirrored!==undefined||d.grid.join('')==='.........')return false;}
+  else{
+   if(!valid(d.mirrored,true))return false;
+   const a=d.grid.join(''),b=E.mirrorCells(d.mirrored.join('').split(''));
+   const missing=s=>[...s].filter(x=>x==='?').length;
+   if([missing(a),missing(b)].some(n=>n<3||n>5)||[...a].some((x,i)=>x==='?'?b[i]==='?':b[i]!=='?'&&b[i]!==x))return false;
+  }
+ }
  // Cycle prediction difficulty uses the fundamental period and stated initial move count, not completed loops.
  // UI template: Beta and the Delivery Disaster / Catch That Robot! (board-ui.js).
  if(m==='cycle_prediction'){

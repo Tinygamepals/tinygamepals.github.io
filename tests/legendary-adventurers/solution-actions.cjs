@@ -2,6 +2,7 @@
 const E=require('../../games/legendary-adventurers/board-engine.js'),C=require('../../games/legendary-adventurers/adventure-catalog.js');
 function plan(id){const p=C.rooms.find(p=>p.id===id),s=E.solve(p).examples[0],d=p.data,out=[],paint=(tool,action)=>out.push('tool-'+tool,action);switch(p.mechanic){
 case'tile_placement':case'partition':s.cells.forEach((v,i)=>paint(v,'cell-'+i));break;
+case'arrow_reflection':out.push('arrow-'+d.options.findIndex(a=>a.join('')===s.choice));break;
 case'reflection':s.cells.forEach((v,i)=>{if(v!=='.')paint(v,'cell-'+i);});break;
 case'weighted_path':for(let i=1;i<s.path.length;i++)out.push(s.path[i][0]>s.path[i-1][0]?'right':'down');break;
 case'restricted_navigation':for(const c of s.commands)out.push(c==='F'?'forward':'left');break;

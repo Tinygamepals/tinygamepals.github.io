@@ -52,21 +52,31 @@ const records=[
     "title": "Oliver’s Mirror Mail",
     "tier": "Explorer",
     "icon": "🪞",
-    "mechanic": "reflection",
-    "instruction": "A mirror stands at the right edge of the rune card. Rebuild the image you would see in the mirror.",
+    "mechanic": "arrow_reflection",
+    "instruction": "The mirror stands to the right of the arrow card. Which row is its exact reflection?",
     "data": {
-      "grid": [
-        "AB.",
-        "..C",
-        "D.."
+      "row": [
+        "→",
+        "↑",
+        "↓"
       ],
-      "legend": {
-        "A": "star",
-        "B": "moon",
-        "C": "triangle",
-        "D": "gem",
-        ".": "empty"
-      }
+      "options": [
+        [
+          "↓",
+          "↑",
+          "←"
+        ],
+        [
+          "↓",
+          "↑",
+          "→"
+        ],
+        [
+          "←",
+          "↑",
+          "↓"
+        ]
+      ]
     }
   },
   {
@@ -1186,7 +1196,10 @@ const records=[
         "B"
       ],
       "moves": 38,
-      "offsets": [-8, 6]
+      "offsets": [
+        -8,
+        6
+      ]
     }
   },
   {
@@ -1418,6 +1431,28 @@ const records=[
       ],
       "start": 2,
       "end": 6
+    }
+  },
+  {
+    "id": "carnival-mirror",
+    "title": "The Hall of Mirrors",
+    "tier": "Expert",
+    "icon": "🪞",
+    "mechanic": "reflection",
+    "instruction": "A mirror stands at the right edge of the card. Rebuild its reflection.",
+    "data": {
+      "grid": [
+        "AB.",
+        "C.A",
+        ".DB"
+      ],
+      "legend": {
+        "A": "star",
+        "B": "moon",
+        "C": "triangle",
+        "D": "gem",
+        ".": "empty"
+      }
     }
   }
 ];

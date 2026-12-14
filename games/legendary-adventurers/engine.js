@@ -14,7 +14,7 @@
  * Keep visual/route/portal/shelter choices as direct selectable cards.
  *
  * Magic number arrangement (triangle and square only; ordinary assignments and subset sums are separate).
- * Triangle givens by tier: 4, 3 mixed corner/midpoint, all 3 midpoints, 2 corners. Square givens: 7, 6, 4 including a corner, all 4 edge midpoints. Explorer and Adventurer permit sequential single-blank line deduction; Expert squares do too. Givens locked, answer certificate required, all valid completions respecting givens accepted.
+ * Triangle givens by tier: 4, 3 mixed corner/midpoint, all 3 midpoints, 2 corners. Square givens: 7, 6, 4 including a corner, all 4 edge midpoints. Explorer and Adventurer permit sequential single-blank line deduction; Expert squares do too. Givens locked, answer certificate required, all valid completions respecting givens accepted. All magic triangles and squares use direct numeric input with clearly differentiated read-only givens; no number-piece palette.
  * Magic square
  * Left-align `.grid-board` with `max-width: 252px` and nine equal square cells (`aspect-ratio: 1 / 1`).
  * Use one standard input border per cell (no nested boxes), centered digits, and direct numeric entry.

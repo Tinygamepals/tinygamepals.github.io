@@ -467,7 +467,7 @@ test('ID 46 Homework — footprints, fragment assembly, reverse route, gears, de
 
  // Ch 6: Bell synchronization first joint beat = 14
  const bells=hw.scenes[5].puzzle;
- assert.equal(P.firstJoint(bells),14);
- assert(P.validate(bells,{version:1,prediction:'14',history:[]}));
+ assert.equal(P.firstJoint(bells),13);
+ assert(P.validate(bells,{version:1,prediction:'13',history:[]}));
  assert(!P.validate(bells,{version:1,prediction:'12',history:[]}));
 });

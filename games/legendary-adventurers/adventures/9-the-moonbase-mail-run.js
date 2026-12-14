@@ -103,7 +103,7 @@ const adventure={
    {
     "id": "launch",
     "title": "The Satellite Signal",
-    "story": "The rocket can launch only when its signals align. The explorer pulls on the recovered boot while the countdown lights blink.",
+    "story": "The rocket can launch after the satellite sends five transmissions. The explorer pulls on the recovered boot while the countdown lights blink.",
     "puzzle": {
      "type": "periodic-sync",
      "fixed": true,

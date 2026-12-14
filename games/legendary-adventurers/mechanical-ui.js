@@ -175,7 +175,7 @@ function renderNetworkPipes(p,box){
  const grid=node('div',undefined,'circuit-board pipe-grid');grid.style.gridTemplateColumns=`repeat(${w},minmax(0,1fr))`;
  const directions=['up','right','down','left'];
  rotations.forEach((r,i)=>{
-  if(blocked.has(i)){const blk=node('div','🧱','tile tile-blocked');blk.setAttribute('aria-label',`Row ${Math.floor(i/w)+1}, column ${i%w+1}: blocked`);grid.append(blk);return;}
+  if(blocked.has(i)){const blk=node('div',undefined,'tile pipe-empty');blk.dataset.pipeEmpty=String(i);blk.setAttribute('role','img');blk.setAttribute('aria-label',`Row ${Math.floor(i/w)+1}, column ${i%w+1}: empty`);grid.append(blk);return;}
   const ports=p.ports[i].map(n=>(n+r)%4),netId=trace?trace.cells[i]:'';
   const stroke=netId==='water'?'#2c86c9':netId==='syrup'?'#c97b22':netId==='mixed'?'#9b4da8':netId?['#157d60','#8052a3'][Math.max(0,p.networks.findIndex(n=>n.id===netId))%2]:'#3d5a63';
   const b=button('',()=>{if(p.ports[i].length===4)return;local().pipeUndo=[...history,[...rotations]].slice(-100);rotations[i]=(r+1)%4;local().rotations=rotations;if(!isSolved())say('');renderPlay();$('puzzleControls').querySelector(`button[data-pipe-tile="${i}"]`)?.focus({preventScroll:true});},'tile'+(netId?' pipe-'+netId:''));

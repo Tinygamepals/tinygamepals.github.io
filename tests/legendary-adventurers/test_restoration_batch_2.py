@@ -103,7 +103,8 @@ class RestorationBatch2UI(unittest.TestCase):
 
         # 4. coaster (rotation with START/FINISH badges)
         expect(p.locator('#sceneTitle')).to_have_text('The twisted roller coaster')
-        expect(p.locator('[data-pipe-tile]')).to_have_count(16)
+        expect(p.locator('[data-pipe-tile]')).to_have_count(12)
+        expect(p.locator('[data-pipe-empty]')).to_have_count(4)
         expect(p.locator('[data-pipe-endpoint^="entry-"]')).to_have_count(2)
         expect(p.locator('[data-pipe-endpoint^="exit-"]')).to_have_count(2)
         self.solve_rotation_in_ui()
@@ -308,7 +309,7 @@ class RestorationBatch2UI(unittest.TestCase):
 
         # 4. circuit (repaired 3x3 rotation with battery & lamp endpoints)
         expect(p.locator('#sceneTitle')).to_have_text('The lightning classroom')
-        expect(p.locator('[data-pipe-tile]')).to_have_count(20)
+        expect(p.locator('[data-pipe-tile]')).to_have_count(16)
         expect(p.locator('[data-pipe-endpoint^="entry-"]')).to_have_count(2)
         expect(p.locator('[data-pipe-endpoint^="exit-"]')).to_have_count(2)
         self.solve_rotation_in_ui()

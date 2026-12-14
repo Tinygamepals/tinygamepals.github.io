@@ -275,42 +275,37 @@ const adventure={
      "fixed": true,
      "width": 3,
      "height": 3,
-     "blocked": [],
+     "blocked": [
+      5,
+      6
+     ],
      "ports": [
       [
+       1,
        2
       ],
       [
-       1
-      ],
-      [
-       1,
-       2,
-       3
-      ],
-      [
-       0,
        1,
        2,
        3
       ],
       [
        1,
-       2,
        3
       ],
       [
        0,
        3
       ],
+      [
+       0,
+       2
+      ],
+      [],
+      [],
       [
        0,
        1
-      ],
-      [
-       0,
-       1,
-       3
       ],
       [
        1,
@@ -318,14 +313,14 @@ const adventure={
       ]
      ],
      "initial": [
+      3,
       1,
       2,
+      3,
       1,
       0,
+      0,
       1,
-      3,
-      2,
-      3,
       2
      ],
      "answer": [
@@ -362,7 +357,7 @@ const adventure={
        "exitLabel": "💡 Lamps"
       }
      ],
-     "prompt": "Rotate the light tiles so the battery powers both lamps. Every opening must connect, and every tile must be used.",
+     "prompt": "Rotate the light tiles so the battery powers both lamps. Every opening must connect, and every pipe tile must be used.",
      "checkLabel": "Check answer",
      "activityHints": [
       "Start with corners, edges, and the fixed input and output positions.",
@@ -371,14 +366,14 @@ const adventure={
      "networkMessages": {
       "mixed": "The two networks are connected to each other. Keep them separate.",
       "leak": "Some openings are unconnected. Match every open end.",
-      "uncovered": "Every tile must belong to a connected network."
+      "uncovered": "Every pipe tile must belong to a connected network."
      },
      "networkHint": "Check that each input reaches its correct destination."
     },
     "generator": {
      "fixed": true
     },
-    "stateVersion": 2
+    "stateVersion": 3
    },
    {
     "id": "robot-rescue-followup-2",

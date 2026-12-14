@@ -113,3 +113,11 @@ R10 is exercised by 144 deterministic finishes across eight worlds, three base d
 ## M3 Costume Shop and Dressing Room
 
 C01–C04 use `tests/costumes.test.ts` for purchases and ownership, chest reservations, victory entitlements, per-chicken placement, exact-once rewards, all passive and button effects and consumable priority. `tests/game.browser.ts` covers outfit previews, mixed pieces, an unusual original drawing, persistence, tablet and phone layouts, and an activated costume ability beside the two consumable slots. Physical-device play and broader balance remain open.
+
+## M4 core pets
+
+| Requirement | Evidence |
+| --- | --- |
+| N03–N04 Pet species, acquisition, duplicates, identity, equipment and appearance | `tests/pets.test.ts` exercises old entitlements, race and shop eggs, hatch receipts, duplicate identities, affordability, victory grants and 500 equipped pets. The M4 browser flow exercises egg purchase, tap-hatching, renaming, equipping and an existing drawing across reload. |
+| N05 / PP01 Basic Paradise | `tests/pets.test.ts` covers indoor and outdoor layout state and movement. The M4 browser flow covers area switching, touch placement, pet repositioning, an optional care activity and reload in iPad-sized viewports. Mansion construction, expanded activity scheduling, friendships, favorites, events, pet fashion and Arcade belong to later milestones. |
+| PP11 Device coverage | Chromium and WebKit emulation is used for the focused M4 test. Physical iPad play and large-collection device profiling remain pending. |

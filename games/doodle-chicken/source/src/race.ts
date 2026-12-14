@@ -7,7 +7,7 @@ import {rivalNames,selectRivals} from './rivals'
 
 export const dt=1/c.hz
 export type Platform={start:number;end:number;top:number}
-export type Pickup={id:number;x:number;y:number;kind:'coins'|'gems'|'box'}
+export type Pickup={id:number;x:number;y:number;kind:'coins'|'gems'|'box'|'egg'}
 export type Track={ground:Platform[];pickups:Pickup[];finish:number;world:WorldId;finishTop:number}
 export type Phase='countdown'|'running'|'fallen'|'finished'
 export function makeTrack(seed:number,difficulty:Difficulty,tier=0,world:WorldId=defaultWorld):Track {
@@ -60,6 +60,10 @@ export function makeRace(seed:number,difficulty:Difficulty,wins=0,loadout:readon
     track.pickups.push({id,kind:'box',x:start+(end-start)*(.25+mystery()*.5),y:top+28})
     boxRewards[id]=pool[Math.floor(mystery()*pool.length)]
   }
+  const eggRng=random(seed^0x84b02999)
+  const eggPlatform=track.ground[Math.floor(track.ground.length*(.35+eggRng()*.32))]
+  track.pickups.push({id:c.track.pickups+perks.mysteryBoxes,kind:'egg',x:(eggPlatform.start+eggPlatform.end)/2,y:eggPlatform.top+66})
+  const eggTier=eggRng()<.22?1:0
   const rivalPowerRng=random(seed^0x2f65c8ee)
   const rivalPowers:Record<number,{ready:boolean;effect:Effects}>={}
   for(const rival of racers.slice(1)) if(rivalPowerRng()<perks.rivalShieldChance) {
@@ -67,7 +71,7 @@ export function makeRace(seed:number,difficulty:Difficulty,wins=0,loadout:readon
   }
   const slots:(PowerSlot|null)[]=[0,1].map(i=>loadout[i]?{power:loadout[i]!,source:'owned'}:null)
   const costume=costumeId?costumeById(costumeId).ability:undefined
-  return {seed,difficulty,track,racers,costume,costumeReady:0,costumeActiveUntil:0,slots,boxRewards,rivalPowers,effects:createEffects(),feedback:'',feedbackUntil:0,tick:0,time:0,phase:'countdown' as Phase,paused:false,queued:false,picked:new Set<number>(),loot:money(),falls:0,rescues:0,rng}
+  return {eggTier,eggCollected:false,seed,difficulty,track,racers,costume,costumeReady:0,costumeActiveUntil:0,slots,boxRewards,rivalPowers,effects:createEffects(),feedback:'',feedbackUntil:0,tick:0,time:0,phase:'countdown' as Phase,paused:false,queued:false,picked:new Set<number>(),loot:money(),falls:0,rescues:0,rng}
 }
 export type Race=ReturnType<typeof makeRace>
 export function jump(race:Race) {
@@ -281,6 +285,12 @@ export function step(race:Race) {
       const x=Math.abs(p.x-player.x), y=Math.abs(p.y-player.y-18)
       if(p.kind==='box') {
         if(x<23&&y<25) collectBox(race,p.id)
+      } else if(p.kind==='egg') {
+        if(x<23&&y<25) {
+          race.picked.add(p.id)
+          race.eggCollected=true
+          announce(race,'Mystery egg! Finish to bring it home.')
+        }
       } else {
         const pulls=costume?.effect===p.kind
         const radius=Math.max(magnetic?perks.magnetRadius:0,pulls?costume.radius??0:0)

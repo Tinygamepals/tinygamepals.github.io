@@ -158,12 +158,8 @@ class Batch3MergersUI(unittest.TestCase):
 
         # Ch 1: Nobody at the midnight party (ghost-mirror)
         expect(p.locator('#sceneTitle')).to_have_text('Nobody at the midnight party')
-        sol = p.evaluate('BoardEngine.solve(BoardPuzzles.find(x=>x.id==="ghost-mirror")).examples[0].cells')
-        for idx, sym in enumerate(sol):
-            if sym and sym != '.':
-                p.locator(f'[data-action="tool-{sym}"]').tap()
-                p.locator(f'[data-action="cell-{idx}"]').tap()
-        p.get_by_role('button', name='Check answer', exact=True).tap()
+        p.locator('[data-action="arrow-0"]').tap()
+        p.locator('[data-ui-action="check"]').tap()
         expect(p.locator('#next')).to_be_visible()
         self.assert_no_overflow()
         p.locator('#next').tap()

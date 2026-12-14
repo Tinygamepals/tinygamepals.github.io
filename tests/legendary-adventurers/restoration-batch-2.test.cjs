@@ -111,11 +111,9 @@ test('all 64 Batch 2 authored definitions satisfy independent math, logic, memor
 
     const key=`${id}:${scene.id}`;
     if(key==='6:mirror'){
-     const expected=mirrorRow(p.mirrorRow.join(' '));
-     const matches=p.choiceCards.filter(c=>c.arrows.join(' ')===expected).map(c=>c.value);
-     assert.deepEqual(matches,p.answers);
-     assert(E.validate(p,p.answers[0]));
-     for(const opt of p.options)assert.equal(E.validate(p,opt),opt===p.answers[0]);
+     const room=C.rooms.find(r=>r.id===p.roomID),B=require('../../games/legendary-adventurers/board-engine.js');
+     assert.equal(room.mechanic,'reflection');assert.equal(room.tier,'Expert');
+     assert(B.validate(room,B.solve(room).examples[0]));
     }else if(key==='6:wheel'){
      assert.equal(p.pieces.length,3);
      assert.equal(p.spaces.length,3);

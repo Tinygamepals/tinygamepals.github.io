@@ -56,17 +56,19 @@ class RestorationBatch2UI(unittest.TestCase):
         p.set_viewport_size({'width': 375, 'height': 812})
         self.seed_adventure(6, 'carnival-run-1')
 
-        # 1. mirror (visual arrow row + vertical mirror)
+        # 1. Expert mirror reconstruction
         expect(p.locator('#sceneTitle')).to_have_text('The Hall of Mirrors')
-        expect(p.locator('.mirror-prompt .arrow-card')).to_have_count(4)
-        expect(p.locator('.mirror-line')).to_have_count(1)
-        data = p.evaluate('AdventureProgress.resolved()')
-        wrong = [o for o in data['options'] if o not in data['answers']][0]
-        p.locator(f'[data-choice-value="{wrong}"]').tap()
+        expect(p.locator('.bonus-mirror-answer .bonus-cell')).to_have_count(9)
+        p.locator('[data-ui-action="check"]').tap()
         expect(p.locator('#next')).not_to_be_visible()
         p.locator('#hint').tap()
         expect(p.locator('#hintArea p')).to_have_count(1)
-        p.locator(f'[data-choice-value="{data["answers"][0]}"]').tap()
+        sol = p.evaluate('BoardEngine.solve(AdventureProgress.resolved()).examples[0].cells')
+        for i, sym in enumerate(sol):
+            if sym != '.':
+                p.locator(f'[data-action="tool-{sym}"]').tap()
+                p.locator(f'[data-action="cell-{i}"]').tap()
+        p.locator('[data-ui-action="check"]').tap()
         expect(p.locator('#next')).to_be_visible()
         self.assert_no_overflow()
         p.locator('#next').tap()

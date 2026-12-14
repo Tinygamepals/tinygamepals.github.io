@@ -39,7 +39,7 @@ class StableRenderingUI(unittest.TestCase):
             self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
     def test_representative_families_keep_controls_and_latest_state(self):
         p=self.page
-        cases=[(20,'ghost-mirror','[data-action="tool-A"]','[data-action="cell-0"]'),(38,'dragon-trade-followup-2','[data-switch]','[data-switch]'),(22,'delivery-clues','[data-inspect]','[data-inspect]'),(43,'gingerbread-trail','[data-mirror]','[data-mirror]'),(45,'syrup-pipes','[data-pipe-tile]','[data-pipe-tile]')]
+        cases=[(39,'crystal-reactor-followup-1','[data-action="tool-A"]','[data-action="cell-0"]'),(38,'dragon-trade-followup-2','[data-switch]','[data-switch]'),(22,'delivery-clues','[data-inspect]','[data-inspect]'),(43,'gingerbread-trail','[data-mirror]','[data-mirror]'),(45,'syrup-pipes','[data-pipe-tile]','[data-pipe-tile]')]
         for aid,sid,first,second in cases:
             self.open_scene(aid,sid);shell=['#storyText','#sceneTitle','#puzzleBody','#puzzleListening','#hintArea'];self.remember(shell)
             p.locator(first).first.evaluate('n=>n.click()');p.locator(second).first.evaluate('n=>n.click()');self.same(shell)

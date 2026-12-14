@@ -1213,7 +1213,8 @@
 }
 .adventure-screen .adventure-challenge button.arrow-choice {
   flex-direction: row;
-  justify-content: space-between;
+  justify-content: flex-start;
+  gap: 12px;
   padding: 10px 12px;
 }
 .arrow-choice .arrow-row {
@@ -1903,3 +1904,10 @@
 }
 .parcel-slots--uneven { grid-template-columns: repeat(2,minmax(44px,1fr)); }
 .timetable-leg-title { margin: 8px 0 6px; font-size: calc(.96 * var(--game-rem, 1rem)); }
+
+.arrow-choice .choice-card-title { flex: 0 0 1.4em; text-align: left; }
+.mirror-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.mirror-pair-card { min-width: 0; }
+.mirror-pair .bonus-board { min-width: 0; }
+.mirror-pair .mirror-editable { border-style: dashed; }
+@container puzzle (max-width: 350px) { .mirror-pair { grid-template-columns: 1fr; } }

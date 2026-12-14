@@ -9,7 +9,7 @@ from browser_runtime import BrowserRuntime
 
 ROOT = Path(__file__).resolve().parents[2]
 PLANS=json.loads((ROOT/'tests/legendary-adventurers/solution-actions.json').read_text())
-ACTIONS = {'rune-floor':['cell-0'], 'ghost-mirror':['arrow-1'], 'carnival-mirror':['tool-A','cell-0'], 'lava-crossing':['down'], 'robot-rescue':['left'], 'carpet-clues':['pick-leaf'], 'sky-castle':['cell-0'], 'goblin-market':['trade-0'], 'dragon-scale':['plus'], 'carnival-parade':['pick-Cat'], 'color-cauldron':['tool-blue','cell-0'], 'star-chart':['cell-0'], 'clock-portal':['clock-answer-8:30'], 'frost-fold':['cell-0'], 'ghost-swap':['pick-Bat'], 'tower-network':['node-0'], 'stone-bridge':['stone-0'], 'patrol-clock':['station-B'], 'temple-blocks':['cell-0'], 'creature-gates':['creature-0'], 'dragon-trade':['trade-0'], 'crystal-reactor':['crystal-0'], 'rune-security':['cell-1'], 'map-forgery':['map-A'], 'kingdom-split':['cell-0'], 'backward-robot':['left'], 'mouse-conveyor':['station-C'], 'moon-maps':['map-A'], 'moth-garden':['node-0'], 'frozen-postal-map':['cell-5'], 'bridge-support':['cell-0'], 'garden-partition':['cell-0'], 'moon-seed-shop':['trade-0'], 'airship-platform-supports':['cube-plus'], 'airship-landing-sign':['station-B'], 'lighthouse-mirror':['tool-D','cell-0'], 'lighthouse-storage-chart':['cell-5'], 'dream-character-seats':['seat-tool-Fox','seat-0'], 'moon-boot-fold':['cell-0'], 'moon-cargo-records':['map-D'], 'moon-boot-robot':['left'], 'ice-bridge-chain':['stone-0']}
+ACTIONS = {'rune-floor':['cell-0'], 'ghost-mirror':['arrow-1'], 'carnival-mirror':['tool-A','cell-0'], 'lava-crossing':['down'], 'robot-rescue':['left'], 'carpet-clues':['pick-leaf'], 'sky-castle':['cell-0'], 'goblin-market':['trade-0'], 'dragon-scale':['plus'], 'carnival-parade':['pick-Cat'], 'color-cauldron':['tool-blue','cell-0'], 'star-chart':['cell-0'], 'clock-portal':['clock-answer-8:30'], 'frost-fold':['cell-0'], 'ghost-swap':['pick-Bat'], 'tower-network':['node-0'], 'stone-bridge':['stone-0'], 'patrol-clock':['station-B'], 'temple-blocks':['cell-0'], 'creature-gates':['creature-0'], 'dragon-trade':['trade-0'], 'crystal-reactor':['crystal-0'], 'rune-security':['cell-1'], 'map-forgery':['map-A'], 'kingdom-split':['cell-0'], 'backward-robot':['left'], 'mouse-conveyor':['station-C'], 'moon-maps':['map-A'], 'moth-garden':['node-0'], 'frozen-postal-map':['cell-5'], 'bridge-support':['cell-0'], 'garden-partition':['cell-0'], 'moon-seed-shop':['trade-0'], 'airship-platform-supports':['cell-0'], 'airship-landing-sign':['station-B'], 'lighthouse-mirror':['tool-D','cell-0'], 'lighthouse-storage-chart':['cell-5'], 'dream-character-seats':['seat-tool-Fox','seat-0'], 'moon-boot-fold':['cell-0'], 'moon-cargo-records':['map-D'], 'moon-boot-robot':['left'], 'ice-bridge-chain':['stone-0']}
 
 def settle_layout(page):
     page.evaluate('()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)))')
@@ -291,8 +291,8 @@ class BonusMobileTests(unittest.TestCase):
 
     def test_legendary_fixed_photo_and_two_repairs(self):
         p=self.page
-        self.open_scene(33,'airship-platform-supports')
-        expect(p.locator('.support-photo')).to_have_attribute('data-direction','left')
+        self.open_scene(8,'together')
+        expect(p.locator('.support-photo')).to_have_attribute('data-direction','front')
         expect(p.locator('.support-photo [data-orientation]')).to_have_count(0)
         expect(p.locator('.support-model [data-orientation="front"]')).to_have_text('Front')
         expect(p.locator('.support-model [data-orientation="right"]')).to_have_text('Right')
@@ -308,7 +308,7 @@ class BonusMobileTests(unittest.TestCase):
         expect(p.locator('.support-model:not(.support-photo)')).to_have_attribute('data-turn','3')
         expect(p.locator('[data-action="support-0"]')).to_be_visible()
         expect(p.locator('[data-action="support-1"]')).to_be_visible()
-        self.solve('airship-platform-supports')
+        self.solve('runaway-hat-blocks')
         p.locator('[data-ui-action="check"]').tap()
         expect(p.locator('#next')).to_be_visible()
 

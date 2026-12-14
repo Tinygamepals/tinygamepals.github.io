@@ -144,13 +144,13 @@ class ExpandedRedesignUI(unittest.TestCase):
         p.get_by_role('button', name='Check answer', exact=True).tap()
         expect(p.locator('#next')).to_be_visible()
 
-        # 33:airship-platform-supports 17-cube isometric footprint reconstruction
+        # 33:airship-platform-supports Explorer top-view photograph
         self.check_viewports(33, 'airship-platform-supports')
         self.solve('airship-platform-supports')
         p.locator('[data-ui-action="check"]').tap()
         expect(p.locator('#next')).to_be_visible()
 
-        # 33:tower-network-followup-2 7-station cycle diagram renders cleanly inside viewBox
+        # 33:tower-network-followup-2 3-station cycle diagram renders cleanly inside viewBox
         self.check_viewports(33, 'tower-network-followup-2')
         self.solve('airship-landing-sign')
         p.locator('[data-ui-action="check"]').tap()

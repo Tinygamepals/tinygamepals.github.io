@@ -40,7 +40,7 @@ test('seven-adventure redesign catalog contract, 30/177 totals, 46 rooms, catalo
 
   const spec = [
     { id: 42, title: 'The Garden That Grew Overnight', subtitle: 'Stop a gardening machine before it grows an entire forest.', guide: 'Detective Whiskers', rating: 'Legendary 🔥🔥', scenes: ['kingdom-split', 'kingdom-split-followup-1', 'seed-rescue-route', 'kingdom-split-followup-2'] },
-    { id: 33, title: "The Airship That Wouldn't Land", subtitle: 'Untangle the signals before two airships run out of patience.', guide: 'Mango the monkey', rating: 'Legendary 🔥🔥', scenes: ['tower-network', 'tower-network-followup-1', 'airship-platform-supports', 'tower-network-followup-2', 'airship-docking-schedule'] },
+    { id: 33, title: "The Airship That Wouldn't Land", subtitle: 'Untangle the signals before two airships run out of patience.', guide: 'Mango the monkey', rating: 'Explorer', scenes: ['tower-network', 'tower-network-followup-1', 'airship-platform-supports', 'tower-network-followup-2', 'airship-docking-schedule'] },
     { id: 39, title: 'The Lighthouse That Shone Backward', subtitle: 'Guide a lost supply ship through the fog.', guide: 'Professor Pickles', rating: 'Expert 🔥', scenes: ['crystal-reactor', 'crystal-reactor-followup-1', 'lighthouse-storage-chart', 'crystal-reactor-followup-2'] },
     { id: 17, title: 'The Library of Lost Dreams', subtitle: 'Put runaway dreams back into their own books.', guide: 'Bookmark the sleepy owl', rating: 'Expert 🔥', scenes: ['lock', 'pages', 'key', 'spell', 'ending'] },
     { id: 19, title: 'The Crooked Fountain', subtitle: 'Rescue a runaway toothbrush from a very silly fountain.', guide: 'Professor Pickles', rating: 'Explorer', scenes: ['rune-floor', 'rune-floor-followup-1', 'rune-floor-followup-2'] },
@@ -146,24 +146,18 @@ test('ID 42 Garden: partition kept, moon-seed-shop optimum 4, unique exact-20 pu
   assert(!E.validate(fit, Array(20).fill(fit.pieces[0].id)));
 });
 
-test('ID 33 Airship: 17-cube unique platform supports, 7-station cycle (31->B), unique two-leg shuttle B+E', () => {
-  // Ch 3: repair two supports from a fixed side photo, then count the entire platform.
-  const sup=room('airship-platform-supports'), d=sup.data;
-  assert.equal(d.direction,'left');
-  assert.equal(B.damagedList(d).length,2);
-  assert(B.validate(sup,{heights:d.heights,total:17}));
-  assert(!B.validate(sup,{heights:d.heights,total:6}));
-  assert(!B.validate(sup,{heights:B.initial(sup).heights,total:17}));
-
-  // Ch 4 airship-landing-sign: 7 stations A,B,C,B,D,C,B, 38 moves, -8, +6 -> B
-  const sign = room('airship-landing-sign');
-  assert.deepEqual(sign.data.cycle, ['A', 'B', 'C', 'B', 'D', 'C', 'B']);
-  assert.equal(sign.data.moves, 38);
-  assert.deepEqual(sign.data.offsets, [-8, 6]);
-  assert.equal(sign.data.cycle[(38 - 8 + 6) % 7], 'B');
-  assert.equal(B.solve(sign).examples[0].station, 'B');
-  assert(B.validate(sign, { station: 'B' }));
-  assert(!B.validate(sign, { station: 'C' }));
+test('ID 33 Airship: Explorer top photo, three-station cycle, unique two-leg shuttle B+E', () => {
+  const sup=room('airship-platform-supports');
+  assert.equal(sup.mechanic,'top_view');
+  assert.equal(sup.data.direction,'top');
+  assert(B.validate(sup,{selected:[0,1,2,3,5,7,8]}));
+  assert(!B.validate(sup,{selected:[0,1,2,3,5,7]}));
+  const sign=room('airship-landing-sign');
+  assert.deepEqual(sign.data.cycle,['A','B','C']);
+  assert.equal(sign.data.moves,7);
+  assert.equal(sign.data.offsets,undefined);
+  assert(B.validate(sign,{station:'B'}));
+  assert(!B.validate(sign,{station:'C'}));
 
   // Ch 5 airship-docking-schedule: unique B+E
   const sched = runtime(33, 'airship-docking-schedule');

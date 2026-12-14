@@ -18,18 +18,18 @@ class CatalogPolishUI(unittest.TestCase):
         expect(p.locator('#worldsIntro')).to_have_text('Four magical worlds are waiting for you! Discover secret places, solve tricky puzzles, and see what surprises await in each world.')
         expect(p.locator('#chooseScreen').get_by_text('Play on one device.', exact=False)).to_have_count(0)
         counts=p.locator('.catalog-world-count')
-        expect(counts).to_have_text(['0 of 7 adventures','1 of 8 adventures','0 of 7 adventures','0 of 8 adventures'])
+        expect(counts).to_have_text(['1 of 5 adventures','0 of 9 adventures','0 of 7 adventures','0 of 9 adventures'])
         # Completion and started status must not be confused; each world counts only earned completions.
         p.evaluate("()=>{const s=AdventureStore.fresh();for(const id of [22,27,19,9,44]){const c=AdventureCatalog.campaigns.find(c=>c.id===id),a=AdventureStore.getAdventure(s,c);a.completedScenes=c.scenes.map(s=>s.id);}AdventureProgress.replace(s)}")
         p.goto(self.base+'#map')
-        expect(counts).to_have_text(['2 of 7 adventures','1 of 8 adventures','1 of 7 adventures','1 of 8 adventures'])
+        expect(counts).to_have_text(['1 of 5 adventures','1 of 9 adventures','1 of 7 adventures','2 of 9 adventures'])
         expect(p.locator('#chooseScreen .map-note').last).to_have_text('Difficulty tiers describe the whole adventure. Hints and retries are free at every rating.')
 
     def test_completion_next_follows_displayed_world_order(self):
         p=self.page;p.goto(self.base+'#map')
         order=p.locator('.world-card').evaluate_all('ns=>ns.map(n=>Number(n.dataset.adventureId))')
-        self.assertEqual(order,[31,11,15,22,27,34,40,1,19,24,5,43,42,45,46,9,10,33,12,16,39,18,44,20,3,6,7,8,38,17])
-        cases=[(0,[0,1],2),(6,[6],7),(21,[21],22),(22,[22],23),(len(order)-1,[len(order)-1],0),(0,list(range(len(order))),None)]
+        self.assertEqual(order,[1,19,24,5,43,45,31,11,22,15,46,34,42,40,9,10,33,12,16,39,18,44,20,27,3,6,7,8,38,17])
+        cases=[(0,[0,1],2),(4,[4],5),(13,[13],14),(20,[20],21),(22,[22],23),(len(order)-1,[len(order)-1],0),(0,list(range(len(order))),None)]
         for current,done,target in cases:
             p.evaluate("""([order,current,done])=>{const s=AdventureStore.fresh();s.activeAdventure=order[current];for(const i of done){const c=AdventureCatalog.visibleCampaigns.find(c=>c.id===order[i]),a=AdventureStore.getAdventure(s,c);a.completedScenes=c.scenes.map(s=>s.id);a.currentScene=null;}AdventureProgress.replace(s)}""",[order,current,done])
             p.goto(self.base+'#adventure-'+str(order[current]))
@@ -61,8 +61,8 @@ class CatalogPolishUI(unittest.TestCase):
             expect(done.locator('.difficulty-badge')).to_have_css('color','rgb(57, 121, 92)');expect(p.locator('[data-adventure-id="3"] .difficulty-badge')).to_have_css('color','rgb(57, 115, 141)');self.assertEqual(p.locator('.world-cover').first.bounding_box()['height'],52);self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'));self.assertEqual(len(p.locator('#campaignGrid .campaign-grid').first.evaluate('n=>getComputedStyle(n).gridTemplateColumns').split()),2 if width<1001 else 4)
             worlds=p.locator('.catalog-world')
             expect(worlds).to_have_count(4)
-            self.assertEqual(worlds.evaluate_all('ns=>ns.map(n=>n.dataset.world)'),['whimsy','wonder','starwave','moonshadow'])
-            self.assertEqual(worlds.evaluate_all('ns=>ns.map(n=>n.querySelectorAll(".world-card").length)'),[7,8,7,8])
+            self.assertEqual(worlds.evaluate_all('ns=>ns.map(n=>n.dataset.world)'),['wonder','whimsy','starwave','moonshadow'])
+            self.assertEqual(worlds.evaluate_all('ns=>ns.map(n=>n.querySelectorAll(".world-card").length)'),[5,9,7,9])
             expect(p.locator('.catalog-world-art')).to_have_count(4)
             self.assertEqual(len(set(cards.evaluate_all('ns=>ns.map(n=>n.dataset.adventureId)'))),30)
             metrics=cards.evaluate_all('nodes=>nodes.map(n=>{const r=n.getBoundingClientRect(),f=n.querySelector(".world-footer").getBoundingClientRect();return {world:n.closest(".catalog-world").dataset.world,y:r.y,h:r.height,b:f.bottom,clip:n.scrollWidth>n.clientWidth+1}})')

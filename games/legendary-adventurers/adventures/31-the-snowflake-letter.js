@@ -47,7 +47,7 @@ const adventure={
    {
     "id": "frost-fold-followup-2",
     "title": "The Last Snow Express",
-    "story": "Pickles reaches the station at 9:00 AM. He must reach the Snow Factory by 9:55 AM. He needs at least five minutes to change trains at Snow Junction.",
+    "story": "Pickles rushes into Town Station. He needs to take two trains to the Snow Factory before the next snow delivery!",
     "puzzle": {
      "type": "timetable",
      "fixed": true,
@@ -55,11 +55,11 @@ const adventure={
      "deadline": 595,
      "minTransfer": 5,
      "deadlineInclusive": true,
-     "prompt": "Pickles arrives at Town Station at 9:00 AM and needs at least 5 minutes at Snow Junction. Choose one train for each leg to reach the Snow Factory by 9:55 AM.",
+     "prompt": "Choose one train from each table to help Pickles reach the Snow Factory on time.",
      "factClues": [
-      "Ready to board at Town Station: 9:00 AM.",
-      "Minimum transfer time at Snow Junction: 5 minutes.",
-      "Must reach the Snow Factory by 9:55 AM."
+      "Pickles arrives at Town Station at 9:00 AM.",
+      "He needs at least 5 minutes to change trains at Snow Junction.",
+      "He must reach the Snow Factory by 9:55 AM."
      ],
      "legs": [
       {

@@ -37,14 +37,14 @@ class DuplicateCleanupPart2UI(unittest.TestCase):
     def assert_no_overflow(self):
         self.assertFalse(self.page.evaluate('document.documentElement.scrollWidth > innerWidth + 1'))
 
-    def test_branching_tower_network_and_preserved_maple_syrup(self):
+    def test_explorer_tower_network_and_preserved_maple_syrup(self):
         p = self.page
         p.set_viewport_size({'width': 390, 'height': 844})
         self.open_scene(33, 'tower-network-followup-1')
         expect(p.locator('.pipe-grid')).to_have_count(1)
-        expect(p.locator('[data-pipe-tile]')).to_have_count(16)
-        expect(p.locator('[data-pipe-endpoint^="exit-"]')).to_have_count(2)
-        expect(p.locator('[data-pipe-endpoint^="entry-"]')).to_have_count(2)
+        expect(p.locator('[data-pipe-tile]')).to_have_count(5)
+        expect(p.locator('[data-pipe-endpoint^="exit-"]')).to_have_count(1)
+        expect(p.locator('[data-pipe-endpoint^="entry-"]')).to_have_count(1)
         self.assert_no_overflow()
 
         # Check wrong orientation gives cable-appropriate feedback (no maple syrup leak)

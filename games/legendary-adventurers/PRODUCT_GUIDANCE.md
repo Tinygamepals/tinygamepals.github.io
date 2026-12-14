@@ -23,6 +23,7 @@ Each family has one authoritative source file for its difficulty, rules, canonic
 | Fold/unfold | Infer reflected punch holes; spatial transformations. | [`board-registry.js`](board-registry.js) |
 | Partition | Divide a marked board into congruent sections; geometric reasoning. | [`board-registry.js`](board-registry.js) |
 | Domino chain | Connect matching ends to build the longest legal chain; directional planning. | [`board-registry.js`](board-registry.js) |
+| 3D block puzzles | Photograph, repair and reconstruct cube stacks; spatial visualization. | [`board-registry.js`](board-registry.js) |
 | Other reasoning boards | Ordering, routes, layering, allocation, coloring, reconstruction and deduction; logic and spatial planning. | [`board-registry.js`](board-registry.js) |
 | Tile fitting | Fit shapes into an exact cover; rotation and spatial reasoning. | [`tiling-puzzles.js`](tiling-puzzles.js) |
 | Exact-budget path | Plan a right/down route spending exactly the target; numerical reasoning. | [`variety-puzzles.js`](variety-puzzles.js) |

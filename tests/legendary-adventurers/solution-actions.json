@@ -44,11 +44,12 @@
     "pick-moon"
   ],
   "sky-castle": [
-    "cell-0",
-    "cell-2",
+    "cell-1",
+    "cell-3",
     "cell-4",
     "cell-6",
-    "cell-7"
+    "cell-7",
+    "cell-8"
   ],
   "goblin-market": [
     "trade-0",
@@ -135,10 +136,15 @@
     "station-B"
   ],
   "temple-blocks": [
-    "cube-plus",
-    "cube-plus",
-    "cube-plus",
-    "total-answer-14"
+    "cell-1",
+    "cell-3",
+    "cell-4",
+    "cell-6",
+    "cell-7",
+    "cell-8",
+    "cell-9",
+    "cell-10",
+    "cell-11"
   ],
   "creature-gates": [
     "tool-Moon",
@@ -241,18 +247,13 @@
     "stone-3"
   ],
   "pipkin-hideout": [
-    "stack-0",
-    "stack-1",
-    "cube-plus",
-    "stack-3",
+    "support-0",
     "cube-plus",
     "cube-plus",
-    "stack-5",
-    "stack-7",
-    "stack-8",
+    "support-1",
     "cube-plus",
     "cube-plus",
-    "cube-plus"
+    "total-answer-4"
   ],
   "homework-traffic": [
     "tool-red",
@@ -301,14 +302,15 @@
     "cell-10"
   ],
   "bridge-support": [
-    "support-0",
-    "cube-plus",
-    "cube-plus",
-    "cube-plus",
-    "support-1",
-    "cube-plus",
-    "cube-plus",
-    "total-answer-5"
+    "cell-1",
+    "cell-4",
+    "cell-5",
+    "cell-6",
+    "cell-7",
+    "cell-8",
+    "cell-9",
+    "cell-10",
+    "cell-11"
   ],
   "garden-partition": [
     "tool-A",
@@ -439,5 +441,21 @@
     "cell-6",
     "tool-D",
     "cell-7"
+  ],
+  "runaway-hat-blocks": [
+    "stack-0",
+    "cube-plus",
+    "stack-1",
+    "stack-3",
+    "stack-5",
+    "cube-plus",
+    "cube-plus",
+    "stack-7",
+    "cube-plus",
+    "cube-plus",
+    "stack-8",
+    "cube-plus",
+    "cube-plus",
+    "cube-plus"
   ]
 }

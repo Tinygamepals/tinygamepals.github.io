@@ -251,9 +251,9 @@ test('all 67 Batch 2 authored definitions satisfy independent math, logic, memor
      assert(!E.validate(p,M.reduce(p,st,{kind:'undo'}).lights));
      assert.deepEqual(M.reduce(p,st,{kind:'reset'}),M.initial(p));
     }else if(key==='8:together'){
-     const photo=T.photo(p);
-     assert(E.validate(p,photo));
-     assert(!E.validate(p,photo.map(v=>!v)));
+     const B=require('../../games/legendary-adventurers/board-engine'),room=C.rooms.find(r=>r.id===p.roomID);
+     assert(B.validate(room,B.solve(room).examples[0]));
+     assert(!B.validate(room,B.initial(room)));
     }else if(p.type==='performance'){
      assert.equal(p.completionLabel,'They guessed it');
      assert(/another person.*guess/.test(p.instruction));

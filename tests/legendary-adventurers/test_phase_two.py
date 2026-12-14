@@ -14,7 +14,9 @@ class PhaseTwoUI(unittest.TestCase):
     open_checkpoint=mobile.BonusMobileTests.open_checkpoint
     def check(self):self.page.get_by_role('button',name='Check answer',exact=True).click()
     def plan(self,name):
-        for action in mobile.PLANS[name]:self.page.locator('[data-action="'+action+'"]').click()
+        for action in mobile.PLANS[name]:
+            if action.startswith('total-answer-'):self.page.locator('#cubeTotal').fill(action[13:])
+            else:self.page.locator('[data-action="'+action+'"]').click()
     def test_fixed_domino_chains_hide_turn_control(self):
         p=self.page
         for aid,sid,room,count in [(11,'welcome','ice-bridge-chain',4),(34,'stone-bridge','stone-bridge',5),(27,'clock-password','clock-chain',5)]:

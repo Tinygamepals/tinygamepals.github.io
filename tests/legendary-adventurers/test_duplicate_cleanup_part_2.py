@@ -142,14 +142,14 @@ class DuplicateCleanupPart2UI(unittest.TestCase):
 
             # 34:stone-bridge-followup-1 exact budget
             self.open_scene(34, 'stone-bridge-followup-1')
-            expect(p.locator('.path-cell.path-stone')).to_have_count(16)
+            expect(p.locator('.path-cell.path-stone')).to_have_count(12)
             self.assertNotIn('🍎', p.locator('#puzzleControls').inner_text())
             self.assertNotIn('🍐', p.locator('#puzzleControls').inner_text())
             expect(p.locator('.path-points')).to_have_text('Stones used: 0 of 12')
             self.assert_no_overflow()
 
-        # Try an over-budget route: 0 -> 1(2) -> 2(4) -> 3(1) -> 7(4) -> 11(2) -> 15(0) = 13
-        for cell in [1, 2, 3, 7, 11, 15]:
+        # Try an over-budget route: 3 + 5 + 0 + 5 = 13
+        for cell in [1, 2, 3, 7, 11]:
             p.locator(f'[data-path-cell="{cell}"]').tap()
         expect(p.locator('.path-points')).to_have_text('Stones used: 13 of 12')
         p.get_by_role('button', name='Check answer', exact=True).tap()
@@ -157,7 +157,7 @@ class DuplicateCleanupPart2UI(unittest.TestCase):
         expect(p.locator('#next')).not_to_be_visible()
 
         p.get_by_role('button', name='Reset puzzle', exact=True).tap()
-        for cell in [4, 8, 12, 13, 14, 15]:
+        for cell in [1, 5, 9, 10, 11]:
             p.locator(f'[data-path-cell="{cell}"]').tap()
         expect(p.locator('.path-points')).to_have_text('Stones used: 12 of 12')
         p.get_by_role('button', name='Check answer', exact=True).tap()

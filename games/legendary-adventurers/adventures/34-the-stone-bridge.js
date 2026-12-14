@@ -36,75 +36,23 @@ const adventure={
      "type": "score-path",
      "fixed": true,
      "width": 4,
-     "height": 4,
+     "height": 3,
      "budget": 12,
      "grid": [
-      {
-       "kind": "stone",
-       "value": 0
-      },
-      {
-       "kind": "stone",
-       "value": 2
-      },
-      {
-       "kind": "stone",
-       "value": 4
-      },
-      {
-       "kind": "stone",
-       "value": 1
-      },
-      {
-       "kind": "stone",
-       "value": 3
-      },
-      {
-       "kind": "stone",
-       "value": 5
-      },
-      {
-       "kind": "stone",
-       "value": 1
-      },
-      {
-       "kind": "stone",
-       "value": 4
-      },
-      {
-       "kind": "stone",
-       "value": 1
-      },
-      {
-       "kind": "stone",
-       "value": 2
-      },
-      {
-       "kind": "stone",
-       "value": 6
-      },
-      {
-       "kind": "stone",
-       "value": 2
-      },
-      {
-       "kind": "stone",
-       "value": 4
-      },
-      {
-       "kind": "stone",
-       "value": 3
-      },
-      {
-       "kind": "stone",
-       "value": 1
-      },
-      {
-       "kind": "stone",
-       "value": 0
-      }
+      { "kind": "stone", "value": 0 },
+      { "kind": "stone", "value": 3 },
+      { "kind": "stone", "value": 5 },
+      { "kind": "stone", "value": 0 },
+      { "kind": "stone", "value": 0 },
+      { "kind": "stone", "value": 0 },
+      { "kind": "stone", "value": 2 },
+      { "kind": "stone", "value": 5 },
+      { "kind": "stone", "value": 5 },
+      { "kind": "stone", "value": 4 },
+      { "kind": "stone", "value": 5 },
+      { "kind": "stone", "value": 0 }
      ],
-     "prompt": "Move only right or down from Start to Finish. Each square you enter uses the shown stone units. Spend all 12 stone units by Finish.",
+     "prompt": "Move only right or down from Start to Finish. Each numbered square uses the shown stone units. Empty squares cost nothing. Spend all 12 stone units by Finish.",
      "activityHints": [
       "Try reaching the bottom row without spending too much too early.",
       "Compare possible route totals carefully so you hit exactly 12."

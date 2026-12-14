@@ -1017,6 +1017,9 @@
   background: #eef3f1;
   border-color: #afc2ba;
 }
+.exact-budget-board .path-cell.path-stone.path-traversed { background: #b4dfc1; }
+.exact-budget-board .path-cell.path-stone:first-child:not(.path-traversed) { background: #c9e7d5; }
+.exact-budget-board .path-cell.path-stone:last-child:not(.path-traversed) { background: #f5dfaa; }
 .path-cell.path-stone .path-icon {
   font-weight: 850;
 }

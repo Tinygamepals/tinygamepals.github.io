@@ -96,21 +96,21 @@ test('3.8 Clockwork City: switch panel 3-toggle logic, lever balance counterweig
  }
 });
 
-test('3.9 Stone Bridge: exact 12-unit budget enumerates all 20 monotonic routes with unique solution, plus 2/4 balance',()=>{
+test('3.9 Stone Bridge: exact 12-unit budget enumerates all 10 monotonic routes with unique solution, plus 2/4 balance',()=>{
  const p=runtime(34,'stone-bridge-followup-1');
  assert.equal(p.type,'score-path');
- assert.equal(p.width,4);assert.equal(p.height,4);assert.equal(p.budget,12);
+ assert.equal(p.width,4);assert.equal(p.height,3);assert.equal(p.budget,12);
  const allRoutes=[];
  (function visit(at,route){
-  if(at===15){allRoutes.push(route);return;}
+  if(at===11){allRoutes.push(route);return;}
   if(at%4<3)visit(at+1,[...route,at+1]);
-  if(at<12)visit(at+4,[...route,at+4]);
+  if(at<8)visit(at+4,[...route,at+4]);
  })(0,[0]);
- assert.equal(allRoutes.length,20);
+ assert.equal(allRoutes.length,10);
  const validRoutes=allRoutes.filter(r=>E.validate(p,r));
- assert.deepEqual(validRoutes,[[0,4,8,12,13,14,15]]);
+ assert.deepEqual(validRoutes,[[0,1,5,9,10,11]]);
  assert.equal(V.scorePath(p,validRoutes[0]).score,12);
- assert.deepEqual(V.budgetRoute(p),[0,4,8,12,13,14,15]);
+ assert.deepEqual(V.budgetRoute(p),[0,1,5,9,10,11]);
  // Illegal diagonal / backtrack / incomplete routes fail
  assert(!E.validate(p,[0,5,10,15]));
  assert(!E.validate(p,[0,4,0,4,8,12,13,14,15]));

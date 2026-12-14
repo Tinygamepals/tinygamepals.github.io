@@ -1,5 +1,11 @@
 {
   "title": "Legendary Adventurers",
-  "description": "Fresh math, codes, memory puzzles, and magical adventures. Team up, rescue friends, and collect stars across 42 interleaved adventures.",
-  "emoji": "🐉"
+  "description": "Explore magical worlds, solve clever puzzles, rescue friends and collect stars.",
+  "emoji": "🐉",
+  "tags": [
+    "solo"
+  ],
+  "version": "2026.12",
+  "status": "released",
+  "coverImage": "cover.webp"
 }

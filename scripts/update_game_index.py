@@ -1,51 +1,63 @@
-import json, os, re
+"""Build the public game shelf from mandatory game-local metadata."""
+import argparse
+import json
+import re
+from pathlib import Path
 
-GAMES_DIR = 'games'
-OUTPUT = 'games.json'
-SLUG_RE = re.compile(r'^[a-z0-9][a-z0-9-]*$')
+ROOT = Path(__file__).resolve().parents[1]
+SLUG = re.compile(r"[a-z0-9][a-z0-9-]*")
+FIELDS = ("title", "description", "emoji", "tags", "version", "status", "coverImage")
 
-games = []
-if os.path.isdir(GAMES_DIR):
-    for slug in sorted(os.listdir(GAMES_DIR)):
-        folder = os.path.join(GAMES_DIR, slug)
-        if not os.path.isdir(folder):
+
+def generate(root=ROOT):
+    games = []
+    for folder in sorted((root / "games").iterdir()):
+        if not folder.is_dir() or not (folder / "index.html").is_file():
             continue
-        if not os.path.isfile(os.path.join(folder, 'index.html')):
-            continue
-        if not SLUG_RE.match(slug):
-            print(f"Skipping invalid slug: {slug}")
-            continue
+        try:
+            if not SLUG.fullmatch(folder.name):
+                raise ValueError("invalid directory slug")
+            meta = json.loads((folder / "game.json").read_text(encoding="utf-8"))
+            if not isinstance(meta, dict):
+                raise ValueError("game.json must be an object")
+            for key in ("title", "description", "emoji", "version", "status", "coverImage"):
+                if not isinstance(meta.get(key), str) or not meta[key].strip():
+                    raise ValueError(f"{key} must be a nonempty string")
+            tags = meta.get("tags")
+            if not isinstance(tags, list) or not tags or any(
+                not isinstance(t, str) or not SLUG.fullmatch(t) or t == "all" for t in tags
+            ) or len(set(tags)) != len(tags):
+                raise ValueError("tags must be unique nonempty filter slugs (all is reserved)")
+            if meta["status"] not in ("released", "beta"):
+                raise ValueError("status must be released or beta")
+            # Match a literal extension separator; reject directory paths and traversal.
+            if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._-]*\.(?:webp|png|jpg|jpeg|avif)", meta["coverImage"]):
+                raise ValueError("coverImage must be a local image filename")
+            cover = folder / meta["coverImage"]
+            if not cover.is_file() or cover.resolve().parent != folder.resolve():
+                raise ValueError("coverImage must exist inside the game directory")
+            games.append({"slug": folder.name, **{key: meta[key] for key in FIELDS},
+                          "url": f"games/{folder.name}/"})
+        except (OSError, ValueError) as exc:
+            raise ValueError(f"{folder.name}/game.json: {exc}") from exc
+    return json.dumps(games, indent=2, ensure_ascii=False) + "\n"
 
-        title = slug.replace('-', ' ').title()
-        description = 'A browser game.'
-        emoji = '\U0001F3AE'
 
-        meta_path = os.path.join(folder, 'game.json')
-        if os.path.isfile(meta_path):
-            try:
-                with open(meta_path, 'r', encoding='utf-8') as f:
-                    meta = json.load(f)
-                if not isinstance(meta, dict):
-                    raise ValueError('metadata must be a JSON object')
-                if isinstance(meta.get('title'), str):
-                    title = meta['title']
-                if isinstance(meta.get('description'), str):
-                    description = meta['description']
-                if isinstance(meta.get('emoji'), str):
-                    emoji = meta['emoji']
-            except (ValueError, OSError, UnicodeError) as e:
-                print(f"Warning: could not read game.json for {slug}: {e}")
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="fail if catalog is stale; do not write")
+    args = parser.parse_args()
+    try:
+        output = generate()
+        path = ROOT / "games.json"
+        if args.check:
+            if path.read_text(encoding="utf-8") != output:
+                raise ValueError("games.json is stale; run python3 scripts/update_game_index.py")
+        else:
+            path.write_text(output, encoding="utf-8")
+    except (OSError, ValueError) as exc:
+        parser.exit(1, f"{exc}\n")
 
-        games.append({
-            'slug': slug,
-            'title': title,
-            'description': description,
-            'emoji': emoji,
-            'url': f'games/{slug}/'
-        })
 
-with open(OUTPUT, 'w', encoding='utf-8') as f:
-    json.dump(games, f, indent=2, ensure_ascii=False)
-    f.write('\n')
-
-print(f"Generated {OUTPUT} with {len(games)} game(s)")
+if __name__ == "__main__":
+    main()

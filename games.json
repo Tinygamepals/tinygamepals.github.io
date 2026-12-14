@@ -2,8 +2,14 @@
   {
     "slug": "doodle-chicken",
     "title": "Doodle Chicken",
-    "description": "M1 playtest. Draw your chicken and race 19 rivals on Tropical Island.",
+    "description": "Draw your own chickens, race against rivals through wild obstacle courses and collect fun rewards.",
     "emoji": "🐔",
+    "tags": [
+      "solo"
+    ],
+    "version": "2026.12",
+    "status": "beta",
+    "coverImage": "cover.webp",
     "url": "games/doodle-chicken/"
   },
   {
@@ -11,34 +17,65 @@
     "title": "Dot Battle",
     "description": "Count the dots and buzz in before your friends!",
     "emoji": "🔴",
+    "tags": [
+      "social"
+    ],
+    "version": "2026.12",
+    "status": "released",
+    "coverImage": "cover.webp",
     "url": "games/dot-battle/"
   },
   {
     "slug": "hanzi-practice",
     "title": "Chinese Character Practice",
-    "description": "Trace the stroke order, then practice writing Chinese characters and words in blank boxes.",
+    "description": "Learn stroke order and practice writing Chinese characters and words.",
     "emoji": "✏️",
+    "tags": [
+      "learning"
+    ],
+    "version": "2026.12",
+    "status": "released",
+    "coverImage": "cover.webp",
     "url": "games/hanzi-practice/"
   },
   {
     "slug": "legendary-adventurers",
     "title": "Legendary Adventurers",
-    "description": "Fresh math, codes, memory puzzles, and magical adventures. Team up, rescue friends, and collect stars across 42 interleaved adventures.",
+    "description": "Explore magical worlds, solve clever puzzles, rescue friends and collect stars.",
     "emoji": "🐉",
+    "tags": [
+      "solo"
+    ],
+    "version": "2026.12",
+    "status": "released",
+    "coverImage": "cover.webp",
     "url": "games/legendary-adventurers/"
   },
   {
     "slug": "mafia",
     "title": "Mafia · The Night Host",
-    "description": "Close your eyes. A spoken host guides secret roles, Mafia attacks, Doctor saves, and morning reveals.",
+    "description": "Discover secret roles, outsmart the Mafia and solve the mystery with friends.",
     "emoji": "🌙",
+    "tags": [
+      "social"
+    ],
+    "version": "2026.12",
+    "status": "released",
+    "coverImage": "cover.webp",
     "url": "games/mafia/"
   },
   {
     "slug": "number-detective",
     "title": "Number & Word Detective",
-    "description": "Choose numbers, Chinese pinyin, or English words up to 8 letters. Solo or multiplayer, with points and best records.",
+    "description": "Crack secret numbers, Chinese pinyin and English words. Play alone or challenge your friends.",
     "emoji": "🔎",
+    "tags": [
+      "social",
+      "solo"
+    ],
+    "version": "2026.12",
+    "status": "released",
+    "coverImage": "cover.webp",
     "url": "games/number-detective/"
   }
 ]

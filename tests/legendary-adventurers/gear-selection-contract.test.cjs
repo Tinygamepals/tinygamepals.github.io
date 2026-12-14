@@ -9,7 +9,7 @@ const gear=id=>adventure(id).scenes.find(s=>s.puzzle.type==='gear-train').puzzle
 test('approved gear difficulty examples retain integral turns and direction',()=>{
  assert.deepEqual(gear(19).gears.map(g=>g.teeth),[6,6]);
  assert.deepEqual(G.expected(gear(19)),{turns:2,direction:'counterclockwise'});
- assert.deepEqual(gear(46).gears.map(g=>g.teeth),[8,12]);
+ assert.deepEqual(gear(46).gears.map(g=>g.teeth),[6,9]);
  assert.deepEqual(G.expected(gear(46)),{turns:2,direction:'counterclockwise'});
  assert.equal(gear(15).gears.length,3);
  assert.deepEqual(G.expected(gear(15)),{turns:4,direction:'clockwise'});
@@ -25,4 +25,12 @@ test('exact-total canonical examples preserve all valid selections',()=>{
  assert.equal(battery.items.length,6);assert.equal(battery.target,40);
  assert(battery.items.every(i=>i.rows*i.cols===i.value));
  assert(E.validate(battery,['A','D','F']));
+});
+
+test('all authored gear puzzles and variants have 4–9 teeth; reject out-of-range teeth',()=>{
+ for(const a of C.visibleCampaigns)for(const s of a.scenes)for(const p of [s.puzzle,s.challenge,...s.generator?.variants||[]].filter(p=>p?.type==='gear-train')){
+  assert(p.gears.every(g=>Number.isInteger(g.teeth)&&g.teeth>=4&&g.teeth<=9),s.title);
+  assert(Number.isInteger(G.expected(p).turns));
+ }
+ for(const teeth of [3,10,40]){const p=structuredClone(gear(19));p.gears.forEach(g=>g.teeth=teeth);assert.throws(()=>G.definition(p),/Invalid gear teeth/);}
 });

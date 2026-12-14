@@ -1,9 +1,8 @@
-name: Legendary Adventurers tests
+name: CI
 on:
+  pull_request:
   push:
     branches: [main]
-    paths: ['games/legendary-adventurers/**', 'tests/legendary-adventurers/**', 'tests/ci/**', 'scripts/ci/**', 'scripts/provision_family_sync.cjs', 'scripts/initialize_family_sync.cjs', 'scripts/run_adventurers_browser.py', 'scripts/build_adventurers.mjs', '.github/workflows/adventurers-tests.yml']
-  pull_request:
   workflow_dispatch:
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -17,39 +16,48 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       reuse: ${{ steps.prior.outputs.result }}
-      unrelated: ${{ steps.scope.outputs.result }}
+      adventurers: ${{ fromJSON(steps.scope.outputs.result).adventurers }}
+      detective: ${{ fromJSON(steps.scope.outputs.result).detective }}
+      mafia: ${{ fromJSON(steps.scope.outputs.result).mafia }}
+      hanzi: ${{ fromJSON(steps.scope.outputs.result).hanzi }}
+      shelf: ${{ fromJSON(steps.scope.outputs.result).shelf }}
+      guidance: ${{ fromJSON(steps.scope.outputs.result).guidance }}
     steps:
       - uses: actions/checkout@v4
-      # Required checks must exist even for docs-only or unrelated PRs.
-      # Skip the expensive game suite only after verifying the entire changed-file list.
+        with:
+          fetch-depth: 0
       - uses: actions/github-script@v7
         id: scope
         with:
           script: |
-            if (context.eventName !== 'pull_request') return false;
+            const {classify,suites}=require(process.env.GITHUB_WORKSPACE+'/scripts/ci/repository-scope.cjs');
+            const full=()=>Object.fromEntries(suites.map(s=>[s,true]));
             try {
-              const pr = context.payload.pull_request;
-              const files = await github.paginate(github.rest.pulls.listFiles, {
-                ...context.repo, pull_number: pr.number, per_page: 100
-              });
-              if (!Number.isInteger(pr.changed_files) || files.length !== pr.changed_files || files.length >= 3000) return false;
-              const relevant = path => /^(games\/legendary-adventurers\/|tests\/legendary-adventurers\/|tests\/ci\/|scripts\/ci\/)/.test(path) ||
-                ['scripts/provision_family_sync.cjs','scripts/initialize_family_sync.cjs','scripts/run_adventurers_browser.py','scripts/build_adventurers.mjs','.github/workflows/adventurers-tests.yml'].includes(path);
-              return !files.some(f => relevant(f.filename) || (f.previous_filename && relevant(f.previous_filename)));
-            } catch (error) {
-              core.warning('Unable to verify PR scope; running full validation: ' + error.message);
-              return false;
-            }
+              if(context.eventName==='pull_request'){
+                const pr=context.payload.pull_request;
+                const files=await github.paginate(github.rest.pulls.listFiles,{...context.repo,pull_number:pr.number,per_page:100});
+                if(!Number.isInteger(pr.changed_files)||files.length!==pr.changed_files||files.length>=3000)return full();
+                return classify(files.flatMap(f=>[f.filename,f.previous_filename].filter(Boolean)));
+              }
+              if(context.eventName==='push'){
+                const before=context.payload.before;
+                if(!/^[0-9a-f]{40}$/.test(before)||/^0+$/.test(before))return full();
+                const paths=require('node:child_process').execFileSync('git',['diff','--name-only','--no-renames','-z',before,context.sha],{encoding:'utf8'}).split('\0').filter(Boolean);
+                return classify(paths);
+              }
+              return full();
+            } catch(error){core.warning('Scope unavailable: '+error.message);return full();}
       - uses: actions/github-script@v7
         id: prior
         with:
           script: |
-            const reuse = require(process.env.GITHUB_WORKSPACE + '/scripts/ci/reuse-adventurers-validation.cjs');
-            return await reuse({github, context, core});
+            const reuse=require(process.env.GITHUB_WORKSPACE+'/scripts/ci/reuse-adventurers-validation.cjs');
+            return await reuse({github,context,core});
 
   validate:
+    name: Adventurers / validate
     needs: plan
-    if: needs.plan.outputs.reuse != 'true' && needs.plan.outputs.unrelated != 'true'
+    if: needs.plan.outputs.reuse != 'true' && needs.plan.outputs.adventurers == 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -73,12 +81,11 @@ jobs:
           path: ${{ runner.temp }}/adventurers-tested-tree.json
           retention-days: 14
 
-  # Explicit job names preserve both required check contexts even when skipped.
-  # A job-level if on a matrix prevents matrix expansion and loses those contexts.
+  # Explicit game-prefixed job names keep browser results easy to identify.
   bonus-mobile-chromium:
-    name: bonus-mobile (chromium)
+    name: Adventurers / browser (chromium)
     needs: plan
-    if: needs.plan.outputs.reuse != 'true' && needs.plan.outputs.unrelated != 'true'
+    if: needs.plan.outputs.reuse != 'true' && needs.plan.outputs.adventurers == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     container:
@@ -97,9 +104,9 @@ jobs:
           GAME_BROWSER: chromium
 
   bonus-mobile-webkit:
-    name: bonus-mobile (webkit)
+    name: Adventurers / browser (webkit)
     needs: plan
-    if: needs.plan.outputs.reuse != 'true' && needs.plan.outputs.unrelated != 'true'
+    if: needs.plan.outputs.reuse != 'true' && needs.plan.outputs.adventurers == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     container:
@@ -116,3 +123,124 @@ jobs:
         run: python3 scripts/run_adventurers_browser.py
         env:
           GAME_BROWSER: webkit
+
+  detective-rules:
+    name: Detective rules
+    needs: plan
+    if: needs.plan.outputs.detective == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/number-detective/engine.test.cjs
+      - run: node --test tests/letter-detective/engine.test.cjs
+  detective-browser:
+    name: Detective (${{ matrix.engine }})
+    needs: plan
+    if: needs.plan.outputs.detective == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r tests/mafia/requirements.txt
+      - run: python -m playwright install --with-deps ${{ matrix.engine }}
+      - run: python -m unittest discover -s tests/number-detective -v
+        env:
+          GAME_BROWSER: ${{ matrix.engine }}
+      - run: python -m unittest discover -s tests/letter-detective -v
+        env:
+          GAME_BROWSER: ${{ matrix.engine }}
+
+  mafia-browser:
+    name: Mafia (${{ matrix.browser }})
+    needs: plan
+    if: needs.plan.outputs.mafia == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r tests/mafia/requirements.txt
+      - run: python -m playwright install --with-deps ${{ matrix.browser }}
+      - run: python -m unittest discover -s tests/mafia -v
+        env:
+          MAFIA_BROWSER: ${{ matrix.browser }}
+
+  game-shelf:
+    name: Shelf
+    needs: plan
+    if: needs.plan.outputs.shelf == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/update_game_index.py --check
+      - run: python3 -m unittest discover -s tests/game-shelf -p 'test_*.py'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check home.js
+      - run: python3 -m pip install playwright==1.62.0
+      - run: python3 -m playwright install --with-deps chromium
+      - run: python3 tests/game-shelf/browser.py
+
+  hanzi:
+    name: Hanzi
+    needs: plan
+    if: needs.plan.outputs.hanzi == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r tests/mafia/requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: python -m unittest discover -s tests/hanzi-practice -v
+  guidance:
+    name: Docs
+    needs: plan
+    if: needs.plan.outputs.guidance == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/check_guidance.py
+  repository-ci:
+    name: Repository CI
+    if: ${{ always() }}
+    needs: [plan, validate, bonus-mobile-chromium, bonus-mobile-webkit, detective-rules, detective-browser, mafia-browser, hanzi, game-shelf, guidance]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Require every applicable suite to succeed
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          python3 - <<'PY'
+          import os,json
+          jobs=json.loads(os.environ['RESULTS'])
+          assert jobs['plan']['result']=='success',jobs['plan']
+          scope=jobs['plan']['outputs']
+          groups={'adventurers':['validate','bonus-mobile-chromium','bonus-mobile-webkit'],'detective':['detective-rules','detective-browser'],'mafia':['mafia-browser'],'hanzi':['hanzi'],'shelf':['game-shelf'],'guidance':['guidance']}
+          for group, names in groups.items():
+              assert scope[group] in ('true','false'),(group,scope)
+              active=scope[group]=='true' and not (group=='adventurers' and scope['reuse']=='true')
+              for name in names:
+                  result=jobs[name]['result']
+                  assert result==('success' if active else 'skipped'),(name,result,active)
+          print('All applicable checks passed.')
+          PY

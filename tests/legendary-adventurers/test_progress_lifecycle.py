@@ -10,7 +10,7 @@ class ProgressLifecycleUI(unittest.TestCase):
     open_scene=mobile.BonusMobileTests.open_scene
     open_checkpoint=mobile.BonusMobileTests.open_checkpoint
     def test_refresh_and_rotation_keep_work_but_reload_and_reentry_restart(self):
-        p=self.page;self.open_scene(24,'temple-blocks')
+        p=self.page;self.open_scene(38,'dragon-hiding-clues')
         initial=p.evaluate('AdventureProgress.snapshot()')
         key=p.evaluate('AdventureStore.KEY+AdventureProfiles.effectiveKey()')
         before=p.evaluate('(k)=>localStorage.getItem(k)',key)

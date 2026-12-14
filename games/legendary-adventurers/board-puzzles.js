@@ -190,7 +190,7 @@ const records=[
     "title": "Coral’s Sky Camera",
     "icon": "🪸",
     "mechanic": "top_view",
-    "instruction": "Coral photographs the towers from directly above. Tap every square that would have a tower in the photo.",
+    "instruction": "Look at the block model from the front. Tap every square that would contain a block in the photo.",
     "data": {
       "heights": [
         [
@@ -208,7 +208,8 @@ const records=[
           1,
           0
         ]
-      ]
+      ],
+      "direction": "front"
     }
   },
   {
@@ -457,8 +458,8 @@ const records=[
     "id": "temple-blocks",
     "title": "The Missing Coral Cubes",
     "icon": "🧱",
-    "mechanic": "voxel_reconstruction",
-    "instruction": "Rebuild the damaged stack to match the builder’s plan, then choose the total number of cubes.",
+    "mechanic": "top_view",
+    "instruction": "Look at the block model from the left. Tap every square that would contain a block in the photo.",
     "data": {
       "heights": [
         [
@@ -477,11 +478,7 @@ const records=[
           3
         ]
       ],
-      "damaged": [
-        1,
-        1
-      ],
-      "remaining": 1
+      "direction": "left"
     }
   },
   {
@@ -739,37 +736,42 @@ const records=[
     "title": "Pipkin’s Secret Hideout",
     "icon": "🧩",
     "mechanic": "voxel_reconstruction",
-    "instruction": "Rebuild Pipkin’s block wall. Match the footprint, both views and the total of 12 cubes.",
+    "instruction": "Rebuild both damaged stacks to match the plan, then count the blocks you added.",
     "data": {
-      "footprint": [
+      "heights": [
         [
-          1,
-          1,
+          2,
+          2,
           0
         ],
         [
-          1,
+          3,
           0,
           1
         ],
         [
           0,
           1,
-          1
+          3
         ]
       ],
-      "front": [
-        3,
-        2,
-        4
+      "damagedColumns": [
+        {
+          "pos": [
+            0,
+            1
+          ],
+          "remaining": 1
+        },
+        {
+          "pos": [
+            2,
+            2
+          ],
+          "remaining": 1
+        }
       ],
-      "side": [
-        2,
-        3,
-        4
-      ],
-      "cubeCount": 12,
-      "maxHeight": 4
+      "countMode": "added"
     }
   },
   {
@@ -1026,8 +1028,8 @@ const records=[
     "id": "bridge-support",
     "title": "The Missing Bridge Supports",
     "icon": "🧱",
-    "mechanic": "voxel_reconstruction",
-    "instruction": "Rebuild both supports, then enter the total number of blocks you added.",
+    "mechanic": "top_view",
+    "instruction": "Look at the block model from the right. Tap every square that would contain a block in the photo.",
     "data": {
       "heights": [
         [
@@ -1046,23 +1048,7 @@ const records=[
           3
         ]
       ],
-      "damagedColumns": [
-        {
-          "pos": [
-            0,
-            1
-          ],
-          "remaining": 1
-        },
-        {
-          "pos": [
-            2,
-            2
-          ],
-          "remaining": 1
-        }
-      ],
-      "countMode": "added"
+      "direction": "right"
     }
   },
   {
@@ -1433,6 +1419,44 @@ const records=[
         "D": "gem",
         ".": "empty"
       }
+    }
+  },
+  {
+    "id": "runaway-hat-blocks",
+    "title": "The Runaway Hat",
+    "icon": "🧱",
+    "mechanic": "voxel_reconstruction",
+    "instruction": "Rebuild the wall using the footprint, front view, side view and all 14 cubes.",
+    "data": {
+      "footprint": [
+        [
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          1
+        ],
+        [
+          0,
+          1,
+          1
+        ]
+      ],
+      "front": [
+        2,
+        3,
+        4
+      ],
+      "side": [
+        2,
+        3,
+        4
+      ],
+      "cubeCount": 14,
+      "maxHeight": 4
     }
   }
 ];

@@ -377,12 +377,8 @@ class RestorationBatch2UI(unittest.TestCase):
 
         # 10. together (tower-view)
         expect(p.locator('#sceneTitle')).to_have_text('The runaway hat')
-        photo = p.evaluate('TowerPuzzles.photo(AdventureProgress.resolved())')
-        cells = p.locator('.tower-photo button')
-        for idx, on in enumerate(photo):
-            if on:
-                cells.nth(idx).tap()
-        p.get_by_role('button', name='Check answer', exact=True).tap()
+        for action in mobile.PLANS['runaway-hat-blocks']:p.locator('[data-action="'+action+'"]').tap()
+        p.get_by_role('button',name='Check answer',exact=True).tap()
         expect(p.locator('#next')).to_have_text('See your ending')
         p.locator('#next').tap()
 

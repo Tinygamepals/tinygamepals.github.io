@@ -30,11 +30,11 @@ const runtime = (id, sid, mode = 'explorer', seed = 'expanded-check') => {
   return G.puzzle(s, { seed, sceneId: `${id}:${sid}`, mode, adventure: c });
 };
 
-test('seven-adventure redesign catalog contract, 30/177 totals, 45 rooms, catalogRevision 3, and listening isolation hold', () => {
+test('seven-adventure redesign catalog contract, 30/177 totals, 46 rooms, catalogRevision 3, and listening isolation hold', () => {
   assert(C.validate());
   assert.equal(C.visibleCampaigns.length, 30);
   assert.equal(C.visibleCampaigns.reduce((n, c) => n + c.scenes.length, 0), 177);
-  assert.equal(C.rooms.length, 45);
+  assert.equal(C.rooms.length, 46);
   assert.equal(ProdConfig.catalogRevision, 3);
   assert.equal(new Set(C.visibleCampaigns.map(c => c.icon)).size, 30);
 

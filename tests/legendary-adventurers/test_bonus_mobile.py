@@ -9,7 +9,7 @@ from browser_runtime import BrowserRuntime
 
 ROOT = Path(__file__).resolve().parents[2]
 PLANS=json.loads((ROOT/'tests/legendary-adventurers/solution-actions.json').read_text())
-ACTIONS = {'rune-floor':['cell-0'], 'ghost-mirror':['arrow-1'], 'carnival-mirror':['tool-A','cell-0'], 'lava-crossing':['down'], 'robot-rescue':['left'], 'carpet-clues':['pick-leaf'], 'sky-castle':['cell-0'], 'goblin-market':['trade-0'], 'dragon-scale':['plus'], 'carnival-parade':['pick-Cat'], 'color-cauldron':['tool-blue','cell-0'], 'star-chart':['cell-0'], 'clock-portal':['clock-answer-8:30'], 'frost-fold':['cell-0'], 'ghost-swap':['pick-Bat'], 'tower-network':['node-0'], 'stone-bridge':['stone-0'], 'patrol-clock':['station-B'], 'temple-blocks':['cube-plus'], 'creature-gates':['creature-0'], 'dragon-trade':['trade-0'], 'crystal-reactor':['crystal-0'], 'rune-security':['cell-1'], 'map-forgery':['map-A'], 'kingdom-split':['cell-0'], 'backward-robot':['left'], 'mouse-conveyor':['station-C'], 'moon-maps':['map-A'], 'moth-garden':['node-0'], 'frozen-postal-map':['cell-5'], 'bridge-support':['cube-plus'], 'garden-partition':['cell-0'], 'moon-seed-shop':['trade-0'], 'airship-platform-supports':['cube-plus'], 'airship-landing-sign':['station-B'], 'lighthouse-mirror':['tool-D','cell-0'], 'lighthouse-storage-chart':['cell-5'], 'dream-character-seats':['seat-tool-Fox','seat-0'], 'moon-boot-fold':['cell-0'], 'moon-cargo-records':['map-D'], 'moon-boot-robot':['left'], 'ice-bridge-chain':['stone-0']}
+ACTIONS = {'rune-floor':['cell-0'], 'ghost-mirror':['arrow-1'], 'carnival-mirror':['tool-A','cell-0'], 'lava-crossing':['down'], 'robot-rescue':['left'], 'carpet-clues':['pick-leaf'], 'sky-castle':['cell-0'], 'goblin-market':['trade-0'], 'dragon-scale':['plus'], 'carnival-parade':['pick-Cat'], 'color-cauldron':['tool-blue','cell-0'], 'star-chart':['cell-0'], 'clock-portal':['clock-answer-8:30'], 'frost-fold':['cell-0'], 'ghost-swap':['pick-Bat'], 'tower-network':['node-0'], 'stone-bridge':['stone-0'], 'patrol-clock':['station-B'], 'temple-blocks':['cell-0'], 'creature-gates':['creature-0'], 'dragon-trade':['trade-0'], 'crystal-reactor':['crystal-0'], 'rune-security':['cell-1'], 'map-forgery':['map-A'], 'kingdom-split':['cell-0'], 'backward-robot':['left'], 'mouse-conveyor':['station-C'], 'moon-maps':['map-A'], 'moth-garden':['node-0'], 'frozen-postal-map':['cell-5'], 'bridge-support':['cell-0'], 'garden-partition':['cell-0'], 'moon-seed-shop':['trade-0'], 'airship-platform-supports':['cube-plus'], 'airship-landing-sign':['station-B'], 'lighthouse-mirror':['tool-D','cell-0'], 'lighthouse-storage-chart':['cell-5'], 'dream-character-seats':['seat-tool-Fox','seat-0'], 'moon-boot-fold':['cell-0'], 'moon-cargo-records':['map-D'], 'moon-boot-robot':['left'], 'ice-bridge-chain':['stone-0']}
 
 def settle_layout(page):
     page.evaluate('()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)))')
@@ -55,9 +55,6 @@ class BonusMobileTests(unittest.TestCase):
         else:self.page.locator(f'[data-action="{action}"]').tap()
 
     def solve(self,room):
-        if room=='temple-blocks':
-            for _ in range(3):self.page.locator('[data-action="cube-plus"]').tap()
-            self.page.locator('#cubeTotal').fill('14');return
         if room=='dragon-scale':
             self.page.locator('#featherAnswer').fill('8');return
         for action in PLANS[room]:
@@ -273,7 +270,7 @@ class BonusMobileTests(unittest.TestCase):
         nav.get_by_text('Home',exact=True).tap();expect(p.locator('#mapScreen')).to_be_visible()
 
     def test_cube_board_touch_history_hint_reload_and_count(self):
-        p=self.page;self.open_scene(24,'temple-blocks')
+        p=self.page;self.open_scene(38,'dragon-hiding-clues')
         p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
         p.locator('[data-action="cube-plus"]').tap();p.locator('[data-ui-action="undo"]').tap();p.locator('[data-action="cube-plus"]').tap();p.locator('#hint').tap();refresh_puzzle(p)
         expect(p.locator('#hintArea p')).to_have_count(1)
@@ -281,8 +278,8 @@ class BonusMobileTests(unittest.TestCase):
         for turn in [1,2,3,0]:
             p.locator('[data-action="view-right"]').tap();self.assertEqual(p.locator('.support-model').evaluate_all('es=>es.map(e=>e.dataset.turn)'),[str(turn)]*2)
         self.assertEqual(p.evaluate("localStorage.getItem('legendary-adventurers-progress-v2:profile:p1')"),before)
-        p.locator('[data-ui-action="reset"]').tap();self.solve('temple-blocks');p.locator('#cubeTotal').fill('99');p.locator('[data-ui-action="check"]').tap();expect(p.locator('#cubeTotal')).to_have_value('99')
-        p.locator('#cubeTotal').fill('14');p.locator('[data-ui-action="check"]').tap();expect(p.locator('#next')).to_be_visible();p.reload();expect(p.locator('#next')).to_be_visible()
+        p.locator('[data-ui-action="reset"]').tap();self.solve('pipkin-hideout');p.locator('#cubeTotal').fill('99');p.locator('[data-ui-action="check"]').tap();expect(p.locator('#cubeTotal')).to_have_value('99')
+        p.locator('#cubeTotal').fill('4');p.locator('[data-ui-action="check"]').tap();expect(p.locator('#next')).to_be_visible();p.reload();expect(p.locator('#next')).to_be_visible()
 
     def test_piece_preview_palette_and_physical_board(self):
         p=self.page

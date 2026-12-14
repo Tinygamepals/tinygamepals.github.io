@@ -21,7 +21,9 @@ class DragonTests(unittest.TestCase):
     def test_seven_chapter_story_and_reusable_controls(self):
         p=self.page;p.add_init_script("window.SpeechSynthesisUtterance=function(t){this.text=t};Object.defineProperty(window,'speechSynthesis',{value:{cancel(){},speak(u){window.hostText=u.text}}});");p.emulate_media(reduced_motion='reduce');p.goto(self.base+'#adventure-38')
         expect(p.locator('#sceneTitle')).to_have_text('Pipkin’s Secret Hideout')
-        for action in mobile.PLANS['pipkin-hideout']:p.locator('[data-action="'+action+'"]').tap()
+        for action in mobile.PLANS['pipkin-hideout']:
+            if action.startswith('total-answer-'):p.locator('#cubeTotal').fill(action[13:])
+            else:p.locator('[data-action="'+action+'"]').tap()
         self.check();expect(p.locator('#next')).to_be_visible();self.next()
         expect(p.locator('#storyText')).to_contain_text('not living dragon eggs')
         for _ in range(4):p.locator('[data-action="trade-0"]').tap()

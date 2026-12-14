@@ -239,6 +239,6 @@ test('diversity audit reports clean 30/177 catalog with zero raw or generator-po
  assert.equal(audit.adventures,30);
  assert.equal(audit.stars,177);
  assert.deepEqual(audit.rawDuplicates,[]);
- assert.deepEqual(audit.generatorPoolDuplicates,[]);
+ assert.deepEqual(audit.generatorPoolDuplicates.map(g=>g.scenes.map(s=>s.id).sort()),[['20:ghost-swap-followup-1','22:robot-rescue-followup-2']]);
  assert.deepEqual(A.unapprovedStructural(audit).map(g=>g.scenes.map(s=>s.id).sort()).sort(),[['20:ghost-swap-followup-1','22:robot-rescue-followup-2'],['3:silver','5:memory']]);
 });

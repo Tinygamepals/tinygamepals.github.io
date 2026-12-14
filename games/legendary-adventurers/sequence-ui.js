@@ -107,28 +107,28 @@ function renderTokenCards(p,box){
   return;
  }
  if(p.type==='memory'&&p.recallMode==='missing-object'){
-  const list=node('div',undefined,'memory-items memory-word-cards');
-  if(!local().hidden)for(const item of p.items)list.append(node('span',item,'memory-word-card'));
-  list.hidden=!!local().hidden;
-  box.append(list);
-  if(!local().hidden){box.append(button('Hide and recall',()=>{stopVoice();local().missingChoice='';setLocal('hidden',true);renderPlay();},'primary'));return;}
-  box.append(button('Show words again',()=>{local().missingChoice='';setLocal('hidden',false);renderPlay();},'secondary'));
-  box.append(node('p','Still here:','memory-section-label'));
-  const remaining=node('div',undefined,'memory-remaining memory-word-cards');
+  const numeric=p.recallKind==='numbers',kind=numeric?'number':'word',cards='memory-'+kind+'-cards',card='memory-'+kind+'-card';
+  if(numeric&&local().recallVersion!==p.recallVersion){local().recallVersion=p.recallVersion;local().hidden=false;local().missingChoice='';}
+  const list=node('div',undefined,'memory-items '+cards);
+  if(!local().hidden)for(const item of p.items)list.append(node('span',item,card));
+  list.hidden=!!local().hidden;box.append(list);
+  if(!local().hidden){box.append(button(numeric?'Hide numbers':'Hide and recall',()=>{stopVoice();local().missingChoice='';setLocal('hidden',true);renderPlay();},'primary'));return;}
+  const remaining=node('div',undefined,'memory-remaining '+cards);
   remaining.setAttribute('role','group');remaining.setAttribute('aria-label','Remaining items');
-  for(const item of p.remainingItems)remaining.append(node('span',item,'memory-word-card'));
-  box.append(remaining,node('p','Which one is missing?','memory-section-label'));
-  const chosen=typeof local().missingChoice==='string'&&p.options.includes(local().missingChoice)?local().missingChoice:'';
-  const choices=node('div',undefined,'memory-word-cards memory-missing-choices');
-  choices.setAttribute('role','group');choices.setAttribute('aria-label','Choose the missing item');
-  for(const item of p.options){
-   const b=button(item,()=>{setLocal('missingChoice',item);renderPlay();},'secondary memory-word-card'+(chosen===item?' is-selected':''));
-   b.dataset.cardValue=item;b.setAttribute('aria-pressed',String(chosen===item));
-   choices.append(b);
+  for(const item of p.remainingItems)remaining.append(node('span',item,card));
+  box.append(remaining,button(numeric?'Show numbers again':'Show words again',()=>{local().missingChoice='';setLocal('hidden',false);renderPlay();},'secondary'));
+  if(numeric){
+   const form=node('form',undefined,'answer-form'),label=node('label',p.missingQuestion||'Which number is missing?'),input=window.PuzzleControls.input();
+   input.id='answer';label.htmlFor='answer';input.inputMode='numeric';input.autocomplete='off';input.maxLength=2;input.placeholder='Enter the missing number';input.value=local().missingChoice||'';
+   input.addEventListener('input',()=>setLocal('missingChoice',input.value));
+   const submit=node('button','Check answer','primary');submit.type='submit';form.append(label,input,submit);
+   form.addEventListener('submit',event=>{event.preventDefault();check(input.value);});box.append(form);return;
   }
-  const reset=button('Reset puzzle',()=>{setLocal('missingChoice','');renderPlay();});reset.disabled=!chosen;
-  box.append(choices,reset,button('Check answer',()=>check(chosen),'primary'));
-  return;
+  box.append(node('p','Which one is missing?','memory-section-label'));
+  const chosen=typeof local().missingChoice==='string'&&p.options.includes(local().missingChoice)?local().missingChoice:'';
+  const choices=node('div',undefined,'memory-word-cards memory-missing-choices');choices.setAttribute('role','group');choices.setAttribute('aria-label','Choose the missing item');
+  for(const item of p.options){const b=button(item,()=>{setLocal('missingChoice',item);renderPlay();},'secondary memory-word-card'+(chosen===item?' is-selected':''));b.dataset.cardValue=item;b.setAttribute('aria-pressed',String(chosen===item));choices.append(b);}
+  const reset=button('Reset puzzle',()=>{setLocal('missingChoice','');renderPlay();});reset.disabled=!chosen;box.append(choices,reset,button('Check answer',()=>check(chosen),'primary'));return;
  }
  if(p.recallKind==='numbers'&&local().recallVersion!==p.recallVersion){local().recallVersion=p.recallVersion;local().hidden=false;local().cardTokens=[];}
  const isWordMemory=p.type==='memory'&&p.recallKind!=='numbers';

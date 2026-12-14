@@ -36,45 +36,114 @@ const adventure={
    {
     "id": "packing",
     "title": "The sled checklist",
-    "story": "Pip loads five sled supplies, then checks the pile after a snowy bump. One supply fell off!",
+    "story": "Pip loads three supplies onto the sled. Remember their order so he can check his packing list.",
     "puzzle": {
      "type": "memory",
      "fixed": true,
-     "recallMode": "missing-object",
-     "prompt": "Study the five sled supplies. Hide them, then look at the four left behind and choose which supply is missing.",
+     "recallMode": "forward",
+     "prompt": "Remember these three supplies. Hide them, then tap them in the same order.",
      "items": [
       "Hat",
       "Fish",
-      "Rope",
-      "Bell",
-      "Map"
-     ],
-     "remainingItems": [
-      "Bell",
-      "Hat",
-      "Map",
-      "Fish"
-     ],
-     "options": [
-      "Bell",
-      "Fish",
-      "Hat",
-      "Map",
       "Rope"
      ],
      "answer": [
+      "Hat",
+      "Fish",
+      "Rope"
+     ],
+     "options": [
+      "Hat",
+      "Fish",
       "Rope"
      ],
      "activityHints": [
-      "Match each of the four supplies still on the sled back to the five you studied.",
-      "Check the five supplies one by one to spot the single missing item."
+      "Picture the supplies together in a silly story.",
+      "Say the three supplies in order before hiding them."
      ]
     },
-    "after": "You spot the missing rope and pack the sled snugly.",
+    "after": "Pip checks the supplies and packs the sled snugly.",
     "generator": {
-     "fixed": true
+     "fixed": true,
+     "variants": [
+      {
+       "type": "memory",
+       "fixed": true,
+       "recallMode": "forward",
+       "prompt": "Remember these three supplies. Hide them, then tap them in the same order.",
+       "items": [
+        "Map",
+        "Bell",
+        "Hat"
+       ],
+       "answer": [
+        "Map",
+        "Bell",
+        "Hat"
+       ],
+       "options": [
+        "Map",
+        "Bell",
+        "Hat"
+       ],
+       "activityHints": [
+        "Picture the supplies together in a silly story.",
+        "Say the three supplies in order before hiding them."
+       ]
+      },
+      {
+       "type": "memory",
+       "fixed": true,
+       "recallMode": "forward",
+       "prompt": "Remember these three supplies. Hide them, then tap them in the same order.",
+       "items": [
+        "Rope",
+        "Map",
+        "Fish"
+       ],
+       "answer": [
+        "Rope",
+        "Map",
+        "Fish"
+       ],
+       "options": [
+        "Rope",
+        "Map",
+        "Fish"
+       ],
+       "activityHints": [
+        "Picture the supplies together in a silly story.",
+        "Say the three supplies in order before hiding them."
+       ]
+      },
+      {
+       "type": "memory",
+       "fixed": true,
+       "recallMode": "forward",
+       "prompt": "Remember these three supplies. Hide them, then tap them in the same order.",
+       "items": [
+        "Bell",
+        "Fish",
+        "Rope"
+       ],
+       "answer": [
+        "Bell",
+        "Fish",
+        "Rope"
+       ],
+       "options": [
+        "Bell",
+        "Fish",
+        "Rope"
+       ],
+       "activityHints": [
+        "Picture the supplies together in a silly story.",
+        "Say the three supplies in order before hiding them."
+       ]
+      }
+     ]
     },
-    "stateVersion": 2
+    "stateVersion": 3
    },
    {
     "id": "cocoa",

@@ -227,13 +227,13 @@ test('ID 20 Ghost Party — all 8 chapters (Act I + Act II) validate uniquely ac
   assert(ch6.s.instruction.includes('original seating order'));
   assert(ch6.s.hints.length>=2);
 
-  // Ch 7: ghost-swap-followup-1 (6 distinct 2-digit numbers 10..49, stable across reload, puppet story preserved)
+  // Ch 7: ghost-swap-followup-1 (four distinct numbers, stable across reload, puppet story preserved)
   const ch7a=gen(20,'ghost-swap-followup-1','gp-7',mode);
   const ch7b=gen(20,'ghost-swap-followup-1','gp-7',mode);
   assert.equal(ch7a.p.type,'memory');
-  assert.equal(ch7a.p.items.length,6);
-  assert.equal(new Set(ch7a.p.items).size,6);
-  assert.equal(ch7a.p.items.filter(n=>Number(n)<10).length,2);assert.equal(ch7a.p.items.filter(n=>Number(n)>=10&&Number(n)<=49).length,4);
+  assert.equal(ch7a.p.items.length,4);
+  assert.equal(new Set(ch7a.p.items).size,4);
+  assert.equal(ch7a.p.items.filter(n=>Number(n)<10).length,3);assert.equal(ch7a.p.items.filter(n=>Number(n)>=10&&Number(n)<=49).length,1);
   assert.deepEqual(ch7a.p.items,ch7b.p.items);
   assert(ch7a.s.story.includes('puppet'));
   assert(E.validate(ch7a.p,ch7a.p.items));

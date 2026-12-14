@@ -19,9 +19,22 @@ class DeductionUI(unittest.TestCase):
                 if ident==27 and i==0:continue
                 p.locator('[data-assignment-piece="'+piece+'"]').tap();p.locator('[data-space="'+str(i)+'"]').tap()
             mobile.refresh_puzzle(p);self.check();expect(p.locator('#next')).to_be_visible();self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
-    def test_backward_and_position_associated_recall(self):
-        p=self.page;data=self.open_scene(17,'pages');expect(p.locator('[data-memory-page]')).to_have_count(8);p.get_by_role('button',name='Hide and recall',exact=True).tap()
-        for i,value in enumerate(data['items']):p.locator('[data-page-number="'+value+'"]').tap();p.locator('[data-memory-page="'+str(i)+'"]').tap()
-        mobile.refresh_puzzle(p);p.get_by_role('button',name='Show numbers again',exact=True).tap();p.get_by_role('button',name='Hide and recall',exact=True).tap();expect(p.locator('[data-memory-page]').first).to_contain_text('?')
-        for i,value in enumerate(data['items']):p.locator('[data-page-number="'+value+'"]').tap();p.locator('[data-memory-page="'+str(i)+'"]').tap()
+    def test_backward_and_missing_number_recall(self):
+        p=self.page
+        data=self.open_scene(27,'carnival-parade-followup-2')
+        p.get_by_role('button',name='Hide and recall',exact=True).tap()
+        for value in data['answer']:
+            p.locator('.sequence-pad [data-card-value="'+value+'"]').tap()
+        self.check();expect(p.locator('#next')).to_be_visible()
+        data=self.open_scene(17,'pages')
+        expect(p.locator('.memory-items .memory-number-card')).to_have_count(5)
+        p.get_by_role('button',name='Hide numbers',exact=True).tap()
+        expect(p.locator('.memory-remaining .memory-number-card')).to_have_count(4)
+        p.locator('#answer').fill(data['answer'][0])
+        mobile.refresh_puzzle(p)
+        expect(p.locator('#answer')).to_have_value(data['answer'][0])
+        p.get_by_role('button',name='Show numbers again',exact=True).tap()
+        p.get_by_role('button',name='Hide numbers',exact=True).tap()
+        expect(p.locator('#answer')).to_have_value('')
+        p.locator('#answer').fill(data['answer'][0])
         self.check();expect(p.locator('#next')).to_be_visible()

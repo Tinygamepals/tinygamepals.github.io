@@ -325,22 +325,18 @@ const adventure={
     "after": "The props return to their places, revealing the missing cake plate. Wisp blushes. “I only tasted a tiny bit of the cake. Well… maybe three tiny bits.”\n\nEveryone laughs, and Oliver invites Wisp to perform one final chair trick.",
     "puzzle": {
      "type": "memory",
-     "prompt": "Study the six ticket numbers in order. Hide them, then recall them in the same order.",
+     "prompt": "Remember these four numbers in order. Hide them, then tap them in the same order.",
      "items": [
-      "12",
+      "3",
+      "7",
       "24",
-      "31",
-      "38",
-      "42",
-      "47"
+      "9"
      ],
      "answer": [
-      "12",
+      "3",
+      "7",
       "24",
-      "31",
-      "38",
-      "42",
-      "47"
+      "9"
      ]
     },
     "generator": {
@@ -354,13 +350,13 @@ const adventure={
       "kind": "number-recall",
       "story": "Wisp wants to put the props back in order before the puppet show begins.\n\nEach prop has a numbered ticket.\n\nThe tickets will disappear when the magical curtain closes.",
       "level": {
-       "count": 6,
-       "min": 10,
+       "count": 4,
+       "min": 1,
        "max": 49,
-       "single": 2,
-       "double": 4
+       "single": 3,
+       "double": 1
       },
-      "recallRevision": "composition-v3"
+      "recallRevision": "composition-v4"
      },
      "variation": null
     },

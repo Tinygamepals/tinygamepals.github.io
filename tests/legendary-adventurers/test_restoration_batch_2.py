@@ -168,7 +168,7 @@ class RestorationBatch2UI(unittest.TestCase):
         # 1. memory (5 words) + read-aloud privacy + shared word-card styling
         expect(p.locator('#sceneTitle')).to_have_text('The missing Diamond of Destiny')
         data = p.evaluate('AdventureProgress.resolved()')
-        expect(p.locator('.memory-items .memory-word-card')).to_have_count(6)
+        expect(p.locator('.memory-items .memory-word-card')).to_have_count(5)
         p.get_by_role('button', name='Hide and recall', exact=True).tap()
         p.locator('#readAloud').tap()
         spoken = p.evaluate('window.lastSpoken || ""')

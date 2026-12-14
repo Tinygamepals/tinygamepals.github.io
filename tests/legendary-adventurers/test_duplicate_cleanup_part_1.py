@@ -37,33 +37,29 @@ class DuplicateCleanupPart1UI(unittest.TestCase):
     def assert_no_overflow(self):
         self.assertFalse(self.page.evaluate('document.documentElement.scrollWidth > innerWidth + 1'))
 
-    def test_missing_object_memory_privacy(self):
+    def test_missing_number_memory_privacy(self):
         p = self.page
         for width, height in [(375, 812), (390, 844)]:
             p.set_viewport_size({'width': width, 'height': height})
-
-            # 11:packing missing-object memory
-            self.open_scene(11, 'packing')
-            expect(p.locator('.memory-items .memory-word-card')).to_have_count(5)
-            p.get_by_role('button', name='Hide and recall', exact=True).tap()
+            self.open_scene(17, 'pages')
+            data = p.evaluate('AdventureProgress.resolved()')
+            expect(p.locator('.memory-items .memory-number-card')).to_have_count(5)
+            p.get_by_role('button', name='Hide numbers', exact=True).tap()
             expect(p.locator('.memory-items')).to_be_hidden()
             expect(p.locator('.memory-items span')).to_have_count(0)
-            expect(p.locator('.memory-remaining .memory-word-card')).to_have_count(4)
-            expect(p.locator('.memory-missing-choices .memory-word-card')).to_have_count(5)
+            expect(p.locator('.memory-remaining .memory-number-card')).to_have_count(4)
+            expect(p.locator('.memory-missing-choices')).to_have_count(0)
             p.locator('#readAloud').tap()
             spoken = p.evaluate('window.lastSpoken || ""')
-            self.assertNotIn('Rope', spoken.split('Which one is missing?')[0])
-            p.locator('#readAloud').tap()
-            p.locator('.memory-missing-choices [data-card-value="Fish"]').tap()
-            expect(p.locator('.memory-missing-choices [data-card-value="Fish"]')).to_have_attribute('aria-pressed', 'true')
-            p.get_by_role('button', name='Show words again', exact=True).tap()
-            expect(p.locator('.memory-items .memory-word-card')).to_have_count(5)
-            p.get_by_role('button', name='Hide and recall', exact=True).tap()
-            expect(p.locator('.memory-missing-choices [aria-pressed="true"]')).to_have_count(0)
-            p.locator('.memory-missing-choices [data-card-value="Fish"]').tap()
+            self.assertNotIn(', '.join(data['items']), spoken)
+            p.locator('#answer').fill(data['remainingItems'][0])
             p.get_by_role('button', name='Check answer', exact=True).tap()
             expect(p.locator('#next')).not_to_be_visible()
-            p.locator('.memory-missing-choices [data-card-value="Rope"]').tap()
+            p.get_by_role('button', name='Show numbers again', exact=True).tap()
+            expect(p.locator('.memory-items .memory-number-card')).to_have_count(5)
+            p.get_by_role('button', name='Hide numbers', exact=True).tap()
+            expect(p.locator('#answer')).to_have_value('')
+            p.locator('#answer').fill(data['answer'][0])
             p.get_by_role('button', name='Check answer', exact=True).tap()
             expect(p.locator('#next')).to_be_visible()
             self.assert_no_overflow()

@@ -1212,12 +1212,22 @@
   min-width: 0;
 }
 .adventure-screen .adventure-challenge button.arrow-choice {
+  /* Keep the label and arrows together at the left edge at every width. */
   flex-direction: row;
-  justify-content: space-between;
+  justify-content: flex-start;
+  gap: 12px;
+  text-align: left;
   padding: 10px 12px;
+}
+.arrow-choice .choice-card-title {
+  flex: 0 0 1.4em;
+  text-align: left;
 }
 .arrow-choice .arrow-row {
   min-width: 0;
+  flex: 0 1 auto;
+  justify-content: flex-start;
+  margin: 0;
 }
 .arrow-choice .arrow-card {
   min-width: 0;

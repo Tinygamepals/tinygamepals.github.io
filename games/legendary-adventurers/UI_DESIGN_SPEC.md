@@ -153,3 +153,5 @@ Developer preview: open `reference/ui-preview.html` locally (excluded from produ
 - Cycle prediction uses Beta and the Delivery Disaster — Catch That Robot! as the canonical shared `board-ui.js` template: one complete directed loop, Start label, identical appearance for repeated station labels, one choice per distinct station, standard selection and explicit Check. No calculated remainder, automatic counting or answer leakage. See PRODUCT_GUIDANCE.md for difficulty.
 
 - Arrow-row reflection choices use The Cursed Carnival — The Hall of Mirrors as the canonical template (`choice-ui.js`, `styles/activities.css`). Keep the reference row and vertical mirror, and render each labeled answer on its own full-width row at every viewport size. Preserve arrow order, readable symbols, accessible labels and existing answer checking. Never apply the generic two-column illustrated-choice layout to arrow sequences.
+
+- Arrow-reflection options keep their letter and first arrow together at the left edge, with a fixed label column and 12px gap. Extra width remains empty on the right; never distribute the label and arrows across the row.

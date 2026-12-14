@@ -648,8 +648,19 @@ class UIStabilizationTests(unittest.TestCase):
             self.assertEqual(act['bg'], 'rgb(213, 235, 223)', f'{target_sel} bg')
             self.assertEqual(act['border'], 'rgb(21, 107, 93)', f'{target_sel} border')
             self.assertEqual(act['color'], 'rgb(40, 91, 61)', f'{target_sel} color')
+            self.assertTrue(p.locator(target_sel).first.evaluate("n=>['none','normal'].includes(getComputedStyle(n,'::after').content)||getComputedStyle(n,'::after').display==='none'"), f'{target_sel} generated selection tick')
             self.assertLess(abs(idle['w'] - act['w']), 0.5, f'{target_sel} width shift')
             self.assertLess(abs(idle['h'] - act['h']), 0.5, f'{target_sel} height shift')
+
+        # Fixed fraction slots use the same green selection without a generated tick.
+        self.open_scene(18, 'fraction')
+        slots = p.locator('.fraction-slot')
+        expect(slots.first).to_be_visible()
+        for index in [0, 1, 2]:
+            slots.nth(index).tap()
+            expect(slots.nth(index)).to_have_attribute('aria-pressed', 'true')
+            self.assertTrue(slots.evaluate_all("nodes=>nodes.every(n=>['none','normal'].includes(getComputedStyle(n,'::after').content)||getComputedStyle(n,'::after').display==='none')"))
+            self.assertEqual(measure_rect_and_style('.fraction-slot[aria-pressed="true"]')['bg'], 'rgb(213, 235, 223)')
 
         # 7. Shared selection & active-playback contract across ordinary controls + primary & semantic exceptions
         self.open_scene(39, 'crystal-reactor-followup-1')

@@ -9,6 +9,12 @@
  * Mirror rows: Oliver’s Mirror Mail (`board-ui.js`) is canonical. Label and arrows left-aligned, one option per row. Grid reflection: The Reflected Signal is canonical; Expert has one editable 3×3 image; Legendary has two editable 3×3 cards, fixed clues shaded and missing cells dashed with question marks distinct from empty dots. Share one palette and explicit Check, Undo and Reset.
  * Arrow-reflection options keep their letter and first arrow together at the left edge, with a fixed label column and 12px gap. Extra width remains empty on the right.
  *
+ * Analog clock setting (clock)
+ * Canonical UI: The Town Where Time Went Crazy — Set the Clock (clock-portal, board-ui.js).
+ * Read a starting analog time and move forward using the available 15-, 30- and 60-minute controls. The only current instance is Explorer (07:00, 90 minutes); no additional tier contract has been approved.
+ * Face, numerals, hands and visible hub share one SVG coordinate system. Use a single center for both absolute path origins and the hub. Hour hand shorter/thicker, minute hand longer/thinner. Hour angle advances continuously with minutes; both hands wrap at 12. No independent CSS transforms or line endpoint positioning.
+ * Preserve elapsed-minute summary, existing answer validation, Undo/Reset, explicit Check and all earned credit. Test rendered geometry, not just authored attributes, in both browser engines and multiple viewport sizes.
+ *
  * Cycle prediction
  * Cycle prediction (`cycle_prediction`) difficulty follows `board-registry.js`: Explorer 3 positions and 5–9 moves, Adventurer 5 and 10–19, Expert 5 and 25–39, Legendary 7 and 35–59. The count is the stated initial move count; no separate complete-cycle requirement. Explorer and Adventurer predict directly, Expert uses one signed offset, Legendary combines forward and backward offsets. Repeated station labels are allowed; show the smallest complete repeating sequence and start at move zero. Preserve a single correct station and shared UI.
  * Cycle prediction uses Beta and the Delivery Disaster — Catch That Robot! as the canonical shared `board-ui.js` template: one complete directed loop, Start label, identical appearance for repeated station labels, one choice per distinct station, standard selection and explicit Check. No calculated remainder, automatic counting or answer leakage. Difficulty specified above.

@@ -18,6 +18,7 @@ Each family has one authoritative source file for its difficulty, rules, canonic
 | Family | Purpose | Authoritative source |
 | --- | --- | --- |
 | Mirror reflection | Reflect arrows or reconstruct mirrored grids; spatial symmetry. | [`board-registry.js`](board-registry.js) |
+| Analog clock setting | Advance an analog clock by a duration; time sense and elapsed-time reasoning. | [`board-registry.js`](board-registry.js) |
 | Cycle prediction | Predict a repeating route with forward/backward movement; periodic reasoning. | [`board-registry.js`](board-registry.js) |
 | Fold/unfold | Infer reflected punch holes; spatial transformations. | [`board-registry.js`](board-registry.js) |
 | Partition | Divide a marked board into congruent sections; geometric reasoning. | [`board-registry.js`](board-registry.js) |

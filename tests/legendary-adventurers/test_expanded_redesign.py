@@ -34,6 +34,36 @@ class ExpandedRedesignUI(unittest.TestCase):
             self.assert_no_overflow()
         p.set_viewport_size({'width': 390, 'height': 844})
 
+    def test_tile_fit_shared_compact_scale_and_rotation(self):
+        p = self.page
+        for aid, sid, cols in [(19, 'rune-floor', 3), (42, 'kingdom-split-followup-2', 5)]:
+            for vw, vh in [(320, 700), (390, 844), (820, 1180), (1180, 820)]:
+                p.set_viewport_size({'width': vw, 'height': vh})
+                self.open_scene(aid, sid)
+                mobile.settle_layout(p)
+                self.assert_no_overflow()
+                metric = p.evaluate("""() => {
+                    const board=document.querySelector('.consistent-fit .fit-board');
+                    const cell=board.querySelector('.fit-cell').getBoundingClientRect();
+                    const palette=document.querySelector('.consistent-fit .fit-palette');
+                    const pieces=[...palette.querySelectorAll('[data-fit-piece]')];
+                    return {unit:cell.width,height:cell.height,board:board.getBoundingClientRect().width,
+                        paletteWidth:palette.clientWidth,paletteScroll:palette.scrollWidth,
+                        sizes:pieces.map(e=>[e.getBoundingClientRect().width,e.getBoundingClientRect().height]),
+                        squares:pieces.flatMap(e=>[...e.querySelectorAll('[data-fit-square]')].map(s=>s.getBoundingClientRect().width))};
+                }""")
+                self.assertGreaterEqual(metric['unit'], 43.5)
+                self.assertLessEqual(metric['unit'], 56.5)
+                self.assertAlmostEqual(metric['unit'], metric['height'], delta=1)
+                self.assertAlmostEqual(metric['board'], metric['unit']*(cols+(cols-1)/12), delta=2)
+                for square in metric['squares']:
+                    self.assertAlmostEqual(square, metric['unit']*11.5/12, delta=1.5)
+                self.assertLessEqual(metric['paletteScroll'], metric['paletteWidth']+1)
+                p.locator('[data-fit-piece]').first.tap()
+                p.get_by_role('button', name='Rotate selected', exact=True).tap()
+                self.assertEqual(metric['sizes'], p.locator('[data-fit-piece]').evaluate_all(
+                    'es=>es.map(e=>[e.getBoundingClientRect().width,e.getBoundingClientRect().height])'))
+
     def test_garden_and_airship_new_and_parameterized_chapters(self):
         p = self.page
         p.set_viewport_size({'width': 390, 'height': 844})

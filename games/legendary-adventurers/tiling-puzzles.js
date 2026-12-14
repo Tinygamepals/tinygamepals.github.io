@@ -18,8 +18,7 @@ function validate(p,cells){
 // Expert 4×4: four tetrominoes, at least three rotationally distinct shapes.
 // Legendary 5×4: five tetrominoes, at least four rotationally distinct shapes.
 // All pieces must fit exactly; rotation is allowed, flipping is not. Accept every valid cover.
-// UI template: The Lantern Towers / The landing-pad seal (shared tile-fit renderer in variety-ui.js).
-// Keep palette and board at one square scale, with counters, Rotate, Erase, Undo, Reset and explicit Check.
+// Shared tile-fit UI sizing and canonical example: UI_DESIGN_SPEC.md.
 // Partition is a separate mechanic and is not governed by this contract.
 const levels=[
  {width:3,height:2,sizes:[1,2,3],minShapes:3,fallback:[2,5,4,1,0,3]},

@@ -95,13 +95,14 @@ class Phase4UICorrectionsTests(unittest.TestCase):
             fit = p.evaluate('()=>{const r=document.querySelector("[data-fit-square]"),b=document.querySelector(".fit-board"),c=document.querySelector("[data-fit-cell]"),u=r.getScreenCTM().a;return{source:(Number(r.getAttribute("width"))+Number(r.getAttribute("stroke-width")))*u,target:c.getBoundingClientRect().width,pitch:13*u,boardPitch:c.getBoundingClientRect().width+parseFloat(getComputedStyle(b).columnGap)};}')
             self.assertAlmostEqual(fit['source'], fit['target'], delta=0.2)
             self.assertAlmostEqual(fit['pitch'], fit['boardPitch'], delta=0.2)
-            self.assertLessEqual(p.locator('.fit-palette').evaluate('n=>n.clientHeight'), p.locator('[data-fit-piece]').first.evaluate('n=>n.offsetHeight') + 1)
+            self.assertTrue(p.locator('.fit-palette').evaluate('n=>n.scrollWidth <= n.clientWidth + 1 && getComputedStyle(n).flexWrap === "wrap"'))
             fit_cells[key] = fit['target']
 
         for tablet_key in ('tablet_portrait', 'tablet_landscape'):
             self.assertGreater(note_frames[tablet_key], note_frames['phone_portrait'])
             self.assertGreater(window_frames[tablet_key], window_frames['phone_portrait'])
-            self.assertGreater(fit_cells[tablet_key], fit_cells['phone_portrait'])
+            self.assertGreaterEqual(fit_cells[tablet_key]+0.2, fit_cells['phone_portrait'])
+            self.assertLessEqual(fit_cells[tablet_key], 56.5)
 
     def test_phase4_tablet_enlargement_and_out_of_scope_exclusions(self):
         targets = [

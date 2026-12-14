@@ -1,0 +1,20 @@
+# Repository UI design specification
+
+## Shared principles
+Simplicity is a product requirement.
+- A UI defect requires a component-family audit and shared root-cause fix, not a game/content-specific patch.
+- One interaction pattern uses one shared implementation within the applicable game and shared components. Same objects use matching card dimensions, typography, icon size, and spacing in reference and interactive views; selection must not change geometry.
+- Present each instruction, clue, or choice once. Use text when sufficient; add visuals only when they improve understanding or interaction. Compact ordered answers use one display, not unnecessary slots or simulations.
+- Shared action styling and placement: selection → answer display → Undo/Reset → Check answer. Maintain consistent board/palette alignment, stable inspection panels, and intentional spacing around movement controls.
+- Inspect actual content and representative phone/tablet layouts before publishing; preserve working UI and gameplay semantics.
+- Decorative illustrations can be simple emojis; remove misleading illustrations rather than making them unnecessarily elaborate.
+- Functional diagrams must accurately represent information needed to solve the puzzle.
+- Evaluate visual length using paragraph count, content density, and scrolling, not word count alone.
+
+## Responsive and interaction contracts
+- Primary targets: iPhone portrait (390×844; also check 320px narrow layouts), iPad portrait (820×1180), iPad landscape (1180×820), compact landscape (1024×768), and desktop when applicable. Use intrinsic/container geometry rather than separate device-specific game logic. Never disable zoom.
+- Keep actionable touch targets at least 44 CSS px where practical. Use stable selected, focus-visible, disabled and feedback states without resizing elements. Selection belongs to the object, including after placement; disabled source slots must not duplicate selected state. Use the game's shared color tokens and non-shifting outlines; do not rely on color alone.
+- Keep comparable cards equal-sized, artwork centered, and palettes wrapped rather than horizontally scrolling where feasible. Preserve physical scale for comparable diagrams unless an explicit compact miniature contract applies. Do not impose Legendary Adventurers-specific dimensions on other games.
+- Keep empty destinations visually uncluttered; retain accessible labels and stable capacity-based geometry. Preserve state, scroll, focus/caret and unrelated audio on ordinary interactions. Clear outdated incorrect feedback only when an answer changes, not on selection, hints or blocked actions.
+- Use concise natural wrapping, consistent typography, clear action hierarchy and no duplicate instructions. Evaluate vertical density and use meaningful paragraphs. Decorative art must not obscure gameplay; functional diagrams must be accurate.
+- Gate cosmetic hover effects for fine pointers; avoid layout shifts on press. Use semantic controls, accessible names, keyboard focus and reduced-motion support. See [testing and release](TESTING_AND_RELEASE.md) for verification.

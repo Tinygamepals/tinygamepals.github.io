@@ -1,0 +1,10 @@
+# Repository testing and release
+
+## PR, deployment and reporting
+- **Testing:** Create the PR directly after implementation, rely on GitHub CI and resolve failed checks. Run targeted local tests only when necessary. Preserve meaningful pure rules/content checks and representative browser coverage. Test computed geometry and behavior rather than arbitrary pixel sizes. Screenshots are optional for concrete visual issues; no exhaustive matrices or duplicate full local CI.
+- **Deployment:** Merge automatically after all required checks pass, without manual review or waiting for owner approval. Confirm successful deployment. Never bypass failed checks or branch protection.
+- **Reporting:** Provide the PR link, deployment status and a few short bullet points of significant changes. Mention outstanding issues only if any exist, including essential verification not performed. Omit CI results, command logs and detailed implementation explanations. Distinguish browser emulation from physical device testing.
+
+- For browser games, prioritize representative iPhone/iPad layouts and WebKit/Chromium coverage where applicable. Match test scope to affected behavior; preserve existing game-specific suites. Use lightweight checks for documentation-only changes when supported by CI, without bypassing required contexts.
+- Add targeted regression tests for corrections and verify actual deployment when accessible. Explicit owner release holds and game-specific playtest gates override automatic release; never bypass checks.
+- Run `python3 scripts/check_guidance.py` for documentation entry points and local Markdown links.

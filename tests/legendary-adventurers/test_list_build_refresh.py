@@ -36,7 +36,7 @@ class ListBuildRefreshUI(unittest.TestCase):
         before=p.evaluate("AdventureProgress.snapshot()")
         self.assertEqual(checks, [])
         p.get_by_role("button",name="Choose a different adventure").click()
-        p.wait_for_url("**/?build="+new+"#map")
+        p.wait_for_url(lambda url: parse_qs(urlsplit(url).query).get("build") == [new] and urlsplit(url).fragment == "map")
         expect(p.locator("#chooseScreen")).to_be_visible()
         expect(p.locator('meta[name="adventure-build"]')).to_have_attribute("content",new)
         self.assertEqual(p.evaluate("AdventureProgress.snapshot()"),before)

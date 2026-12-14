@@ -88,7 +88,8 @@ async function loadStrokes(character, signal) {
   const url = bundled.has(character)
     ? `./data/${filename}`
     : `https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0.1/${filename}`;
-  const response = await fetch(url, { signal });
+  // Computed local data URLs are revalidated; literal asset URLs are fingerprinted at build time.
+  const response = await fetch(url, { signal, ...(bundled.has(character) ? { cache: 'no-cache' } : {}) });
   if (response.status === 404) return null;
   if (!response.ok) throw new Error('Could not load stroke data');
 

@@ -16,7 +16,8 @@ function buildCard(game) {
   const fallback = card.querySelector('.card-icon');
   fallback.textContent = game.emoji || '🎮';
   image.addEventListener('error', () => { image.hidden = true; fallback.hidden = false; });
-  image.src = link.getAttribute('href') + game.coverImage;
+  // The deployment artifact provides a content fingerprint for each cover.
+  image.src = link.getAttribute('href') + game.coverImage + (game.coverVersion ? '?v=' + encodeURIComponent(game.coverVersion) : '');
   const title = card.querySelector('.card-title');
   title.textContent = game.title;
   title.id = 'game-' + game.slug;

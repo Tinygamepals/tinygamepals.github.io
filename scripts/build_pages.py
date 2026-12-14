@@ -1,0 +1,155 @@
+"""Stage the public site and fingerprint local asset references, never source files."""
+import argparse
+import hashlib
+import json
+import re
+import shutil
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import urlsplit, urlunsplit, unquote
+
+from update_game_index import generate
+
+ROOT = Path(__file__).resolve().parents[1]
+# Existing Vite output already owns its module graph and immutable filenames.
+VITE = Path("games/doodle-chicken/assets")
+STATIC_LINKS = {"stylesheet", "icon", "apple-touch-icon", "preload", "modulepreload", "manifest"}
+ATTR = re.compile(r"""(?P<key>[\w:-]+)(?P<eq>\s*=\s*)(?P<q>["'])(?P<value>.*?)(?P=q)""", re.S)
+CSS = re.compile(r"""(?P<comment>/\*[\s\S]*?\*/)|(?P<url>url\(\s*(?P<q>['"]?)(?P<value>[^'")\s]+)(?P=q)\s*\))|(?P<imp>@import\s+(?P<iq>['"])(?P<iv>[^'"]+)(?P=iq))""", re.I)
+# Current unbundled games use literal relative dynamic imports; computed paths require
+# an explicit cache policy. Vite bundles are intentionally not rewritten.
+IMPORT = re.compile(r"""(\bimport\s*\(\s*)(['"])(\.\.?/[^'"]+)\2(\s*\))""")
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()[:16]
+
+
+class HTMLAssets(HTMLParser):
+    """Rewrite only asset attributes of actual tags, preserving inline game code."""
+    def __init__(self, source, version):
+        super().__init__(convert_charrefs=False)
+        self.source = source
+        self.version = version
+        self.lines = [0]
+        self.lines.extend(m.end() for m in re.finditer("\n", source))
+        self.edits = []
+
+    def handle_starttag(self, tag, attrs):
+        values = dict(attrs)
+        keys = set()
+        if tag in {"script", "img", "audio", "video", "source", "track", "input"}:
+            keys.add("src")
+        if tag == "video":
+            keys.add("poster")
+        if tag == "link" and set((values.get("rel") or "").lower().split()) & STATIC_LINKS:
+            keys.add("href")
+        if not keys:
+            return
+        raw = self.get_starttag_text()
+        def attr(m):
+            if m["key"].lower() not in keys:
+                return m[0]
+            value = self.version(m["value"])
+            return m["key"] + m["eq"] + m["q"] + value + m["q"]
+        new = ATTR.sub(attr, raw)
+        if raw != new:
+            row, col = self.getpos()
+            start = self.lines[row - 1] + col
+            self.edits.append((start, start + len(raw), new))
+
+    def result(self):
+        self.feed(self.source)
+        self.close()
+        out = self.source
+        for start, end, new in reversed(self.edits):
+            out = out[:start] + new + out[end:]
+        return out
+
+
+class Fingerprints:
+    def __init__(self, root):
+        self.root = root.resolve()
+        self.done = {}
+        self.active = set()
+
+    def version(self, parent, url):
+        parts = urlsplit(url)
+        if not parts.path or parts.scheme or parts.netloc or url.startswith("//"):
+            return url
+        target = (self.root / unquote(parts.path.lstrip("/")) if parts.path.startswith("/")
+                  else parent.parent / unquote(parts.path)).resolve()
+        if not target.is_relative_to(self.root) or not target.is_file():
+            raise ValueError(f"Invalid local asset in {parent.relative_to(self.root)}: {url}")
+        relative = target.relative_to(self.root)
+        if relative.is_relative_to(VITE):
+            return url  # immutable build-managed filename
+        # Hash final emitted bytes, so a changed CSS import also invalidates its parent.
+        h = self.process(target)
+        query = [q for q in parts.query.split("&") if q and q.split("=", 1)[0] != "v"]
+        query.append("v=" + h)
+        return urlunsplit(("", "", parts.path, "&".join(query), parts.fragment))
+
+    def process(self, path):
+        if path in self.done:
+            return self.done[path]
+        if path in self.active:
+            raise ValueError(f"Cyclic asset references: {path}")
+        self.active.add(path)
+        data = path.read_bytes()
+        suffix = path.suffix.lower()
+        if not path.relative_to(self.root).is_relative_to(VITE):
+            version = lambda url: self.version(path, url)
+            if suffix == ".html":
+                data = HTMLAssets(data.decode("utf-8"), version).result().encode("utf-8")
+            elif suffix == ".css":
+                def css(m):
+                    if m["comment"]:
+                        return m[0]
+                    group = "value" if m["url"] else "iv"
+                    start, end = m.span(group)
+                    return m[0][:start-m.start()] + version(m[group]) + m[0][end-m.start():]
+                data = CSS.sub(css, data.decode("utf-8")).encode("utf-8")
+            elif suffix == ".js":
+                data = IMPORT.sub(lambda m: m[1] + m[2] + version(m[3]) + m[2] + m[4],
+                                  data.decode("utf-8")).encode("utf-8")
+        path.write_bytes(data)
+        self.done[path] = digest(data)
+        self.active.remove(path)
+        return self.done[path]
+
+
+def build(source, out):
+    source, out = source.resolve(), out.resolve()
+    if out == source or out.is_relative_to(source) or source.is_relative_to(out):
+        raise ValueError("Pages output must be outside the source tree")
+    if out.exists() and any(out.iterdir()):
+        raise ValueError("Pages output must be empty")
+    out.mkdir(parents=True, exist_ok=True)
+    # Public root assets and playable game directories only; never publish tests,
+    # handoff files, repository internals or the Doodle Chicken source workspace.
+    for path in source.iterdir():
+        if path.is_file() and path.suffix.lower() not in {".md", ".txt"} and not path.name.startswith("."):
+            shutil.copy2(path, out / path.name)
+    def ignore(directory, names):
+        return {name for name in names if name.startswith(".") or name in {"source", "reference", "node_modules"}
+                or name.endswith(".md")}
+    shutil.copytree(source / "games", out / "games", ignore=ignore)
+    catalog = json.loads(generate(source))
+    assets = Fingerprints(out)
+    for path in sorted(out.rglob("*")):
+        if path.is_file() and path.suffix.lower() in {".html", ".css", ".js"}:
+            assets.process(path)
+    for game in catalog:
+        cover = out / "games" / game["slug"] / game["coverImage"]
+        game["coverVersion"] = assets.process(cover)
+    (out / "games.json").write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (out / ".nojekyll").touch()
+    return assets.done
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path)
+    args = parser.parse_args()
+    print(f"Fingerprinted {len(build(ROOT, args.output))} public assets in {args.output}")

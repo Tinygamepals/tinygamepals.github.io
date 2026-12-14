@@ -378,42 +378,22 @@ const adventure={
    {
     "id": "robot-rescue-followup-2",
     "title": "The Returned Parcels",
-    "story": "Beta finds six returned parcels behind a locked shelf. “My scanner can read their tracking numbers, but its screen keeps going blank!” Help Beta remember the numbers in order to unlock the shelf.",
+    "story": "Beta finds four returned parcels behind a locked shelf. “My scanner can read their tracking numbers, but its screen keeps going blank!” Help Beta remember the numbers in order to unlock the shelf.",
     "after": "The shelf opens. Beta notices an address card with a sticky red stain.\n\n“Another clue!”",
     "puzzle": {
      "type": "memory",
-     "prompt": "Study these travel treasures, then hide them and recall their order. Type or tap the items.",
+     "prompt": "Remember these four numbers in order. Hide them, then tap them in the same order.",
      "items": [
-      "bandage",
-      "bottle",
-      "blanket",
-      "brush",
-      "badge"
+      "3",
+      "7",
+      "24",
+      "9"
      ],
      "answer": [
-      "bandage",
-      "bottle",
-      "blanket",
-      "brush",
-      "badge"
-     ],
-     "memoryBank": [
-      "bandage",
-      "bottle",
-      "blanket",
-      "brush",
-      "badge",
-      "key",
-      "moon",
-      "bell",
-      "leaf",
-      "cup",
-      "star",
-      "hat",
-      "shell",
-      "apple",
-      "frog",
-      "cake"
+      "3",
+      "7",
+      "24",
+      "9"
      ]
     },
     "generator": {
@@ -428,13 +408,13 @@ const adventure={
       "kind": "number-recall",
       "story": "Beta’s delivery scanner shows the package numbers. Remember their order so every package reaches the right stop.",
       "level": {
-       "count": 6,
+       "count": 4,
        "min": 1,
        "max": 49,
-       "mixed": true,
-       "single": 2,
-       "double": 4
-      }
+       "single": 3,
+       "double": 1
+      },
+      "recallRevision": "composition-v4"
      },
      "variation": null,
      "arithmetic": {

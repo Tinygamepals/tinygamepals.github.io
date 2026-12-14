@@ -55,49 +55,26 @@ const adventure={
    },
    {
     "id": "pages",
-    "title": "The scattered dream pages",
-    "story": "Eight dream pages float into place. Remember their numbers so Bookmark can return each page to its correct book.",
+    "title": "The Missing Dream Page",
+    "story": "Bookmark the sleepy owl finds five magical dream pages. But one is about to disappear!",
     "puzzle": {
      "type": "memory",
-     "prompt": "Look at the objects. Say them together, then hide them and recall them in order. You can look again anytime.",
+     "prompt": "Remember the five page numbers. Can you find which one is missing?",
      "items": [
-      "moon",
-      "star",
-      "key",
-      "bell",
-      "leaf",
-      "hat",
-      "boat",
-      "ring"
+      "7",
+      "24",
+      "3",
+      "18",
+      "9"
      ],
      "answer": [
-      "moon",
-      "star",
-      "key",
-      "bell",
-      "leaf",
-      "hat",
-      "boat",
-      "ring"
+      "7",
+      "24",
+      "3",
+      "18",
+      "9"
      ],
-     "memoryBank": [
-      "moon",
-      "star",
-      "key",
-      "bell",
-      "leaf",
-      "hat",
-      "boat",
-      "ring",
-      "book",
-      "cup",
-      "kite",
-      "rose",
-      "lamp",
-      "coin",
-      "frog",
-      "pear"
-     ]
+     "missingQuestion": "Which page number is missing?"
     },
     "after": "The pages settle, but one book whispers that it has forgotten the word that opens it.",
     "generator": {
@@ -110,20 +87,21 @@ const adventure={
      "solo": {
       "namespace": "17:pages",
       "kind": "number-recall",
-      "story": "Eight dream pages float into place. Remember their numbers so Bookmark can return each page to its correct book.",
+      "story": "Bookmark the sleepy owl finds five magical dream pages. But one is about to disappear!",
       "level": {
-       "count": 8,
-       "min": 10,
+       "count": 5,
+       "min": 1,
        "max": 49,
        "single": 3,
-       "double": 5
+       "double": 2
       },
-      "recallMode": "positions",
+      "recallMode": "missing-object",
       "activityHints": [
-       "Give each page position a little landmark in your mind.",
-       "Remember which numbers belong on the top row and which belong on the bottom row."
+       "Remember the page numbers before hiding them.",
+       "Compare the remaining numbers with the ones you remember."
       ],
-      "recallRevision": "composition-v3"
+      "recallRevision": "composition-v4",
+      "prompt": "Remember the five page numbers. Can you find which one is missing?"
      },
      "variation": null,
      "arithmetic": {
@@ -133,7 +111,7 @@ const adventure={
       "guide": "Bookmark the sleepy owl"
      }
     },
-    "stateVersion": 4
+    "stateVersion": 5
    },
    {
     "id": "key",

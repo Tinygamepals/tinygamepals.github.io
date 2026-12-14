@@ -18,7 +18,7 @@ const adventure={
     "after": "Whiskers nods. “Excellent memory! You’ll need it. The thief left more than one clue.” A strange mark beside the bookshelf catches your eye.",
     "puzzle": {
      "type": "memory",
-     "prompt": "Study these 6 objects. Hide them, then tap them in their original order. You may look again at any time.",
+     "prompt": "Study these 5 objects. Hide them, then tap them in their original order. You may look again at any time.",
      "activityHints": [
       "Make small groups in your mind.",
       "Link the groups together with a funny story."
@@ -29,23 +29,20 @@ const adventure={
       "glove",
       "bell",
       "feather",
-      "ribbon",
-      "map"
+      "ribbon"
      ],
      "answer": [
       "key",
       "glove",
       "bell",
       "feather",
-      "ribbon",
-      "map"
+      "ribbon"
      ],
      "options": [
       "bell",
       "feather",
       "glove",
       "key",
-      "map",
       "ribbon"
      ]
     },
@@ -54,7 +51,7 @@ const adventure={
      "variants": [
       {
        "type": "memory",
-       "prompt": "Study these 6 objects. Hide them, then tap them in their original order. You may look again at any time.",
+       "prompt": "Study these 5 objects. Hide them, then tap them in their original order. You may look again at any time.",
        "activityHints": [
         "Make small groups in your mind.",
         "Link the groups together with a funny story."
@@ -65,29 +62,26 @@ const adventure={
         "hat",
         "lantern",
         "shell",
-        "book",
-        "map"
+        "book"
        ],
        "answer": [
         "coin",
         "hat",
         "lantern",
         "shell",
-        "book",
-        "map"
+        "book"
        ],
        "options": [
         "book",
         "coin",
         "hat",
         "lantern",
-        "map",
         "shell"
        ]
       },
       {
        "type": "memory",
-       "prompt": "Study these 6 objects. Hide them, then tap them in their original order. You may look again at any time.",
+       "prompt": "Study these 5 objects. Hide them, then tap them in their original order. You may look again at any time.",
        "activityHints": [
         "Make small groups in your mind.",
         "Link the groups together with a funny story."
@@ -98,29 +92,26 @@ const adventure={
         "leaf",
         "ring",
         "spoon",
-        "clock",
-        "map"
+        "clock"
        ],
        "answer": [
         "button",
         "leaf",
         "ring",
         "spoon",
-        "clock",
-        "map"
+        "clock"
        ],
        "options": [
         "button",
         "clock",
         "leaf",
-        "map",
         "ring",
         "spoon"
        ]
       },
       {
        "type": "memory",
-       "prompt": "Study these 6 objects. Hide them, then tap them in their original order. You may look again at any time.",
+       "prompt": "Study these 5 objects. Hide them, then tap them in their original order. You may look again at any time.",
        "activityHints": [
         "Make small groups in your mind.",
         "Link the groups together with a funny story."
@@ -131,21 +122,18 @@ const adventure={
         "cup",
         "scarf",
         "rose",
-        "envelope",
-        "map"
+        "envelope"
        ],
        "answer": [
         "star",
         "cup",
         "scarf",
         "rose",
-        "envelope",
-        "map"
+        "envelope"
        ],
        "options": [
         "cup",
         "envelope",
-        "map",
         "rose",
         "scarf",
         "star"

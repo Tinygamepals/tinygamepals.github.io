@@ -24,7 +24,7 @@ class MetadataTests(unittest.TestCase):
                 catalog.generate(root)
             (folder / "cover.webp").touch()
             self.assertEqual(json.loads(catalog.generate(root))[0]["tags"], ["future-filter"])
-            for key, value in [("tags", []), ("tags", ["all"]), ("tags", ["solo", "solo"]), ("status", "unknown"), ("version", ""), ("coverImage", "../cover.webp"), ("title", "")]:
+            for key, value in [("tags", []), ("tags", ["all"]), ("tags", ["solo", "solo"]), ("status", "unknown"), ("version", ""), ("coverImage", "../cover.webp"), ("coverImage", "coverXwebp"), ("coverImage", "https://example.com/cover.webp"), ("title", "")]:
                 path.write_text(json.dumps(dict(meta, **{key: value})))
                 with self.assertRaises(ValueError, msg=key):
                     catalog.generate(root)

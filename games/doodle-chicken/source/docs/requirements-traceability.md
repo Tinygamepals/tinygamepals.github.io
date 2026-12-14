@@ -67,7 +67,7 @@ Full D07 slot purchase, duplication and deletion, R09 win scaling, R10 eight-wor
 | B06 | Eight powers P01–P06, victory grant and full-slot five-coin overflow E05, tap behavior R02 | R02 exercised; powers missing, not run, M2 |
 | N01 / V01 | Original silhouettes, all 30 transparent assets, stable names and 19 unique seeded picks, collider invariant; `tests/rivals.test.ts`, production race and contact sheet | Automated pass. Visual acceptance pending independent review |
 | V02 | `tests/game.browser.ts`, `tests/rules.test.ts`, `tests/balance.test.ts` and production screenshots | Pass for M1, Chromium and WebKit. See v2 QA report |
-| N02 / C01–C04 | Ownership sources and charges; mix/fit and persist outfits; one ability and two consumables; effect combination and expiry | M3, not run |
+| N02 / C01–C04 | Ownership sources and charges; mix/fit and persist outfits; one ability and two consumables; effect combination and expiry | M3 implemented. See C01–C04 evidence below. |
 | N03 / T01–T03 | 12 species and acquisition routes; persistent hatching/duplicates; unlimited equip and identical seeded race outcomes with pets | M4, not run |
 | N04 / T03–T04 | Parade counts, hazard visibility and independent persistent instance editing | M4, not run |
 | N05 / H01–H02 | Six home decoration categories and placement, six care interactions, no neglect or loss | M5, not run |
@@ -109,3 +109,7 @@ These cases are planned. Earlier requirements and acceptance cases remain applic
 ## M2 worlds
 
 R10 is exercised by 144 deterministic finishes across eight worlds, three base difficulties, two progression endpoints and three seeds. `tests/worlds.test.ts` checks track ownership, repeat purchase behavior, selected track and result identity. The focused browser run covers buying Candy Land, reload, themed rescue, free restart and existing Tropical Island flows on Chromium and WebKit. Full cross-world balancing and physical iPad play remain later verification.
+
+## M3 Costume Shop and Dressing Room
+
+C01–C04 use `tests/costumes.test.ts` for purchases and ownership, chest reservations, victory entitlements, per-chicken placement, exact-once rewards, all passive and button effects and consumable priority. `tests/game.browser.ts` covers outfit previews, mixed pieces, an unusual original drawing, persistence, tablet and phone layouts, and an activated costume ability beside the two consumable slots. Physical-device play and broader balance remain open.

@@ -1,10 +1,12 @@
+import {costumeById,costumeItemId,isCostume,type CostumeId,type CostumeSlot,type Transform} from './costumes'
+import {abilityDescription,costumeStoreCards,dressingControls,previewOutfit} from './costume-ui'
 import {defaultWorld,isWorld,worldIds,worlds} from './worlds'
 import {paintScenery,paintPlatform} from './scenery'
 import './style.css'
 import {colors,Studio,tools} from './studio'
 import {type Difficulty,type Money,tuning} from './config'
-import {selectedWorld,selectWorld,activeChicken,addChicken,buySlot,canAfford,deleteChicken,equip,purchase,usePower,affordable,chargeRescue,claim,finish,fresh,ProfileStore,type Profile,type Result} from './profile'
-import {activatePower,dt,jump,makeRace,rank,rescue,step,type Race} from './race'
+import {chooseCostumeAbility,equipOutfit,equippedAbility,setCostumePiece,transformPiece,selectedWorld,selectWorld,activeChicken,addChicken,buySlot,canAfford,deleteChicken,equip,purchase,usePower,affordable,chargeRescue,claim,finish,fresh,ProfileStore,type Profile,type Result} from './profile'
+import {activateCostume,activatePower,dt,jump,makeRace,rank,rescue,step,type Race} from './race'
 import {RaceView} from './render'
 import {loadRivalArt} from './rival-art'
 import {catalog,categories,powers,progressionTier,slotCap,slotPrice,type Category,type Equipment,type Power} from './catalog'
@@ -21,6 +23,7 @@ let difficulty:Difficulty='Easy', seed=0, race:Race, raceId='', sprite:HTMLCanva
 let screen=''
 let loadout:(Power|null)[]=[null,null], activating=false
 const recentPurchases=new Map<string,number>()
+let costumePreview:CostumeId='princess'
 let category:Category='Backgrounds', previewId='', shopBack:()=>void
 const makeId=()=>Array.from(crypto.getRandomValues(new Uint32Array(4)),value=>value.toString(16).padStart(8,'0')).join('')
 let resetRaceClock=()=>{}
@@ -226,7 +229,8 @@ function collection() {
   ${Array.from({length:empty},(_,i)=>`<article class="shop-item"><h2>Empty slot</h2><button class="primary" data-new="${i}">New chicken</button></article>`).join('')}
   ${profile.slots<slotCap?`<article class="shop-item"><h2>Locked slot</h2><p>${priceText(nextPrice)}</p>
     <button id="unlock-slot" ${canAfford(profile.wallet,nextPrice)?'':'disabled'}>Unlock slot</button>${canAfford(profile.wallet,nextPrice)?'':'<p>Earn more in races.</p>'}</article>`:''}
-  </div>${status}</section>`)
+  </div><button id="collection-dressing">Dressing Room</button>${status}</section>`)
+  click('collection-dressing',dressingRoom)
   root.querySelectorAll<HTMLElement>('[data-chicken]').forEach((card,index)=>{
     const chicken=chickens[index]
     card.querySelector('h2')!.textContent=chicken.drawing?.name??'Chicken'
@@ -316,7 +320,113 @@ function wireWorldCards(redraw:()=>void) {
     })
   }
 }
+function dressingRoom() {
+  const chicken=activeChicken(profile)
+  const id=chicken.id
+  swap('dressing',header()+`<section class="card wide-card"><h1>Dressing Room</h1>
+    <div class="shop-layout"><aside class="shop-preview"><canvas width="245" height="130" aria-label="Outfit preview"></canvas>
+    <p id="dressing-name"></p><button id="dressing-shop">Costume Shop</button></aside>
+    <div>${dressingControls(profile,chicken.outfit)}</div></div>${status}</section>`)
+  $('#dressing-name').textContent=name.trim()||'Chicken'
+  const art=studio.sprite()
+  const draw=()=>previewArtwork($<HTMLCanvasElement>('.shop-preview canvas'),art,chicken.equipment,chicken.outfit)
+  draw()
+  click('dressing-shop',()=>openShop(dressingRoom,'Costumes'))
+  const full=$<HTMLSelectElement>('#full-outfit')
+  const submit=$<HTMLButtonElement>('#equip-outfit')
+  const refresh=()=>{
+    const scroll=window.scrollY
+    dressingRoom()
+    window.scrollTo(0,scroll)
+  }
+  full.onchange=()=>{
+    submit.disabled=!isCostume(full.value)
+    previewArtwork($<HTMLCanvasElement>('.shop-preview canvas'),art,chicken.equipment,
+      isCostume(full.value)?previewOutfit(full.value):chicken.outfit)
+  }
+  // Do not accept edits against an outfit that is being replaced in storage.
+  const changeOutfit=(action:(p:Profile)=>boolean)=>safe(async()=>{
+    const controls=[...root.querySelectorAll<HTMLButtonElement|HTMLSelectElement|HTMLInputElement>('.wide-card button,.wide-card select,.wide-card input')]
+    controls.forEach(control=>{control.disabled=true})
+    try {await transaction(action)}
+    finally {if(screen==='dressing') refresh()}
+  })
+  submit.onclick=()=>{
+    const value=full.value
+    if(isCostume(value)) changeOutfit(p=>equipOutfit(p,id,value))
+  }
+  $<HTMLSelectElement>('#costume-ability').onchange=event=>{
+    const menu=event.target as HTMLSelectElement
+    const value=menu.value
+    safe(async()=>{
+      menu.disabled=true
+      try {
+        const saved=await transaction(p=>chooseCostumeAbility(p,id,isCostume(value)?value:undefined))
+        menu.value=equippedAbility(profile)??''
+        report(saved?'Race ability saved.':'Equip a piece of that costume first.')
+      } finally {menu.disabled=false}
+    })
+  }
+  for(const select of root.querySelectorAll<HTMLSelectElement>('[data-piece-slot]')) select.onchange=()=>{
+    const value=select.value
+    changeOutfit(p=>setCostumePiece(p,id,select.dataset.pieceSlot as CostumeSlot,isCostume(value)?value:undefined))
+  }
+  for(const input of root.querySelectorAll<HTMLInputElement>('[data-transform]')) {
+    const slot=input.dataset.slot as CostumeSlot
+    const piece=chicken.outfit?.pieces[slot]
+    if(!piece) continue
+    input.oninput=()=>{
+      piece.transform[input.dataset.transform as keyof Transform]=Number(input.value)
+      draw()
+    }
+    input.onchange=()=>{
+      const transform={...piece.transform}
+      void transaction(p=>transformPiece(p,id,slot,piece.id,transform))
+        .catch(()=>report('The adjustment could not be saved.'))
+    }
+  }
+}
+
+function costumeShop() {
+  const chicken=activeChicken(profile)
+  const design=costumeById(costumePreview)
+  swap('shop',header()+`<section class="card wide-card"><h1>Costume Shop</h1>
+    <div class="category-tabs" aria-label="Shop categories">${categories.map(key=>`<button data-category="${key}" aria-pressed="${key===category}">${key}</button>`).join('')}</div>
+    <div class="shop-layout"><aside class="shop-preview"><canvas width="245" height="130" aria-label="Costume preview"></canvas>
+    <h2>${design.name}</h2><p>${design.style} · ${design.ability.label}</p><p>${abilityDescription(costumePreview)}</p><button id="costume-dressing">Dressing Room</button></aside>
+    <div class="catalog-grid">${costumeStoreCards(profile)}</div></div><button id="shop-back">Back</button>${status}</section>`)
+  previewArtwork($<HTMLCanvasElement>('.shop-preview canvas'),studio.sprite(),chicken.equipment,previewOutfit(costumePreview))
+  click('shop-back',shopBack)
+  click('costume-dressing',dressingRoom)
+  for(const button of root.querySelectorAll<HTMLButtonElement>('[data-dressing]')) button.onclick=dressingRoom
+  for(const button of root.querySelectorAll<HTMLButtonElement>('[data-category]')) button.onclick=()=>{
+    category=button.dataset.category as Category
+    previewId=''
+    shopScreen()
+  }
+  for(const button of root.querySelectorAll<HTMLButtonElement>('[data-costume-preview]')) button.onclick=()=>{
+    const id=button.dataset.costumePreview
+    if(!isCostume(id)) return
+    const scroll=window.scrollY
+    costumePreview=id
+    costumeShop()
+    window.scrollTo(0,scroll)
+    root.querySelector<HTMLButtonElement>(`[data-costume-preview="${id}"]`)?.focus({preventScroll:true})
+  }
+  for(const button of root.querySelectorAll<HTMLButtonElement>('[data-costume-buy]')) button.onclick=()=>safe(async()=>{
+    const id=button.dataset.costumeBuy
+    if(!isCostume(id)) return
+    const result=await transaction(p=>purchase(p,costumeItemId(id),'costume/'+id))
+    const scroll=window.scrollY
+    costumePreview=id
+    report(result==='ok'?'Costume owned. Try it in the Dressing Room.':'This costume could not be purchased.')
+    costumeShop()
+    window.scrollTo(0,scroll)
+  })
+}
+
 function shopScreen() {
+  if(category==='Costumes') {costumeShop();return}
   const chicken=activeChicken(profile)
   const items=catalog.filter(item=>item.category===category)
   const selected=items.find(item=>item.id===previewId)??items[0]
@@ -327,7 +437,7 @@ function shopScreen() {
       <div class="catalog-grid">${items.map(item=>{
         const count=profile.inventory[item.id]??0
         const locked=item.power&&profile.wins<powers[item.power].wins
-        const equipped=item.category!=='Power-ups'&&chicken.equipment[item.category]===item.id
+        const equipped=item.category!=='Power-ups'&&item.category!=='Costumes'&&chicken.equipment[item.category]===item.id
         const installed=!!(count&&!item.power)
         return `<article class="shop-item"><h2>${item.name}</h2><p>${item.description}</p>
           <p>${installed?equipped?'Equipped':'Owned':priceText(item.price)}${item.power?` · ${count} owned`:''}</p>
@@ -347,7 +457,7 @@ function shopScreen() {
     return
   }
   const cosmetic:Equipment={...chicken.equipment}
-  if(selected.category!=='Power-ups'&&selected.category!=='Tracks') cosmetic[selected.category]=selected.id
+  if(selected.category!=='Power-ups'&&selected.category!=='Tracks'&&selected.category!=='Costumes') cosmetic[selected.category]=selected.id
   const canvas=$<HTMLCanvasElement>('.shop-preview canvas')
   previewArtwork(canvas,studio.sprite(),cosmetic)
   if(category==='Paints'||category==='Brushes') {
@@ -386,11 +496,13 @@ function shopScreen() {
 }
 function setup() {
   const track=selectedWorld(profile)
+  const ability=equippedAbility(profile)
   const owned=(Object.keys(powers) as Power[]).filter(power=>profile.inventory['power-'+power]>0)
   loadout=loadout.map(power=>power&&owned.includes(power)?power:null)
   if(loadout[0]&&loadout[0]===loadout[1]&&profile.inventory['power-'+loadout[0]]<2) loadout[1]=null
   swap('setup',header()+`<section class="card setup-card wide-card"><div class="eyebrow">THE STARTING LINE</div><h1>${worlds[track].name}</h1><div class="setup-art"><canvas id="track-preview" width="320" height="96" aria-hidden="true"></canvas><div id="racer-preview"></div></div>
   <p><strong id="racer-name"></strong> and 19 rivals</p><fieldset><legend>Difficulty</legend><div class="segmented">${(['Easy','Medium','Hard'] as const).map(d=>`<button data-difficulty="${d}" aria-pressed="${d===difficulty}">${d}</button>`).join('')}</div></fieldset>
+  ${ability?`<p>Costume ability · ${costumeById(ability).ability.label}</p>`:''}
   <p>Progression tier ${progressionTier(profile.wins)} · ${profile.wins} wins</p>
   <fieldset class="loadouts"><legend>Race power-ups</legend>${[0,1].map(index=>`<label>Slot ${index+1}
     <select data-loadout="${index}"><option value="">Empty</option>${owned.map(power=>
@@ -427,21 +539,23 @@ function start(restart:boolean) {
   const selected=loadout.map(power=>power&&(profile.inventory['power-'+power]??0)>0?power:null)
   if(selected[0]&&selected[1]===selected[0]&&(profile.inventory['power-'+selected[0]]??0)<2) selected[1]=null
   const world=restart?race.track.world:selectedWorld(profile)
-  race=makeRace(seed,difficulty,profile.wins,selected,world)
+  race=makeRace(seed,difficulty,profile.wins,selected,world,equippedAbility(profile))
   raceId=crypto.randomUUID?.()??Array.from(crypto.getRandomValues(new Uint32Array(4)),n=>n.toString(16).padStart(8,'0')).join('')
   notice=''
   swap('race',`<section class="race-shell"><header class="race-header"><div class="header-brand">${homeLink}<div class="brand">${emblem}</div></div><span class="track-label">${worlds[world].name}</span></header>
   <section class="arena" aria-label="Race"><div class="hud"><strong id="position">1 / 20</strong><progress id="progress" value="0" max="1" aria-label="Race progress"></progress><span id="loot">${money(race.loot)}</span><button id="pause" aria-label="Pause"><span class="pause-icon" aria-hidden="true"></span></button></div>
   <div class="race-powers" aria-label="Power-up slots"><button id="boost-0" disabled>1 · Empty</button><button id="boost-1" disabled>2 · Empty</button>
+  ${race.costume?.seconds?`<button id="costume-power" class="costume-power" disabled>${race.costume.label}</button>`:''}
   <output id="power-effects"></output></div><p id="power-feedback" role="status"></p><canvas id="track" aria-label="Race course" tabindex="0"></canvas><div id="count" aria-live="polite"></div><div id="race-hint">Tap or press Space to jump</div><div id="overlay" hidden></div></section>${status}</section>`)
   const canvas=$<HTMLCanvasElement>('#track')
   const equipment=activeChicken(profile).equipment
-  const view=new RaceView(canvas,rivalArt,equipment)
+  const view=new RaceView(canvas,rivalArt,equipment,activeChicken(profile).outfit)
   let lastSound=-Infinity
   canvas.onpointerdown=event=>{if(event.isPrimary&&event.button===0){event.preventDefault();jump(race)}}
   click('pause',togglePause)
   click('boost-0',()=>boost(0))
   click('boost-1',()=>boost(1))
+  if(race.costume?.seconds) click('costume-power',()=>{if(!activating) activateCostume(race)})
   let last=performance.now(),accumulator=0,display='',lastRank=0,lastLoot='',hint=true
   const active=race, id=raceId
   resetRaceClock=()=>{last=performance.now();accumulator=0}
@@ -471,7 +585,7 @@ function start(restart:boolean) {
     updateOverlay()
     if(active.phase==='finished') {
       const commit=()=>safe(async()=>{
-        const result=await transaction(p=>finish(p,id,rank(active),active.loot,active.seed,active.track.world))
+        const result=await transaction(p=>finish(p,id,rank(active),active.loot,active.seed,active.track.world,active.costume?.effect==='treasure'?active.costume.amount:0))
         results(result)
       })
       $('#overlay').hidden=false
@@ -492,8 +606,18 @@ function updatePowerHud(active:Race) {
     if(button.textContent!==label) button.textContent=label
     button.disabled=!slot||active.phase!=='running'||active.paused||activating
   }
-  const activeLabels=Object.entries(active.effects.timers).filter(([,expiry])=>expiry>active.time)
+  const costume=root.querySelector<HTMLButtonElement>('#costume-power')
+  if(costume&&active.costume) {
+    const remaining=Math.max(0,Math.ceil(active.costumeReady-active.time))
+    const status=remaining?active.costumeActiveUntil>active.time?'Active':`${remaining}s`:'Ready'
+    const label=`${active.costume.icon} ${active.costume.label} · ${status}`
+    if(costume.textContent!==label) costume.textContent=label
+    costume.disabled=remaining>0||active.phase!=='running'||active.paused||activating
+  }
+  const activeLabels=Object.entries(active.effects.timers).filter(([effect,expiry])=>expiry>active.time&&
+    !(effect===active.costume?.effect&&expiry===active.costumeActiveUntil))
     .map(([id,expiry])=>`${powers[id as Power].name} ${Math.ceil(expiry-active.time)}s`)
+  if(active.costume&&!active.costume.seconds) activeLabels.push(`${active.costume.icon} ${active.costume.label} · Auto`)
   if(active.effects.shield) activeLabels.unshift('Bubble Shield ready')
   if(active.effects.pendingPeel||active.effects.peels.length) activeLabels.push('Banana on track')
   const effect=activeLabels.join(' · '), feedback=active.time<active.feedbackUntil?active.feedback:''
@@ -564,7 +688,7 @@ function results(result:Result,opened=false) {
   <p class="placement">You finished <strong>${result.rank} of 20</strong></p>
   <div class="reward-list">${rewardRow('Collected on track',result.loot)}${rewardRow('Placement bonus',result.bonus)}${rewardRow('Race total',{coins:result.loot.coins+result.bonus.coins,gems:result.loot.gems+result.bonus.gems})}</div>
   ${result.victory?`<p>First-place gift · ${powers[result.victory].name}</p>`:''}
-  <section class="treasure-card" aria-label="Treasure chest"><div class="chest-art ${chest.claimed?'open':''}" aria-hidden="true"><i></i><b></b></div><div><h2>${tuning.chestNames[chest.tier]} chest</h2>${chest.claimed?`<p>${opened?'You found treasure!':'Treasure collected'}</p>${money(chest.reward)}${chest.powers?.length?`<p>${chest.powers.map(id=>powers[id].name).join(" · ")}</p>`:''}`:'<p>Your treasure is ready.</p><button id="open-chest" class="primary">Open chest</button>'}</div></section>
+  <section class="treasure-card" aria-label="Treasure chest"><div class="chest-art ${chest.claimed?'open':''}" aria-hidden="true"><i></i><b></b></div><div><h2>${tuning.chestNames[chest.tier]} chest</h2>${chest.claimed?`<p>${opened?'You found treasure!':'Treasure collected'}</p>${money(chest.reward)}${chest.costume?`<p>Costume discovered · ${costumeById(chest.costume).name}</p>`:''}${chest.powers?.length?`<p>${chest.powers.map(id=>powers[id].name).join(" · ")}</p>`:''}`:'<p>Your treasure is ready.</p><button id="open-chest" class="primary">Open chest</button>'}</div></section>
   <div class="actions"><button id="to-studio">Studio</button><button id="again" class="primary">Race again →</button></div>
   <details><summary>Chest odds</summary><table><thead><tr><th scope="col">Place</th>${tuning.chestNames.map(n=>`<th scope="col">${n}</th>`).join('')}</tr></thead><tbody>${tuning.chestWeights.map((row,i)=>`<tr><th scope="row">${['1','2–3','4–10','11–20'][i]}</th>${row.map(n=>`<td>${n}%</td>`).join('')}</tr>`).join('')}</tbody></table></details>${status}</section>`)
   if(!chest.claimed) click('open-chest',()=>safe(async()=>{
@@ -585,6 +709,7 @@ document.addEventListener('keydown',event=>{
   const target=event.target instanceof Element?event.target:null
   if(screen==='race'&&event.key==='Escape') {event.preventDefault();togglePause();return}
   if(event.repeat) return
+  if(screen==='race'&&event.key.toLowerCase()==='c'&&!activating) {activateCostume(race);return}
   if(screen==='race'&&(event.key==='1'||event.key==='2')) {boost(Number(event.key)-1);return}
   if(target?.closest('a,input,button,select,textarea,dialog')) return
   if(screen==='race'&&[' ','ArrowUp'].includes(event.key)) {event.preventDefault();jump(race)}

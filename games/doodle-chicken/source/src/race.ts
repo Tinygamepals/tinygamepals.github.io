@@ -1,3 +1,4 @@
+import {costumeById,costumeCooldown,type CostumeId} from './costumes'
 import {defaultWorld,worlds,type World,type WorldId} from './worlds'
 import {type Difficulty, money, random, tuning as c} from './config'
 import {effectTuning as perks,eligiblePowers,progressionTier,type Power} from './catalog'
@@ -39,7 +40,7 @@ export function makeTrack(seed:number,difficulty:Difficulty,tier=0,world:WorldId
   return {ground,pickups,finish:d.length,world,finishTop:ground.find(p=>p.start<=d.length&&p.end>=d.length)!.top}
 }
 export type Racer={id:number;name:string;look:number;x:number;y:number;vy:number;speed:number;grounded:boolean;safe:number;lastTap:number;airBase:number;protection:number;fellUntil:number;finish:number;lead:number;mistake:number;ignored:number}
-export function makeRace(seed:number,difficulty:Difficulty,wins=0,loadout:readonly (Power|null)[]=[],world:WorldId=defaultWorld) {
+export function makeRace(seed:number,difficulty:Difficulty,wins=0,loadout:readonly (Power|null)[]=[],world:WorldId=defaultWorld,costumeId?:CostumeId) {
   const rng=random(seed^0x683beda1), [min,max]=c.difficulty[difficulty].ai
   const tier=progressionTier(wins)
   const looks=selectRivals(seed,19)
@@ -65,7 +66,8 @@ export function makeRace(seed:number,difficulty:Difficulty,wins=0,loadout:readon
     rivalPowers[rival.id]={ready:true,effect:createEffects()}
   }
   const slots:(PowerSlot|null)[]=[0,1].map(i=>loadout[i]?{power:loadout[i]!,source:'owned'}:null)
-  return {seed,difficulty,track,racers,slots,boxRewards,rivalPowers,effects:createEffects(),feedback:'',feedbackUntil:0,tick:0,time:0,phase:'countdown' as Phase,paused:false,queued:false,picked:new Set<number>(),loot:money(),falls:0,rescues:0,rng}
+  const costume=costumeId?costumeById(costumeId).ability:undefined
+  return {seed,difficulty,track,racers,costume,costumeReady:0,costumeActiveUntil:0,slots,boxRewards,rivalPowers,effects:createEffects(),feedback:'',feedbackUntil:0,tick:0,time:0,phase:'countdown' as Phase,paused:false,queued:false,picked:new Set<number>(),loot:money(),falls:0,rescues:0,rng}
 }
 export type Race=ReturnType<typeof makeRace>
 export function jump(race:Race) {
@@ -105,12 +107,26 @@ export function collectBox(race:Race,id:number) {
   }
   return true
 }
-function takeOff(r:Racer,time:number) {
+export function activateCostume(race:Race) {
+  const ability=race.costume
+  if(!ability?.seconds||race.phase!=='running'||race.paused||race.time<race.costumeReady) return false
+  const player=race.racers[0]
+  if(ability.effect==='speed') {
+    race.effects.costumeBoost={until:race.time+ability.seconds,factor:ability.amount??1}
+  } else if(ability.effect==='banana'||ability.effect==='freeze'||ability.effect==='star') {
+    applyEffect(race.effects,ability.effect,race.time,player.x,race.racers.slice(1),peelPosition(player,race.track),ability)
+  } else return false
+  race.costumeActiveUntil=race.time+ability.seconds
+  race.costumeReady=race.time+costumeCooldown
+  return true
+}
+
+function takeOff(r:Racer,time:number,multiplier=1) {
   if(r.id!==0 && time-r.lastTap+1e-8<c.rivals.tapSeconds) return
   if(r.grounded) r.airBase=r.y
   r.lastTap=time
   r.grounded=false
-  r.vy=Math.min(c.maxRiseSpeed,Math.max(r.vy,c.jump))
+  r.vy=Math.min(c.maxRiseSpeed,Math.max(r.vy,c.jump*multiplier))
 }
 export function platformAt(track:Track,x:number) {
   // Ground is ordered and disjoint. Check the next platform as well for the collider edge.
@@ -174,7 +190,9 @@ function advance(r:Racer,race:Race) {
     r.airBase=r.y
   }
   if(!r.grounded) {
-    r.vy-=c.gravity*dt*(r.id===0&&hasEffect(race.effects,'wings',time)?perks.wingsGravity:1)
+    const gravity=r.id===0?Math.min(hasEffect(race.effects,'wings',time)?perks.wingsGravity:1,
+      race.costume?.effect==='gravity'?race.costume.amount??1:1):1
+    r.vy-=c.gravity*dt*gravity
     r.y+=r.vy*dt
     if(r.y>r.airBase+c.maxHeight) {
       r.y=r.airBase+c.maxHeight
@@ -233,7 +251,9 @@ export function step(race:Race) {
       continue
     }
     if(!r.id) {
-      if(race.queued) takeOff(r,race.time)
+      const effect=race.costume?.effect
+      const boost=effect==='jump'||(effect==='bounce'&&r.grounded)?race.costume?.amount??1:1
+      if(race.queued) takeOff(r,race.time,boost)
     } else if(aiTap(r,race.track)&&r.ignored!==r.safe) {
       const power=race.rivalPowers[r.id]
       if(r.grounded&&r.safe>=1&&power?.ready) {
@@ -255,12 +275,16 @@ export function step(race:Race) {
   }
   if(race.phase==='running') {
     const magnetic=hasEffect(race.effects,'magnet',race.time)
+    const costume=race.costume
     for(const p of race.track.pickups) {
       if(race.picked.has(p.id)) continue
       const x=Math.abs(p.x-player.x), y=Math.abs(p.y-player.y-18)
       if(p.kind==='box') {
         if(x<23&&y<25) collectBox(race,p.id)
-      } else if((x<23&&y<25)||(magnetic&&x<=perks.magnetRadius&&Math.hypot(x,y)<=perks.magnetRadius)) {
+      } else {
+        const pulls=costume?.effect===p.kind
+        const radius=Math.max(magnetic?perks.magnetRadius:0,pulls?costume.radius??0:0)
+        if(!(x<23&&y<25)&&!(radius>0&&x<=radius&&Math.hypot(x,y)<=radius)) continue
         race.picked.add(p.id)
         race.loot[p.kind]+=p.kind==='coins'&&hasEffect(race.effects,'double',race.time)?2:1
       }

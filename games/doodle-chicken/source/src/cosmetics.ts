@@ -1,3 +1,5 @@
+import {drawWearables} from './wearables'
+import type {Outfit} from './costumes'
 import type {Equipment} from './catalog'
 
 function path(ctx:CanvasRenderingContext2D,shape:string,fill:string,stroke='#413248') {
@@ -75,7 +77,7 @@ export function playSound(id:string|undefined) {
   oscillator.stop(now+.17)
 }
 
-export function previewArtwork(canvas:HTMLCanvasElement,sprite:HTMLCanvasElement|undefined,equipment:Equipment) {
+export function previewArtwork(canvas:HTMLCanvasElement,sprite:HTMLCanvasElement|undefined,equipment:Equipment,outfit?:Outfit) {
   const ctx=canvas.getContext('2d')!
   const w=canvas.width,h=canvas.height
   ctx.fillStyle=equipment.Backgrounds==='sunset'?'#ffcfaf':'#dcf3eb'
@@ -85,8 +87,11 @@ export function previewArtwork(canvas:HTMLCanvasElement,sprite:HTMLCanvasElement
   if(sprite) {
     const scale=Math.min(90/sprite.width,69/sprite.height)
     const sw=sprite.width*scale,sh=sprite.height*scale
-    ctx.drawImage(sprite,w/2-sw/2,h*.78-sh,sw,sh)
-    accessory(ctx,equipment.Accessories,w/2,h*.78-sh,Math.max(.62,Math.min(1.3,sw/28)))
+    const frame={x:w/2-sw/2,y:h*.78-sh,width:sw,height:sh}
+    drawWearables(ctx,outfit,frame,true)
+    ctx.drawImage(sprite,frame.x,frame.y,sw,sh)
+    drawWearables(ctx,outfit,frame)
+    if(!outfit?.pieces.head&&!outfit?.pieces.face) accessory(ctx,equipment.Accessories,w/2,h*.78-sh,Math.max(.62,Math.min(1.3,sw/28)))
     pet(ctx,equipment.Pets,w/2-sw/2-17,h*.8,.83)
     jumpEffect(ctx,equipment['Jump effects'],w/2-sw/2,h*.68,.1)
   } else {

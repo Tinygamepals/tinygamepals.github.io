@@ -1,9 +1,10 @@
+import {costumeById,costumeChestTier,costumeIds,costumeItemId,costumeSlots,neutralTransform,type CostumeId,type CostumeSlot,type Outfit,type Transform} from './costumes'
 import {defaultWorld,isWorld,type WorldId} from './worlds'
 import {type Money,money,random,tuning as c} from './config'
 import {eligiblePowers,getItem,powers,slotCap,slotPrice,type Equipment,type Power} from './catalog'
 
 export type Drawing={name:string;image:ArrayBuffer|Blob;format?:'rgba'}
-export type Chest={id:string;tier:number;reward:Money;powers?:Power[];claimed:boolean}
+export type Chest={id:string;tier:number;reward:Money;powers?:Power[];costume?:CostumeId;claimed:boolean}
 export type Result={rank:number;loot:Money;bonus:Money;chest:string;world?:WorldId;victory?:Power}
 type BaseProfile={
   wallet:Money; wins:number; chests:Record<string,Chest>;
@@ -11,7 +12,7 @@ type BaseProfile={
   ledger:{id:string;reason:string;delta:Money}[];
 }
 type LegacyProfile=BaseProfile & {version:1;drawing?:Drawing}
-export type Chicken={id:string;drawing?:Drawing;equipment:Equipment}
+export type Chicken={id:string;drawing?:Drawing;equipment:Equipment;outfit?:Outfit}
 export type Profile=BaseProfile & {
   version:2; chickens:Record<string,Chicken>; activeChicken:string; slots:number; selectedWorld?:WorldId;
   inventory:Record<string,number>; purchases:Record<string,true>; powerUses:Record<string,true>;
@@ -36,10 +37,11 @@ export function valid(p:unknown):p is Profile|LegacyProfile {
     !!v.inventory&&!!v.purchases&&!!v.powerUses
 }
 export function migrate(p:Profile|LegacyProfile):Profile {
-  if(p.version===2) return p
+  if(p.version===2) {grantVictoryCostumes(p);return p}
   const {drawing,...base}=p
   const next={...fresh(),...base,version:2 as const}
   next.chickens.starter.drawing=drawing
+  grantVictoryCostumes(next)
   return next
 }
 function ledger(p:Profile,id:string,reason:string,delta:Money) {
@@ -58,7 +60,7 @@ export const activeChicken=(p:Profile)=>p.chickens[p.activeChicken]
 const grant=(p:Profile,id:string)=>{p.inventory[id]=(p.inventory[id]??0)+1}
 export function purchase(p:Profile,id:string,request:string) {
   const item=getItem(id)
-  if(!item||(item.power&&powers[item.power].wins>p.wins)) return 'locked'
+  if(!item||(item.power&&powers[item.power].wins>p.wins)||(item.costume&&costumeById(item.costume).source!=='shop')) return 'locked'
   if(Object.hasOwn(p.purchases,request)) return 'duplicate'
   if(!item.power&&p.inventory[id]) return 'owned'
   if(!spend(p,request,item.price,item.name)) return 'funds'
@@ -82,9 +84,52 @@ export function buySlot(p:Profile,expected:number) {
 }
 export function equip(p:Profile,chicken:string,id:string) {
   const item=getItem(id), target=p.chickens[chicken]
-  if(!target||!item||item.category==='Power-ups'||item.category==='Tracks'||!p.inventory[id]) return false
+  if(!target||!item||item.category==='Power-ups'||item.category==='Tracks'||item.category==='Costumes'||!p.inventory[id]) return false
   if(target.equipment[item.category]===id) delete target.equipment[item.category]
   else target.equipment[item.category]=id
+  return true
+}
+export const ownsCostume=(p:Profile,id:CostumeId)=>p.inventory[costumeItemId(id)]>0
+function grantVictoryCostumes(p:Profile) {
+  for(const id of costumeIds) {
+    const costume=costumeById(id)
+    if(costume.source==='wins'&&p.wins>=(costume.wins??Infinity)&&!ownsCostume(p,id)) grant(p,costumeItemId(id))
+  }
+}
+export function equippedAbility(p:Profile,chicken=activeChicken(p)):CostumeId|undefined {
+  const id=chicken.outfit?.ability
+  return id&&ownsCostume(p,id)&&Object.values(chicken.outfit?.pieces??{}).some(piece=>piece.id===id)?id:undefined
+}
+export function setCostumePiece(p:Profile,chickenId:string,slot:CostumeSlot,id?:CostumeId) {
+  const chicken=p.chickens[chickenId]
+  if(!chicken||!costumeSlots.includes(slot)||(id&&(!ownsCostume(p,id)||!costumeById(id).art[slot]))) return false
+  const outfit=chicken.outfit??={pieces:{}}
+  if(id) outfit.pieces[slot]={id,transform:neutralTransform()}
+  else delete outfit.pieces[slot]
+  outfit.ability=equippedAbility(p,chicken)
+  return true
+}
+export function equipOutfit(p:Profile,chickenId:string,id:CostumeId) {
+  const chicken=p.chickens[chickenId]
+  if(!chicken||!ownsCostume(p,id)) return false
+  const ability=chicken.outfit?.ability===id?id:undefined
+  chicken.outfit={pieces:{},ability}
+  for(const slot of costumeSlots) if(costumeById(id).art[slot]) setCostumePiece(p,chickenId,slot,id)
+  chicken.outfit.ability=ability
+  return true
+}
+export function chooseCostumeAbility(p:Profile,chickenId:string,id?:CostumeId) {
+  const chicken=p.chickens[chickenId]
+  if(!chicken?.outfit) return false
+  if(id&&(!ownsCostume(p,id)||!Object.values(chicken.outfit.pieces).some(piece=>piece.id===id))) return false
+  chicken.outfit.ability=id
+  return true
+}
+export function transformPiece(p:Profile,chickenId:string,slot:CostumeSlot,expected:CostumeId,value:Transform) {
+  const piece=p.chickens[chickenId]?.outfit?.pieces[slot]
+  if(!piece||piece.id!==expected||!Object.values(value).every(Number.isFinite)) return false
+  const clamp=(n:number,min:number,max:number)=>Math.max(min,Math.min(max,n))
+  piece.transform={x:clamp(value.x,-50,50),y:clamp(value.y,-50,50),scale:clamp(value.scale,.45,1.8),rotation:clamp(value.rotation,-180,180)}
   return true
 }
 export function usePower(p:Profile,power:Power,request:string) {
@@ -98,7 +143,7 @@ export function usePower(p:Profile,power:Power,request:string) {
 export function addChicken(p:Profile,id:string,copy?:string) {
   if(Object.hasOwn(p.chickens,id)||Object.keys(p.chickens).length>=p.slots) return false
   const source=copy?p.chickens[copy]:undefined
-  p.chickens[id]={id,equipment:{...source?.equipment},drawing:source?.drawing&&structuredClone(source.drawing)}
+  p.chickens[id]={id,equipment:{...source?.equipment},drawing:source?.drawing&&structuredClone(source.drawing),outfit:source?.outfit&&structuredClone(source.outfit)}
   p.activeChicken=id
   return true
 }
@@ -125,19 +170,23 @@ export function chestTier(rank:number,roll:number) {
   let cumulative=0
   return weights.findIndex(weight=>(cumulative+=weight)>roll*100)
 }
-export function finish(p:Profile,id:string,rank:number,loot:Money,seed:number,world:WorldId=defaultWorld) {
+export function finish(p:Profile,id:string,rank:number,loot:Money,seed:number,world:WorldId=defaultWorld,treasureRate=0) {
   if(Object.hasOwn(p.results,id)) return p.results[id]
   const bonus=placement(rank)
+  bonus.coins+=Math.floor(bonus.coins*treasureRate)
   const tier=chestTier(rank,random(seed^0xc39691aa)())
   const [coins,gems]=c.chestCurrency[tier]
-  if(rank===1) p.wins++
+  if(rank===1) {p.wins++;grantVictoryCostumes(p)}
   const pool=eligiblePowers(p.wins)
   const prize=random(seed^0x70cf11eb)
   const pick=()=>pool[Math.floor(prize()*pool.length)]
   const victory=rank===1?pick():undefined
   if(victory) grant(p,'power-'+victory)
   const rewards=Array.from({length:Math.max(0,tier-1)},pick)
-  p.chests[id]={id,tier,reward:money(coins,gems),powers:rewards,claimed:false}
+  const eligible=costumeIds.filter(id=>costumeById(id).source==='chest'&&!ownsCostume(p,id)&&
+    !Object.values(p.chests).some(chest=>chest.costume===id&&!chest.claimed))
+  const discovery=tier>=costumeChestTier?eligible[Math.floor(random(seed^0x171b70c3)()*eligible.length)]:undefined
+  p.chests[id]={id,tier,reward:money(coins,gems),powers:rewards,costume:discovery,claimed:false}
   ledger(p,id,'Race finish',money(loot.coins+bonus.coins,loot.gems+bonus.gems))
   return p.results[id]={rank,loot:{...loot},bonus,chest:id,victory,world}
 }
@@ -147,6 +196,7 @@ export function claim(p:Profile,id:string) {
     chest.claimed=true
     ledger(p,id,'Chest claim',chest.reward)
     for(const power of chest.powers??[]) grant(p,'power-'+power)
+    if(chest.costume&&!ownsCostume(p,chest.costume)) grant(p,costumeItemId(chest.costume))
   }
   return chest
 }

@@ -1,5 +1,5 @@
 // One scope decision per PR. Unknown/shared changes and incomplete diffs fail open to all suites.
-const suites=['adventurers','detective','mafia','hanzi','shelf','guidance'];
+const suites=['adventurers','detective','mafia','hanzi','shelf','guidance','doodle'];
 function classify(paths){
  const result=Object.fromEntries(suites.map(s=>[s,false]));
  const all=()=>suites.forEach(s=>result[s]=true);
@@ -14,7 +14,7 @@ function classify(paths){
    const [_,slug,file]=game;
    if(/^(game\.json|cover\.[^/]+)$/.test(file)){result.shelf=true;continue;}
    if(file==='index.html')result.shelf=true;
-   const key={'legendary-adventurers':'adventurers','number-detective':'detective','mafia':'mafia','hanzi-practice':'hanzi'}[slug];
+   const key={'legendary-adventurers':'adventurers','number-detective':'detective','mafia':'mafia','hanzi-practice':'hanzi','doodle-chicken':'doodle'}[slug];
    if(key)result[key]=true;else result.shelf=true;
    continue;
   }

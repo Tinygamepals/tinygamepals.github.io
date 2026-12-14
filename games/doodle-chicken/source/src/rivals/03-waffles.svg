@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="88" viewBox="0 0 100 88">
+<title>Waffles, wobbly square</title>
+<g stroke="#413248" stroke-linecap="round" stroke-linejoin="round">
+<path fill="none" stroke="#704d53" stroke-width="3.8" d="M25 73v11h-8m8 0h10 M66 72v12h12"/>
+<path fill="#edab68" stroke-width="3.8" d="M12 25 L36 33 L43 18 L73 17 L81 30 L79 48 L85 69 L19 74 L12 56Z"/>
+<path fill="none" stroke="#fff7e5" stroke-width="1.2" stroke-dasharray="4 4 1 5" opacity=".7" d="M12 25 L36 33 L43 18 L73 17 L81 30 L79 48 L85 69 L19 74 L12 56Z" transform="translate(1 1)"/>
+<path fill="#ffb963" stroke-width="2.2" d="M78 33l16 12-15-1Z"/>
+<path fill="none" stroke-width="2.74" d="M58 29q8-8 14 0 M63 32h1 M70 32h1"/>
+<g fill="none" stroke-width="2.39"><path d="M25 44l26 3-4 20-20 1Z M29 51l21 2 M29 59l19 2 M34 46l-2 20 M44 46l-3 20" stroke-opacity=".72"/></g>
+</g></svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="88" viewBox="0 0 100 88">
+<title>Mochi, cloud fluff</title>
+<g stroke="#413248" stroke-linecap="round" stroke-linejoin="round">
+<path fill="none" stroke="#704d53" stroke-width="2.5" d="M37 76l-4 8h-8 M62 77l8 7h10"/>
+<path fill="#f4dadf" stroke-width="2.5" d="M11 50 Q4 40 15 36 Q11 22 27 24 Q32 9 44 19 Q51 5 61 17 Q77 12 79 25 Q91 29 84 42 Q96 49 84 57 Q93 68 80 72 Q70 82 58 75 Q45 84 34 75 Q20 81 21 70 Q7 69 11 50Z"/>
+<path fill="none" stroke="#fff7e5" stroke-width="1.2" stroke-dasharray="6 4 1 5" opacity=".7" d="M11 50 Q4 40 15 36 Q11 22 27 24 Q32 9 44 19 Q51 5 61 17 Q77 12 79 25 Q91 29 84 42 Q96 49 84 57 Q93 68 80 72 Q70 82 58 75 Q45 84 34 75 Q20 81 21 70 Q7 69 11 50Z" transform="translate(1 1)"/>
+<path fill="#ffb963" stroke-width="2.2" d="M81 43l15 3-13 8Z"/>
+<path fill="none" stroke-width="1.80" d="M62 34q5 6 9-1 M69 40h1"/>
+<g fill="none" stroke-width="1.57"><path d="M23 48q5-7 11 0 M34 60q6-8 14-1 M48 29q4-6 10-2 M54 69q4-6 10-3" stroke-opacity=".72"/></g>
+</g></svg>

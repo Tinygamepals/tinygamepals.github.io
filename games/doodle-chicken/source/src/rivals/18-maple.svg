@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="88" viewBox="0 0 100 88">
+<title>Maple, notched autumn fan</title>
+<g stroke="#413248" stroke-linecap="round" stroke-linejoin="round">
+<path fill="none" stroke="#704d53" stroke-width="2.8" d="M39 74l-7 10h-9 M69 72l3 12h14"/>
+<path fill="#d98261" stroke-width="2.8" d="M8 53 L9 33 L21 37 L25 23 L36 33 L43 24 L51 42 Q55 20 69 16 Q88 17 86 39 Q97 52 79 68 Q54 78 28 71Z"/>
+<path fill="none" stroke="#fff7e5" stroke-width="1.2" stroke-dasharray="4 4 1 5" opacity=".7" d="M8 53 L9 33 L21 37 L25 23 L36 33 L43 24 L51 42 Q55 20 69 16 Q88 17 86 39 Q97 52 79 68 Q54 78 28 71Z" transform="translate(1 1)"/>
+<path fill="#ffb963" stroke-width="2.2" d="M85 38l12 4-12 9Z"/>
+<path fill="none" stroke-width="2.02" d="M63 30l6 2 M74 28l3 2 M71 38h1"/>
+<g fill="none" stroke-width="1.76"><path d="M13 41l26 19 M24 39l10 14 M43 50l-3 12 14-3 M51 66l7-6" stroke-opacity=".72"/></g>
+</g></svg>

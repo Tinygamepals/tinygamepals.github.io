@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="88" viewBox="0 0 100 88">
+<title>Nugget, long sideways scribble</title>
+<g stroke="#413248" stroke-linecap="round" stroke-linejoin="round">
+<path fill="none" stroke="#704d53" stroke-width="2.2" d="M34 72l-8 12h-7 M70 72l8 12h11"/>
+<path fill="#ee985b" stroke-width="2.2" d="M7 57 L20 46 L11 37 L27 44 L24 31 L41 43 Q54 39 60 27 Q79 9 85 29 L80 43 L90 56 Q81 72 60 73 Q22 76 7 57Z"/>
+<path fill="none" stroke="#fff7e5" stroke-width="1.2" stroke-dasharray="3 4 1 5" opacity=".7" d="M7 57 L20 46 L11 37 L27 44 L24 31 L41 43 Q54 39 60 27 Q79 9 85 29 L80 43 L90 56 Q81 72 60 73 Q22 76 7 57Z" transform="translate(1 1)"/>
+<path fill="#ffb963" stroke-width="2.2" d="M82 34l14 3-8 11-8-6Z"/>
+<path fill="none" stroke-width="1.58" d="M67 31l4-5 3 5-4 5 M78 31h1"/>
+<g fill="none" stroke-width="1.39"><path d="M21 61l30-11-20 15 27-12-13 15 M50 47l5-3 M17 55l7-2" stroke-opacity=".72"/></g>
+</g></svg>

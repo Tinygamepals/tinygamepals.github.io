@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="88" viewBox="0 0 100 88">
+<title>Floof, two-tier pompom</title>
+<g stroke="#413248" stroke-linecap="round" stroke-linejoin="round">
+<path fill="none" stroke="#704d53" stroke-width="2.6" d="M33 74l-4 10h-12 M66 75l8 9h11"/>
+<path fill="#efc0da" stroke-width="2.6" d="M11 59 Q2 48 15 43 Q12 34 23 38 Q30 29 40 36 Q39 25 47 25 Q40 13 55 14 Q61 5 68 15 Q81 7 83 22 Q94 28 85 36 Q97 45 85 52 Q90 65 78 65 Q68 82 55 74 Q46 82 34 73 Q21 80 20 69 Q9 72 11 59Z"/>
+<path fill="none" stroke="#fff7e5" stroke-width="1.2" stroke-dasharray="4 4 1 5" opacity=".7" d="M11 59 Q2 48 15 43 Q12 34 23 38 Q30 29 40 36 Q39 25 47 25 Q40 13 55 14 Q61 5 68 15 Q81 7 83 22 Q94 28 85 36 Q97 45 85 52 Q90 65 78 65 Q68 82 55 74 Q46 82 34 73 Q21 80 20 69 Q9 72 11 59Z" transform="translate(1 1)"/>
+<path fill="#ffb963" stroke-width="2.2" d="M85 35l12 6-11 6Z"/>
+<path fill="none" stroke-width="1.87" d="M62 28q4-4 9 0 M74 34l2 1"/>
+<g fill="none" stroke-width="1.64"><path d="M21 52q8-8 13 0 M27 63q6-6 12-2 M44 48q7-6 14 2 M54 60q5-6 11-1 M67 69q4-5 10-2" stroke-opacity=".72"/></g>
+</g></svg>

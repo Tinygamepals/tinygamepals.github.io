@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="88" viewBox="0 0 100 88">
+<title>Daisy, petal collar</title>
+<g stroke="#413248" stroke-linecap="round" stroke-linejoin="round">
+<path fill="none" stroke="#704d53" stroke-width="3.1" d="M32 73l-7 11h-8 M61 75l5 9h12"/>
+<path fill="#f4e7a0" stroke-width="3.1" d="M11 60 Q13 44 36 43 Q29 33 43 29 Q36 18 50 16 Q54 5 64 16 Q80 8 80 23 Q91 28 83 39 Q93 47 80 52 Q81 69 64 74 Q28 78 11 60Z"/>
+<path fill="none" stroke="#fff7e5" stroke-width="1.2" stroke-dasharray="6 4 1 5" opacity=".7" d="M11 60 Q13 44 36 43 Q29 33 43 29 Q36 18 50 16 Q54 5 64 16 Q80 8 80 23 Q91 28 83 39 Q93 47 80 52 Q81 69 64 74 Q28 78 11 60Z" transform="translate(1 1)"/>
+<path fill="#ffb963" stroke-width="2.2" d="M80 35l17 7-16 6Z"/>
+<path fill="none" stroke-width="2.23" d="M50 29q6-8 13-4q13 8 5 17q-10 7-18 0 M58 34h1 M68 33h1"/>
+<g fill="none" stroke-width="1.95"><path d="M25 59q8-12 26-5l-10 11z M31 57l3 4 M47 46l5-1" stroke-opacity=".72"/></g>
+</g></svg>

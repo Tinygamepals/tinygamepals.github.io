@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="88" viewBox="0 0 100 88">
+<title>Pebble, triangle rocket</title>
+<g stroke="#413248" stroke-linecap="round" stroke-linejoin="round">
+<path fill="none" stroke="#704d53" stroke-width="3.1" d="M35 71l-6 13h-9 M66 72l6 12 8-3"/>
+<path fill="#92b6e8" stroke-width="3.1" d="M9 66 L46 13 Q51 6 59 16 L89 67 Q84 76 67 71 Q45 79 9 66Z"/>
+<path fill="none" stroke="#fff7e5" stroke-width="1.2" stroke-dasharray="5 4 1 5" opacity=".7" d="M9 66 L46 13 Q51 6 59 16 L89 67 Q84 76 67 71 Q45 79 9 66Z" transform="translate(1 1)"/>
+<path fill="#ffb963" stroke-width="2.2" d="M67 36l15 6-11 5Z"/>
+<path fill="none" stroke-width="2.23" d="M50 28l1 4 M62 33l1 4 M54 25l5 1"/>
+<g fill="none" stroke-width="1.95"><path d="M32 46l6 2-5 6 9 3-7 8 M53 52l5 1 M55 62l7 2 M13 58l-6 1" stroke-opacity=".72"/></g>
+</g></svg>

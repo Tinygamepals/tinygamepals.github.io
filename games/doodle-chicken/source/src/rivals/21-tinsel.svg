@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="88" viewBox="0 0 100 88">
+<title>Tinsel, rainbow crescent</title>
+<g stroke="#413248" stroke-linecap="round" stroke-linejoin="round">
+<path fill="none" stroke="#704d53" stroke-width="2.5" d="M38 74l-3 10h-11 M67 73l8 11h11"/>
+<path fill="#d6b1ed" stroke-width="2.5" d="M11 33 Q10 16 24 14 Q21 41 44 45 Q63 47 63 31 Q60 17 73 16 Q87 15 87 33 Q94 59 70 71 Q40 85 18 65 Q9 53 11 33Z"/>
+<path fill="none" stroke="#fff7e5" stroke-width="1.2" stroke-dasharray="2 4 1 5" opacity=".7" d="M11 33 Q10 16 24 14 Q21 41 44 45 Q63 47 63 31 Q60 17 73 16 Q87 15 87 33 Q94 59 70 71 Q40 85 18 65 Q9 53 11 33Z" transform="translate(1 1)"/>
+<path fill="#ffb963" stroke-width="2.2" d="M86 32l11 5-9 8Z"/>
+<path fill="none" stroke-width="1.80" d="M72 27q5-5 9 0 M77 32h1"/>
+<g fill="none" stroke-width="1.57"><path d="" stroke-opacity=".72"/><path d="M21 44q18 27 50 9" stroke="#f36579"/><path d="M19 51q19 29 56 9" stroke="#f3bd4c"/><path d="M22 61q22 23 47 7" stroke="#519b9b"/></g>
+</g></svg>

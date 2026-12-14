@@ -128,3 +128,12 @@ test('incompatible unbound credit follows version resets and cannot block synchr
 test('initialization failure emits diagnostics without changing cached progress or authentication',()=>{const c=client(server()),key=Sync.PREFIX+config.game+':admin:demo:meta',bytes='{unreadable';c.storage.setItem(key,bytes);c.sync.start();assert.equal(c.sync.status().text,'Sync failed · Retry');assert(c.sync.status().hasError);assert.equal(c.storage.getItem(key),bytes);assert.equal(c.token(),'synthetic-session-token');assert.equal(JSON.parse(c.sync.diagnostics()).errors[0].name,'SyntaxError');});
 
 test('Retry revalidates initialization after transient storage failure instead of staying permanently blocked',async()=>{const remote=server(),first=client(remote);await first.sync.syncNow();first.earn();await first.sync.syncNow();const restart=client(remote,{storage:first.storage,state:first.state()});restart.storage.fail=k=>k===store.KEY+'admin:demo';restart.sync.start();assert.equal(restart.sync.status().text,'Sync failed · Retry');assert(restart.sync.status().hasError);restart.storage.fail=null;await restart.sync.syncNow();assert.equal(restart.sync.status().text,'Synced');assert.equal(restart.sync.status().hasError,false);assert.deepEqual(restart.state().adventures[101].completedScenes,['alpha']);});
+
+// Presentation is separate from sync lifecycle and never displays raw exception messages.
+test('compact sync presentation handles pending, offline, conflicts, HTTP failures and generic errors',()=>{
+ const view=Sync.presentation,offline={error:new R.SyncError('offline')};
+ for(const code of ['local','pending','syncing'])assert.deepEqual(view(code,offline),{label:'Syncing…',tone:'neutral',retry:false,copy:false});
+ for(const code of ['synced','reset'])assert.deepEqual(view(code,offline),{label:'Synced',tone:'neutral',retry:false,copy:false});
+ assert.deepEqual(view('offline',offline),{label:'No internet',tone:'warning',retry:true,copy:false});
+ for(const [failure,label] of [[{error:new R.SyncError('auth')},'Sync failed'],[{error:new R.SyncError('retry'),http:{status:503}},'Server error'],[{error:{code:'retry',cause:{code:'conflict',httpStatus:409}}},'Sync conflict'],[{error:null,reason:'Unresolved generation'},'Sync conflict'],[{error:{code:'retry',cause:{httpStatus:500}}},'Server error'],[{error:{code:'permission',httpStatus:403}},'Sync failed']])assert.deepEqual(view('unavailable',failure),{label,tone:'error',retry:true,copy:true});
+});

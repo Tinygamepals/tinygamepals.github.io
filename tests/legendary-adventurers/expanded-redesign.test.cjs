@@ -278,11 +278,12 @@ test('ID 19 Fountain: 6->6 gear train (2 ccw) and 4/2-edge water sync (1,3 & 2,4
   assert(!MA.validate(w, { A: 1, B: 2, C: 3 }));
 });
 
-test('ID 9 Moon Boot: 4-corner fold/unfold, unique set deduction D, non-Beta shortest robot route', () => {
+test('ID 9 Moon Boot: single fold/unfold, unique set deduction D, non-Beta shortest robot route', () => {
   const fold = room('moon-boot-fold');
-  assert.deepEqual(B.foldCells(fold), [0, 3, 12, 15]);
-  assert(B.validate(fold, { selected: [0, 3, 12, 15] }));
-  assert(!B.validate(fold, { selected: [0, 3, 12] }));
+  assert.deepEqual(B.foldCells(fold), [0, 3]);
+  assert(B.validate(fold, { selected: [0, 3] }));
+  assert(!B.validate(fold, { selected: [0] }));
+  assert(!B.validate(fold, { selected: [0, 3, 12, 15] }));
 
   const rec = room('moon-cargo-records');
   assert.equal(B.solve(rec).examples[0].choice, 'D');

@@ -22,6 +22,7 @@ jobs:
       hanzi: ${{ fromJSON(steps.scope.outputs.result).hanzi }}
       shelf: ${{ fromJSON(steps.scope.outputs.result).shelf }}
       guidance: ${{ fromJSON(steps.scope.outputs.result).guidance }}
+      doodle: ${{ fromJSON(steps.scope.outputs.result).doodle }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -220,10 +221,32 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 scripts/check_guidance.py
+  doodle:
+    name: Doodle Chicken
+    needs: plan
+    if: needs.plan.outputs.doodle == 'true'
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: games/doodle-chicken/source
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: games/doodle-chicken/source/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: node scripts/stage-build.mjs --check
+      - run: npm test
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npm run browser -- --grep 'M2 buys|iPad emulation|costumes'
+
   repository-ci:
     name: Repository CI
     if: ${{ always() }}
-    needs: [plan, validate, bonus-mobile-chromium, bonus-mobile-webkit, detective-rules, detective-browser, mafia-browser, hanzi, game-shelf, guidance]
+    needs: [plan, validate, bonus-mobile-chromium, bonus-mobile-webkit, detective-rules, detective-browser, mafia-browser, hanzi, game-shelf, guidance, doodle]
     runs-on: ubuntu-24.04
     steps:
       - name: Require every applicable suite to succeed
@@ -235,7 +258,7 @@ jobs:
           jobs=json.loads(os.environ['RESULTS'])
           assert jobs['plan']['result']=='success',jobs['plan']
           scope=jobs['plan']['outputs']
-          groups={'adventurers':['validate','bonus-mobile-chromium','bonus-mobile-webkit'],'detective':['detective-rules','detective-browser'],'mafia':['mafia-browser'],'hanzi':['hanzi'],'shelf':['game-shelf'],'guidance':['guidance']}
+          groups={'adventurers':['validate','bonus-mobile-chromium','bonus-mobile-webkit'],'detective':['detective-rules','detective-browser'],'mafia':['mafia-browser'],'hanzi':['hanzi'],'shelf':['game-shelf'],'guidance':['guidance'],'doodle':['doodle']}
           for group, names in groups.items():
               assert scope[group] in ('true','false'),(group,scope)
               active=scope[group]=='true' and not (group=='adventurers' and scope['reuse']=='true')

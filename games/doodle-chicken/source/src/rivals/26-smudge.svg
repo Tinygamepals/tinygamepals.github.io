@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="88" viewBox="0 0 100 88">
+<title>Smudge, lopsided ink drop</title>
+<g stroke="#413248" stroke-linecap="round" stroke-linejoin="round">
+<path fill="none" stroke="#704d53" stroke-width="3.7" d="M31 74l-5 10h-14 M69 73l7 11h12"/>
+<path fill="#a2a4d5" stroke-width="3.7" d="M12 54 Q16 42 31 46 Q25 32 37 35 Q45 29 45 15 Q47 4 56 12 L64 24 Q84 15 88 39 Q91 57 72 70 Q37 82 15 68Z"/>
+<path fill="none" stroke="#fff7e5" stroke-width="1.2" stroke-dasharray="2 4 1 5" opacity=".7" d="M12 54 Q16 42 31 46 Q25 32 37 35 Q45 29 45 15 Q47 4 56 12 L64 24 Q84 15 88 39 Q91 57 72 70 Q37 82 15 68Z" transform="translate(1 1)"/>
+<path fill="#ffb963" stroke-width="2.2" d="M87 39l10 5-13 7Z"/>
+<path fill="none" stroke-width="2.66" d="M64 35q7-10 14 1 M73 39h1 M63 45l4 2"/>
+<g fill="none" stroke-width="2.33"><path d="M22 58q8-10 18-1q-4 11-16 8 M42 52q15-7 23 2 M47 62l12-4" stroke-opacity=".72"/></g>
+</g></svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="88" viewBox="0 0 100 88">
+<title>Clover, crooked feather tufts</title>
+<g stroke="#413248" stroke-linecap="round" stroke-linejoin="round">
+<path fill="none" stroke="#704d53" stroke-width="2.4" d="M37 74l-11 10h-9 M67 75l6 9h10"/>
+<path fill="#76c4ad" stroke-width="2.4" d="M9 62 Q20 56 15 42 L28 48 L31 35 L40 44 Q48 37 49 24 L52 13 L58 21 L65 11 L68 24 Q88 22 83 47 Q92 62 78 72 Q41 80 9 62Z"/>
+<path fill="none" stroke="#fff7e5" stroke-width="1.2" stroke-dasharray="5 4 1 5" opacity=".7" d="M9 62 Q20 56 15 42 L28 48 L31 35 L40 44 Q48 37 49 24 L52 13 L58 21 L65 11 L68 24 Q88 22 83 47 Q92 62 78 72 Q41 80 9 62Z" transform="translate(1 1)"/>
+<path fill="#ffb963" stroke-width="2.2" d="M82 40l14-7-4 16-11 4Z"/>
+<path fill="none" stroke-width="1.73" d="M63 35q6-8 11-2 M70 37h1"/>
+<g fill="none" stroke-width="1.51"><path d="M28 58q-6-12 6-9q5-8 11 0q13-4 8 7q-5 9-15 11z" stroke-opacity=".72"/></g>
+</g></svg>

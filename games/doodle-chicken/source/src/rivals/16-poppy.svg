@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="88" viewBox="0 0 100 88">
+<title>Poppy, grumpy bowl</title>
+<g stroke="#413248" stroke-linecap="round" stroke-linejoin="round">
+<path fill="none" stroke="#704d53" stroke-width="4" d="M34 73v11h-15 M68 73v11h16"/>
+<path fill="#ef785b" stroke-width="4" d="M12 49 Q35 52 46 43 L48 27 L52 16 L61 23 L68 14 L73 23 L82 23 L87 43 Q87 71 62 73 Q29 80 12 63Z"/>
+<path fill="none" stroke="#fff7e5" stroke-width="1.2" stroke-dasharray="2 4 1 5" opacity=".7" d="M12 49 Q35 52 46 43 L48 27 L52 16 L61 23 L68 14 L73 23 L82 23 L87 43 Q87 71 62 73 Q29 80 12 63Z" transform="translate(1 1)"/>
+<path fill="#ffb963" stroke-width="2.2" d="M84 42l13 5-13 5Z"/>
+<path fill="none" stroke-width="2.88" d="M59 33l8 4 M72 37l9-5 M65 42h1 M75 41h1"/>
+<g fill="none" stroke-width="2.52"><path d="M31 55l24-3q-10 21-24 10z M41 57l8-2 M60 62l8 2" stroke-opacity=".72"/></g>
+</g></svg>

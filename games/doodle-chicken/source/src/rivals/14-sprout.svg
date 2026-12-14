@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="88" viewBox="0 0 100 88">
+<title>Sprout, garden leaf tail</title>
+<g stroke="#413248" stroke-linecap="round" stroke-linejoin="round">
+<path fill="none" stroke="#704d53" stroke-width="2.7" d="M45 73l-9 11h-9 M67 72l7 12h10"/>
+<path fill="#aed78a" stroke-width="2.7" d="M17 57 Q5 51 9 30 Q23 31 30 45 Q21 26 30 19 Q44 27 43 44 L53 38 Q49 26 59 22 L60 13 L70 23 Q89 19 85 44 Q86 64 66 72 Q33 80 17 57Z"/>
+<path fill="none" stroke="#fff7e5" stroke-width="1.2" stroke-dasharray="5 4 1 5" opacity=".7" d="M17 57 Q5 51 9 30 Q23 31 30 45 Q21 26 30 19 Q44 27 43 44 L53 38 Q49 26 59 22 L60 13 L70 23 Q89 19 85 44 Q86 64 66 72 Q33 80 17 57Z" transform="translate(1 1)"/>
+<path fill="#ffb963" stroke-width="2.2" d="M83 35l13 7-12 5Z"/>
+<path fill="none" stroke-width="1.94" d="M68 33q5-6 9 0 M73 36h1"/>
+<g fill="none" stroke-width="1.70"><path d="M15 36l12 15 M31 27l10 21 M34 55q18-14 28-2q-14 15-26 13 M39 61l14-6" stroke-opacity=".72"/></g>
+</g></svg>

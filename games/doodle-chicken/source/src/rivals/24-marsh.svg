@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="88" viewBox="0 0 100 88">
+<title>Marsh, tall surprised bell</title>
+<g stroke="#413248" stroke-linecap="round" stroke-linejoin="round">
+<path fill="none" stroke="#704d53" stroke-width="3.2" d="M38 76l-5 8h-10 M66 75l8 9h11"/>
+<path fill="#a8cef3" stroke-width="3.2" d="M19 68 Q33 56 35 22 Q36 9 54 12 Q72 4 76 26 Q73 57 88 69 Q73 78 48 75 Q29 80 19 68Z"/>
+<path fill="none" stroke="#fff7e5" stroke-width="1.2" stroke-dasharray="5 4 1 5" opacity=".7" d="M19 68 Q33 56 35 22 Q36 9 54 12 Q72 4 76 26 Q73 57 88 69 Q73 78 48 75 Q29 80 19 68Z" transform="translate(1 1)"/>
+<path fill="#ffb963" stroke-width="2.2" d="M74 32l17 5-14 6Z"/>
+<path fill="none" stroke-width="2.30" d="M49 30a5 7 0 1 0 10 0a5 7 0 1 0-10 0 M61 29a5 6 0 1 0 10 0a5 6 0 1 0-10 0 M61 44q8-7 10 0q-4 8-10 0"/>
+<g fill="none" stroke-width="2.02"><path d="M33 64q15-15 37-9 M30 69q16-8 41-6 M47 20l7-2" stroke-opacity=".72"/></g>
+</g></svg>

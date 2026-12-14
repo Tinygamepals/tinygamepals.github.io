@@ -95,7 +95,7 @@ class RestorationBatch2UI(unittest.TestCase):
         p.locator('#readAloud').tap()
         self.assertNotIn(secret_char, p.evaluate('window.lastSpoken || ""'))
         p.locator('#readAloud').tap()
-        p.get_by_role('button', name='My friend guessed it!', exact=True).tap()
+        p.get_by_role('button', name='They guessed it', exact=True).tap()
         expect(p.locator('#next')).to_be_visible()
         p.locator('#next').tap()
 
@@ -264,7 +264,7 @@ class RestorationBatch2UI(unittest.TestCase):
         p.locator('#readAloud').tap()
         self.assertNotIn(secret_animal, p.evaluate('window.lastSpoken || ""'))
         p.locator('#readAloud').tap()
-        p.get_by_role('button', name='My friend guessed it!', exact=True).tap()
+        p.get_by_role('button', name='They guessed it', exact=True).tap()
         expect(p.locator('#next')).to_have_text('See your ending')
         p.locator('#next').tap()
 
@@ -326,7 +326,7 @@ class RestorationBatch2UI(unittest.TestCase):
         # 6. silent (letter-charades) -> checkpoint 26/30, 10/12, 5/6
         expect(p.locator('#sceneTitle')).to_have_text('The Silent Magicians')
         expect(p.locator('.charades-secret')).to_have_count(1)
-        p.get_by_role('button', name='My friend guessed it!', exact=True).tap()
+        p.get_by_role('button', name='They guessed it', exact=True).tap()
         expect(p.locator('#milestones')).to_have_text('26/30 students safe · 10/12 spells · 5/6 abilities')
         p.locator('#next').tap()
 

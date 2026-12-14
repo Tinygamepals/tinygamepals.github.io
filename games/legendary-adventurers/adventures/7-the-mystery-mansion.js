@@ -1233,7 +1233,7 @@ const adventure={
     "puzzle": {
      "type": "performance",
      "prompt": "Imitate your secret animal.",
-     "instruction": "Imitate your secret animal without saying its name. Can a friend guess it? Solo performance counts too!",
+     "instruction": "Imitate your secret animal without saying its name. Keep the card hidden and let another person guess it. Tap They guessed it when they guess correctly.",
      "target": {
       "icon": "🐘",
       "label": "Elephant"
@@ -1242,9 +1242,9 @@ const adventure={
      "fixed": true,
      "activityHints": [
       "Use simple movements or expressions without saying the animal’s name.",
-      "When you finish, tap Challenge complete!"
+      "Keep the card hidden and try another movement if they need another clue."
      ],
-     "completionLabel": "My friend guessed it!"
+     "completionLabel": "They guessed it"
     },
     "generator": {
      "fixed": true,
@@ -1252,7 +1252,7 @@ const adventure={
       {
        "type": "performance",
        "prompt": "Imitate your secret animal.",
-       "instruction": "Imitate your secret animal without saying its name. Can a friend guess it? Solo performance counts too!",
+       "instruction": "Imitate your secret animal without saying its name. Keep the card hidden and let another person guess it. Tap They guessed it when they guess correctly.",
        "target": {
         "icon": "🐒",
         "label": "Monkey"
@@ -1261,14 +1261,14 @@ const adventure={
        "fixed": true,
        "activityHints": [
         "Use simple movements or expressions without saying the animal’s name.",
-        "When you finish, tap Challenge complete!"
+        "Keep the card hidden and try another movement if they need another clue."
        ],
-       "completionLabel": "My friend guessed it!"
+       "completionLabel": "They guessed it"
       },
       {
        "type": "performance",
        "prompt": "Imitate your secret animal.",
-       "instruction": "Imitate your secret animal without saying its name. Can a friend guess it? Solo performance counts too!",
+       "instruction": "Imitate your secret animal without saying its name. Keep the card hidden and let another person guess it. Tap They guessed it when they guess correctly.",
        "target": {
         "icon": "🐰",
         "label": "Rabbit"
@@ -1277,14 +1277,14 @@ const adventure={
        "fixed": true,
        "activityHints": [
         "Use simple movements or expressions without saying the animal’s name.",
-        "When you finish, tap Challenge complete!"
+        "Keep the card hidden and try another movement if they need another clue."
        ],
-       "completionLabel": "My friend guessed it!"
+       "completionLabel": "They guessed it"
       },
       {
        "type": "performance",
        "prompt": "Imitate your secret animal.",
-       "instruction": "Imitate your secret animal without saying its name. Can a friend guess it? Solo performance counts too!",
+       "instruction": "Imitate your secret animal without saying its name. Keep the card hidden and let another person guess it. Tap They guessed it when they guess correctly.",
        "target": {
         "icon": "🐧",
         "label": "Penguin"
@@ -1293,14 +1293,14 @@ const adventure={
        "fixed": true,
        "activityHints": [
         "Use simple movements or expressions without saying the animal’s name.",
-        "When you finish, tap Challenge complete!"
+        "Keep the card hidden and try another movement if they need another clue."
        ],
-       "completionLabel": "My friend guessed it!"
+       "completionLabel": "They guessed it"
       },
       {
        "type": "performance",
        "prompt": "Imitate your secret animal.",
-       "instruction": "Imitate your secret animal without saying its name. Can a friend guess it? Solo performance counts too!",
+       "instruction": "Imitate your secret animal without saying its name. Keep the card hidden and let another person guess it. Tap They guessed it when they guess correctly.",
        "target": {
         "icon": "🐱",
         "label": "Cat"
@@ -1309,14 +1309,14 @@ const adventure={
        "fixed": true,
        "activityHints": [
         "Use simple movements or expressions without saying the animal’s name.",
-        "When you finish, tap Challenge complete!"
+        "Keep the card hidden and try another movement if they need another clue."
        ],
-       "completionLabel": "My friend guessed it!"
+       "completionLabel": "They guessed it"
       },
       {
        "type": "performance",
        "prompt": "Imitate your secret animal.",
-       "instruction": "Imitate your secret animal without saying its name. Can a friend guess it? Solo performance counts too!",
+       "instruction": "Imitate your secret animal without saying its name. Keep the card hidden and let another person guess it. Tap They guessed it when they guess correctly.",
        "target": {
         "icon": "🐸",
         "label": "Frog"
@@ -1325,9 +1325,9 @@ const adventure={
        "fixed": true,
        "activityHints": [
         "Use simple movements or expressions without saying the animal’s name.",
-        "When you finish, tap Challenge complete!"
+        "Keep the card hidden and try another movement if they need another clue."
        ],
-       "completionLabel": "My friend guessed it!"
+       "completionLabel": "They guessed it"
       }
      ]
     },

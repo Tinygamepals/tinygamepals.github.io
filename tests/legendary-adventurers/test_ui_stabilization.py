@@ -123,7 +123,10 @@ class UIStabilizationTests(unittest.TestCase):
         p.locator('#readAloud').tap()
         spoken = p.evaluate('window.lastSpoken || ""')
         self.assertNotIn(f'Your secret letter: {letter}', spoken)
-        p.get_by_role('button', name='I practiced the letter myself', exact=True).tap()
+        expect(p.get_by_role('button', name='I practiced the letter myself', exact=True)).to_have_count(0)
+        expect(p.locator('#puzzlePrompt')).to_contain_text('another person')
+        self.assertNotIn('drawing',p.locator('#puzzleControls').inner_text().lower())
+        p.get_by_role('button', name='They guessed it', exact=True).tap()
         expect(p.locator('#next')).to_be_visible()
 
     def test_wizard_inline_discoveries_and_suspect_reference(self):

@@ -13,6 +13,7 @@ function art(p,seated=false){
  if(seated){line('72,130 72,204 140,204 140,140','#95a9af',7);shape('circle',{cx:107,cy:42,r:19,fill:'#f2c9a3',stroke:'#3a5961','stroke-width':3});line('107,72 107,136 143,148 178,144');line('107,136 90,165 90,215');line('107,84 55,100');line('107,84 160,70');return svg;}
  if(p.pose==='airplane'){shape('circle',{cx:54,cy:55,r:19,fill:'#f2c9a3',stroke:'#3a5961','stroke-width':3});line('78,80 126,120 116,216');line('126,120 196,100');line('86,87 39,112');line('86,87 133,53');return svg;}
  shape('circle',{cx:110,cy:37,r:19,fill:'#f2c9a3',stroke:'#3a5961','stroke-width':3});line('110,67 110,139');
+ // Keep letter charades social: another person guesses before the player confirms completion.
  if(p.type==='letter-charades'){
   const letter=p.letter;
   if(letter==='M'){line('106,86 65,58 68,115');line('114,86 155,58 152,115');}
@@ -102,13 +103,14 @@ function render(p,box,api){
   box.append(el('p',budget?'Each number is the stone units spent when you enter that tile.':'🍎 +1 · 🍐 +3 · 🧱 −6 · 🌊 cannot cross','path-legend'),points,scroll,el('div',undefined,'path-directions direction-controls'));
   box.children[box.children.length-1].append(down,right);box.append(undo,button('Start path again',()=>{state.path=[0];refresh(path.length>1);}),check);return;
  }
+ // Keep letter charades social: another person guesses before the player confirms completion.
  if(p.type==='letter-charades'){
   const poseTip=p.poseTip||(p.instruction&&p.instruction!==p.prompt?p.instruction:'');
   const secret=el('div',undefined,'performance-target performance-secret charades-secret');
   secret.setAttribute('aria-label',`Secret letter: ${p.letter}.${poseTip?' '+poseTip:''}`);
   secret.append(el('h3','Your secret letter: '+p.letter),art(p));
   if(poseTip)secret.append(el('p',poseTip,'pose-instruction'));
-  box.append(secret,el('p','Seated gestures, drawings, and solo practice all count.','performance-note'),button('My friend guessed it!',()=>api.check({tried:true}),'primary'),button('I practiced the letter myself',()=>api.check({tried:true}),'secondary'));return;
+  box.append(secret,el('p','Use your hands or body; seated gestures count too. Let another person guess your letter.','performance-note'),button('They guessed it',()=>api.check({tried:true}),'primary'));return;
  }
  if(p.type==='balance-pose'){
   cancel();

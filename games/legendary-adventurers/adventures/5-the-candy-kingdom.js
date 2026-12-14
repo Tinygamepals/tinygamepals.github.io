@@ -287,7 +287,7 @@ const adventure={
     "puzzle": {
      "type": "performance",
      "prompt": "Act out your secret cookie.",
-     "instruction": "Act out your secret cookie without speaking. Can your friend guess it? Don’t let your friend peek!",
+     "instruction": "Act out your secret cookie without speaking. Keep the card hidden and let another person guess it. Tap They guessed it when they guess correctly.",
      "target": {
       "icon": "🍋",
       "label": "Very sour"
@@ -296,9 +296,9 @@ const adventure={
      "fixed": true,
      "activityHints": [
       "Use quiet movements or expressions without speaking.",
-      "Playing alone? Act it out for yourself, then tap Challenge complete!"
+      "Keep the card hidden and try another gesture if they need another clue."
      ],
-     "completionLabel": "My friend guessed it!"
+     "completionLabel": "They guessed it"
     },
     "generator": {
      "fixed": true,
@@ -306,7 +306,7 @@ const adventure={
       {
        "type": "performance",
        "prompt": "Act out your secret cookie.",
-       "instruction": "Act out your secret cookie without speaking. Can your friend guess it? Don’t let your friend peek!",
+       "instruction": "Act out your secret cookie without speaking. Keep the card hidden and let another person guess it. Tap They guessed it when they guess correctly.",
        "target": {
         "icon": "🌶️",
         "label": "Very spicy"
@@ -315,14 +315,14 @@ const adventure={
        "fixed": true,
        "activityHints": [
         "Use quiet movements or expressions without speaking.",
-        "Playing alone? Act it out for yourself, then tap Challenge complete!"
+        "Keep the card hidden and try another gesture if they need another clue."
        ],
-       "completionLabel": "My friend guessed it!"
+       "completionLabel": "They guessed it"
       },
       {
        "type": "performance",
        "prompt": "Act out your secret cookie.",
-       "instruction": "Act out your secret cookie without speaking. Can your friend guess it? Don’t let your friend peek!",
+       "instruction": "Act out your secret cookie without speaking. Keep the card hidden and let another person guess it. Tap They guessed it when they guess correctly.",
        "target": {
         "icon": "😋",
         "label": "Super yummy"
@@ -331,14 +331,14 @@ const adventure={
        "fixed": true,
        "activityHints": [
         "Use quiet movements or expressions without speaking.",
-        "Playing alone? Act it out for yourself, then tap Challenge complete!"
+        "Keep the card hidden and try another gesture if they need another clue."
        ],
-       "completionLabel": "My friend guessed it!"
+       "completionLabel": "They guessed it"
       },
       {
        "type": "performance",
        "prompt": "Act out your secret cookie.",
-       "instruction": "Act out your secret cookie without speaking. Can your friend guess it? Don’t let your friend peek!",
+       "instruction": "Act out your secret cookie without speaking. Keep the card hidden and let another person guess it. Tap They guessed it when they guess correctly.",
        "target": {
         "icon": "🥶",
         "label": "Freezing cold"
@@ -347,14 +347,14 @@ const adventure={
        "fixed": true,
        "activityHints": [
         "Use quiet movements or expressions without speaking.",
-        "Playing alone? Act it out for yourself, then tap Challenge complete!"
+        "Keep the card hidden and try another gesture if they need another clue."
        ],
-       "completionLabel": "My friend guessed it!"
+       "completionLabel": "They guessed it"
       },
       {
        "type": "performance",
        "prompt": "Act out your secret cookie.",
-       "instruction": "Act out your secret cookie without speaking. Can your friend guess it? Don’t let your friend peek!",
+       "instruction": "Act out your secret cookie without speaking. Keep the card hidden and let another person guess it. Tap They guessed it when they guess correctly.",
        "target": {
         "icon": "😴",
         "label": "Very sleepy"
@@ -363,14 +363,14 @@ const adventure={
        "fixed": true,
        "activityHints": [
         "Use quiet movements or expressions without speaking.",
-        "Playing alone? Act it out for yourself, then tap Challenge complete!"
+        "Keep the card hidden and try another gesture if they need another clue."
        ],
-       "completionLabel": "My friend guessed it!"
+       "completionLabel": "They guessed it"
       },
       {
        "type": "performance",
        "prompt": "Act out your secret cookie.",
-       "instruction": "Act out your secret cookie without speaking. Can your friend guess it? Don’t let your friend peek!",
+       "instruction": "Act out your secret cookie without speaking. Keep the card hidden and let another person guess it. Tap They guessed it when they guess correctly.",
        "target": {
         "icon": "💪",
         "label": "Super strong"
@@ -379,9 +379,9 @@ const adventure={
        "fixed": true,
        "activityHints": [
         "Use quiet movements or expressions without speaking.",
-        "Playing alone? Act it out for yourself, then tap Challenge complete!"
+        "Keep the card hidden and try another gesture if they need another clue."
        ],
-       "completionLabel": "My friend guessed it!"
+       "completionLabel": "They guessed it"
       }
      ]
     },

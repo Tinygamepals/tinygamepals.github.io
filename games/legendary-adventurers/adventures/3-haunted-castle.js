@@ -403,58 +403,58 @@ const adventure={
    {
     "id": "unity",
     "title": "The unity stone",
-    "story": "A stone glows when your team works together without speaking. Three shapes appear on the wall. Oliver tries to make a triangle, but his ghostly elbows float through each other.",
+    "story": "The unity stone lights up when another person guesses your silent shape. Oliver tries to make a triangle, but his ghostly elbows float through each other.",
     "after": "The unity stone glows brightly. Two stones are yours. A door creaks open to reveal three mysterious passages.",
     "puzzle": {
      "type": "performance",
-     "prompt": "Make your team’s silent shape without speaking.",
-     "instruction": "Make this shape without speaking, using your hands, body or a drawing. If you’re playing with someone else, work together!",
+     "prompt": "Show your secret shape without speaking. Can another person guess it?",
+     "instruction": "Show this shape using your hands or body without speaking. Keep the card hidden from another person and let them guess the shape. Tap They guessed it when they guess correctly.",
      "target": {
       "icon": "🔺",
       "label": "Triangle"
      },
-     "secret": false,
+     "secret": true,
      "fixed": true,
      "activityHints": [
-      "Use your hands, arms or a quick drawing to show the shape without talking.",
-      "Simple seated gestures count too."
+      "Use your hands, arms or body to show the shape without talking.",
+      "Keep the card hidden and try a different gesture if they need another clue."
      ],
-     "completionLabel": "We made the shape!"
+     "completionLabel": "They guessed it"
     },
     "generator": {
      "fixed": true,
      "variants": [
       {
        "type": "performance",
-       "prompt": "Make your team’s silent shape without speaking.",
-       "instruction": "Make this shape without speaking, using your hands, body or a drawing. If you’re playing with someone else, work together!",
+       "prompt": "Show your secret shape without speaking. Can another person guess it?",
+       "instruction": "Show this shape using your hands or body without speaking. Keep the card hidden from another person and let them guess the shape. Tap They guessed it when they guess correctly.",
        "target": {
         "icon": "⭐",
         "label": "Star"
        },
-       "secret": false,
+       "secret": true,
        "fixed": true,
        "activityHints": [
-        "Use your hands, arms or a quick drawing to show the shape without talking.",
-        "Simple seated gestures count too."
+        "Use your hands, arms or body to show the shape without talking.",
+        "Keep the card hidden and try a different gesture if they need another clue."
        ],
-       "completionLabel": "We made the shape!"
+       "completionLabel": "They guessed it"
       },
       {
        "type": "performance",
-       "prompt": "Make your team’s silent shape without speaking.",
-       "instruction": "Make this shape without speaking, using your hands, body or a drawing. If you’re playing with someone else, work together!",
+       "prompt": "Show your secret shape without speaking. Can another person guess it?",
+       "instruction": "Show this shape using your hands or body without speaking. Keep the card hidden from another person and let them guess the shape. Tap They guessed it when they guess correctly.",
        "target": {
         "icon": "❤️",
         "label": "Heart"
        },
-       "secret": false,
+       "secret": true,
        "fixed": true,
        "activityHints": [
-        "Use your hands, arms or a quick drawing to show the shape without talking.",
-        "Simple seated gestures count too."
+        "Use your hands, arms or body to show the shape without talking.",
+        "Keep the card hidden and try a different gesture if they need another clue."
        ],
-       "completionLabel": "We made the shape!"
+       "completionLabel": "They guessed it"
       }
      ]
     },

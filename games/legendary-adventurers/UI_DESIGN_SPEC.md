@@ -45,10 +45,10 @@ Follow [repository UI design](../../docs/UI_DESIGN_SPEC.md) and [testing and rel
 - Keep visual/route/portal/shelter choices as direct selectable cards.
 
 ### 6. Physical and charades activities (`letter-charades`, `performance`)
-- Show a single clear instruction, pose illustration (`art(p)`), and an inclusive note that seated gestures, drawings, and solo practice count.
+- Show a single clear instruction, pose illustration (`art(p)`), and an inclusive note that seated hand/body gestures count; do not offer drawing.
 - Do not add countdown timers or group height-ordering requirements.
 - Wrap secret targets (such as a secret charades letter) in `.performance-secret` so general Read aloud skips them while preserving accessible labels.
-- For `letter-charades`, provide both a partner completion button (`My friend guessed the letter`) and a solo completion button (`I practiced the letter myself`).
+- `performance` and `letter-charades` ask another person to guess the hidden shape, character, animal or letter. Complete with one `They guessed it` button after a correct guess; no solo-completion alternative or hints that bypass guessing.
 
 ### 7. Inspection and investigation (`inspection`)
 - **All inspection modes** (single, grouped, accumulating, inline, one-field, multi-field, choice, visual cards, compact choice cards, code/number) follow one hierarchy: concise investigation instruction at top (`#puzzlePrompt`) → `.inspection-investigation` (or `.inspection-inline-evidence` for inline clues) → `<hr class="inspection-divider">` (`12px` above, `12px` below) → `.answer-form.inspection-answers` with explicit regular body weight (`400`) questions and choice labels (`8px` above choices or associated `<label for>` input). Short conditions use plain wrapping lines; never duplicate the question above clues or rely on heuristic suppression.

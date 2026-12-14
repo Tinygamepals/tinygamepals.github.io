@@ -30,7 +30,7 @@ class CatalogPolishUI(unittest.TestCase):
         order=p.locator('.world-card').evaluate_all('ns=>ns.map(n=>Number(n.dataset.adventureId))')
         cases=[(0,[0,1],2),(6,[6],7),(len(order)-1,[len(order)-1],0),(0,list(range(len(order))),None)]
         for current,done,target in cases:
-            p.evaluate("""([order,current,done])=>{const s=AdventureStore.fresh();s.activeAdventure=order[current];for(const i of done){const c=AdventureCatalog.visibleCampaigns.find(c=>c.id===order[i]),a=AdventureStore.getAdventure(s,c);a.completedScenes=c.scenes.map(s=>s.id);}AdventureProgress.replace(s)}""",[order,current,done])
+            p.evaluate("""([order,current,done])=>{const s=AdventureStore.fresh();s.activeAdventure=order[current];for(const i of done){const c=AdventureCatalog.visibleCampaigns.find(c=>c.id===order[i]),a=AdventureStore.getAdventure(s,c);a.completedScenes=c.scenes.map(s=>s.id);a.currentScene=null;}AdventureProgress.replace(s)}""",[order,current,done])
             p.goto(self.base+'#adventure-'+str(order[current]))
             expect(p.locator('#completionScreen')).to_be_visible()
             if target is None:

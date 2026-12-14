@@ -33,8 +33,9 @@
  * 3D block puzzles (top_view / voxel_reconstruction)
  * Explorer photographs from above; Adventurer photographs from front, left or right.
  * Canonical photo UI: Coral's Sky Camera, green cubes, numeric floor plan, tap photo squares.
- * Expert repairs marked stacks against a rotatable reference and counts cubes.
- * Legendary reconstructs a structure from its footprint, front and side silhouettes and total cube count.
+ * All tiers use a 3 × 3 footprint and at most four cubes per stack.
+ * Expert repairs exactly one purple ★ stack against a rotatable 3D reference and counts all cubes; canonical UI: pre-183 Coral Cubes.
+ * Legendary repairs exactly two purple A/B stacks against one fixed front, left or right photo; no rotation controls, count all cubes. Each damaged stack must uniquely determine a different silhouette column, above every intact stack on that sightline. Canonical UI: original two-point bridge repair.
  * Use the shared board renderer, Undo/Reset/Check and stable chapter IDs. Preserve earned credit.
  *
  * Partition
@@ -101,12 +102,20 @@ function bounded(p,tier){
   }
  }
  if(m==='top_view'){
-  if(!['Explorer','Adventurer'].includes(tier)||!Array.isArray(d.heights)||!d.heights.length||!d.heights.every(row=>Array.isArray(row)&&row.length===d.heights[0].length&&row.every(n=>Number.isInteger(n)&&n>=0&&n<=6))||!d.heights.flat().some(Boolean))return false;
+  if(!['Explorer','Adventurer'].includes(tier)||!Array.isArray(d.heights)||d.heights.length!==3||!d.heights.every(row=>Array.isArray(row)&&row.length===3&&row.every(n=>Number.isInteger(n)&&n>=0&&n<=4))||!d.heights.flat().some(Boolean))return false;
   if(tier==='Explorer'?(d.direction||'top')!=='top':!['front','left','right'].includes(d.direction))return false;
  }
- if(m==='voxel_reconstruction'&&(d.footprint?tier!=='Legendary':tier!=='Expert'))return false;
- if(m==='voxel_reconstruction'&&d.footprint&&(!Array.isArray(d.front)||!Array.isArray(d.side)||d.front.length!==d.footprint[0].length||d.side.length!==d.footprint.length||!Number.isInteger(d.maxHeight)||d.maxHeight<1||d.maxHeight>6||!Number.isInteger(d.cubeCount)||d.cubeCount<1||d.footprint.some(row=>row.some(n=>n!==0&&n!==1))))return false;
- if(m==='voxel_reconstruction'&&!d.footprint&&Array.isArray(d.damagedColumns)&&(!d.damagedColumns.length||d.damagedColumns.some(c=>!Array.isArray(c?.pos)||c.pos.length!==2||!Number.isInteger(c.pos[0])||!Number.isInteger(c.pos[1])||c.pos[1]<0||c.pos[1]>=d.heights.length||c.pos[0]<0||c.pos[0]>=d.heights[0].length||!Number.isInteger(c.remaining)||c.remaining<0||c.remaining>=d.heights[c.pos[1]][c.pos[0]])))return false;
+ if(m==='voxel_reconstruction'){
+  if(d.footprint||!['Expert','Legendary'].includes(tier)||!Array.isArray(d.heights)||d.heights.length!==3||!d.heights.every(r=>Array.isArray(r)&&r.length===3&&r.every(n=>Number.isInteger(n)&&n>=0&&n<=4))||d.maxHeight!==4||d.countMode==='added')return false;
+  const cols=E.damagedList(d),legendary=tier==='Legendary';
+  if(cols.length!==(legendary?2:1)||legendary!==Array.isArray(d.damagedColumns)||cols.some(c=>!Array.isArray(c.pos)||c.pos.length!==2||!c.pos.every(n=>Number.isInteger(n)&&n>=0&&n<3)||!Number.isInteger(c.remaining)||c.remaining<0||c.remaining>=d.heights[c.pos[1]][c.pos[0]]))return false;
+  if(legendary){
+   if(!['front','left','right'].includes(d.direction))return false;
+   const axis=d.direction==='front'?0:1;
+   if(cols[0].pos[axis]===cols[1].pos[axis])return false;
+   for(const c of cols){const [x,y]=c.pos,peak=d.heights[y][x];for(let k=0;k<3;k++)if(k!==(axis===0?y:x)&&(axis===0?d.heights[k][x]:d.heights[y][k])>=peak)return false;}
+  }else if(d.direction)return false;
+ }
  if(m==='coordinate_decode'&&(!E.decodeTaps(p)||!E.decodeTaps(p).length))return false;
  if(grid&&(!Array.isArray(grid)||grid.length>6||grid.length<1||grid.some(r=>!r||r.length>6||r.length<1)))return false;
  // Universal partition difficulty: Explorer 3×2 / 2×3; Adventurer 4×3 / 4×3;

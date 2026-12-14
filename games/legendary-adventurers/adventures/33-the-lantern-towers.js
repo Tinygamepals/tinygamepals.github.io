@@ -217,15 +217,16 @@ const adventure={
    {
     "id": "airship-platform-supports",
     "title": "The Wobbly Landing Platform",
-    "story": "The landing platform is leaning like a pancake sliding off a plate. Mango needs to rebuild its supports using the footprint, front view, side view and all seventeen spare cubes.",
+    "story": "The landing platform is leaning like a pancake sliding off a plate. Mango needs to repair two damaged support stacks using a photo from the left.",
     "after": "The platform stands straight again. The final landing sign keeps cycling through different stations, and the captains need to know which station it will show.",
     "puzzle": {
      "type": "reasoning",
      "roomID": "airship-platform-supports"
     },
+    "stateVersion": 2,
     "hints": [
-     "An empty footprint square cannot hold any cubes. Start from columns or rows with forced tallest stacks.",
-     "Use the total of 17 cubes together with both views to settle the smaller stacks."
+     "Look at the left photo and compare the marked stacks.",
+     "Count every cube after repairing both stacks."
     ],
     "generator": {
      "fixed": true

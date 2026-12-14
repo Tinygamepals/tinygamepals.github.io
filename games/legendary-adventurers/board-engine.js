@@ -119,7 +119,7 @@ function safeState(p,s){
  if(m==='domino_chain')return Array.isArray(s.chain)&&!!domino(p,s.chain);
  if(m==='cycle_prediction')return s.station===''||d.cycle.includes(s.station);
  if(m==='voxel_reconstruction'&&d.footprint)return array(s.heights,d.footprint.length,(row)=>Array.isArray(row)&&row.length===d.footprint[0].length&&row.every(n=>integer(n,0,d.maxHeight)))&&s.heights.every((row,y)=>row.every((n,x)=>d.footprint[y][x]||n===0))&&integer(s.total,0,40);
- if(m==='voxel_reconstruction'){const cols=damagedList(d);return array(s.heights,d.heights.length,row=>Array.isArray(row)&&row.length===d.heights[0].length)&&s.heights.every((row,y)=>row.every((n,x)=>{const col=cols.find(c=>eq([x,y],c.pos));if(col)return Array.isArray(d.damagedColumns)?integer(n,col.remaining,d.maxHeight||6):integer(n,0,6);return n===d.heights[y][x];}))&&integer(s.total,0,40);}
+ if(m==='voxel_reconstruction'){const cols=damagedList(d);return array(s.heights,d.heights.length,row=>Array.isArray(row)&&row.length===d.heights[0].length)&&s.heights.every((row,y)=>row.every((n,x)=>{const col=cols.find(c=>eq([x,y],c.pos));if(col)return Array.isArray(d.damagedColumns)?integer(n,col.remaining,d.maxHeight||6):integer(n,0,d.maxHeight||6);return n===d.heights[y][x];}))&&integer(s.total,0,40);}
  if(m==='constraint_assignment')return array(s.assignments,d.creatures.length,v=>v===''||d.gates.includes(v));
  if(m==='arrow_reflection')return s.choice===''||d.options.some(a=>a.join('')===s.choice);
  if(m==='set_deduction')return s.choice===''||Object.hasOwn(d.copies,s.choice);

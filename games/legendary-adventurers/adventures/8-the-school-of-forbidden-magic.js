@@ -979,7 +979,7 @@ const adventure={
     {
       "id": "together",
       "title": "The runaway hat",
-      "story": "At graduation, Pickles tries a celebration spell. His hat grows legs and hides behind a magical wall! Reconstruct the wall from its footprint and two views to find the hat.",
+      "story": "At graduation, Pickles tries a celebration spell. His hat grows legs and hides behind a magical wall! Repair the two damaged stacks using a front photo of the wall to find the hat.",
       "after": "Pickles flies above the wall. The hat has put on two tiny shoes and enrolled itself in school.",
       "puzzle": {
         "type": "reasoning",
@@ -989,11 +989,11 @@ const adventure={
         "fixed": true
       },
       "hints": [
-        "Use the footprint to find occupied stacks.",
-        "Each side view shows the tallest stack along that line.",
-        "Use the total number of cubes to finish the reconstruction."
+        "Look at the front photo and compare the marked stacks.",
+        "The tallest stack along each line determines the photo.",
+        "Count all cubes in the repaired wall, including hidden ones."
       ],
-      "stateVersion": 2
+      "stateVersion": 3
     }
   ]
 };

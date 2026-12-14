@@ -19,3 +19,20 @@ test('adventure rating is the only authored difficulty field across all active a
  for(const adventure of C.campaigns){const {rating,...content}=adventure;assert(rating);visit(content,'adventure '+adventure.id);}
  for(const room of raw)visit(room,'room '+room.id);
 });
+
+test('optional half-hour clock movement only for arithmetic and never changes the answer',()=>{
+ for(const [tier,minutes,mirrored] of [['Explorer',0,false],['Expert',0,true],['Adventurer',90,false],['Legendary',-90,true]]){
+  const p=R.create([{id:'clock',title:'Clock',icon:'clock',mechanic:'clock',instruction:'Time',data:{start:'11:45',minutes,mirrored}}],tier)[0];assert(p.enabled);
+  let s=E.session(p);const original=structuredClone(s.state),answer=E.solve(p).examples[0].answer;
+  s=E.reduce(p,s,{kind:'clock-move',value:30});
+  if(!minutes){assert.deepEqual(s.state,original);continue;}
+  assert.equal(s.state.offset,30);assert(!E.validate(p,s.state));
+  s=E.reduce(p,s,{kind:'clock-move',value:-30});assert.equal(s.state.offset,0);
+  s=E.reduce(p,s,{kind:'clock-move',value:-30});assert.equal(s.state.offset,690);
+  assert.deepEqual(E.restore(p,JSON.stringify(s)),s);
+  s=E.reduce(p,s,{kind:'clock-answer',value:answer});assert(E.validate(p,s.state));
+  s=E.reduce(p,s,{kind:'undo'});assert.equal(s.state.answer,'');assert.equal(s.state.offset,690);
+  s=E.reduce(p,s,{kind:'reset'});assert.deepEqual(s.state,original);
+  const legacy=E.session(p);legacy.state={answer:'7:00'};assert.equal(E.restore(p,JSON.stringify(legacy)).state.offset,0);
+ }
+});

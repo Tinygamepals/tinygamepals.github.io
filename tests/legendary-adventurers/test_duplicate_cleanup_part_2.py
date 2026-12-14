@@ -42,7 +42,7 @@ class DuplicateCleanupPart2UI(unittest.TestCase):
         p.set_viewport_size({'width': 390, 'height': 844})
         self.open_scene(33, 'tower-network-followup-1')
         expect(p.locator('.pipe-grid')).to_have_count(1)
-        expect(p.locator('[data-pipe-tile]')).to_have_count(20)
+        expect(p.locator('[data-pipe-tile]')).to_have_count(16)
         expect(p.locator('[data-pipe-endpoint^="exit-"]')).to_have_count(2)
         expect(p.locator('[data-pipe-endpoint^="entry-"]')).to_have_count(2)
         self.assert_no_overflow()

@@ -40,7 +40,7 @@ async function checkListBuild(){
   const endpoint=new URL('version.json',location.href);endpoint.searchParams.set('_',String(Date.now()));
   const response=await fetch(endpoint,{cache:'no-store'});if(!response.ok)return;
   const {version}=await response.json();
-  if(!/^[a-f0-9]{16}$/.test(version)||version===deployedBuild||$('chooseScreen').hidden||document.hidden||location.hash!=='#map'||!profiles.isCurrent()||$('storageNotice').textContent||document.querySelector('dialog[open]')||cloud?.status().view.label==='Syncing…')return;
+  if(!/^[a-f0-9]{16}$/.test(version)||version===deployedBuild||$('chooseScreen').hidden||document.hidden||location.hash!=='#map'||!profiles.isCurrent()||$('storageNotice').textContent||document.querySelector('dialog[open]')||(cloud?.enabled&&['local','pending','syncing'].includes(cloud.status().code)))return;
   const url=new URL(location.href);if(url.searchParams.get('build')===version)return; // stale CDN HTML: never loop
   // Session-only handoff; skip refresh if storage is unavailable rather than risk losing unsaved play.
   sessionStorage.setItem(refreshScrollKey,JSON.stringify({version,profile:profileID,y:window.scrollY}));

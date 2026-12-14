@@ -736,7 +736,7 @@ const records=[
     "title": "Pipkin’s Secret Hideout",
     "icon": "🧩",
     "mechanic": "voxel_reconstruction",
-    "instruction": "Rebuild both damaged stacks to match the plan, then count the blocks you added.",
+    "instruction": "Repair the ★ stack to match the original model, then count all the cubes.",
     "data": {
       "heights": [
         [
@@ -755,23 +755,12 @@ const records=[
           3
         ]
       ],
-      "damagedColumns": [
-        {
-          "pos": [
-            0,
-            1
-          ],
-          "remaining": 1
-        },
-        {
-          "pos": [
-            2,
-            2
-          ],
-          "remaining": 1
-        }
+      "damaged": [
+        0,
+        1
       ],
-      "countMode": "added"
+      "remaining": 1,
+      "maxHeight": 4
     }
   },
   {
@@ -1128,36 +1117,42 @@ const records=[
     "title": "The Wobbly Landing Platform",
     "icon": "🧱",
     "mechanic": "voxel_reconstruction",
-    "instruction": "Rebuild the landing platform’s support blocks. Match the footprint, both views and the total of 17 cubes.",
+    "instruction": "Repair stacks A and B to match the left view, then count all the cubes.",
     "data": {
-      "footprint": [
+      "heights": [
         [
           1,
-          1,
+          2,
           1
         ],
         [
-          1,
+          4,
           0,
-          1
+          2
         ],
         [
           0,
-          1,
-          1
+          3,
+          4
         ]
       ],
-      "front": [
-        1,
-        3,
-        4
+      "damagedColumns": [
+        {
+          "pos": [
+            0,
+            1
+          ],
+          "remaining": 1
+        },
+        {
+          "pos": [
+            2,
+            2
+          ],
+          "remaining": 1
+        }
       ],
-      "side": [
-        3,
-        2,
-        4
-      ],
-      "cubeCount": 17,
+      "direction": "left",
       "maxHeight": 4
     }
   },
@@ -1426,36 +1421,42 @@ const records=[
     "title": "The Runaway Hat",
     "icon": "🧱",
     "mechanic": "voxel_reconstruction",
-    "instruction": "Rebuild the wall using the footprint, front view, side view and all 14 cubes.",
+    "instruction": "Repair stacks A and B to match the front view, then count all the cubes.",
     "data": {
-      "footprint": [
+      "heights": [
         [
-          1,
+          2,
           1,
           0
         ],
         [
-          1,
+          3,
           0,
           1
         ],
         [
           0,
-          1,
-          1
+          2,
+          4
         ]
       ],
-      "front": [
-        2,
-        3,
-        4
+      "damagedColumns": [
+        {
+          "pos": [
+            0,
+            1
+          ],
+          "remaining": 1
+        },
+        {
+          "pos": [
+            2,
+            2
+          ],
+          "remaining": 1
+        }
       ],
-      "side": [
-        2,
-        3,
-        4
-      ],
-      "cubeCount": 14,
+      "direction": "front",
       "maxHeight": 4
     }
   }

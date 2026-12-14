@@ -12,7 +12,7 @@ const adventure={
     {
       "id": "dragon-hiding-clues",
       "title": "Pipkin’s Secret Hideout",
-      "story": "Professor Pickles looks after five mischievous baby dragons. Pipkin hides behind a wall of toy blocks. Repair the two damaged stacks to match his blueprint.",
+      "story": "Professor Pickles looks after five mischievous baby dragons. Pipkin hides behind a wall of toy blocks. Repair the damaged stack to match his blueprint.",
       "puzzle": {
         "type": "reasoning",
         "roomID": "pipkin-hideout"
@@ -22,16 +22,16 @@ const adventure={
         "fixed": true
       },
       "hints": [
-        "Compare each marked stack with the blueprint.",
-        "Add the missing amounts from both stacks."
+        "Turn both models and compare the marked stack.",
+        "Count each stack, including cubes hidden behind others."
       ],
-      "stateVersion": 2,
+      "stateVersion": 3,
       "widgetCopy": {
-        "repairHeading": "1. Repair both stacks",
-        "repairInstruction": "Turn the models and compare stacks A and B. Add or remove blocks to match the blueprint.",
+        "repairHeading": "1. Repair the ★ stack",
+        "repairInstruction": "Turn the models and compare the ★ stack. Add or remove cubes to match the blueprint.",
         "targetLabel": "Blueprint",
         "currentLabel": "Your block wall",
-        "countInstruction": "How many blocks did you add altogether?"
+        "countInstruction": "How many cubes are in your finished wall? Remember to count hidden cubes too."
       }
     },
     {

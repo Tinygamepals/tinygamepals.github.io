@@ -247,13 +247,9 @@
     "stone-3"
   ],
   "pipkin-hideout": [
-    "support-0",
     "cube-plus",
     "cube-plus",
-    "support-1",
-    "cube-plus",
-    "cube-plus",
-    "total-answer-4"
+    "total-answer-12"
   ],
   "homework-traffic": [
     "tool-red",
@@ -348,23 +344,15 @@
     "trade-2"
   ],
   "airship-platform-supports": [
-    "stack-0",
-    "stack-1",
+    "support-0",
     "cube-plus",
     "cube-plus",
-    "stack-2",
+    "cube-plus",
+    "support-1",
     "cube-plus",
     "cube-plus",
-    "stack-3",
-    "stack-5",
     "cube-plus",
-    "stack-7",
-    "cube-plus",
-    "cube-plus",
-    "stack-8",
-    "cube-plus",
-    "cube-plus",
-    "cube-plus"
+    "total-answer-17"
   ],
   "airship-landing-sign": [
     "station-B"
@@ -443,19 +431,13 @@
     "cell-7"
   ],
   "runaway-hat-blocks": [
-    "stack-0",
-    "cube-plus",
-    "stack-1",
-    "stack-3",
-    "stack-5",
+    "support-0",
     "cube-plus",
     "cube-plus",
-    "stack-7",
+    "support-1",
     "cube-plus",
     "cube-plus",
-    "stack-8",
     "cube-plus",
-    "cube-plus",
-    "cube-plus"
+    "total-answer-13"
   ]
 }

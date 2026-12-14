@@ -654,16 +654,11 @@ class UIStabilizationTests(unittest.TestCase):
             self.assertLess(abs(idle['w'] - act['w']), 0.5, f'{target_sel} width shift')
             self.assertLess(abs(idle['h'] - act['h']), 0.5, f'{target_sel} height shift')
 
-        # Fixed fraction slots use the same green selection without a generated tick.
+        # Make 24 uses standard expression controls without a prefilled scaffold.
         self.open_scene(18, 'fraction')
-        slots = p.locator('.fraction-slot')
-        expect(slots.first).to_be_visible()
-        self.assertEqual(slots.all_text_contents(), ['', '', ''])
-        for index in [0, 1, 2]:
-            slots.nth(index).tap()
-            expect(slots.nth(index)).to_have_attribute('aria-pressed', 'true')
-            self.assertTrue(slots.evaluate_all("nodes=>nodes.every(n=>['none','normal'].includes(getComputedStyle(n,'::after').content)||getComputedStyle(n,'::after').display==='none')"))
-            self.assertEqual(measure_rect_and_style('.fraction-slot[aria-pressed="true"]')['bg'], 'rgb(213, 235, 223)')
+        expect(p.locator('.fraction-slot')).to_have_count(0)
+        expect(p.locator('#answer')).to_have_value('')
+        expect(p.locator('.expression-pad')).to_be_visible()
 
         # 7. Shared selection & active-playback contract across ordinary controls + primary & semantic exceptions
         self.open_scene(39, 'crystal-reactor-followup-1')

@@ -43,7 +43,7 @@ function fraction(n,d=1){if(!d)throw Error('Cannot divide by zero.');if(!Number.
 // outer operation, and allow only two number slots and one operation slot. All cards
 // must be used once. The shared answer UI uses the existing combined keypad.
 function fractionScaffold(p){
- if(p.type!=='expression'||p.target!==24)return null;
+ if(p.type!=='expression'||p.target!==24||p.make24Pool)return null;
  const key=[...p.operands].sort((a,b)=>a-b).join(',');
  return ({'3,3,8,8':{numerator:8,denominator:3,outer:'÷'},'1,3,4,6':{numerator:3,denominator:4,outer:'÷'},'1,5,5,5':{numerator:1,denominator:5,outer:'×'}})[key]||null;
 }

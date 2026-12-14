@@ -42,8 +42,8 @@ class Phase3RedesignsUI(unittest.TestCase):
         expect(p.locator('[data-gear-preview]')).to_have_count(0)
         expect(p.locator('[data-gear-teeth]')).to_have_count(0)
         self.assert_no_overflow()
-        p.locator('#gearTurns').fill('4')
-        p.locator('[data-gear-direction="clockwise"]').tap()
+        p.locator('#gearTurns').fill('6')
+        p.locator('[data-gear-direction="counterclockwise"]').tap()
         p.get_by_role('button', name='Check answer', exact=True).tap()
         expect(p.locator('#next')).to_be_visible()
 

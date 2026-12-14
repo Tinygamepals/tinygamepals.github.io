@@ -11,11 +11,11 @@ test('approved gear difficulty examples retain integral turns and direction',()=
  assert.deepEqual(G.expected(gear(19)),{turns:2,direction:'counterclockwise'});
  assert.deepEqual(gear(46).gears.map(g=>g.teeth),[6,9]);
  assert.deepEqual(G.expected(gear(46)),{turns:2,direction:'counterclockwise'});
- assert.equal(gear(15).gears.length,3);
- assert.deepEqual(G.expected(gear(15)),{turns:4,direction:'clockwise'});
+ assert.deepEqual(gear(15).gears.map(g=>g.teeth),[6,6]);
+ assert.deepEqual(G.expected(gear(15)),{turns:6,direction:'counterclockwise'});
  assert.match(adventure(46).rating,/^Expert/);
  assert.match(adventure(45).rating,/^Expert/);
- assert.match(adventure(15).rating,/^Legendary/);
+ assert.match(adventure(15).rating,/^Explorer/);
  assert.match(adventure(19).rating,/^Explorer/);
 });
 test('exact-total canonical examples preserve all valid selections',()=>{

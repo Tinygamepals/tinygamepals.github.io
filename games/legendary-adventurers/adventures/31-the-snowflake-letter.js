@@ -6,7 +6,7 @@ const adventure={
   "subtitle": "Stop a magical snow delivery before it buries the town.",
   "icon": "❄️",
   "color": "#497c78",
-  "rating": "Expert 🔥",
+  "rating": "Explorer",
   "guide": "Professor Pickles",
   "ending": "The snow stops. All the snowmen are melting. Pickles opens a cupboard and finds one final snowman happily eating his cereal. A letter arrives from Winter: ‘Sorry about the snow. Here is your replacement order.’ A truck pulls up carrying fifty enormous ice creams. Pickles grins. ‘Don’t cancel that one.’ THE SNOW EMERGENCY IS OVER!",
   "scenes": [
@@ -19,7 +19,7 @@ const adventure={
      "roomID": "frost-fold"
     },
     "hints": [
-     "Each punched hole appears in each mirrored quarter.",
+     "The punched hole appears in each mirrored quarter.",
      "Reflect across both fold lines without counting any spot twice."
     ],
     "after": "The unfolded receipt reveals the snowy postal route. Pickles heads for the post office. His map is frozen onto a window, upside down!",

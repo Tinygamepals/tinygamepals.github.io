@@ -95,14 +95,10 @@
     "clock-answer-8:30"
   ],
   "frost-fold": [
-    "cell-2",
-    "cell-3",
-    "cell-6",
-    "cell-11",
-    "cell-24",
-    "cell-29",
-    "cell-32",
-    "cell-33"
+    "cell-4",
+    "cell-7",
+    "cell-8",
+    "cell-11"
   ],
   "ghost-swap": [
     "seat-tool-Bat",
@@ -344,15 +340,13 @@
     "trade-2"
   ],
   "airship-platform-supports": [
-    "support-0",
-    "cube-plus",
-    "cube-plus",
-    "cube-plus",
-    "support-1",
-    "cube-plus",
-    "cube-plus",
-    "cube-plus",
-    "total-answer-17"
+    "cell-0",
+    "cell-1",
+    "cell-2",
+    "cell-3",
+    "cell-5",
+    "cell-7",
+    "cell-8"
   ],
   "airship-landing-sign": [
     "station-B"

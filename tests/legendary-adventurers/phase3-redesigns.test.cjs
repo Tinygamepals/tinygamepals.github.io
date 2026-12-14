@@ -35,9 +35,9 @@ test('catalog totals, six preserved classics, unique icons, and listening isolat
 
 test('five redesigned adventures match authored metadata, subtitles, chapter IDs, versions, and Explorer/Challenge parity',()=>{
  const spec=[
-  {id:15,title:'The City That Ran Backward',subtitle:'Fix a city where everything runs in reverse!',guide:'Cogsworth the clockwork hedgehog',rating:'Legendary 🔥🔥',icon:'⚙️',color:'#657d85',scenes:['parts','lock','power','reverse-gears','keeper','festival']},
+  {id:15,title:'The City That Ran Backward',subtitle:'Fix a city where everything runs in reverse!',guide:'Cogsworth the clockwork hedgehog',rating:'Explorer',icon:'⚙️',color:'#657d85',scenes:['parts','lock','power','reverse-gears','keeper','festival']},
   {id:10,title:'Who Stole the Moon?',subtitle:"Follow the trail of the forest's missing moon lantern.",guide:'Flick the firefly',rating:'Adventurer',icon:'✨',color:'#387d55',scenes:['pattern','seeds','path','bridge','parade']},
-  {id:31,title:'Oops! Too Much Snow!',subtitle:'Stop a magical snow delivery before it buries the town.',guide:'Professor Pickles',rating:'Expert 🔥',icon:'❄️',color:'#497c78',scenes:['frost-fold','frost-fold-followup-1','frost-fold-followup-2','snow-cancel-stamp']},
+  {id:31,title:'Oops! Too Much Snow!',subtitle:'Stop a magical snow delivery before it buries the town.',guide:'Professor Pickles',rating:'Explorer',icon:'❄️',color:'#497c78',scenes:['frost-fold','frost-fold-followup-1','frost-fold-followup-2','snow-cancel-stamp']},
   {id:34,title:'The Bridge That Walked Away',subtitle:'Find a runaway bridge and its very unusual thief.',guide:'Coral the octopus',rating:'Adventurer',icon:'🦀',color:'#477c9d',scenes:['stone-bridge','stone-bridge-followup-1','stone-bridge-followup-2','bridge-support']},
   {id:40,title:'The Window That Went Bananas',subtitle:'Stop a magical garden from growing the wrong things!',guide:'Oliver the ghost',rating:'Adventurer',icon:'🪟',color:'#75609d',scenes:['rune-security','rune-security-followup-1','rune-security-followup-2','garden-partition']}
  ];
@@ -113,9 +113,9 @@ test('Adventure 15 chapters verify waypoint navigation, lever balance, reverse c
  const gears=runtime(15,'reverse-gears');
  assert.equal(gears.questionMode,'inverse');
  assert(!gears.preview&&!gears.countTeeth);
- assert.deepEqual(Gear.expected(gears),{turns:4,direction:'clockwise'});
- assert(Gear.validate(gears,{...Gear.initial(),turns:'4',direction:'clockwise'}));
- assert(!Gear.validate(gears,{...Gear.initial(),turns:'4',direction:'counterclockwise'}));
+ assert.deepEqual(Gear.expected(gears),{turns:6,direction:'counterclockwise'});
+ assert(Gear.validate(gears,{...Gear.initial(),turns:'6',direction:'counterclockwise'}));
+ assert(!Gear.validate(gears,{...Gear.initial(),turns:'6',direction:'clockwise'}));
  assert(!Gear.validate(gears,{...Gear.initial(),turns:'9',direction:'clockwise'}));
  const hwGears=runtime(46,'homework-gears');
  assert(hwGears.preview&&hwGears.countTeeth);
@@ -165,7 +165,7 @@ test('Adventure 10 chapters verify map elimination, 4-slide mushroom maze, ferry
 });
 
 test('Adventure 31 chapters verify frost fold, HAT relative coordinates, two-leg transfer, and unique 15x15 overlay stamp',()=>{
- assert.deepEqual(B.foldCells(room('frost-fold')),[2,3,6,11,24,29,32,33]);
+ assert.deepEqual(B.foldCells(room('frost-fold')),[4,7,8,11]);
 
  const map=room('frozen-postal-map');
  assert.deepEqual(B.decodeTaps(map),[5,9,10]);

@@ -6,7 +6,7 @@ const adventure={
   "subtitle": "Untangle the signals before two airships run out of patience.",
   "icon": "🏯",
   "color": "#a0753c",
-  "rating": "Legendary 🔥🔥",
+  "rating": "Explorer",
   "guide": "Mango the monkey",
   "ending": "One airship carries six spare seatbelts. The other carries a mountain of pillows. A passenger dives into the pillows and declares, “Best airport EVER!”",
   "scenes": [
@@ -33,172 +33,109 @@ const adventure={
     "story": "The two airships need working signal lamps before they can land. Mango opens the cable box. “Who installed this? A spaghetti chef?”",
     "after": "Both lamps light up. A gust of wind knocks the landing platform’s support blocks into a heap. Mango finds the builder’s plans.",
     "puzzle": {
-     "type": "rotation",
-     "fixed": true,
-     "width": 4,
-     "height": 4,
-     "blocked": [],
-     "ports": [
-      [
-       2,
-       3
+      "type": "rotation",
+      "fixed": true,
+      "width": 3,
+      "height": 3,
+      "blocked": [
+        3,
+        4,
+        6,
+        7
       ],
-      [
-       1,
-       2
+      "ports": [
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          3
+        ],
+        [],
+        [],
+        [
+          0,
+          2
+        ],
+        [],
+        [],
+        [
+          0,
+          1
+        ]
       ],
-      [
-       1,
-       3
+      "initial": [
+        1,
+        0,
+        1,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1
       ],
-      [
-       2,
-       3
+      "answer": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
       ],
-      [
-       0,
-       1
+      "networks": [
+        {
+          "id": "landing-power",
+          "entry": {
+            "cell": 0,
+            "dir": 3
+          },
+          "exit": {
+            "cell": 8,
+            "dir": 1
+          },
+          "entryLabel": "📡 Tower",
+          "exitLabel": "💡 Signal lamps"
+        }
       ],
-      [
-       0,
-       3
+      "prompt": "Rotate the cables to power both airships’ signal lamps through one connected cable. Connect every opening and use every pipe tile.",
+      "checkLabel": "Check answer",
+      "activityHints": [
+        "Start with the input and output.",
+        "Follow the cable from the tower to the lamps."
       ],
-      [
-       2
-      ],
-      [
-       0,
-       1
-      ],
-      [
-       1,
-       2
-      ],
-      [
-       2,
-       3
-      ],
-      [
-       0,
-       1
-      ],
-      [
-       1,
-       2,
-       3
-      ],
-      [
-       0,
-       3
-      ],
-      [
-       0,
-       1
-      ],
-      [
-       1,
-       3
-      ],
-      [
-       0,
-       3
-      ]
-     ],
-     "initial": [
-      3,
-      1,
-      2,
-      3,
-      1,
-      2,
-      3,
-      1,
-      2,
-      3,
-      1,
-      2,
-      3,
-      1,
-      2,
-      3
-     ],
-     "answer": [
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     "networks": [
-      {
-       "id": "tower-a",
-       "entry": {
-        "cell": 0,
-        "dir": 3
-       },
-       "exit": {
-        "cell": 7,
-        "dir": 1
-       },
-       "entryLabel": "📡 Tower A",
-       "exitLabel": "🛩️ Airship 1"
+      "networkMessages": {
+        "leak": "Some openings are unconnected. Match every open end.",
+        "uncovered": "Every pipe tile must belong to the connected network."
       },
-      {
-       "id": "tower-b",
-       "entry": {
-        "cell": 12,
-        "dir": 3
-       },
-       "exit": {
-        "cell": 11,
-        "dir": 1
-       },
-       "entryLabel": "🗼 Tower B",
-       "exitLabel": "🚁 Airship 2"
-      }
-     ],
-     "prompt": "Rotate the cables to connect each tower to its own airship. Every opening must connect, and every pipe tile must be used. Keep the two networks separate.",
-     "checkLabel": "Check answer",
-     "activityHints": [
-      "Start with corners, edges, and the fixed input and output positions.",
-      "Follow each network from its input to its destination. Check every opening."
-     ],
-     "networkMessages": {
-      "mixed": "The two networks are connected to each other. Keep them separate.",
-      "leak": "Some openings are unconnected. Match every open end.",
-      "uncovered": "Every pipe tile must belong to a connected network."
-     },
-     "networkHint": "Check that each input reaches its correct destination."
+      "networkHint": "Check that the tower reaches the signal lamps."
     },
     "generator": {
      "fixed": true
     },
-    "stateVersion": 4
+    "stateVersion": 5
    },
    {
     "id": "airship-platform-supports",
     "title": "The Wobbly Landing Platform",
-    "story": "The landing platform is leaning like a pancake sliding off a plate. Mango needs to repair two damaged support stacks using a photo from the left.",
+    "story": "The landing platform is leaning like a pancake sliding off a plate. Mango needs to check the builder’s plan using a photo from above.",
     "after": "The platform stands straight again. The final landing sign keeps cycling through different stations, and the captains need to know which station it will show.",
     "puzzle": {
      "type": "reasoning",
      "roomID": "airship-platform-supports"
     },
-    "stateVersion": 2,
+    "stateVersion": 3,
     "hints": [
-     "Look at the left photo and compare the marked stacks.",
-     "Count every cube after repairing both stacks."
+     "Look at the builder’s plan from directly above.",
+     "Mark every position that contains at least one cube."
     ],
     "generator": {
      "fixed": true
@@ -214,12 +151,12 @@ const adventure={
      "roomID": "airship-landing-sign"
     },
     "widgetCopy": {
-     "cycleQuestion": "The sign moves forward 38 steps, backward 8 steps, then forward 6 steps. Which station is displayed?",
+     "cycleQuestion": "The sign moves forward 7 steps. Which station is displayed?",
      "stationLabel": "Station "
     },
     "hints": [
-     "Count the stations in one full cycle, keeping repeated stations at their exact positions.",
-     "Combine the forward and backward moves first. Then find how many steps remain after complete loops."
+     "Count the three stations in one full cycle.",
+     "Start at A and follow seven moves around the loop."
     ],
     "generator": {
      "fixed": true

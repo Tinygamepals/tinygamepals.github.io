@@ -325,21 +325,17 @@ const records=[
     }
   },
   {
-    "id": "frost-fold",
+      "id": "frost-fold",
     "title": "The Frost Paper Workshop",
     "icon": "❄️",
     "mechanic": "fold_unfold",
     "instruction": "Use the folded-sheet clues below to mark every hole on the unfolded sheet.",
     "data": {
-      "size": 6,
+      "size": 4,
       "holes": [
         [
           0,
           1
-        ],
-        [
-          2,
-          0
         ]
       ],
       "coordinates": "zero-based x,y from top left"
@@ -840,31 +836,22 @@ const records=[
     }
   },
   {
-    "id": "mouse-conveyor",
+      "id": "mouse-conveyor",
     "title": "Catch That Mouse!",
     "icon": "🧀",
     "mechanic": "cycle_prediction",
-    "instruction": "Start at Cheese on move 0. Follow the loop forward 46 moves, backward 8 moves, then forward 13 moves. Where is the key?",
+    "instruction": "Start at Cheese on move 0. Follow the loop forward 8 moves. Where is the key?",
     "data": {
       "cycle": [
         "A",
         "B",
-        "C",
-        "B",
-        "D",
-        "A",
         "C"
       ],
-      "moves": 46,
-      "offsets": [
-        -8,
-        13
-      ],
+      "moves": 8,
       "stationNames": {
         "A": "Cheese",
         "B": "Hat",
-        "C": "Tools",
-        "D": "Toast"
+        "C": "Tools"
       }
     }
   },
@@ -1113,11 +1100,11 @@ const records=[
     }
   },
   {
-    "id": "airship-platform-supports",
+      "id": "airship-platform-supports",
     "title": "The Wobbly Landing Platform",
     "icon": "🧱",
-    "mechanic": "voxel_reconstruction",
-    "instruction": "Repair stacks A and B to match the left view, then count all the cubes.",
+    "mechanic": "top_view",
+    "instruction": "Look at the builder’s block model from above. Tap every square that would contain a block in the photo.",
     "data": {
       "heights": [
         [
@@ -1136,47 +1123,22 @@ const records=[
           4
         ]
       ],
-      "damagedColumns": [
-        {
-          "pos": [
-            0,
-            1
-          ],
-          "remaining": 1
-        },
-        {
-          "pos": [
-            2,
-            2
-          ],
-          "remaining": 1
-        }
-      ],
-      "direction": "left",
-      "maxHeight": 4
+      "direction": "top"
     }
   },
   {
-    "id": "airship-landing-sign",
+      "id": "airship-landing-sign",
     "title": "The Spinning Landing Sign",
     "icon": "🪧",
     "mechanic": "cycle_prediction",
-    "instruction": "The landing sign starts at the first A and advances one station per move along this repeating sequence. It advances 38 moves, goes back 8 moves, then advances 6 moves. Which station is displayed?",
+    "instruction": "The landing sign starts at A and moves forward 7 steps. Which station is displayed?",
     "data": {
       "cycle": [
         "A",
         "B",
-        "C",
-        "B",
-        "D",
-        "C",
-        "B"
+        "C"
       ],
-      "moves": 38,
-      "offsets": [
-        -8,
-        6
-      ]
+      "moves": 7
     }
   },
   {

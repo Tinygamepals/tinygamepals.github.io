@@ -30,12 +30,12 @@ test('PR 3 preserves 30 adventures, 173 chapters, all 6 classics, and zero catal
  assert.deepEqual(audit.generatorPoolDuplicates,[]);
 });
 
-test('3.6 Lantern Towers and Maple Syrup keep distinct complete dual networks',()=>{
+test('3.6 Lantern Towers has a complete Explorer network and Maple Syrup retains two independent networks',()=>{
  const p=runtime(33,'tower-network-followup-1'),syrup=runtime(45,'syrup-pipes');
- assert.equal(p.width,4);assert.equal(p.height,4);
+ assert.equal(p.width,3);assert.equal(p.height,3);assert.equal(p.blocked.length,4);
  assert.equal(syrup.width,4);assert.equal(syrup.height,4);
+ assert.equal(p.networks.length,1);assert.equal(syrup.networks.length,2);
  for(const q of [p,syrup]){
-  assert.equal(q.networks.length,2);
   assert(q.networks.every(n=>n.exit&&!n.exits));
   assert(E.validate(q,q.answer));assert(!E.validate(q,q.initial));
   const result=E.circuitNetworks(q,q.answer);

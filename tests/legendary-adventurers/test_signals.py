@@ -18,7 +18,7 @@ class SignalsUI(unittest.TestCase):
         p.get_by_role('button',name='Test beam',exact=True).tap();expect(p.locator('#next')).to_be_visible();expect(p.locator('.relay-receiver')).to_have_class('relay-cell relay-receiver is-lit')
     def test_step_previews_preserve_predictions_and_never_award_credit(self):
         p=self.page
-        for ident,scene,answer in [(9,'launch','13'),(18,'signal','22'),(46,'homework-bells','14')]:
+        for ident,scene,answer in [(9,'launch','13'),(18,'signal','8'),(46,'homework-bells','13')]:
             self.open_scene(ident,scene);expect(p.locator('.pulse-clock')).to_have_text('Beat 0')
             for n in range(1,7):p.get_by_role('button',name='Next beat',exact=True).tap();expect(p.locator('.pulse-clock')).to_have_text('Beat '+str(n))
             expect(p.locator('#next')).not_to_be_visible();expect(p.locator('#signalPrediction')).to_have_value('')

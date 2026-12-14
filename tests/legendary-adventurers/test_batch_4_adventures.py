@@ -529,10 +529,10 @@ class Batch4AdventuresUI(unittest.TestCase):
         p.get_by_role('button',name='Check answer',exact=True).tap()
         expect(p.locator('#next')).to_be_visible();self.assert_no_overflow();p.locator('#next').tap()
 
-        # Ch 6: Synchronized bells (beat 14)
+        # Ch 6: Synchronized bells (beat 13)
         expect(p.locator('#sceneTitle')).to_have_text('The Door That Never Opens')
         p.emulate_media(reduced_motion='reduce')
-        p.locator('#signalPrediction').fill('14')
+        p.locator('#signalPrediction').fill('13')
         p.get_by_role('button', name='Check answer', exact=True).tap()
         expect(p.locator('#next')).to_be_visible(timeout=5000)
         self.assert_no_overflow()

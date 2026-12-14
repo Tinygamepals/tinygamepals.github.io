@@ -1,7 +1,10 @@
 import {money,type Money} from './config'
-export const costumeSlots=['back','body','head','face'] as const
+export const costumeSlots=['back','feet','body','head','face'] as const
 export type CostumeSlot=typeof costumeSlots[number]
-type Art=readonly [path:string,fill:string,accent?:string]
+export const dressingSlotOrder=['head','face','body','back','feet'] as const
+export const slotLabels:Record<CostumeSlot,string>={head:'Head',face:'Face',body:'Body',back:'Back',feet:'Feet'}
+export type WearableLayer=readonly [path:string,fill:string,accent?:string]
+export type Art=readonly [path:string,fill:string,accent?:string,extra?:readonly WearableLayer[]]
 type Ability={label:string;icon:string;effect:'coins'|'gems'|'gravity'|'treasure'|'jump'|'bounce'|'speed'|'banana'|'freeze'|'star';amount?:number;seconds?:number;radius?:number}
 type Costume={name:string;style:string;price:Money;source:'shop'|'chest'|'wins';wins?:number;ability:Ability;art:Partial<Record<CostumeSlot,Art>>}
 export const costumes={
@@ -20,14 +23,37 @@ export const costumes={
   'crazy-hair':{name:'Crazy Hair',style:'Funny',price:money(170),source:'shop',ability:{label:'Hair-raising honk',icon:'♫',effect:'freeze',radius:120,seconds:.8},art:{head:['M-17 4 L-21 -11 L-11 -8 L-10 -22 L-3 -12 L2 -25 L7 -10 L16 -20 L14 -6 L21 -7 L16 4Z','#c796e9','M-11 -2 L-7 -8 M2 -10 L3 -4 M10 -4 L14 -9'],face:['M-15 -2 H-3 L0 1 L3 -2 H15 L11 6 H4 L0 3 L-4 6 H-11Z','#ffac8b']}},
   mummy:{name:'Mummy',style:'Funny',price:money(250),source:'shop',ability:{label:'Protective wrap',icon:'✚',effect:'star',seconds:1.25},art:{head:['M-16 -3 L-8 -12 L10 -10 L16 -5 L10 5 L-13 6Z','#e8d9b4','M-11 -4 L13 -1 M-12 2 L10 -5'],body:['M-16 -6 L15 -9 L17 7 L-14 11Z','#f0e2c7','M-13 0 L14 -5 M-12 5 L14 0 M-10 9 L12 4']}},
 } satisfies Record<string,Costume>
+
+// Footwear lives exclusively in the decorative feet slot; it never adds physics modifiers or race abilities.
+export const footwear={
+  'oversized-shoes':{name:'Oversized Shoes',art:['M-17 3 Q-19 -5 -8 -4 L-2 0 Q-2 5 -17 3 Z M2 0 L8 -4 Q19 -5 17 3 Q2 5 2 0 Z','#ea5865','M-9 -2 L-6 0 M6 0 L9 -2',[['M-17 3 Q-18 -3 -12 -3 Q-10 3 -17 3 Z M12 -3 Q18 -3 17 3 Q10 3 12 -3 Z','#f9d458']]]},
+  'rainbow-socks':{name:'Rainbow Socks',art:['M-11 -11 H-4 V4 H-14 Q-15 -1 -11 -2 V-11 Z M4 -11 H11 V-2 Q15 -1 14 4 H4 Z','#8d6bd6',undefined,[['M-11 -11 H-4 V-7 H-11 Z M4 -11 H11 V-7 H4 Z','#ee6579'],['M-11 -7 H-4 V-3 H-11 Z M4 -7 H11 V-3 H4 Z','#f8d256'],['M-14 0 Q-9 -2 -4 0 V4 H-14 Z M4 0 Q9 -2 14 0 V4 H4 Z','#63c7a1']]]},
+  'mismatched-boots':{name:'Mismatched Boots',art:['M-12 -13 H-4 V4 H-15 Q-15 0 -12 -1 Z','#7d5cc6','M-11 -9 H-5',[['M4 -6 H12 V-1 Q17 -1 17 4 H4 Z','#f6c84d','M5 -3 H11'],['M-15 2 H-4 V4 H-15 Z M4 2 H17 V4 H4 Z','#554166'],['M-10 -6 H-5 V-4 H-10 Z M7 0 A1.6 1.6 0 1 0 10.2 0 A1.6 1.6 0 1 0 7 0 Z','#ef6e8a']]]},
+  'duck-flippers':{name:'Silly Flippers',art:['M-4 -4 L-17 1 L-15 5 L-9 4 L-6 6 L-2 3 Z M4 -4 L2 3 L6 6 L9 4 L15 5 L17 1 Z','#f58f38','M-6 -1 L-12 3 M6 -1 L12 3',[['M-7 -6 H-2 V-2 H-7 Z M2 -6 H7 V-2 H2 Z','#3da5c4']]]},
+} satisfies Record<string,{name:string;art:Art}>
+
 export type CostumeId=keyof typeof costumes
+export type FootwearId=keyof typeof footwear
+export type WearableId=CostumeId|FootwearId
 export const costumeIds=Object.keys(costumes) as CostumeId[]
+export const footwearIds=Object.keys(footwear) as FootwearId[]
 export const costumeItemId=(id:CostumeId)=>'costume-'+id
 export const isCostume=(id:unknown):id is CostumeId=>typeof id==='string'&&Object.hasOwn(costumes,id)
+export const isFootwear=(id:unknown):id is FootwearId=>typeof id==='string'&&Object.hasOwn(footwear,id)
+export const isWearable=(id:unknown):id is WearableId=>isCostume(id)||isFootwear(id)
 export const costumeById=(id:CostumeId):Costume=>costumes[id]
+export const wearableName=(id:WearableId)=>isCostume(id)?costumes[id].name:footwear[id].name
+export function wearableArt(id:WearableId,slot:CostumeSlot):Art|undefined {
+  if(isCostume(id)) return costumeById(id).art[slot]
+  return slot==='feet'&&isFootwear(id)?footwear[id].art:undefined
+}
+export function wearablesForSlot(slot:CostumeSlot,ownedCostumes:readonly CostumeId[]):WearableId[] {
+  return [...ownedCostumes.filter(id=>!!costumeById(id).art[slot]),...(slot==='feet'?footwearIds:[])]
+}
 export type Transform={x:number;y:number;scale:number;rotation:number}
-export type CostumePiece={id:CostumeId;transform:Transform}
+export type CostumePiece={id:WearableId;transform:Transform}
 export type Outfit={pieces:Partial<Record<CostumeSlot,CostumePiece>>;ability?:CostumeId}
 export const neutralTransform=():Transform=>({x:0,y:0,scale:1,rotation:0})
 export const costumeCooldown=20
 export const costumeChestTier=2
+

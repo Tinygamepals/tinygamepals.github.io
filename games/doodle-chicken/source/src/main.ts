@@ -1,7 +1,8 @@
 import {connectPets,petPage,type PetTab} from './pet-ui'
 import {eggs,species} from './pets'
-import {costumeById,costumeItemId,isCostume,type CostumeId,type CostumeSlot,type Transform} from './costumes'
-import {abilityDescription,costumeStoreCards,dressingControls,previewOutfit} from './costume-ui'
+import {costumeById,costumeItemId,costumeSlots,isCostume,isWearable,neutralTransform,wearableName,type CostumeId,type CostumeSlot,type Transform} from './costumes'
+import {abilityButtonsMarkup,abilityDescription,costumeStoreCards,dressingControls,isOutfitEquipped,previewOutfit,wornCostumeChoices} from './costume-ui'
+import {drawCostumeThumb,drawPieceThumb} from './wearables'
 import {defaultWorld,isWorld,worldIds,worlds} from './worlds'
 import {paintScenery,paintPlatform} from './scenery'
 import './style.css'
@@ -12,7 +13,7 @@ import {activateCostume,activatePower,dt,jump,makeRace,rank,rescue,step,type Rac
 import {RaceView} from './render'
 import {loadRivalArt} from './rival-art'
 import {catalog,categories,powers,progressionTier,slotCap,slotPrice,type Category,type Equipment,type Power} from './catalog'
-import {playSound,prepareSound,previewArtwork} from './cosmetics'
+import {isMuted,playAbilitySound,playSound,prepareSound,previewArtwork,setMuted} from './cosmetics'
 
 const root=document.querySelector<HTMLElement>('#app')!
 const icons=['✎','▰','🖌','▱','▧','◒','◉','◇','☆']
@@ -33,14 +34,28 @@ let raf=0, dirty=0, stored=0, saving=Promise.resolve(), timer=0, busy=false, not
 let StudioPage:HTMLElement
 const studio=new Studio(edit,()=>syncTools())
 const $=<T extends HTMLElement=HTMLElement>(selector:string)=>root.querySelector<T>(selector)!
+function muteButton() {
+  const muted=isMuted()
+  return `<button type="button" id="mute-toggle" class="mute-btn" aria-pressed="${muted}" aria-label="${muted?'Unmute sound':'Mute sound'}" title="${muted?'Sound off':'Sound on'}">${muted?'🔇':'🔊'}</button>`
+}
 function header(extra='') {
-  return `<header class="site-header"><div class="header-brand">${homeLink}<div class="brand">${emblem}</div></div><div class="header-actions"><span id="wallet">${money(profile.wallet)}</span>${extra}</div></header>`
+  return `<header class="site-header"><div class="header-brand">${homeLink}<div class="brand">${emblem}</div></div><div class="header-actions"><span id="wallet">${money(profile.wallet)}</span>${muteButton()}${extra}</div></header>`
 }
 function swap(id:string,html:string) {
   screen=id
   cancelAnimationFrame(raf)
   root.className=id==='race'?'race-root':''
   root.innerHTML=html
+  const mute=root.querySelector<HTMLButtonElement>('#mute-toggle')
+  if(mute) mute.onclick=()=>{
+    const next=!isMuted()
+    setMuted(next)
+    if(!next) prepareSound()
+    mute.setAttribute('aria-pressed',String(next))
+    mute.setAttribute('aria-label',next?'Unmute sound':'Mute sound')
+    mute.title=next?'Sound off':'Sound on'
+    mute.textContent=next?'🔇':'🔊'
+  }
   const nav=root.querySelector<HTMLElement>('.site-header')
   if(nav) {
     const menu=document.createElement('nav')
@@ -324,81 +339,165 @@ function wireWorldCards(redraw:()=>void) {
   }
 }
 function dressingRoom() {
-  const chicken=activeChicken(profile)
-  const id=chicken.id
+  const id=activeChicken(profile).id
   swap('dressing',header()+`<section class="card wide-card"><h1>Dressing Room</h1>
-    <div class="shop-layout"><aside class="shop-preview"><canvas width="245" height="130" aria-label="Outfit preview"></canvas>
+    <div class="shop-layout"><aside class="shop-preview dressing-stage"><canvas width="300" height="200" aria-label="Outfit preview"></canvas>
     <p id="dressing-name"></p><button id="dressing-shop">Costume Shop</button></aside>
-    <div>${dressingControls(profile,chicken.outfit)}</div></div>${status}</section>`)
+    <div>${dressingControls(profile,activeChicken(profile).outfit)}</div></div>${status}</section>`)
   $('#dressing-name').textContent=name.trim()||'Chicken'
   const art=studio.sprite()
-  const draw=()=>previewArtwork($<HTMLCanvasElement>('.shop-preview canvas'),art,chicken.equipment,chicken.outfit)
+  const preview=$<HTMLCanvasElement>('.shop-preview canvas')
+  const draw=()=>previewArtwork(preview,art,activeChicken(profile).equipment,activeChicken(profile).outfit)
   draw()
+  for(const canvas of root.querySelectorAll<HTMLCanvasElement>('[data-outfit-canvas]')) {
+    const outfitId=canvas.dataset.outfitCanvas
+    if(isCostume(outfitId)) drawCostumeThumb(canvas,previewOutfit(outfitId))
+  }
+  for(const canvas of root.querySelectorAll<HTMLCanvasElement>('[data-piece-canvas]')) {
+    const [slot,pieceId]=(canvas.dataset.pieceCanvas??'').split(':')
+    if(costumeSlots.includes(slot as CostumeSlot)&&isWearable(pieceId)) {
+      drawPieceThumb(canvas,slot as CostumeSlot,pieceId)
+    }
+  }
   click('dressing-shop',()=>openShop(dressingRoom,'Costumes'))
-  const full=$<HTMLSelectElement>('#full-outfit')
-  const submit=$<HTMLButtonElement>('#equip-outfit')
-  const refresh=()=>{
-    const scroll=window.scrollY
-    dressingRoom()
-    window.scrollTo(0,scroll)
+  const bindAbilityButton=(btn:HTMLButtonElement)=>{
+    btn.onclick=()=>{
+      const value=btn.dataset.abilityId??''
+      runDressing(p=>chooseCostumeAbility(p,id,isCostume(value)?value:undefined),saved=>{
+        report(saved?(value?'Race ability saved.':'Race ability cleared.'):'Equip a piece of that costume first.')
+      })
+    }
   }
-  full.onchange=()=>{
-    submit.disabled=!isCostume(full.value)
-    previewArtwork($<HTMLCanvasElement>('.shop-preview canvas'),art,chicken.equipment,
-      isCostume(full.value)?previewOutfit(full.value):chicken.outfit)
+  // Keep Dressing Room DOM mounted across ordinary equipment changes so scroll position,
+  // focused controls and expanded <details> adjustment panels are preserved.
+  const syncDressingState=()=>{
+    const outfit=activeChicken(profile).outfit
+    const clearBtn=$<HTMLButtonElement>('#clear-outfit')
+    clearBtn.disabled=Object.keys(outfit?.pieces??{}).length===0
+    for(const tile of root.querySelectorAll<HTMLButtonElement>('[data-outfit-id]')) {
+      const outfitId=tile.dataset.outfitId
+      const equipped=isCostume(outfitId)&&isOutfitEquipped(outfit,outfitId)
+      tile.setAttribute('aria-pressed',String(equipped))
+      const tag=tile.querySelector<HTMLElement>('.equipped-tag')
+      if(tag) tag.textContent=equipped?'✓ Equipped':'Full set'
+    }
+    const activeEl=document.activeElement as HTMLElement|null
+    const focusedAbility=activeEl?.closest('#ability-choices')?(activeEl.dataset?.abilityId??''):undefined
+    const abilityBox=$('#ability-choices')
+    abilityBox.innerHTML=abilityButtonsMarkup(profile,outfit)
+    for(const btn of abilityBox.querySelectorAll<HTMLButtonElement>('[data-ability-id]')) bindAbilityButton(btn)
+    if(focusedAbility!==undefined) {
+      abilityBox.querySelector<HTMLButtonElement>(`[data-ability-id="${focusedAbility}"]`)?.focus({preventScroll:true})
+    }
+    const defaults=neutralTransform()
+    for(const slot of costumeSlots) {
+      const piece=outfit?.pieces[slot]
+      const slotStatus=root.querySelector<HTMLElement>(`[data-slot-status="${slot}"]`)
+      if(slotStatus) slotStatus.textContent=piece?wearableName(piece.id):'Empty'
+      for(const btn of root.querySelectorAll<HTMLButtonElement>(`[data-piece-slot="${slot}"]`)) {
+        btn.setAttribute('aria-pressed',String((piece?.id??'')===(btn.dataset.pieceId??'')))
+      }
+      const panel=root.querySelector<HTMLDetailsElement>(`[data-adjust-slot="${slot}"]`)
+      if(panel) {
+        panel.hidden=!piece
+        if(!piece) panel.open=false
+      }
+      for(const key of ['x','y','scale','rotation'] as const) {
+        const slider=root.querySelector<HTMLInputElement>(`[data-transform="${key}"][data-slot="${slot}"]`)
+        if(slider) slider.value=String(piece?piece.transform[key]:defaults[key])
+      }
+    }
+    draw()
   }
-  // Do not accept edits against an outfit that is being replaced in storage.
-  const changeOutfit=(action:(p:Profile)=>boolean)=>safe(async()=>{
-    const controls=[...root.querySelectorAll<HTMLButtonElement|HTMLSelectElement|HTMLInputElement>('.wide-card button,.wide-card select,.wide-card input')]
-    controls.forEach(control=>{control.disabled=true})
-    try {await transaction(action)}
-    finally {if(screen==='dressing') refresh()}
-  })
-  submit.onclick=()=>{
-    const value=full.value
-    if(isCostume(value)) changeOutfit(p=>equipOutfit(p,id,value))
+  let dressingQueue=Promise.resolve()
+  const runDressing=(action:(p:Profile)=>boolean,after?:(changed:boolean)=>void)=>{
+    dressingQueue=dressingQueue.then(()=>safe(async()=>{
+      if(screen!=='dressing') return
+      const scroll=window.scrollY
+      const changed=await transaction(action)
+      if(screen!=='dressing') return
+      syncDressingState()
+      after?.(changed)
+      if(Math.abs(window.scrollY-scroll)>1) window.scrollTo(0,scroll)
+    }))
   }
-  $<HTMLSelectElement>('#costume-ability').onchange=event=>{
-    const menu=event.target as HTMLSelectElement
-    const value=menu.value
-    safe(async()=>{
-      menu.disabled=true
-      try {
-        const saved=await transaction(p=>chooseCostumeAbility(p,id,isCostume(value)?value:undefined))
-        menu.value=equippedAbility(profile)??''
-        report(saved?'Race ability saved.':'Equip a piece of that costume first.')
-      } finally {menu.disabled=false}
-    })
+  click('clear-outfit',()=>runDressing(p=>{
+    const c=p.chickens[id]
+    if(!c?.outfit) return false
+    c.outfit=undefined
+    return true
+  }))
+  for(const tile of root.querySelectorAll<HTMLButtonElement>('[data-outfit-id]')) tile.onclick=()=>{
+    const outfitId=tile.dataset.outfitId
+    if(isCostume(outfitId)) runDressing(p=>equipOutfit(p,id,outfitId))
   }
-  for(const select of root.querySelectorAll<HTMLSelectElement>('[data-piece-slot]')) select.onchange=()=>{
-    const value=select.value
-    changeOutfit(p=>setCostumePiece(p,id,select.dataset.pieceSlot as CostumeSlot,isCostume(value)?value:undefined))
+  for(const btn of root.querySelectorAll<HTMLButtonElement>('[data-ability-id]')) bindAbilityButton(btn)
+  for(const btn of root.querySelectorAll<HTMLButtonElement>('[data-piece-slot]')) btn.onclick=()=>{
+    const slot=btn.dataset.pieceSlot as CostumeSlot
+    const pieceId=btn.dataset.pieceId??''
+    runDressing(p=>setCostumePiece(p,id,slot,isWearable(pieceId)?pieceId:undefined))
   }
   for(const input of root.querySelectorAll<HTMLInputElement>('[data-transform]')) {
     const slot=input.dataset.slot as CostumeSlot
-    const piece=chicken.outfit?.pieces[slot]
-    if(!piece) continue
+    const key=input.dataset.transform as keyof Transform
     input.oninput=()=>{
-      piece.transform[input.dataset.transform as keyof Transform]=Number(input.value)
+      const piece=activeChicken(profile).outfit?.pieces[slot]
+      if(!piece) return
+      piece.transform[key]=Number(input.value)
       draw()
     }
     input.onchange=()=>{
+      const piece=activeChicken(profile).outfit?.pieces[slot]
+      if(!piece) return
+      const expected=piece.id
       const transform={...piece.transform}
-      void transaction(p=>transformPiece(p,id,slot,piece.id,transform))
-        .catch(()=>report('The adjustment could not be saved.'))
+      runDressing(p=>transformPiece(p,id,slot,expected,transform),changed=>{
+        if(!changed) report('The adjustment could not be saved.')
+      })
     }
+  }
+  for(const btn of root.querySelectorAll<HTMLButtonElement>('[data-reset-slot]')) btn.onclick=()=>{
+    const slot=btn.dataset.resetSlot as CostumeSlot
+    const piece=activeChicken(profile).outfit?.pieces[slot]
+    if(!piece) return
+    const expected=piece.id
+    const reset=neutralTransform()
+    runDressing(p=>transformPiece(p,id,slot,expected,reset))
   }
 }
 
 function costumeShop() {
   const chicken=activeChicken(profile)
   const design=costumeById(costumePreview)
+  const art=studio.sprite()
   swap('shop',header()+`<section class="card wide-card"><h1>Costume Shop</h1>
     <div class="category-tabs" aria-label="Shop categories">${categories.map(key=>`<button data-category="${key}" aria-pressed="${key===category}">${key}</button>`).join('')}</div>
-    <div class="shop-layout"><aside class="shop-preview"><canvas width="245" height="130" aria-label="Costume preview"></canvas>
-    <h2>${design.name}</h2><p>${design.style} · ${design.ability.label}</p><p>${abilityDescription(costumePreview)}</p><button id="costume-dressing">Dressing Room</button></aside>
-    <div class="catalog-grid">${costumeStoreCards(profile)}</div></div><button id="shop-back">Back</button>${status}</section>`)
-  previewArtwork($<HTMLCanvasElement>('.shop-preview canvas'),studio.sprite(),chicken.equipment,previewOutfit(costumePreview))
+    <div class="shop-layout"><aside class="shop-preview"><canvas width="245" height="150" aria-label="Costume preview"></canvas>
+    <h2 id="costume-preview-name">${design.name}</h2><p id="costume-preview-meta">${design.style} · ${design.ability.label}</p><p id="costume-preview-desc">${abilityDescription(costumePreview)}</p><button id="costume-dressing">Dressing Room</button></aside>
+    <div class="catalog-grid">${costumeStoreCards(profile,costumePreview)}</div></div><button id="shop-back">Back</button>${status}</section>`)
+  const previewCanvas=$<HTMLCanvasElement>('.shop-preview canvas')
+  previewArtwork(previewCanvas,art,chicken.equipment,previewOutfit(costumePreview))
+  for(const canvas of root.querySelectorAll<HTMLCanvasElement>('[data-costume-canvas]')) {
+    const id=canvas.dataset.costumeCanvas
+    if(isCostume(id)) drawCostumeThumb(canvas,previewOutfit(id))
+  }
+  const syncShopPreview=(id:CostumeId)=>{
+    costumePreview=id
+    const d=costumeById(id)
+    previewArtwork(previewCanvas,art,activeChicken(profile).equipment,previewOutfit(id))
+    $('#costume-preview-name').textContent=d.name
+    $('#costume-preview-meta').textContent=`${d.style} · ${d.ability.label}`
+    $('#costume-preview-desc').textContent=abilityDescription(id)
+    for(const card of root.querySelectorAll<HTMLElement>('[data-costume-card]')) {
+      const selected=card.dataset.costumeCard===id
+      if(selected) card.setAttribute('aria-current','true')
+      else card.removeAttribute('aria-current')
+      const pill=card.querySelector<HTMLElement>('.selected-pill')
+      if(pill) pill.hidden=!selected
+      const btn=card.querySelector<HTMLButtonElement>('[data-costume-preview]')
+      if(btn) btn.setAttribute('aria-pressed',String(selected))
+    }
+  }
   click('shop-back',shopBack)
   click('costume-dressing',dressingRoom)
   for(const button of root.querySelectorAll<HTMLButtonElement>('[data-dressing]')) button.onclick=dressingRoom
@@ -407,14 +506,13 @@ function costumeShop() {
     previewId=''
     shopScreen()
   }
+  for(const button of root.querySelectorAll<HTMLButtonElement>('[data-costume-thumb]')) button.onclick=()=>{
+    const id=button.dataset.costumeThumb
+    if(isCostume(id)) syncShopPreview(id)
+  }
   for(const button of root.querySelectorAll<HTMLButtonElement>('[data-costume-preview]')) button.onclick=()=>{
     const id=button.dataset.costumePreview
-    if(!isCostume(id)) return
-    const scroll=window.scrollY
-    costumePreview=id
-    costumeShop()
-    window.scrollTo(0,scroll)
-    root.querySelector<HTMLButtonElement>(`[data-costume-preview="${id}"]`)?.focus({preventScroll:true})
+    if(isCostume(id)) syncShopPreview(id)
   }
   for(const button of root.querySelectorAll<HTMLButtonElement>('[data-costume-buy]')) button.onclick=()=>safe(async()=>{
     const id=button.dataset.costumeBuy
@@ -422,9 +520,13 @@ function costumeShop() {
     const result=await transaction(p=>purchase(p,costumeItemId(id),'costume/'+id))
     const scroll=window.scrollY
     costumePreview=id
-    report(result==='ok'?'Costume owned. Try it in the Dressing Room.':'This costume could not be purchased.')
+    report(result==='ok'?'Costume owned. Try it in the Dressing Room.':result==='funds'?'You need more coins or gems.':'This costume could not be purchased.')
     costumeShop()
     window.scrollTo(0,scroll)
+    const target=result==='ok'
+      ?root.querySelector<HTMLButtonElement>(`[data-costume-card="${id}"] [data-dressing]`)
+      :root.querySelector<HTMLButtonElement>(`[data-costume-preview="${id}"]`)
+    target?.focus({preventScroll:true})
   })
 }
 
@@ -536,11 +638,12 @@ function setup() {
   })
   click('back',studioScreen)
   click('start',()=>safe(async()=>{
-    if(activeChicken(profile).equipment.Sounds) prepareSound()
+    prepareSound()
     rivalArt=await loadRivalArt()
     if(screen==='setup') start(false)
   }))
 }
+let triggerCostumePower=()=>{}
 function start(restart:boolean) {
   if(!sprite) return
   if(!restart) seed=crypto.getRandomValues(new Uint32Array(1))[0]
@@ -550,7 +653,7 @@ function start(restart:boolean) {
   race=makeRace(seed,difficulty,profile.wins,selected,world,equippedAbility(profile))
   raceId=crypto.randomUUID?.()??Array.from(crypto.getRandomValues(new Uint32Array(4)),n=>n.toString(16).padStart(8,'0')).join('')
   notice=''
-  swap('race',`<section class="race-shell"><header class="race-header"><div class="header-brand">${homeLink}<div class="brand">${emblem}</div></div><span class="track-label">${worlds[world].name}</span></header>
+  swap('race',`<section class="race-shell"><header class="race-header"><div class="header-brand">${homeLink}<div class="brand">${emblem}</div></div><div class="header-actions">${muteButton()}<span class="track-label">${worlds[world].name}</span></div></header>
   <section class="arena" aria-label="Race"><div class="hud"><strong id="position">1 / 20</strong><progress id="progress" value="0" max="1" aria-label="Race progress"></progress><span id="loot">${money(race.loot)}</span><button id="pause" aria-label="Pause"><span class="pause-icon" aria-hidden="true"></span></button></div>
   <div class="race-powers" aria-label="Power-up slots"><button id="boost-0" disabled>1 · Empty</button><button id="boost-1" disabled>2 · Empty</button>
   ${race.costume?.seconds?`<button id="costume-power" class="costume-power" disabled>${race.costume.label}</button>`:''}
@@ -558,14 +661,19 @@ function start(restart:boolean) {
   const canvas=$<HTMLCanvasElement>('#track')
   const equipment=activeChicken(profile).equipment
   const view=new RaceView(canvas,rivalArt,equipment,activeChicken(profile).outfit,Object.values(profile.pets.individuals).filter(pet=>pet.equipped))
-  let lastSound=-Infinity
-  canvas.onpointerdown=event=>{if(event.isPrimary&&event.button===0){event.preventDefault();jump(race)}}
+  const active=race, id=raceId
+  let lastSound=-Infinity,lastAbilityFeedback=-Infinity
+  triggerCostumePower=()=>{
+    if(activating) return
+    prepareSound()
+    if(activateCostume(active)) playAbilitySound(active.costumeId)
+  }
+  canvas.onpointerdown=event=>{if(event.isPrimary&&event.button===0){event.preventDefault();prepareSound();jump(race)}}
   click('pause',togglePause)
   click('boost-0',()=>boost(0))
   click('boost-1',()=>boost(1))
-  if(race.costume?.seconds) click('costume-power',()=>{if(!activating) activateCostume(race)})
-  let last=performance.now(),accumulator=0,display='',lastRank=0,lastLoot='',hint=true
-  const active=race, id=raceId
+  if(race.costume?.seconds) click('costume-power',triggerCostumePower)
+  let last=performance.now(),accumulator=0,display='',lastRank=0,lastLoot='',hint=true,finishing=false
   resetRaceClock=()=>{last=performance.now();accumulator=0}
   function frame(now:number) {
     if(screen!=='race'||race!==active) return
@@ -588,13 +696,22 @@ function start(restart:boolean) {
       lastSound=active.racers[0].lastTap
       playSound(equipment.Sounds)
     }
+    if(active.costumeId&&!active.costume?.seconds&&active.costumeTriggeredAt>lastAbilityFeedback+.35) {
+      lastAbilityFeedback=active.costumeTriggeredAt
+      playAbilitySound(active.costumeId)
+    }
     if(hint&&active.racers[0].lastTap>-Infinity) {$('#race-hint').hidden=true;hint=false}
     updatePowerHud(active)
     updateOverlay()
     if(active.phase==='finished') {
       const commit=()=>safe(async()=>{
-        const result=await transaction(p=>finish(p,id,rank(active),active.loot,active.seed,active.track.world,active.costume?.effect==='treasure'?active.costume.amount:0,active.eggCollected?active.eggTier:undefined))
-        results(result)
+        if(finishing) return
+        finishing=true
+        try {
+          const result=await transaction(p=>finish(p,id,rank(active),active.loot,active.seed,active.track.world,active.costume?.effect==='treasure'?active.costume.amount:0,active.eggCollected?active.eggTier:undefined))
+          if(result.pirateBonus) playAbilitySound('pirate')
+          results(result)
+        } finally {finishing=false}
       })
       $('#overlay').hidden=false
       $('#overlay').innerHTML='<div class="modal-card"><h2>Finish line!</h2><button id="save-finish" class="primary">See rewards</button></div>'
@@ -694,7 +811,7 @@ function results(result:Result,opened=false) {
   const chest=profile.chests[result.chest]
   swap('results',header()+`<section class="card results-card"><div class="eyebrow">${worlds[result.world??defaultWorld].name} • FINISH LINE</div><h1>Nice <em>racing!</em></h1>
   <p class="placement">You finished <strong>${result.rank} of 20</strong></p>
-  <div class="reward-list">${rewardRow('Collected on track',result.loot)}${rewardRow('Placement bonus',result.bonus)}${rewardRow('Race total',{coins:result.loot.coins+result.bonus.coins,gems:result.loot.gems+result.bonus.gems})}</div>
+  <div class="reward-list">${rewardRow('Collected on track',result.loot)}${rewardRow(result.pirateBonus?`Placement bonus (incl. +${result.pirateBonus} Pirate share)`:'Placement bonus',result.bonus)}${rewardRow('Race total',{coins:result.loot.coins+result.bonus.coins,gems:result.loot.gems+result.bonus.gems})}</div>
   ${result.pet!==undefined?`<p>New victory pet · ${species[result.pet][0]}</p>`:''}
   ${result.egg?`<p>🥚 ${eggs[profile.pets.eggs[result.egg].tier].name} egg · <button id="hatch-result">Hatching Room</button></p>`:''}
   ${result.victory?`<p>First-place gift · ${powers[result.victory].name}</p>`:''}
@@ -720,7 +837,7 @@ document.addEventListener('keydown',event=>{
   const target=event.target instanceof Element?event.target:null
   if(screen==='race'&&event.key==='Escape') {event.preventDefault();togglePause();return}
   if(event.repeat) return
-  if(screen==='race'&&event.key.toLowerCase()==='c'&&!activating) {activateCostume(race);return}
+  if(screen==='race'&&event.key.toLowerCase()==='c') {triggerCostumePower();return}
   if(screen==='race'&&(event.key==='1'||event.key==='2')) {boost(Number(event.key)-1);return}
   if(target?.closest('a,input,button,select,textarea,dialog')) return
   if(screen==='race'&&[' ','ArrowUp'].includes(event.key)) {event.preventDefault();jump(race)}

@@ -1,5 +1,5 @@
 import {drawWearables} from './wearables'
-import type {Outfit} from './costumes'
+import type {CostumeId,Outfit} from './costumes'
 import type {Equipment} from './catalog'
 
 function path(ctx:CanvasRenderingContext2D,shape:string,fill:string,stroke='#413248') {
@@ -53,8 +53,35 @@ export function jumpEffect(ctx:CanvasRenderingContext2D,id:string|undefined,x:nu
   ctx.restore()
 }
 
+export const costumeFeedbackText:Record<CostumeId,string>={
+  princess:'Coin sparkle!',
+  superhero:'Hero dash!',
+  astronaut:'Moon float!',
+  pirate:'Treasure share!',
+  unicorn:'Gem glow!',
+  ninja:'Sky kick!',
+  banana:'Peel dropped!',
+  dinosaur:'ROAR!',
+  donut:'Sugar bounce!',
+  clown:'HONK!',
+  taco:'Taco sprint!',
+  ghost:'Booo!',
+  'crazy-hair':'BOING!',
+  mummy:'Wrapped up!',
+}
+
+const muteKey='doodle-chicken-muted'
+let mutedMemory=false
+try {mutedMemory=typeof localStorage!=='undefined'&&localStorage.getItem(muteKey)==='1'} catch {}
+export function isMuted() {return mutedMemory}
+export function setMuted(muted:boolean) {
+  mutedMemory=muted
+  try {if(typeof localStorage!=='undefined') localStorage.setItem(muteKey,muted?'1':'0')} catch {}
+}
+
 let audio:AudioContext|undefined
 export function prepareSound() {
+  if(mutedMemory) return
   try {
     const Factory=window.AudioContext??(window as unknown as {webkitAudioContext:typeof AudioContext}).webkitAudioContext
     if(!Factory) return
@@ -63,8 +90,22 @@ export function prepareSound() {
   } catch { /* Audio is optional on devices without Web Audio. */ }
 }
 
+function tone(type:OscillatorType,points:readonly [offset:number,freq:number][],duration:number,volume=.1) {
+  if(mutedMemory||!audio||audio.state!=='running') return
+  const now=audio.currentTime
+  const oscillator=audio.createOscillator(), gain=audio.createGain()
+  oscillator.type=type
+  oscillator.frequency.setValueAtTime(points[0][1],now)
+  for(const [offset,freq] of points.slice(1)) oscillator.frequency.linearRampToValueAtTime(freq,now+offset)
+  gain.gain.setValueAtTime(Math.min(.14,volume),now)
+  gain.gain.exponentialRampToValueAtTime(.001,now+duration)
+  oscillator.connect(gain).connect(audio.destination)
+  oscillator.start(now)
+  oscillator.stop(now+duration+.01)
+}
+
 export function playSound(id:string|undefined) {
-  if(!audio||audio.state!=='running'||!id) return
+  if(mutedMemory||!audio||audio.state!=='running'||!id) return
   const now=audio.currentTime
   const oscillator=audio.createOscillator(), gain=audio.createGain()
   oscillator.type=id==='quack'?'triangle':'sine'
@@ -77,6 +118,26 @@ export function playSound(id:string|undefined) {
   oscillator.stop(now+.17)
 }
 
+export function playAbilitySound(id:CostumeId|undefined) {
+  if(mutedMemory||!id||!audio||audio.state!=='running') return
+  switch(id) {
+    case 'dinosaur': tone('sawtooth',[[0,190],[.09,130],[.19,155],[.38,72]],.4,.13);break
+    case 'clown': tone('square',[[0,310],[.09,450],[.17,330],[.26,260]],.28,.09);break
+    case 'crazy-hair': tone('triangle',[[0,250],[.07,690],[.15,210],[.24,560],[.31,740]],.32,.12);break
+    case 'superhero': tone('triangle',[[0,330],[.09,520],[.22,880]],.25,.11);break
+    case 'taco': tone('triangle',[[0,440],[.08,587],[.17,784]],.22,.1);break
+    case 'ghost': tone('sine',[[0,520],[.14,350],[.28,440],[.42,310]],.44,.11);break
+    case 'mummy': tone('sine',[[0,392],[.1,523],[.22,466],[.32,587]],.34,.1);break
+    case 'banana': tone('sine',[[0,620],[.24,200]],.26,.1);break
+    case 'princess': tone('sine',[[0,880],[.11,1320]],.16,.07);break
+    case 'unicorn': tone('sine',[[0,988],[.12,1480]],.17,.07);break
+    case 'astronaut': tone('sine',[[0,460],[.16,620]],.18,.06);break
+    case 'ninja': tone('triangle',[[0,540],[.13,250]],.15,.07);break
+    case 'donut': tone('sine',[[0,280],[.12,530]],.15,.08);break
+    case 'pirate': tone('triangle',[[0,784],[.08,1046],[.18,1318]],.24,.1);break
+  }
+}
+
 export function previewArtwork(canvas:HTMLCanvasElement,sprite:HTMLCanvasElement|undefined,equipment:Equipment,outfit?:Outfit) {
   const ctx=canvas.getContext('2d')!
   const w=canvas.width,h=canvas.height
@@ -85,14 +146,15 @@ export function previewArtwork(canvas:HTMLCanvasElement,sprite:HTMLCanvasElement
   ctx.fillStyle=equipment.Backgrounds==='sunset'?'#b79ac7':'#a0d6c6'
   ctx.fillRect(0,h*.75,w,h*.25)
   if(sprite) {
-    const scale=Math.min(90/sprite.width,69/sprite.height)
+    // Scale proportionally to canvas size so Dressing Room's larger stage showcases details cleanly.
+    const scale=Math.min((w*.62)/sprite.width,(h*.56)/sprite.height)
     const sw=sprite.width*scale,sh=sprite.height*scale
     const frame={x:w/2-sw/2,y:h*.78-sh,width:sw,height:sh}
     drawWearables(ctx,outfit,frame,true)
     ctx.drawImage(sprite,frame.x,frame.y,sw,sh)
     drawWearables(ctx,outfit,frame)
-    if(!outfit?.pieces.head&&!outfit?.pieces.face) accessory(ctx,equipment.Accessories,w/2,h*.78-sh,Math.max(.62,Math.min(1.3,sw/28)))
-    pet(ctx,equipment.Pets,w/2-sw/2-17,h*.8,.83)
+    if(!outfit?.pieces.head&&!outfit?.pieces.face) accessory(ctx,equipment.Accessories,w/2,h*.78-sh,Math.max(.62,Math.min(1.5,sw/28)))
+    pet(ctx,equipment.Pets,w/2-sw/2-17,h*.8,Math.max(.83,h/150))
     jumpEffect(ctx,equipment['Jump effects'],w/2-sw/2,h*.68,.1)
   } else {
     ctx.fillStyle='#514367'
@@ -104,3 +166,4 @@ export function previewArtwork(canvas:HTMLCanvasElement,sprite:HTMLCanvasElement
     jumpEffect(ctx,equipment['Jump effects'],w/2,h*.75,.15)
   }
 }
+

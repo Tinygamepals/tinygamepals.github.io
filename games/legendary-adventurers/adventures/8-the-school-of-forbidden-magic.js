@@ -54,6 +54,7 @@ const adventure={
       "after": "The fountain opens. Six students are safe! Forest magic awakens Blooming Blossom and Healing Harmony. Pickles follows a trail of bubbles.",
       "puzzle": {
         "type": "grid",
+        "givens": [0,1,0,3,0,7,0,9,0],
         "prompt": "Use each digit 1–9 once. Every row, column and diagonal must add to 15.",
         "activityHints": [
           "The center belongs to 5.",
@@ -75,6 +76,7 @@ const adventure={
       "generator": {
         "fixed": true
       },
+      "stateVersion": 2,
       "students": 6,
       "ability": "Forest",
       "spells": [

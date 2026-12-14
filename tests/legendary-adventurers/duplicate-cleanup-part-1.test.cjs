@@ -105,17 +105,17 @@ test('3.4 Penguin packing validates missing-object recall and rejects malformed 
  assert.throws(()=>C.validate(badCat));
 });
 
-test('3.5 Starlight Observatory: magic triangle accepts all 6 of 720 permutations; rotated sky chart has 4 distinct non-mirror grids',()=>{
+test('3.5 Starlight Observatory: magic triangle accepts all valid permutations respecting its fixed corner; rotated sky chart has 4 distinct non-mirror grids',()=>{
  const tri=runtime(18,'square');
  assert.equal(tri.spaceLayout,'triangle');
  const lines=[[0,1,2],[2,3,4],[4,5,0]];
  const validPerms=[];
  for(const perm of perms(['1','2','3','4','5','6'])){
-  const ok=lines.every(line=>line.reduce((s,idx)=>s+Number(perm[idx]),0)===10);
+  const ok=perm[0]==='1'&&perm[2]==='5'&&lines.every(line=>line.reduce((s,idx)=>s+Number(perm[idx]),0)===10);
   if(ok)validPerms.push(perm);
   assert.equal(E.validate(tri,perm),ok);
  }
- assert.equal(validPerms.length,6);
+ assert.equal(validPerms.length,1);
 
  const chart=runtime(18,'circuit');
  assert.equal(chart.choiceCards.length,4);

@@ -293,7 +293,8 @@ class RestorationBatch2UI(unittest.TestCase):
         expect(p.locator('#sceneTitle')).to_have_text('The fountain room')
         inputs = p.locator('.grid-board input')
         for idx, val in enumerate([8, 1, 6, 3, 5, 7, 4, 9, 2]):
-            inputs.nth(idx).fill(str(val))
+            if not inputs.nth(idx).evaluate("e => e.readOnly"):
+                inputs.nth(idx).fill(str(val))
         p.get_by_role('button', name='Check answer', exact=True).tap()
         expect(p.locator('#milestones')).to_have_text('6/30 students safe · 2/12 spells · 1/6 abilities')
         expect(p.locator('#next')).to_be_visible()

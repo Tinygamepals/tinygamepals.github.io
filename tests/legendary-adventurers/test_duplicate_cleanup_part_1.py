@@ -91,7 +91,11 @@ class DuplicateCleanupPart1UI(unittest.TestCase):
                     self.assertFalse(overlap, f'Triangle buttons {i} and {j} overlap at {width}x{height}')
 
         # Partial side summing to 10 must stay strictly neutral (identical neutral styling to unfilled totals)
-        for space_idx, num in enumerate(['1', '4', '5']):
+        expect(p.locator('[data-space="0"]')).to_be_disabled()
+        expect(p.locator('[data-assignment-piece="1"]')).to_have_count(0)
+        expect(p.locator('[data-space="2"]')).to_be_disabled()
+        expect(p.locator('[data-assignment-piece="5"]')).to_have_count(0)
+        for space_idx, num in [(1,'4')]:
             p.locator(f'[data-assignment-piece="{num}"]').tap()
             p.locator(f'[data-space="{space_idx}"]').tap()
         expect(p.locator('.triangle-side-total').nth(0)).to_have_text('Left side: 10')
@@ -100,9 +104,12 @@ class DuplicateCleanupPart1UI(unittest.TestCase):
         bg_right = p.locator('.triangle-side-total').nth(2).evaluate('e => getComputedStyle(e).backgroundColor')
         self.assertEqual(bg_left, bg_right)
 
-        # Alternate valid permutation [3, 2, 5, 4, 1, 6] accepted
+        # Reset preserves both fixed corners; complete the remaining four positions
         p.get_by_role('button', name='Reset puzzle', exact=True).tap()
-        for space_idx, num in enumerate(['3', '2', '5', '4', '1', '6']):
+        expect(p.locator('[data-space="0"]')).to_be_disabled()
+        for space_idx, num in enumerate(['1','4','5','2','3','6']):
+            if space_idx in (0, 2):
+                continue
             p.locator(f'[data-assignment-piece="{num}"]').tap()
             p.locator(f'[data-space="{space_idx}"]').tap()
         p.get_by_role('button', name='Check answer', exact=True).tap()

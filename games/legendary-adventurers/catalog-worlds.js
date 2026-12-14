@@ -1,5 +1,5 @@
 (function(root){'use strict';
-// Display-only grouping: never reorder the gameplay catalog or alter progress.
+// Shared chooser and next-adventure order: never mutate the gameplay catalog or alter progress.
 // Stable IDs keep all worlds open, and stable sorting preserves catalog order within a tier.
 const definitions=[
   {
@@ -74,6 +74,12 @@ function group(campaigns){
  const other=campaigns.filter(c=>!seen.has(c.id));if(other.length)result.push({id:'other',name:'More Adventures',description:'New discoveries',adventures:other});
  return result.filter(w=>w.adventures.length);
 }
+// Walk the same order as the chooser, skipping completed adventures and wrapping once.
+function next(campaigns,currentId,isComplete){
+ const ordered=group(campaigns).flatMap(w=>w.adventures),start=ordered.findIndex(c=>c.id===currentId);
+ for(let n=1;n<=ordered.length;n++){const c=ordered[(start+n)%ordered.length];if(c.id!==currentId&&!isComplete(c.id))return c;}
+ return null;
+}
 // Count completed adventures using the current profile's earned credit, never the number of started cards.
 function section(world,node,completed){
  const section=node('section',undefined,'catalog-world');section.dataset.world=world.id;
@@ -83,5 +89,5 @@ function section(world,node,completed){
  if(illustrations[world.id]){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 140 92');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');svg.classList.add('catalog-world-art');svg.innerHTML=illustrations[world.id];heading.append(svg);}
  const grid=node('div',undefined,'campaign-grid');section.append(heading,grid);return {section,grid};
 }
-const api={group,section};if(typeof module!=='undefined')module.exports=api;else root.CatalogWorlds=api;
+const api={group,next,section};if(typeof module!=='undefined')module.exports=api;else root.CatalogWorlds=api;
 })(typeof window!=='undefined'?window:globalThis);

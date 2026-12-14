@@ -24,7 +24,30 @@ function ask(title,text,action){$('confirmDialog').returnValue='';pending=action
 $('confirmDialog').addEventListener('close',()=>{const action=pending;pending=null;if($('confirmDialog').returnValue==='confirm'&&action)Promise.resolve().then(action).catch(e=>{$('storageNotice').textContent=cloudError(e);});});
 function hideScreens(){for(const id of ['completionScreen','mapScreen','chooseScreen','playScreen'])$(id).hidden=true;layout.update();}
 function showHome(push=true){cancelSceneWork();stopVoice();hideScreens();$('mapScreen').hidden=false;if(push&&location.hash!=='#home')history.pushState(null,'','#home');renderMap();window.scrollTo({top:0});}
-function showMap(push=true){cancelSceneWork();stopVoice();hideScreens();$('chooseScreen').hidden=false;if(push&&location.hash!=='#map')history.pushState(null,'','#map');renderMap();$('worldsTitle').focus({preventScroll:true});window.scrollTo({top:0});}
+// A deployment check is independent of progress synchronization. Only reload on the chooser.
+const deployedBuild=document.querySelector('meta[name="adventure-build"]')?.content||'',refreshScrollKey='legendary-adventurers-build-scroll';
+let checkingBuild=false,reloadingBuild=false;
+function restoreBuildScroll(){
+ try{const saved=JSON.parse(sessionStorage.getItem(refreshScrollKey)||'null');if(!saved)return;
+ sessionStorage.removeItem(refreshScrollKey);
+ if(saved.profile===profileID&&saved.version===deployedBuild&&location.hash==='#map')requestAnimationFrame(()=>{if(!$('chooseScreen').hidden)window.scrollTo({top:saved.y,behavior:'instant'});});
+ }catch(_){}
+}
+async function checkListBuild(){
+ if(!/^[a-f0-9]{16}$/.test(deployedBuild)||checkingBuild||reloadingBuild||$('chooseScreen').hidden)return;
+ checkingBuild=true;const mine=token;
+ try{
+  const endpoint=new URL('version.json',location.href);endpoint.searchParams.set('_',String(Date.now()));
+  const response=await fetch(endpoint,{cache:'no-store'});if(!response.ok)return;
+  const {version}=await response.json();
+  if(!/^[a-f0-9]{16}$/.test(version)||version===deployedBuild||mine!==token||$('chooseScreen').hidden||document.hidden||location.hash!=='#map'||!profiles.isCurrent()||$('storageNotice').textContent||document.querySelector('dialog[open]')||cloud?.status().view.label==='Syncing…')return;
+  const url=new URL(location.href);if(url.searchParams.get('build')===version)return; // stale CDN HTML: never loop
+  // Session-only handoff; skip refresh if storage is unavailable rather than risk losing unsaved play.
+  sessionStorage.setItem(refreshScrollKey,JSON.stringify({version,profile:profileID,y:window.scrollY}));
+  url.searchParams.set('build',version);reloadingBuild=true;location.replace(url.href);
+ }catch(_){}finally{checkingBuild=false;}
+}
+function showMap(push=true){cancelSceneWork();stopVoice();hideScreens();$('chooseScreen').hidden=false;if(push&&location.hash!=='#map')history.pushState(null,'','#map');renderMap();$('worldsTitle').focus({preventScroll:true});window.scrollTo({top:0});restoreBuildScroll();checkListBuild();}
 function focusChapter(){(!$('completionScreen').hidden?$('completionTitle'):$('sceneTitle')).focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});}
 function openCampaign(id,push=true){if(!campaigns.some(c=>c.id===id))return showMap(false);cancelSceneWork();stopVoice();state.activeAdventure=id;P.getAdventure(state,campaign());save();if(push)history.pushState(null,'','#adventure-'+id);renderCurrent();focusChapter();}
 function refreshStars(){$('totalStars').textContent=String(P.stars(state));$('maxStars').textContent=String(campaigns.reduce((n,c)=>n+c.scenes.length,0));}
@@ -72,6 +95,8 @@ $('completionRead').addEventListener('click',()=>window.AdventureSpeech.speak([c
 window.addEventListener('pagehide',()=>{cancelSceneWork();stopVoice();});window.addEventListener('pageshow',e=>{if(e.persisted&&!$('playScreen').hidden)renderChapter();});
 function route(){const old=location.hash.match(/^#bonus\/([a-z0-9-]+)$/);if(old){const c=C.byRoom(old[1]);history.replaceState(null,'',c?'#adventure-'+c.id:'#map');if(c)openCampaign(c.id,false);else showMap(false);return;}const m=location.hash.match(/^#adventure-(\d+)$/);if(m)openCampaign(Number(m[1]),false);else if(location.hash==='#map')showMap(false);else showHome(false);}
 window.addEventListener('popstate',route);window.addEventListener('hashchange',route);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('chooseScreen').hidden)checkListBuild();});
+window.addEventListener('pageshow',event=>{if(event.persisted&&!$('chooseScreen').hidden)checkListBuild();});
 function cloudProjection(next,{reset}){if(reset){cancelSceneWork();stopVoice();cache=null;if(!$('playScreen').hidden){renderCurrent();focusChapter();return;}}refreshStars();if(!$('mapScreen').hidden||!$('chooseScreen').hidden)renderMap();else if(!$('playScreen').hidden&&current()){updateChapterProgress();if(isSolved()){$('helpControls').hidden=true;const body=$('puzzleBody');if(body?.tagName==='FIELDSET'&&puzzle().type!=='inspection')body.disabled=true;}}}
 let copiedTimer=0,syncViewRevision=0;
 function clearCopyFeedback(){clearTimeout(copiedTimer);$('syncCopyFeedback').textContent='';}

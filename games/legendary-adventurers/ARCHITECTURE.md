@@ -22,6 +22,8 @@ Follow [repository engineering guidelines](../../docs/ENGINEERING_GUIDELINES.md)
 
 ## Build and validation
 
+The Pages build embeds a game-specific content fingerprint in the entry HTML and publishes a matching `version.json`. On entering or returning to the adventure list, the runtime makes a best-effort uncached version request; a changed version silently replaces the current list URL with a cache-busted entry URL, preserves the active profile and list scroll position, and never clears progress or credentials. Ignore offline/invalid responses, unsafe storage, active dialogs or sync, and responses after navigation into gameplay. The target version in the URL guards against stale-CDN reload loops. Source/dev builds have an empty marker and do not request versions. No polling, new controls, or sync triggers.
+
 CI uses the pinned Playwright Python container and one shared browser/server per test process, with fresh contexts per test. Exact-tree proofs avoid duplicate post-merge suites; unverified changes run in full. See [CI setup and benchmarks](../../docs/adventurers-ci.md).
 - `scripts/build_adventurers.mjs` validates runtime HTML and stylesheet asset/import references, JavaScript syntax and `game.json`, and copies runtime files to the build directory while excluding development-only top-level markdown files and `reference/`.
 - Keep pure math/solvability checks in Node (`node --test tests/legendary-adventurers/*.test.cjs`) and representative browser suites in Python Playwright (WebKit core plus Chromium smoke). No historical pixel fixtures, exhaustive consumer matrices or duplicate fake-DOM playthroughs. Physical iPhone/iPad Safari QA remains with the product owner.

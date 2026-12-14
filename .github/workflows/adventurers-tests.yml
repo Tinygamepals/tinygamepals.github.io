@@ -55,6 +55,7 @@ jobs:
             return await reuse({github,context,core});
 
   validate:
+    name: Adventurers / validate
     needs: plan
     if: needs.plan.outputs.reuse != 'true' && needs.plan.outputs.adventurers == 'true'
     runs-on: ubuntu-24.04
@@ -80,10 +81,9 @@ jobs:
           path: ${{ runner.temp }}/adventurers-tested-tree.json
           retention-days: 14
 
-  # Explicit job names preserve both required check contexts even when skipped.
-  # A job-level if on a matrix prevents matrix expansion and loses those contexts.
+  # Explicit game-prefixed job names keep browser results easy to identify.
   bonus-mobile-chromium:
-    name: bonus-mobile (chromium)
+    name: Adventurers / browser (chromium)
     needs: plan
     if: needs.plan.outputs.reuse != 'true' && needs.plan.outputs.adventurers == 'true'
     runs-on: ubuntu-24.04
@@ -104,7 +104,7 @@ jobs:
           GAME_BROWSER: chromium
 
   bonus-mobile-webkit:
-    name: bonus-mobile (webkit)
+    name: Adventurers / browser (webkit)
     needs: plan
     if: needs.plan.outputs.reuse != 'true' && needs.plan.outputs.adventurers == 'true'
     runs-on: ubuntu-24.04

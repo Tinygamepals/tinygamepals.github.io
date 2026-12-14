@@ -442,14 +442,18 @@ class Batch4AdventuresUI(unittest.TestCase):
         self.assert_no_overflow()
         p.locator('#next').tap()
 
-        # Ch 6: Pancake Weather Machine (4x5 dual-network pipe routing, 20 tiles, emoji-only endpoints, legend)
+        # Ch 6: Pancake Weather Machine (4x4 dual-network pipe routing, 16 tiles, emoji-only endpoints, legend)
         expect(p.locator('#sceneTitle')).to_have_text('The Pancake Weather Machine')
         p.set_viewport_size({'width': 1280, 'height': 900})
-        expect(p.locator('[data-pipe-tile]')).to_have_count(20)
+        expect(p.locator('[data-pipe-tile]')).to_have_count(16)
         expect(p.locator('.pipe-grid small')).to_have_count(0)
         expect(p.locator('.pipe-legend')).to_be_visible()
-        # Symmetric + tile (cell 15) tap is a no-op and does not enable Undo
-        p.locator('[data-pipe-tile="15"]').tap()
+        expect(p.get_by_role('button', name='Undo', exact=True)).to_be_disabled()
+        data = p.evaluate('AdventureProgress.resolved()')
+        idx = next(i for i, ports in enumerate(data['ports']) if len(ports) != 4)
+        p.locator(f'[data-pipe-tile="{idx}"]').tap()
+        expect(p.get_by_role('button', name='Undo', exact=True)).to_be_enabled()
+        p.get_by_role('button', name='Undo', exact=True).tap()
         expect(p.get_by_role('button', name='Undo', exact=True)).to_be_disabled()
         # Check scrambled state fails first
         p.get_by_role('button', name='Check the pipes', exact=True).tap()

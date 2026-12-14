@@ -139,11 +139,23 @@ function switches(p,box,api,state,refresh){
 }
 function createCircuits(api){
 const {node,button,svgEl}=root.PuzzleDOM;
+ // Adjacent two-port tiles use a smooth elbow with tangents at the exact edge
+ // midpoints; keep logical ports unchanged and share artwork across themes.
+ function drawPipe(svg,ports,stroke,width){
+  const point=d=>[ [40,0],[80,40],[40,80],[0,40] ][d].join(' ');
+  const corner=ports.length===2&&(ports[0]+2)%4!==ports[1];
+  if(corner){
+   svgEl('path',{d:`M${point(ports[0])} Q40 40 ${point(ports[1])}`,stroke,fill:'none','stroke-width':width,'stroke-linecap':'round'},svg);
+   return;
+  }
+  for(const d of ports)svgEl('path',{d:`M40 40 L${point(d)}`,stroke,fill:'none','stroke-width':width,'stroke-linecap':'round'},svg);
+ }
+
 const {$,local,setLocal,arrayValue,check,current,isSolved}=api;
 const renderPlay=api.render,say=api.feedback,E=root.AdventureEngine;
 function render(p,box){
 if(p.networks)return renderNetworkPipes(p,box);
-{const rotations=arrayValue('rotations',p.initial).map(n=>(n%4+4)%4),ep=p.endpoints||(current().widgetCopy?.showCircuitEndpoints?{startIcon:'🔋',startAria:'Battery entrance, left of tile 1',endIcon:'💡',endAria:'Lamp exit, right of tile 9',endOnAria:'Lamp on, right of tile 9'}:null),caption=node('div',undefined,'board-caption');caption.append(node('span',ep?.captionIn||current().widgetCopy?.circuitIn||'IN · tile 1'),node('span',isSolved()?(ep?.captionOutOn||ep?.captionOut||current().widgetCopy?.circuitOutOn||current().widgetCopy?.circuitOut||'OUT · tile 9'):(ep?.captionOut||current().widgetCopy?.circuitOut||'OUT · tile 9')));if(!ep?.hideCaption)box.append(caption);const grid=node('div',undefined,'circuit-board'+(p.trackStyle==='coaster'?' coaster-board':'')),directions=['up','right','down','left'],stroke=p.trackStyle==='coaster'?'#b55d3c':'#267e6e';rotations.forEach((r,i)=>{const ports=p.ports[i].map(n=>(n+r)%4),b=button('',()=>{rotations[i]=(r+1)%4;setLocal('rotations',rotations);renderPlay();$('puzzleControls').querySelectorAll('.tile')[i].focus({preventScroll:true});},'tile');b.setAttribute('aria-label',`Tile ${i+1}: ${ports.map(n=>directions[n]).join(' and ')}. Rotate clockwise.`);const svg=svgEl('svg',{viewBox:'0 0 80 80','aria-hidden':'true'});for(const d of ports)svgEl('path',{d:`M40 40 L${[40,80,40,0][d]} ${[0,40,80,40][d]}`,stroke,'stroke-width':10,'stroke-linecap':'round'},svg);b.append(svg,node('small',String(i+1)));grid.append(b);});if(ep){const frame=node('div',undefined,'circuit-frame'+(ep.startLabel?' circuit-frame--labeled':'')),start=node('span',ep.startLabel||ep.startIcon,'circuit-source'+(ep.startLabel?' circuit-badge':'')),end=node('span',ep.endLabel||(isSolved()&&ep.endOnIcon?ep.endOnIcon:ep.endIcon),'circuit-lamp'+(ep.endLabel?' circuit-badge':'')+(isSolved()?' is-lit':''));start.setAttribute('aria-label',ep.startAria||'Entrance, left of tile 1');end.setAttribute('aria-label',isSolved()?(ep.endOnAria||ep.endAria||'Exit, right of tile 9'):(ep.endAria||'Exit, right of tile 9'));frame.append(start,grid,end);box.append(frame);}else box.append(grid);box.append(button('Check the connection',()=>check(rotations),'primary'));return;}
+{const rotations=arrayValue('rotations',p.initial).map(n=>(n%4+4)%4),ep=p.endpoints||(current().widgetCopy?.showCircuitEndpoints?{startIcon:'🔋',startAria:'Battery entrance, left of tile 1',endIcon:'💡',endAria:'Lamp exit, right of tile 9',endOnAria:'Lamp on, right of tile 9'}:null),caption=node('div',undefined,'board-caption');caption.append(node('span',ep?.captionIn||current().widgetCopy?.circuitIn||'IN · tile 1'),node('span',isSolved()?(ep?.captionOutOn||ep?.captionOut||current().widgetCopy?.circuitOutOn||current().widgetCopy?.circuitOut||'OUT · tile 9'):(ep?.captionOut||current().widgetCopy?.circuitOut||'OUT · tile 9')));if(!ep?.hideCaption)box.append(caption);const grid=node('div',undefined,'circuit-board'+(p.trackStyle==='coaster'?' coaster-board':'')),directions=['up','right','down','left'],stroke=p.trackStyle==='coaster'?'#b55d3c':'#267e6e';rotations.forEach((r,i)=>{const ports=p.ports[i].map(n=>(n+r)%4),b=button('',()=>{rotations[i]=(r+1)%4;setLocal('rotations',rotations);renderPlay();$('puzzleControls').querySelectorAll('.tile')[i].focus({preventScroll:true});},'tile');b.setAttribute('aria-label',`Tile ${i+1}: ${ports.map(n=>directions[n]).join(' and ')}. Rotate clockwise.`);const svg=svgEl('svg',{viewBox:'0 0 80 80','aria-hidden':'true'});drawPipe(svg,ports,stroke,10);b.append(svg,node('small',String(i+1)));grid.append(b);});if(ep){const frame=node('div',undefined,'circuit-frame'+(ep.startLabel?' circuit-frame--labeled':'')),start=node('span',ep.startLabel||ep.startIcon,'circuit-source'+(ep.startLabel?' circuit-badge':'')),end=node('span',ep.endLabel||(isSolved()&&ep.endOnIcon?ep.endOnIcon:ep.endIcon),'circuit-lamp'+(ep.endLabel?' circuit-badge':'')+(isSolved()?' is-lit':''));start.setAttribute('aria-label',ep.startAria||'Entrance, left of tile 1');end.setAttribute('aria-label',isSolved()?(ep.endOnAria||ep.endAria||'Exit, right of tile 9'):(ep.endAria||'Exit, right of tile 9'));frame.append(start,grid,end);box.append(frame);}else box.append(grid);box.append(button('Check the connection',()=>check(rotations),'primary'));return;}
 }
 function renderNetworkPipes(p,box){
  const w=p.width||4,h=p.height||4,blocked=new Set(p.blocked||[]),rotations=arrayValue('rotations',p.initial).map(n=>(n%4+4)%4),history=Array.isArray(local().pipeUndo)?local().pipeUndo:[];
@@ -165,12 +177,11 @@ function renderNetworkPipes(p,box){
  rotations.forEach((r,i)=>{
   if(blocked.has(i)){const blk=node('div','🧱','tile tile-blocked');blk.setAttribute('aria-label',`Row ${Math.floor(i/w)+1}, column ${i%w+1}: blocked`);grid.append(blk);return;}
   const ports=p.ports[i].map(n=>(n+r)%4),netId=trace?trace.cells[i]:'';
-  const stroke=netId==='water'?'#2c86c9':netId==='syrup'?'#c97b22':netId==='mixed'?'#9b4da8':netId?'#157d60':'#3d5a63';
+  const stroke=netId==='water'?'#2c86c9':netId==='syrup'?'#c97b22':netId==='mixed'?'#9b4da8':netId?['#157d60','#8052a3'][Math.max(0,p.networks.findIndex(n=>n.id===netId))%2]:'#3d5a63';
   const b=button('',()=>{if(p.ports[i].length===4)return;local().pipeUndo=[...history,[...rotations]].slice(-100);rotations[i]=(r+1)%4;local().rotations=rotations;if(!isSolved())say('');renderPlay();$('puzzleControls').querySelector(`button[data-pipe-tile="${i}"]`)?.focus({preventScroll:true});},'tile'+(netId?' pipe-'+netId:''));
   b.dataset.pipeTile=String(i);b.setAttribute('aria-label',`Row ${Math.floor(i/w)+1}, column ${i%w+1}: ${ports.map(n=>directions[n]).join(' and ')}. Rotate clockwise.`);
   const svg=svgEl('svg',{viewBox:'0 0 80 80','aria-hidden':'true'});
-  for(const d of ports)svgEl('path',{d:`M40 40 L${[40,80,40,0][d]} ${[0,40,80,40][d]}`,stroke,'stroke-width':11,'stroke-linecap':'round'},svg);
-  svgEl('circle',{cx:40,cy:40,r:6,fill:stroke},svg);
+  drawPipe(svg,ports,stroke,11);
   b.append(svg);grid.append(b);
  });
  frame.append(leftCol,grid,rightCol);
@@ -179,7 +190,7 @@ function renderNetworkPipes(p,box){
  box.append(frame,legend);
  const undo=button('Undo',()=>{if(!history.length)return;local().rotations=history.at(-1);local().pipeUndo=history.slice(0,-1);if(!isSolved())say('');renderPlay();});undo.disabled=!history.length;
  const reset=button('Reset puzzle',()=>{local().rotations=[...p.initial];local().pipeUndo=[];if(!isSolved())say('');renderPlay();});reset.disabled=!history.length;
- box.append(undo,reset,button(p.checkLabel||'Check the pipes',()=>{const res=E.circuitNetworks(p,rotations);if(res.valid){check(rotations);return;}const msg=p.networkMessages||{};say(res.mixed?(msg.mixed||'The water and maple syrup pipes mixed together! Keep the two paths separate.'):!res.sealed?(msg.leak||'Some pipe openings are leaking. Make sure every opening connects cleanly.'):!res.allCovered?(msg.uncovered||'Connect every pipe tile into the water or maple syrup network with no unused loops.'):(p.networkHint||'Check that Water reaches Rain and Syrup reaches Pancakes with no leaks.'));},'primary'));
+ box.append(undo,reset,button(p.checkLabel||'Check the pipes',()=>{const res=E.circuitNetworks(p,rotations);if(res.valid){check(rotations);return;}const msg=p.networkMessages||{};say(res.mixed?(msg.mixed||'The two networks mixed together! Keep the paths separate.'):!res.sealed?(msg.leak||'Some pipe openings are leaking. Make sure every opening connects cleanly.'):!res.allCovered?(msg.uncovered||'Connect every tile to its network with no unused loops.'):(p.networkHint||'Check that each input reaches its intended output with no leaks.'));},'primary'));
 }
 return {render};
 }

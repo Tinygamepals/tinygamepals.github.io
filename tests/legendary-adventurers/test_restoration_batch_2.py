@@ -46,24 +46,10 @@ class RestorationBatch2UI(unittest.TestCase):
 
     def solve_rotation_in_ui(self):
         p = self.page
-        solution = p.evaluate(
-            """() => {
-                const d = AdventureProgress.resolved();
-                const r = Array(9).fill(0);
-                const dfs = i => {
-                    if (i === 9) return AdventureEngine.circuit(d, r) ? [...r] : null;
-                    for (let k = 0; k < 4; k++) { r[i] = k; const f = dfs(i + 1); if (f) return f; }
-                    return null;
-                };
-                return AdventureEngine.circuit(d, r) ? r : dfs(0);
-            }"""
-        )
-        initial = p.evaluate('AdventureProgress.resolved().initial')
-        tiles = p.locator('.circuit-board .tile')
-        for idx in range(9):
-            turns = (solution[idx] - initial[idx]) % 4
-            for _ in range(turns):
-                tiles.nth(idx).tap()
+        data = p.evaluate('AdventureProgress.resolved()')
+        for idx, rot in enumerate(data['initial']):
+            for _ in range((data['answer'][idx] - rot) % 4):
+                p.locator(f'[data-pipe-tile="{idx}"]').tap()
 
     def test_cursed_carnival_full_playthrough_hints_reload_and_replay(self):
         p = self.page
@@ -115,8 +101,9 @@ class RestorationBatch2UI(unittest.TestCase):
 
         # 4. coaster (rotation with START/FINISH badges)
         expect(p.locator('#sceneTitle')).to_have_text('The twisted roller coaster')
-        expect(p.locator('.circuit-source')).to_have_text('START')
-        expect(p.locator('.circuit-lamp')).to_have_text('FINISH')
+        expect(p.locator('[data-pipe-tile]')).to_have_count(16)
+        expect(p.locator('[data-pipe-endpoint^="entry-"]')).to_have_count(2)
+        expect(p.locator('[data-pipe-endpoint^="exit-"]')).to_have_count(2)
         self.solve_rotation_in_ui()
         p.get_by_role('button', name='Check answer', exact=True).tap()
         expect(p.locator('#next')).to_be_visible()
@@ -319,8 +306,9 @@ class RestorationBatch2UI(unittest.TestCase):
 
         # 4. circuit (repaired 3x3 rotation with battery & lamp endpoints)
         expect(p.locator('#sceneTitle')).to_have_text('The lightning classroom')
-        expect(p.locator('.circuit-source')).to_have_text('🔋')
-        expect(p.locator('.circuit-lamp')).to_have_text('💡')
+        expect(p.locator('[data-pipe-tile]')).to_have_count(20)
+        expect(p.locator('[data-pipe-endpoint^="entry-"]')).to_have_count(2)
+        expect(p.locator('[data-pipe-endpoint^="exit-"]')).to_have_count(2)
         self.solve_rotation_in_ui()
         p.get_by_role('button', name='Check answer', exact=True).tap()
         expect(p.locator('#next')).to_be_visible()

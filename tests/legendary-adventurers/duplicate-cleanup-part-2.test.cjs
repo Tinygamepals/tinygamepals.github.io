@@ -30,33 +30,17 @@ test('PR 3 preserves 30 adventures, 173 chapters, all 6 classics, and zero catal
  assert.deepEqual(audit.generatorPoolDuplicates,[]);
 });
 
-test('3.6 Lantern Towers: branching multi-exit network enumerates all 4096 active states and preserves Maple Syrup',()=>{
- const p=runtime(33,'tower-network-followup-1');
- assert.equal(p.width,3);assert.equal(p.height,3);
- assert.deepEqual(p.blocked,[0,5,6]);
- assert.equal(p.networks[0].exits.length,2);
- assert.equal(p.networks[0].entry.cell,3);
- assert.deepEqual(p.networks[0].exits.map(e=>e.cell),[2,8]);
- assert(!E.circuit(p,p.initial));
- assert(E.circuit(p,p.answer));
-
- const active=[1,2,3,4,7,8],valid=[];
- for(let n=0;n<4096;n++){
-  const r=Array(9).fill(0);
-  active.forEach((cell,i)=>{r[cell]=(n>>(2*i))&3;});
-  if(E.validate(p,r))valid.push(r.join(''));
+test('3.6 Lantern Towers and Maple Syrup keep distinct complete dual networks',()=>{
+ const p=runtime(33,'tower-network-followup-1'),syrup=runtime(45,'syrup-pipes');
+ assert.equal(p.width,4);assert.equal(p.height,5);
+ assert.equal(syrup.width,4);assert.equal(syrup.height,4);
+ for(const q of [p,syrup]){
+  assert.equal(q.networks.length,2);
+  assert(q.networks.every(n=>n.exit&&!n.exits));
+  assert(E.validate(q,q.answer));assert(!E.validate(q,q.initial));
+  const result=E.circuitNetworks(q,q.answer);
+  assert(result.sealed&&result.allCovered&&!result.mixed);
  }
- assert.equal(valid.length,8);
- for(const code of valid)assert(E.validate(p,code.split('').map(Number)));
- // Leaving an airship disconnected or leaking fails
- assert(!E.validate(p,[0,0,1,0,0,0,0,0,0]));
- assert(!E.validate(p,[0,0,0,0,2,0,0,0,0]));
- // Preserve Maple Syrup dual-network pipe circuit
- const syrup=runtime(45,'syrup-pipes');
- assert.equal(syrup.networks.length,2);
- assert(syrup.networks.every(n=>n.exit&&!n.exits));
- assert(E.circuit(syrup,Array(syrup.ports.length).fill(0)));
- assert(!E.circuit(syrup,syrup.initial));
 });
 
 test('3.7 Coral Express: railway switches uniquely solve with left/right/straight across all 8 combinations',()=>{

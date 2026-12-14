@@ -316,14 +316,11 @@ const adventure={
     "title": "The Pancake Weather Machine",
     "story": "The inventor has disconnected the incorrectly attached pipes.\n\nTara must reconnect the water tank to the rain outlet and the syrup tank to the pancake outlet.",
     "after": "CLUNK! WHOOSH!\n\nPure water flows to the rain clouds, and sweet maple syrup flows neatly to the pancake plates.",
-    "hints": [
-     "Start from the edges and corners: every pipe opening must connect cleanly with no leaks on the outside border.",
-     "Trace Water from Row 1 left to Row 2 right, and Syrup from Row 5 left to Row 4 right, using every pipe tile without mixing the two liquids."
-    ],
     "puzzle": {
      "type": "rotation",
+     "fixed": true,
      "width": 4,
-     "height": 5,
+     "height": 4,
      "blocked": [],
      "ports": [
       [
@@ -332,72 +329,51 @@ const adventure={
        3
       ],
       [
+       1,
        2,
        3
       ],
       [
        1,
-       2
+       3
       ],
       [
        2,
        3
+      ],
+      [
+       0,
+       1,
+       2
+      ],
+      [
+       0,
+       3
+      ],
+      [
+       2
+      ],
+      [
+       0,
+       2
       ],
       [
        0,
        1
       ],
       [
-       0,
-       1,
        3
       ],
       [
        0,
-       1,
-       3
-      ],
-      [
-       0,
-       1,
-       3
-      ],
-      [
-       1,
        2
-      ],
-      [
-       1,
-       2,
-       3
-      ],
-      [
-       1,
-       2,
-       3
-      ],
-      [
-       2,
-       3
       ],
       [
        0,
        1
       ],
       [
-       0,
-       2,
-       3
-      ],
-      [
-       0,
        1,
-       2
-      ],
-      [
-       0,
-       1,
-       2,
        3
       ],
       [
@@ -410,36 +386,45 @@ const adventure={
        3
       ],
       [
-       0,
        1,
-       3
-      ],
-      [
-       0,
        3
       ]
      ],
      "initial": [
-      1,
-      3,
-      3,
-      2,
       3,
       3,
       1,
       1,
       2,
+      3,
+      3,
+      3,
+      1,
+      2,
+      1,
+      1,
       2,
       2,
       3,
-      2,
-      2,
-      3,
+      3
+     ],
+     "answer": [
       0,
-      1,
-      2,
-      2,
-      1
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
      ],
      "networks": [
       {
@@ -449,7 +434,7 @@ const adventure={
         "dir": 3
        },
        "exit": {
-        "cell": 7,
+        "cell": 11,
         "dir": 1
        },
        "entryLabel": "💧 Water",
@@ -458,7 +443,7 @@ const adventure={
       {
        "id": "syrup",
        "entry": {
-        "cell": 16,
+        "cell": 12,
         "dir": 3
        },
        "exit": {
@@ -469,12 +454,23 @@ const adventure={
        "exitLabel": "🥞 Pancakes"
       }
      ],
-     "prompt": "Rotate the pipes to connect Water to Rain and Syrup to Pancakes. Connect every pipe opening so nothing leaks. The two liquids must never cross or mix."
+     "prompt": "Rotate the pipes to connect Water to Rain and Syrup to Pancakes. Every opening must connect, and every tile must be used. Keep the two networks separate.",
+     "checkLabel": "Check the pipes",
+     "activityHints": [
+      "Start with corners, edges, and the fixed input and output positions.",
+      "Follow each network from its input to its destination. Check every opening."
+     ],
+     "networkMessages": {
+      "mixed": "The two networks are connected to each other. Keep them separate.",
+      "leak": "Some openings are unconnected. Match every open end.",
+      "uncovered": "Every tile must belong to a connected network."
+     },
+     "networkHint": "Check that each input reaches its correct destination."
     },
     "generator": {
      "fixed": true
     },
-    "stateVersion": 2
+    "stateVersion": 3
    }
   ]
 };

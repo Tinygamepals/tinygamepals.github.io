@@ -154,7 +154,7 @@ th,td{padding:3px;border:1px solid var(--edge);text-align:center}
 .home-link:hover{background:#eee1f8}
 .home-link:focus-visible{outline:3px solid #6947a1;outline-offset:2px}
 @media(max-width:410px){.race-header .track-label{display:none}}
-.game-nav{display:flex;gap:8px;padding:6px max(14px,calc((100% - 1130px)/2));background:#fffaf1;border-bottom:1px solid #e2d9ca}
+.game-nav{display:flex;flex-wrap:wrap;gap:8px;padding:6px max(14px,calc((100% - 1130px)/2));background:#fffaf1;border-bottom:1px solid #e2d9ca}
 .game-nav button,.category-tabs button{min-height:44px}
 .wide-card{max-width:1080px}
 .category-tabs{display:flex;flex-wrap:wrap;gap:7px;margin:18px 0}

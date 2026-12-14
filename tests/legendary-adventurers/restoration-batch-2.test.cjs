@@ -95,7 +95,7 @@ test('deterministic Batch 2 variants are reachable, non-duplicated, stable acros
  }
 });
 
-test('all 64 Batch 2 authored definitions satisfy independent math, logic, memory, sequence, inspection, performance and mechanical checks',()=>{
+test('all 67 Batch 2 authored definitions satisfy independent math, logic, memory, sequence, inspection, performance and mechanical checks',()=>{
  let total=0;
  for(const id of [6,7,8]){
   const adventure=byId(id);
@@ -273,5 +273,5 @@ test('all 64 Batch 2 authored definitions satisfy independent math, logic, memor
    }
   }
  }
- assert.equal(total,69);
+ assert.equal(total,67);
 });

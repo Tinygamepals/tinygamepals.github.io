@@ -50,7 +50,7 @@ class CatalogPolishUI(unittest.TestCase):
         p.set_viewport_size({'width':768,'height':1024});maze=p.locator('.maze').bounding_box();parent=p.locator('#puzzleControls').bounding_box()
         self.assertGreater(maze['width'],380);self.assertLessEqual(maze['width'],parent['width']+1);self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
     def test_mirror_palette_stays_single_row_on_mobile(self):
-        p=self.page;self.open_scene(20,'ghost-mirror')
+        p=self.page;self.open_scene(39,'crystal-reactor-followup-1')
         for width,height in [(375,812),(390,844)]:
             p.set_viewport_size({'width':width,'height':height})
             boxes=p.evaluate("()=>[...document.querySelectorAll('.bonus-palette .bonus-tool')].map(b=>b.getBoundingClientRect().toJSON())")

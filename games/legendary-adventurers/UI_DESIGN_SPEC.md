@@ -155,3 +155,5 @@ Developer preview: open `reference/ui-preview.html` locally (excluded from produ
 - Arrow-row reflection choices use The Ghost Who Crashed the Party — Oliver’s Mirror Mail as the canonical template (`choice-ui.js`, `styles/activities.css`). Keep the reference row and vertical mirror, and render each labeled answer on its own full-width row at every viewport size. Preserve arrow order, readable symbols, accessible labels and existing answer checking. Never apply the generic two-column illustrated-choice layout to arrow sequences.
 
 - Mirror rows: Oliver’s Mirror Mail (`board-ui.js`) is canonical. Label and arrows left-aligned, one option per row. Grid reflection: The Reflected Signal is canonical; Expert has one editable 3×3 image; Legendary has two editable 3×3 cards, fixed clues shaded and missing cells dashed with question marks distinct from empty dots. Share one palette and explicit Check, Undo and Reset.
+
+- Arrow-reflection options keep their letter and first arrow together at the left edge, with a fixed label column and 12px gap. Extra width remains empty on the right.

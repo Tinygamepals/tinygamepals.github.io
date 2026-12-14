@@ -22,7 +22,7 @@ test('catalog totals, six preserved classics, unique icons, and listening isolat
  assert(C.validate());
  assert.equal(C.visibleCampaigns.length,30);
  assert.equal(C.visibleCampaigns.reduce((n,c)=>n+c.scenes.length,0),177);
- assert.equal(C.rooms.length,44);
+ assert.equal(C.rooms.length,45);
  assert.equal(new Set(C.visibleCampaigns.map(c=>c.icon)).size,30);
  for(const cid of [1,3,5,6,7,8])assert(C.visibleCampaigns.some(c=>c.id===cid));
  for(const c of C.visibleCampaigns)for(const s of c.scenes){

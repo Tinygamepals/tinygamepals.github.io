@@ -55,10 +55,14 @@ class UIStabilizationTests(unittest.TestCase):
                 const arrows = [...b.querySelectorAll('.arrow-card')].map(a => a.getBoundingClientRect());
                 const title = b.querySelector('.choice-card-title').getBoundingClientRect();
                 return {x:r.x, y:r.y, bottom:r.bottom, width:r.width,
+                    labelInset:title.left-r.left, arrowGap:arrows[0].left-title.right,
                     fits:arrows.length===3 && arrows.every(a=>a.left>=title.right && a.right<=r.right+1)
                     && arrows.every((a,i)=>!i || a.left>=arrows[i-1].right-1)};
             })""")
             self.assertTrue(all(r['fits'] for r in geometry))
+            for r in geometry:
+                self.assertLessEqual(r['labelInset'], 16)
+                self.assertAlmostEqual(r['arrowGap'], 12, delta=1)
             for previous, current in zip(geometry, geometry[1:]):
                 self.assertGreaterEqual(current['y'], previous['bottom'])
                 self.assertAlmostEqual(current['x'], previous['x'], delta=1)

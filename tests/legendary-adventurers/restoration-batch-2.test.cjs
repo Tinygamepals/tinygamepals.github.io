@@ -206,7 +206,7 @@ test('all 67 Batch 2 authored definitions satisfy independent math, logic, memor
      const rot=b=>[b[6],b[3],b[0],b[7],b[4],b[1],b[8],b[5],b[2]];
      const flip=b=>[b[2],b[1],b[0],b[5],b[4],b[3],b[8],b[7],b[6]];
      let b=base;
-     for(let i=0;i<4;i++){assert(E.validate(p,b));assert(E.validate(p,flip(b)));b=rot(b);}
+     for(let i=0;i<4;i++){assert(E.validate(p,b));assert.equal(E.validate(p,flip(b)),!p.givens||p.givens.every((n,i)=>!n||flip(b)[i]===n));b=rot(b);}
      assert(!E.validate(p,[1,2,3,4,5,6,7,8,9]));
     }else if(key==='8:jug'){
      assert(J.definition(p));

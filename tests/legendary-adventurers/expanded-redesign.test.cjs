@@ -124,7 +124,7 @@ test('ID 42 Garden: partition kept, moon-seed-shop optimum 4, unique exact-20 pu
     if (y < 3) walk(at + 4, [...path, at + 4], cost + route.grid[at + 4].value);
   }
   walk(0, [0], 0);
-  assert.equal(paths.length, 70);
+  assert.equal(paths.length, 20);
   const exact20 = paths.filter(p => p.cost === 20);
   assert.deepEqual(exact20.map(p => p.path), [[0, 4, 5, 9, 10, 11, 15]]);
   assert.deepEqual(VP.budgetRoute(route), [0, 4, 5, 9, 10, 11, 15]);

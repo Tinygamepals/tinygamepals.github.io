@@ -1,10 +1,11 @@
+import {petAccessoryIcons,petFilters,species,type Pet} from './pets'
 import {drawWearables} from './wearables'
 import type {Outfit} from './costumes'
 import {paintPlatform,paintScenery} from './scenery'
 import {paintFall} from './fall-effects'
 import {hasEffect} from './effects'
 import type {Equipment} from './catalog'
-import {accessory,jumpEffect,pet} from './cosmetics'
+import {accessory,jumpEffect} from './cosmetics'
 import {platformAt,type Race} from './race'
 import {tuning} from './config'
 function oval(ctx:CanvasRenderingContext2D,x:number,y:number,rx:number,ry:number,color:string) {
@@ -13,7 +14,7 @@ function oval(ctx:CanvasRenderingContext2D,x:number,y:number,rx:number,ry:number
 export class RaceView {
   private fall?:{race:Race;count:number;started:number}
   private last?:{race:Race;tick:number;previous:number[];current:number[];previousY:number[];currentY:number[]}
-  constructor(readonly canvas:HTMLCanvasElement,private rivals:HTMLCanvasElement[],private equipment:Equipment={},private outfit?:Outfit) {}
+  constructor(readonly canvas:HTMLCanvasElement,private rivals:HTMLCanvasElement[],private equipment:Equipment={},private outfit?:Outfit,private companions:readonly Pet[]=[]) {}
   render(race:Race,sprite:HTMLCanvasElement,interpolation=1) {
     const ctx=this.canvas.getContext('2d')!, {clientWidth:w,clientHeight:h}=this.canvas
     if(!w||!h) return
@@ -56,6 +57,11 @@ export class RaceView {
         ctx.font='bold 13px system-ui'
         ctx.textAlign='center'
         ctx.fillText('?',p.x,-p.y+4)
+      } else if(p.kind==='egg') {
+        oval(ctx,p.x,-p.y,10,13,'#a54877')
+        oval(ctx,p.x,-p.y-1,8,11,'#ffd6a3')
+        oval(ctx,p.x-3,-p.y+2,2,2,'#b16dc8')
+        oval(ctx,p.x+3,-p.y-4,2,2,'#b16dc8')
       } else if(p.kind==='coins') {
         oval(ctx,p.x,-p.y,8,9,'#c88632');oval(ctx,p.x,-p.y-1,7,8,'#ffd261')
         ctx.fillStyle='#a7642e';ctx.fillRect(p.x-1,-p.y-5,2,8)
@@ -114,7 +120,25 @@ export class RaceView {
         oval(ctx,x,y-sh*.49,Math.max(sw/2+8,14),Math.max(sh/2+7,14),star?'#fff1a9a0':'#c0e9ffb3')
       }
       jumpEffect(ctx,this.equipment['Jump effects'],x,y-sh*.35,race.time-player.lastTap)
-      pet(ctx,this.equipment.Pets,x-Math.max(sw*.5+19,33),y+Math.sin(race.time*12)*2,.83)
+      const parade=x-Math.max(sw*.5+21,38)
+      ctx.save()
+      ctx.textAlign='center'
+      for(let index=0;index<Math.min(3,this.companions.length);index++) {
+        const companion=this.companions[index], px=parade-index*23
+        const py=y-16-Math.abs(Math.sin(race.time*5+index))*5
+        ctx.font='16px system-ui'
+        ctx.filter=petFilters[companion.color]
+        ctx.fillText(species[companion.species][1],px,py)
+        ctx.filter='none'
+        ctx.font='9px system-ui'
+        ctx.fillText(petAccessoryIcons[companion.accessory],px,py-10)
+      }
+      if(this.companions.length>3) {
+        ctx.font='bold 11px system-ui'
+        ctx.fillStyle='#2d304c'
+        ctx.fillText('+'+(this.companions.length-3),parade-67,y-17)
+      }
+      ctx.restore()
       const frame={x:x-sw/2,y:y-sh,width:sw,height:sh}
       drawWearables(ctx,this.outfit,frame,true)
       ctx.drawImage(sprite,frame.x,frame.y,sw,sh)

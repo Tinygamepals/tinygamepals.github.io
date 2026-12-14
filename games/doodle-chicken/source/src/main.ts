@@ -1,3 +1,5 @@
+import {connectPets,petPage,type PetTab} from './pet-ui'
+import {eggs,species} from './pets'
 import {costumeById,costumeItemId,isCostume,type CostumeId,type CostumeSlot,type Transform} from './costumes'
 import {abilityDescription,costumeStoreCards,dressingControls,previewOutfit} from './costume-ui'
 import {defaultWorld,isWorld,worldIds,worlds} from './worlds'
@@ -44,13 +46,14 @@ function swap(id:string,html:string) {
     const menu=document.createElement('nav')
     menu.className='game-nav'
     menu.setAttribute('aria-label','Game')
-    for(const [title,destination] of [['Studio','studio'],['Collection','collection'],['Shop','shop']]) {
+    for(const [title,destination] of [['Studio','studio'],['Collection','collection'],['Shop','shop'],['Pets','pets']]) {
       if(screen===destination||(destination==='studio'&&(screen==='setup'||screen==='results'))) continue
       const button=document.createElement('button')
       button.textContent=title
       button.onclick=()=>safe(async()=>{
         await save()
         notice=''
+        if(destination==='pets') petsPage()
         if(destination==='studio') studioScreen()
         if(destination==='collection') collection()
         if(destination==='shop') {
@@ -425,7 +428,12 @@ function costumeShop() {
   })
 }
 
+function petsPage(tab:PetTab='Pets') {
+  swap('pets',header()+petPage(profile,tab)+status)
+  connectPets({root,profile,tab,redraw:petsPage,update:transaction,safe,id:makeId})
+}
 function shopScreen() {
+  if(category==='Pets') {petsPage('Egg Shop');return}
   if(category==='Costumes') {costumeShop();return}
   const chicken=activeChicken(profile)
   const items=catalog.filter(item=>item.category===category)
@@ -549,7 +557,7 @@ function start(restart:boolean) {
   <output id="power-effects"></output></div><p id="power-feedback" role="status"></p><canvas id="track" aria-label="Race course" tabindex="0"></canvas><div id="count" aria-live="polite"></div><div id="race-hint">Tap or press Space to jump</div><div id="overlay" hidden></div></section>${status}</section>`)
   const canvas=$<HTMLCanvasElement>('#track')
   const equipment=activeChicken(profile).equipment
-  const view=new RaceView(canvas,rivalArt,equipment,activeChicken(profile).outfit)
+  const view=new RaceView(canvas,rivalArt,equipment,activeChicken(profile).outfit,Object.values(profile.pets.individuals).filter(pet=>pet.equipped))
   let lastSound=-Infinity
   canvas.onpointerdown=event=>{if(event.isPrimary&&event.button===0){event.preventDefault();jump(race)}}
   click('pause',togglePause)
@@ -585,7 +593,7 @@ function start(restart:boolean) {
     updateOverlay()
     if(active.phase==='finished') {
       const commit=()=>safe(async()=>{
-        const result=await transaction(p=>finish(p,id,rank(active),active.loot,active.seed,active.track.world,active.costume?.effect==='treasure'?active.costume.amount:0))
+        const result=await transaction(p=>finish(p,id,rank(active),active.loot,active.seed,active.track.world,active.costume?.effect==='treasure'?active.costume.amount:0,active.eggCollected?active.eggTier:undefined))
         results(result)
       })
       $('#overlay').hidden=false
@@ -687,10 +695,13 @@ function results(result:Result,opened=false) {
   swap('results',header()+`<section class="card results-card"><div class="eyebrow">${worlds[result.world??defaultWorld].name} • FINISH LINE</div><h1>Nice <em>racing!</em></h1>
   <p class="placement">You finished <strong>${result.rank} of 20</strong></p>
   <div class="reward-list">${rewardRow('Collected on track',result.loot)}${rewardRow('Placement bonus',result.bonus)}${rewardRow('Race total',{coins:result.loot.coins+result.bonus.coins,gems:result.loot.gems+result.bonus.gems})}</div>
+  ${result.pet!==undefined?`<p>New victory pet · ${species[result.pet][0]}</p>`:''}
+  ${result.egg?`<p>🥚 ${eggs[profile.pets.eggs[result.egg].tier].name} egg · <button id="hatch-result">Hatching Room</button></p>`:''}
   ${result.victory?`<p>First-place gift · ${powers[result.victory].name}</p>`:''}
   <section class="treasure-card" aria-label="Treasure chest"><div class="chest-art ${chest.claimed?'open':''}" aria-hidden="true"><i></i><b></b></div><div><h2>${tuning.chestNames[chest.tier]} chest</h2>${chest.claimed?`<p>${opened?'You found treasure!':'Treasure collected'}</p>${money(chest.reward)}${chest.costume?`<p>Costume discovered · ${costumeById(chest.costume).name}</p>`:''}${chest.powers?.length?`<p>${chest.powers.map(id=>powers[id].name).join(" · ")}</p>`:''}`:'<p>Your treasure is ready.</p><button id="open-chest" class="primary">Open chest</button>'}</div></section>
   <div class="actions"><button id="to-studio">Studio</button><button id="again" class="primary">Race again →</button></div>
   <details><summary>Chest odds</summary><table><thead><tr><th scope="col">Place</th>${tuning.chestNames.map(n=>`<th scope="col">${n}</th>`).join('')}</tr></thead><tbody>${tuning.chestWeights.map((row,i)=>`<tr><th scope="row">${['1','2–3','4–10','11–20'][i]}</th>${row.map(n=>`<td>${n}%</td>`).join('')}</tr>`).join('')}</tbody></table></details>${status}</section>`)
+  if(result.egg) click('hatch-result',()=>petsPage('Hatching Room'))
   if(!chest.claimed) click('open-chest',()=>safe(async()=>{
     await transaction(p=>claim(p,result.chest))
     results(result,true)

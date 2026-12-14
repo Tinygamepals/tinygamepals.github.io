@@ -1,3 +1,4 @@
+import {decorations,eggs,grantEgg,grantPet,grantPetVictories,newPetData,rarePets,victoryPets,type PetData} from './pets'
 import {costumeById,costumeChestTier,costumeIds,costumeItemId,costumeSlots,neutralTransform,type CostumeId,type CostumeSlot,type Outfit,type Transform} from './costumes'
 import {defaultWorld,isWorld,type WorldId} from './worlds'
 import {type Money,money,random,tuning as c} from './config'
@@ -5,7 +6,7 @@ import {eligiblePowers,getItem,powers,slotCap,slotPrice,type Equipment,type Powe
 
 export type Drawing={name:string;image:ArrayBuffer|Blob;format?:'rgba'}
 export type Chest={id:string;tier:number;reward:Money;powers?:Power[];costume?:CostumeId;claimed:boolean}
-export type Result={rank:number;loot:Money;bonus:Money;chest:string;world?:WorldId;victory?:Power}
+export type Result={rank:number;loot:Money;bonus:Money;chest:string;world?:WorldId;victory?:Power; egg?:string; pet?:number}
 type BaseProfile={
   wallet:Money; wins:number; chests:Record<string,Chest>;
   results:Record<string,Result>; rescueIds:Record<string,true>;
@@ -14,11 +15,11 @@ type BaseProfile={
 type LegacyProfile=BaseProfile & {version:1;drawing?:Drawing}
 export type Chicken={id:string;drawing?:Drawing;equipment:Equipment;outfit?:Outfit}
 export type Profile=BaseProfile & {
-  version:2; chickens:Record<string,Chicken>; activeChicken:string; slots:number; selectedWorld?:WorldId;
+  version:2; pets:PetData; chickens:Record<string,Chicken>; activeChicken:string; slots:number; selectedWorld?:WorldId;
   inventory:Record<string,number>; purchases:Record<string,true>; powerUses:Record<string,true>;
 }
 export function fresh():Profile {
-  return {version:2,wallet:{...c.initial},wins:0,chests:{},results:{},rescueIds:{},ledger:[],
+  return {version:2,pets:newPetData(),wallet:{...c.initial},wins:0,chests:{},results:{},rescueIds:{},ledger:[],
     chickens:{starter:{id:'starter',equipment:{}}},activeChicken:'starter',slots:1,
     inventory:{'tropical-island':1},purchases:{},powerUses:{}}
 }
@@ -37,10 +38,21 @@ export function valid(p:unknown):p is Profile|LegacyProfile {
     !!v.inventory&&!!v.purchases&&!!v.powerUses
 }
 export function migrate(p:Profile|LegacyProfile):Profile {
-  if(p.version===2) {grantVictoryCostumes(p);return p}
+  if(p.version===2) {
+    if(!p.pets) {
+      p.pets=newPetData()
+      for(const [id,kind] of [['tiny-kitten',0],['baby-dragon',8]] as const) if(p.inventory[id]) {
+        grantPet(p.pets,'legacy/'+id,kind).equipped=Object.values(p.chickens).some(chicken=>chicken.equipment.Pets===id)
+      }
+    }
+    grantPetVictories(p.pets,p.wins)
+    grantVictoryCostumes(p)
+    return p
+  }
   const {drawing,...base}=p
   const next={...fresh(),...base,version:2 as const}
   next.chickens.starter.drawing=drawing
+  grantPetVictories(next.pets,next.wins)
   grantVictoryCostumes(next)
   return next
 }
@@ -55,6 +67,19 @@ function spend(p:Profile,id:string,price:Money,reason:string) {
   if(!canAfford(p.wallet,price)) return false
   ledger(p,id,reason,money(-price.coins,-price.gems))
   return true
+}
+export function buyPetItem(p:Profile,category:'egg'|'pet'|'decoration',index:number,request:string) {
+  const item=category==='egg'?eggs[index]:category==='pet'?rarePets[index]:decorations[index]
+  if(!item) return 'locked'
+  if(Object.hasOwn(p.purchases,request)) return 'duplicate'
+  const id='decoration/'+index
+  if(category==='decoration'&&p.inventory[id]) return 'owned'
+  if(!spend(p,request,item.price,category==='egg'?'Mystery egg':category==='pet'?'Pet adoption':'Pet Paradise decoration')) return 'funds'
+  p.purchases[request]=true
+  if(category==='egg') grantEgg(p.pets,'shop/'+request,index,parseInt(request.slice(0,8),16))
+  if(category==='pet') grantPet(p.pets,'shop/'+request,rarePets[index].species)
+  if(category==='decoration') grant(p,id)
+  return 'ok'
 }
 export const activeChicken=(p:Profile)=>p.chickens[p.activeChicken]
 const grant=(p:Profile,id:string)=>{p.inventory[id]=(p.inventory[id]??0)+1}
@@ -170,13 +195,13 @@ export function chestTier(rank:number,roll:number) {
   let cumulative=0
   return weights.findIndex(weight=>(cumulative+=weight)>roll*100)
 }
-export function finish(p:Profile,id:string,rank:number,loot:Money,seed:number,world:WorldId=defaultWorld,treasureRate=0) {
+export function finish(p:Profile,id:string,rank:number,loot:Money,seed:number,world:WorldId=defaultWorld,treasureRate=0,eggTier?:number) {
   if(Object.hasOwn(p.results,id)) return p.results[id]
   const bonus=placement(rank)
   bonus.coins+=Math.floor(bonus.coins*treasureRate)
   const tier=chestTier(rank,random(seed^0xc39691aa)())
   const [coins,gems]=c.chestCurrency[tier]
-  if(rank===1) {p.wins++;grantVictoryCostumes(p)}
+  if(rank===1) {p.wins++;grantVictoryCostumes(p);grantPetVictories(p.pets,p.wins)}
   const pool=eligiblePowers(p.wins)
   const prize=random(seed^0x70cf11eb)
   const pick=()=>pool[Math.floor(prize()*pool.length)]
@@ -188,7 +213,9 @@ export function finish(p:Profile,id:string,rank:number,loot:Money,seed:number,wo
   const discovery=tier>=costumeChestTier?eligible[Math.floor(random(seed^0x171b70c3)()*eligible.length)]:undefined
   p.chests[id]={id,tier,reward:money(coins,gems),powers:rewards,costume:discovery,claimed:false}
   ledger(p,id,'Race finish',money(loot.coins+bonus.coins,loot.gems+bonus.gems))
-  return p.results[id]={rank,loot:{...loot},bonus,chest:id,victory,world}
+  const pet=rank===1?victoryPets.find(award=>award.wins===p.wins)?.species:undefined
+  const egg=eggTier!==undefined?grantEgg(p.pets,'race/'+id,eggTier,seed^0x786e20af).id:undefined
+  return p.results[id]={rank,loot:{...loot},bonus,chest:id,victory,world,egg,pet}
 }
 export function claim(p:Profile,id:string) {
   const chest=Object.hasOwn(p.chests,id)?p.chests[id]:undefined

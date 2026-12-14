@@ -459,23 +459,23 @@ const adventure={
     "story": "The homework runs through a giant door. Two strange bells control its lock. The door will open only when both bells ring on the same beat.",
     "after": "DING! Both bells ring together, and the door opens. Andy sees his homework on an enormous throne and rushes toward it.\n\nThe throne begins to purr, and the room shakes. Andy tries to grab his homework, but it slips away again. Tears roll down his cheeks. “What am I going to do?” he cries.",
     "hints": [
-     "Count forward by 4s from beat 2 for Bell A, and by 3s from beat 5 for Bell B.",
-     "Find the very first beat number that appears in both lists."
+     "Both bells begin at beat 1. Count forward by 4s for Bell A and by 3s for Bell B.",
+     "Find the first shared beat after beat 1."
     ],
     "puzzle": {
      "type": "periodic-sync",
      "theme": "bells",
      "onLabel": "DING!",
      "offLabel": "Quiet",
-     "answerLabel": "First beat when both bells ring together",
-     "prompt": "Predict the first beat when Bell A and Bell B both ring together.",
+     "answerLabel": "Next shared beat",
+     "prompt": "Both bells ring at beat 1. At which beat will they next ring together? Use Next beat to observe, or enter your answer directly.",
      "signals": [
       {
        "id": "A",
        "label": "Bell A",
        "icon": "🔔",
        "color": "#c98a2c",
-       "first": 2,
+       "first": 1,
        "interval": 4
       },
       {
@@ -483,14 +483,16 @@ const adventure={
        "label": "Bell B",
        "icon": "🛎️",
        "color": "#5e6ca8",
-       "first": 5,
+       "first": 1,
        "interval": 3
       }
-     ]
+     ],
+     "afterBeat": 1
     },
     "generator": {
      "fixed": true
-    }
+    },
+    "stateVersion": 2
    }
   ]
 };

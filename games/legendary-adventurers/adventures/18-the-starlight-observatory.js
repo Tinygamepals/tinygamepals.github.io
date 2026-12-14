@@ -353,11 +353,11 @@ const adventure={
    {
     "id": "signal",
     "title": "The Flashing Stars",
-    "story": "Yellow, Blue and Purple are guiding the lost star home. Their lights follow different patterns.\n\nWhen all three shine together, the lost star will recognize its constellation.",
+    "story": "Yellow and Blue are guiding the lost star home. Their lights follow different patterns.\n\nWhen both shine together, the lost star will recognize its constellation.",
     "puzzle": {
      "type": "periodic-sync",
      "fixed": true,
-     "prompt": "At which beat will all three stars flash together for the first time? Use Next beat to observe, then enter your prediction and check your answer.",
+     "prompt": "At which beat will both stars flash together for the first time? Use Next beat to observe, or enter your answer directly.",
      "answerLabel": "First shared beat",
      "afterBeat": 0,
      "signals": [
@@ -366,7 +366,7 @@ const adventure={
        "label": "Yellow",
        "icon": "★",
        "color": "#b18819",
-       "first": 1,
+       "first": 2,
        "interval": 3
       },
       {
@@ -374,29 +374,20 @@ const adventure={
        "label": "Blue",
        "icon": "★",
        "color": "#397cad",
-       "first": 2,
+       "first": 4,
        "interval": 4
-      },
-      {
-       "id": "purple",
-       "label": "Purple",
-       "icon": "★",
-       "color": "#8a59ae",
-       "first": 2,
-       "interval": 5
       }
      ],
      "activityHints": [
-      "Begin with each star’s first flash, then use its interval to find later flashes.",
-      "Look for a beat shared by all three patterns, not just two.",
-      "Remember that Blue and Purple start later than Yellow."
+      "Start at each star’s first flash and add its interval.",
+      "Find the earliest beat that appears in both patterns."
      ]
     },
-    "after": "All three stars shine together. The lost star spots its home and slips back into the constellation.",
+    "after": "Both stars shine together. The lost star spots its home and slips back into the constellation.",
     "generator": {
      "fixed": true
     },
-    "stateVersion": 2
+    "stateVersion": 3
    }
   ]
 };

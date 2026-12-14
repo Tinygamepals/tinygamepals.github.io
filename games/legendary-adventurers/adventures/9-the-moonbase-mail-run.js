@@ -102,29 +102,35 @@ const adventure={
    },
    {
     "id": "launch",
-    "title": "Synchronize the Satellites",
-    "story": "The rocket can launch only when its signals align. The explorer pulls on the recovered boot while the countdown lights blink.",
+    "title": "The Satellite Signal",
+    "story": "The rocket can launch after the satellite sends five transmissions. The explorer pulls on the recovered boot while the countdown lights blink.",
     "puzzle": {
      "type": "periodic-sync",
      "fixed": true,
-     "prompt": "After their first simultaneous transmission, at which beat will the satellites next transmit together? Use Next beat to observe, then enter your prediction and check your answer.",
-     "answerLabel": "Next shared beat",
-     "afterBeat": 1,
+     "prompt": "At which beat will Satellite A transmit for the fifth time? Use Next beat to observe, or enter your answer directly.",
+     "answerLabel": "Fifth transmission beat",
+     "afterBeat": 0,
      "signals": [
-      { "id": "A", "label": "Satellite A", "icon": "🛰️", "color": "#3f8dab", "first": 1, "interval": 3 },
-      { "id": "B", "label": "Satellite B", "icon": "🛰️", "color": "#9970ba", "first": 1, "interval": 4 }
+      {
+       "id": "A",
+       "label": "Satellite A",
+       "icon": "🛰️",
+       "color": "#3f8dab",
+       "first": 1,
+       "interval": 3
+      }
      ],
      "activityHints": [
-      "Start at each satellite’s first beat and make jumps of its interval.",
-      "Look for a beat that appears in both patterns.",
-      "Their opening transmission was just a test. You need the next shared beat after that."
-     ]
+      "Start at the first transmission, beat 1.",
+      "Count the first transmission as number 1, then add the interval for each later transmission."
+     ],
+     "flashNumber": 5
     },
-    "after": "The signals align and the rocket is ready.",
+    "after": "The satellite sends its fifth transmission and the rocket is ready.",
     "generator": {
      "fixed": true
     },
-    "stateVersion": 2
+    "stateVersion": 3
    }
   ]
  };

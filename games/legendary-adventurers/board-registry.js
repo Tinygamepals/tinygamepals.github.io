@@ -8,6 +8,7 @@ function bounded(p){
  if(!d||JSON.stringify(d).length>12000)return false;
  const grid=d.grid||d.board||d.heights||d.footprint;
  // Cycle prediction difficulty uses the fundamental period and stated initial move count, not completed loops.
+ // UI template: Beta and the Delivery Disaster / Catch That Robot! (board-ui.js).
  if(m==='cycle_prediction'){
   const [length,min,max]=({Explorer:[3,5,9],Adventurer:[5,10,19],Expert:[5,25,39],Legendary:[7,35,59]})[p.tier]||[];
   if(!Array.isArray(d.cycle)||d.cycle.length!==length||d.cycle[0]!=='A'||!d.cycle.every(s=>typeof s==='string'&&s.trim())||new Set(d.cycle).size<2||!Number.isInteger(d.moves)||d.moves<min||d.moves>max)return false;

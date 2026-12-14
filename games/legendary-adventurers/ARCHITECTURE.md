@@ -1,5 +1,7 @@
 # Architecture
 
+Follow [repository engineering guidelines](../../docs/ENGINEERING_GUIDELINES.md) and [testing and release](../../docs/TESTING_AND_RELEASE.md). This document defines the Legendary Adventurers runtime and compatibility contracts.
+
 ## Runtime boundaries
 - `app.js` owns navigation, progress, shared state, hints/speech and the single `playScreen` lifecycle. It delegates ordinary puzzles to `PuzzleUI` and board puzzles to `BoardUI`.
 - `puzzle-ui.js` composes renderer adapters in their existing order and dispatches by puzzle type. Factories receive live scene/state accessors and shared check/render/scheduling callbacks (no persistent save callback for puzzle interactions); they do not own profiles, stars or navigation. `puzzle-dom.js` supplies DOM primitives and `puzzle-facts-ui.js` owns references and question placement.

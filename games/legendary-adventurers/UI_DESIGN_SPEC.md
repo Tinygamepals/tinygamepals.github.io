@@ -4,22 +4,8 @@ This specification is the authoritative component-level UI reference for Legenda
 
 **Permanent requirement:** Before adding new UI, restoring or redesigning adventures, or modifying shared puzzle layouts, inspect the shared components (`controls.js`, `app.js`, `style.css`, and the `*-ui.js` modules) and follow this specification. Keep interactions unified through shared declarative configurations—never add adventure-ID-specific UI overrides.
 
-## Design principles
-Simplicity is a product requirement.
-- A UI defect requires a component-family audit and shared root-cause fix, not an adventure-specific patch.
-- One interaction pattern uses one shared implementation across engines. Same objects use matching card dimensions, typography, icon size, and spacing in reference and interactive views; selection must not change geometry.
-- Present each instruction, clue, or choice once. Use text when sufficient; add visuals only when they improve understanding or interaction. Compact ordered answers use one display, not unnecessary slots or simulations.
-- Shared action styling and placement: selection → answer display → Undo/Reset → Check answer. Maintain consistent board/palette alignment, stable inspection panels, and intentional spacing around movement controls.
-- Inspect resolved/generated puzzles and representative phone/tablet consumers in browser checks before publishing; preserve existing working UI and puzzle semantics.
-- Decorative illustrations can be simple emojis; remove misleading illustrations rather than making them unnecessarily elaborate.
-- Functional diagrams must accurately represent information needed to solve the puzzle.
-- Evaluate visual length using paragraph count, content density, and scrolling, not word count alone.
-
-## Primary devices and testing priorities
-- **Primary targets:** iPhone portrait (`390×844`), iPad portrait (`820×1180`), and iPad landscape (`1180×820`), compact landscape (`1024×768`), plus desktop side-by-side (`1280px+`).
-- **Visual QA:** Use computed-layout and interaction invariants in CI for representative affected viewports. Capture and inspect screenshots when useful for a concrete visual issue; no mandatory screenshot collection, pixel-diff fixtures or manual review gate.
-- **Automated verification:** Prioritize Playwright WebKit core suites plus a Chromium smoke subset, alongside pure Node math/catalog tests. WebKit/Chromium emulation is not physical iPhone/iPad Safari verification.
-- **Developer preview:** Open `reference/ui-preview.html` locally to inspect representative shared components across iPhone, iPad, and desktop frames with isolated in-memory state (excluded from production builds by `scripts/build_adventurers.mjs`).
+## Shared guidance
+Follow [repository UI design](../../docs/UI_DESIGN_SPEC.md) and [testing and release](../../docs/TESTING_AND_RELEASE.md). The following are Legendary Adventurers-specific component contracts.
 
 ## Shared shell, spacing, and actions
 - **Story panel padding:** `16px` horizontal padding on mobile; `16px` on tablet and desktop, applied consistently to chapter titles and story paragraphs.
@@ -154,6 +140,9 @@ Catalog counts, reuse eligibility and duplicate/collision checks are governed au
 | Undo or Reset that changes the answer | Clear outdated feedback |
 
 - The same physical object uses one visual unit in source and destination. Matching SVG coordinate scales, fixed capacity slots and non-shifting selected borders/inset rings matter more than matching outer card padding. Abstract list controls, different projections and intentionally enlarged references are distinct cases.
-- Prioritize readable artwork and text: derive shared source/destination units from the available puzzle content width, including card padding, borders, gaps and board capacity. Do not impose fixed artwork caps or fixed palette column counts. Adapt columns to preserve readable objects; larger panels may use more columns. Reference sizes such as a roughly 100px paper scrap/200px note board illustrate comfortable reading, not limits.
+- Prioritize readable artwork and text: derive shared source/destination units from available puzzle content width. Follow explicit component contracts, including the three-column miniature tile-fit exception above. Reference sizes such as a roughly 100px paper scrap/200px note board illustrate comfortable reading, not limits.
 - Note assembly uses one `--fragment-unit`: each 120-unit source crop matches a 120-unit destination square. Scale the entire frame proportionally. Placed sources stay visible and disabled in their original slots, and placed SVG frame selection rings use an inset stroke so borders never resize or shift artwork. Crop art, rotations, decoys and validation remain unchanged.
-- Image fragments and overlays share their SVG coordinate scale with the frame. Fitting previews and working cells share both square dimensions and gaps; derive both from one unit and account for SVG stroke extents. Do not scale source previews independently. Keep touch targets practical; retain the horizontally scrollable single-row fitting palette unless an actual usability problem requires adjustment. Allow board-local horizontal scrolling where geometry requires it. Parcel and seat artwork use shared icon sizes on both sides.
+- Image fragments and overlays share their SVG coordinate scale with the frame. Tile-fitting uses the separate miniature and board scales, equal cards and three-column wrapping defined in the tile-fitting component contract above. Allow board-local horizontal scrolling where geometry requires it. Parcel and seat artwork use shared icon sizes on both sides.
+
+
+Developer preview: open `reference/ui-preview.html` locally (excluded from production builds).

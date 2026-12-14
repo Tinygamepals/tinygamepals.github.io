@@ -1,7 +1,7 @@
 # Legendary Adventurers — product guidance
 
 ## Priorities
-Fun and curiosity first, then story/puzzle quality, usability, simplicity and maintainability. This is an adventure game for children, not a worksheet collection. Keep linear gameplay, free retries, one star per completed chapter, no unlock gimmicks or retry penalties. Use concise natural English; challenge children through reasoning, not confusing controls.
+Follow [repository product guidance](../../docs/PRODUCT_GUIDANCE.md). Keep linear gameplay, free retries, one star per completed chapter, no unlock gimmicks or retry penalties.
 
 ## Content and catalog
 - Preserve beloved original stories, characters, puzzles and endings; polish before replacing. Classic and flagship are internal design concepts, not player-facing labels. All adventures share the same UI. Historical records may be incomplete; label reconstructed prompts as new rather than claim verbatim preservation.
@@ -22,7 +22,7 @@ Fun and curiosity first, then story/puzzle quality, usability, simplicity and ma
 ## Product QA
 Use [ADVENTURE_EVALUATION_RUBRIC.md](ADVENTURE_EVALUATION_RUBRIC.md) as the authoritative weighted scoring rubric for adventure evaluations.
 
-Evaluate each changed adventure for enjoyment, story logic, puzzle relevance, instruction clarity, difficulty, variety, answer leakage, visual readability, interaction stability and ending quality. Use children's actual gameplay feedback as the primary evidence for enjoyment; distinguish observed feedback from inferred quality. Do not redesign working features merely to satisfy a historical pixel size or speculative issue.
+Evaluate each changed adventure for enjoyment, story logic, puzzle relevance, instruction clarity, difficulty, variety, answer leakage, visual readability, interaction stability and ending quality. Follow repository product QA; do not redesign working features merely to satisfy a historical pixel size.
 
 Preserve compact story paragraphs, natural clue wrapping, shared controls and consistent visual scale per [UI_DESIGN_SPEC.md](UI_DESIGN_SPEC.md). Avoid redundant text, unnecessary buttons and decorative panels. Fix usability at the shared component level, keeping unaffected puzzles intact.
 

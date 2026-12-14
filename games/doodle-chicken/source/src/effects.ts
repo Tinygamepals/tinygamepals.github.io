@@ -3,6 +3,7 @@ import {effectTuning as c,powers,type Power} from './catalog'
 export type PowerSlot={power:Power;source:'owned'|'box'}
 export type Effects={
   shield:boolean
+  costumeBoost?:{until:number;factor:number}
   timers:Partial<Record<Power,number>>
   slowed:Record<number,number>
   frozen:Record<number,number>
@@ -12,21 +13,24 @@ export type Effects={
 export const createEffects=():Effects=>({shield:false,timers:{},slowed:{},frozen:{},peels:[]})
 export const hasEffect=(effects:Effects,power:Power,time:number)=>(effects.timers[power]??0)>time
 export function applyEffect(effects:Effects,power:Power,time:number,x:number,
-  rivals:{id:number;x:number;finish:number}[],peelX?:number) {
+  rivals:{id:number;x:number;finish:number}[],peelX?:number,options?:{seconds?:number;radius?:number}) {
   if(power==='shield') {effects.shield=true;return}
-  const expires=time+powers[power].duration
+  const expires=time+(options?.seconds??powers[power].duration)
   if(power==='banana') {
     if(peelX===undefined) effects.pendingPeel=expires
     else effects.peels.push({x:peelX,expires})
-  } else effects.timers[power]=expires
+  } else effects.timers[power]=Math.max(effects.timers[power]??0,expires)
   if(power==='freeze') {
-    for(const rival of rivals) if(!Number.isFinite(rival.finish)&&Math.abs(x-rival.x)<=c.freezeRadius) {
-      effects.frozen[rival.id]=expires
+    for(const rival of rivals) if(!Number.isFinite(rival.finish)&&Math.abs(x-rival.x)<=(options?.radius??c.freezeRadius)) {
+      effects.frozen[rival.id]=Math.max(effects.frozen[rival.id]??0,expires)
     }
   }
 }
 export function speedFactor(effects:Effects,id:number,time:number) {
-  const boost=id===0&&hasEffect(effects,'rocket',time)?c.rocketSpeed:1
+  // Costume speed and Rocket share the strongest multiplier.
+  const costumeBoost=effects.costumeBoost
+  const boost=id===0?Math.max(hasEffect(effects,'rocket',time)?c.rocketSpeed:1,
+    costumeBoost&&costumeBoost.until>time?costumeBoost.factor:1):1
   if(id===0&&hasEffect(effects,'star',time)) return boost
   if((effects.slowed[id]??0)>time) return boost*c.bananaSpeed
   return (effects.frozen[id]??0)>time?boost*c.freezeSpeed:boost

@@ -38,7 +38,7 @@ it('checks all catalog items, ownership, distinct outfits and idempotent slot an
   expect(addChicken(p,'second')).toBe(true)
   expect(p.activeChicken).toBe('second')
   expect(activeChicken(p).equipment).toEqual({})
-  for(const item of catalog) {
+  for(const item of catalog.filter(item=>item.category!=='Costumes')) {
     if(item.id==='tropical-island') {
       expect(p.inventory[item.id]).toBe(1)
       continue

@@ -1,3 +1,5 @@
+import {drawWearables} from './wearables'
+import type {Outfit} from './costumes'
 import {paintPlatform,paintScenery} from './scenery'
 import {paintFall} from './fall-effects'
 import {hasEffect} from './effects'
@@ -11,7 +13,7 @@ function oval(ctx:CanvasRenderingContext2D,x:number,y:number,rx:number,ry:number
 export class RaceView {
   private fall?:{race:Race;count:number;started:number}
   private last?:{race:Race;tick:number;previous:number[];current:number[];previousY:number[];currentY:number[]}
-  constructor(readonly canvas:HTMLCanvasElement,private rivals:HTMLCanvasElement[],private equipment:Equipment={}) {}
+  constructor(readonly canvas:HTMLCanvasElement,private rivals:HTMLCanvasElement[],private equipment:Equipment={},private outfit?:Outfit) {}
   render(race:Race,sprite:HTMLCanvasElement,interpolation=1) {
     const ctx=this.canvas.getContext('2d')!, {clientWidth:w,clientHeight:h}=this.canvas
     if(!w||!h) return
@@ -113,8 +115,11 @@ export class RaceView {
       }
       jumpEffect(ctx,this.equipment['Jump effects'],x,y-sh*.35,race.time-player.lastTap)
       pet(ctx,this.equipment.Pets,x-Math.max(sw*.5+19,33),y+Math.sin(race.time*12)*2,.83)
-      ctx.drawImage(sprite,x-sw/2,y-sh,sw,sh)
-      accessory(ctx,this.equipment.Accessories,x,y-sh,Math.max(.55,Math.min(1.05,sw/35)))
+      const frame={x:x-sw/2,y:y-sh,width:sw,height:sh}
+      drawWearables(ctx,this.outfit,frame,true)
+      ctx.drawImage(sprite,frame.x,frame.y,sw,sh)
+      drawWearables(ctx,this.outfit,frame)
+      if(!this.outfit?.pieces.head&&!this.outfit?.pieces.face) accessory(ctx,this.equipment.Accessories,x,y-sh,Math.max(.55,Math.min(1.05,sw/35)))
       const labelScale=Math.max(1,.73/zoom)
       ctx.save();ctx.translate(x,y-sh-(this.equipment.Accessories==='crown'?28:14)*labelScale);ctx.scale(labelScale,labelScale)
       ctx.fillStyle='#2d304c';ctx.beginPath();ctx.roundRect(-21,-13,42,20,7);ctx.fill()

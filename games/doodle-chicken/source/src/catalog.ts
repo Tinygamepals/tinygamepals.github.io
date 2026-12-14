@@ -1,3 +1,4 @@
+import {costumeById,costumeIds,costumeItemId,type CostumeId} from './costumes'
 import {worldIds,worlds} from './worlds'
 import {money, type Money} from './config'
 
@@ -13,11 +14,11 @@ export const powers = {
 } as const
 export type Power = keyof typeof powers
 export const eligiblePowers=(wins:number)=>(Object.keys(powers) as Power[]).filter(id=>powers[id].wins<=wins)
-export const categories=['Backgrounds','Brushes','Paints','Accessories','Sounds','Jump effects','Pets','Tracks','Power-ups'] as const
+export const categories=['Backgrounds','Brushes','Paints','Accessories','Sounds','Jump effects','Pets','Tracks','Power-ups','Costumes'] as const
 export type Category=typeof categories[number]
-export type EquipmentCategory=Exclude<Category,'Power-ups'>
+export type EquipmentCategory=Exclude<Category,'Power-ups'|'Costumes'>
 export type Equipment=Partial<Record<EquipmentCategory,string>>
-export type Item={id:string;category:Category;name:string;description:string;price:Money;power?:Power}
+export type Item={id:string;category:Category;name:string;description:string;price:Money;power?:Power;costume?:CostumeId}
 export const catalog:readonly Item[]=[
   {id:'sunset',category:'Backgrounds',name:'Sunset',description:'Race under a peach sky with purple hills.',price:money(100)},
   {id:'sparkle-brush',category:'Brushes',name:'Sparkle Brush',description:'Paint a soft trail dotted with sparks.',price:money(100)},
@@ -33,6 +34,11 @@ export const catalog:readonly Item[]=[
   {id:'tiny-kitten',category:'Pets',name:'Tiny Kitten',description:'A decorative companion that follows your racer.',price:money(0,8)},
   {id:'baby-dragon',category:'Pets',name:'Baby Dragon',description:'A decorative companion with tiny wings.',price:money(0,14)},
   ...worldIds.map(id=>({id,category:'Tracks' as const,name:worlds[id].name,description:worlds[id].description,price:worlds[id].price})),
+  ...costumeIds.map(id=>{
+    const costume=costumeById(id)
+    return {id:costumeItemId(id),category:'Costumes' as const,name:costume.name,description:costume.ability.label,
+      price:costume.price,costume:id}
+  }),
   ...(Object.keys(powers) as Power[]).map(power=>({id:'power-'+power,category:'Power-ups' as const,power,
     name:powers[power].name,description:powers[power].description,price:money(powers[power].price)})),
 ]

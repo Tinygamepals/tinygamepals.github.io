@@ -2,7 +2,7 @@
 
 ## Catalog and saves
 
-`src/catalog.ts` defines stable item identifiers, categories, power eligibility and tuning. Owning a cosmetic unlocks it globally. Each stable chicken ID holds its editable raster and equipment choices. The same catalog supplies pricing, ownership checks, preview, tool behavior and race equipment. Consumables use inventory counts and the two loadout slots only mark which items are available at race start. A future costume can attach its own compatible equipment pieces and use the same timed effect primitives without editing the base drawing.
+`src/catalog.ts` defines stable item identifiers, categories, power eligibility and tuning. Owning a cosmetic unlocks it globally. Each stable chicken ID holds its editable raster and equipment choices. The same catalog supplies pricing, ownership checks, preview, tool behavior and race equipment. Consumables use inventory counts and the two loadout slots only mark which items are available at race start. Costume ownership uses the same catalog and inventory. A chicken stores optional outfit pieces and one eligible ability. `src/costumes.ts` owns authored art, slots, pricing and effects. `src/wearables.ts` positions layers from an artwork frame and a normalized transform without editing the drawing. Rendering and colliders stay independent.
 
 IndexedDB keeps the original database and object store. A first read of an M1 profile migrates its raster to the stable starter chicken and retains its wallet, results, existing chests, wins and ledger. Migration and the original snapshot are written in the same transaction. The profile retains a rolling backup for recovery. Old pending chests keep their already committed contents. Newly earned chests commit their powers at finish. A win unlocks its eligible pool before the independent victory power is drawn.
 
@@ -18,9 +18,15 @@ Win progression affects the difficulty tier, with a capped increase to rival spe
 
 `src/worlds.ts` owns stable world keys, prices, gap templates, platform elevations and visual themes. `src/scenery.ts` draws these definitions in the shop, starting line and race. The race resolves a swept landing against the actual platform height so raised platforms, rescues and a high finish use the same geometry. Track ownership uses the existing inventory and atomic purchase path. An optional selected world and optional result world preserve compatibility with older saves and results, with Tropical Island as the default.
 
+## Costume abilities and rewards
+
+The race takes a snapshot of one owned ability sourced by an equipped piece. Passive modifiers apply only to the player. Button abilities use a separate simulation-clock recharge and never draw from consumable inventory. Speed, protection and gravity use the strongest applicable modifier. A weaker costume effect cannot shorten stronger timed protection. Pirate rewards are calculated and committed inside the ordinary exact-once finish transaction.
+
+The profile adds optional outfit data and optional chest discoveries without a schema reset. Existing wins grant their reached costume entitlements once. Newly created Golden or better chests can reserve an undiscovered eligible costume. Reservations prevent duplicate pending discoveries, and claiming still uses the existing exact-once transaction.
+
 ## Deployment
 
-The workspace holds reviewable TypeScript and tests. Tiny Game Pals is the static deployment repository. Serve only the built game files at `games/doodle-chicken/`. Build with `npm run build` and validate with `npm test` and focused `npm run browser` checks before publishing.
+This source directory is authoritative. Stage generated deployment files with `npm run stage`. Scoped repository CI runs the locked build, compares the generated files with the game root and validates the game before Pages publishes. See [build instructions](README.md).
 
 ## Pet Paradise architecture for M4–M5C
 

@@ -77,3 +77,7 @@ Feeding, bubble baths, petting and cuddling, playing, bedtime and birthday parti
 The **Good Morning Costume Rack** is a named dressing station or decoration inside Pet Paradise. Players manually choose outfits per pet, preview and mix pieces, and change or remove items. Include hats, glasses, clothing, shoes, wings and accessories, with cute, cool and funny options. Every pet has an independent saved outfit. Outfits are decorative and never affect racing. Pets never change outfits automatically.
 
 The Pet Fashion Studio reuses the existing editor and available tools, including unlocked special brushes and paints. Players draw a piece, select its clothing category, adjust its position, scale and rotation, and preview it on the selected pet. Editable pieces can be reused on multiple pets and mixed with premade items. Preserve the underlying pet art. Share the catalog, inventory, equipment and placement renderer used for chicken accessories and costumes.
+
+## M3 costume implementation defaults
+
+Crazy Hair uses a brief nearby honk and Mummy uses a short protective wrap. A single owned, equipped ability is selected per chicken, then snapshotted at race start independently from consumables. Activated abilities use a 20-second simulation cooldown. Pirate adds 10% to placement coins, rounded down. The first two victory outfits unlock at three and six wins. Ghost and Pirate discoveries use newly awarded Golden or better chests.

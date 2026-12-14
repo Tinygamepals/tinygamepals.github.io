@@ -88,9 +88,9 @@ const adventure={
     "id": "clock-portal",
     "title": "Set the Clock",
     "story": "The clock room has a little practice clock on its door. The caretaker explains that the door opens when the practice clock reaches the time on its instruction card. “This one controls the door, not the town bells.”",
-    "instruction": "The practice clock shows 7:00. Move it forward by 90 minutes to open the door.",
+    "instruction": "The clock room opens 1 hour and 30 minutes after the time shown. What time will it open?",
     "hints": [
-     "How much later is one hour after seven o’clock?",
+     "Read the small and large hands first.",
      "Split 90 minutes into an hour and another half hour."
     ],
     "after": "CLICK! The clock room opens. Inside, six parade performers argue about where to sit. Cat wears pajamas, and Owl holds a breakfast plate.\n\n“We saw someone near the clock last night,” says Cat. “But first, help us sort out this mess!”",

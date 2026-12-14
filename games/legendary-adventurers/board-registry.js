@@ -11,9 +11,10 @@
  *
  * Analog clock setting (clock)
  * Canonical UI: The Town Where Time Went Crazy — Set the Clock (clock-portal, board-ui.js).
- * Read a starting analog time and move forward using the available 15-, 30- and 60-minute controls. The only current instance is Explorer (07:00, 90 minutes); no additional tier contract has been approved.
+ * Explorer: normal clock, read the time; Adventurer: normal clock, calculate before/after a duration; Expert: fully mirrored clock, read actual time; Legendary: fully mirrored clock, calculate before/after a duration.
+ * Starting time and signed duration use 5-minute increments. Read-only tiers use zero duration; arithmetic tiers use nonzero signed duration under 12 hours. Wrap modulo 12 hours. The whole face, numerals and hands reflect together. Enter H:MM directly; accept leading hour zero, no AM/PM requirement. Never reveal the time in labels or advance hands to the answer.
  * Face, numerals, hands and visible hub share one SVG coordinate system. Use a single center for both absolute path origins and the hub. Hour hand shorter/thicker, minute hand longer/thinner. Hour angle advances continuously with minutes; both hands wrap at 12. No independent CSS transforms or line endpoint positioning.
- * Preserve elapsed-minute summary, existing answer validation, Undo/Reset, explicit Check and all earned credit. Test rendered geometry, not just authored attributes, in both browser engines and multiple viewport sizes.
+ * Preserve Undo/Reset, explicit Check and all earned credit. Test rendered geometry, not just authored attributes, in both browser engines and multiple viewport sizes.
  *
  * Cycle prediction
  * Cycle prediction (`cycle_prediction`) difficulty follows `board-registry.js`: Explorer 3 positions and 5–9 moves, Adventurer 5 and 10–19, Expert 5 and 25–39, Legendary 7 and 35–59. The count is the stated initial move count; no separate complete-cycle requirement. Explorer and Adventurer predict directly, Expert uses one signed offset, Legendary combines forward and backward offsets. Repeated station labels are allowed; show the smallest complete repeating sequence and start at move zero. Preserve a single correct station and shared UI.
@@ -31,21 +32,35 @@
 const E=typeof module!=='undefined'?require('./board-engine.js'):root.BoardEngine;
 const TIERS=new Set(['Explorer','Adventurer','Expert','Legendary']);
 const UNIQUE_MECHANICS=new Set(['reflection','arrow_reflection','ordering','reverse_swaps','constraint_assignment','latin_grid','set_deduction','coordinate_decode','fold_unfold','cycle_prediction']);
-function bounded(p){
+function bounded(p,tier){
  const d=p.data,m=p.mechanic;
  if(!d||JSON.stringify(d).length>12000)return false;
  const grid=d.grid||d.board||d.heights||d.footprint;
+ if(m==='clock'){
+  const parts=typeof d.start==='string'&&d.start.match(/^(0?[1-9]|1[0-2]):([0-5][0-9])$/);
+  if(!parts||Number(parts[2])%5||!Number.isInteger(d.minutes)||d.minutes%5||Math.abs(d.minutes)>=720||typeof d.mirrored!=='boolean')return false;
+  if(tier&&(d.mirrored!==['Expert','Legendary'].includes(tier)||(d.minutes!==0)!==['Adventurer','Legendary'].includes(tier)))return false;
+ }
+ if(m==='subset_sum'){
+  if(!Array.isArray(d.values)||!d.values.every(v=>Number.isInteger(v)&&v>0)||!Number.isInteger(d.target)||d.target<=0)return false;
+  if(d.packs&&(!Array.isArray(d.packs)||d.packs.length!==d.values.length||!d.packs.every((pair,i)=>Array.isArray(pair)&&pair.length===2&&pair.every(v=>Number.isInteger(v)&&v>=1&&v<=6)&&pair[0]*pair[1]===d.values[i])))return false;
+  if(d.count!==undefined&&(!Number.isInteger(d.count)||d.count<1||d.count>d.values.length))return false;
+  if(tier==='Explorer'&&(d.packs||d.values.length!==4||d.count!==2))return false;
+  if(tier==='Adventurer'&&(d.packs||d.values.length!==6||d.count!==3))return false;
+  if(tier==='Expert'&&(!d.packs||d.values.length!==6||d.count!==undefined))return false;
+  if(tier==='Legendary'&&(!d.packs||d.values.length!==6||!Number.isInteger(d.count)))return false;
+ }
  // Mirror contract: Explorer 3 arrows; Adventurer 4 arrows; Expert complete 3×3 original;
  // Legendary two incomplete 3×3 cards, each missing 3–5 cells, every pair has a clue.
  if(m==='arrow_reflection'){
-  const n=({Explorer:3,Adventurer:4})[p.tier],valid=a=>Array.isArray(a)&&a.length===n&&a.every(x=>'←→↑↓↖↗↘↙'.includes(x)&&typeof x==='string'&&x.length===1);
+  const n=({Explorer:3,Adventurer:4})[tier],valid=a=>Array.isArray(a)&&a.length===n&&a.every(x=>'←→↑↓↖↗↘↙'.includes(x)&&typeof x==='string'&&x.length===1);
   if(!n||!valid(d.row)||!Array.isArray(d.options)||d.options.length!==(n===3?3:4)||!d.options.every(valid)||new Set(d.options.map(a=>a.join(''))).size!==d.options.length)return false;
   if(d.options.filter(a=>a.join('')===E.mirrorArrows(d.row).join('')).length!==1)return false;
  }
  if(m==='reflection'){
   const valid=(g,partial)=>Array.isArray(g)&&g.length===3&&g.every(r=>typeof r==='string'&&r.length===3&&(partial?/^[ABCD.?]+$/:/^[ABCD.]+$/).test(r));
-  if(!['Expert','Legendary'].includes(p.tier)||!valid(d.grid,p.tier==='Legendary'))return false;
-  if(p.tier==='Expert'){if(d.mirrored!==undefined||d.grid.join('')==='.........')return false;}
+  if(!['Expert','Legendary'].includes(tier)||!valid(d.grid,tier==='Legendary'))return false;
+  if(tier==='Expert'){if(d.mirrored!==undefined||d.grid.join('')==='.........')return false;}
   else{
    if(!valid(d.mirrored,true))return false;
    const a=d.grid.join(''),b=E.mirrorCells(d.mirrored.join('').split(''));
@@ -56,14 +71,14 @@ function bounded(p){
  // Cycle prediction difficulty uses the fundamental period and stated initial move count, not completed loops.
  // UI template: Beta and the Delivery Disaster / Catch That Robot! (board-ui.js).
  if(m==='cycle_prediction'){
-  const [length,min,max]=({Explorer:[3,5,9],Adventurer:[5,10,19],Expert:[5,25,39],Legendary:[7,35,59]})[p.tier]||[];
+  const [length,min,max]=({Explorer:[3,5,9],Adventurer:[5,10,19],Expert:[5,25,39],Legendary:[7,35,59]})[tier]||[];
   if(!Array.isArray(d.cycle)||d.cycle.length!==length||d.cycle[0]!=='A'||!d.cycle.every(s=>typeof s==='string'&&s.trim())||new Set(d.cycle).size<2||!Number.isInteger(d.moves)||d.moves<min||d.moves>max)return false;
   for(let period=1;period<length;period++)if(length%period===0&&d.cycle.every((s,i)=>s===d.cycle[i%period]))return false;
   if(d.stationNames&&[...new Set(d.cycle)].some(s=>typeof d.stationNames[s]!=='string'||!d.stationNames[s].trim()))return false;
   const validOffset=n=>Number.isSafeInteger(n)&&n!==0&&Math.abs(n)<=max;
-  if(p.tier==='Explorer'||p.tier==='Adventurer'){if(d.offset!==undefined||d.offsets!==undefined)return false;}
-  if(p.tier==='Expert'){if(!validOffset(d.offset)||d.offsets!==undefined||d.moves+d.offset<0)return false;}
-  if(p.tier==='Legendary'){
+  if(tier==='Explorer'||tier==='Adventurer'){if(d.offset!==undefined||d.offsets!==undefined)return false;}
+  if(tier==='Expert'){if(!validOffset(d.offset)||d.offsets!==undefined||d.moves+d.offset<0)return false;}
+  if(tier==='Legendary'){
    if(d.offset!==undefined||!Array.isArray(d.offsets)||d.offsets.length<2||!d.offsets.every(validOffset)||!d.offsets.some(n=>n>0)||!d.offsets.some(n=>n<0))return false;
    let position=d.moves;for(const offset of d.offsets){position+=offset;if(position<0)return false;}
   }
@@ -77,7 +92,7 @@ function bounded(p){
  // Every section is congruent, may rotate/flip, and must contain exactly one marker.
  // UI template: The Window That Went Bananas / The Great Garden Mix-Up (board-ui.js).
  if(m==='partition'){
-  const [w,h,count,size]=({Explorer:[3,2,2,3],Adventurer:[4,3,4,3],Expert:[4,4,4,4],Legendary:[5,4,5,4]})[p.tier]||[];
+  const [w,h,count,size]=({Explorer:[3,2,2,3],Adventurer:[4,3,4,3],Expert:[4,4,4,4],Legendary:[5,4,5,4]})[tier]||[];
   if(d.width!==w||d.height!==h||!Array.isArray(d.shape)||d.shape.length!==size||!Array.isArray(d.lanterns)||d.lanterns.length!==count)return false;
   const coords=(a,x,y)=>Array.isArray(a)&&a.length===2&&a.every(Number.isInteger)&&a[0]>=0&&a[0]<x&&a[1]>=0&&a[1]<y;
   if(!d.lanterns.every(a=>coords(a,w,h))||new Set(d.lanterns.map(a=>a.join(','))).size!==count||!d.shape.every(a=>coords(a,size,size))||new Set(d.shape.map(a=>a.join(','))).size!==size)return false;
@@ -96,25 +111,29 @@ function bounded(p){
  // Keep the sheet compact: no 8×8 boards or extra folds. Check the complete set, not tap order.
  // UI template: Oops! Too Much Snow! / Snowflakes for Breakfast (board-ui.js).
  if(m==='fold_unfold'){
-  const [size,count]=({Explorer:[4,1],Adventurer:[4,2],Expert:[6,2],Legendary:[6,3]})[p.tier]||[];
+  const [size,count]=({Explorer:[4,1],Adventurer:[4,2],Expert:[6,2],Legendary:[6,3]})[tier]||[];
   if(d.size!==size||!Array.isArray(d.holes)||d.holes.length!==count||!d.holes.every(c=>Array.isArray(c)&&c.length===2&&c.every(n=>Number.isInteger(n)&&n>=0&&n<size/2))||new Set(d.holes.map(c=>c.join(','))).size!==count)return false;
  }
  if(m==='ordering'&&d.characters.length!==4||m==='reverse_swaps'&&d.final.length!==4||m==='constraint_assignment'&&(d.creatures.length!==4||d.gates.length!==4)||m==='graph_coloring'&&(d.nodes.length>6||d.colors.length>4)||m==='domino_chain'&&d.stones.length>7||m==='latin_grid'&&d.symbols.length!==4||m==='subset_sum'&&d.values.length>12)return false;
  return true;
 }
-function create(records){
+function create(records,owners=new Map()){
+ const rating=id=>owners instanceof Map?owners.get(id):owners;
+
  const seen=new Set();
  return records.map(raw=>{
   if(!raw||typeof raw.id!=='string'||!raw.id)throw Error('Missing puzzle ID.');
   if(seen.has(raw.id))throw Error('Duplicate puzzle ID: '+raw.id);
   seen.add(raw.id);
-  const p=structuredClone(raw);
+  const p=structuredClone(raw),tier=rating(raw.id);
+  delete p.tier;
   try{
-   if(!p.title||!TIERS.has(p.tier)||!p.icon||!p.mechanic||!p.instruction)throw Error('Missing required puzzle metadata.');
-   if(!bounded(p))throw Error('Instance exceeds validated bounds or has an invalid schema.');
+   if(!p.title||(tier!==undefined&&!TIERS.has(tier))||!p.icon||!p.mechanic||!p.instruction)throw Error('Missing required puzzle metadata.');
+   if(!(tier===undefined?[...TIERS].some(t=>bounded(p,t)):bounded(p,tier)))throw Error('Instance exceeds validated bounds or has an invalid schema.');
    const proof=E.solve(p);
    if(!proof.examples.length||!proof.examples.every(s=>E.validate(p,s)))throw Error('No validated solution.');
    if(UNIQUE_MECHANICS.has(p.mechanic)&&proof.examples.length!==1)throw Error('Deduction instance is ambiguous.');
+   if(tier!==undefined)Object.defineProperty(p,'tier',{value:tier,enumerable:true,writable:false});
    p.enabled=true;
    p.validation={status:'validated',solutions:proof.examples.length,optimum:proof.optimum};
   }catch(error){
@@ -124,7 +143,17 @@ function create(records){
   return p;
  });
 }
-const api={create};
+function ownership(campaigns){
+ const result=new Map();
+ for(const a of campaigns){const tier=String(a.rating||'').split(' ')[0];if(!TIERS.has(tier))throw Error('Invalid adventure difficulty: '+a.id);
+  for(const s of a.scenes)for(const p of [s.puzzle,s.challenge,...(s.generator?.variants||[])])if(p?.type==='reasoning'){
+   const old=result.get(p.roomID);if(old&&old!==tier)throw Error('Room used at conflicting adventure difficulties: '+p.roomID);
+   result.set(p.roomID,tier);
+  }
+ }
+ return result;
+}
+const api={create,ownership};
 if(typeof module!=='undefined')module.exports=api;
 root.BoardRegistry=api;
 })(typeof window!=='undefined'?window:globalThis);

@@ -3,7 +3,6 @@ const records=[
   {
     "id": "rune-floor",
     "title": "Rune Floor Workshop",
-    "tier": "Explorer",
     "icon": "🧩",
     "mechanic": "tile_placement",
     "instruction": "Cover the rune floor with every piece, leaving no gaps or overlaps.",
@@ -50,7 +49,6 @@ const records=[
   {
     "id": "ghost-mirror",
     "title": "Oliver’s Mirror Mail",
-    "tier": "Explorer",
     "icon": "🪞",
     "mechanic": "arrow_reflection",
     "instruction": "The mirror stands to the right of the arrow card. Which row is its exact reflection?",
@@ -58,23 +56,33 @@ const records=[
       "row": [
         "→",
         "↑",
+        "↙",
         "↓"
       ],
       "options": [
         [
           "↓",
+          "↘",
           "↑",
           "←"
         ],
         [
+          "←",
+          "↑",
+          "↘",
+          "↓"
+        ],
+        [
           "↓",
+          "↙",
           "↑",
           "→"
         ],
         [
-          "←",
           "↑",
-          "↓"
+          "↘",
+          "↓",
+          "←"
         ]
       ]
     }
@@ -82,7 +90,6 @@ const records=[
   {
     "id": "lava-crossing",
     "title": "The Sleepy Volcano Trail",
-    "tier": "Adventurer",
     "icon": "🌋",
     "mechanic": "weighted_path",
     "instruction": "Plan a trail from the paw to the flag, moving right or down. Each new tile uses its number of energy. Find the gentlest route.",
@@ -117,7 +124,6 @@ const records=[
   {
     "id": "robot-rescue",
     "title": "Beta’s Left-Turn Delivery",
-    "tier": "Adventurer",
     "icon": "🤖",
     "mechanic": "restricted_navigation",
     "instruction": "Guide Beta to the medicine with the fewest commands. Beta faces right at first and can only go forward or turn left.",
@@ -141,7 +147,6 @@ const records=[
   {
     "id": "carpet-clues",
     "title": "Whiskers’ Rug Mystery",
-    "tier": "Adventurer",
     "icon": "🗝️",
     "mechanic": "layer_order",
     "instruction": "Plan a top-to-bottom rug-lifting order. A rug must be uncovered before it can lift. The key waits underneath them all.",
@@ -183,7 +188,6 @@ const records=[
   {
     "id": "sky-castle",
     "title": "Coral’s Sky Camera",
-    "tier": "Explorer",
     "icon": "🪸",
     "mechanic": "top_view",
     "instruction": "Coral photographs the towers from directly above. Tap every square that would have a tower in the photo.",
@@ -210,7 +214,6 @@ const records=[
   {
     "id": "goblin-market",
     "title": "The Goblin Key Shop",
-    "tier": "Adventurer",
     "icon": "🛒",
     "mechanic": "resource_exchange",
     "instruction": "Trade your gems into coins, then trade coins into keys. Make as many keys as the stall allows. Leftover coins are fine.",
@@ -239,7 +242,6 @@ const records=[
   {
     "id": "dragon-scale",
     "title": "Pickles’ Feather Balance",
-    "tier": "Adventurer",
     "icon": "⚖️",
     "mechanic": "balance",
     "instruction": "Use the balance rules below to work out how many feathers would balance two suns and one moon. Type your answer.",
@@ -251,7 +253,6 @@ const records=[
   {
     "id": "carnival-parade",
     "title": "The Animal Parade",
-    "tier": "Adventurer",
     "icon": "🎪",
     "mechanic": "ordering",
     "instruction": "Arrange the four animals into a parade that follows every clue below.",
@@ -267,7 +268,6 @@ const records=[
   {
     "id": "color-cauldron",
     "title": "The Shape-Safe Cauldron",
-    "tier": "Adventurer",
     "icon": "🫧",
     "mechanic": "sequential_transform",
     "instruction": "Work out the final rune row after all three spells below. Paint your prediction.",
@@ -289,7 +289,6 @@ const records=[
   {
     "id": "star-chart",
     "title": "The Sea-Star Message",
-    "tier": "Explorer",
     "icon": "⭐",
     "mechanic": "coordinate_decode",
     "instruction": "Decode the sea-star message by tapping the chart squares in the coordinate order shown below.",
@@ -315,19 +314,18 @@ const records=[
   {
     "id": "clock-portal",
     "title": "The Clockwork Picnic Portal",
-    "tier": "Explorer",
     "icon": "🕰️",
     "mechanic": "clock",
-    "instruction": "The portal opens 90 minutes after seven o’clock. Move the clock to opening time.",
+    "instruction": "The clock room opens 1 hour and 30 minutes after the time shown. What time will it open?",
     "data": {
       "start": "07:00",
-      "minutes": 90
+      "minutes": 90,
+      "mirrored": false
     }
   },
   {
     "id": "frost-fold",
     "title": "The Frost Paper Workshop",
-    "tier": "Expert",
     "icon": "❄️",
     "mechanic": "fold_unfold",
     "instruction": "Use the folded-sheet clues below to mark every hole on the unfolded sheet.",
@@ -349,7 +347,6 @@ const records=[
   {
     "id": "ghost-swap",
     "title": "The Ghost’s Mixed-Up Seats",
-    "tier": "Expert",
     "icon": "👻",
     "mechanic": "reverse_swaps",
     "instruction": "Work backward from the final seats and the swaps below to recover the starting order.",
@@ -379,7 +376,6 @@ const records=[
   {
     "id": "tower-network",
     "title": "The Three-Rune Tower Network",
-    "tier": "Legendary",
     "icon": "🏯",
     "mechanic": "graph_coloring",
     "instruction": "Give every tower a rune. Towers linked by a wire need different runes. Use as few rune types as possible.",
@@ -410,7 +406,6 @@ const records=[
   {
     "id": "stone-bridge",
     "title": "The Matching-Stone Bridge",
-    "tier": "Legendary",
     "icon": "🪨",
     "mechanic": "domino_chain",
     "instruction": "Build the longest possible bridge between the start and goal shown below. Stone ends must match; each stone can be used only once. Stones turn to fit.",
@@ -444,7 +439,6 @@ const records=[
   {
     "id": "patrol-clock",
     "title": "The Robot’s Repeating Patrol",
-    "tier": "Adventurer",
     "icon": "🛰️",
     "mechanic": "cycle_prediction",
     "instruction": "Use the patrol loop below to predict the robot’s station after 17 moves.",
@@ -462,7 +456,6 @@ const records=[
   {
     "id": "temple-blocks",
     "title": "The Missing Coral Cubes",
-    "tier": "Expert",
     "icon": "🧱",
     "mechanic": "voxel_reconstruction",
     "instruction": "Rebuild the damaged stack to match the builder’s plan, then choose the total number of cubes.",
@@ -494,7 +487,6 @@ const records=[
   {
     "id": "creature-gates",
     "title": "The Creature Gatekeepers",
-    "tier": "Expert",
     "icon": "🚪",
     "mechanic": "constraint_assignment",
     "instruction": "Assign one gate to each creature. Owl needs Sun. Fox needs Leaf or Moon. Bat cannot use Sun, Leaf, or Star. Frog cannot use Moon.",
@@ -516,7 +508,6 @@ const records=[
   {
     "id": "dragon-trade",
     "title": "The Dragon-Egg Exchange",
-    "tier": "Expert",
     "icon": "🥚",
     "mechanic": "resource_optimization",
     "instruction": "Use your spark budget and the trades below to collect as many dragon eggs as possible. Unused supplies are allowed.",
@@ -538,27 +529,50 @@ const records=[
   {
     "id": "crystal-reactor",
     "title": "The Three-Crystal Reactor",
-    "tier": "Adventurer",
     "icon": "💎",
     "mechanic": "subset_sum",
-    "instruction": "Turn on exactly three different crystals. Together they must light the reactor with 24 energy. More than one combination may work.",
+    "instruction": "Choose crystal packs containing exactly 24 crystals in total. More than one combination may work.",
     "data": {
       "values": [
-        3,
-        5,
+        4,
+        6,
         8,
+        9,
         10,
-        11,
-        14
+        12
       ],
-      "target": 24,
-      "count": 3
+      "packs": [
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          4,
+          3
+        ]
+      ],
+      "target": 24
     }
   },
   {
     "id": "rune-security",
     "title": "The Rune Security Window",
-    "tier": "Expert",
     "icon": "🪟",
     "mechanic": "latin_grid",
     "instruction": "Fill the empty window panes. Each row and each column needs Sun, Moon, Leaf, and Star once. The etched panes cannot change.",
@@ -600,7 +614,6 @@ const records=[
   {
     "id": "map-forgery",
     "title": "The Four Treasure Maps",
-    "tier": "Expert",
     "icon": "🗺️",
     "mechanic": "set_deduction",
     "instruction": "One map is real. Every other map shares exactly two marked places with the real one. Compare the copies and choose the real map.",
@@ -632,7 +645,6 @@ const records=[
   {
     "id": "kingdom-split",
     "title": "The Lantern Garden Festival",
-    "tier": "Legendary",
     "icon": "🏮",
     "mechanic": "partition",
     "instruction": "Divide the festival floor into five matching gardens. Each must contain exactly one lantern, with no gaps or overlaps.",
@@ -692,7 +704,6 @@ const records=[
   {
     "id": "clock-chain",
     "title": "The Broken Clock Chain",
-    "tier": "Adventurer",
     "icon": "🧩",
     "mechanic": "domino_chain",
     "instruction": "Build the longest possible chain from the clock to the bell. Connect matching numbers. Each link can be used once and turned around.",
@@ -734,7 +745,6 @@ const records=[
   {
     "id": "pipkin-hideout",
     "title": "Pipkin’s Secret Hideout",
-    "tier": "Expert",
     "icon": "🧩",
     "mechanic": "voxel_reconstruction",
     "instruction": "Rebuild Pipkin’s block wall. Match the footprint, both views and the total of 12 cubes.",
@@ -773,7 +783,6 @@ const records=[
   {
     "id": "homework-traffic",
     "title": "Homework Traffic Jam",
-    "tier": "Adventurer",
     "icon": "🧩",
     "mechanic": "graph_coloring",
     "instruction": "Paint the lanes using the fewest colors. Connected lanes must have different colors.",
@@ -822,7 +831,6 @@ const records=[
   {
     "id": "backward-robot",
     "title": "The Backward Breakfast",
-    "tier": "Expert",
     "icon": "🤖",
     "mechanic": "restricted_navigation",
     "instruction": "Guide the robot to collect the wrench, then reach the control panel. Use Forward and Turn left. Find a shortest program.",
@@ -851,20 +859,24 @@ const records=[
   {
     "id": "mouse-conveyor",
     "title": "Catch That Mouse!",
-    "tier": "Expert",
     "icon": "🧀",
     "mechanic": "cycle_prediction",
-    "instruction": "The mouse runs around the loop one station per move starting at A (Cheese) on move 0. Caught at C (Tools) after 27 moves, where did he drop the key 8 moves earlier?",
+    "instruction": "Start at Cheese on move 0. Follow the loop forward 46 moves, backward 8 moves, then forward 13 moves. Where is the key?",
     "data": {
       "cycle": [
         "A",
         "B",
         "C",
         "B",
-        "D"
+        "D",
+        "A",
+        "C"
       ],
-      "moves": 27,
-      "offset": -8,
+      "moves": 46,
+      "offsets": [
+        -8,
+        13
+      ],
       "stationNames": {
         "A": "Cheese",
         "B": "Hat",
@@ -876,7 +888,6 @@ const records=[
   {
     "id": "moon-maps",
     "title": "The Night That Got Too Dark",
-    "tier": "Adventurer",
     "icon": "🗺️",
     "mechanic": "set_deduction",
     "instruction": "The real map has no landmark that appears only on that map. Each fake map has at least one landmark that appears nowhere else. Which map is real?",
@@ -939,7 +950,6 @@ const records=[
   {
     "id": "moth-garden",
     "title": "The Moth’s Secret Garden",
-    "tier": "Adventurer",
     "icon": "🌸",
     "mechanic": "graph_coloring",
     "instruction": "Give connected flowers different colors. Use as few colors as possible.",
@@ -992,7 +1002,6 @@ const records=[
   {
     "id": "frozen-postal-map",
     "title": "The Frozen Postal Map",
-    "tier": "Expert",
     "icon": "📮",
     "mechanic": "coordinate_decode",
     "instruction": "Start at B1. Move down one square and record its letter. Move down one more square and record its letter. Move right one square and record its letter. Tap the three letters along this route, in order.",
@@ -1024,7 +1033,6 @@ const records=[
   {
     "id": "bridge-support",
     "title": "The Missing Bridge Supports",
-    "tier": "Adventurer",
     "icon": "🧱",
     "mechanic": "voxel_reconstruction",
     "instruction": "Rebuild both supports, then enter the total number of blocks you added.",
@@ -1068,7 +1076,6 @@ const records=[
   {
     "id": "garden-partition",
     "title": "The Great Garden Mix-Up",
-    "tier": "Adventurer",
     "icon": "🌷",
     "mechanic": "partition",
     "instruction": "Divide the garden into four matching L shapes. Each must contain exactly one flower, with no gaps or overlaps.",
@@ -1120,7 +1127,6 @@ const records=[
   {
     "id": "moon-seed-shop",
     "title": "The Moon Seed Shop",
-    "tier": "Legendary",
     "icon": "🌱",
     "mechanic": "resource_optimization",
     "instruction": "Trade sparks for moon tokens, then moon tokens for moon seeds. Get as many moon seeds as possible. Unused supplies are allowed.",
@@ -1142,7 +1148,6 @@ const records=[
   {
     "id": "airship-platform-supports",
     "title": "The Wobbly Landing Platform",
-    "tier": "Legendary",
     "icon": "🧱",
     "mechanic": "voxel_reconstruction",
     "instruction": "Rebuild the landing platform’s support blocks. Match the footprint, both views and the total of 17 cubes.",
@@ -1181,7 +1186,6 @@ const records=[
   {
     "id": "airship-landing-sign",
     "title": "The Spinning Landing Sign",
-    "tier": "Legendary",
     "icon": "🪧",
     "mechanic": "cycle_prediction",
     "instruction": "The landing sign starts at the first A and advances one station per move along this repeating sequence. It advances 38 moves, goes back 8 moves, then advances 6 moves. Which station is displayed?",
@@ -1205,7 +1209,6 @@ const records=[
   {
     "id": "lighthouse-mirror",
     "title": "The Reflected Signal",
-    "tier": "Expert",
     "icon": "🪞",
     "mechanic": "reflection",
     "instruction": "A mirror stands at the right edge of the signal card. Rebuild the image you would see in the mirror.",
@@ -1227,7 +1230,6 @@ const records=[
   {
     "id": "lighthouse-storage-chart",
     "title": "The Missing Lens Cabinet",
-    "tier": "Expert",
     "icon": "🗂️",
     "mechanic": "coordinate_decode",
     "instruction": "Start at B1. Follow each arrow one square at a time and record the letter of every square you enter. Tap all six squares along this route, in order.",
@@ -1262,7 +1264,6 @@ const records=[
   {
     "id": "dream-character-seats",
     "title": "The Mixed-Up Dream Characters",
-    "tier": "Expert",
     "icon": "🦉",
     "mechanic": "reverse_swaps",
     "instruction": "Work backward from the final seats and the swaps below to recover the starting order.",
@@ -1296,7 +1297,6 @@ const records=[
   {
     "id": "moon-boot-fold",
     "title": "The Punched Space Map",
-    "tier": "Explorer",
     "icon": "🗺️",
     "mechanic": "fold_unfold",
     "instruction": "Use the folded-map clues below to mark every hole on the unfolded map.",
@@ -1314,7 +1314,6 @@ const records=[
   {
     "id": "moon-cargo-records",
     "title": "The Suspicious Cargo Records",
-    "tier": "Explorer",
     "icon": "📋",
     "mechanic": "set_deduction",
     "instruction": "Every object on the real record appears on at least one other record. Each fake record has at least one object that appears nowhere else. Which record is real?",
@@ -1373,7 +1372,6 @@ const records=[
   {
     "id": "moon-boot-robot",
     "title": "The Robot With a Broken Button",
-    "tier": "Explorer",
     "icon": "🤖",
     "mechanic": "restricted_navigation",
     "instruction": "Guide the delivery robot to the moon boot using as few commands as possible. The robot starts facing right and can only move forward or turn left.",
@@ -1398,7 +1396,6 @@ const records=[
   {
     "id": "ice-bridge-chain",
     "title": "The Broken Ice Bridge",
-    "tier": "Explorer",
     "icon": "🧊",
     "mechanic": "domino_chain",
     "instruction": "Build the longest possible ice bridge from Start to Café. Connect matching numbers. Each ice block can be used once and turned around.",
@@ -1436,7 +1433,6 @@ const records=[
   {
     "id": "carnival-mirror",
     "title": "The Hall of Mirrors",
-    "tier": "Expert",
     "icon": "🪞",
     "mechanic": "reflection",
     "instruction": "A mirror stands at the right edge of the card. Rebuild its reflection.",

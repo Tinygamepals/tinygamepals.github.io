@@ -15,7 +15,7 @@ const strategies={
  ordering:['Place the friend with a fixed position first. Treat an immediately-following pair as a little block.','Try the block in different places, checking the neighbor restriction each time.'],
  sequential_transform:['Finish one spell on the whole row before starting the next spell.','For a simultaneous swap, use a copy of the old row so a changed rune is not changed twice.'],
  coordinate_decode:['Find the column letter first, then the row number.','Mark each coordinate as you use it so the collected letters stay in the right order.'],
- clock:['Split the time jump into an hour part and a remaining-minute part.','Keep track of how many minutes you have moved altogether. The small hand moves between hour marks too.'],
+ clock:['Read the hour and minute hands, reversing the mirror if needed.','For before or after questions, split the duration into hours and minutes.'],
  fold_unfold:['Imagine undoing the most recent fold before undoing the first one.','A punch passes through several layers. Reflect its position across the creases, without counting a position twice.'],
  reverse_swaps:['Work backward from the final row, starting with the most recent swap.','Write down the new row after each undo so you do not mix two stages together.'],
  graph_coloring:['Look for a small group of towers where every tower is connected to every other.','A rune can be reused on towers without a wire between them. Check every wire after painting.'],
@@ -24,7 +24,7 @@ const strategies={
  voxel_reconstruction:['Compare the damaged stack with the builder’s plan. Lower cubes still count.','Count one stack at a time, including cubes hidden behind or beneath another cube.'],
  constraint_assignment:['Start with the creature that has the fewest allowed gates.','Once a gate is taken, cross it off for the other creatures and reconsider their choices.'],
  resource_optimization:['Compare useful bundles of trades rather than making one trade at a time.','Try several combinations inside the spark budget. Leftovers are allowed; check whether another egg could still be bought.'],
- subset_sum:['After choosing one crystal, think about how much energy is still needed.','Look for a pair among the remaining crystals. If no pair fits, change the first crystal.'],
+ subset_sum:['Calculate each pack's value from its visual arrangement, if shown.','Choose a combination that reaches the target without exceeding it.'],
  latin_grid:['Find a row or column with very few empty panes.','Cross out symbols already used in both that row and that column. Keep the etched clues unchanged.'],
  set_deduction:['Test one candidate map against every other copy.','A candidate must satisfy every comparison; a single failed comparison rules it out.']
 };

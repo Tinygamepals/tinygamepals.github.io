@@ -23,14 +23,23 @@ class CatalogPolishUI(unittest.TestCase):
             started.hover();expect(started).to_have_css('border-top-width','1px');expect(started).to_have_css('border-top-color','rgb(207, 223, 218)')
             new.hover();expect(new).to_have_css('border-top-width','1px');expect(new).to_have_css('border-top-color','rgb(207, 223, 218)')
             if width==1440:
-                for _ in range(10):
+                for _ in range(40):
                     p.keyboard.press('Tab')
                     if p.evaluate('document.activeElement?.dataset?.adventureId==="1"'):break
                 expect(done).to_be_focused();expect(done).to_have_css('outline-width','2px');expect(done).to_have_css('outline-style','solid');expect(done).to_have_css('outline-color','rgb(21, 107, 93)')
-            expect(done.locator('.difficulty-badge')).to_have_css('color','rgb(57, 121, 92)');expect(p.locator('[data-adventure-id="3"] .difficulty-badge')).to_have_css('color','rgb(57, 115, 141)');self.assertEqual(p.locator('.world-cover').first.bounding_box()['height'],52);self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'));self.assertEqual(len(p.locator('#campaignGrid').evaluate('n=>getComputedStyle(n).gridTemplateColumns').split()),2 if width<1001 else 4)
-            metrics=cards.evaluate_all('nodes=>nodes.map(n=>{const r=n.getBoundingClientRect(),f=n.querySelector(".world-footer").getBoundingClientRect();return {y:r.y,h:r.height,b:f.bottom,clip:n.scrollWidth>n.clientWidth+1}})')
-            for i in range(0,len(metrics),2 if width<1001 else 4):
-                row=metrics[i:i+(2 if width<1001 else 4)];self.assertLess(max(r['h'] for r in row)-min(r['h'] for r in row),1);self.assertLess(max(r['b'] for r in row)-min(r['b'] for r in row),1)
+            expect(done.locator('.difficulty-badge')).to_have_css('color','rgb(57, 121, 92)');expect(p.locator('[data-adventure-id="3"] .difficulty-badge')).to_have_css('color','rgb(57, 115, 141)');self.assertEqual(p.locator('.world-cover').first.bounding_box()['height'],52);self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'));self.assertEqual(len(p.locator('#campaignGrid .campaign-grid').first.evaluate('n=>getComputedStyle(n).gridTemplateColumns').split()),2 if width<1001 else 4)
+            worlds=p.locator('.catalog-world')
+            expect(worlds).to_have_count(4)
+            self.assertEqual(worlds.evaluate_all('ns=>ns.map(n=>n.dataset.world)'),['whimsy','wonder','starwave','moonshadow'])
+            self.assertEqual(worlds.evaluate_all('ns=>ns.map(n=>n.querySelectorAll(".world-card").length)'),[7,8,7,8])
+            expect(p.locator('.catalog-world-art')).to_have_count(4)
+            self.assertEqual(len(set(cards.evaluate_all('ns=>ns.map(n=>n.dataset.adventureId)'))),30)
+            metrics=cards.evaluate_all('nodes=>nodes.map(n=>{const r=n.getBoundingClientRect(),f=n.querySelector(".world-footer").getBoundingClientRect();return {world:n.closest(".catalog-world").dataset.world,y:r.y,h:r.height,b:f.bottom,clip:n.scrollWidth>n.clientWidth+1}})')
+            rows={}
+            for r in metrics: rows.setdefault((r['world'],round(r['y'])),[]).append(r)
+            for row in rows.values():
+                self.assertLess(max(r['h'] for r in row)-min(r['h'] for r in row),1)
+                self.assertLess(max(r['b'] for r in row)-min(r['b'] for r in row),1)
             self.assertFalse(any(r['clip'] for r in metrics));self.assertTrue(p.locator('.difficulty-badge').evaluate_all("ns=>ns.every(n=>getComputedStyle(n).backgroundColor==='rgba(0, 0, 0, 0)'&&getComputedStyle(n).paddingTop==='0px')"))
         p.locator('[data-adventure-id="38"]').click();expect(p.locator('#chapterLabel .difficulty-badge')).to_have_css('color','rgb(147, 97, 44)');self.assertEqual(p.evaluate('AdventureCatalog.campaigns.find(c=>c.id===8).icon'),'🐉')
     def test_evidence_panel_and_three_compact_object_states(self):

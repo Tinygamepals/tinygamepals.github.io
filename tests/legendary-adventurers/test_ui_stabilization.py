@@ -656,6 +656,7 @@ class UIStabilizationTests(unittest.TestCase):
         self.open_scene(18, 'fraction')
         slots = p.locator('.fraction-slot')
         expect(slots.first).to_be_visible()
+        self.assertEqual(slots.all_text_contents(), ['', '', ''])
         for index in [0, 1, 2]:
             slots.nth(index).tap()
             expect(slots.nth(index)).to_have_attribute('aria-pressed', 'true')
@@ -677,6 +678,7 @@ class UIStabilizationTests(unittest.TestCase):
 
         self.open_scene(45, 'syrup-investigation')
         assert_shared_contract('[data-inspect="weather-manual"]', '[data-inspect="weather-manual"]', '[data-inspect="weather-manual"][aria-pressed="true"]')
+        expect(p.locator('[data-inspect="weather-manual"] .inspection-check')).to_have_text('✓')
 
         self.open_scene(45, 'syrup-energy')
         assert_shared_contract('button.battery-pack[aria-pressed="false"]', 'button.battery-pack[aria-pressed="false"]', 'button.battery-pack[aria-pressed="true"]')

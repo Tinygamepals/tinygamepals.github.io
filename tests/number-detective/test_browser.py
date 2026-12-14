@@ -143,6 +143,8 @@ class NumberDetectiveTests(DetectiveBrowserCase):
         for width in [320,390,768,1280]:
             p.set_viewport_size({'width':width,'height':900});self.assertTrue(p.evaluate('document.documentElement.scrollWidth<=innerWidth'))
         p.locator('.library').click()
-        expect(p.get_by_role('heading',name='What will you play today?',exact=True)).to_be_visible()
+        # Verify navigation to the actual shelf, independent of decorative heading copy.
+        expect(p.locator('.masthead .brand')).to_have_text('Tiny Game Pals')
+        expect(p.get_by_role('link', name='Number & Word Detective', exact=True)).to_be_visible()
 
 if __name__=='__main__':unittest.main()

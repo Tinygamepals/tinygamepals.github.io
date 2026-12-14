@@ -30,7 +30,8 @@ def generate(root=ROOT):
                 raise ValueError("tags must be unique nonempty filter slugs (all is reserved)")
             if meta["status"] not in ("released", "beta"):
                 raise ValueError("status must be released or beta")
-            if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._-]*\\.(?:webp|png|jpg|jpeg|avif)", meta["coverImage"]):
+            # Match a literal extension separator; reject directory paths and traversal.
+            if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._-]*\.(?:webp|png|jpg|jpeg|avif)", meta["coverImage"]):
                 raise ValueError("coverImage must be a local image filename")
             cover = folder / meta["coverImage"]
             if not cover.is_file() or cover.resolve().parent != folder.resolve():

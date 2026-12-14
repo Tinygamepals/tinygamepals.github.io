@@ -19,6 +19,8 @@ Fun and curiosity first, then story/puzzle quality, usability, simplicity and ma
 - Exact-total selection difficulty: Explorer uses four numeric items, exactly two selected; Adventurer uses six numeric items, exactly three selected; Expert uses six visual items whose values must be calculated, with an exact total; Legendary uses six visual items, an exact total and multiple explicit selection constraints. Accept every valid combination. See the two canonical selection templates in UI_DESIGN_SPEC.md.
 - Gear rotation difficulty: Explorer uses two gears at 1:1; Adventurer two at 1:2 or 2:1; Expert two at more demanding reduced ratios such as 2:3 or 3:4 (or their inverses); Legendary three gears. Require whole-number turns and direction reasoning. The shared gear UI has one canonical template regardless of gear count.
 
+- Water synchronization difficulty follows the authoritative validator in [`mechanical-activities.js`](mechanical-activities.js): Explorer two unequal pipes; Adventurer three with exactly two equal lengths; Expert three distinct lengths; Legendary four distinct lengths, exactly one taking two beats per section, all others one. All pipes have 1–10 equal-sized sections. Release ranges must permit a solution; accept every valid plan. Length alone does not determine difficulty.
+
 ## Product QA
 Use [ADVENTURE_EVALUATION_RUBRIC.md](ADVENTURE_EVALUATION_RUBRIC.md) as the authoritative weighted scoring rubric for adventure evaluations.
 

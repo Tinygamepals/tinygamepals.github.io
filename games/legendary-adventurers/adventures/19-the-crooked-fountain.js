@@ -100,43 +100,37 @@ const adventure={
    {
     "id": "rune-floor-followup-2",
     "title": "The Fountain That Sneezed",
-    "story": "Three tanks feed the fountain. When their water arrives together, the fountain will stop sneezing and the toothbrush will float safely back to Pickles.",
-    "after": "All three streams arrive together. The fountain stops sneezing, and the toothbrush sails into Pickles’ hand.",
+    "story": "Two tanks feed the fountain. When their water arrives together, the fountain will stop sneezing and the toothbrush will float safely back to Pickles.",
+    "after": "Both streams arrive together. The fountain stops sneezing, and the toothbrush sails into Pickles’ hand.",
     "puzzle": {
      "type": "water-sync",
      "fixed": true,
-     "prompt": "Water travels one marked section every beat. Choose when to open each tank so that all three streams arrive together.",
+     "prompt": "Water travels one marked section every beat. Choose when to open each tank so that both streams arrive together.",
      "pipes": [
       {
        "id": "A",
        "path": [
-        [0, 1], [0, 2], [1, 2], [1, 3], [2, 3], [2, 4], [3, 4]
+        [1, 2], [1, 3], [2, 3], [2, 4], [3, 4]
        ]
       },
       {
        "id": "B",
        "path": [
-        [3, 0], [3, 1], [3, 2], [3, 3], [3, 4]
-       ]
-      },
-      {
-       "id": "C",
-       "path": [
         [5, 4], [4, 4], [3, 4]
        ]
       }
      ],
-     "releaseRange": [1, 6],
+     "releaseRange": [1, 4],
      "activityHints": [
       "Count how many marked sections water travels through from each tank to the fountain.",
-      "A longer pipe needs its tank opened earlier so the shorter pipes catch up at the same beat."
+      "A longer pipe needs its tank opened earlier so the shorter pipe catches up at the same beat."
      ],
      "engineLabel": "Fountain",
      "engineIcon": "⛲"
     },
     "hints": [
      "Count how many marked sections water travels through from each tank to the fountain.",
-     "A longer pipe needs its tank opened earlier so the shorter pipes catch up at the same beat."
+     "A longer pipe needs its tank opened earlier so the shorter pipe catches up at the same beat."
     ],
     "generator": {
      "fixed": true

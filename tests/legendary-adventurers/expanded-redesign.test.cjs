@@ -278,7 +278,7 @@ test('ID 17 Library: Bookmark lock story in both modes, 8-page positions, unique
   assert(!B.validate(end, { order: end.data.final }));
 });
 
-test('ID 19 Fountain: 6->6 gear train (2 ccw) and 6/4/2-edge water sync (1,3,5 & 2,4,6)', () => {
+test('ID 19 Fountain: 6->6 gear train (2 ccw) and 4/2-edge water sync (1,3 & 2,4)', () => {
   const g = runtime(19, 'rune-floor-followup-1');
   assert.equal(g.type, 'gear-train');
   assert.equal(g.countTeeth, true);
@@ -290,10 +290,10 @@ test('ID 19 Fountain: 6->6 gear train (2 ccw) and 6/4/2-edge water sync (1,3,5 &
   const w = runtime(19, 'rune-floor-followup-2');
   assert.equal(w.type, 'water-sync');
   assert.equal(w.engineLabel, 'Fountain');
-  assert.deepEqual(w.pipes.map(p => p.path.length - 1), [6, 4, 2]);
-  assert.deepEqual(MA.arrivals(w, { A: 1, B: 3, C: 5 }), { A: 7, B: 7, C: 7 });
-  assert(MA.validate(w, { A: 1, B: 3, C: 5 }));
-  assert(MA.validate(w, { A: 2, B: 4, C: 6 }));
+  assert.deepEqual(w.pipes.map(p => p.path.length - 1), [4, 2]);
+  assert.deepEqual(MA.arrivals(w, { A: 1, B: 3 }), { A: 5, B: 5 });
+  assert(MA.validate(w, { A: 1, B: 3 }));
+  assert(MA.validate(w, { A: 2, B: 4 }));
   assert(!MA.validate(w, { A: 1, B: 2, C: 3 }));
 });
 

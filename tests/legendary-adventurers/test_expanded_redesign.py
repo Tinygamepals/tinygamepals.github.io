@@ -205,7 +205,7 @@ class ExpandedRedesignUI(unittest.TestCase):
         self.assertIn('fountain', p.locator('.water-diagram').get_attribute('aria-label').lower())
         p.locator('[data-release="A"][data-beat="1"]').tap()
         p.locator('[data-release="B"][data-beat="3"]').tap()
-        p.locator('[data-release="C"][data-beat="5"]').tap()
+        expect(p.locator('[data-release="C"]')).to_have_count(0)
         p.get_by_role('button', name='Run the machine', exact=True).tap()
         expect(p.locator('#next')).to_be_visible(timeout=5000)
 

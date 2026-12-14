@@ -414,12 +414,12 @@ const adventure={
       {
        "id": "A",
        "label": "Gear A",
-       "teeth": 8
+       "teeth": 6
       },
       {
        "id": "B",
        "label": "Gear B",
-       "teeth": 12
+       "teeth": 9
       }
      ],
      "driverIndex": 0,

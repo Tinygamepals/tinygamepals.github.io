@@ -7,7 +7,8 @@ const opposite=d=>d==='clockwise'?'counterclockwise':'clockwise';
 // Integer full turns are mandatory even when the tooth ratio is not an integer.
 function definition(p){
  if(!p||p.type!=='gear-train'||!Array.isArray(p.gears)||p.gears.length<2||p.gears.length>5)throw Error('Invalid gear train');
- if(p.gears.some(g=>!g.id||!g.label||!Number.isInteger(g.teeth)||g.teeth<4||g.teeth>40))throw Error('Invalid gear teeth');
+ // Keep tooth counting manageable at every difficulty; ratios and gear count drive difficulty.
+ if(p.gears.some(g=>!g.id||!g.label||!Number.isInteger(g.teeth)||g.teeth<4||g.teeth>9))throw Error('Invalid gear teeth');
  if(!Number.isInteger(p.driverIndex)||p.driverIndex<0||p.driverIndex>=p.gears.length)throw Error('Invalid driver gear');
  if(!Number.isInteger(p.targetIndex)||p.targetIndex<0||p.targetIndex>=p.gears.length||p.targetIndex===p.driverIndex)throw Error('Invalid target gear');
  if(p.questionMode==='inverse'){

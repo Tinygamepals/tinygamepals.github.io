@@ -132,19 +132,19 @@ const adventure={
        "id": "A",
        "label": "Gear A",
        "shortLabel": "A",
-       "teeth": 12
+       "teeth": 9
       },
       {
        "id": "B",
        "label": "Gear B",
        "shortLabel": "B",
-       "teeth": 12
+       "teeth": 9
       },
       {
        "id": "C",
        "label": "Gear C",
        "shortLabel": "C",
-       "teeth": 8
+       "teeth": 6
       }
      ],
      "driverIndex": 0,
@@ -152,7 +152,7 @@ const adventure={
      "targetTurns": 6,
      "targetDirection": "clockwise",
      "factClues": [
-      "Teeth: Gear A has 12, Gear B has 12, Gear C has 8.",
+      "Teeth: Gear A has 9, Gear B has 9, Gear C has 6.",
       "Target: Gear C must make 6 full clockwise turns.",
       "Meshed neighbors move the same number of teeth and turn opposite ways."
      ],

@@ -444,12 +444,12 @@ test('ID 46 Homework — footprints, fragment assembly, reverse route, gears, de
   assert(!E.validate(p,finishCode));
  });
 
- // Ch 4: Gear train arithmetic (8, 12 teeth; 3 turns CW -> 2 turns CCW) and interlocking geometry
+ // Ch 4: Gear train arithmetic (6, 9 teeth; 3 turns CW -> 2 turns CCW) and interlocking geometry
  const gears=hw.scenes[3].puzzle;
- assert.deepEqual(gears.gears.map(g=>g.teeth),[8,12]);
+ assert.deepEqual(gears.gears.map(g=>g.teeth),[6,9]);
  assert.equal(gears.driverTurns,3);
  assert.deepEqual(Gear.expected(gears),{turns:2,direction:'counterclockwise'});
- assert(Gear.validate(gears,{version:1,turns:'2',direction:'counterclockwise',counts:{A:'8',B:'12'},history:[]}));
+ assert(Gear.validate(gears,{version:1,turns:'2',direction:'counterclockwise',counts:{A:'6',B:'9'},history:[]}));
  assert(!Gear.validate(gears,{version:1,turns:'2',direction:'counterclockwise',history:[]}));
  assert(!Gear.validate(gears,{version:1,turns:'4',direction:'clockwise',history:[]}));
  const geom=Gear.geometry(gears,6.5);

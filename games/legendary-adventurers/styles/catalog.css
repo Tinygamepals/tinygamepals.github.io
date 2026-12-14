@@ -465,3 +465,17 @@
 .world-meta,.world-footer,.journey-top,.journey-title,.adventure-challenge .puzzle-label {
   align-items: center;
 }
+
+/* Display-only world headers; reuse the existing campaign-grid and world-card unchanged. */
+.catalog-worlds {display:grid;gap:1.6rem;}
+.catalog-world {min-width:0;}
+.catalog-world-banner {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;margin:0 0 12px;border-radius:16px;background:#f9ebd6;color:#80582e;min-height:98px;}
+.catalog-world[data-world="wonder"] .catalog-world-banner {background:#e5f2df;color:#315a39;}
+.catalog-world[data-world="starwave"] .catalog-world-banner {background:#dfeefb;color:#315e91;}
+.catalog-world[data-world="moonshadow"] .catalog-world-banner {background:#ece5f7;color:#64418a;}
+.catalog-world-copy {min-width:0;flex:1;}
+.catalog-world-banner h3 {font-size:1.2rem;line-height:1.25;margin:0 0 4px;font-weight:800;overflow-wrap:anywhere;}
+.catalog-world-banner p {font-size:.83rem;line-height:1.4;margin:0;}
+.catalog-world-count {margin-top:3px!important;font-weight:650;}
+.catalog-world-art {width:116px;max-width:38%;height:auto;flex:0 0 auto;}
+@media(max-width:350px){.catalog-world-banner{padding:10px 12px;gap:8px;}.catalog-world-art{width:96px;}}

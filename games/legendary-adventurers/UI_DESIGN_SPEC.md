@@ -93,3 +93,6 @@ Catalog counts, reuse eligibility and duplicate/collision checks are governed au
 
 Developer preview: open `reference/ui-preview.html` locally (excluded from production builds).
 
+
+## Adventure list worlds
+The adventure chooser alone groups the unchanged adventure cards into four always-expanded illustrated pastel sections: Whimsy World, Wonder Island, Starwave Islands, Moonshadow Kingdom. Within each world sort Explorer, Adventurer, Expert, Legendary, retaining catalog order for ties. Keep the existing responsive card grid, card appearance, earned-credit indicators and navigation unchanged. The grouping is presentation only; do not reorder the gameplay catalog, require world selection, lock adventures, or change progress. World membership and artwork live in `catalog-worlds.js`.

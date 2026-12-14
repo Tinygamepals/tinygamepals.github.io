@@ -24,7 +24,7 @@ const strategies={
  voxel_reconstruction:['Compare the damaged stack with the builder’s plan. Lower cubes still count.','Count one stack at a time, including cubes hidden behind or beneath another cube.'],
  constraint_assignment:['Start with the creature that has the fewest allowed gates.','Once a gate is taken, cross it off for the other creatures and reconsider their choices.'],
  resource_optimization:['Compare useful bundles of trades rather than making one trade at a time.','Try several combinations inside the spark budget. Leftovers are allowed; check whether another egg could still be bought.'],
- subset_sum:['Calculate each pack's value from its visual arrangement, if shown.','Choose a combination that reaches the target without exceeding it.'],
+ subset_sum:['Calculate the value of each pack from its visual arrangement, if shown.','Choose a combination that reaches the target without exceeding it.'],
  latin_grid:['Find a row or column with very few empty panes.','Cross out symbols already used in both that row and that column. Keep the etched clues unchanged.'],
  set_deduction:['Test one candidate map against every other copy.','A candidate must satisfy every comparison; a single failed comparison rules it out.']
 };

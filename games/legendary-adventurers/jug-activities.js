@@ -1,3 +1,11 @@
+/**
+ * AUTHORITATIVE PUZZLE-FAMILY SPECIFICATIONS
+ * General product and UI rules: PRODUCT_GUIDANCE.md, UI_DESIGN_SPEC.md.
+ * Update these specifications, implementation and tests together.
+ *
+ * Jug and barrel
+ * Write capacities and goals in natural prose without parenthesized capacities (e.g., *"Jug A holds 5 liters, and jug B holds 3 liters. Your goal is to get exactly 4 liters in jug A."*), followed by the allowed operations and pouring stop rule.
+ */
 (function(root){'use strict';
 const classic={capacities:[5,3],initial:[0,0],operations:['fill','empty','pour'],goal:{container:0,amount:4}},config=p=>p?.capacities?p:classic;
 function valid(p,v){p=config(p);return Array.isArray(v)&&v.length===p.capacities.length&&v.every((n,i)=>Number.isInteger(n)&&n>=0&&n<=p.capacities[i]);}

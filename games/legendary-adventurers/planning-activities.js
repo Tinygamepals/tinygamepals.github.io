@@ -1,3 +1,14 @@
+/**
+ * AUTHORITATIVE PUZZLE-FAMILY SPECIFICATIONS
+ * General product and UI rules: PRODUCT_GUIDANCE.md, UI_DESIGN_SPEC.md.
+ * Update these specifications, implementation and tests together.
+ *
+ * Crossing
+ * **Crossing puzzles:** Use one compact two-bank layout based on the Rescue Cart: matching passenger cards, active-bank highlight and a vehicle icon in its header. Show weight and unit only when a weight limit applies, and trip count only for optimization objectives. Omit the separate vehicle illustration and selected-passenger summary; preserve authored movement labels, rules and operator semantics. Reserve equal capacity-based space on both banks.
+ *
+ * Periodic signal observation
+ * Periodic signal observation starts at beat 0; Next beat advances all signals together, with visible on/quiet state and only observed history. Reset preview preserves the prediction. Checking remains explicit.
+ */
 (function(root){'use strict';const clone=x=>structuredClone(x),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),ids=p=>p.items.map(x=>x.id);
 const sideSlots=p=>Array.isArray(p.slotsBySide)?p.slotsBySide:[p.slotsPerSide,p.slotsPerSide];
 const rowArrival=row=>row.arrival??row.departure+row.duration;

@@ -1,3 +1,12 @@
+/**
+ * AUTHORITATIVE PUZZLE-FAMILY SPECIFICATIONS
+ * General product and UI rules: PRODUCT_GUIDANCE.md, UI_DESIGN_SPEC.md.
+ * Update these specifications, implementation and tests together.
+ *
+ * Water synchronization
+ * Water synchronization difficulty follows the authoritative validator in [`mechanical-activities.js`](mechanical-activities.js): Explorer two unequal pipes; Adventurer three with exactly two equal lengths; Expert three distinct lengths; Legendary four distinct lengths, exactly one taking two beats per section, all others one. All pipes have 1–10 equal-sized sections. Release ranges must permit a solution; accept every valid plan. Length alone does not determine difficulty.
+ * Water synchronization uses The Naughty Baby Dragons — The Magical Bubble Bath as the canonical shared `mechanical-ui.js` template for every tier: equal marked sections, tank labels and release-beat rows, explicit Run the machine, actual arrivals after simulation, Undo/Reset and unlimited retries. When speeds differ, label each tank's beats per section without showing calculated travel times. No separate tier renderers. Difficulty specified above.
+ */
 (function(root){
 'use strict';
 const copy=x=>structuredClone(x),equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);

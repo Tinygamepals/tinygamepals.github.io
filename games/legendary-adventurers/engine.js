@@ -1,3 +1,37 @@
+/**
+ * AUTHORITATIVE PUZZLE-FAMILY SPECIFICATIONS
+ * General product and UI rules: PRODUCT_GUIDANCE.md, UI_DESIGN_SPEC.md.
+ * Update these specifications, implementation and tests together.
+ *
+ * Rotation connectivity
+ * Rotation/connectivity uses complete networks: Explorer 3×3, one input/output, no branches; Adventurer 3×3, one input/two outputs, branching; Expert 4×4, two independent input/output pairs; Legendary 4×5, two independent input/output pairs. All active tiles covered, no leaks or mixing, accept every valid arrangement. The authoritative validator is `validateRotationDifficulty` in engine.js; each authored base and variant must include a valid answer certificate and start unsolved.
+ * Rotation connectivity uses The Day It Rained Maple Syrup — The Pancake Weather Machine as the canonical `renderNetworkPipes` template in `mechanical-ui.js`: same square tap-to-rotate tiles, emoji endpoints aligned to rows, concise legend, Undo/Reset, explicit Check, distinct network colors only after success. Use data-driven dimensions and labels for every tier and theme; no adventure-specific renderer. Adjacent two-port tiles use a smooth curved elbow joining the exact edge midpoints with matching tangents; straight, T and cross tiles retain their connections and stroke weight. Rotation changes the logical ports and corresponding artwork together. Maintain stable board scale and accessible controls.
+ * Enforce complete connected-diagram semantics (all reciprocal openings, designated external ports only, full active-tile coverage, no leaks, mixing, or misleading overlaps).
+ *
+ * Logic and deduction
+ * When a logic puzzle presents speaker statements/quotes, render the clues in a compact non-selectable `.logic-clue-list` (`.logic-clue-card` items) above explicit answer buttons (`.choices`) without repeating quotes inside the answer buttons or duplicating the question heading.
+ * Speaker names (`.logic-clue-speaker`) must use normal inline paragraph flow (`display: inline`), inherit body font size, line height, and normal letter spacing (bold inline only), wrapping naturally at word boundaries.
+ * Keep visual/route/portal/shelter choices as direct selectable cards.
+ *
+ * Magic square
+ * Left-align `.grid-board` with `max-width: 252px` and nine equal square cells (`aspect-ratio: 1 / 1`).
+ * Use one standard input border per cell (no nested boxes), centered digits, and direct numeric entry.
+ * Clear stale incorrect feedback immediately when edited cells change or editable values reset.
+ * Provide `Reset puzzle` (clears editable cells, preserves givens, clears in-memory state) and full-width `Check answer` underneath. Accept every mathematically valid magic square.
+ *
+ * Physical and charades
+ * Show a single clear instruction, pose illustration (`art(p)`), and an inclusive note that seated hand/body gestures count; do not offer drawing.
+ * Do not add countdown timers or group height-ordering requirements.
+ * Wrap secret targets (such as a secret charades letter) in `.performance-secret` so general Read aloud skips them while preserving accessible labels.
+ * `performance` and `letter-charades` ask another person to guess the hidden shape, character, animal or letter. Complete with one `They guessed it` button after a correct guess; no solo-completion alternative or hints that bypass guessing.
+ *
+ * Code deduction clues
+ * Display each guess with aligned tabular digits (`.clue-guess`).
+ * Render exact and misplaced counts as separate semantic `.clue-phrase` spans inside `.clue-counts` with no isolated bullet/dot separators, so narrow viewports wrap cleanly between phrases rather than mid-phrase.
+ *
+ * Small assignment
+ * Grid `small-assignment` uses matching three-column package/destination grids with shared padding and minimum height and no visible empty captions; spatial row/circle/triangle/crown layouts keep their geometry separate, identifying filled slots via destination name, piece icon and full accessible `aria-label`.
+ */
 (function(root){
 'use strict';
 const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);

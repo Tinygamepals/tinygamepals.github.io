@@ -1,3 +1,12 @@
+/**
+ * AUTHORITATIVE PUZZLE-FAMILY SPECIFICATIONS
+ * General product and UI rules: PRODUCT_GUIDANCE.md, UI_DESIGN_SPEC.md.
+ * Update these specifications, implementation and tests together.
+ *
+ * Tile fitting
+ * Tile-fitting board sizes, piece counts and rotational shape diversity follow the authoritative difficulty contract in [`tiling-puzzles.js`](tiling-puzzles.js); partition is separate and follows the board/section difficulty contract in [`board-registry.js`](board-registry.js).
+ * Tile fitting uses The Garden That Grew Overnight — The Gardening Machine as its canonical UI template, implemented by the shared `tile-fit` renderer in `variety-ui.js` and `styles/boards.css`. Every tier uses three equal-width, equal-height palette cards per row on phones and larger screens; additional pieces occupy subsequent rows without horizontal scrolling. All palette SVGs use the same centered, rotation-invariant canvas sized for the largest piece's allowed rotations, with artwork capped at 84 CSS px across. Miniature squares retain matching relative proportions across pieces but intentionally use a separate scale from the 44–56 CSS px playable board cells to keep three cards visible and preserve touch targets. Center the compact board, maintain 1/12-square gaps at each scale, and preserve selection and counters during rotation. Board-local scrolling is only a fallback when minimum touch size cannot fit. The tier/shape contract is defined in [`tiling-puzzles.js`](tiling-puzzles.js); partition remains distinct.
+ */
 (function(root){
 'use strict';
 const normalize=shape=>{const minX=Math.min(...shape.map(c=>c[0])),minY=Math.min(...shape.map(c=>c[1]));return shape.map(([x,y])=>[x-minX,y-minY]).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);};

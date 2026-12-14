@@ -1,3 +1,11 @@
+/**
+ * AUTHORITATIVE PUZZLE-FAMILY SPECIFICATIONS
+ * General product and UI rules: PRODUCT_GUIDANCE.md, UI_DESIGN_SPEC.md.
+ * Update these specifications, implementation and tests together.
+ *
+ * Audio-only listening
+ * **Audio-only listening puzzles:** Listening clues (`listening-audio.js`) render one Listen button (`🔊 Listen`) per clip with unlimited tap-to-restart replay (every tap restarts from the beginning; no Stop toggle, no speed switcher, and no Transcript / Sound pattern / visual tone fallback DOM anywhere). Keep Listen controls outside `<fieldset disabled>` so solved chapters remain replayable. Playback failures show only a neutral accessible retry status (`Couldn't play audio. Tap Listen to try again.`). Story Read aloud and listening audio are mutually interrupting through central session-token invalidation. Tone testing rows use compact single-row layout (`Test: | ♪ Low | ♪ Middle | ♪ High`). Tone-pattern answer choices (`.tone-btn`) are always silent (including when slots are full or during active playback); only explicit `Test:` preview buttons play individual reference tones, and `Test:` buttons never alter the player's answer.
+ */
 (function(root){
 'use strict';
 const TONES={Low:330,Middle:550,High:880};

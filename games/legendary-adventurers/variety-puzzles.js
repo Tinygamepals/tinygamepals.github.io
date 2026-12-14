@@ -1,3 +1,13 @@
+/**
+ * AUTHORITATIVE PUZZLE-FAMILY SPECIFICATIONS
+ * General product and UI rules: PRODUCT_GUIDANCE.md, UI_DESIGN_SPEC.md.
+ * Update these specifications, implementation and tests together.
+ *
+ * Exact-total selection (numeric and visual)
+ * Exact-total selection difficulty: Explorer uses four numeric items, exactly two selected; Adventurer uses six numeric items, exactly three selected; Expert uses six visual items whose values must be calculated, with an exact total; Legendary uses six visual items, an exact total and multiple explicit selection constraints. Accept every valid combination. 
+ * Exact-total selection has two canonical templates: The Lighthouse That Shone Backward — The Three-Crystal Reactor (numeric, shared `board-ui.js` subset_sum); The Day It Rained Maple Syrup — The Super Syrup Sucker 3000 (visual, shared `variety-ui.js` subset-sum). Preserve selection states, common cell scale, explicit Check and no running sum; additional constraints are declarative, not a new UI. Difficulty specified above.
+ * Never display automatic running sums, partial correctness or computed deductions (e.g., `subset_sum` shows selected count and target, never the current sum).
+ */
 (function(root){
 'use strict';
 const load=(name,global)=>typeof module!=='undefined'?require('./'+name+'.js'):root[global];

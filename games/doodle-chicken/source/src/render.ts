@@ -6,6 +6,7 @@ import {paintFall} from './fall-effects'
 import {hasEffect} from './effects'
 import type {Equipment} from './catalog'
 import {accessory,jumpEffect} from './cosmetics'
+import {fitRivalFrame} from './rival-art'
 import {platformAt,type Race} from './race'
 import {tuning} from './config'
 function oval(ctx:CanvasRenderingContext2D,x:number,y:number,rx:number,ry:number,color:string) {
@@ -90,7 +91,7 @@ export class RaceView {
         ctx.fillStyle=(i+j)%2?'#44374a':'#fff9e7';ctx.fillRect(finish+6+i*10,-114-race.track.finishTop+j*10,10,10)
       }
     }
-    const visible=race.racers.slice(1).filter(r=>!r.fellUntil&&screen(xAt(r.id))>-40&&screen(xAt(r.id))<w+40)
+    const visible=race.racers.slice(1).filter(r=>!r.fellUntil&&screen(xAt(r.id))>-48&&screen(xAt(r.id))<w+48)
     // Limit crowding while keeping all racers in the simulation.
     const lanes=new Map<number,number[]>()
     for(const r of visible) {
@@ -101,9 +102,11 @@ export class RaceView {
       const footY=-yAt(r.id)-13-lane*12
       const stride=r.grounded?Math.sin(race.time*18+r.id):0
       const image=this.rivals[r.look]
-      const height=44-Math.max(0,stride)*2
-      if(race.rivalPowers[r.id]?.effect.shield) oval(ctx,x,footY-19,25,22,'#e7f6ff88')
-      ctx.drawImage(image,x-25+stride,footY-height*84/88,50,height)
+      const {width:rw,height:rh}=fitRivalFrame(image.width,image.height)
+      const hop=Math.max(0,stride)*2
+      if(race.rivalPowers[r.id]?.effect.shield) oval(ctx,x,footY-rh*.48-hop,rw*.54+4,rh*.52+3,'#e7f6ff88')
+      // Preserve each kid-drawn rival's aspect ratio and align its lowest visible pixels (feet) to footY without stretching.
+      ctx.drawImage(image,x-rw/2+stride,footY-rh-hop,rw,rh)
     }
     if(race.phase==='fallen') {
       if(this.fall?.race!==race||this.fall.count!==race.falls) this.fall={race,count:race.falls,started:race.time}

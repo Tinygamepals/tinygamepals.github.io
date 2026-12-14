@@ -65,11 +65,11 @@ Full D07 slot purchase, duplication and deletion, R09 win scaling, R10 eight-wor
 | B04 | Pickup and rank ledger, chests and exact-once payout E01/E02/R08 | M1 currency subset; consumables not run, M2 |
 | B05 | All original store categories and actual effects E03–E05, with v2 pet acquisition rules | Missing, M2/M4; not run |
 | B06 | Eight powers P01–P06, victory grant and full-slot five-coin overflow E05, tap behavior R02 | R02 exercised; powers missing, not run, M2 |
-| N01 / V01 | Original silhouettes, all 30 transparent assets, stable names and 19 unique seeded picks, collider invariant; `tests/rivals.test.ts`, production race and contact sheet | Automated pass. Visual acceptance pending independent review |
+| N01 / V01 | Kid-drawn silhouettes, all 30 transparent PNG assets (`01`–`09` child-reviewed, `10`–`30` candidates), stable names and 19 unique seeded picks, aspect-preserving baseline alignment, collider invariant; `tests/rivals.test.ts`, Chromium/WebKit browser race & PNG checks, contact sheet | Automated pass. Visual QA verified in browser emulation; candidates `10`–`30` pending individual child review |
 | V02 | `tests/game.browser.ts`, `tests/rules.test.ts`, `tests/balance.test.ts` and production screenshots | Pass for M1, Chromium and WebKit. See v2 QA report |
 | N02 / C01–C04 | Ownership sources and charges; mix/fit and persist outfits; one ability and two consumables; effect combination and expiry | M3 implemented. See C01–C04 evidence below. |
-| N03 / T01–T03 | 12 species and acquisition routes; persistent hatching/duplicates; unlimited equip and identical seeded race outcomes with pets | M4, not run |
-| N04 / T03–T04 | Parade counts, hazard visibility and independent persistent instance editing | M4, not run |
+| N03 / T01–T03 | 12 species and acquisition routes; persistent hatching/duplicates; unlimited equip and identical seeded race outcomes with pets | M4 implemented. See M4 core pets evidence below. |
+| N04 / T03–T04 | Parade counts, hazard visibility and independent persistent instance editing | M4 implemented. See M4 core pets evidence below. |
 | N05 / H01–H02 | Six home decoration categories and placement, six care interactions, no neglect or loss | M5, not run |
 | N06 / A01–A03 | Seven playable titles, all six reward categories, retry/abandon, independent painting and no farm or double claim | M6, not run |
 | X01 | Full mixed-profile migration and quota recovery | M4/M7, not run; M1 schema unchanged and basic persistence covered in V02 |
@@ -86,7 +86,7 @@ Full D07 slot purchase, duplication and deletion, R09 win scaling, R10 eight-wor
 | R09 / B02 win scaling | Tier progression and capped speed and gap configuration. `tests/expanded-m1.test.ts`, Easy and Hard samples. | Broad difficulty and tier balance, including all worlds later. |
 | E02 / B04 reward tiers | Tests reach five tiers, cover saved chest powers and exact-once victory and chest grants. Old awards retain their original contents. | Broader economy calibration. |
 | R10 / B03 worlds | Tropical Island is free and playable. The Tracks category shows only the delivered track. | Remaining seven worlds and purchases are M2. |
-| N01 / V01 and X01 subset | Existing 30 sprites retained. Round of 19 unique rivals tested. V1 profile migrates into the collection with a retained original snapshot. | Independent review and future X01 scenarios involving advanced inventory and pets. |
+| N01 / V01 and X01 subset | Replaced procedural SVGs with 30 kid-drawn raster PNG sprites mapped to existing rival IDs, normalized without distortion or baseline floating. Round of 19 unique rivals and all 30 PNGs tested. V1 profile migrates cleanly. | Individual child review of candidates `10`–`30` and future X01 scenarios involving advanced inventory and pets. |
 
 ## v3 Pet Paradise acceptance
 

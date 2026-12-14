@@ -147,28 +147,13 @@ test('ID 42 Garden: partition kept, moon-seed-shop optimum 4, unique exact-20 pu
 });
 
 test('ID 33 Airship: 17-cube unique platform supports, 7-station cycle (31->B), unique two-leg shuttle B+E', () => {
-  // Ch 3 airship-platform-supports: 4^7 search
-  const sup = room('airship-platform-supports');
-  const d = sup.data;
-  const occ = [];
-  d.footprint.forEach((r, y) => r.forEach((v, x) => { if (v) occ.push([x, y]); }));
-  assert.equal(occ.length, 7);
-  const found = [];
-  for (let mask = 0; mask < (1 << 14); mask++) {
-    const h = d.footprint.map(r => r.map(() => 0));
-    let sum = 0;
-    occ.forEach(([x, y], i) => {
-      const v = 1 + ((mask >> (i * 2)) & 3);
-      h[y][x] = v;
-      sum += v;
-    });
-    if (sum !== d.cubeCount) continue;
-    const frontOk = d.front.every((m, x) => Math.max(...h.map(r => r[x])) === m);
-    const sideOk = d.side.every((m, y) => Math.max(...h[y]) === m);
-    if (frontOk && sideOk) found.push(h);
-  }
-  assert.deepEqual(found, [[[1, 3, 3], [1, 0, 2], [0, 3, 4]]]);
-  assert(B.validate(sup, { heights: found[0], total: 17 }));
+  // Ch 3: repair two supports from a fixed side photo, then count the entire platform.
+  const sup=room('airship-platform-supports'), d=sup.data;
+  assert.equal(d.direction,'left');
+  assert.equal(B.damagedList(d).length,2);
+  assert(B.validate(sup,{heights:d.heights,total:17}));
+  assert(!B.validate(sup,{heights:d.heights,total:6}));
+  assert(!B.validate(sup,{heights:B.initial(sup).heights,total:17}));
 
   // Ch 4 airship-landing-sign: 7 stations A,B,C,B,D,C,B, 38 moves, -8, +6 -> B
   const sign = room('airship-landing-sign');

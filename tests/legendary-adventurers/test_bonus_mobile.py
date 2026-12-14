@@ -279,7 +279,19 @@ class BonusMobileTests(unittest.TestCase):
             p.locator('[data-action="view-right"]').tap();self.assertEqual(p.locator('.support-model').evaluate_all('es=>es.map(e=>e.dataset.turn)'),[str(turn)]*2)
         self.assertEqual(p.evaluate("localStorage.getItem('legendary-adventurers-progress-v2:profile:p1')"),before)
         p.locator('[data-ui-action="reset"]').tap();self.solve('pipkin-hideout');p.locator('#cubeTotal').fill('99');p.locator('[data-ui-action="check"]').tap();expect(p.locator('#cubeTotal')).to_have_value('99')
-        p.locator('#cubeTotal').fill('4');p.locator('[data-ui-action="check"]').tap();expect(p.locator('#next')).to_be_visible();p.reload();expect(p.locator('#next')).to_be_visible()
+        p.locator('#cubeTotal').fill('12');p.locator('[data-ui-action="check"]').tap();expect(p.locator('#next')).to_be_visible();p.reload();expect(p.locator('#next')).to_be_visible()
+
+    def test_legendary_fixed_photo_and_two_repairs(self):
+        p=self.page
+        self.open_scene(33,'airship-platform-supports')
+        expect(p.locator('.support-photo')).to_have_attribute('data-direction','left')
+        expect(p.locator('[data-action="view-left"]')).to_be_disabled()
+        expect(p.locator('[data-action="view-right"]')).to_be_disabled()
+        expect(p.locator('[data-action="support-0"]')).to_be_visible()
+        expect(p.locator('[data-action="support-1"]')).to_be_visible()
+        self.solve('airship-platform-supports')
+        p.locator('[data-ui-action="check"]').tap()
+        expect(p.locator('#next')).to_be_visible()
 
     def test_piece_preview_palette_and_physical_board(self):
         p=self.page

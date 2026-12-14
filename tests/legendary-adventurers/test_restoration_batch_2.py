@@ -377,7 +377,11 @@ class RestorationBatch2UI(unittest.TestCase):
 
         # 10. together (tower-view)
         expect(p.locator('#sceneTitle')).to_have_text('The runaway hat')
-        for action in mobile.PLANS['runaway-hat-blocks']:p.locator('[data-action="'+action+'"]').tap()
+        expect(p.locator('.support-photo')).to_have_attribute('data-direction','front')
+        expect(p.locator('[data-action="view-right"]')).to_be_disabled()
+        for action in mobile.PLANS['runaway-hat-blocks']:
+            if action.startswith('total-answer-'):p.locator('#cubeTotal').fill(action[13:])
+            else:p.locator('[data-action="'+action+'"]').tap()
         p.get_by_role('button',name='Check answer',exact=True).tap()
         expect(p.locator('#next')).to_have_text('See your ending')
         p.locator('#next').tap()

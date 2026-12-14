@@ -52,8 +52,8 @@ class StableRenderingUI(unittest.TestCase):
         p.get_by_role('button',name='Check answer',exact=True).evaluate('n=>n.click()');self.same(shell);wrong=p.locator('#feedback').inner_text();p.locator('#hint').evaluate('n=>n.click()');self.assertEqual(p.locator('#feedback').inner_text(),wrong);self.assertEqual(p.evaluate('window.speechCancelCount'),0)
         p.locator('#cubeTotal').fill('123');expect(p.locator('#feedback')).to_be_empty()
         p.get_by_role('button',name='Reset puzzle',exact=True).evaluate('n=>n.click()');self.same(shell);self.assertEqual(p.evaluate('window.speechCancelCount'),0)
-        for action in ['support-0','cube-plus','cube-plus','support-1','cube-plus','cube-plus']:p.locator('[data-action="'+action+'"]').evaluate('n=>n.click()')
-        p.locator('#cubeTotal').fill('4');p.get_by_role('button',name='Check answer',exact=True).evaluate('n=>n.click()');expect(p.locator('#next')).to_be_visible();self.same(shell)
+        for action in ['cube-plus','cube-plus']:p.locator('[data-action="'+action+'"]').evaluate('n=>n.click()')
+        p.locator('#cubeTotal').fill('12');p.get_by_role('button',name='Check answer',exact=True).evaluate('n=>n.click()');expect(p.locator('#next')).to_be_visible();self.same(shell)
         p.locator('#next').click();expect(p.locator('#sceneTitle')).not_to_have_text('Pipkin’s Secret Hideout');self.assertEqual(p.evaluate('scrollY'),0);self.assertGreater(p.evaluate('window.speechCancelCount'),0)
     def test_gear_preview_survives_answer_selection_and_navigation_cancels(self):
         p=self.page;p.clock.install();self.open_scene(46,'homework-gears');selectors=['.gear-svg','#gearTurns','[data-gear-preview="turn"]'];self.remember(selectors)

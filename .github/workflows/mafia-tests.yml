@@ -4,8 +4,7 @@ on:
   push:
     branches: [main]
     paths: ['games/mafia/**', 'tests/mafia/**', '.github/workflows/mafia-tests.yml']
-  pull_request:
-    paths: ['games/mafia/**', 'tests/mafia/**', '.github/workflows/mafia-tests.yml']
+  workflow_call:
   workflow_dispatch:
 
 permissions:

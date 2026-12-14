@@ -92,7 +92,9 @@ class LetterDetectiveTests(DetectiveBrowserCase):
             expect(p.locator('#history tr')).to_have_count(0)
             p.locator('.menu-back').click()
         p.get_by_role('link',name='← All games',exact=True).click()
-        expect(p.get_by_role('heading',name='What will you play today?',exact=True)).to_be_visible()
+        # Verify navigation to the actual shelf rather than obsolete heading copy.
+        expect(p.locator('.masthead .brand')).to_have_text('Tiny Game Pals')
+        expect(p.get_by_role('link',name='Number & Word Detective',exact=True)).to_be_visible()
 
     def test_layout_and_big_feedback(self):
         p=self.page

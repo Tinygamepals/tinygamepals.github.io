@@ -116,3 +116,47 @@ jobs:
         run: python3 scripts/run_adventurers_browser.py
         env:
           GAME_BROWSER: webkit
+
+  shelf:
+    if: github.event_name == 'pull_request'
+    uses: ./.github/workflows/game-shelf-validation.yml
+  mafia:
+    if: github.event_name == 'pull_request'
+    uses: ./.github/workflows/mafia-tests.yml
+  detective:
+    if: github.event_name == 'pull_request'
+    uses: ./.github/workflows/number-detective-tests.yml
+  documentation:
+    if: github.event_name == 'pull_request'
+    uses: ./.github/workflows/repository-guidance.yml
+
+  # Never treat an unexpected skip as a passing required suite.
+  repository-ci:
+    name: Repository CI
+    if: always() && github.event_name == 'pull_request'
+    needs: [plan, validate, bonus-mobile-chromium, bonus-mobile-webkit, shelf, mafia, detective, documentation]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Verify every required suite
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys
+          results = json.loads(os.environ["RESULTS"])
+          failed = []
+          plan = results["plan"]
+          if plan["result"] != "success":
+              failed.append("plan")
+          unrelated = plan["result"] == "success" and plan["outputs"].get("unrelated") == "true"
+          for name in ("validate", "bonus-mobile-chromium", "bonus-mobile-webkit"):
+              actual = results[name]["result"]
+              if actual != "success" and not (unrelated and actual == "skipped"):
+                  failed.append(name)
+          for name in ("shelf", "mafia", "detective", "documentation"):
+              if results[name]["result"] != "success":
+                  failed.append(name)
+          if failed:
+              sys.exit("Repository CI failed: " + ", ".join(failed))
+          print("All applicable repository checks passed.")
+          PY

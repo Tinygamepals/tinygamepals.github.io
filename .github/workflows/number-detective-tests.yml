@@ -3,8 +3,7 @@ on:
   push:
     branches: [main]
     paths: ['games/number-detective/**', 'tests/number-detective/**', 'tests/letter-detective/**', '.github/workflows/number-detective-tests.yml']
-  pull_request:
-    paths: ['games/number-detective/**', 'tests/number-detective/**', 'tests/letter-detective/**', '.github/workflows/number-detective-tests.yml']
+  workflow_call:
   workflow_dispatch:
 permissions:
   contents: read

@@ -165,7 +165,7 @@ test('Adventure 10 chapters verify map elimination, 4-slide mushroom maze, ferry
 });
 
 test('Adventure 31 chapters verify frost fold, HAT relative coordinates, two-leg transfer, and unique 15x15 overlay stamp',()=>{
- assert.deepEqual(B.foldCells(room('frost-fold')),[4,7,8,11]);
+ assert.deepEqual(B.foldCells(room('frost-fold')),[4,7]);
 
  const map=room('frozen-postal-map');
  assert.deepEqual(B.decodeTaps(map),[5,9,10]);

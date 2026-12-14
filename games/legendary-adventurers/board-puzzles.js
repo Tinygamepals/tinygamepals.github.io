@@ -331,7 +331,8 @@ const records=[
     "mechanic": "fold_unfold",
     "instruction": "Use the folded-sheet clues below to mark every hole on the unfolded sheet.",
     "data": {
-      "size": 4,
+      "width": 4,
+      "height": 2,
       "holes": [
         [
           0,
@@ -1236,7 +1237,8 @@ const records=[
     "mechanic": "fold_unfold",
     "instruction": "Use the folded-map clues below to mark every hole on the unfolded map.",
     "data": {
-      "size": 4,
+      "width": 4,
+      "height": 2,
       "holes": [
         [
           0,

@@ -35,7 +35,7 @@ function layersValid(p,order){const d=p.data,names=d.bottomToTop;if(order.length
 function trade(p,s,index){s=copy(s);if(p.mechanic==='resource_exchange'){const [n,from,k,to]=p.data.rules[index]||[];if(!n||s.inventory[from]<n)return null;s.inventory[from]-=n;s.inventory[to]+=k;}else if(index===2){if(s.moons<p.data.moonsPerEgg)return null;s.moons-=p.data.moonsPerEgg;s.eggs++;}else{const [cost,gain]=p.data.trades[index]||[];if(!cost||s.sparks<cost)return null;s.sparks-=cost;s.moons+=gain;}return s;}
 function reachableTrades(p){const first=initial(p),queue=[first],seen=new Map();while(queue.length){const s=queue.shift(),key=JSON.stringify(s);if(seen.has(key))continue;seen.set(key,s);for(let i=0;i<(p.mechanic==='resource_exchange'?p.data.rules.length:3);i++){const n=trade(p,s,i);if(n)queue.push(n);}}return [...seen.values()];}
 function transform(p){let row=[...p.data.initial];row=row.map(x=>x==='red'?'blue':x==='blue'?'red':x);row=row.map(x=>x==='green'?'yellow':x);[row[0],row[row.length-1]]=[row.at(-1),row[0]];return row;}
-function foldCells(p){const n=p.data.size;return sorted([...new Set(p.data.holes.flatMap(([x,y])=>[[x,y],[n-1-x,y],[x,n-1-y],[n-1-x,n-1-y]].map(([a,b])=>b*n+a)))]);}
+function foldCells(p){const {width:w,height:h,holes}=p.data;return sorted([...new Set(holes.flatMap(([x,y])=>[x,w-1-x].flatMap(a=>(h===4?[y,h-1-y]:[y]).map(b=>b*w+a))))]);}
 function dominoCanRotate(p){return p.tier==='Legendary';}
 // Fixed orientations are enforced here for every move, solver result and restored chain.
 function domino(p,chain){let current=p.data.start;if(!unique(chain)||chain.some(i=>!Number.isInteger(i)||i<0||i>=p.data.stones.length))return null;const placed=[];for(const i of chain){const [a,b]=p.data.stones[i];if(a!==current&&(!dominoCanRotate(p)||b!==current))return null;const end=a===current?b:a;placed.push([current,end]);current=end;}return{end:current,placed};}
@@ -106,7 +106,7 @@ function safeState(p,s){
  const integer=(n,lo,hi)=>Number.isInteger(n)&&n>=lo&&n<=hi;
  const array=(a,n,test)=>Array.isArray(a)&&a.length===n&&a.every(test);
  if('cells'in base){let allowed,n;if(m==='tile_placement'||m==='partition'){const b=board(p);allowed=['',...Object.keys(b.pieces)];n=b.w*b.h;}else if(m==='reflection'){allowed=['.','A','B','C','D'];n=d.grid.length*d.grid[0].length;if(d.mirrored){const clues=mirrorClues(p);return array(s.cells,18,v=>[...allowed,'?'].includes(v))&&clues.every((v,i)=>v==='?'||s.cells[i]===v);}}else{allowed=['',...d.symbols];n=d.symbols.length**2;}return array(s.cells,n,v=>allowed.includes(v))&&(m!=='latin_grid'||d.grid.flat().every((v,i)=>!v||s.cells[i]===v));}
- if('selected'in base){const size=m==='subset_sum'?d.values.length:m==='fold_unfold'?d.size**2:blockPhoto(d).width*blockPhoto(d).height;return Array.isArray(s.selected)&&unique(s.selected)&&s.selected.every(i=>integer(i,0,size-1));}
+ if('selected'in base){const size=m==='subset_sum'?d.values.length:m==='fold_unfold'?d.width*d.height:blockPhoto(d).width*blockPhoto(d).height;return Array.isArray(s.selected)&&unique(s.selected)&&s.selected.every(i=>integer(i,0,size-1));}
  if(m==='weighted_path')return s.path.length<=d.grid.length+d.grid[0].length-1&&!!pathInfo(p,s.path);
  if(m==='restricted_navigation')return typeof s.commands==='string'&&s.commands.length<=100&&!!robot(p,s.commands);
  if('order'in base){const names=m==='layer_order'?d.bottomToTop:m==='ordering'?d.characters:d.final;return Array.isArray(s.order)&&s.order.length<=names.length&&unique(s.order.filter(Boolean))&&s.order.every(v=>v===''||names.includes(v));}

@@ -16,7 +16,7 @@ const strategies={
  sequential_transform:['Finish one spell on the whole row before starting the next spell.','For a simultaneous swap, use a copy of the old row so a changed rune is not changed twice.'],
  coordinate_decode:['Find the column letter first, then the row number.','Mark each coordinate as you use it so the collected letters stay in the right order.'],
  clock:['Read the hour and minute hands, reversing the mirror if needed.','For before or after questions, split the duration into hours and minutes.'],
- fold_unfold:['Imagine undoing the most recent fold before undoing the first one.','A punch passes through several layers. Reflect its position across the creases, without counting a position twice.'],
+ fold_unfold:['Imagine unfolding the paper one crease at a time.','A punch passes through several layers. Reflect its position across each fold line, without counting a position twice.'],
  reverse_swaps:['Work backward from the final row, starting with the most recent swap.','Write down the new row after each undo so you do not mix two stages together.'],
  graph_coloring:['Look for a small group of towers where every tower is connected to every other.','A rune can be reused on towers without a wire between them. Check every wire after painting.'],
  domino_chain:['Match the next stone to the current bridge tip, while remembering the required finish.','A loop may let you use more stones before you cross to the finish. Test whether the remaining stones can still connect.'],

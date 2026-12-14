@@ -22,8 +22,8 @@
  * Cycle prediction uses Beta and the Delivery Disaster — Catch That Robot! as the canonical shared `board-ui.js` template: one complete directed loop, Start label, identical appearance for repeated station labels, one choice per distinct station, standard selection and explicit Check. No calculated remainder, automatic counting or answer leakage. Difficulty specified above.
  *
  * Fold/unfold
- * Fold/unfold uses two perpendicular folds; board sizes and punch counts by tier are authoritative in [`board-registry.js`](board-registry.js). Preserve compact sheets and validate exact reflected hole sets.
- * Fold/unfold uses Oops! Too Much Snow! — Snowflakes for Breakfast as its canonical shared `board-ui.js` template: folded top-left quarter above the full sheet, equal square scale, visible fold guides, tap-to-toggle holes, Undo/Reset and explicit Check. The difficulty contract lives in `board-registry.js`.
+ * Fold/unfold uses a single fold at Explorer/Adventurer and two perpendicular folds at Expert/Legendary. The folded sheet is always 2×2; validate exact reflected hole sets.
+ * Fold/unfold uses Oops! Too Much Snow! — Snowflakes for Breakfast as its canonical shared `board-ui.js` template: folded 2×2 sheet above the full sheet, equal square scale, visible fold guides, tap-to-toggle holes, Undo/Reset and explicit Check. The difficulty contract lives in `board-registry.js`.
  *
  * Domino chain (domino_chain)
  * Canonical UI: The Town Where Time Went Crazy — The Broken Clock Chain (board-ui.js).
@@ -137,14 +137,15 @@ function bounded(p,tier){
  }
  if(m==='resource_exchange'&&(!d.rules||d.rules.length!==2||d.rules[0][1]!=='emerald'||d.rules[0][3]!=='silver'||d.rules[1][1]!=='silver'||d.rules[1][3]!=='key'||Object.values(d.inventory).some(n=>!Number.isInteger(n)||n<0||n>30)||d.rules.some(r=>!Number.isInteger(r[0])||r[0]<1||r[0]>10||!Number.isInteger(r[2])||r[2]<1||r[2]>10)))return false;
  if(m==='resource_optimization'&&(!Number.isInteger(d.sparks)||d.sparks<1||d.sparks>24||d.trades.length>3||d.trades.some(r=>r.some(n=>!Number.isInteger(n)||n<1||n>10))||d.moonsPerEgg<1))return false;
- // Fold/unfold difficulty contract: unfolded size × size, punched holes in the folded quarter.
- // Explorer 4×4 / 1; Adventurer 4×4 / 2; Expert 6×6 / 2; Legendary 6×6 / 3.
- // Always fold right onto left, then bottom onto top. Each distinct punch creates four reflected holes.
- // Keep the sheet compact: no 8×8 boards or extra folds. Check the complete set, not tap order.
+ // Fold/unfold: folded sheet always 2×2. Explorer/Adventurer fold once, right onto left.
+ // Expert/Legendary fold twice, right onto left then bottom onto top.
+ // Unfolded width × height / punches: Explorer 4×2 / 1; Adventurer 4×2 / 2;
+ // Expert 4×4 / 1; Legendary 4×4 / 2. Each punch reflects through 2 or 4 layers respectively.
+ // Equal square cell scale, only actual crease guides, exact hole set in any order.
  // UI template: Oops! Too Much Snow! / Snowflakes for Breakfast (board-ui.js).
  if(m==='fold_unfold'){
-  const [size,count]=({Explorer:[4,1],Adventurer:[4,2],Expert:[6,2],Legendary:[6,3]})[tier]||[];
-  if(d.size!==size||!Array.isArray(d.holes)||d.holes.length!==count||!d.holes.every(c=>Array.isArray(c)&&c.length===2&&c.every(n=>Number.isInteger(n)&&n>=0&&n<size/2))||new Set(d.holes.map(c=>c.join(','))).size!==count)return false;
+  const [height,count]=({Explorer:[2,1],Adventurer:[2,2],Expert:[4,1],Legendary:[4,2]})[tier]||[];
+  if(d.width!==4||d.height!==height||!Array.isArray(d.holes)||d.holes.length!==count||!d.holes.every(c=>Array.isArray(c)&&c.length===2&&c.every(n=>Number.isInteger(n)&&n>=0&&n<2))||new Set(d.holes.map(c=>c.join(','))).size!==count)return false;
  }
  if(m==='ordering'&&d.characters.length!==4||m==='reverse_swaps'&&d.final.length!==4||m==='constraint_assignment'&&(d.creatures.length!==4||d.gates.length!==4)||m==='graph_coloring'&&(d.nodes.length>6||d.colors.length>4)||m==='latin_grid'&&d.symbols.length!==4||m==='subset_sum'&&d.values.length>12)return false;
  return true;

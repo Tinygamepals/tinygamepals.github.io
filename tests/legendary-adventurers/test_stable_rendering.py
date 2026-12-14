@@ -215,7 +215,7 @@ class StableRenderingUI(unittest.TestCase):
         wrong=p.locator('#feedback').inner_text()
         p.get_by_role('button',name='Reset puzzle',exact=True).click();expect(p.locator('#feedback')).to_have_text(wrong)
         p.locator('[data-fit-piece]').nth(0).click();expect(p.locator('#feedback')).to_have_text(wrong)
-        p.get_by_role('button',name='Rotate selected',exact=True).click();expect(p.locator('#feedback')).to_have_text(wrong)
+        p.get_by_role('button',name='Rotate',exact=True).click();expect(p.locator('#feedback')).to_have_text(wrong)
         p.locator('[data-fit-cell="0"]').click();expect(p.locator('#feedback')).to_be_empty()
         p.get_by_role('button',name='Check answer',exact=True).click();wrong=p.locator('#feedback').inner_text()
         # Tapping cell 0 with piece 1 selected is blocked ("belongs to piece ...") and leaves cells unchanged

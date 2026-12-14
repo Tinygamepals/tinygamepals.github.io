@@ -96,7 +96,7 @@ class ExpandedRedesignUI(unittest.TestCase):
         expect(card).to_be_enabled()
         p.get_by_role('button', name='Undo', exact=True).tap()
         expect(card).to_be_disabled()
-        p.get_by_role('button', name='Reset board', exact=True).tap()
+        p.get_by_role('button', name='Reset puzzle', exact=True).tap()
         expect(card).to_be_enabled()
 
     def test_garden_and_airship_new_and_parameterized_chapters(self):

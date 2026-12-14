@@ -82,7 +82,7 @@ function cloudStatus(s){
  $('syncStatus').textContent=v.label;$('syncStatus').hidden=!enabled;
  const retry=$('syncRetry');retry.disabled=!v.retry;retry.dataset.tone=v.tone;
  if(v.retry)retry.setAttribute('aria-label',v.label+' — Retry sync');else retry.removeAttribute('aria-label');
- $('syncRetryIcon').hidden=!v.retry;$('copySyncError').hidden=!enabled||!v.copy;
+ $('syncRetryIcon').toggleAttribute('hidden',!v.retry);$('copySyncError').hidden=!enabled||!v.copy;
  $('syncHelpStatus').textContent=enabled?v.label:'Saved locally';$('syncNow').hidden=!enabled||!v.retry;
  $('syncNow').textContent='Retry';$('syncLast').hidden=!s.lastSuccess;$('syncLast').textContent=s.lastSuccess?'Last synced: '+new Date(s.lastSuccess).toLocaleString():'';
  window.dispatchEvent(new Event('adventure-sync-status'));

@@ -89,9 +89,6 @@
 .jug-small {
   height: 90px;
 }
-.adventure-challenge button[aria-pressed=true]:not(.bonus-cell,.bonus-tool,.fit-tool,.fit-cell,.tile,.path-cell,.scale-box,.gear-dir-btn,.battery-pack,.switch-toggle)::after {
-  opacity: 1;
-}
 .circuit-frame {
   display: grid;
   grid-template-columns: 28px minmax(0,300px) 28px;

@@ -403,35 +403,50 @@ class UIStabilizationTests(unittest.TestCase):
         p.get_by_role('button', name='Undo', exact=True).tap()
         expect(p.locator('.crossing-trips')).to_have_text('Trips taken: 3')
 
-        # 3. 4x5 Pipe network endpoint row alignment, legend spacing, and responsive fit across iPhone & iPad
+        # 3. Pipe endpoint alignment follows the current puzzle definition, not the former 4x5 layout.
         for vw, vh in [(390, 844), (820, 1180), (1180, 820)]:
             p.set_viewport_size({'width': vw, 'height': vh})
             self.open_scene(45, 'syrup-pipes')
             pipe_metrics = p.evaluate(
                 """() => {
-                    const rowCenter = r => {
-                        const t = document.querySelector(`[data-pipe-tile="${r * 4}"]`).getBoundingClientRect();
+                    const puzzle = AdventureCatalog.visibleCampaigns.find(a => a.id === 45)
+                        .scenes.find(s => s.id === 'syrup-pipes').puzzle;
+                    const rowCenter = cell => {
+                        const t = document.querySelector(`[data-pipe-tile="${cell}"]`).getBoundingClientRect();
                         return t.top + t.height / 2;
                     };
                     const epCenter = sel => {
                         const r = document.querySelector(sel).getBoundingClientRect();
                         return r.top + r.height / 2;
                     };
+                    const endpointDistance = (id, kind) => {
+                        const net = puzzle.networks.find(n => n.id === id);
+                        return Math.abs(epCenter(`[data-pipe-endpoint="${kind}-${id}"]`) - rowCenter(net[kind].cell));
+                    };
+                    const corner = [...document.querySelectorAll('[data-pipe-tile]')].find(b => {
+                        const ports = puzzle.ports[Number(b.dataset.pipeTile)];
+                        return ports.length === 2 && (ports[0] + 2) % 4 !== ports[1];
+                    });
+                    const curve = corner.querySelector('svg path');
                     const legend = document.querySelector('.pipe-legend');
                     const lb = legend.getBoundingClientRect();
                     const nextEl = legend.nextElementSibling.getBoundingClientRect();
                     const legendItems = [...legend.querySelectorAll('.pipe-legend-item')].map(e => e.getBoundingClientRect());
                     return {
-                        dWater: Math.abs(epCenter('[data-pipe-endpoint="entry-water"]') - rowCenter(0)),
-                        dSyrup: Math.abs(epCenter('[data-pipe-endpoint="entry-syrup"]') - rowCenter(4)),
-                        dRain: Math.abs(epCenter('[data-pipe-endpoint="exit-water"]') - rowCenter(1)),
-                        dPancakes: Math.abs(epCenter('[data-pipe-endpoint="exit-syrup"]') - rowCenter(3)),
+                        dWater: endpointDistance('water', 'entry'),
+                        dSyrup: endpointDistance('syrup', 'entry'),
+                        dRain: endpointDistance('water', 'exit'),
+                        dPancakes: endpointDistance('syrup', 'exit'),
+                        cornerPaths: corner.querySelectorAll('svg path').length,
+                        cornerCurve: curve.getAttribute('d').includes('Q40 40'),
                         gapBelowLegend: nextEl.top - (lb.bottom - parseFloat(getComputedStyle(legend).paddingBottom)),
                         legendRows: new Set(legendItems.map(b => Math.round(b.y))).size,
                         overflow: document.documentElement.scrollWidth > innerWidth + 1
                     };
                 }"""
             )
+            self.assertEqual(pipe_metrics['cornerPaths'], 1)
+            self.assertTrue(pipe_metrics['cornerCurve'])
             self.assertLessEqual(pipe_metrics['dWater'], 4.0)
             self.assertLessEqual(pipe_metrics['dSyrup'], 4.0)
             self.assertLessEqual(pipe_metrics['dRain'], 4.0)

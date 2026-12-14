@@ -7,8 +7,8 @@
   <meta name="theme-color" content="#fffdf7">
   <meta name="description" content="Play games, solve puzzles, and practice Chinese characters at Tiny Game Pals.">
   <title>Tiny Game Pals | Games for Kids</title>
-  <link rel="stylesheet" href="./home.css?v=3">
-  <script src="./home.js?v=4" defer></script>
+  <link rel="stylesheet" href="./home.css?v=game-shelf">
+  <script src="./home.js?v=game-shelf" defer></script>
 </head>
 <body>
   <div class="page">
@@ -17,23 +17,14 @@
         <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         Tiny Game Pals
       </a>
-      <a class="nav-link" href="#games">All games</a>
+      <span class="shelf-decoration" aria-hidden="true">📚 🐈</span>
     </header>
 
     <main>
-      <section class="hero" aria-labelledby="hero-title">
-        <h1 id="hero-title">What will you play today?</h1>
-      </section>
-
       <section class="library" id="games" aria-labelledby="games-title">
         <div class="library-heading">
-          <h2 id="games-title">Game shelf</h2>
-          <div class="filters" role="group" aria-label="Filter activities" hidden>
-            <button type="button" data-category="all" aria-pressed="true">All</button>
-            <button type="button" data-category="social" aria-pressed="false">Social games</button>
-            <button type="button" data-category="solo" aria-pressed="false">Solo games</button>
-            <button type="button" data-category="learning" aria-pressed="false">Learning</button>
-          </div>
+          <h1 id="games-title" class="visually-hidden">Game shelf</h1>
+          <div class="filters" role="group" aria-label="Filter activities" hidden></div>
         </div>
         <p id="catalog-status" role="status" hidden></p>
         <div id="game-grid" class="game-grid"></div>
@@ -45,11 +36,11 @@
   <template id="game-card">
     <article class="game-card">
       <a>
-        <span class="card-art" aria-hidden="true"><span class="card-icon"></span></span>
+        <span class="card-art"><img alt="" width="512" height="512" decoding="async"><span class="card-icon" aria-hidden="true" hidden></span><span class="beta-badge" hidden>Beta</span></span>
         <span class="card-body">
-          <span class="card-title"></span>
+          <span class="card-heading"><span class="card-title"></span><span class="play-mark" aria-hidden="true">▶</span></span>
           <span class="card-description"></span>
-          <span class="card-tags"></span>
+          
         </span>
       </a>
     </article>

@@ -1,5 +1,11 @@
 {
   "title": "Doodle Chicken",
-  "description": "M1 playtest. Draw your chicken and race 19 rivals on Tropical Island.",
-  "emoji": "🐔"
+  "description": "Draw your own chickens, race against rivals through wild obstacle courses and collect fun rewards.",
+  "emoji": "🐔",
+  "tags": [
+    "solo"
+  ],
+  "version": "2026.12",
+  "status": "beta",
+  "coverImage": "cover.webp"
 }

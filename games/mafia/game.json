@@ -1,5 +1,11 @@
 {
   "title": "Mafia · The Night Host",
-  "description": "Close your eyes. A spoken host guides secret roles, Mafia attacks, Doctor saves, and morning reveals.",
-  "emoji": "🌙"
+  "description": "Discover secret roles, outsmart the Mafia and solve the mystery with friends.",
+  "emoji": "🌙",
+  "tags": [
+    "social"
+  ],
+  "version": "2026.12",
+  "status": "released",
+  "coverImage": "cover.webp"
 }

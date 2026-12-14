@@ -239,7 +239,7 @@
 /* Compact cloud status lives beside the unchanged profile switch; wrap only when needed. */
 .profile-strip { flex-wrap:nowrap; gap:8px; }
 .profile-strip #profileButton { flex:0 1 auto; min-width:0; }
-.profile-strip .sync-inline { flex:0 0 auto; }
+.profile-strip .sync-inline { flex:0 0 auto; margin-inline-start:auto; }
 @media(max-width:359px) {
   .profile-strip { flex-wrap:wrap; }
 }
@@ -247,7 +247,7 @@
 .sync-inline { position:relative; display:inline-flex; flex-direction:column; align-items:flex-end; max-width:100%; min-width:0; color:var(--muted); }
 .sync-row { display:flex; align-items:center; max-width:100%; }
 .profile-strip .sync-row button { display:inline-flex; align-items:center; justify-content:center; min-height:44px; border:0; padding:0; background:transparent; box-shadow:none; font-size:.85rem; font-weight:400; line-height:1.4; white-space:nowrap; color:var(--muted); }
-.profile-strip #syncRetry { gap:.25em; min-width:44px; }
+.profile-strip #syncRetry { gap:.25em; min-width:44px; justify-content:flex-end; }
 .profile-strip #syncRetry:disabled { opacity:1; cursor:default; }
 .profile-strip #syncRetry[data-tone="warning"] { color:#92700e; }
 .profile-strip #syncRetry[data-tone="error"] { color:#c43d3d; }

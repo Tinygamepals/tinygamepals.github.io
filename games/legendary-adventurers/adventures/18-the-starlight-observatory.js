@@ -18,6 +18,7 @@ const adventure={
      "fixed": true,
      "layout": "slots",
      "spaceLayout": "triangle",
+     "fixedPlacements": {"0":"1"},
      "activityVersion": "magic-triangle-v1|18:square",
      "paletteHeading": "Star numbers",
      "paletteLabel": "Choose a star number",
@@ -107,7 +108,7 @@ const adventure={
     "generator": {
      "fixed": true
     },
-    "stateVersion": 2
+    "stateVersion": 3
    },
    {
     "id": "circuit",

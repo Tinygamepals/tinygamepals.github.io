@@ -19,9 +19,13 @@ const adventure={
      "type": "reasoning",
      "roomID": "stone-bridge"
     },
+    "widgetCopy": {
+     "startLabel": "Start",
+     "endLabel": "Goal"
+    },
     "hints": [
-     "Make a chain where each meeting pair of stone numbers matches.",
-     "You may need to leave one stone unused to reach 4 with the most stones."
+     "Match the left number of each new stone to the right number of the previous stone.",
+     "Compare different routes to 4 before choosing the longest."
     ],
     "generator": {
      "fixed": true

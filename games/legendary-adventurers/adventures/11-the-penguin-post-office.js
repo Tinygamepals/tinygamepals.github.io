@@ -184,8 +184,8 @@ const adventure={
      "endLabel": "Café"
     },
     "hints": [
-     "Start with a 2 on the left and remember each ice block can be turned around.",
-     "Try building the longer 4-block route ending at 6 instead of taking the shorter two-block path."
+     "Start with a 2 on the left. The numbers on each block stay in their original order.",
+     "Compare the available blocks before choosing which path to follow to 6."
     ],
     "after": "The sled crosses the bridge and reaches the café with the last parcel just in time.",
     "generator": {

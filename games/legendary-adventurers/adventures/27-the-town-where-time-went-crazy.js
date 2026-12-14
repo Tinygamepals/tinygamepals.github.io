@@ -440,7 +440,7 @@ const adventure={
     },
     "stateVersion": 1,
     "hints": [
-     "Try a link that matches the number at the end of your chain.",
+     "Choose a link whose left number matches the end of your chain.",
      "A shorter route might leave useful links behind. Try another branch before heading to the bell."
     ]
    }

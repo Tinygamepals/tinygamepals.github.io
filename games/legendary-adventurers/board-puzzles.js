@@ -408,7 +408,7 @@ const records=[
     "title": "The Matching-Stone Bridge",
     "icon": "🪨",
     "mechanic": "domino_chain",
-    "instruction": "Build the longest possible bridge between the start and goal shown below. Stone ends must match; each stone can be used only once. Stones turn to fit.",
+    "instruction": "Build the longest possible bridge between the start and goal shown below. Stone ends must match; each stone can be used only once. Keep each piece facing the way it is shown.",
     "data": {
       "stones": [
         [
@@ -428,8 +428,8 @@ const records=[
           4
         ],
         [
-          4,
-          2
+          2,
+          4
         ]
       ],
       "start": 1,
@@ -706,7 +706,7 @@ const records=[
     "title": "The Broken Clock Chain",
     "icon": "🧩",
     "mechanic": "domino_chain",
-    "instruction": "Build the longest possible chain from the clock to the bell. Connect matching numbers. Each link can be used once and turned around.",
+    "instruction": "Build the longest possible chain from the clock to the bell. Connect matching numbers. Each link can be used once. Keep each piece facing the way it is shown.",
     "data": {
       "stones": [
         [
@@ -719,23 +719,15 @@ const records=[
         ],
         [
           3,
-          4
-        ],
-        [
-          4,
-          2
-        ],
-        [
-          2,
           5
         ],
         [
           5,
-          1
+          4
         ],
         [
-          3,
-          5
+          2,
+          4
         ]
       ],
       "start": 1,
@@ -1398,7 +1390,7 @@ const records=[
     "title": "The Broken Ice Bridge",
     "icon": "🧊",
     "mechanic": "domino_chain",
-    "instruction": "Build the longest possible ice bridge from Start to Café. Connect matching numbers. Each ice block can be used once and turned around.",
+    "instruction": "Build the longest possible ice bridge from Start to Café. Connect matching numbers. Each ice block can be used once. Keep each piece facing the way it is shown.",
     "data": {
       "stones": [
         [
@@ -1411,19 +1403,11 @@ const records=[
         ],
         [
           1,
-          5
-        ],
-        [
-          5,
           6
         ],
         [
           2,
           4
-        ],
-        [
-          4,
-          6
         ]
       ],
       "start": 2,

@@ -25,6 +25,11 @@
  * Fold/unfold uses two perpendicular folds; board sizes and punch counts by tier are authoritative in [`board-registry.js`](board-registry.js). Preserve compact sheets and validate exact reflected hole sets.
  * Fold/unfold uses Oops! Too Much Snow! — Snowflakes for Breakfast as its canonical shared `board-ui.js` template: folded top-left quarter above the full sheet, equal square scale, visible fold guides, tap-to-toggle holes, Undo/Reset and explicit Check. The difficulty contract lives in `board-registry.js`.
  *
+ * Domino chain (domino_chain)
+ * Canonical UI: The Town Where Time Went Crazy — The Broken Clock Chain (board-ui.js).
+ * Explorer 4 pieces, Adventurer 5, Expert 6, Legendary 6. Only Legendary allows rotation; derive this from the owning adventure rating, not a puzzle override. The longest legal chain must leave at least one piece unused. No fixed solution length or uniqueness requirement; accept all equally long legal routes.
+ * Display start and goal, the placed chain, and a stable palette with used pieces disabled. Select then connect; hide the Turn selected link button entirely in fixed-orientation tiers. Legendary permits explicit turning before connection. Match adjoining numbers, never reuse a piece, and keep the goal fixed. Undo/Reset and explicit Check remain available. Preserve existing earned credit and stable IDs.
+ *
  * Partition
  * Partition uses The Window That Went Bananas — The Great Garden Mix-Up as the canonical template (`board-ui.js`): one shape reference, visible markers, colored section tools, tap-to-paint/erase, Undo/Reset and explicit Check. Section count and shape size are data-driven; see the tier contract in `board-registry.js`.
  */
@@ -37,6 +42,10 @@ function bounded(p,tier){
  const d=p.data,m=p.mechanic;
  if(!d||JSON.stringify(d).length>12000)return false;
  const grid=d.grid||d.board||d.heights||d.footprint;
+ if(m==='domino_chain'){
+  const count=({Explorer:4,Adventurer:5,Expert:6,Legendary:6})[tier];
+  if(!Array.isArray(d.stones)||d.stones.length!==count||!Number.isSafeInteger(d.start)||!Number.isSafeInteger(d.end)||d.start===d.end||!d.stones.every(s=>Array.isArray(s)&&s.length===2&&s.every(Number.isSafeInteger)))return false;
+ }
  if(m==='clock'){
   const parts=typeof d.start==='string'&&d.start.match(/^(0?[1-9]|1[0-2]):([0-5][0-9])$/);
   if(!parts||Number(parts[2])%5||!Number.isInteger(d.minutes)||d.minutes%5||Math.abs(d.minutes)>=720||typeof d.mirrored!=='boolean')return false;
@@ -115,7 +124,7 @@ function bounded(p,tier){
   const [size,count]=({Explorer:[4,1],Adventurer:[4,2],Expert:[6,2],Legendary:[6,3]})[tier]||[];
   if(d.size!==size||!Array.isArray(d.holes)||d.holes.length!==count||!d.holes.every(c=>Array.isArray(c)&&c.length===2&&c.every(n=>Number.isInteger(n)&&n>=0&&n<size/2))||new Set(d.holes.map(c=>c.join(','))).size!==count)return false;
  }
- if(m==='ordering'&&d.characters.length!==4||m==='reverse_swaps'&&d.final.length!==4||m==='constraint_assignment'&&(d.creatures.length!==4||d.gates.length!==4)||m==='graph_coloring'&&(d.nodes.length>6||d.colors.length>4)||m==='domino_chain'&&d.stones.length>7||m==='latin_grid'&&d.symbols.length!==4||m==='subset_sum'&&d.values.length>12)return false;
+ if(m==='ordering'&&d.characters.length!==4||m==='reverse_swaps'&&d.final.length!==4||m==='constraint_assignment'&&(d.creatures.length!==4||d.gates.length!==4)||m==='graph_coloring'&&(d.nodes.length>6||d.colors.length>4)||m==='latin_grid'&&d.symbols.length!==4||m==='subset_sum'&&d.values.length>12)return false;
  return true;
 }
 function create(records,owners=new Map()){
@@ -131,10 +140,12 @@ function create(records,owners=new Map()){
   try{
    if(!p.title||(tier!==undefined&&!TIERS.has(tier))||!p.icon||!p.mechanic||!p.instruction)throw Error('Missing required puzzle metadata.');
    if(!(tier===undefined?[...TIERS].some(t=>bounded(p,t)):bounded(p,tier)))throw Error('Instance exceeds validated bounds or has an invalid schema.');
+   // Solvers use the derived tier, including directional domino matching.
+   if(tier!==undefined)Object.defineProperty(p,'tier',{value:tier,enumerable:true,writable:false});
    const proof=E.solve(p);
+   if(p.mechanic==='domino_chain'&&(proof.optimum<1||proof.optimum>=p.data.stones.length))throw Error('Domino optimum must leave at least one unused piece.');
    if(!proof.examples.length||!proof.examples.every(s=>E.validate(p,s)))throw Error('No validated solution.');
    if(UNIQUE_MECHANICS.has(p.mechanic)&&proof.examples.length!==1)throw Error('Deduction instance is ambiguous.');
-   if(tier!==undefined)Object.defineProperty(p,'tier',{value:tier,enumerable:true,writable:false});
    p.enabled=true;
    p.validation={status:'validated',solutions:proof.examples.length,optimum:proof.optimum};
   }catch(error){

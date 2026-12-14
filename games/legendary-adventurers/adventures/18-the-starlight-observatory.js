@@ -20,11 +20,8 @@ const adventure={
      "spaceLayout": "triangle",
      "fixedPlacements": {"0":"1","2":"5"},
      "activityVersion": "magic-triangle-v1|18:square",
-     "paletteHeading": "Star numbers",
-     "paletteLabel": "Choose a star number",
-     "placementTarget": "a circle on the triangle",
      "spacesHeading": "Constellation circles",
-     "prompt": "Put each number 1–6 once on the triangle so each of the three sides adds up to 10.",
+     "prompt": "Enter each number 1–6 once in the triangle so each of the three sides adds up to 10.",
      "pieces": [
       {
        "id": "1",

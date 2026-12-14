@@ -1921,3 +1921,9 @@
 @container puzzle (max-width: 350px) { .mirror-pair { grid-template-columns: 1fr; } }
 
 .fraction-equation{display:flex;align-items:center;justify-content:center;gap:3px;flex-wrap:nowrap;font-size:1.1em;font-weight:700}.fraction-equation .fraction-slot{padding:4px;min-width:30px;width:36px;height:44px}.fixed-fraction{display:inline-flex;flex-direction:column;align-items:stretch;text-align:center;line-height:1.15;min-width:22px}.fixed-fraction span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px 2px}.fixed-fraction span:last-child{padding:2px 3px 0}
+
+/* Magic number inputs: editable white fields, clearly distinct read-only clues. */
+.adventure-screen .adventure-challenge .magic-triangle input.magic-triangle-input {
+ position:absolute; transform:translate(-50%,-50%); width:54px; height:54px; min-width:44px; min-height:44px; padding:0; border-radius:50%; text-align:center; font-size:calc(1.2 * var(--game-rem, 1rem)); font-weight:800; background:#fff; color:var(--ink); border:2px solid #547e77;
+}
+.adventure-screen .adventure-challenge .magic-triangle input[readonly] {background:#e2eee8;border-color:#86a99b;color:var(--ink);font-weight:850;opacity:1;}

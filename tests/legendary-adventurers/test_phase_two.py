@@ -15,6 +15,21 @@ class PhaseTwoUI(unittest.TestCase):
     def check(self):self.page.get_by_role('button',name='Check answer',exact=True).click()
     def plan(self,name):
         for action in mobile.PLANS[name]:self.page.locator('[data-action="'+action+'"]').click()
+    def test_fixed_domino_chains_hide_turn_control(self):
+        p=self.page
+        for aid,sid,room,count in [(11,'welcome','ice-bridge-chain',4),(34,'stone-bridge','stone-bridge',5),(27,'clock-password','clock-chain',5)]:
+            self.open_scene(aid,sid)
+            expect(p.locator('[data-action="turn-link"]')).to_have_count(0)
+            expect(p.locator('.domino-palette button')).to_have_count(count)
+            p.locator('[data-action="stone-0"]').click()
+            expect(p.locator('[data-action="turn-link"]')).to_have_count(0)
+            p.locator('[data-action="connect-link"]').click()
+            expect(p.locator('[data-action="stone-0"]')).to_be_disabled()
+            p.locator('[data-ui-action="undo"]').click()
+            expect(p.locator('[data-action="stone-0"]')).to_be_enabled()
+            self.plan(room)
+            self.check()
+            expect(p.locator('#next')).to_be_visible()
     def test_replacement_boards_relay_and_saved_attempts(self):
         p=self.page
         for aid,sid,room in [(27,'clock-password','clock-chain'),(38,'dragon-hiding-clues','pipkin-hideout'),(46,'homework-investigation','homework-traffic')]:

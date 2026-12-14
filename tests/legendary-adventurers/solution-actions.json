@@ -243,13 +243,9 @@
     "connect-link",
     "stone-1",
     "connect-link",
-    "stone-6",
-    "connect-link",
-    "stone-4",
-    "turn-link",
+    "stone-2",
     "connect-link",
     "stone-3",
-    "turn-link",
     "connect-link"
   ],
   "pipkin-hideout": [
@@ -439,8 +435,6 @@
     "stone-1",
     "connect-link",
     "stone-2",
-    "connect-link",
-    "stone-3",
     "connect-link"
   ],
   "carnival-mirror": [

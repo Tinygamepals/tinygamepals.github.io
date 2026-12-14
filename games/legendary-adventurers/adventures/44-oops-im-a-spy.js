@@ -7,7 +7,7 @@ const adventure={
   "subtitle": "Can your ears solve the school’s biggest mystery?",
   "icon": "🕵️",
   "color": "#2e6b7e",
-  "rating": "Adventurer",
+  "rating": "Explorer",
   "guide": "Agent Hoot",
   "ending": "Agent Hoot gives you a shiny SUPER SPY badge and blows the golden whistle. SQUEAK! Agent Duck runs over holding a rubber duck. “Oh! I thought that was my toy.”\n\nAgent Hoot tries to look very serious, but his sunglasses fall into his soup. SUPER SPY MISSION COMPLETE!",
   "scenes": [

@@ -149,10 +149,10 @@ test('ID 27 Time Town — all 6 chapters validate uniquely across seeds and mode
   }
   assert.equal(seenSets.size,5,'all 5 parade-prop memory variants should be reachable');
 
-  // Ch 6: reversible clock links; every longest route is accepted.
+  // Ch 6: fixed-direction clock links; every longest route is accepted.
   const chain=BP.find(x=>x.id==='clock-chain');
-  assert.equal(B.solve(chain).optimum,5);
-  assert.equal(B.solve(chain).examples.length,2);
+  assert.equal(B.solve(chain).optimum,4);
+  assert.equal(B.solve(chain).examples.length,1);
   for(const solution of B.solve(chain).examples)assert(B.validate(chain,solution));
 
  }

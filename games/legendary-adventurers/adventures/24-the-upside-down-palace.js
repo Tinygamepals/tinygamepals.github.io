@@ -37,7 +37,6 @@ const adventure={
       "kind": "math",
       "candy": false,
       "namespace": "24:sky-castle",
-      "tier": "Adventurer",
       "guide": "Coral the octopus"
      }
     }
@@ -102,7 +101,6 @@ const adventure={
       "kind": "math",
       "candy": false,
       "namespace": "24:portrait-traces",
-      "tier": "Adventurer",
       "guide": "Coral the octopus"
      }
     }
@@ -130,7 +128,6 @@ const adventure={
       "kind": "math",
       "candy": false,
       "namespace": "24:star-chart",
-      "tier": "Adventurer",
       "guide": "Coral the octopus"
      }
     }
@@ -169,7 +166,6 @@ const adventure={
       "kind": "math",
       "candy": false,
       "namespace": "24:temple-blocks",
-      "tier": "Adventurer",
       "guide": "Coral the octopus"
      }
     }
@@ -225,7 +221,6 @@ const adventure={
       "kind": "math",
       "candy": false,
       "namespace": "24:palace-safety-order",
-      "tier": "Adventurer",
       "guide": "Coral the octopus"
      }
     }

@@ -13,3 +13,9 @@ test('clock contract supports all tiers, mirror, before/after, and twelve-hour w
   const p=R.create([raw],tier)[0];assert(p.enabled,p.validation.reason);assert.deepEqual(E.solve(p).examples,[{answer}]);assert(E.validate(p,{answer}));assert(!E.validate(p,{answer:'0:00'}));assert(!R.create([{...raw,data:{...raw.data,mirrored:!mirrored}}],tier)[0].enabled);
  }
 });
+
+test('adventure rating is the only authored difficulty field across all active adventure content',()=>{
+ function visit(value,path){if(!value||typeof value!=='object')return;for(const [key,child] of Object.entries(value)){assert(!['tier','difficulty','rating'].includes(key),path+'.'+key+' must derive from adventure rating');visit(child,path+'.'+key);}}
+ for(const adventure of C.campaigns){const {rating,...content}=adventure;assert(rating);visit(content,'adventure '+adventure.id);}
+ for(const room of raw)visit(room,'room '+room.id);
+});

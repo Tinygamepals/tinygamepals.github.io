@@ -111,11 +111,11 @@ test('ID 27 Time Town — all 6 chapters validate uniquely across seeds and mode
   assert.equal(ch2.p.roomID,'clock-portal');
   const clockDef=BP.find(x=>x.id==='clock-portal');
   const clockSol=B.solve(clockDef).examples[0];
-  assert.equal(clockSol.elapsed,90);
+  assert.equal(clockSol.answer,'8:30');
   assert(B.validate(clockDef,clockSol));
-  assert(!B.validate(clockDef,{elapsed:30}));
-  assert(!B.validate(clockDef,{elapsed:120}));
-  assert(ch2.s.instruction.includes('7:00')&&ch2.s.instruction.includes('90 minutes'));
+  assert(!B.validate(clockDef,{answer:'7:30'}));
+  assert(!B.validate(clockDef,{answer:'9:00'}));
+  assert(ch2.s.instruction.includes('1 hour and 30 minutes')&&!ch2.s.instruction.includes('7:00'));
   assert(ch2.s.hints.length>=2);
 
   // Ch 3: carnival-parade (6-animal circular assignment, unique with Cat fixed)

@@ -12,7 +12,7 @@ class DeductionUI(unittest.TestCase):
     open_checkpoint=mobile.BonusMobileTests.open_checkpoint
     def check(self):self.page.get_by_role('button',name='Check answer',exact=True).tap()
     def test_exact_position_and_both_placement_geometries(self):
-        p=self.page;self.open_scene(18,'code');self.assertNotIn('wrong spot',p.locator('#puzzleControls').inner_text());p.locator('#answer').fill('283');self.check();expect(p.locator('#next')).not_to_be_visible();p.locator('#answer').fill('583');self.check();expect(p.locator('#next')).to_be_visible()
+        p=self.page;data=self.open_scene(18,'code');self.assertNotIn('wrong spot',p.locator('#puzzleControls').inner_text());self.assertEqual(len(data['clues']),3);code=data['answer'];p.locator('#answer').fill(code[1:]+code[:1]);self.check();expect(p.locator('#next')).not_to_be_visible();p.locator('#answer').fill(code);self.check();expect(p.locator('#next')).to_be_visible()
         for ident,scene,order in [(38,'dragon-bedrooms',['pipkin','ember','dot','noodle','flick']),(27,'carnival-parade',['cat','owl','frog','fox','rabbit','bat'])]:
             self.open_scene(ident,scene)
             for i,piece in enumerate(order):

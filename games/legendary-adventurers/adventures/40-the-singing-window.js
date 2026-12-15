@@ -31,12 +31,12 @@ const adventure={
    {
     "id": "rune-security-followup-1",
     "title": "The Gardener's Secret Message",
-    "story": "The gardener left a picture code for the emergency control room. Two small keys explain the symbols. ‘If anything goes bananas,’ says a scribble on the note, ‘check the fruit controls.’",
+    "story": "Oliver finds the emergency control room locked. Above the lock hangs a board covered with the gardener's mysterious posters and notes.",
     "after": "The door opens. A cat-shaped shadow vanishes behind the glass. A broken control picture lies on the floor. ‘Someone has been pressing buttons,’ says Oliver.",
     "puzzle": {
      "type": "escape-cipher",
      "fixed": true,
-     "prompt": "Use the picture key to find each letter, then the letter key to find its digit. Enter the four digits in card-number order.",
+     "prompt": "Can you work out the secret code?",
      "pictureKey": [
       {
        "id": "sun",

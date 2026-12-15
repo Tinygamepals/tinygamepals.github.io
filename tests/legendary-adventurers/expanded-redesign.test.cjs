@@ -178,7 +178,8 @@ test('ID 39 Lighthouse: unique right-edge reflection and LENSES coordinate decod
 
   const chart = room('lighthouse-storage-chart');
   const sol = B.solve(chart).examples[0];
-  assert.deepEqual(sol.taps, [5, 6, 10, 11, 15, 14]);
+  assert.deepEqual(sol.taps, [14, 15, 11, 10, 6, 5]);
+  assert(!B.validate(chart,{taps:[5,6,10,11,15,14]}));
   const letters = sol.taps.map(i => chart.data.grid[Math.floor(i / 4)][i % 4]).join('');
   assert.equal(letters, 'LENSES');
   assert(B.validate(chart, sol));

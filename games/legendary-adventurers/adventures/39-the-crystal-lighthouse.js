@@ -47,7 +47,7 @@ const adventure={
    {
     "id": "lighthouse-storage-chart",
     "title": "The Missing Lens Cabinet",
-    "story": "The keeper remembers a route through the storage chart but not the letters it spells. Pickles follows the instructions to discover what is hidden behind the next cabinet door.",
+    "story": "The keeper left a secret route to the missing lenses, but the message is backward!",
     "after": "The clue leads Pickles to a cabinet with two transparent lenses. The supply ship’s horn sounds through the fog. There is just enough time to align them.",
     "puzzle": {
      "type": "reasoning",
@@ -55,7 +55,7 @@ const adventure={
     },
     "hints": [
      "B is a column, and row 1 is at the top. Move from B1 without tapping B1 itself.",
-     "After tapping a square’s letter, keep your place on the chart before following the next arrow."
+     "Find the whole route first. Then tap the visited squares from last to first."
     ],
     "generator": {
      "fixed": true

@@ -17,6 +17,7 @@ const adventure={
     "after": "CLICK! Inside are a golden compass, three bottles of water and an ancient map with a red X at a cave.\n\nA monkey swoops down, snatches the compass and disappears into the jungle. “My shiny banana!”",
     "puzzle": {
      "type": "code",
+     "numberFamily": true,
      "prompt": "Find the three-digit treasure chest code.",
      "answer": "663",
      "factClues": [
@@ -31,10 +32,12 @@ const adventure={
      ]
     },
     "generator": {
+     "randomNumberCode": "island",
      "fixed": true,
      "variants": [
       {
        "type": "code",
+     "numberFamily": true,
        "prompt": "Find the three-digit treasure chest code.",
        "answer": "241",
        "factClues": [
@@ -50,6 +53,7 @@ const adventure={
       },
       {
        "type": "code",
+     "numberFamily": true,
        "prompt": "Find the three-digit treasure chest code.",
        "answer": "452",
        "factClues": [
@@ -65,6 +69,7 @@ const adventure={
       },
       {
        "type": "code",
+     "numberFamily": true,
        "prompt": "Find the three-digit treasure chest code.",
        "answer": "874",
        "factClues": [

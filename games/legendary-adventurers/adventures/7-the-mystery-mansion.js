@@ -150,6 +150,7 @@ const adventure={
     "after": "The shelf slides open: secret room 1 of 3. Inside is a silver-star glove caught on a hidden latch. Whiskers puts it in the evidence bag.",
     "puzzle": {
      "type": "code",
+     "cipherFamily": true,
      "prompt": "What is the secret code?",
      "activityHints": [
       "What song starts with A and ends with Z?",
@@ -193,6 +194,7 @@ const adventure={
      "variants": [
       {
        "type": "code",
+     "cipherFamily": true,
        "prompt": "What is the secret code?",
        "activityHints": [
         "What song starts with A and ends with Z?",
@@ -233,6 +235,7 @@ const adventure={
       },
       {
        "type": "code",
+     "cipherFamily": true,
        "prompt": "What is the secret code?",
        "activityHints": [
         "What song starts with A and ends with Z?",
@@ -273,6 +276,7 @@ const adventure={
       },
       {
        "type": "code",
+     "cipherFamily": true,
        "prompt": "What is the secret code?",
        "activityHints": [
         "What song starts with A and ends with Z?",

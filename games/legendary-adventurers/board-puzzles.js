@@ -947,18 +947,16 @@ const records=[
     "mechanic": "coordinate_decode",
     "instruction": "Start at B1, but don't tap it. Follow the arrows below, moving one square at a time. Tap each square you land on, in order.",
     "data": {
-      "columns": "ABCD",
+      "columns": "ABC",
       "rows": [
         1,
         2,
-        3,
-        4
+        3
       ],
       "grid": [
-        "SNOW",
-        "RHEF",
-        "CATP",
-        "IULM"
+        "SNO",
+        "RHE",
+        "CAT"
       ],
       "start": [
         1,
@@ -1138,7 +1136,7 @@ const records=[
     "title": "The Missing Lens Cabinet",
     "icon": "🗂️",
     "mechanic": "coordinate_decode",
-    "instruction": "Start at B1. Follow each arrow one square at a time and record the letter of every square you enter. Tap all six squares along this route, in order.",
+    "instruction": "Start at B1 and follow the arrows. Tap the squares you land on in reverse order. Do not tap the starting square.",
     "data": {
       "columns": "ABCD",
       "rows": [
@@ -1149,10 +1147,11 @@ const records=[
       ],
       "grid": [
         "ABCD",
-        "XLEY",
-        "ZQNS",
-        "FGSE"
+        "XSEY",
+        "ZQSN",
+        "FGLE"
       ],
+      "reverseOrder": true,
       "start": [
         1,
         0

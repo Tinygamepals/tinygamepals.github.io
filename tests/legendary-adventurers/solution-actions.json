@@ -277,9 +277,9 @@
     "node-4"
   ],
   "frozen-postal-map": [
-    "cell-5",
-    "cell-9",
-    "cell-10"
+    "cell-4",
+    "cell-7",
+    "cell-8"
   ],
   "bridge-support": [
     "cell-1",
@@ -354,12 +354,12 @@
     "cell-8"
   ],
   "lighthouse-storage-chart": [
-    "cell-5",
-    "cell-6",
-    "cell-10",
-    "cell-11",
+    "cell-14",
     "cell-15",
-    "cell-14"
+    "cell-11",
+    "cell-10",
+    "cell-6",
+    "cell-5"
   ],
   "dream-character-seats": [
     "seat-tool-Fox",

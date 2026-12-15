@@ -439,6 +439,7 @@ const adventure={
         ]
       },
       "generator": {
+        "randomPositionCode": true,
         "fixed": true,
         "variants": [
           {

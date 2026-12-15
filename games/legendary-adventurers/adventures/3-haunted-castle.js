@@ -17,6 +17,7 @@ const adventure={
     "after": "The library opens. The Bronze Key floats into your hand! A staircase appears, then disappears beneath your feet. You tumble gently into a secret underground room.",
     "puzzle": {
      "type": "code",
+     "cipherFamily": true,
      "fixed": true,
      "prompt": "Work out the order of the four symbols. Then use their numbers to enter the four-digit library password.",
      "answer": "3972",
@@ -36,6 +37,7 @@ const adventure={
      "variants": [
       {
        "type": "code",
+     "cipherFamily": true,
        "fixed": true,
        "prompt": "Work out the order of the four symbols. Then use their numbers to enter the four-digit library password.",
        "answer": "4816",
@@ -52,6 +54,7 @@ const adventure={
       },
       {
        "type": "code",
+     "cipherFamily": true,
        "fixed": true,
        "prompt": "Work out the order of the four symbols. Then use their numbers to enter the four-digit library password.",
        "answer": "2593",
@@ -68,6 +71,7 @@ const adventure={
       },
       {
        "type": "code",
+     "cipherFamily": true,
        "fixed": true,
        "prompt": "Work out the order of the four symbols. Then use their numbers to enter the four-digit library password.",
        "answer": "6184",
@@ -84,6 +88,7 @@ const adventure={
       },
       {
        "type": "code",
+     "cipherFamily": true,
        "fixed": true,
        "prompt": "Work out the order of the four symbols. Then use their numbers to enter the four-digit library password.",
        "answer": "7325",

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 140" role="img" aria-label="A green mailbox filled with letters, with its red flag raised">
+<rect x="110" y="89" width="16" height="48" rx="3" fill="#9d7951"/>
+<path d="M39 91 V48 Q39 17 79 17 H161 Q195 17 195 48 V91 Z" fill="#709d91" stroke="#426b60" stroke-width="3"/>
+<path d="M39 91 V48 Q39 17 79 17 Q112 17 112 48 V91 Z" fill="#365d54"/>
+<g transform="translate(45 49) rotate(-18)"><rect width="55" height="34" rx="3" fill="#fff4d7" stroke="#bdab88" stroke-width="2"/><path d="M0 0 L27 20 L55 0" fill="none" stroke="#bdab88" stroke-width="2"/></g>
+<g transform="translate(64 41) rotate(10)"><rect width="55" height="34" rx="3" fill="#fff4d7" stroke="#bdab88" stroke-width="2"/><path d="M0 0 L27 20 L55 0" fill="none" stroke="#bdab88" stroke-width="2"/></g>
+<g transform="translate(83 33) rotate(-7)"><rect width="55" height="34" rx="3" fill="#fff4d7" stroke="#bdab88" stroke-width="2"/><path d="M0 0 L27 20 L55 0" fill="none" stroke="#bdab88" stroke-width="2"/></g>
+<path d="M179 63 V9 H216 V31 H185" fill="#e77c68" stroke="#b34f43" stroke-width="3" stroke-linejoin="round"/>
+</svg>

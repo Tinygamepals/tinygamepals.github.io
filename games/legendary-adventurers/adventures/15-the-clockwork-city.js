@@ -198,19 +198,21 @@ const adventure={
    {
     "id": "festival",
     "title": "The Great Forward Button",
-    "story": "Three city machines are still running backward. Cogsworth finds two switches that control their lights. Turn on all three lights to fix the city!",
+    "story": "Four city machines have indicator lights. Cogsworth finds three switches that control them. Turn on all four lights to fix the city!",
     "puzzle": {
      "type": "linked-switches",
      "fixed": true,
      "requireCheck": true,
      "lightsLabel": "City machine indicator lights",
-     "prompt": "Use the switches to turn on all three lights.",
+     "prompt": "Use the switches to turn on all four lights.",
      "initial": [
       false,
       true,
-      false
+      false,
+      true
      ],
      "target": [
+      true,
       true,
       true,
       true
@@ -229,20 +231,26 @@ const adventure={
         1,
         2
        ]
+      },
+      {
+       "id": "C",
+       "affects": [
+        3
+       ]
       }
      ],
-     "closedText": "All three lights must be on.",
-     "openText": "All three city machine lights glow!",
+     "closedText": "All four lights must be on.",
+     "openText": "All four city machine lights glow!",
      "activityHints": [
-      "Switch A flips lights 1 and 2.",
-      "Switch B flips lights 2 and 3. What happens if you use both?"
+      "Light 4 is already on. Which switch controls it?",
+      "Switches A and B both flip light 2. What happens if you use both?"
      ]
     },
     "hints": [
-     "Switch A flips lights 1 and 2.",
-     "Switch B flips lights 2 and 3. What happens if you use both?"
+     "Light 4 is already on. Which switch controls it?",
+     "Switches A and B both flip light 2. What happens if you use both?"
     ],
-    "after": "All three lights glow. Cogsworth presses the Great Forward Button. The city shudders, stops, then starts moving normally!",
+    "after": "All four lights glow. Cogsworth presses the Great Forward Button. The city shudders, stops, then starts moving normally!",
     "generator": {
      "fixed": true
     }

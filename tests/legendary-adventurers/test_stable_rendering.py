@@ -104,7 +104,11 @@ class StableRenderingUI(unittest.TestCase):
             p.set_viewport_size({'width':width,'height':height})
             for aid,sid in [(7,'pedestal'),(39,'crystal-reactor-followup-2')]:
                 self.open_scene(aid,sid);mobile.settle_layout(p)
-                scale=p.evaluate('()=>[document.querySelector(".image-piece svg").getScreenCTM().a,document.querySelector(".assembly-art").getScreenCTM().a]')
+                # Overlay sheets use direct per-sheet controls, not selectable image-piece buttons.
+                source=p.locator('.image-piece svg, .overlay-piece svg').first
+                expect(source).to_be_visible()
+                expect(p.locator('.assembly-art')).to_be_visible()
+                scale=p.evaluate('()=>[document.querySelector(".image-piece svg, .overlay-piece svg").getScreenCTM().a,document.querySelector(".assembly-art").getScreenCTM().a]')
                 self.assertAlmostEqual(*scale,delta=.02)
                 self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
             self.open_scene(42,'kingdom-split-followup-2');mobile.settle_layout(p)

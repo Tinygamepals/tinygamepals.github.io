@@ -5,7 +5,7 @@
  *
  * Gear rotation
  * Gear rotation difficulty: every gear has 4–9 integer teeth, enforced by `GearActivities.definition` for all tiers and variants. Explorer uses two gears at 1:1; Adventurer two at 1:2 or 2:1; Expert two at more demanding reduced ratios such as 2:3 or 3:4 (or their inverses); Legendary three gears. Require whole-number turns and direction reasoning. The shared gear UI has one canonical template regardless of gear count.
- * Gear rotation uses The City That Ran Backward — The Gear That Goes the Wrong Way as its sole canonical template (`gear-ui.js`). Two and three gears use the same proportional meshed diagram, upright hub labels, turn input, direction controls and explicit Check. Mesh all adjacent gears at their pitch circles using symmetric tapered teeth and a tooth-to-valley phase that accounts for odd/even tooth counts. Maintain visible clearance throughout rotation for all 4–9 tooth combinations; use the shared outline and geometry. Tooth counting and preview are optional configuration, not separate templates; inverse questions retain their existing no-preview behavior. Difficulty specified above.
+ * Gear rotation uses The City That Ran Backward — The Gear That Goes the Wrong Way as its sole canonical template (`gear-ui.js`). Two and three gears use the same proportional meshed diagram, upright hub labels, turn input, direction controls and explicit Check. Mesh all adjacent gears at their pitch circles using symmetric tapered teeth and a tooth-to-valley phase that accounts for odd/even tooth counts. Maintain visible clearance throughout rotation for all 4–9 tooth combinations; use the shared outline and geometry. Tooth counting is optional configuration; every gear train has the same one-turn preview and reset controls, including inverse questions. Inverse preview always turns the driver clockwise independently of the correct answer. Difficulty specified above.
  * Gear previews rotate continuously with countable teeth, matching pitch, moving reference marks and accumulated angles. Preview reset preserves answer fields; previews never calculate or fill answers and cancel on scene exit.
  */
 (function(root){
@@ -22,7 +22,7 @@ function definition(p){
  if(!Number.isInteger(p.driverIndex)||p.driverIndex<0||p.driverIndex>=p.gears.length)throw Error('Invalid driver gear');
  if(!Number.isInteger(p.targetIndex)||p.targetIndex<0||p.targetIndex>=p.gears.length||p.targetIndex===p.driverIndex)throw Error('Invalid target gear');
  if(p.questionMode==='inverse'){
-  if(p.preview||p.countTeeth)throw Error('Inverse gear mode cannot enable preview or tooth inputs');
+  if(p.countTeeth)throw Error('Inverse gear mode cannot enable tooth inputs');
   if(!Number.isInteger(p.targetTurns)||p.targetTurns<1||!['clockwise','counterclockwise'].includes(p.targetDirection))throw Error('Invalid target motion');
   const teethMoved=p.targetTurns*p.gears[p.targetIndex].teeth;
   if(teethMoved%p.gears[p.driverIndex].teeth!==0)throw Error('Gear ratio must yield an integer driver turn count');
@@ -82,9 +82,9 @@ function toothOutline(teeth,root,outer){
  return pts;
 }
 
-function geometry(p,moduleSize=7){
+function geometry(p,moduleSize=7,previewDirection){
  definition(p);
- const list=[],gap=0,driverDir=p.questionMode==='inverse'?expected(p).direction:p.driverDirection;
+ const list=[],gap=0,driverDir=previewDirection||(p.questionMode==='inverse'?expected(p).direction:p.driverDirection);
  let x=0;
  for(let i=0;i<p.gears.length;i++){
   const g=p.gears[i],pr=g.teeth*moduleSize/2,or=pr+moduleSize*0.55,rr=pr-moduleSize*0.65;

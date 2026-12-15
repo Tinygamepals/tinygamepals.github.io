@@ -114,26 +114,28 @@ class Batch3MergersUI(unittest.TestCase):
         self.assert_no_overflow()
         p.locator('#next').tap()
 
-        # Ch 5: The Costume Basket (backward 5 parade props memory + privacy on Read Aloud)
-        expect(p.locator('#sceneTitle')).to_have_text('The Costume Basket')
+        # Ch 5: Shoe Direction Lock: sequential entry, repeated directions, no keyboard.
+        expect(p.locator('#sceneTitle')).to_have_text('Shoe Direction Lock')
         p.set_viewport_size({'width': 375, 'height': 812})
-        items = p.evaluate('AdventureProgress.resolved().items')
-        self.assertEqual(len(items), 4)
-        p.get_by_role('button', name='Hide and recall', exact=True).tap()
-        expect(p.locator('.card-answer')).to_contain_text('reverse order')
-        p.locator('#readAloud').tap()
-        spoken = p.evaluate('window.lastSpoken || ""')
-        for word in items:
-            self.assertNotIn(word, spoken)
-        p.locator('#readAloud').tap()
-        for word in items:
-            p.locator(f'button[data-card-value="{word}"]').tap()
-        p.get_by_role('button', name='Check answer', exact=True).tap()
+        shoes = p.evaluate('AdventureProgress.resolved().shoes')
+        answer = [s['direction'] for s in sorted(shoes, key=lambda s: s['size'])]
+        expect(p.locator('.escape-shoe-card')).to_have_count(len(shoes))
+        expect(p.locator('.shoe-lock-slot')).to_have_count(len(shoes))
+        expect(p.locator('#puzzleControls input')).to_have_count(0)
+        check = p.get_by_role('button', name='Check answer', exact=True)
+        expect(check).to_be_disabled()
+        for direction in answer:
+            p.get_by_role('button', name='↓ Down' if direction == 'up' else '↑ Up', exact=True).tap()
+        check.tap()
         expect(p.locator('#next')).not_to_be_visible()
-        p.get_by_role('button', name='Reset puzzle', exact=True).tap()
-        for word in reversed(items):
-            p.locator(f'button[data-card-value="{word}"]').tap()
-        p.get_by_role('button', name='Check answer', exact=True).tap()
+        p.get_by_role('button', name='Clear code', exact=True).tap()
+        expect(check).to_be_disabled()
+        for direction in answer:
+            p.get_by_role('button', name='↑ Up' if direction == 'up' else '↓ Down', exact=True).tap()
+        p.get_by_role('button', name='Undo', exact=True).tap()
+        expect(check).to_be_disabled()
+        p.get_by_role('button', name='↑ Up' if answer[-1] == 'up' else '↓ Down', exact=True).tap()
+        check.tap()
         expect(p.locator('#next')).to_be_visible()
         self.assert_no_overflow()
         p.locator('#next').tap()

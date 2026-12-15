@@ -134,20 +134,20 @@ test('ID 27 Time Town — all 6 chapters validate uniquely across seeds and mode
   const validLineups=permutations(['Bat','Owl','Fox','Frog']).filter(perm=>E.validate(ch4.p,perm));
   assert.deepEqual(validLineups,[['Frog','Bat','Fox','Owl']]);
 
-  // Ch 5: carnival-parade-followup-2 (5 parade props backward memory, deterministic variants, no paper-punch)
-  const seenSets=new Set();
+  // Ch 5: restore the numbered shoe lock without replacing the Lantern Crew.
+  const counts=new Set();
   for(let i=0;i<30;i++){
-   const ch5=gen(27,'carnival-parade-followup-2','tt-mem-'+i,mode);
-   assert.equal(ch5.p.type,'memory');
-   assert.equal(ch5.p.recallMode,'backward');
-   assert.equal(ch5.p.items.length,4);
-   assert.equal(new Set(ch5.p.items).size,4);
-   assert(!ch5.p.prompt.toLowerCase().includes('paper'));
-   assert(E.validate(ch5.p,[...ch5.p.items].reverse()));
-   assert(!E.validate(ch5.p,ch5.p.items));
-   seenSets.add(ch5.p.items.join(','));
+   const ch5=gen(27,'carnival-parade-followup-2','tt-shoes-'+i,mode);
+   assert.equal(ch5.p.type,'escape-shoes');
+   const n=ch5.p.shoes.length;counts.add(n);
+   assert(n>=6&&n<=10);
+   assert.deepEqual(ch5.p.shoes.map(s=>s.size).sort((a,b)=>a-b),Array.from({length:n},(_,i)=>i+1));
+   const answer=[...ch5.p.shoes].sort((a,b)=>a.size-b.size).map(s=>s.direction);
+   assert(E.validate(ch5.p,answer));
+   assert(!E.validate(ch5.p,answer.slice(1)));
+   assert(!E.validate(ch5.p,answer.map(x=>x==='up'?'down':'up')));
   }
-  assert.equal(seenSets.size,5,'all 5 parade-prop memory variants should be reachable');
+  assert(counts.size>1);
 
   // Ch 6: fixed-direction clock links; every longest route is accepted.
   const chain=BP.find(x=>x.id==='clock-chain');

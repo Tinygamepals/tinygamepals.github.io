@@ -22,6 +22,8 @@ class RestorationBatch2UI(unittest.TestCase):
     def tearDown(self):
         mobile.BonusMobileTests.tearDown(self)
 
+    open_checkpoint = mobile.BonusMobileTests.open_checkpoint
+
     def assert_no_overflow(self):
         self.assertFalse(self.page.evaluate('document.documentElement.scrollWidth > window.innerWidth + 1'))
 
@@ -43,6 +45,50 @@ class RestorationBatch2UI(unittest.TestCase):
             [adventure_id, seed],
         )
         p.goto(self.base + f'#adventure-{adventure_id}')
+
+    def test_garden_partition_paint_erase_and_solve(self):
+        p = self.page
+        p.set_viewport_size({'width': 375, 'height': 812})
+        # Open the seeded checkpoint via the same navigation path as other browser tests.
+        mobile.BonusMobileTests.open_scene(self, 40, 'garden-partition')
+        expect(p.locator('#sceneTitle')).to_have_text('The Great Garden Mix-Up')
+        answer = p.evaluate('BoardEngine.solve(AdventureProgress.resolved()).examples[0].cells')
+        cell = p.locator('[data-action="cell-0"]')
+        p.locator(f'[data-action="tool-{answer[0]}"]').tap()
+        cell.tap()
+        expect(cell).to_have_attribute('data-piece', answer[0])
+        cell.tap()
+        expect(cell).not_to_have_attribute('data-piece', answer[0])
+        for i, value in enumerate(answer):
+            p.locator(f'[data-action="tool-{value}"]').tap()
+            p.locator(f'[data-action="cell-{i}"]').tap()
+            expect(p.locator(f'[data-action="cell-{i}"]')).to_have_attribute('data-piece', value)
+        p.locator('[data-ui-action="check"]').tap()
+        expect(p.locator('#next')).to_be_visible()
+
+    def test_shell_lock_select_slots_in_any_order(self):
+        p = self.page
+        # Open the seeded checkpoint via the same navigation path as other browser tests.
+        mobile.BonusMobileTests.open_scene(self, 12, 'code')
+        expect(p.locator('#sceneTitle')).to_have_text('The Secret Shell Lock')
+        expect(p.locator('#answer')).to_have_count(0)
+        expect(p.locator('[data-code-slot]')).to_have_count(4)
+        expect(p.locator('[data-ui-action="check"]')).to_be_disabled()
+        p.locator('[data-code-slot="3"]').tap()
+        p.locator('[data-code-digit="4"]').tap()
+        expect(p.locator('[data-code-slot="3"]')).to_have_text('4')
+        expect(p.locator('[data-code-slot="0"]')).to_have_text('·')
+        expect(p.locator('[data-code-digit="4"]')).to_be_disabled()
+        p.get_by_role('button', name='Erase', exact=True).tap()
+        expect(p.locator('[data-code-digit="4"]')).to_be_enabled()
+        p.get_by_role('button', name='Undo', exact=True).tap()
+        expect(p.locator('[data-code-slot="3"]')).to_have_text('4')
+        for i, value in [(1, '0'), (2, '2'), (0, '6')]:
+            p.locator(f'[data-code-slot="{i}"]').tap()
+            p.locator(f'[data-code-digit="{value}"]').tap()
+        expect(p.locator('[data-ui-action="check"]')).to_be_enabled()
+        p.locator('[data-ui-action="check"]').tap()
+        expect(p.locator('#next')).to_be_visible()
 
     def solve_rotation_in_ui(self):
         p = self.page

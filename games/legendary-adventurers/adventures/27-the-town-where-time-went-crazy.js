@@ -191,7 +191,7 @@ const adventure={
     "id": "carnival-parade-followup-1",
     "title": "The Lantern Crew",
     "story": "Four animals arrive carrying lanterns. They must stand in the correct order to light the inside of the clock. One lantern is so large that Frog has disappeared behind it.",
-    "after": "The lanterns illuminate a tiny cupboard inside the clock. Its door has three picture-password slots. The caretaker remembers leaving a clue note underneath the parade costume basket.",
+    "after": "The lanterns illuminate a tiny cupboard inside the clock and a locked costume basket beside it. The caretaker remembers leaving a clue note inside the basket.",
     "puzzle": {
      "type": "sequence",
      "presentation": "lineup",
@@ -276,155 +276,55 @@ const adventure={
    },
    {
     "id": "carnival-parade-followup-2",
-    "title": "The Costume Basket",
-    "story": "The costume helper lifts the lid of a basket. Inside are parade props stacked on top of the caretaker’s note. “We must pack them back from the top of the stack, in reverse order, so the last prop you saw goes in first!”",
-    "after": "Under the last prop, the helper discovers a folded note: “My birthday comes tomorrow. I wish it were today!”\n\nMr Hops looks at the cupboard. “Perhaps the writer knows where the clock key is.” Three password pictures begin to glow.",
+    "title": "Shoe Direction Lock",
+    "story": "The lanterns reveal a locked costume basket beside the clock. A row of numbered parade shoes hangs above it, some upside down. “The caretaker’s note is inside!” says Mr Hops. “Why do shoes need a secret code?”",
+    "after": "CLICK! The basket opens and a parade shoe springs out, landing on Mr Hops’s head. Underneath lies a folded note: “My birthday comes tomorrow. I wish it were today!”\n\nMr Hops looks at the clock cupboard. “Perhaps the writer knows where the clock key is.”",
     "puzzle": {
-     "type": "memory",
-     "fixed": true,
-     "recallMode": "backward",
-     "prompt": "Study these 4 parade props. Hide them, then put them back in reverse order, from last to first.",
-     "items": [
-      "Mask",
-      "Ribbon",
-      "Drum",
-      "Hat"
+     "type": "escape-shoes",
+     "shoes": [
+      {
+       "size": 5,
+       "direction": "down"
+      },
+      {
+       "size": 2,
+       "direction": "up"
+      },
+      {
+       "size": 6,
+       "direction": "up"
+      },
+      {
+       "size": 3,
+       "direction": "down"
+      },
+      {
+       "size": 1,
+       "direction": "down"
+      },
+      {
+       "size": 4,
+       "direction": "up"
+      }
      ],
-     "answer": [
-      "Hat",
-      "Drum",
-      "Ribbon",
-      "Mask"
-     ],
-     "options": [
-      "Drum",
-      "Hat",
-      "Mask",
-      "Ribbon"
-     ],
-     "activityHints": [
-      "Make small groups in your mind.",
-      "Start with the last prop and work back toward the first."
-     ]
+     "prompt": "Can you crack the shoe-shelf lock? Study the shoes, then enter the complete code using only Up and Down."
     },
     "generator": {
-     "fixed": true,
-     "variants": [
-      {
-       "type": "memory",
-       "fixed": true,
-       "recallMode": "backward",
-       "prompt": "Study these 4 parade props. Hide them, then put them back in reverse order, from last to first.",
-       "items": [
-        "Ribbon",
-        "Flag",
-        "Mask",
-        "Hat"
-       ],
-       "answer": [
-        "Hat",
-        "Mask",
-        "Flag",
-        "Ribbon"
-       ],
-       "options": [
-        "Flag",
-        "Hat",
-        "Mask",
-        "Ribbon"
-       ],
-       "activityHints": [
-        "Make small groups in your mind.",
-        "Start with the last prop and work back toward the first."
-       ]
-      },
-      {
-       "type": "memory",
-       "fixed": true,
-       "recallMode": "backward",
-       "prompt": "Study these 4 parade props. Hide them, then put them back in reverse order, from last to first.",
-       "items": [
-        "Drum",
-        "Hat",
-        "Bell",
-        "Ribbon"
-       ],
-       "answer": [
-        "Ribbon",
-        "Bell",
-        "Hat",
-        "Drum"
-       ],
-       "options": [
-        "Bell",
-        "Drum",
-        "Hat",
-        "Ribbon"
-       ],
-       "activityHints": [
-        "Make small groups in your mind.",
-        "Start with the last prop and work back toward the first."
-       ]
-      },
-      {
-       "type": "memory",
-       "fixed": true,
-       "recallMode": "backward",
-       "prompt": "Study these 4 parade props. Hide them, then put them back in reverse order, from last to first.",
-       "items": [
-        "Flag",
-        "Crown",
-        "Mask",
-        "Lantern"
-       ],
-       "answer": [
-        "Lantern",
-        "Mask",
-        "Crown",
-        "Flag"
-       ],
-       "options": [
-        "Crown",
-        "Flag",
-        "Lantern",
-        "Mask"
-       ],
-       "activityHints": [
-        "Make small groups in your mind.",
-        "Start with the last prop and work back toward the first."
-       ]
-      },
-      {
-       "type": "memory",
-       "fixed": true,
-       "recallMode": "backward",
-       "prompt": "Study these 4 parade props. Hide them, then put them back in reverse order, from last to first.",
-       "items": [
-        "Hat",
-        "Scarf",
-        "Bell",
-        "Flag"
-       ],
-       "answer": [
-        "Flag",
-        "Bell",
-        "Scarf",
-        "Hat"
-       ],
-       "options": [
-        "Bell",
-        "Flag",
-        "Hat",
-        "Scarf"
-       ],
-       "activityHints": [
-        "Make small groups in your mind.",
-        "Start with the last prop and work back toward the first."
-       ]
-      }
-     ]
+     "base": {
+      "kind": "",
+      "namespace": "27:carnival-parade-followup-2",
+      "guide": "Mr Hops"
+     },
+     "solo": {},
+     "variation": {
+      "family": "escape",
+      "target": [
+       "shoes"
+      ],
+      "namespace": "27:carnival-parade-followup-2"
+     }
     },
-    "stateVersion": 4
+    "stateVersion": 5
    },
    {
     "id": "clock-password",

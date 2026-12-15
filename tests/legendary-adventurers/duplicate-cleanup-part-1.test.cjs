@@ -13,7 +13,7 @@ test('PR 2 preserves 30 adventures, 177 chapters, all 6 classics, and mode parit
  for(const cid of [1,3,5,6,7,8])assert(C.visibleCampaigns.some(c=>c.id===cid));
  const replaced=[
   [27,'carnival-parade-followup-1','sequence'],
-  [27,'carnival-parade-followup-2','memory'],
+  [27,'carnival-parade-followup-2','escape-shoes'],
   [5,'diary','choice'],
   [5,'silent-cookie','performance'],
   [19,'rune-floor-followup-2','water-sync'],
@@ -31,7 +31,7 @@ test('PR 2 preserves 30 adventures, 177 chapters, all 6 classics, and mode parit
  }
 });
 
-test('3.1 Time Town: Lantern Crew unique solution Frog, Bat, Fox, Owl and Costume Basket backward recall',()=>{
+test('3.1 Time Town: Lantern Crew unique solution Frog, Bat, Fox, Owl and restored Shoe Direction Lock',()=>{
  const crew=runtime(27,'carnival-parade-followup-1');
  const sols=perms(['Bat','Owl','Fox','Frog']).filter(o=>
   o.indexOf('Owl')===o.indexOf('Bat')+2&&
@@ -44,10 +44,10 @@ test('3.1 Time Town: Lantern Crew unique solution Frog, Bat, Fox, Owl and Costum
 
  for(let s=0;s<30;s++){
   const p=runtime(27,'carnival-parade-followup-2','explorer','tt-'+s);
-  assert.equal(p.recallMode,'backward');
-  assert.deepEqual(p.answer,[...p.items].reverse());
-  assert(E.validate(p,[...p.items].reverse().join(' ')));
-  assert(!E.validate(p,p.items.join(' ')));
+  assert.equal(p.type,'escape-shoes');
+  const answer=[...p.shoes].sort((a,b)=>a.size-b.size).map(s=>s.direction);
+  assert(E.validate(p,answer));
+  assert(!E.validate(p,answer.map(d=>d==='up'?'down':'up')));
  }
 });
 

@@ -19,12 +19,12 @@ class DeductionUI(unittest.TestCase):
                 if ident==27 and i==0:continue
                 p.locator('[data-assignment-piece="'+piece+'"]').tap();p.locator('[data-space="'+str(i)+'"]').tap()
             mobile.refresh_puzzle(p);self.check();expect(p.locator('#next')).to_be_visible();self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
-    def test_backward_and_missing_number_recall(self):
+    def test_shoe_sequence_and_missing_number_recall(self):
         p=self.page
         data=self.open_scene(27,'carnival-parade-followup-2')
-        p.get_by_role('button',name='Hide and recall',exact=True).tap()
-        for value in data['answer']:
-            p.locator('.sequence-pad [data-card-value="'+value+'"]').tap()
+        self.assertEqual(data['type'],'escape-shoes')
+        for shoe in sorted(data['shoes'],key=lambda s:s['size']):
+            p.get_by_role('button',name='↑ Up' if shoe['direction']=='up' else '↓ Down',exact=True).tap()
         self.check();expect(p.locator('#next')).to_be_visible()
         data=self.open_scene(17,'pages')
         expect(p.locator('.memory-items .memory-number-card')).to_have_count(5)

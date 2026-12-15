@@ -198,13 +198,13 @@ const adventure={
    {
     "id": "festival",
     "title": "The Great Forward Button",
-    "story": "Three city machines are still running backward. Cogsworth finds two switches that control their lights. Turn on all three lights to fix the city!",
+    "story": "Cars are driving backward, and toasters are swallowing toast! Cogsworth finds two switches that could fix everything.",
     "puzzle": {
      "type": "linked-switches",
      "fixed": true,
      "requireCheck": true,
      "lightsLabel": "City machine indicator lights",
-     "prompt": "Use the switches to turn on all three lights.",
+     "prompt": "Turn on all three lights. Each switch flips the lights connected to it.",
      "initial": [
       false,
       true,

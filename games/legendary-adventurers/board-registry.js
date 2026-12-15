@@ -21,7 +21,7 @@
  *
  * Cycle prediction
  * Cycle prediction (`cycle_prediction`) difficulty follows `board-registry.js`: Explorer 3 positions and 5–9 moves, Adventurer 5 and 10–19, Expert 5 and 25–39, Legendary 7 and 35–59. The count is the stated initial move count; no separate complete-cycle requirement. Explorer and Adventurer predict directly, Expert uses one signed offset, Legendary combines forward and backward offsets. Repeated station labels are allowed; show the smallest complete repeating sequence and start at move zero. Preserve a single correct station and shared UI.
- * Cycle prediction uses Beta and the Delivery Disaster — Catch That Robot! as the canonical shared `board-ui.js` template: one complete directed loop, Start label, identical appearance for repeated station labels, one choice per distinct station, standard selection and explicit Check. No calculated remainder, automatic counting or answer leakage. Difficulty specified above.
+ * Cycle prediction uses Beta and the Delivery Disaster — Catch That Robot! as the canonical shared `board-ui.js` template: one complete directed loop, Start label, identical appearance for repeated station labels, one choice per distinct station, with the station identifier alone on each answer button at every difficulty (station names remain on the reference diagram), standard selection and explicit Check. No calculated remainder, automatic counting or answer leakage. Difficulty specified above.
  *
  * Fold/unfold
  * Fold/unfold uses a single fold at Explorer/Adventurer and two perpendicular folds at Expert/Legendary. The folded sheet is always 2×2; validate exact reflected hole sets.

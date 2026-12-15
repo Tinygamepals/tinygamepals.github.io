@@ -3,6 +3,8 @@
  * General product and UI rules: PRODUCT_GUIDANCE.md, UI_DESIGN_SPEC.md.
  * Update these specifications, implementation and tests together.
  *
+ * The Mixed-Up Landing Signals (tower-network): use colored palette pills with the same fills as painted nodes; retain rune symbols in the palette, keep tower identifiers and remove redundant visible rune text from the towers. Selection uses an outline without changing the fill. Preserve accessible names, graph, objective, Undo, Reset and earned credit. Other graph-coloring challenges retain their existing presentation.
+ *
  * Mirror reflection
  * Mirror reflection difficulty (authoritative `board-registry.js`): Explorer 3-arrow multiple choice (3 options); Adventurer 4-arrow multiple choice (4 options); Expert 3×3 grid with a complete original; Legendary two incomplete 3×3 grids, 3–5 missing cells each, every reflected pair has at least one fixed clue, matching fixed clues, unique solution, fixed cells immutable. Preserve all earned stars, scene IDs and adventure versions when changing formats.
  * Arrow-row reflection choices use The Ghost Who Crashed the Party — Oliver’s Mirror Mail as the canonical template (`choice-ui.js`, `styles/activities.css`). Keep the reference row and vertical mirror, and render each labeled answer on its own full-width row at every viewport size. Preserve arrow order, readable symbols, accessible labels and existing answer checking. Never apply the generic two-column illustrated-choice layout to arrow sequences.

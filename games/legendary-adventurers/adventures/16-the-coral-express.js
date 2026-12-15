@@ -61,8 +61,8 @@ const adventure={
        "value": 0
       },
       {
-       "kind": "grass",
-       "value": 0
+       "kind": "pearl-dark",
+       "value": -1
       },
       {
        "kind": "grass",
@@ -137,8 +137,8 @@ const adventure={
        "value": 1
       },
       {
-       "kind": "pearl-dark",
-       "value": -1
+       "kind": "grass",
+       "value": 0
       },
       {
        "kind": "grass",
@@ -167,7 +167,7 @@ const adventure={
     "generator": {
      "magicCollection": true
     },
-    "stateVersion": 2
+    "stateVersion": 3
    },
    {
     "id": "signal",

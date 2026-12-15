@@ -8,7 +8,7 @@ if(p.type==='crossing')crossing(p,box,api,s,apply);else if(p.type==='equal-distr
 function history(box,s,apply){const undo=button('Undo',()=>apply({kind:'undo'}));undo.disabled=!s.history.length;box.append(undo,button('Reset puzzle',()=>apply({kind:'reset'})));}
 // Crossing template: The Sticky Rescue Cart (The Day It Rained Maple Syrup).
 // Match its compact two-bank layout, passenger cards, active-bank highlight and vehicle icon.
-// Show weights and trip counts only when required; omit redundant vehicle panels and selection summaries.
+// Show weights and trip counts only when required; identify an explicit operator on the active bank.
 function crossing(p,box,api,s,apply){
  const bankNames=p.bankLabels||['Left bank','Right bank'],vLabel=p.vehicleLabel||(p.vehicleKind==='cart'?'Rescue cart':p.vehicleKind==='platform'?'Floating platform':'Ferry'),unit=p.weightUnit||'',vehicleIcon=p.vehicleIcon||(p.vehicleKind==='cart'?'🛒':p.vehicleKind==='platform'?'🛸':'⛵');
  const banks=el('div',undefined,'crossing-banks crossing-banks--compact');
@@ -22,6 +22,7 @@ function crossing(p,box,api,s,apply){
   else vehicleSlot.setAttribute('aria-hidden','true');
   head.append(vehicleSlot);
   bank.append(head);
+  if(p.operator){const driver=el('div',undefined,'crossing-operator-slot');if(side===s.side){driver.append(el('span',p.operator.icon||'','crossing-operator-icon'),el('span',p.operator.label+' · Driver'));driver.setAttribute('aria-label',p.operator.label+', '+vLabel+' driver');}else driver.setAttribute('aria-hidden','true');bank.append(driver);}
   const list=el('div',undefined,'crossing-bank-list');
   const here=p.items.filter((_,i)=>s.banks[i]===side);
   // Empty banks reserve their grid rows without a visible placeholder.

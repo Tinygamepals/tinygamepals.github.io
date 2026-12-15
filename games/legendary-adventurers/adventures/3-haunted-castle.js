@@ -504,7 +504,7 @@ const adventure={
     "after": "Everyone reaches the far bank safely. Grandma admires the platform. “Lovely. Does it come with a tap?”\n\nThree portals shimmer at the end of the passage.",
     "puzzle": {
      "type": "crossing",
-     "prompt": "Help every passenger reach the opposite bank. Select passengers on the platform’s bank, then send it across.",
+     "prompt": "Help Oliver and his family reach the opposite bank safely.",
      "items": [
       {
        "id": "oliver",
@@ -537,9 +537,9 @@ const adventure={
      "actionLabel": "Send platform across",
      "vehicleIcon": "🛸",
      "factClues": [
-      "At most two passengers per crossing.",
-      "The platform carries at most seven weight points.",
-      "At least one passenger must be aboard on every crossing."
+      "Carry at most 2 passengers per trip.",
+      "The total weight cannot exceed 7 points.",
+      "The platform cannot travel empty."
      ],
      "activityHints": [
       "Consider which passengers can share a crossing.",

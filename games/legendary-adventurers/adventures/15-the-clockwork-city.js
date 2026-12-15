@@ -35,67 +35,55 @@ const adventure={
    {
     "id": "lock",
     "title": "The Enormous Lever",
-    "story": "A 6 kg counterweight is holding the lever down. Cogsworth finds a smaller 4 kg weight. Move it to the right place so the lever can balance.",
+    "story": "The enormous lever is stuck in REVERSE. Cogsworth finds four metal weights. Balance them to free the lever!",
     "puzzle": {
-     "type": "choice",
+     "type": "equal-distribution",
      "fixed": true,
-     "compactChoices": true,
-     "prompt": "The 6 kg weight is two spaces left of the pivot. How many spaces to the right should the 4 kg weight be?",
-     "factClues": [
-      "Weight × distance must be equal on both sides of the pivot."
-     ],
-     "lever": {
-      "left": {
-       "kg": 6,
-       "at": 2
-      },
-      "right": {
-       "kg": 4,
-       "min": 1,
-       "max": 4
-      }
-     },
-     "options": [
-      "1 unit",
-      "2 units",
-      "3 units",
-      "4 units"
-     ],
-     "choiceCards": [
+     "prompt": "Place two weights on each side of the lever so both sides weigh the same.",
+     "itemNoun": "Weight",
+     "instructionText": "Choose a weight, then tap an empty place on either side.",
+     "balanceAria": "Lever balance test. Both sides must weigh the same.",
+     "items": [
       {
-       "value": "1 unit",
-       "label": "1 unit"
+       "id": "weight-2",
+       "label": "2 kg",
+       "icon": "⚙️",
+       "weight": 2
       },
       {
-       "value": "2 units",
-       "label": "2 units"
+       "id": "weight-3",
+       "label": "3 kg",
+       "icon": "⚙️",
+       "weight": 3
       },
       {
-       "value": "3 units",
-       "label": "3 units"
+       "id": "weight-5",
+       "label": "5 kg",
+       "icon": "⚙️",
+       "weight": 5
       },
       {
-       "value": "4 units",
-       "label": "4 units"
+       "id": "weight-6",
+       "label": "6 kg",
+       "icon": "⚙️",
+       "weight": 6
       }
      ],
-     "answers": [
-      "3 units"
-     ],
+     "slotsPerSide": 2,
      "activityHints": [
-      "Calculate the left side’s turning effect using weight × distance.",
-      "Find 4 times a number giving the same result."
+      "Use all four weights, with two on each side.",
+      "Find two pairs that weigh the same."
      ]
     },
     "hints": [
-     "Calculate the left side’s turning effect using weight × distance.",
-     "Find 4 times a number giving the same result."
+     "Use all four weights, with two on each side.",
+     "Find two pairs that weigh the same."
     ],
     "after": "CLUNK! The lever moves. A tiny mechanical mouse grabs the control key and jumps onto a moving conveyor belt. ‘Catch that mouse!’ cries Cogsworth.",
     "generator": {
      "fixed": true
     },
-    "stateVersion": 2
+    "stateVersion": 3
    },
    {
     "id": "power",

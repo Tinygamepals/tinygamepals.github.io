@@ -138,7 +138,7 @@ test('Adventure 15 chapters verify waypoint navigation, lever balance, reverse c
  assert.deepEqual(hits,['A+B']);
 });
 
-test('Adventure 10 chapters verify map elimination, 4-slide mushroom maze, ferry crossing, 5-cycle flower coloring, and reflector relay',()=>{
+test('Adventure 10 chapters verify map elimination, goal-only mushroom maze, ferry crossing, 5-cycle flower coloring, and reflector relay',()=>{
  const maps=room('moon-maps');
  assert.deepEqual(B.solve(maps).examples,[{choice:'A'}]);
  for(const fake of['B','C','D'])assert(!B.validate(maps,{choice:fake}));
@@ -148,7 +148,7 @@ test('Adventure 10 chapters verify map elimination, 4-slide mushroom maze, ferry
  assert.equal(best.length,4);
  const win=best.reduce((st,d)=>E.slideMove(st,d,seeds),{position:[...seeds.start],moves:[]});
  assert(E.validate(seeds,win));
- assert(!E.validate(seeds,{position:[4,4],moves:['down','right','down','right','down']}));
+ const longer=['down','right','down','right','down'].reduce((st,d)=>E.slideMove(st,d,seeds),{position:[...seeds.start]});assert(E.validate(seeds,longer));assert(!E.validate(seeds,{position:seeds.start}));
 
  const path=runtime(10,'path');
  assert.equal(Plan.shortestCrossing(path).length,7);

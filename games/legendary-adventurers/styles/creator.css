@@ -1,0 +1,274 @@
+/* Adventure Creator styles (admin-only). */
+.creator-catalog-card {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 20px 16px;
+  background: #f6f0df;
+  border: 1px solid #dfd3b5;
+  border-radius: 16px;
+  color: var(--ink);
+}
+.creator-map-art {
+  display: block;
+  width: min(100%, 300px);
+  height: auto;
+  aspect-ratio: 300 / 125;
+}
+.creator-card-title {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--ink);
+}
+.creator-card-description {
+  margin: 0;
+  max-width: 46ch;
+  font-size: .95rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.creator-card-button {
+  min-height: 48px;
+  margin-top: 4px;
+}
+
+.creator-screen {
+  max-width: 680px;
+  margin: 0 auto;
+  padding-bottom: 2.5rem;
+}
+.creator-panel {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 20px 16px;
+  box-shadow: var(--adventure-panel-shadow);
+  display: grid;
+  gap: 18px;
+}
+.creator-title {
+  margin: 0;
+  font-size: clamp(1.7rem, 5vw, 2.3rem);
+  line-height: 1.15;
+  letter-spacing: -.03em;
+}
+
+.creator-title:focus {
+  outline: none;
+}
+.creator-subtitle {
+  margin: -10px 0 0;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.creator-form {
+  display: grid;
+  gap: 18px;
+}
+.creator-field {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.creator-field-label {
+  font-weight: 800;
+  font-size: 1rem;
+  line-height: 1.35;
+  color: var(--ink);
+}
+.creator-field-hint {
+  margin: 0;
+  font-size: .9rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.creator-field input,
+.creator-field textarea {
+  width: 100%;
+  min-height: 49px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.5;
+  padding: 12px;
+  max-width: 100%;
+}
+.creator-field textarea {
+  resize: vertical;
+}
+.creator-field textarea:focus,
+.creator-field textarea:focus-visible {
+  outline: none;
+  border-color: var(--green);
+  box-shadow: 0 0 0 2px rgba(21, 107, 93, .18);
+}
+.creator-fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.creator-fieldset legend {
+  padding: 0;
+  margin-bottom: 2px;
+}
+.creator-puzzle-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 2px;
+}
+.creator-puzzle-tile {
+  min-height: 78px;
+  min-width: 0;
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  background: #fff;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: .92rem;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+}
+.creator-puzzle-tile[aria-pressed="true"] {
+  background: #d5ebdf;
+  border-color: #438363;
+  color: #285b3d;
+  box-shadow: inset 0 0 0 1px #438363;
+}
+.creator-puzzle-icon {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+.creator-puzzle-label {
+  display: block;
+  max-width: 100%;
+}
+.creator-selection-count {
+  margin: 4px 0 0;
+  font-size: .9rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+.creator-privacy-note {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f5faf8;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: .88rem;
+  line-height: 1.45;
+}
+.creator-error {
+  margin: 0;
+  color: #9a302c;
+  font-size: .88rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.creator-error:empty,
+.creator-status:empty {
+  display: none;
+}
+.creator-actions {
+  display: grid;
+  gap: 10px;
+}
+.creator-actions .primary {
+  width: 100%;
+}
+.creator-clear-row {
+  display: flex;
+  justify-content: flex-end;
+}
+.creator-footer {
+  margin: 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: .88rem;
+  line-height: 1.5;
+}
+.creator-status {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #eef6f2;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: .92rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.creator-status.is-error {
+  background: #fff3f1;
+  border-color: #dfb6b2;
+  color: #8a2c28;
+}
+.creator-reconcile {
+  display: grid;
+  gap: 10px;
+}
+.creator-reconcile[hidden] {
+  display: none;
+}
+.creator-state-panel {
+  margin-top: 1.3rem;
+  text-align: center;
+  justify-items: center;
+}
+.creator-state-panel p {
+  max-width: 44ch;
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.55;
+}
+.creator-label-note {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fff9ec;
+  border: 1px solid #dfd3b5;
+  color: #5f4616;
+  font-size: .9rem;
+}
+.creator-state-panel button {
+  width: 100%;
+  max-width: 320px;
+}
+@media (hover: hover) and (pointer: fine) {
+  /* Selected puzzle tiles keep their #438363 border even while the pointer rests over them. */
+  .creator-puzzle-tile:not([aria-pressed="true"]):hover {
+    border-color: var(--green);
+  }
+}
+@media (min-width: 640px) {
+  .creator-panel {
+    padding: 24px;
+  }
+  .creator-puzzle-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 300px) {
+  .creator-puzzle-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -9,6 +9,8 @@ class GraphColorPills(unittest.TestCase):
     def tearDownClass(cls): mobile.BonusMobileTests.tearDownClass.__func__(cls)
     def setUp(self): mobile.BonusMobileTests.setUp(self)
     def tearDown(self): mobile.BonusMobileTests.tearDown(self)
+    # Reuse the complete scene-navigation helper chain.
+    open_checkpoint=mobile.BonusMobileTests.open_checkpoint
     open_scene=mobile.BonusMobileTests.open_scene
 
     def test_landing_signal_pills_keep_color_and_nodes_show_only_identity(self):

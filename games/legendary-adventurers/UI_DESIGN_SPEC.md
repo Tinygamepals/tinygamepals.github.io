@@ -15,6 +15,8 @@ Follow [repository UI design](../../docs/UI_DESIGN_SPEC.md) and [testing and rel
 - **Stable container geometry:** Interactive containers (such as crossing banks) must reserve capacity-based space independent of current game state so heights and downstream control Y positions never jump during moves, splits, undo, or reset.
 - **Read aloud:** Optional story-only narration reads the displayed `#storyText` from the beginning, never puzzle content, clues, instructions, hints or answers. See the lifecycle contract below.
 
+- **Instruction typography:** Interaction, placement and activity instruction paragraphs use the shared body font, size, weight and 1.65 line height, including below separators. Preserve existing margins and control typography.
+
 ## Component contracts
 
 ### Numeric and code inputs

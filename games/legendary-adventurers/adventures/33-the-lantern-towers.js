@@ -152,7 +152,7 @@ const adventure={
     },
     "widgetCopy": {
      "cycleQuestion": "The sign moves forward 7 steps. Which station is displayed?",
-     "stationLabel": "Station "
+     "stationLabel": ""
     },
     "hints": [
      "Count the three stations in one full cycle.",

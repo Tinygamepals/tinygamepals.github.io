@@ -240,7 +240,9 @@ class AdventureCreatorUI(unittest.TestCase):
 
   p.evaluate("location.hash='#home'")
   p.locator('.about > summary').click()
-  p.locator('#adminLogout').click()
+  # Logout reloads the document; wait for the new page rather than the transient guest label.
+  with p.expect_event('load'):
+   p.locator('#adminLogout').click()
   expect(p.locator('#profileButton')).to_contain_text('Player 1')
   self.login('0042')
   self.api_calls.clear()

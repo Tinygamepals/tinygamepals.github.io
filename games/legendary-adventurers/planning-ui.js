@@ -7,6 +7,7 @@ if(p.type==='crossing')crossing(p,box,api,s,apply);else if(p.type==='equal-distr
 }
 function history(box,s,apply){const undo=button('Undo',()=>apply({kind:'undo'}));undo.disabled=!s.history.length;box.append(undo,button('Reset puzzle',()=>apply({kind:'reset'})));}
 // Crossing template: The Sticky Rescue Cart (The Day It Rained Maple Syrup).
+// Show one objective in the shared prompt, then a bold Rules heading and plain separate factClues lines before the banks; no separator or duplicate instructions.
 // Match its compact two-bank layout, passenger cards, active-bank highlight and vehicle icon.
 // An explicit driver is an ordinary passenger card that must be selected for each crossing.
 function crossing(p,box,api,s,apply){

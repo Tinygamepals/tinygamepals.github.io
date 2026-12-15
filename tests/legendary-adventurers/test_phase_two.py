@@ -50,6 +50,22 @@ class PhaseTwoUI(unittest.TestCase):
     def test_note_requires_construction_and_preserves_placed_piece_geometry(self):
         p=self.page;self.open_scene(46,'homework-note');expect(p.locator('.image-piece')).to_have_count(6);expect(p.locator('[data-image-slot]')).to_have_count(4);p.locator('[data-image-answer="pencil"]').click();self.check();expect(p.locator('#next')).not_to_be_visible()
         mobile.solve_note(p);mobile.refresh_puzzle(p);expect(p.locator('.image-piece--placed')).to_have_count(4);expect(p.locator('.image-piece--placed').first).to_be_disabled();self.check();expect(p.locator('#next')).to_be_visible()
+    def test_inverse_gear_preview_is_neutral_and_preserves_answers(self):
+        p=self.page;p.clock.install();self.open_scene(15,'reverse-gears')
+        p.locator('#gearTurns').fill('6')
+        p.locator('[data-gear-direction="counterclockwise"]').click()
+        rotors=p.locator('.gear-svg g[transform^="rotate"]')
+        before=rotors.evaluate_all('es=>es.map(e=>Number(e.getAttribute("transform").slice(7,-1)))')
+        p.get_by_role('button',name='Turn A once',exact=True).click()
+        p.clock.run_for(700)
+        middle=rotors.evaluate_all('es=>es.map(e=>Number(e.getAttribute("transform").slice(7,-1)))')
+        self.assertGreater(middle[0],before[0])
+        self.assertLess(middle[1],before[1])
+        p.get_by_role('button',name='Reset preview',exact=True).click()
+        expect(p.locator('#gearTurns')).to_have_value('6')
+        expect(p.locator('[data-gear-direction="counterclockwise"]')).to_have_attribute('aria-pressed','true')
+        self.check();expect(p.locator('#next')).to_be_visible()
+
     def test_gear_preview_moves_continuously_and_reset_preserves_fields(self):
         p=self.page;p.clock.install();self.open_scene(46,'homework-gears');p.locator('[data-gear-teeth="A"]').fill('6');p.locator('[data-gear-teeth="B"]').fill('9');p.locator('#gearTurns').fill('2');p.locator('[data-gear-direction="counterclockwise"]').click()
         rotors=p.locator('.gear-svg g[transform^="rotate"]');before=rotors.evaluate_all('es=>es.map(e=>e.getAttribute("transform"))');p.get_by_role('button',name='Turn A once',exact=True).click();p.clock.run_for(700);middle=rotors.evaluate_all('es=>es.map(e=>e.getAttribute("transform"))');self.assertNotEqual(before,middle);expect(p.get_by_role('button',name='Turn A once',exact=True)).to_be_disabled();p.get_by_role('button',name='Reset preview',exact=True).click();expect(p.locator('#gearTurns')).to_have_value('2');expect(p.locator('[data-gear-teeth="B"]')).to_have_value('9');self.check();expect(p.locator('#next')).to_be_visible()

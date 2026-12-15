@@ -109,6 +109,7 @@ const adventure={
       "type": "gear-train",
       "fixed": true,
       "questionMode": "inverse",
+      "preview": true,
       "prompt": "How many full turns must you give Gear A, and in which direction?",
       "gears": [
         {

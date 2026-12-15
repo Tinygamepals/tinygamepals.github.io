@@ -113,10 +113,10 @@ class PhaseTwoUI(unittest.TestCase):
                 models=p.locator('.bonus-support-models .support-model')
                 expect(models).to_have_count(2)
                 first,second=[models.nth(i).bounding_box() for i in range(2)]
-                self.assertLessEqual(first['width'],161)
-                self.assertLessEqual(second['width'],161)
-                self.assertAlmostEqual(first['y'],second['y'],delta=1)
-                self.assertGreater(second['x'],first['x'])
+                self.assertGreater(first['width'],160)
+                self.assertAlmostEqual(first['width'],second['width'],delta=1)
+                self.assertAlmostEqual(first['x'],second['x'],delta=1)
+                self.assertGreaterEqual(second['y'],first['y']+first['height'])
                 self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
 
     def test_same_mobile_card_geometry_on_larger_screens(self):

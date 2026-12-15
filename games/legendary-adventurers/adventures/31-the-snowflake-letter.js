@@ -154,14 +154,14 @@ const adventure={
    {
     "id": "snow-cancel-stamp",
     "title": "The Broken Cancellation Stamp",
-    "story": "The factory’s cancellation code is split across two transparent stamp sheets. Rotate both sheets and put them together to read the code.",
+    "story": "The factory’s secret cancellation code is hidden on two transparent sheets!",
     "puzzle": {
      "type": "transparent-overlay",
      "fixed": true,
-     "prompt": "Rotate each transparent stamp sheet and place both into the frame so their marks combine cleanly. Then enter the two-digit cancellation code.",
-     "frameLabel": "Stamp frame",
+     "prompt": "Rotate the two sheets and put them together to reveal a two-digit code.",
+     "frameLabel": "Combined stamp",
      "answerMode": "numeric",
-     "answerLabel": "Cancellation code",
+     "answerLabel": "What is the secret code?",
      "allowedTurns": [
       0,
       1,

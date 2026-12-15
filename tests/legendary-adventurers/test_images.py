@@ -15,8 +15,27 @@ class ImageUI(unittest.TestCase):
         for _ in range((len(allowed)-allowed.index(turn))%len(allowed)):p.locator('[data-image-action="rotate"]').tap()
     def test_transparent_lenses_and_raw_code_reload(self):
         p=self.page;data=self.open_scene(39,'crystal-reactor-followup-2');p.locator('#imageAnswer').fill('024');mobile.refresh_puzzle(p);expect(p.locator('#imageAnswer')).to_have_value('024');p.get_by_role('button',name='Reset puzzle',exact=True).tap()
-        for piece in data['pieces']:self.orient(piece['id'],data['initialTurns'][piece['id']]);p.locator('[data-image-action="place"]').tap()
-        p.get_by_role('button',name='Undo',exact=True).tap();p.locator('[data-image-action="place"]').tap();p.locator('#imageAnswer').fill('274');p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible();p.locator('#imageAnswer').fill('247');p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).to_be_visible()
+        for piece in data['pieces']:
+            pid=piece['id']
+            for _ in range((4-data['initialTurns'][pid])%4):p.locator(f'[data-overlay-rotate="{pid}"]').tap()
+            p.locator(f'[data-overlay-toggle="{pid}"]').tap()
+        p.get_by_role('button',name='Undo',exact=True).tap();p.locator('[data-overlay-toggle="C"]').tap();p.locator('#imageAnswer').fill('274');p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible();p.locator('#imageAnswer').fill('247');p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).to_be_visible()
+    def test_stamp_direct_controls_and_equal_artwork(self):
+        p=self.page;data=self.open_scene(31,'snow-cancel-stamp')
+        a=p.locator('[data-overlay-toggle="A"]')
+        a.tap();expect(a).to_have_text('Remove')
+        before=p.locator('.assembly-art').inner_html()
+        p.locator('[data-overlay-rotate="A"]').tap()
+        self.assertNotEqual(p.locator('.assembly-art').inner_html(),before)
+        a.tap();expect(a).to_have_text('Place')
+        p.get_by_role('button',name='Undo',exact=True).tap();expect(a).to_have_text('Remove')
+        p.get_by_role('button',name='Reset puzzle',exact=True).tap();expect(a).to_have_text('Place')
+        for piece in data['pieces']:
+            pid=piece['id']
+            for _ in range((4-data['initialTurns'][pid])%4):p.locator(f'[data-overlay-rotate="{pid}"]').tap()
+            p.locator(f'[data-overlay-toggle="{pid}"]').tap()
+        p.locator('#imageAnswer').fill(data['answer'])
+        p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).to_be_visible()
     def test_both_fragment_discoveries(self):
         p=self.page
         for ident,scene,order,answer in [(7,'pedestal',['D','B','F','E','A','C'],'A')]:

@@ -82,11 +82,11 @@ class Phase4UICorrectionsTests(unittest.TestCase):
             self.open_scene(31, 'snow-cancel-stamp')
             mobile.settle_layout(p)
             self.assert_no_overflow()
-            overlay_scale = p.evaluate('()=>[document.querySelector(".image-piece svg").getScreenCTM().a,document.querySelector(".assembly-art").getScreenCTM().a]')
+            overlay_scale = p.evaluate('()=>[document.querySelector(".overlay-piece svg").getScreenCTM().a,document.querySelector(".assembly-art").getScreenCTM().a]')
             self.assertAlmostEqual(*overlay_scale, delta=0.02)
-            if key == 'tablet_portrait':
-                ys = p.locator('[data-image-piece]').evaluate_all('ns=>ns.map(n=>Math.round(n.getBoundingClientRect().y))')
-                self.assertEqual(len(set(ys)), 1)
+            ys = p.locator('.overlay-piece').evaluate_all('ns=>ns.map(n=>Math.round(n.getBoundingClientRect().y))')
+            self.assertEqual(len(set(ys)), 1)
+            self.assertLessEqual(p.locator('.assembly-art').bounding_box()['width'],116.5)
 
             # 42:kingdom-split-followup-2 — tile-fit matching source square & destination cell
             self.open_scene(42, 'kingdom-split-followup-2')

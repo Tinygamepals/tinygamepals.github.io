@@ -89,7 +89,23 @@ if(p.type==='fragment-rotate'){
  return true;
 }
 if(api.solved&&!I.validate(p,s)){if(p.noteArt){const full=document.createElementNS(NS,'svg');full.setAttribute('viewBox','0 0 240 240');full.classList.add('assembly-art');full.style.maxWidth='360px';drawNoteMaster(full,p.noteArt);box.append(full,el('p','This chapter was already completed.','activity-instruction'));return true;}box.append(art(p.targetRows,p,'Completed picture','assembly-art'),el('p','This chapter was already completed.','activity-instruction'));return true;}
-box.append(el('p',p.type==='transparent-overlay'?'Choose a lens. Rotate it, then place it in the shared frame.':'Choose a fragment. Rotate it, then tap a section of the frame.','activity-instruction'));
+if(p.type==='transparent-overlay'){
+ const grid=el('div',undefined,'overlay-palette');
+ for(const piece of p.pieces){
+  const card=el('div',undefined,'overlay-piece');card.dataset.imagePiece=piece.id;
+  const placed=s.placed.includes(piece.id),picture=art(I.rotate(piece.pixels,s.turns[piece.id]),p,piece.label+' partial markings');
+  picture.classList.toggle('is-placed',placed);card.append(el('strong',piece.label),picture);
+  const rotate=button('Rotate',()=>apply({kind:'rotate-piece',id:piece.id},'[data-overlay-rotate="'+piece.id+'"]'),'secondary');rotate.dataset.overlayRotate=piece.id;rotate.setAttribute('aria-label','Rotate '+piece.label);rotate.disabled=api.solved||I.turns(p).length===1;
+  const toggle=button(placed?'Remove':'Place',()=>apply({kind:'toggle-overlay',id:piece.id},'[data-overlay-toggle="'+piece.id+'"]'),'secondary');toggle.dataset.overlayToggle=piece.id;toggle.setAttribute('aria-label',(placed?'Remove ':'Place ')+piece.label);toggle.disabled=api.solved;
+  card.append(rotate,toggle);grid.append(card);
+ }
+ box.append(grid,el('p',p.frameLabel||'Combined picture','image-frame-label'),art(I.composite(p,s),p,'Combined picture','assembly-art'));
+ const form=el('form',undefined,'answer-form');let undo;
+ if(p.responseOptions){if(p.question)form.append(el('p',p.question,'inspection-question'));form.append(root.PuzzleControls.choices(p.responseOptions,{compact:true,label:q=>q.label,icon:q=>q.icon||'',select:q=>apply({kind:'answer',value:q.id}),selected:q=>s.text===q.id,decorate:(b,q)=>b.dataset.imageAnswer=q.id}));}
+ else{const label=el('label',p.answerLabel||'What does the image reveal?'),input=root.PuzzleControls.input({id:'imageAnswer',mode:p.answerMode==='numeric'?'numeric':'text',value:s.text,maxLength:Math.max(p.answer.length,1)});label.htmlFor=input.id;input.addEventListener('input',()=>{const prev=local.image.text;local.image=I.reduce(p,local.image,{kind:'answer',value:input.value});if(prev!==local.image.text&&!api.solved)api.feedback('');if(undo)undo.disabled=!local.image.history.length;});form.append(label,input);}
+ const actions=el('div',undefined,'puzzle-button-group');undo=button('Undo',()=>apply({kind:'undo'}),'secondary');undo.disabled=!s.history.length||api.solved;const reset=button('Reset puzzle',()=>apply({kind:'reset'}),'secondary');reset.disabled=api.solved;actions.append(undo,reset);form.append(actions,button('Check answer',()=>api.check(local.image),'primary'));form.addEventListener('submit',event=>{event.preventDefault();api.check(local.image);});box.append(form);return true;
+}
+box.append(el('p','Choose a fragment. Rotate it, then tap a section of the frame.','activity-instruction'));
 // Canonical template: My Homework Grew Wings! / The Land of Lost Papers (all fragment assemblies).
 // Used sources stay visible, disabled and unselected; select placed pieces in the frame.
 // Use shared aria-pressed selection and keep the existing rotate/remove controls.

@@ -17,7 +17,7 @@ const adventure={
     "story": "A sleepy owl named Bookmark explains that dreams have escaped their books and mixed up their endings. The first book has a strange lock that only makes sense when viewed upside down.",
     "puzzle": {
      "type": "code",
-     "prompt": "This lock needs a three-digit code. Digits do not repeat. Zero can come first. Each clue gives the exact number of matches; all other digits in that clue are absent.",
+     "prompt": "Find the three-digit code. Use each digit only once. Zero can come first.",
      "answer": "042",
      "clues": [
       { "guess": "682", "exact": 1, "misplaced": 0 },

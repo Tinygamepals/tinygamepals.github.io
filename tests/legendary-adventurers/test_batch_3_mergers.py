@@ -100,15 +100,18 @@ class Batch3MergersUI(unittest.TestCase):
         # Ch 4: The Lantern Crew (lineup presentation: Frog, Bat, Fox, Owl)
         expect(p.locator('#sceneTitle')).to_have_text('The Lantern Crew')
         expect(p.locator('.lineup-palette button')).to_have_count(4)
-        for animal in ['Bat', 'Owl', 'Frog', 'Fox']:
+        for index,animal in enumerate(['Bat', 'Owl', 'Frog', 'Fox']):
             p.locator(f'.lineup-palette button[data-card-value="{animal}"]').tap()
+            p.locator(f'[data-lineup-slot="{index}"]').tap()
         p.get_by_role('button', name='Check answer', exact=True).tap()
         expect(p.locator('#next')).not_to_be_visible()
         p.get_by_role('button', name='Reset puzzle', exact=True).tap()
-        for animal in ['Frog', 'Bat', 'Fox', 'Owl']:
+        for index,animal in enumerate(['Frog', 'Bat', 'Fox', 'Owl']):
             p.locator(f'.lineup-palette button[data-card-value="{animal}"]').tap()
+            p.locator(f'[data-lineup-slot="{index}"]').tap()
         p.get_by_role('button', name='Undo', exact=True).tap()
         p.locator('.lineup-palette button[data-card-value="Owl"]').tap()
+        p.locator('[data-lineup-slot="3"]').tap()
         p.get_by_role('button', name='Check answer', exact=True).tap()
         expect(p.locator('#next')).to_be_visible()
         self.assert_no_overflow()
@@ -128,7 +131,7 @@ class Batch3MergersUI(unittest.TestCase):
             p.get_by_role('button', name='↓ Down' if direction == 'up' else '↑ Up', exact=True).tap()
         check.tap()
         expect(p.locator('#next')).not_to_be_visible()
-        p.get_by_role('button', name='Clear code', exact=True).tap()
+        p.get_by_role('button', name='Reset puzzle', exact=True).tap()
         expect(check).to_be_disabled()
         for direction in answer:
             p.get_by_role('button', name='↑ Up' if direction == 'up' else '↓ Down', exact=True).tap()

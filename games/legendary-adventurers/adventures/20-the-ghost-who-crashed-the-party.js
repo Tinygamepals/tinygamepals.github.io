@@ -101,6 +101,7 @@ const adventure={
    },
    {
     "id": "ghost-mirror-followup-2",
+    "interaction": {"family": "sequence", "instruction": "Tap the guest envelopes in delivery order.", "question": ""},
     "title": "Invitations for everyone",
     "story": "Nib gives back the envelopes. “I can help deliver them!” The mail tubes need the guests in the right order before they will carry the invitations through the mirror.",
     "puzzle": {

@@ -1,5 +1,8 @@
 (function(root){
 'use strict';
+// Shoe Direction Lock is repeatable Sequence Entry: reference shelf, separator/instruction,
+// Up/Down palette, numbered read-only lock, Undo/Reset/Check. Keep its seeded 6–10 proportional
+// shoes and validator; no size-order hint, automatic counts, keyboard or partial correctness.
 const types=['escape-digital','escape-cipher','escape-shoes','escape-balance','escape-punch','escape-wheel'];
 // Segments are top, upper right, lower right, bottom, lower left, upper left, middle.
 const segments={0:[0,1,2,3,4,5],1:[1,2],2:[0,1,6,4,3],3:[0,1,2,3,6],4:[5,6,1,2],5:[0,5,6,2,3],6:[0,5,6,4,2,3],7:[0,1,2],8:[0,1,2,3,4,5,6],9:[0,1,2,3,5,6]};

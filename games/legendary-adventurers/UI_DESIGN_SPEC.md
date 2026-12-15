@@ -63,7 +63,16 @@ Catalog counts, reuse eligibility and duplicate/collision checks are governed au
 
 ## Reusable interaction contracts
 - **Blank destination contract:** Unoccupied seats, slots, boxes, banks and containers do not display an Empty caption. Keep geometry and identifying labels stable, retain accessible empty labels and meaningful instructions or feedback.
-- Arrangement boards use numbered destinations and stable source slots. Placed sources remain visible in their original slots with the universal disabled style; select placed pieces at their destinations to relocate, swap or remove them. Do not hide or collapse used source items. Do not apply seat placement to ordinary sequence or memory recall.
+- Specialized arrangement boards may use meaningful numbered destinations and stable source slots. Placed sources remain visible in their original slots with the universal disabled style; select placed pieces at their destinations to relocate, swap or remove them. Do not hide or collapse used source items. Do not apply seat placement to ordinary sequence or memory recall.
+
+## Object Placement and Sequence Entry
+- Opt-in scene metadata selects interaction presentation independently of validation. Preserve custom crown, circle, room, customer, bed, basket, rainbow, diary and shoe artwork; memory recall and mathematical triangles are separate.
+- Order: question/clues/reference/preview → subtle separator → short context-specific interaction instruction → source palette → answer area → Erase (placement only), Undo, Reset puzzle → Check answer. Keep required notes before the separator and the shared action footer once.
+- Sources are white; used unique sources remain in their original slots with white surfaces, dimmed content and disabled interaction. Only current placement selections are green. No source selection checkmarks, order badges or Used labels.
+- Standard answer boxes are light gray, with a centered `·` when empty and full-contrast matching object content when filled. No visible position numbers or Empty labels; retain accessible position names. Meaningful custom labels and numbered shoe locks remain.
+- Match source/answer artwork scale, labels and geometry. Keep source slots stable and long text readable; do not open native keyboards.
+- Placement accepts either object-first or destination-first selection, using the shared pure operations beside `ReflectionActivities` and the family contract in `engine.js`. Selection updates in place and never clears feedback or adds history. Fixed occupants stay immutable; select a placed object at its destination to move/swap/erase.
+- Sequence entry appends each tap to the next read-only answer position. No Erase. Honor unique/repeat configuration and capacity; disable Check until complete. Audio previews remain independent and never modify answers or interrupt unrelated playback.
 
 ## Universal gameplay presentation
 - One internal puzzle presentation. The page is stacked or side-by-side and approved visual activities scale responsively; never split puzzle tools/reference/response into tablet workspaces. Renderers do not classify devices.

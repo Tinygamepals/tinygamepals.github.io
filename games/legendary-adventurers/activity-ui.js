@@ -22,12 +22,32 @@ function renderMagicTriangle(p,box,api,state){
  const undo=button('Undo',()=>{if(history.length){set(history.pop());save();}}),reset=button('Reset puzzle',()=>{set(fresh());history.length=0;save();});
  box.append(board,totals,undo,reset,button('Check answer',()=>api.check([...cells]),'primary'));update();return true;
 }
+// Approved non-mathematical assignments keep their story geometry and share bidirectional matching.
+function renderMatchedAssignment(p,box,api,state){
+ const UI=root.PuzzleControls,generic=p.layout==='slots';box.classList.add('small-assignment','object-placement');box.classList.toggle('small-assignment--grid',generic&&!p.spaceLayout);box.style.setProperty('--piece-size',p.spaceLayout==='circle'?'36px':'44px');
+ const pieceContent=(b,piece)=>{if(piece.icon)b.append(icon(piece));b.append(el('span',piece.label,'placement-piece-label'));};
+ const layout=p.spaceLayout==='row'?' assignment-placement--row':p.spaceLayout==='circle'?' assignment-placement--circle':'';
+ const board=el('div',undefined,generic?'assignment-placement'+layout:'crown-placement');board.style.setProperty('--space-count',p.spaces.length);board.setAttribute('role','group');board.setAttribute('aria-label',p.spacesHeading||'Placement destinations');
+ if(!generic){const art=svg('Crown');art.setAttribute('aria-hidden','true');art.setAttribute('preserveAspectRatio','none');draw(art,'path',{'vector-effect':'non-scaling-stroke',d:'M2 30 L28 52 L60 2 L92 52 L118 30 L118 118 H2 Z',fill:'#ffe5a4',stroke:'#9b7131','stroke-width':3});board.append(art);}
+ if(p.spaceLayout==='circle')board.append(el('span','Table ↻','round-table-center'));
+ const ui=UI.placementControls({items:p.pieces,count:p.spaces.length,fixed:p.fixedPlacements,state,renderItem:pieceContent,sourceClass:'activity-palette assignment-palette'+(['row','circle'].includes(p.spaceLayout)?' assignment-palette--line':''),destinationClass:generic?'assignment-space':'crown-space',
+  decorateSource:(b,piece)=>{b.classList.add('activity-choice');b.dataset.sweet=piece.id;b.dataset.assignmentPiece=piece.id;},
+  renderDestination:(b,i,piece)=>{const space=p.spaces[i],content=el('span',undefined,'assignment-content');if(p.spaceGraphic==='basket')content.append(basketGraphic(space));if(piece)pieceContent(content,piece);else content.append(el('span','·','assignment-placeholder interaction-empty'),el('span','','placement-piece-label'));const label=el('strong',space,'assignment-customer');if(p.spaceColors?.[i]){label.classList.add('assignment-bed-label');label.style.backgroundColor=p.spaceColors[i];label.prepend(el('span',p.spaceIcon||'','bed-symbol'));}if(generic){if(p.spaceLayout)b.append(label,content);else b.append(content,label);}else{b.classList.add('crown-'+space.toLowerCase());b.append(label,content);}if(p.spaceLayout==='circle'){const a=(-90+i*360/p.spaces.length)*Math.PI/180;b.style.left=(50+35*Math.cos(a))+'%';b.style.top=(50+35*Math.sin(a))+'%';}},
+  decorateDestination:(b,i,piece)=>{b.dataset.space=i;b.setAttribute('aria-label',p.spaces[i]+': '+(piece?.label||'empty'));},
+  submit:cells=>api.check(cells),refresh:changed=>{if(changed&&!api.solved)api.feedback('');api.render();},ariaLabel:p.paletteLabel||'Objects'});
+ ui.palette.style.setProperty('--piece-count',p.pieces.length-Object.keys(p.fixedPlacements||{}).length);board.append(...ui.slots);
+ if(p.placementNote)box.append(el('p',p.placementNote,'activity-instruction'));
+ let destination=board;if(p.spaceLayout==='row'){destination=el('div',undefined,'assignment-row-scroll');destination.setAttribute('role','region');destination.setAttribute('aria-label',p.spacesHeading||'Spaces from left to right');destination.append(board);}
+ box.append(...UI.interactionIntro(p.interaction.instruction),ui.palette,destination,...ui.actions);return true;
+}
+
 function render(p,box,api){
  if(p.illustration==='portals'){const choices=el('div',undefined,'choices portal-choices');for(const name of p.options)choices.append(portal(name,p.portals[name],api.check));box.append(choices);return true;}
  if(!['small-assignment','grouped-choice'].includes(p.type))return false;
  const local=api.local();if(!local.activityState||local.activityState.version!==p.activityVersion){local.activityState={version:p.activityVersion,cells:[],history:[],choices:{}};}
  const state=local.activityState,refresh=(clear=true)=>{if(clear&&!api.solved)api.feedback('');api.render();};
  if(p.type==='small-assignment'&&p.spaceLayout==='triangle'&&p.constraint?.kind==='line-sums')return renderMagicTriangle(p,box,api,state);
+ if(p.type==='small-assignment'&&p.interaction?.family==='placement')return renderMatchedAssignment(p,box,api,state);
  if(p.type==='small-assignment'){
   box.classList.add('small-assignment');box.classList.toggle('small-assignment--grid',p.layout==='slots'&&!p.spaceLayout);box.style.setProperty('--piece-size',p.spaceLayout==='circle'?'36px':'44px');
   const cells=Array.isArray(state.cells)&&state.cells.length===p.spaces.length?state.cells:p.spaces.map((_,i)=>p.fixedPlacements?.[i]||''),history=Array.isArray(state.history)?state.history:[];

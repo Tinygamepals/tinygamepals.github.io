@@ -26,6 +26,8 @@ function placeQuestion(p,box){
  // The question follows reference material; the original prompt is hidden, never duplicated in speech.
  const references=[...box.children].filter(n=>n.matches('.clues,.puzzle-table-scroll,.illustrated-books,.mirror-prompt,.scoop-recipe,.visual-groups,.visual-fact-cards,.star-grid-reference,.inspection-divider,.puzzle-facts'));
  if(p.type==='inspection'){prompt.hidden=true;return;}
+ // Interaction instructions live beside their palette; keep substantive questions before the separator.
+ if(p.interaction){prompt.hidden=!prompt.textContent.trim();if(p.question){const q=node('p',p.question,'evidence-question puzzle-facts');if(references.length)references.at(-1).insertAdjacentElement('afterend',q);else box.insertBefore(q,box.firstChild);}return;}
  // Code instructions explain how to read the clues; keep them above all references.
  if(p.type==='code'){prompt.hidden=!prompt.textContent.trim();if(p.question){const q=node('p',p.question,'evidence-question puzzle-facts');if(references.length)references.at(-1).insertAdjacentElement('afterend',q);else box.insertBefore(q,box.firstChild);}return;}
  if(p.question||references.length){const q=node('p',p.question||prompt.textContent,'evidence-question puzzle-facts');if(!q.textContent)return;

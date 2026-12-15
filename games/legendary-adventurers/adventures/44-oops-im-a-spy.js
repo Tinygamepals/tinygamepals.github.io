@@ -470,7 +470,6 @@ const adventure={
      "answer": "462"
     },
     "generator": {
-     "randomNumberCode": "radio",
      "fixed": true,
      "variants": [
       {

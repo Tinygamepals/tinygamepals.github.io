@@ -304,7 +304,6 @@ const adventure={
     },
     "after": "The chart room opens. Nova unrolls the lost star’s constellation chart. It is almost as long as her telescope.",
     "generator": {
-     "randomPositionCode": true,
      "fixed": true
     },
     "stateVersion": 2

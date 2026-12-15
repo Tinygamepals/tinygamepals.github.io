@@ -85,12 +85,11 @@ test('deterministic Batch 2 variants are reachable, non-duplicated, stable acros
     assert.deepEqual(exp,ch,`${id}:${scene.id} mode parity`);
     assert.deepEqual(exp,reload,`${id}:${scene.id} reload stability`);
     const idx=variants.findIndex(v=>v.prompt===exp.prompt&&v.letter===exp.letter&&JSON.stringify(v.answer)===JSON.stringify(exp.answer)&&JSON.stringify(v.answers)===JSON.stringify(exp.answers)&&JSON.stringify(v.items)===JSON.stringify(exp.items)&&JSON.stringify(v.target)===JSON.stringify(exp.target)&&JSON.stringify(v.mirrorRow)===JSON.stringify(exp.mirrorRow)&&JSON.stringify(v.heavy)===JSON.stringify(exp.heavy)&&JSON.stringify(v.initial)===JSON.stringify(exp.initial)&&JSON.stringify(v.walls)===JSON.stringify(exp.walls)&&JSON.stringify(v.clues)===JSON.stringify(exp.clues)&&JSON.stringify(v.toggleOptions)===JSON.stringify(exp.toggleOptions));
-    if(scene.generator.randomNumberCode||scene.generator.randomPositionCode){assert(E.validate(exp,exp.answer));if(exp.clues)assert.deepEqual(E.codes(exp.clues,exp.matchMode),[exp.answer]);seen.add(exp.answer);continue;}
     assert(idx>=0,`${id}:${scene.id} resolved puzzle must match authored candidate`);
     seen.add(idx);
     exp.prompt='MUTATED';
    }
-   if(scene.generator.randomNumberCode||scene.generator.randomPositionCode)assert(seen.size>1);else assert.equal(seen.size,variants.length,`${id}:${scene.id} should reach all ${variants.length} candidates`);
+   assert.equal(seen.size,variants.length,`${id}:${scene.id} should reach all ${variants.length} candidates`);
    assert.equal(JSON.stringify(scene),before,`${id}:${scene.id} source must not be mutated`);
   }
  }

@@ -99,6 +99,11 @@ class PhaseTwoUI(unittest.TestCase):
                 expect(p.locator('.block-photo-grids section').first.locator('.block-photo-direction')).to_have_text(['Back','Front'])
                 self.assertGreaterEqual(second['x']-first['x']-first['width'],11)
                 cell.click();expect(cell).to_have_attribute('aria-pressed','true')
+                controls=p.locator('.support-edit-controls:has([data-view-turn])')
+                expect(controls).to_have_count(1)
+                bar=controls.bounding_box()
+                left,right=[controls.locator('[data-action="view-'+side+'"]').bounding_box() for side in ['left','right']]
+                self.assertAlmostEqual((left['x']+right['x']+right['width'])/2,bar['x']+bar['width']/2,delta=2)
                 plan_text=grids.nth(0).inner_text()
                 p.locator('[data-action="view-right"]').click()
                 expect(model).to_have_attribute('data-turn','1')
@@ -110,6 +115,11 @@ class PhaseTwoUI(unittest.TestCase):
                 self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
             for aid,sid in repairs:
                 self.open_scene(aid,sid);mobile.settle_layout(p)
+                controls=p.locator('.support-edit-controls:has([data-view-turn])')
+                expect(controls).to_have_count(1)
+                bar=controls.bounding_box()
+                left,right=[controls.locator('[data-action="view-'+side+'"]').bounding_box() for side in ['left','right']]
+                self.assertAlmostEqual((left['x']+right['x']+right['width'])/2,bar['x']+bar['width']/2,delta=2)
                 models=p.locator('.bonus-support-models .support-model')
                 expect(models).to_have_count(2)
                 first,second=[models.nth(i).bounding_box() for i in range(2)]

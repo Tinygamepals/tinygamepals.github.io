@@ -56,6 +56,12 @@ function make(base,config,seed){
  if(p.type==='choice'&&p.options)p.options=shuffle(p.options);
  p.generated=JSON.stringify(p)!==JSON.stringify(base);return p;
 }
+
+// Password families describe reasoning, not difficulty tiers. Keep existing authored
+// variants and use opt-in generation only where the scene supplies the rules.
+function decodingFamily(p){if(p.type==='escape-cipher'||p.cipherFamily)return 'secret-cipher';if(p.type==='reasoning'&&['star-chart','frozen-postal-map','lighthouse-storage-chart'].includes(p.roomID))return 'coordinate-decoding';if(p.type==='code'&&p.clues)return 'digit-position';if(p.type==='code'&&(p.availableDigits||p.listening||p.numberFamily))return 'number-relationship';return null;}
+function randomPositionCode(p,seed){const rng=random(seed+'|position-clues-v1'),pool=[];for(let i=0;i<1000;i++){const s=String(i).padStart(3,'0');if(new Set(s).size===3)pool.push(s);}const answer=pool[Math.floor(rng()*pool.length)],mode=p.matchMode;let remaining=pool.slice(),clues=[];for(let step=0;remaining.length>1&&step<12;step++){let best=null;for(let j=0;j<80;j++){const guess=pool[Math.floor(rng()*pool.length)];if(guess===answer||clues.some(c=>c.guess===guess))continue;const score=E.score(answer,guess);if(score.exact===3)continue;const matches=remaining.filter(code=>{const q=E.score(code,guess);return q.exact===score.exact&&(mode==='position-only'||q.misplaced===score.misplaced);});if(matches.length<remaining.length&&(!best||matches.length<best.matches.length))best={guess,score,matches};}if(!best)break;clues.push({guess:best.guess,exact:best.score.exact,...(mode==='position-only'?{}:{misplaced:best.score.misplaced})});remaining=best.matches;}if(remaining.length!==1||remaining[0]!==answer||clues.length<2||E.codes(clues,mode).length!==1)return p;return {...p,answer,clues,activityHints:['Compare the attempts that have digits in common.','Check a possible code against every clue.'],solution:answer};}
+
 function puzzle(scene,{seed,sceneId,mode='explorer',adventure}){
  const config=scene.generator||{},base=mode==='challenge'&&scene.challenge?scene.challenge:scene.puzzle,key=seed+'|'+sceneId+'|'+mode;
  const variants=config.fixed&&Array.isArray(config.variants)&&config.variants.length?[base,...config.variants]:null;
@@ -64,6 +70,8 @@ function puzzle(scene,{seed,sceneId,mode='explorer',adventure}){
  if(!config.fixed){p=S.generate(p,{...config.solo,tier:adventure?.rating?.split(' ')[0]},key);const v=config.variation;
  if(v&&(!v.onlyPoses||p.type==='poses')){if(v.family==='reasoning')p=load('reasoning-puzzles','ReasoningPuzzles').generate(p,v,key);else if(v.family==='escape')p=load('escape-puzzles','EscapePuzzles').generate(v,key);else p=V.generate(p,v,key);}
  else p=load('arithmetic-puzzles','ArithmeticPuzzles').generate(p,{...config.arithmetic,tier:adventure?.rating?.split(' ')[0]},key);}
+ if(config.randomPositionCode&&p.type==='code'&&p.clues)p=randomPositionCode(p,seed+'|'+sceneId);
+ const family=decodingFamily(p);if(family)p.decodingFamily=family;
  // Presentation order is stable across modes, puzzle resets and reloads; state uses object IDs.
  if(p.type==='inspection'){const rng=random(seed+'|'+sceneId+'|inspection-order-v1');for(let i=p.objects.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[p.objects[i],p.objects[j]]=[p.objects[j],p.objects[i]];}}
  if(adventure.storySequence){p=structuredClone(p);p.story=scene.story;p.chapterTitle=scene.title;p.after=scene.after;p.ending=adventure.ending;for(const [from,to]of scene.presentationReplacements||[])for(const field of ['prompt','story'])if(typeof p[field]==='string')p[field]=p[field].split(from).join(to);}
@@ -71,5 +79,5 @@ function puzzle(scene,{seed,sceneId,mode='explorer',adventure}){
  return p;
 }
 const load=(name,global)=>typeof module!=='undefined'?require('./'+name+'.js'):root[global];
-const api={newSeed,random,make,puzzle};if(typeof module!=='undefined')module.exports=api;root.AdventureGenerator=api;
+const api={newSeed,random,make,puzzle,decodingFamily,randomPositionCode};if(typeof module!=='undefined')module.exports=api;root.AdventureGenerator=api;
 })(typeof window!=='undefined'?window:globalThis);

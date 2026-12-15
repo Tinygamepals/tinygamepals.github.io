@@ -94,7 +94,7 @@ const adventure={
     "puzzle": {
      "type": "crossing",
      "fixed": true,
-     "prompt": "Help Flick ferry the fox, rabbit and carrots across the river. Flick drives the ferry and can cross alone.",
+     "prompt": "Help Flick ferry the fox, rabbit and carrots across the river. Select Flick for every trip. He can travel alone or take one passenger.",
      "items": [
       {
        "id": "fox",
@@ -113,6 +113,7 @@ const adventure={
       }
      ],
      "operator": {
+      "id": "flick",
       "label": "Flick",
       "icon": "🐝"
      },
@@ -137,7 +138,7 @@ const adventure={
       }
      ],
      "factClues": [
-      "The ferry carries Flick and at most one other passenger or item.",
+      "Select Flick on every trip. He can carry at most one passenger or item.",
       "Do not leave Fox and Rabbit together without Flick.",
       "Do not leave Rabbit and the carrots together without Flick."
      ],

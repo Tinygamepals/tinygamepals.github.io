@@ -64,8 +64,8 @@ function puzzle(scene,{seed,sceneId,mode='explorer',adventure}){
  const config=scene.generator||{},base=mode==='challenge'&&scene.challenge?scene.challenge:scene.puzzle,key=seed+'|'+sceneId+'|'+mode;
  const variants=config.fixed&&Array.isArray(config.variants)&&config.variants.length?[base,...config.variants]:null;
  const chosen=variants?variants[Math.floor(random(`${seed}|${sceneId}|authored-variants-v1`)()*variants.length)]:base;
- let p=config.fixed?structuredClone(chosen):make(base,config.base||{},key);
- if(!config.fixed){p=S.generate(p,{...config.solo,tier:adventure?.rating?.split(' ')[0]},key);const v=config.variation;
+ let p=config.magicCollection?{...V.makeMagicPath(seed+'|'+sceneId,adventure.rating),varietyVersion:'magic-pearls-v1|'+sceneId}:config.fixed?structuredClone(chosen):make(base,config.base||{},key);
+ if(!config.fixed&&!config.magicCollection){p=S.generate(p,{...config.solo,tier:adventure?.rating?.split(' ')[0]},key);const v=config.variation;
  if(v&&(!v.onlyPoses||p.type==='poses')){if(v.family==='reasoning')p=load('reasoning-puzzles','ReasoningPuzzles').generate(p,v,key);else if(v.family==='escape'){
  // The restored shoe lock uses the same seeded numbered shelf in either play mode.
  p=load('escape-puzzles','EscapePuzzles').generate(v,v.target[0]==='shoes'?seed+'|'+sceneId:key);
@@ -75,7 +75,7 @@ function puzzle(scene,{seed,sceneId,mode='explorer',adventure}){
  // Presentation order is stable across modes, puzzle resets and reloads; state uses object IDs.
  if(p.type==='inspection'){const rng=random(seed+'|'+sceneId+'|inspection-order-v1');for(let i=p.objects.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[p.objects[i],p.objects[j]]=[p.objects[j],p.objects[i]];}}
  if(adventure.storySequence){p=structuredClone(p);p.story=scene.story;p.chapterTitle=scene.title;p.after=scene.after;p.ending=adventure.ending;for(const [from,to]of scene.presentationReplacements||[])for(const field of ['prompt','story'])if(typeof p[field]==='string')p[field]=p[field].split(from).join(to);}
- if(adventure?.rating){load('memory-rules','MemoryRules').validate(p,adventure.rating);if(p.type==='reasoning'&&p.roomID){const records=load('board-puzzles','BoardPuzzles'),record=records.find(r=>r.id===p.roomID);if(record?.mechanic==='coordinate_decode')load('board-engine','BoardEngine').validateCoordinateDifficulty(record,adventure.rating);}}
+ if(adventure?.rating){V.validateMagicPathDifficulty(p,adventure.rating);load('memory-rules','MemoryRules').validate(p,adventure.rating);if(p.type==='reasoning'&&p.roomID){const records=load('board-puzzles','BoardPuzzles'),record=records.find(r=>r.id===p.roomID);if(record?.mechanic==='coordinate_decode')load('board-engine','BoardEngine').validateCoordinateDifficulty(record,adventure.rating);}}
  // Interaction presentation is scene-authored and survives all generated variants/modes.
  if(scene.interaction)p.interaction=structuredClone(scene.interaction);
  return p;

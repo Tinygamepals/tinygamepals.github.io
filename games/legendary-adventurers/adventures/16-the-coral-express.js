@@ -48,70 +48,126 @@ const adventure={
    },
    {
     "id": "route",
-    "title": "The missing track map",
-    "story": "A library key opens the route book at the far end of this maze. Guide the paw to it.",
+    "title": "The Enchanted Track Map",
+    "story": "The missing track map is locked inside a magical chest. Pearl must collect enough magic from the enchanted pearls to open it.",
     "puzzle": {
-     "type": "maze",
-     "prompt": "Guide the paw from the start to the diamond. Avoid walls marked ×. Use the direction buttons or arrow keys.",
+     "type": "score-path",
+     "collectionTheme": "pearls",
      "width": 5,
      "height": 5,
-     "start": [
-      0,
-      0
+     "grid": [
+      {
+       "kind": "grass",
+       "value": 0
+      },
+      {
+       "kind": "grass",
+       "value": 0
+      },
+      {
+       "kind": "grass",
+       "value": 0
+      },
+      {
+       "kind": "grass",
+       "value": 0
+      },
+      {
+       "kind": "pearl-small",
+       "value": 1
+      },
+      {
+       "kind": "grass",
+       "value": 0
+      },
+      {
+       "kind": "grass",
+       "value": 0
+      },
+      {
+       "kind": "pearl-large",
+       "value": 3
+      },
+      {
+       "kind": "grass",
+       "value": 0
+      },
+      {
+       "kind": "pearl-large",
+       "value": 3
+      },
+      {
+       "kind": "pearl-small",
+       "value": 1
+      },
+      {
+       "kind": "grass",
+       "value": 0
+      },
+      {
+       "kind": "grass",
+       "value": 0
+      },
+      {
+       "kind": "grass",
+       "value": 0
+      },
+      {
+       "kind": "pearl-dark",
+       "value": -1
+      },
+      {
+       "kind": "pearl-small",
+       "value": 1
+      },
+      {
+       "kind": "pearl-dark",
+       "value": -1
+      },
+      {
+       "kind": "grass",
+       "value": 0
+      },
+      {
+       "kind": "pearl-small",
+       "value": 1
+      },
+      {
+       "kind": "pearl-small",
+       "value": 1
+      },
+      {
+       "kind": "pearl-dark",
+       "value": -1
+      },
+      {
+       "kind": "grass",
+       "value": 0
+      },
+      {
+       "kind": "grass",
+       "value": 0
+      },
+      {
+       "kind": "grass",
+       "value": 0
+      },
+      {
+       "kind": "grass",
+       "value": 0
+      }
      ],
-     "end": [
-      4,
-      4
-     ],
-     "walls": [
-      [
-       1,
-       1
-      ],
-      [
-       2,
-       1
-      ],
-      [
-       3,
-       1
-      ],
-      [
-       1,
-       3
-      ],
-      [
-       2,
-       3
-      ],
-      [
-       3,
-       3
-      ]
+     "prompt": "Move right or down. Reach the treasure chest with the most magic.",
+     "activityHints": [
+      "Compare routes before moving. A large pearl is worth three small pearls.",
+      "Sometimes losing one magic lets you collect more magic later."
      ]
     },
-    "after": "The train’s route book is safe.",
+    "after": "The chest pops open and the missing track map floats into Pearl’s fins. The Coral Express is back on track!",
     "generator": {
-     "base": {
-      "kind": "",
-      "namespace": "16:1",
-      "guide": "Conductor Pearl the seahorse",
-      "instructionSequence": true
-     },
-     "solo": {},
-     "variation": {
-      "family": "variety",
-      "kind": "path",
-      "namespace": "16:route",
-      "level": 2
-     },
-     "arithmetic": {
-      "kind": "math",
-      "candy": false,
-      "namespace": "16:route",
-      "guide": "Conductor Pearl the seahorse"
-     }
-    }
+     "magicCollection": true
+    },
+    "stateVersion": 2
    },
    {
     "id": "signal",

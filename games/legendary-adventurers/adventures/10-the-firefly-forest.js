@@ -69,7 +69,7 @@ const adventure={
        4
       ]
      ],
-     "actor": "✨",
+     "actor": "🐝",
      "actorName": "Flick",
      "goalIcon": "🌼",
      "boardAria": "Slippery mushroom clearing",

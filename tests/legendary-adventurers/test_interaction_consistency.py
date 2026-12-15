@@ -84,6 +84,10 @@ class InteractionConsistency(unittest.TestCase):
                 if not shoes and not(data.get('allowRepeat') or data['interaction'].get('allowRepeat')):expect(target).to_be_disabled()
             expect(self.action('Check answer')).to_be_enabled()
             self.assertAlmostEqual(initial_height,answer_area.bounding_box()['height'],delta=1,msg=scene)
+            if data.get('presentation')=='tone-pad':
+                sizes=p.evaluate('''()=>[document.querySelector('.tone-pad strong'),document.querySelector('.tone-slots strong')].map(e=>getComputedStyle(e).font)''');self.assertEqual(sizes[0],sizes[1])
+            if data.get('presentation')=='rainbow-bridge':
+                sizes=p.evaluate('''()=>[document.querySelector('.rainbow-palette .interaction-source>span:last-child'),document.querySelector('.rainbow-slot-label')].map(e=>getComputedStyle(e).font)''');self.assertEqual(sizes[0],sizes[1])
             self.assertTrue(all(p.locator('.interaction-palette button').evaluate_all('es=>es.map(e=>e.disabled)')))
             self.action('Undo').tap();expect(self.action('Check answer')).to_be_disabled();self.action('Reset puzzle').tap();expect(self.action('Check answer')).to_be_disabled()
             if not shoes:self.assertEqual(p.locator('.interaction-empty, .rainbow-dot:has-text("·")').count(),len(answer))

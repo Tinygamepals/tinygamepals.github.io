@@ -1983,3 +1983,7 @@
 /* Diary answers reserve four readable lines, so entering a page cannot push later controls. */
 .adventure-screen .adventure-challenge :is(.interaction-palette.page-order-cards,.page-order-answer) :is(.interaction-source,.interaction-slot) { min-height: calc(6 * var(--game-rem,1rem) + 32px); padding: 12px 14px; }
 .interaction-custom-answer .rainbow-slot-label { overflow-wrap: anywhere; min-height: 2.6em; }
+
+/* Entry and answer labels share normal button typography, including custom light/tone cards. */
+.interaction-palette.rainbow-palette .interaction-source>span:last-child,.interaction-custom-answer .rainbow-slot-label { font: 700 calc(1 * var(--game-rem,1rem))/1.3 var(--adventure-body-family); }
+.interaction-palette.tone-pad strong,.interaction-answers.tone-slots strong { font: inherit; color: inherit; }

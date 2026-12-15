@@ -27,6 +27,7 @@ Each family has one authoritative source file for its difficulty, rules, canonic
 | Latin square | Explorer 3×3 / 3 empty; Adventurer 3×3 / 5 empty; Expert 4×4 / 7 empty; Legendary 4×4 / 10 empty. Unique, deduction-only solution. Canonical: The Dancing Flowerpots. | [`board-registry.js`](board-registry.js) |
 | Other reasoning boards | Ordering, routes, layering, allocation, coloring, reconstruction and deduction; logic and spatial planning. | [`board-registry.js`](board-registry.js) |
 | Tile fitting | Fit shapes into an exact cover; rotation and spatial reasoning. | [`tiling-puzzles.js`](tiling-puzzles.js) |
+| Magic Collection Path | Collect the most magic by choosing right/down routes with differently sized pearls. Canonical: The Enchanted Track Map. | [`variety-puzzles.js`](variety-puzzles.js) |
 | Exact-budget path | Plan a right/down route spending exactly the target; numerical reasoning. | [`variety-puzzles.js`](variety-puzzles.js) |
 | Exact-total selection | Choose a combination under numerical or visual constraints; number sense and constraint reasoning. | [`variety-puzzles.js`](variety-puzzles.js) |
 | Gear rotation | Predict meshed motion and turn ratios; proportional reasoning. | [`gear-activities.js`](gear-activities.js) |

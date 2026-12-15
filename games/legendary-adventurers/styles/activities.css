@@ -1976,3 +1976,7 @@
 
 .object-placement .placement-piece-label { min-height: 1.3em; }
 .object-placement .assignment-placement:not(.assignment-placement--circle) .assignment-content { min-height: calc(var(--piece-size) + 1.3em + 4px); }
+/* Grid customers and crown spaces reserve a wrapped item label before an object is placed. */
+.object-placement:not(:has(.assignment-placement--row,.assignment-placement--circle)) .assignment-content .placement-piece-label { min-height: 2.6em; }
+.adventure-screen .adventure-challenge :is(button,div).interaction-slot:disabled { opacity: 1; filter: none; color: var(--ink); }
+.object-placement.small-assignment--grid .assignment-customer { min-height: 2.6em; }

@@ -24,7 +24,7 @@ function renderMagicTriangle(p,box,api,state){
 }
 // Approved non-mathematical assignments keep their story geometry and share bidirectional matching.
 function renderMatchedAssignment(p,box,api,state){
- const UI=root.PuzzleControls,generic=p.layout==='slots';box.classList.add('small-assignment','object-placement');box.style.setProperty('--piece-size',p.spaceLayout==='circle'?'36px':'44px');
+ const UI=root.PuzzleControls,generic=p.layout==='slots';box.classList.add('small-assignment','object-placement');box.classList.toggle('small-assignment--grid',generic&&!p.spaceLayout);box.style.setProperty('--piece-size',p.spaceLayout==='circle'?'36px':'44px');
  const pieceContent=(b,piece)=>{if(piece.icon)b.append(icon(piece));b.append(el('span',piece.label,'placement-piece-label'));};
  const layout=p.spaceLayout==='row'?' assignment-placement--row':p.spaceLayout==='circle'?' assignment-placement--circle':'';
  const board=el('div',undefined,generic?'assignment-placement'+layout:'crown-placement');board.style.setProperty('--space-count',p.spaces.length);board.setAttribute('role','group');board.setAttribute('aria-label',p.spacesHeading||'Placement destinations');
@@ -37,7 +37,8 @@ function renderMatchedAssignment(p,box,api,state){
   submit:cells=>api.check(cells),refresh:changed=>{if(changed&&!api.solved)api.feedback('');api.render();},ariaLabel:p.paletteLabel||'Objects'});
  ui.palette.style.setProperty('--piece-count',p.pieces.length-Object.keys(p.fixedPlacements||{}).length);board.append(...ui.slots);
  if(p.placementNote)box.append(el('p',p.placementNote,'activity-instruction'));
- box.append(...UI.interactionIntro(p.interaction.instruction),ui.palette,board,...ui.actions);return true;
+ let destination=board;if(p.spaceLayout==='row'){destination=el('div',undefined,'assignment-row-scroll');destination.setAttribute('role','region');destination.setAttribute('aria-label',p.spacesHeading||'Spaces from left to right');destination.append(board);}
+ box.append(...UI.interactionIntro(p.interaction.instruction),ui.palette,destination,...ui.actions);return true;
 }
 
 function render(p,box,api){

@@ -57,11 +57,12 @@ class InteractionConsistency(unittest.TestCase):
             fixed=data.get('fixedPlacements',{})
             for i,item in enumerate(data['answer']):
                 if str(i) in fixed:continue
-                rect=self.source(item).bounding_box();self.dest(i).tap();self.source(item).tap();expect(self.source(item)).to_be_disabled()
-                now=self.source(item).bounding_box();self.assertAlmostEqual(rect['width'],now['width'],delta=1);self.assertAlmostEqual(rect['height'],now['height'],delta=1)
+                rect=self.source(item).bounding_box();destination_rect=self.dest(i).bounding_box();self.dest(i).tap();self.source(item).tap();expect(self.source(item)).to_be_disabled()
+                now=self.source(item).bounding_box();destination_now=self.dest(i).bounding_box();self.assertAlmostEqual(destination_rect['height'],destination_now['height'],delta=1,msg=f'{id}:{scene}:{i}');self.assertAlmostEqual(rect['width'],now['width'],delta=1);self.assertAlmostEqual(rect['height'],now['height'],delta=1)
                 self.assertEqual(self.source(item).evaluate('(e)=>getComputedStyle(e).backgroundColor'),'rgb(255, 255, 255)')
                 self.assertLess(self.source(item).evaluate('(e)=>Number(getComputedStyle(e.firstElementChild).opacity)'),1)
                 self.assertEqual(self.source(item).get_attribute('aria-pressed'),'false')
+                src=self.source(item).locator('.activity-icon').bounding_box();dst=self.dest(i).locator('.activity-icon').bounding_box();self.assertAlmostEqual(src['width'],dst['width'],delta=1);self.assertAlmostEqual(src['height'],dst['height'],delta=1)
             self.action('Undo').tap();self.assertFalse(all(self.cells()))
             i=len(data['answer'])-1;self.source(data['answer'][i]).tap();self.dest(i).tap()
             self.action('Check answer').tap();expect(p.locator('#next')).to_be_visible()

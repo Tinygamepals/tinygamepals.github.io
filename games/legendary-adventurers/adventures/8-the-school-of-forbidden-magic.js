@@ -10,12 +10,12 @@ const adventure={
   "guide": "Professor Pickles",
   "storySequence": true,
   "personalizedWands": true,
-  "ending": "Your wand sparkles brighter than ever! You and your friends have rescued the students and restored magic to Moonstone Academy.\n\nYou raise your wands together, and Togetherlight paints a magnificent rainbow across the sky!\n\nAt graduation, the headmaster awards your team the academy's highest magical honor.\n\nSuddenly, Professor Pickles' hat grabs its diploma, puts on two tiny shoes, and races away.\n\n“NOT AGAIN!” cries Professor Pickles as everyone bursts into laughter.\n\nCongratulations, Legendary Magician!",
+  "ending": "Your wand sparkles brighter than ever! You and your friends have rescued the students and restored magic to Moonstone Academy. You raise your wands together, and Togetherlight paints a magnificent rainbow across the sky! At graduation, the headmaster awards your team the academy's highest magical honor.\n\nSuddenly, Professor Pickles' hat grabs its diploma, puts on two tiny shoes, and races away. “NOT AGAIN!” cries Professor Pickles as everyone bursts into laughter. Congratulations, Legendary Magician!",
   "scenes": [
     {
       "id": "wand",
       "title": "Welcome to Moonstone Academy",
-      "story": "Once every hundred years, Moonstone Academy appears. But tonight, its headmaster has vanished, twelve spells have been stolen, and thirty students are trapped!\n\nA tiny purple dragon wearing glasses flies toward you. It's Professor Pickles, the academy's funniest magic teacher!\n\nProfessor Pickles hands you a mysterious box containing six magical wands.\n\n“Choose carefully! One will become your very own wand. Your friends will take the others. Together, you must bring magic back to the academy!”",
+      "story": "Once every hundred years, Moonstone Academy appears. But tonight, its headmaster has vanished, twelve spells have been stolen, and thirty students are trapped! A tiny purple dragon wearing glasses flies toward you. It's Professor Pickles, the academy's funniest magic teacher!\n\nProfessor Pickles hands you a mysterious box containing six magical wands. “Choose carefully! One will become your very own wand. Your friends will take the others. Together, you must bring magic back to the academy!”",
       "after": "{chosenWand} jumps into your hand. Your friends pick up the remaining wands.\n\nProfessor Pickles grins. “Excellent! Follow me — and try not to turn me into a pickle!”",
       "puzzle": {
         "type": "choice",
@@ -296,7 +296,7 @@ const adventure={
     {
       "id": "owls",
       "title": "Three owls, one truth",
-      "story": "Three magical owls guard the key to a hidden classroom. Their job is to protect the academy's secrets.\n\n{Owner} Moonlight Wand glimmers softly. Professor Pickles notices a golden feather beside the door.\n\n“Something suspicious is going on here!”",
+      "story": "Three magical owls guard the key to a hidden classroom. Their job is to protect the academy's secrets. {Owner} Moonlight Wand glimmers softly. Professor Pickles notices a golden feather beside the door.\n\n“Something suspicious is going on here!”",
       "after": "Oliver reveals the key, and six students rush out of the classroom.\n\nA silver crescent shines above {owner} Moonlight Wand.",
       "rewardTail": "You keep the golden feather as a clue.",
       "puzzle": {
@@ -349,7 +349,7 @@ const adventure={
     {
       "id": "silent",
       "title": "The Silent Magicians",
-      "story": "A crystal door blocks the next classroom. {Owner} Crystal Wand begins to shimmer.\n\nA magical message appears: “No words. No noise. Only teamwork!”\n\nProfessor Pickles quickly covers his mouth.",
+      "story": "A crystal door blocks the next classroom. {Owner} Crystal Wand begins to shimmer. A magical message appears: “No words. No noise. Only teamwork!”\n\nProfessor Pickles quickly covers his mouth.",
       "after": "The crystal door swings open, and five students are free.\n\nSparkling crystals dance around {owner} Crystal Wand.",
       "rewardTail": "Only four students remain missing.",
       "puzzle": {
@@ -403,12 +403,12 @@ const adventure={
     {
       "id": "phoenix",
       "title": "The Phoenix gate",
-      "story": "A magnificent golden Phoenix, guardian of the academy's final magical power, stands before a locked gate.\n\n{Owner} Phoenix Wand grows warm.\n\n“The final power must be earned through clever thinking,” says the Phoenix. “Can you crack my secret code?”",
+      "story": "A magnificent golden Phoenix, guardian of the academy's final magical power, stands before a locked gate. {Owner} Phoenix Wand grows warm.\n\n“The final power must be earned through clever thinking,” says the Phoenix. “Can you crack my secret code?”",
       "after": "The Phoenix spreads its wings, and the last four students are free!\n\nGolden flames dance harmlessly around {owner} Phoenix Wand.",
       "rewardTail": "Every wand has recovered its power. But where is the headmaster?",
       "puzzle": {
         "type": "code",
-        "prompt": "Find the Phoenix’s three-digit code. Use each digit only once. Zero can come first.",
+        "prompt": "Find the Phoenix’s three-digit code. Use each digit only once. Zero can come first. Each clue tells you how many digits are in the right spot or the wrong spot. The other digits are not in the code.",
         "activityHints": [
           "Start with the clue that contains no correct digits. Cross them out mentally.",
           "Compare the clues that share a digit. A digit in the wrong spot must move to another position.",
@@ -449,7 +449,7 @@ const adventure={
         "variants": [
           {
             "type": "code",
-            "prompt": "Find the Phoenix’s three-digit code. Use each digit only once. Zero can come first.",
+            "prompt": "Find the Phoenix’s three-digit code. Use each digit only once. Zero can come first. Each clue tells you how many digits are in the right spot or the wrong spot. The other digits are not in the code.",
             "activityHints": [
               "Start with the clue that contains no correct digits. Cross them out mentally.",
               "Compare the clues that share a digit. A digit in the wrong spot must move to another position.",
@@ -487,7 +487,7 @@ const adventure={
           },
           {
             "type": "code",
-            "prompt": "Find the Phoenix’s three-digit code. Use each digit only once. Zero can come first.",
+            "prompt": "Find the Phoenix’s three-digit code. Use each digit only once. Zero can come first. Each clue tells you how many digits are in the right spot or the wrong spot. The other digits are not in the code.",
             "activityHints": [
               "Start with the clue that contains no correct digits. Cross them out mentally.",
               "Compare the clues that share a digit. A digit in the wrong spot must move to another position.",
@@ -525,7 +525,7 @@ const adventure={
           },
           {
             "type": "code",
-            "prompt": "Find the Phoenix’s three-digit code. Use each digit only once. Zero can come first.",
+            "prompt": "Find the Phoenix’s three-digit code. Use each digit only once. Zero can come first. Each clue tells you how many digits are in the right spot or the wrong spot. The other digits are not in the code.",
             "activityHints": [
               "Start with the clue that contains no correct digits. Cross them out mentally.",
               "Compare the clues that share a digit. A digit in the wrong spot must move to another position.",
@@ -573,8 +573,8 @@ const adventure={
     {
       "id": "wizard",
       "title": "The golden mask",
-      "story": "Back in the library, Moonlight magic makes the golden feather glow. A discarded mask and a secret-passage record reveal more clues.\n\nProfessor Pickles suspects that one of the academy's teachers is hiding something.\n\nCan you discover who trapped the headmaster?",
-      "after": "Professor Quill removes his mask.\n\n“I tried to cast the thirteenth spell alone. It went terribly wrong! I hid the headmaster so nobody would discover my mistake.”\n\nHe opens a secret door, and the missing headmaster steps out.\n\n“Magic is strongest when we work together,” says the headmaster. “Help us put things right.”",
+      "story": "Back in the library, Moonlight magic makes the golden feather glow. A discarded mask and a secret-passage record reveal more clues. Professor Pickles suspects that one of the academy's teachers is hiding something.\n\nCan you discover who trapped the headmaster?",
+      "after": "Professor Quill removes his mask. “I tried to cast the thirteenth spell alone. It went terribly wrong! I hid the headmaster so nobody would discover my mistake.”\n\nHe opens a secret door, and the missing headmaster steps out. “Magic is strongest when we work together,” says the headmaster. “Help us put things right.”",
       "puzzle": {
         "type": "inspection",
         "fixed": true,
@@ -684,7 +684,7 @@ const adventure={
     {
       "id": "thirteenth",
       "title": "The thirteenth spell",
-      "story": "The headmaster opens the forbidden spellbook. Six magical lanterns rise into the air.\n\n“You have restored all twelve spells. But there is one more — Togetherlight! It can only be cast when all six wands work together.”\n\nYou and your friends raise your wands.",
+      "story": "The headmaster opens the forbidden spellbook. Six magical lanterns rise into the air. “You have restored all twelve spells. But there is one more — Togetherlight! It can only be cast when all six wands work together.”\n\nYou and your friends raise your wands.",
       "after": "Six streams of magic burst from your wands and join together in a dazzling rainbow!",
       "rewardTail": "A wave of colorful magic sweeps through Moonstone Academy.\n\nProfessor Quill apologizes and helps repair the classrooms. Everything is finally restored!",
       "puzzle": {
@@ -932,8 +932,8 @@ const adventure={
     {
       "id": "together",
       "title": "The runaway hat",
-      "story": "It's almost time for graduation! Professor Pickles tries a celebration spell, but his hat suddenly grows legs and runs away.\n\n“Come back! You haven't graduated yet!”\n\nRepair the magical wall to find the missing hat.",
-      "after": "Professor Pickles flies over the wall and discovers his hat wearing two tiny shoes.\n\nSomehow, it has enrolled itself at Moonstone Academy!\n\n“Fine,” sighs Professor Pickles. “You can graduate too.”",
+      "story": "It's almost time for graduation! Professor Pickles tries a celebration spell, but his hat suddenly grows legs and runs away. “Come back! You haven't graduated yet!”\n\nRepair the magical wall to find the missing hat.",
+      "after": "Professor Pickles flies over the wall and discovers his hat wearing two tiny shoes. Somehow, it has enrolled itself at Moonstone Academy!\n\n“Fine,” sighs Professor Pickles. “You can graduate too.”",
       "puzzle": {
         "type": "reasoning",
         "roomID": "runaway-hat-blocks"

@@ -78,7 +78,12 @@ const adventure={
       "Sticky street",
       "Dry platform"
      ],
-     "prompt": "Can you transport everyone and the magic flour to the dry platform in the fewest trips possible?\n\nThe cart can carry up to 2 passengers or objects with a combined weight of no more than 300 lbs. It can return empty.",
+     "prompt": "Transport everyone and the magic flour to the dry platform in the fewest trips possible.",
+     "factClues": [
+      "Carry at most 2 passengers or objects per trip.",
+      "The total weight cannot exceed 300 lbs.",
+      "The cart can return empty."
+     ],
      "items": [
       {
        "id": "dog",

@@ -22,6 +22,8 @@ class RestorationBatch2UI(unittest.TestCase):
     def tearDown(self):
         mobile.BonusMobileTests.tearDown(self)
 
+    open_checkpoint = mobile.BonusMobileTests.open_checkpoint
+
     def assert_no_overflow(self):
         self.assertFalse(self.page.evaluate('document.documentElement.scrollWidth > window.innerWidth + 1'))
 
@@ -47,17 +49,8 @@ class RestorationBatch2UI(unittest.TestCase):
     def test_garden_partition_paint_erase_and_solve(self):
         p = self.page
         p.set_viewport_size({'width': 375, 'height': 812})
-        self.seed_adventure(40)
-        p.evaluate("""() => {
-            const s = AdventureStore.fresh();
-            s.activeAdventure = 40;
-            const c = AdventureCatalog.campaigns.find(x => x.id === 40);
-            const a = AdventureStore.getAdventure(s, c);
-            a.currentScene = 'garden-partition';
-            a.completedScenes = c.scenes.slice(0, -1).map(x => x.id);
-            AdventureProgress.replace(s);
-        }""")
-        p.reload()
+        # Open the seeded checkpoint via the same navigation path as other browser tests.
+        mobile.BonusMobileTests.open_scene(self, 40, 'garden-partition')
         expect(p.locator('#sceneTitle')).to_have_text('The Great Garden Mix-Up')
         answer = p.evaluate('BoardEngine.solve(AdventureProgress.resolved()).examples[0].cells')
         cell = p.locator('[data-action="cell-0"]')
@@ -75,17 +68,8 @@ class RestorationBatch2UI(unittest.TestCase):
 
     def test_shell_lock_select_slots_in_any_order(self):
         p = self.page
-        self.seed_adventure(12)
-        p.evaluate("""() => {
-            const s = AdventureStore.fresh();
-            s.activeAdventure = 12;
-            const c = AdventureCatalog.campaigns.find(x => x.id === 12);
-            const a = AdventureStore.getAdventure(s, c);
-            a.currentScene = 'code';
-            a.completedScenes = c.scenes.slice(0, c.scenes.findIndex(x => x.id === 'code')).map(x => x.id);
-            AdventureProgress.replace(s);
-        }""")
-        p.reload()
+        # Open the seeded checkpoint via the same navigation path as other browser tests.
+        mobile.BonusMobileTests.open_scene(self, 12, 'code')
         expect(p.locator('#sceneTitle')).to_have_text('The Secret Shell Lock')
         expect(p.locator('#answer')).to_have_count(0)
         expect(p.locator('[data-code-slot]')).to_have_count(4)
@@ -97,7 +81,7 @@ class RestorationBatch2UI(unittest.TestCase):
         expect(p.locator('[data-code-digit="4"]')).to_be_disabled()
         p.get_by_role('button', name='Erase', exact=True).tap()
         expect(p.locator('[data-code-digit="4"]')).to_be_enabled()
-        p.locator('[data-ui-action="undo"]').tap()
+        p.get_by_role('button', name='Undo', exact=True).tap()
         expect(p.locator('[data-code-slot="3"]')).to_have_text('4')
         for i, value in [(1, '0'), (2, '2'), (0, '6')]:
             p.locator(f'[data-code-slot="{i}"]').tap()

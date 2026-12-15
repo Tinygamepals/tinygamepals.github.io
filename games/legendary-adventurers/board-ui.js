@@ -180,7 +180,8 @@ function renderWidget(p,s,box){checkButton.disabled=false;const d=p.data,m=p.mec
    if(d.packs){const [cols,rows]=d.packs[i],art=svg(100,90,'Crystal pack '+String.fromCharCode(65+i));for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const cx=50-(cols-1)*9+x*18,cy=45-(rows-1)*12+y*24;shape(art,'path',{d:`M${cx} ${cy-9} l7 6 -2 10 -5 4 -5 -4 -2 -10 Z`,fill:'#a9dcea',stroke:'#467b9d','stroke-width':1});}b.append(art,el('span','Pack '+String.fromCharCode(65+i)));}controls.append(b);
   });box.append(controls);summary(box,d.packs?`${s.selected.length} packs selected. Target: ${d.target} crystals.`:`${s.selected.length} of ${d.count} crystals selected. Target: ${d.target} energy.`);return;
  }
- if(m==='latin_grid'){palette(p,box);board(box,d.symbols.length,s.cells.length,i=>{const given=!!d.grid.flat()[i],b=cell(label(s.cells[i]||'·'),{kind:'paint',index:i,value:tool},i,`Row ${Math.floor(i/4)+1}, column ${i%4+1}: ${s.cells[i]||'empty'}${given?', etched and fixed':''}`,!!s.cells[i]);b.disabled=given;return b;});return;}
+ // Canonical Latin square template: The Dancing Flowerpots. Use the same board and palette at every tier.
+ if(m==='latin_grid'){const n=d.symbols.length;palette(p,box);board(box,n,s.cells.length,i=>{const given=!!d.grid.flat()[i],b=cell(marks[s.cells[i]]||'·',{kind:'paint',index:i,value:tool},i,`Row ${Math.floor(i/n)+1}, column ${i%n+1}: ${s.cells[i]||'empty'}${given?', etched and fixed':''}`,false);b.disabled=given;b.classList.toggle('latin-given',given);if(given)b.dataset.fixed='true';return b;},'Symbol grid');return;}
  if(m==='set_deduction'&&copy.mapLandmarks){
   const landmarks=copy.mapLandmarks;
   function landmark(art,l){const {x,y,kind}=l,group=shape(art,'g',{transform:`translate(${x} ${y})`}),line=(d,color='#644d2b',width=3)=>shape(group,'path',{d,fill:'none',stroke:color,'stroke-width':width,'stroke-linecap':'round'});

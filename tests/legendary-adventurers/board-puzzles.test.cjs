@@ -32,3 +32,26 @@ test('fold/unfold keeps folded sheet 2×2 and enforces tier fold and punch count
   if(room?.mechanic==='fold_unfold')assert.equal(room.tier,a.rating.split(' ')[0]);
  }
 });
+
+test('Latin square tiers have exact dimensions, blank counts, unique deduction-only solutions and immutable givens',()=>{
+ const S=['sun','moon','star'],L=['sun','moon','leaf','star'];
+ const fixtures=[
+ ['Explorer',S,[['sun','moon',null],[null,'star','sun'],['star',null,'moon']],3],
+ ['Adventurer',S,[["sun",null,null],[null,"star","sun"],["star",null,null]],5],
+ ['Expert',L,[['sun','moon',null,'star'],[null,'star','sun','moon'],['moon',null,'star',null],[null,'sun',null,null]],7],
+ ['Legendary',L,[['sun',null,null,null],[null,'star',null,'moon'],[null,null,null,'leaf'],[null,'leaf','moon',null]],10]];
+ for(const [tier,symbols,grid,empty] of fixtures){
+  const raw={id:'latin-'+tier,title:'Latin test',icon:'☀',mechanic:'latin_grid',instruction:'Fill each row and column.',data:{symbols,grid}};
+  const p=R.create([raw],tier)[0];assert(p.enabled,p.validation.reason);assert.equal(grid.flat().filter(v=>v===null).length,empty);assert(E.latinDeduction(p));const solutions=E.solve(p).examples;assert.equal(solutions.length,1);assert(E.validate(p,solutions[0]));
+  const initial=E.initial(p),fixed=grid.flat().findIndex(Boolean),blank=grid.flat().indexOf(null),v=solutions[0].cells[blank];
+  assert.deepEqual(E.apply(p,initial,{kind:'paint',index:fixed,value:symbols.find(s=>s!==initial.cells[fixed])}),initial);
+  assert.deepEqual(E.apply(p,initial,{kind:'paint',index:blank,value:'invalid'}),initial);
+  assert.deepEqual(E.apply(p,initial,{kind:'paint',index:99,value:v}),initial);
+  let session=E.session(p);session=E.reduce(p,session,{kind:'paint',index:blank,value:v});assert.equal(session.state.cells[blank],v);session=E.reduce(p,session,{kind:'undo'});assert.deepEqual(session.state,initial);
+  session=E.reduce(p,session,{kind:'paint',index:blank,value:v});session=E.reduce(p,session,{kind:'paint',index:blank,value:v});assert.deepEqual(session.state,initial);
+  for(const wrong of ['Explorer','Adventurer','Expert','Legendary'].filter(t=>t!==tier))assert(!R.create([raw],wrong)[0].enabled);
+ }
+ const live=get('rune-security');assert.equal(live.tier,'Adventurer');assert.deepEqual(live.data.grid,fixtures[1][2]);assert.equal(E.solve(live).examples.length,1);
+ const old={cells:Array(16).fill('sun')};assert(!E.safeState(live,old));assert.equal(E.restore(live,JSON.stringify({...E.session(live),state:old})),null);
+ const P=require('../../games/legendary-adventurers/progress.js');const saved=P.fresh();P.complete(saved,40,'rune-security');assert.equal(P.stars(P.normalize(saved),40),1);
+});

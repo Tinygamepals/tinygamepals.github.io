@@ -13,7 +13,7 @@ const adventure={
    {
     "id": "rune-security",
     "title": "The Dancing Flowerpots",
-    "story": "Oliver discovers a magical window that controls the palace garden. Today the roses are doing cartwheels, and a cactus is attempting ballet. Four magical symbols have been scrambled across the window.",
+    "story": "Oliver discovers a magical window that controls the palace garden. Today the roses are doing cartwheels, and a cactus is attempting ballet. Three magical symbols have been scrambled across the window.",
     "after": "The flowers stop dancing. Then every tree begins growing bananas. Even the apple trees! Oliver finds a coded note under a flowerpot.",
     "puzzle": {
      "type": "reasoning",
@@ -21,11 +21,12 @@ const adventure={
     },
     "hints": [
      "Look for rows or columns with the most filled panes.",
-     "Keep the etched givens unchanged and make sure every row and column has each symbol once."
+     "Find which symbol is missing in a row or column. The etched panes cannot change."
     ],
     "generator": {
      "fixed": true
-    }
+    },
+    "stateVersion": 2
    },
    {
     "id": "rune-security-followup-1",

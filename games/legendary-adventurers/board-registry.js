@@ -39,6 +39,14 @@
  * Legendary repairs exactly two purple A/B stacks against one fixed front, left or right photo; the editable 3D model can turn left/right while the reference photo stays fixed; count all cubes. Each damaged stack must uniquely determine a different silhouette column, above every intact stack on that sightline. Canonical UI: original two-point bridge repair.
  * Use the shared board renderer, Undo/Reset/Check and stable chapter IDs. Preserve earned credit.
  *
+ * Latin square (latin_grid)
+ * Canonical UI: The Window That Went Bananas — The Dancing Flowerpots (board-ui.js).
+ * Explorer: 3×3, 3 empty; Adventurer: 3×3, 5 empty; Expert: 4×4, 7 empty; Legendary: 4×4, 10 empty.
+ * Exactly n distinct symbols, each once per row and column, immutable givens, one unique solution.
+ * Require a complete deduction path using naked or hidden singles; no guessing.
+ * Shared equal-width symbol palette above a square board; fixed clues visually distinct, row/column labels derive from n.
+ * Tap a symbol then a pane; tap same symbol again to erase, Undo/Reset and explicit Check. Preserve earned credit and IDs.
+ *
  * Partition
  * Partition uses The Window That Went Bananas — The Great Garden Mix-Up as the canonical template (`board-ui.js`): one shape reference, visible markers, colored section tools, tap-to-paint/erase, Undo/Reset and explicit Check. Section count and shape size are data-driven; see the tier contract in `board-registry.js`.
  */
@@ -117,6 +125,11 @@ function bounded(p,tier){
    for(const c of cols){const [x,y]=c.pos,peak=d.heights[y][x];for(let k=0;k<3;k++)if(k!==(axis===0?y:x)&&(axis===0?d.heights[k][x]:d.heights[y][k])>=peak)return false;}
   }else if(d.direction)return false;
  }
+ if(m==='latin_grid'){
+  const [n,empty]=({Explorer:[3,3],Adventurer:[3,5],Expert:[4,7],Legendary:[4,10]})[tier]||[];
+  if(!Array.isArray(d.symbols)||d.symbols.length!==n||new Set(d.symbols).size!==n||!d.symbols.every(s=>typeof s==='string'&&['sun','moon','leaf','star'].includes(s))||!Array.isArray(d.grid)||d.grid.length!==n||!d.grid.every(r=>Array.isArray(r)&&r.length===n&&r.every(v=>v===null||d.symbols.includes(v)))||d.grid.flat().filter(v=>v===null).length!==empty)return false;
+  if(!E.latinDeduction(p))return false;
+ }
  if(m==='coordinate_decode'&&(!E.decodeTaps(p)||!E.decodeTaps(p).length))return false;
  if(grid&&(!Array.isArray(grid)||grid.length>6||grid.length<1||grid.some(r=>!r||r.length>6||r.length<1)))return false;
  // Universal partition difficulty: Explorer 3×2 / 2×3; Adventurer 4×3 / 4×3;
@@ -147,7 +160,7 @@ function bounded(p,tier){
   const [height,count]=({Explorer:[2,1],Adventurer:[2,2],Expert:[4,1],Legendary:[4,2]})[tier]||[];
   if(d.width!==4||d.height!==height||!Array.isArray(d.holes)||d.holes.length!==count||!d.holes.every(c=>Array.isArray(c)&&c.length===2&&c.every(n=>Number.isInteger(n)&&n>=0&&n<2))||new Set(d.holes.map(c=>c.join(','))).size!==count)return false;
  }
- if(m==='ordering'&&d.characters.length!==4||m==='reverse_swaps'&&d.final.length!==4||m==='constraint_assignment'&&(d.creatures.length!==4||d.gates.length!==4)||m==='graph_coloring'&&(d.nodes.length>6||d.colors.length>4)||m==='latin_grid'&&d.symbols.length!==4||m==='subset_sum'&&d.values.length>12)return false;
+ if(m==='ordering'&&d.characters.length!==4||m==='reverse_swaps'&&d.final.length!==4||m==='constraint_assignment'&&(d.creatures.length!==4||d.gates.length!==4)||m==='graph_coloring'&&(d.nodes.length>6||d.colors.length>4)||m==='subset_sum'&&d.values.length>12)return false;
  return true;
 }
 function create(records,owners=new Map()){

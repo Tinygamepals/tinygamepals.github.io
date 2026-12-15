@@ -354,7 +354,7 @@
     width: 35%;
   }
 }
-.story-text,.puzzle-prompt,.bonus-instruction,#feedback,.clues li,.reasoning-facts li,.word-clues p,.reasoning-table td,.support-instructions,.bonus-rules li,.hint-area p,.bonus-live,#puzzleControls>p {
+.story-text,.puzzle-prompt,.interaction-instruction,.placement-instruction,.activity-instruction,.crossing-rules,.bonus-instruction,#feedback,.clues li,.reasoning-facts li,.word-clues p,.reasoning-table td,.support-instructions,.bonus-rules li,.hint-area p,.bonus-live,#puzzleControls>p {
   font-family: var(--adventure-body-family);
   font-size: var(--adventure-body-size);
   font-weight: var(--adventure-body-weight);
@@ -807,3 +807,7 @@
 #puzzleBody>* { margin-block:0; }
 #puzzleListening:empty { display:none; }
 #puzzleBody .bonus-scroll,#puzzleBody .fit-scroll { overflow-x:auto; }
+
+/* Crossing rules use the existing plain fact-list typography, with no separator. */
+.crossing-rules { display:grid; gap:8px; }
+.crossing-rules .reasoning-facts { margin:0; }

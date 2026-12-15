@@ -611,7 +611,7 @@ const records=[
     "title": "The Lantern Garden Festival",
     "icon": "🏮",
     "mechanic": "partition",
-    "instruction": "Divide the festival floor into five matching gardens. Each must contain exactly one lantern, with no gaps or overlaps.",
+    "instruction": "Divide the festival floor into matching shapes. Each piece must cover one lantern. You can turn or flip the shapes. Cover every square without gaps or overlaps.",
     "data": {
       "width": 5,
       "height": 4,
@@ -1001,7 +1001,7 @@ const records=[
     "title": "The Great Garden Mix-Up",
     "icon": "🌷",
     "mechanic": "partition",
-    "instruction": "Divide the garden into four matching L shapes. Each must contain exactly one flower, with no gaps or overlaps.",
+    "instruction": "Divide the garden into matching shapes. Each piece must cover one flower. You can turn or flip the shapes. Cover every square without gaps or overlaps.",
     "data": {
       "width": 4,
       "height": 3,

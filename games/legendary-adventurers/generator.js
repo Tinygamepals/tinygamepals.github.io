@@ -64,7 +64,7 @@ function puzzle(scene,{seed,sceneId,mode='explorer',adventure}){
  const config=scene.generator||{},base=mode==='challenge'&&scene.challenge?scene.challenge:scene.puzzle,key=seed+'|'+sceneId+'|'+mode;
  const variants=config.fixed&&Array.isArray(config.variants)&&config.variants.length?[base,...config.variants]:null;
  const chosen=variants?variants[Math.floor(random(`${seed}|${sceneId}|authored-variants-v1`)()*variants.length)]:base;
- let p=config.magicCollection?{...V.makeMagicPath(seed+'|'+sceneId,adventure.rating),varietyVersion:'magic-pearls-v1|'+sceneId}:config.fixed?structuredClone(chosen):make(base,config.base||{},key);
+ let p=config.magicCollection?{...V.makeMagicPath(seed+'|'+sceneId,adventure.rating),varietyVersion:'magic-pearls-v2|'+sceneId}:config.fixed?structuredClone(chosen):make(base,config.base||{},key);
  if(!config.fixed&&!config.magicCollection){p=S.generate(p,{...config.solo,tier:adventure?.rating?.split(' ')[0]},key);const v=config.variation;
  if(v&&(!v.onlyPoses||p.type==='poses')){if(v.family==='reasoning')p=load('reasoning-puzzles','ReasoningPuzzles').generate(p,v,key);else if(v.family==='escape'){
  // The restored shoe lock uses the same seeded numbered shelf in either play mode.

@@ -40,14 +40,30 @@ function supportModel(box,heights,damaged,turn,title,fixed=false){
 }
 function modelTurnControls(p){const turns=el('div',undefined,'bonus-actions support-edit-controls');for(const [text,delta]of [['Turn left',-1],['Turn right',1]]){const name=delta<0?'view-left':'view-right',b=btn(text,()=>{supportViews.set(p.id,((supportViews.get(p.id)||0)+delta+4)%4);api.render();});b.setAttribute('data-action',name);b.setAttribute('data-view-turn','true');turns.append(b);}return turns;}
 function renderWidget(p,s,box){checkButton.disabled=false;const d=p.data,m=p.mechanic,copy=api.scene.widgetCopy||{};
- if(m==='tile_placement'||m==='partition'){
-  const w=m==='partition'?d.width:d.board[0].length,h=m==='partition'?d.height:d.board.length,mIcon=d.markerIcon||'🏮',mName=d.markerName||'lantern';
-  list(box,d.rules||(m==='partition'?['Each garden is four squares in an L: three along a side and one at an end.','Each 🏮 lantern belongs to one garden. Shapes may rotate or flip.']:['L piece: three squares in a bent corner. I piece: two beside one another. Dot: one square.','Choose a piece, then tap its squares; tap again to erase. Pieces may rotate.']));
-  // Canonical partition UI: The Great Garden Mix-Up; use the same shape reference, marker grid and tools at every tier.
-  if(m==='partition'){const maxX=Math.max(...d.shape.map(c=>c[0]))+1,maxY=Math.max(...d.shape.map(c=>c[1]))+1,wrap=el('div',undefined,'partition-shape-ref'),preview=el('div',undefined,'partition-shape-grid');preview.style.setProperty('--cols',String(maxX));preview.setAttribute('role','img');preview.setAttribute('aria-label',`${d.shapeName||'Matching'} shape made of ${d.shape.length} squares`);for(let yy=0;yy<maxY;yy++)for(let xx=0;xx<maxX;xx++){const on=d.shape.some(([sx,sy])=>sx===xx&&sy===yy);preview.append(el('span',on?'■':'','partition-shape-cell'+(on?' is-filled':'')));}wrap.append(el('p',`${d.shapeName||'Matching'} shape (${d.shape.length} squares · may rotate or flip):`,'placement-instruction'),preview);box.append(wrap);}
-  // Completed section tools stay visible but disabled; tap their painted cells directly to erase.
-  const editor=placement(p,box,m==='partition'?'Choose a section, then tap its squares. Tap a painted square again to erase.':undefined);
-  board(editor,w,w*h,i=>{const marked=m==='partition'&&d.lanterns.some(([x,y])=>y*w+x===i),value=s.cells[i];const b=cell((marked?mIcon+' ':'')+(value||''),{kind:'paint',index:i,value:m==='partition'&&value&&(!tool||E.partitionFull(p,s,value))?value:tool},i,`Column ${i%w+1}, row ${Math.floor(i/w)+1}${marked?', '+mName:''}, ${value||'empty'}`,!!value);if(value)b.setAttribute('data-piece',value);return b;});return;
+ // Partition and tile fitting share the same visual editor, but retain independent validation and history.
+ if(m==='partition'){
+  const pieces=E.partitionNames(p).map(id=>({id,shape:d.shape})),marker=i=>d.lanterns.some(([x,y])=>y*d.width+x===i)?d.markerIcon||'🏮':'';
+  const available=id=>pieces.some(piece=>piece.id===id)&&!E.partitionFull(p,s,id);
+  if(tool!=='erase'&&!pieces.some(piece=>piece.id===tool))tool=pieces[0].id;
+  view.tool=tool;view.partitionTurns ||= {};
+  const editor=el('div',undefined,'bonus-placement');
+  editor.append(el('p','Choose a piece, then tap its squares.','placement-instruction'));
+  const {palette,tools,scroll}=root.VarietyUI.renderFitGrid(editor,pieces,d.width,s.cells,tool,view.partitionTurns,{
+   select:id=>{view.tool=id;api.render();focusAction('tool-'+id);},
+   rotate:()=>{view.partitionTurns[tool]=((view.partitionTurns[tool]||0)+1)%4;api.render();},
+   erase:()=>{view.tool='erase';api.render();},
+   paint:i=>{const old=s.cells[i];if(tool==='erase'||old===tool||old&&E.partitionFull(p,s,old)){if(old)act({kind:'paint',index:i,value:old},'cell-'+i);return;}if(old){api.feedback('Erase that square first.');return;}act({kind:'paint',index:i,value:tool},'cell-'+i);},
+   marker,
+   decoratePiece:(node,id)=>{node.dataset.action='tool-'+id;},
+   decorateCell:(node,i,id)=>{node.dataset.action='cell-'+i;if(id)node.dataset.piece=id;}
+  });
+  editor.append(palette,tools,scroll);box.append(editor);return;
+ }
+ if(m==='tile_placement'){
+  const w=d.board[0].length,h=d.board.length;
+  list(box,d.rules||['L piece: three squares in a bent corner. I piece: two beside one another. Dot: one square.','Choose a piece, then tap its squares; tap again to erase. Pieces may rotate.']);
+  const editor=placement(p,box);
+  board(editor,w,w*h,i=>{const value=s.cells[i],b=cell(value||'',{kind:'paint',index:i,value:tool},i,`Column ${i%w+1}, row ${Math.floor(i/w)+1}, ${value||'empty'}`,!!value);if(value)b.dataset.piece=value;return b;});return;
  }
  // Canonical row reflection template: Oliver’s Mirror Mail; each answer stays on one left-aligned row.
  if(m==='arrow_reflection'){
@@ -233,7 +249,7 @@ function pickOrder(box,names,order,{compact=false,icon=()=>''}={}){const control
 const group=el('div',undefined,'puzzle-action-area'),history=el('div',undefined,'puzzle-button-group');
 function action(b,text,kind,fn){b.type='button';b.textContent=text;b.className=kind==='check'?'primary ui-check':'secondary';b.dataset.uiAction=kind;b.addEventListener('click',fn);}
 action(undoButton,'Undo','undo',()=>{const before=session(),next=E.reduce(p,before,{kind:'undo'});if(p.mechanic==='voxel_reconstruction'&&next.state.total!==before.state.total)next.totalEntry=String(next.state.total);api.local().board=next;api.render();api.feedback('Undid the last board change.');});
-const reset=el('button');action(reset,'Reset puzzle','reset',()=>{const before=session(),next=E.reduce(p,before,{kind:'reset'});view.seatTool='';api.local().board=next;api.render();if(JSON.stringify(before.state)!==JSON.stringify(next.state))api.feedback('');});
+const reset=el('button');action(reset,'Reset puzzle','reset',()=>{const before=session(),next=E.reduce(p,before,{kind:'reset'});view.seatTool='';if(p.mechanic==='partition'){view.tool='';view.partitionTurns={};}api.local().board=next;api.render();if(JSON.stringify(before.state)!==JSON.stringify(next.state))api.feedback('');});
 action(checkButton,'Check answer','check',()=>api.check(session(),root.PuzzleFeedback.board(p,session())));
 renderWidget(p,session().state,box);undoButton.disabled=api.solved||!session().undo.length;reset.disabled=api.solved;checkButton.disabled=api.solved||checkButton.disabled;
 history.append(undoButton,reset);group.append(history,checkButton);box.append(group);

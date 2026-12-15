@@ -408,7 +408,7 @@ const adventure={
       "rewardTail": "Every wand has recovered its power. But where is the headmaster?",
       "puzzle": {
         "type": "code",
-        "prompt": "Find the Phoenix’s three-digit code. Use each digit only once. Zero can come first. Each clue tells you how many digits are in the right spot or the wrong spot. The other digits are not in the code.",
+        "prompt": "Find the Phoenix’s three-digit code. Digits do not repeat; zero may come first. Every clue gives exact counts of right-spot and wrong-spot matches.",
         "activityHints": [
           "Start with the clue that contains no correct digits. Cross them out mentally.",
           "Compare the clues that share a digit. A digit in the wrong spot must move to another position.",
@@ -449,7 +449,7 @@ const adventure={
         "variants": [
           {
             "type": "code",
-            "prompt": "Find the Phoenix’s three-digit code. Use each digit only once. Zero can come first. Each clue tells you how many digits are in the right spot or the wrong spot. The other digits are not in the code.",
+            "prompt": "Find the Phoenix’s three-digit code. Digits do not repeat; zero may come first. Every clue gives exact counts of right-spot and wrong-spot matches.",
             "activityHints": [
               "Start with the clue that contains no correct digits. Cross them out mentally.",
               "Compare the clues that share a digit. A digit in the wrong spot must move to another position.",
@@ -487,7 +487,7 @@ const adventure={
           },
           {
             "type": "code",
-            "prompt": "Find the Phoenix’s three-digit code. Use each digit only once. Zero can come first. Each clue tells you how many digits are in the right spot or the wrong spot. The other digits are not in the code.",
+            "prompt": "Find the Phoenix’s three-digit code. Digits do not repeat; zero may come first. Every clue gives exact counts of right-spot and wrong-spot matches.",
             "activityHints": [
               "Start with the clue that contains no correct digits. Cross them out mentally.",
               "Compare the clues that share a digit. A digit in the wrong spot must move to another position.",
@@ -525,7 +525,7 @@ const adventure={
           },
           {
             "type": "code",
-            "prompt": "Find the Phoenix’s three-digit code. Use each digit only once. Zero can come first. Each clue tells you how many digits are in the right spot or the wrong spot. The other digits are not in the code.",
+            "prompt": "Find the Phoenix’s three-digit code. Digits do not repeat; zero may come first. Every clue gives exact counts of right-spot and wrong-spot matches.",
             "activityHints": [
               "Start with the clue that contains no correct digits. Cross them out mentally.",
               "Compare the clues that share a digit. A digit in the wrong spot must move to another position.",

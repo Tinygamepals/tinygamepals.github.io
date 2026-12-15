@@ -6,7 +6,7 @@
  * Linked light switches
  * Explorer: 3 lights / 2 switches; Adventurer: 4 / 3; Expert: 5 / 4; Legendary: 6 / 4.
  * Every authored configuration must start unsolved and have exactly one winning switch parity combination. Repeated presses toggle the same lights back. No procedural generation required.
- * Canonical UI: The Great Forward Button. All tiers share numbered ON/OFF lights and one full-width row per switch, with the switch name on the left and aligned dot/dash connection indicators on the right. Preserve each scene's completion behavior and earned credit.
+ * Canonical UI: The Great Forward Button. All tiers share numbered ON/OFF lights and one full-width row per switch, with the switch name on the left and aligned dot/dash connection indicators on the right. Show the success status only after completion; omit the redundant unsolved status box. Preserve each scene's completion behavior and earned credit.
  *
  * Water synchronization
  * Water synchronization difficulty follows the authoritative validator in [`mechanical-activities.js`](mechanical-activities.js): Explorer two unequal pipes; Adventurer three with exactly two equal lengths; Expert three distinct lengths; Legendary four distinct lengths, exactly one taking two beats per section, all others one. All pipes have 1–10 equal-sized sections. Release ranges must permit a solution; accept every valid plan. Length alone does not determine difficulty.

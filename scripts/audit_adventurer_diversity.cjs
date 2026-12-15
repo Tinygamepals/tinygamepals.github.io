@@ -49,7 +49,7 @@ function describe(orig){
   variation={mode,w:p.width||3,h:p.height||3,blocked:(p.blocked||[]).length,source:p.generated?'generated':'fixed',style:p.trackStyle||'circuit',portsHash:p.generated?'pool':JSON.stringify(p.ports)};
  }
  else if(family==='maze')variation={w:p.width,h:p.height,movement:p.movement||'step',objective:p.objective||null,orderedPath:!!p.orderedPath,currents:!!p.currents,source:p.generated?'generated':'fixed'};
- else if(family==='score-path')variation={mode:Number.isInteger(p.budget)?'exact-budget':'max-score',w:p.width,h:p.height,budget:p.budget??null,pool:p.generated?'generated':'fixed'};
+ else if(family==='score-path')variation={mode:p.collectionTheme==='pearls'?'magic-collection':Number.isInteger(p.budget)?'exact-budget':'max-score',w:p.width,h:p.height,budget:p.budget??null,pool:p.generated?'generated':'fixed'};
  else if(family==='tower-view')variation=pick(p,['width','height','direction','heights']);
  else if(family==='layer-lift')variation={kind:p.kind,geometry:p.objects.map(q=>pick(q,['points','line']))};
  else if(family==='balance-pose')variation={pose:p.pose};

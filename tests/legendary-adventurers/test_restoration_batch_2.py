@@ -44,6 +44,39 @@ class RestorationBatch2UI(unittest.TestCase):
         )
         p.goto(self.base + f'#adventure-{adventure_id}')
 
+    def test_shell_lock_select_slots_in_any_order(self):
+        p = self.page
+        self.seed_adventure(12)
+        p.evaluate("""() => {
+            const s = AdventureStore.fresh();
+            s.activeAdventure = 12;
+            const c = AdventureCatalog.campaigns.find(x => x.id === 12);
+            const a = AdventureStore.getAdventure(s, c);
+            a.currentScene = 'code';
+            a.completedScenes = c.scenes.slice(0, c.scenes.findIndex(x => x.id === 'code')).map(x => x.id);
+            AdventureProgress.replace(s);
+        }""")
+        p.reload()
+        expect(p.locator('#sceneTitle')).to_have_text('The Secret Shell Lock')
+        expect(p.locator('#answer')).to_have_count(0)
+        expect(p.locator('[data-code-slot]')).to_have_count(4)
+        expect(p.locator('[data-ui-action="check"]')).to_be_disabled()
+        p.locator('[data-code-slot="3"]').tap()
+        p.locator('[data-code-digit="4"]').tap()
+        expect(p.locator('[data-code-slot="3"]')).to_have_text('4')
+        expect(p.locator('[data-code-slot="0"]')).to_have_text('·')
+        expect(p.locator('[data-code-digit="4"]')).to_be_disabled()
+        p.get_by_role('button', name='Erase', exact=True).tap()
+        expect(p.locator('[data-code-digit="4"]')).to_be_enabled()
+        p.locator('[data-ui-action="undo"]').tap()
+        expect(p.locator('[data-code-slot="3"]')).to_have_text('4')
+        for i, value in [(1, '0'), (2, '2'), (0, '6')]:
+            p.locator(f'[data-code-slot="{i}"]').tap()
+            p.locator(f'[data-code-digit="{value}"]').tap()
+        expect(p.locator('[data-ui-action="check"]')).to_be_enabled()
+        p.locator('[data-ui-action="check"]').tap()
+        expect(p.locator('#next')).to_be_visible()
+
     def solve_rotation_in_ui(self):
         p = self.page
         data = p.evaluate('AdventureProgress.resolved()')

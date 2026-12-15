@@ -674,6 +674,9 @@
   max-width: 900px;
   margin: calc(1 * var(--game-rem, 1rem)) auto;
 }
+.bonus-actions.support-edit-controls {
+  justify-content: center;
+}
 .bonus-support-models section {
   min-width: 0;
 }

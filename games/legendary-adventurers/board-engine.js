@@ -23,7 +23,8 @@ function blockPhoto(d){
  const h=d.heights,w=h[0].length,dir=d.direction||'top';
  if(dir==='top')return {width:w,height:h.length,selected:h.flatMap((row,y)=>row.flatMap((n,x)=>n>0?[y*w+x]:[]))};
  const peaks=dir==='front'?Array.from({length:w},(_,x)=>Math.max(...h.map(row=>row[x]))):h.map(row=>Math.max(...row));
- if(dir==='left')peaks.reverse();
+ // From the right, the front edge is on the viewer's left; from the left, the back edge is on the viewer's left.
+ if(dir==='right')peaks.reverse();
  const height=Math.max(...h.flat()),width=peaks.length,selected=[];
  for(let y=0;y<height;y++)for(let x=0;x<width;x++)if(peaks[x]>=height-y)selected.push(y*width+x);
  return {width,height,selected};

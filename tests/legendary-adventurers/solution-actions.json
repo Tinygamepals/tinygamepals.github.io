@@ -131,8 +131,8 @@
   ],
   "temple-blocks": [
     "cell-1",
-    "cell-3",
     "cell-4",
+    "cell-5",
     "cell-6",
     "cell-7",
     "cell-8",
@@ -283,8 +283,8 @@
   ],
   "bridge-support": [
     "cell-1",
+    "cell-3",
     "cell-4",
-    "cell-5",
     "cell-6",
     "cell-7",
     "cell-8",

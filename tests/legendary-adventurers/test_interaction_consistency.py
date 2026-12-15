@@ -76,12 +76,14 @@ class InteractionConsistency(unittest.TestCase):
             shoes=data['type']=='escape-shoes';answer=p.evaluate('EscapePuzzles.shoeAnswer(AdventureProgress.resolved())') if shoes else data['answer']
             self.assertEqual(p.locator('.interaction-answers button').count(),0)
             expect(self.action('Check answer')).to_be_disabled();expect(self.action('Erase')).to_have_count(0)
+            answer_area=p.locator('.interaction-answers,.interaction-custom-answer');initial_height=answer_area.bounding_box()['height']
             for i,item in enumerate(answer):
                 target=self.source(item) if shoes else p.locator('[data-card-value="'+item+'"]')
                 if shoes:target=p.get_by_role('button',name='↑ Up' if item=='up' else '↓ Down',exact=True)
                 target.tap()
                 if not shoes and not(data.get('allowRepeat') or data['interaction'].get('allowRepeat')):expect(target).to_be_disabled()
             expect(self.action('Check answer')).to_be_enabled()
+            self.assertAlmostEqual(initial_height,answer_area.bounding_box()['height'],delta=1,msg=scene)
             self.assertTrue(all(p.locator('.interaction-palette button').evaluate_all('es=>es.map(e=>e.disabled)')))
             self.action('Undo').tap();expect(self.action('Check answer')).to_be_disabled();self.action('Reset puzzle').tap();expect(self.action('Check answer')).to_be_disabled()
             if not shoes:self.assertEqual(p.locator('.interaction-empty, .rainbow-dot:has-text("·")').count(),len(answer))

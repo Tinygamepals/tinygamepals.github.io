@@ -1980,3 +1980,6 @@
 .object-placement:not(:has(.assignment-placement--row,.assignment-placement--circle)) .assignment-content .placement-piece-label { min-height: 2.6em; }
 .adventure-screen .adventure-challenge :is(button,div).interaction-slot:disabled { opacity: 1; filter: none; color: var(--ink); }
 .object-placement.small-assignment--grid .assignment-customer { min-height: 2.6em; }
+/* Diary answers reserve four readable lines, so entering a page cannot push later controls. */
+.adventure-screen .adventure-challenge :is(.interaction-palette.page-order-cards,.page-order-answer) :is(.interaction-source,.interaction-slot) { min-height: calc(6 * var(--game-rem,1rem) + 32px); padding: 12px 14px; }
+.interaction-custom-answer .rainbow-slot-label { overflow-wrap: anywhere; min-height: 2.6em; }

@@ -3,6 +3,8 @@
  * General product and UI rules: PRODUCT_GUIDANCE.md, UI_DESIGN_SPEC.md.
  * Update these specifications, implementation and tests together.
  *
+ * Graph coloring: use solid color palette pills with the same fills as painted nodes. Selection uses an outline without changing the fill. Keep node identifiers, remove redundant visible color/rune text, and retain accessible color names. Preserve minimum-color objective, graph, Undo, Reset and earned credit. Canonical: The Mixed-Up Landing Signals.
+ *
  * Mirror reflection
  * Mirror reflection difficulty (authoritative `board-registry.js`): Explorer 3-arrow multiple choice (3 options); Adventurer 4-arrow multiple choice (4 options); Expert 3×3 grid with a complete original; Legendary two incomplete 3×3 grids, 3–5 missing cells each, every reflected pair has at least one fixed clue, matching fixed clues, unique solution, fixed cells immutable. Preserve all earned stars, scene IDs and adventure versions when changing formats.
  * Arrow-row reflection choices use The Ghost Who Crashed the Party — Oliver’s Mirror Mail as the canonical template (`choice-ui.js`, `styles/activities.css`). Keep the reference row and vertical mirror, and render each labeled answer on its own full-width row at every viewport size. Preserve arrow order, readable symbols, accessible labels and existing answer checking. Never apply the generic two-column illustrated-choice layout to arrow sequences.

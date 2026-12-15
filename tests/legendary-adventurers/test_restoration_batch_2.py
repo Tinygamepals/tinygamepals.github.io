@@ -59,10 +59,36 @@ class RestorationBatch2UI(unittest.TestCase):
         expect(cell).to_have_attribute('data-piece', answer[0])
         cell.tap()
         expect(cell).not_to_have_attribute('data-piece', answer[0])
-        for i, value in enumerate(answer):
-            p.locator(f'[data-action="tool-{value}"]').tap()
+        # Capacity, not geometry or marker correctness, controls tool availability.
+        size = p.evaluate('AdventureProgress.resolved().data.shape.length')
+        value = answer[0]
+        tool = p.locator(f'[data-action="tool-{value}"]')
+        tool.tap()
+        for i in range(size):
+            expect(tool).to_be_enabled()
             p.locator(f'[data-action="cell-{i}"]').tap()
-            expect(p.locator(f'[data-action="cell-{i}"]')).to_have_attribute('data-piece', value)
+        expect(tool).to_be_disabled()
+        expect(tool).to_have_attribute('aria-pressed', 'false')
+        self.assertEqual(tool.evaluate('(e)=>getComputedStyle(e).backgroundColor'), 'rgb(255, 255, 255)')
+        p.locator(f'[data-action="cell-{size}"]').tap()
+        expect(p.locator(f'[data-action="cell-{size}"]')).not_to_have_attribute('data-piece', value)
+        cell.tap()
+        expect(tool).to_be_enabled()
+        p.locator('[data-ui-action="undo"]').tap()
+        expect(tool).to_be_disabled()
+        p.locator('[data-ui-action="undo"]').tap()
+        expect(tool).to_be_enabled()
+        p.locator('[data-ui-action="reset"]').tap()
+        expect(tool).to_be_enabled()
+        for value in dict.fromkeys(answer):
+            section = p.locator(f'[data-action="tool-{value}"]')
+            section.tap()
+            for i, expected in enumerate(answer):
+                if expected != value:
+                    continue
+                p.locator(f'[data-action="cell-{i}"]').tap()
+                expect(p.locator(f'[data-action="cell-{i}"]')).to_have_attribute('data-piece', value)
+            expect(section).to_be_disabled()
         p.locator('[data-ui-action="check"]').tap()
         expect(p.locator('#next')).to_be_visible()
 

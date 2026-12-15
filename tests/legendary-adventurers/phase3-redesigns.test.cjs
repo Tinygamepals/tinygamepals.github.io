@@ -127,13 +127,15 @@ test('Adventure 15 chapters verify waypoint navigation, lever balance, reverse c
 
  const fest=runtime(15,'festival');
  assert.equal(fest.requireCheck,true);
+ assert.deepEqual(fest.initial,[false,true,false]);
+ assert.deepEqual(fest.switches.map(s=>s.affects),[[0,1],[1,2]]);
  const hits=[];
- for(let m=0;m<16;m++){
+ for(let m=0;m<2**fest.switches.length;m++){
   let l=[...fest.initial];
   fest.switches.forEach((sw,i)=>{if(m&(1<<i))l=Mech.toggle(fest,l,sw.id);});
   if(Mech.validate(fest,l))hits.push(fest.switches.filter((_,i)=>m&(1<<i)).map(x=>x.id).join('+'));
  }
- assert.deepEqual(hits,['A+C+D']);
+ assert.deepEqual(hits,['A+B']);
 });
 
 test('Adventure 10 chapters verify map elimination, 4-slide mushroom maze, ferry crossing, 5-cycle flower coloring, and reflector relay',()=>{
@@ -238,3 +240,5 @@ test('diversity audit reports clean 30/177 catalog with zero raw or generator-po
  assert.deepEqual(audit.generatorPoolDuplicates.map(g=>g.scenes.map(s=>s.id).sort()),[['20:ghost-swap-followup-1','22:robot-rescue-followup-2']]);
  assert.deepEqual(A.unapprovedStructural(audit).map(g=>g.scenes.map(s=>s.id).sort()).sort(),[['20:ghost-swap-followup-1','22:robot-rescue-followup-2'],['3:silver','5:memory']]);
 });
+
+ test('all authored linked-light puzzles obey tier counts and have a unique solution',()=>{for(const campaign of C.campaigns)for(const scene of campaign.scenes){for(const p of [scene.puzzle,...(scene.generator?.variants||[])].filter(p=>p?.type==='linked-switches'))assert(Mech.validateLinkedSwitchDifficulty(p,campaign.rating),campaign.id+':'+scene.id);}});

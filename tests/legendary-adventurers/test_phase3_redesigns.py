@@ -49,9 +49,9 @@ class Phase3RedesignsUI(unittest.TestCase):
 
         # 15:festival linked-switches require explicit Check answer
         self.open_scene(15, 'festival')
-        expect(p.locator('.linked-light')).to_have_count(6)
+        expect(p.locator('.linked-light')).to_have_count(3)
         self.assert_no_overflow()
-        for sw in ['A', 'C', 'D']:
+        for sw in ['A', 'B']:
             p.locator(f'[data-switch="{sw}"]').tap()
         expect(p.locator('#next')).not_to_be_visible()
         p.get_by_role('button', name='Check answer', exact=True).tap()

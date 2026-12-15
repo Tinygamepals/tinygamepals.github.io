@@ -678,11 +678,11 @@ const adventure={
     {
       "id": "thirteenth",
       "title": "The thirteenth spell",
-      "story": "The headmaster opens the forbidden spellbook. “Togetherlight was never meant for one wizard to keep. All six abilities must share their light.”\n\nSix spell lanterns flicker. Quill helps you reach the switches.",
+      "story": "The headmaster opens the forbidden spellbook. Six magical lanterns begin to flicker.\n\n“Light them all,” whispers Quill, “and the thirteenth spell will awaken!”",
       "after": "All six lanterns shine together. Togetherlight sweeps through the academy. Quill apologizes to the students and helps repair the classrooms.",
       "puzzle": {
         "type": "linked-switches",
-        "prompt": "Light all six spell lanterns. Each switch toggles its linked lights: on becomes off, and off becomes on. Use the connections to plan your moves.",
+        "prompt": "Turn on all six lanterns. Each switch flips the lanterns connected to it.",
         "activityHints": [
           "Look for a lantern that only one switch can change.",
           "A switch can turn some lights on while turning others off. Track the effects together."
@@ -690,10 +690,10 @@ const adventure={
         "fixed": true,
         "initial": [
           false,
-          true,
           false,
           true,
           false,
+          true,
           false
         ],
         "target": [
@@ -734,13 +734,6 @@ const adventure={
               4,
               5
             ]
-          },
-          {
-            "id": "E",
-            "affects": [
-              0,
-              4
-            ]
           }
         ],
         "closedText": "The Togetherlight spell is waiting.",
@@ -751,7 +744,7 @@ const adventure={
         "variants": [
           {
             "type": "linked-switches",
-            "prompt": "Light all six spell lanterns. Each switch toggles its linked lights: on becomes off, and off becomes on. Use the connections to plan your moves.",
+            "prompt": "Turn on all six lanterns. Each switch flips the lanterns connected to it.",
             "activityHints": [
               "Look for a lantern that only one switch can change.",
               "A switch can turn some lights on while turning others off. Track the effects together."
@@ -759,10 +752,10 @@ const adventure={
             "fixed": true,
             "initial": [
               false,
-              false,
-              false,
-              false,
               true,
+              true,
+              false,
+              false,
               true
             ],
             "target": [
@@ -803,13 +796,6 @@ const adventure={
                   4,
                   5
                 ]
-              },
-              {
-                "id": "E",
-                "affects": [
-                  0,
-                  4
-                ]
               }
             ],
             "closedText": "The Togetherlight spell is waiting.",
@@ -817,73 +803,7 @@ const adventure={
           },
           {
             "type": "linked-switches",
-            "prompt": "Light all six spell lanterns. Each switch toggles its linked lights: on becomes off, and off becomes on. Use the connections to plan your moves.",
-            "activityHints": [
-              "Look for a lantern that only one switch can change.",
-              "A switch can turn some lights on while turning others off. Track the effects together."
-            ],
-            "fixed": true,
-            "initial": [
-              false,
-              false,
-              true,
-              false,
-              true,
-              false
-            ],
-            "target": [
-              true,
-              true,
-              true,
-              true,
-              true,
-              true
-            ],
-            "switches": [
-              {
-                "id": "A",
-                "affects": [
-                  0,
-                  1,
-                  2
-                ]
-              },
-              {
-                "id": "B",
-                "affects": [
-                  1,
-                  3
-                ]
-              },
-              {
-                "id": "C",
-                "affects": [
-                  2,
-                  4
-                ]
-              },
-              {
-                "id": "D",
-                "affects": [
-                  3,
-                  4,
-                  5
-                ]
-              },
-              {
-                "id": "E",
-                "affects": [
-                  0,
-                  4
-                ]
-              }
-            ],
-            "closedText": "The Togetherlight spell is waiting.",
-            "openText": "All six lanterns shine! Togetherlight is awake!"
-          },
-          {
-            "type": "linked-switches",
-            "prompt": "Light all six spell lanterns. Each switch toggles its linked lights: on becomes off, and off becomes on. Use the connections to plan your moves.",
+            "prompt": "Turn on all six lanterns. Each switch flips the lanterns connected to it.",
             "activityHints": [
               "Look for a lantern that only one switch can change.",
               "A switch can turn some lights on while turning others off. Track the effects together."
@@ -893,7 +813,7 @@ const adventure={
               false,
               true,
               false,
-              false,
+              true,
               false,
               false
             ],
@@ -935,12 +855,64 @@ const adventure={
                   4,
                   5
                 ]
-              },
+              }
+            ],
+            "closedText": "The Togetherlight spell is waiting.",
+            "openText": "All six lanterns shine! Togetherlight is awake!"
+          },
+          {
+            "type": "linked-switches",
+            "prompt": "Turn on all six lanterns. Each switch flips the lanterns connected to it.",
+            "activityHints": [
+              "Look for a lantern that only one switch can change.",
+              "A switch can turn some lights on while turning others off. Track the effects together."
+            ],
+            "fixed": true,
+            "initial": [
+              true,
+              false,
+              false,
+              true,
+              true,
+              false
+            ],
+            "target": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "switches": [
               {
-                "id": "E",
+                "id": "A",
                 "affects": [
                   0,
+                  1,
+                  2
+                ]
+              },
+              {
+                "id": "B",
+                "affects": [
+                  1,
+                  3
+                ]
+              },
+              {
+                "id": "C",
+                "affects": [
+                  2,
                   4
+                ]
+              },
+              {
+                "id": "D",
+                "affects": [
+                  3,
+                  4,
+                  5
                 ]
               }
             ],

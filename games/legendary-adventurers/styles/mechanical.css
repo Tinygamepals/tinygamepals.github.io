@@ -204,31 +204,37 @@
 }
 .linked-controls {
   display: grid;
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  gap: 12px;
+  grid-template-columns: minmax(0,1fr);
+  gap: 8px;
 }
 .adventure-screen .linked-switch {
-  padding: 12px 8px;
-  display: grid;
-  gap: 12px;
+  padding: 10px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   min-width: 0;
+  width: 100%;
 }
+.linked-switch .switch-label {white-space: nowrap;flex: 0 0 auto;}
 .switch-connections {
   display: grid;
-  grid-template-columns: repeat(3,minmax(0,1fr));
-  gap: 4px;
+  grid-template-columns: repeat(var(--connection-count),minmax(0,1fr));
+  gap: 2px;
+  flex: 1 1 0;
+  max-width: 300px;
+  min-width: 0;
 }
-.switch-connections span {
-  border: 1px dashed #83939a;
-  border-radius: 6px;
-  padding: 4px 0;
+.switch-connections .switch-connection {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   font-size: calc(.85 * var(--game-rem, 1rem));
+  line-height: 1.3;
+  min-width: 0;
 }
-.switch-connections [data-connected=true] {
-  border: 2px solid #31574e;
-  font-weight: 800;
-  background: #e0efe9;
-}
+.connection-mark {color: #83939a;}
+.switch-connections [data-connected=true] .connection-mark {color: #28776f;font-weight: 800;}
 .mechanical-status {
   padding: 16px;
   border-radius: 12px;

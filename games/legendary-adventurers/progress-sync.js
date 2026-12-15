@@ -24,6 +24,8 @@ function create({config,identity,storage,session,catalog,store,getLocal,commitLo
  function status(){return{enabled,code:lastCode,text:texts[lastCode]||texts.unavailable,lastSuccess:meta.lastSuccess,needsUnlock:enabled&&!creds.get(identity),hasError:!!lastFailure,view:presentation(lastCode,lastFailure)};}
  // Only this in-memory, whitelisted projection can be copied. Never serialize error objects or records.
  function remember(error,reason){let count=null;try{count=new Set(pending().map(op=>op.adventureId+':'+op.sceneId)).size;}catch(_){}lastFailure={error,reason:reason||(typeof error?.reason==='string'?error.reason:null),http:operationHTTP,timestamp:new Date(now()).toISOString(),lastSuccess:meta.lastSuccess,pendingStars:count,cloudCatalogRevision};}
+ // Explicit progress mutations share the header's existing diagnostic and retry flow.
+ function reportProgressError(error){if(!enabled||!active()||error?.code==='aborted')return;remember(error);emit(error?.code==='offline'?'offline':'unavailable');}
  function parseJSON(raw,label){try{return JSON.parse(raw);}catch(cause){const e=new SyntaxError('Invalid '+label+' JSON');if(typeof cause?.stack==='string'){const frames=cause.stack.split('\n').slice(1).join('\n');e.stack='SyntaxError: '+e.message+(frames?'\n'+frames:'');}throw e;}}
  function safeText(value){if(value===undefined||value===null)return null;let text=String(value),secrets=[];try{secrets=[creds.get(identity),...Object.values(config.profiles||{}).flatMap(p=>[p.profileId,p.initialProfileEpoch,...Object.values(p.envelope||{}).filter(v=>typeof v==='string')])];}catch(_){}
   for(const secret of secrets)if(secret)text=text.split(secret).join('[redacted]');
@@ -98,7 +100,7 @@ function create({config,identity,storage,session,catalog,store,getLocal,commitLo
  function stop({logout=false}={}){stopped=true;generation++;lastFailure=null;for(const request of requests)request.abort();requests.clear();if(logout)creds.clear(identity);else creds.suspend?.();}
  function start(){emit('local');if(!enabled)return;try{initialize();recover();restore();}catch(e){broken=true;remember(e);emit('unavailable');return;}syncNow().catch(()=>{});}
  async function beforeLogout(){stop({logout:true});}
- return{enabled,start,storageChanged,assertLocalContext,syncNow,refresh:syncNow,prepareChange,change,additions,editContext,recordCompletion:queue,stop,beforeLogout,status,diagnostics,needsUnlock:()=>enabled&&!creds.get(identity),prepareUnlock:(id,pin)=>creds.prepare(id,pin),pending:()=>pending().map(o=>({...o})),snapshot:()=>meta.observed&&structuredClone(meta.observed)};
+ return{enabled,start,storageChanged,assertLocalContext,syncNow,refresh:syncNow,prepareChange,change,additions,editContext,recordCompletion:queue,stop,beforeLogout,status,diagnostics,reportProgressError,needsUnlock:()=>enabled&&!creds.get(identity),prepareUnlock:(id,pin)=>creds.prepare(id,pin),pending:()=>pending().map(o=>({...o})),snapshot:()=>meta.observed&&structuredClone(meta.observed)};
 }
 const api={create,PREFIX,texts,presentation};if(typeof module!=='undefined')module.exports=api;else root.FamilyProgressSync=api;
 })(typeof window!=='undefined'?window:globalThis);

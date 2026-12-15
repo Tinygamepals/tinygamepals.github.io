@@ -1136,7 +1136,7 @@ const records=[
     "title": "The Missing Lens Cabinet",
     "icon": "🗂️",
     "mechanic": "coordinate_decode",
-    "instruction": "Start at B1. Follow each arrow one square at a time, but remember the letters in reverse order. Tap the six squares you enter, from last to first. Do not tap the starting square.",
+    "instruction": "Start at B1 and follow the arrows. Tap the squares you land on in reverse order. Do not tap the starting square.",
     "data": {
       "columns": "ABCD",
       "rows": [

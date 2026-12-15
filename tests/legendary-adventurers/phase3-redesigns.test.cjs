@@ -113,7 +113,7 @@ test('Adventure 15 chapters verify waypoint navigation, lever balance, reverse c
 
  const gears=runtime(15,'reverse-gears');
  assert.equal(gears.questionMode,'inverse');
- assert(!gears.preview&&!gears.countTeeth);
+ assert(gears.preview&&!gears.countTeeth);
  assert.deepEqual(Gear.expected(gears),{turns:6,direction:'counterclockwise'});
  assert(Gear.validate(gears,{...Gear.initial(),turns:'6',direction:'counterclockwise'}));
  assert(!Gear.validate(gears,{...Gear.initial(),turns:'6',direction:'clockwise'}));

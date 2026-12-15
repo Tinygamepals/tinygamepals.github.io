@@ -282,21 +282,24 @@ class RestorationBatch2UI(unittest.TestCase):
 
         # 1. wand (neutral feedback, 0/6 abilities earned on wand selection!)
         expect(p.locator('#sceneTitle')).to_have_text('Welcome to Moonstone Academy')
-        p.get_by_role('button', name='Phoenix', exact=True).tap()
-        expect(p.locator('#feedback')).to_contain_text('Your chosen wand glows.')
+        p.locator('[data-wand="Phoenix"]').tap()
+        p.get_by_role('button', name='Choose Phoenix Wand', exact=True).tap()
+        expect(p.locator('#feedback')).to_contain_text('Your Phoenix Wand jumps into your hand.')
         self.assertNotIn('Forest magic', p.locator('#feedback').inner_text())
-        expect(p.locator('#milestones')).to_have_text('0/30 students safe · 0/12 spells · 0/6 abilities')
+        expect(p.locator('#milestones')).to_have_text('1 / 10 challenges complete')
         expect(p.locator('#next')).to_be_visible()
         p.locator('#next').tap()
 
         # 2. square (Lo Shu 1-9)
         expect(p.locator('#sceneTitle')).to_have_text('The fountain room')
+        expect(p.locator('#storyText')).to_contain_text("Your friend's Forest Wand")
         inputs = p.locator('.grid-board input')
         for idx, val in enumerate([8, 1, 6, 3, 5, 7, 4, 9, 2]):
             if not inputs.nth(idx).evaluate("e => e.readOnly"):
                 inputs.nth(idx).fill(str(val))
         p.get_by_role('button', name='Check answer', exact=True).tap()
-        expect(p.locator('#milestones')).to_have_text('6/30 students safe · 2/12 spells · 1/6 abilities')
+        expect(p.locator('#milestones')).to_have_text('2 / 10 challenges complete')
+        expect(p.locator('.wand-reward')).to_contain_text('Forest magic awakened!')
         expect(p.locator('#next')).to_be_visible()
         p.locator('#next').tap()
 
@@ -331,7 +334,7 @@ class RestorationBatch2UI(unittest.TestCase):
         expect(p.locator('#sceneTitle')).to_have_text('The Silent Magicians')
         expect(p.locator('.charades-secret')).to_have_count(1)
         p.get_by_role('button', name='They guessed it', exact=True).tap()
-        expect(p.locator('#milestones')).to_have_text('26/30 students safe · 10/12 spells · 5/6 abilities')
+        expect(p.locator('#milestones')).to_have_text('6 / 10 challenges complete')
         p.locator('#next').tap()
 
         # 7. phoenix (code) -> checkpoint 30/30, 12/12, 6/6
@@ -339,7 +342,7 @@ class RestorationBatch2UI(unittest.TestCase):
         data = p.evaluate('AdventureProgress.resolved()')
         p.locator('#answer').fill(data['answer'])
         p.get_by_role('button', name='Check answer', exact=True).tap()
-        expect(p.locator('#milestones')).to_have_text('30/30 students safe · 12/12 spells · 6/6 abilities')
+        expect(p.locator('#milestones')).to_have_text('7 / 10 challenges complete')
         p.locator('#next').tap()
 
         # 8. wizard (inspection — Professor Quill has neutral icon, no feather)
@@ -391,9 +394,10 @@ class RestorationBatch2UI(unittest.TestCase):
         expect(p.locator('#next')).to_have_text('See your ending')
         p.locator('#next').tap()
 
-        expect(p.locator('#completionAdventure')).to_have_text('🐉 The School of Forbidden Magic')
+        expect(p.locator('#completionAdventure')).to_have_text('Master of the Phoenix Wand')
         expect(p.locator('#completionStars')).to_have_text('★ 10 / 10')
-        expect(p.locator('#completionStory')).to_contain_text('Running Away')
+        expect(p.locator('#completionStory')).to_contain_text('Togetherlight')
+        expect(p.locator('#wandEndingStats')).to_contain_text('Students saved')
         self.assert_no_overflow()
 
 

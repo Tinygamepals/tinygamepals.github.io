@@ -39,7 +39,8 @@ test('catalog totals, chapter counts, versions and isolation match Batch 2',()=>
  assert.deepEqual(carnival.scenes.map(s=>s.id),['mirror','wheel','performance','coaster','marbles','diary','key','friendship']);
  assert.deepEqual(mansion.scenes.map(s=>s.id),['memory','books','cupcakes','laser','piano','accuse','pedestal','charades']);
  assert.deepEqual(school.scenes.map(s=>s.id),['wand','square','jug','circuit','owls','silent','phoenix','wizard','thirteenth','together']);
- assert.equal(school.milestoneSummary,'academy');
+ assert.equal(school.personalizedWands,true);
+ assert.equal(school.milestoneSummary,undefined);
  assert(mansion.scenes.find(s=>s.id==='pedestal').after.includes('Pedestal A'));
 });
 

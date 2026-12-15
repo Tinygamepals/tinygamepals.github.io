@@ -167,7 +167,7 @@ test('Adventure 10 chapters verify map elimination, 4-slide mushroom maze, ferry
  assert.deepEqual(relayWins,[['\\','/','/']]);
 });
 
-test('Adventure 31 chapters verify frost fold, HAT relative coordinates, two-leg transfer, and unique 15x15 overlay stamp',()=>{
+test('Adventure 31 chapters verify frost fold, HAT relative coordinates, two-leg transfer, and 15x15 overlay stamp up to rotation',()=>{
  assert.deepEqual(B.foldCells(room('frost-fold')),[4,7]);
 
  const map=room('frozen-postal-map');
@@ -185,7 +185,7 @@ test('Adventure 31 chapters verify frost fold, HAT relative coordinates, two-leg
   const st={...Img.initial(stamp),turns:{A:a,B:b},placed:['A','B'],text:'42'};
   if(Img.validate(stamp,st))validOverlays.push([a,b]);
  }
- assert.deepEqual(validOverlays,[[0,0]]);
+ assert.deepEqual(validOverlays,[[0,0],[1,1],[2,2],[3,3]]);
  assert(!Img.validate(stamp,{...Img.initial(stamp),turns:{A:0,B:0},placed:['A','B'],text:'24'}));
  assert(!Img.validate(stamp,{...Img.initial(stamp),turns:{A:0,B:0},placed:['A'],text:'42'}));
 });

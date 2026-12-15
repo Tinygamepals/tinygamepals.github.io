@@ -1944,3 +1944,10 @@
 .distribution-pans section { min-width:0; }
 .distribution-pans [data-parcel-side] { width:100%;margin-bottom:8px; }
 .adventure-screen .parcel-piece:disabled { opacity:.45; }
+
+/* Canonical Lever Reasoning template: The Enormous Lever. */
+.lever-reasoning-art{display:block;width:100%;max-width:440px;height:auto;margin-inline:auto;overflow:visible;}
+.lever-reasoning-beam{transform-origin:180px 100px;transition:transform .45s ease;}
+.lever-reasoning-object{transition:transform .45s ease;}
+.lever-reasoning-choices{display:grid;grid-template-columns:minmax(0,1fr);}
+@media(prefers-reduced-motion:reduce){.lever-reasoning-beam,.lever-reasoning-object{transition:none;}}

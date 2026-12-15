@@ -9,4 +9,10 @@ test('parcel moves, removal and Undo survive reload in both modes',()=>{for(cons
 
 test('earned source chapter credit survives scoped planning state resets',()=>{for(const [id,sid]of[[3,'friend'],[10,'path'],[11,'sign']]){const s=P.fresh(),c=C.campaigns.find(c=>c.id===id),a=P.getAdventure(s,c);a.completedScenes.push(sid);a.puzzles[sid]={text:'old choice'};const out=P.normalize(s);assert(out.adventures[id].completedScenes.includes(sid));assert.deepEqual(out.adventures[id].puzzles,{});assert.deepEqual(P.normalize(out),out);}});
 
-test('enormous lever uses the Explorer balance contract and unique partition',()=>{const p=get(15,'lock');assert(M.validateDistributionDifficulty(p,'Explorer'));assert.equal(M.distributionPartitions(p).length,1);assert(E.validate(p,{...M.initial(p),cells:['weight-2','weight-6','weight-3','weight-5']}));});
+test('lever reasoning uses qualitative unique answers at all four tiers',()=>{const p=get(15,'lock');assert(M.validateLeverDifficulty(p,'Explorer'));assert.equal(p.options.length,4);assert.deepEqual(M.leverAnswers(p),p.answers);assert.equal(M.leverOutcome(M.leverResult(p,p.answers[0])),'level');for(const o of p.options)assert.equal(E.validate(p,o),p.answers.includes(o));
+ const options=['A','B','C','D'],base={type:'choice',options,answers:['D']},initial={left:2,right:2,heavy:3,light:2};
+ const adv={...base,leverReasoning:{mode:'not-help',initial,actions:{A:'chest-close',B:'duck-far',C:'eat',D:'quack'}}};assert(M.validateLeverDifficulty(adv,'Adventurer'));
+ const balanced={...initial,right:3},outcomes={A:'right',B:'level',C:'silly',D:'left'};
+ for(const [tier,mode,moves] of [['Expert','predict-one',['skate-close']],['Legendary','predict-two',['chest-far','skate-close']]]){const q={...base,leverReasoning:{mode,initial:balanced,moves,outcomes}};assert(M.validateLeverDifficulty(q,tier));assert.equal(M.leverOutcome(M.leverResult(q,'D')),'left');}
+ assert.throws(()=>M.validateLeverDifficulty({...adv,answers:['A']},'Adventurer'));
+});

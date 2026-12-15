@@ -44,10 +44,19 @@ class CrossingUI(unittest.TestCase):
         for i,n in enumerate([1,4,2,3]):p.locator('[data-parcel="parcel-'+str(n)+'"]').tap();p.locator('[data-parcel-slot="'+str(i)+'"]').tap()
         p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).to_be_visible();expect(p.locator('#feedback')).to_contain_text('penguin')
 
-    def test_enormous_lever_uses_four_piece_balance(self):
+    def test_enormous_lever_uses_conceptual_choices_and_explicit_check(self):
         p=self.page;self.open_scene(15,'lock')
-        expect(p.locator('[data-parcel]')).to_have_count(4)
-        expect(p.locator('[data-parcel-slot]')).to_have_count(4)
-        for i,n in enumerate([2,6,3,5]):
-            piece=p.locator('[data-parcel="weight-'+str(n)+'"]');piece.tap();p.locator('[data-parcel-slot="'+str(i)+'"]').tap();expect(piece).to_be_disabled()
-        p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).to_be_visible()
+        expect(p.locator('[data-lever-choice]')).to_have_count(4)
+        art=p.locator('.lever-reasoning-art')
+        expect(art).to_have_attribute('data-lever-outcome','left')
+        check=p.get_by_role('button',name='Check answer',exact=True)
+        expect(check).to_be_disabled()
+        p.get_by_role('button',name='Tell the duck to sit down and pretend to be heavier.',exact=True).tap()
+        expect(art).to_have_attribute('data-lever-outcome','left')
+        check.tap()
+        expect(p.locator('#next')).not_to_be_visible()
+        expect(p.locator('#feedback')).to_contain_text("Looking heavier")
+        p.get_by_role('button',name='Let the duck climb farther from the pivot.',exact=True).tap()
+        check.tap()
+        expect(p.locator('#next')).to_be_visible()
+        expect(art).to_have_attribute('data-lever-outcome','level')

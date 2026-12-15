@@ -102,9 +102,9 @@ test('Adventure 15 chapters verify waypoint navigation, lever balance, reverse c
  assert(!B.turnAnswerValid('LFF','2'));
 
  const lock=runtime(15,'lock');
- assert(Plan.validateDistributionDifficulty(lock,'Explorer'));
- assert(Plan.validate(lock,{...Plan.initial(lock),cells:['weight-2','weight-6','weight-3','weight-5']}));
- assert(!Plan.validate(lock,{...Plan.initial(lock),cells:['weight-2','weight-3','weight-5','weight-6']}));
+ assert(Plan.validateLeverDifficulty(lock,'Explorer'));
+ assert.deepEqual(Plan.leverAnswers(lock),lock.answers);
+ for(const option of lock.options)assert.equal(E.validate(lock,option),option===lock.answers[0]);
 
  const mouse=room('mouse-conveyor');
  assert.deepEqual(B.solve(mouse).examples,[{station:'C'}]);

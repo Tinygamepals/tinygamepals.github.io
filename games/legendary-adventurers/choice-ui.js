@@ -6,12 +6,39 @@ const {local,setLocal,check,seededShuffle}=api;
 const renderPlay=api.render;
 const starGridSvg=root.PuzzleFactsUI.starGridSvg;
 function render(p,box){
+ if(p.leverReasoning)return renderLeverReasoning(p,box);
  if(Array.isArray(p.toggleOptions))return renderToggleLogic(p,box);
  if(p.choiceCards)return renderChoiceCards(p,box);
  if(p.type==='choice'&&p.illustration==='chests'){const choices=root.PuzzleControls.choices(p.options,{select:check,cls:'choice chest-choice',textual:false,decorate:b=>{const text=node('span',b.textContent);b.replaceChildren(chestSvg(),text);}});choices.classList.add('chest-choices');box.append(choices);return;}
  if(p.options.every(x=>/^\d+$/.test(String(x))))return api.answer(p,box);
  box.append(root.PuzzleControls.choices(p.options,{select:check}));
 }
+
+ // Canonical lever reasoning UI: The Enormous Lever. Shared choice selection and explicit check.
+ function renderLeverReasoning(p,box){
+  const P=root.PlanningActivities,l=p.leverReasoning,st=local(),solved=api.isSolved(),selected=p.options.includes(st.leverSelection)?st.leverSelection:'',checked=p.options.includes(st.leverChecked)?st.leverChecked:'';
+  const s=svgEl('svg',{viewBox:'0 0 360 184',class:'lever-reasoning-art',role:'img','aria-label':'Treasure chest on the left, duck on the right, with a pivot in the middle. '+(P.leverOutcome(l.initial)==='level'?'The lever is level.':'The left side is lower.')});
+  const pivot=svgEl('path',{d:'M180 100 L150 155 H210 Z',fill:'#9baeb8',stroke:'#607780','stroke-width':2},s);
+  const label=svgEl('text',{x:180,y:174,'text-anchor':'middle','font-size':12,fill:'currentColor'},s);label.textContent='Pivot';
+  const beam=svgEl('g',{class:'lever-reasoning-beam'},s);
+  svgEl('rect',{x:13,y:95,width:334,height:10,rx:4,fill:'#987450'},beam);
+  const chest=svgEl('g',{class:'lever-reasoning-object'},beam);
+  svgEl('rect',{x:-30,y:53,width:60,height:41,rx:6,fill:'#a36c36',stroke:'#704726','stroke-width':2},chest);
+  svgEl('path',{d:'M-30 66 H30 M-17 54 V94 M17 54 V94',fill:'none',stroke:'#e8bc55','stroke-width':5},chest);
+  const chestText=svgEl('text',{x:0,y:46,'text-anchor':'middle','font-size':12,fill:'currentColor'},chest);chestText.textContent='Heavy chest';
+  const duck=svgEl('g',{class:'lever-reasoning-object'},beam);
+  const duckIcon=svgEl('text',{x:0,y:91,'text-anchor':'middle','font-size':37},duck);duckIcon.textContent='🐤';
+  const duckText=svgEl('text',{x:0,y:48,'text-anchor':'middle','font-size':12,fill:'currentColor'},duck);duckText.textContent='Light duck';
+  const extra=svgEl('text',{x:0,y:31,'text-anchor':'middle','font-size':29},chest);const duckExtra=svgEl('text',{x:0,y:22,'text-anchor':'middle','font-size':22},duck);
+  function paint(state){const outcome=P.leverOutcome(state);beam.style.transform='rotate('+(outcome==='left'?-10:outcome==='right'?10:0)+'deg)';chest.style.transform='translateX('+(180-state.left*32)+'px)';duck.style.transform='translateX('+(180+state.right*32)+'px)';extra.textContent=state.hippo?'🦛':'';duckExtra.textContent=state.skate?'🛹':state.sit?'🧘':state.eat?'🍉':state.quack?'QUACK!':'';s.dataset.leverOutcome=outcome;}
+  paint(l.initial);box.append(s);
+  if(checked){const result=P.leverResult(p,checked);if(st.leverAnimate){st.leverAnimate=false;api.schedule(()=>{if(s.isConnected)paint(result);},50);}else paint(result);}
+  const row=root.PuzzleControls.choices(p.options,{select:o=>{if(solved)return;setLocal('leverSelection',o);st.leverChecked='';paint(l.initial);for(const choice of row.querySelectorAll('button'))choice.setAttribute('aria-pressed',String(choice.dataset.leverChoice===o));checkButton.disabled=false;},selected:o=>o===selected,disabled:()=>solved,decorate:(b,o)=>{b.dataset.leverChoice=o;}});
+  row.classList.add('lever-reasoning-choices');
+  const checkButton=button('Check answer',()=>{const value=st.leverSelection;if(solved||!p.options.includes(value))return;st.leverChecked=value;st.leverAnimate=true;const result=P.leverResult(p,value),outcome=P.leverOutcome(result);const explanation=outcome==='left'?'The left side goes down.':outcome==='right'?'The right side goes down.':'The lever is level.';check(value,p.wrongFeedback?.[value]||explanation+' Think about how distance from the pivot changes the push.');if(!api.isSolved())renderPlay();},'primary');
+  checkButton.disabled=solved||!selected;box.append(row,checkButton);
+ }
+
 function chestSvg(){const s=svgEl('svg',{viewBox:'0 0 160 100','aria-hidden':'true',class:'chest-illustration'});for(const [tag,attrs]of [['path',{d:'M16 42 Q16 12 80 12 Q144 12 144 42 V88 H16 Z',fill:'#b97c45',stroke:'#704726','stroke-width':5}],['path',{d:'M16 42 H144 M42 18 V88 M118 18 V88',fill:'none',stroke:'#e8bc55','stroke-width':8}],['rect',{x:68,y:38,width:24,height:24,rx:4,fill:'#f4cf65',stroke:'#704726','stroke-width':3}],['circle',{cx:80,cy:49,r:3.5,fill:'#704726'}]])svgEl(tag,attrs,s);return s;}
 function hidingBoxSvg(card){const s=svgEl('svg',{viewBox:'0 0 120 84','aria-hidden':'true',class:'hiding-box-svg'});svgEl('rect',{x:0,y:0,width:120,height:84,rx:10,fill:'#f4f8f7'},s);const sym=svgEl('text',{x:60,y:26,'text-anchor':'middle','font-size':22,fill:'#d68a1c'},s);sym.textContent=card.symbol==='moon'?'🌙':'⭐';const fill=card.boxColor==='red'?'#d95f5f':'#4a88c7',stroke=card.boxColor==='red'?'#8a2d2d':'#234f7a';svgEl('rect',{x:30,y:38,width:60,height:36,rx:6,fill,stroke,'stroke-width':3},s);svgEl('line',{x1:30,y1:50,x2:90,y2:50,stroke,'stroke-width':2.5},s);svgEl('circle',{cx:60,cy:56,r:3.5,fill:'#fff4cc'},s);return s;}
 function renderChoiceCards(p,box){

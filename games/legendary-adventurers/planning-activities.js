@@ -40,5 +40,26 @@ function periodicAnswer(p){return p.flashNumber===undefined?firstJoint(p):p.sign
 function validatePeriodicDifficulty(p,rating){definition(p);const tier=String(rating).split(' ')[0],q=p.signals,ordinal=Number.isInteger(p.flashNumber)&&p.flashNumber>=3&&p.flashNumber<=5,after=p.afterBeat??0;let ok=q.every(s=>s.interval>=2&&s.interval<=5)&&({Explorer:q.length===1&&q[0].first===1&&ordinal&&after===0,Adventurer:q.length===1&&q[0].first>1&&ordinal&&after===0,Expert:q.length===2&&q.every(s=>s.first===1)&&p.flashNumber===undefined&&after===1,Legendary:q.length===2&&q.every(s=>s.first>1)&&new Set(q.map(s=>s.first)).size===2&&p.flashNumber===undefined&&after===0}[tier]);if(!ok||periodicAnswer(p)>9999)throw Error('Invalid periodic difficulty: '+tier);return true;}
 function tableFailures(p,row){const failures=[],arr=rowArrival(row);if(row.departure<p.readyAt)failures.push('missed-departure');if(p.requiredPlatform!==undefined&&row.platform!==p.requiredPlatform)failures.push('platform');if(p.deadlineInclusive?arr>p.deadline:arr>=p.deadline)failures.push('late-arrival');return failures;}
 function tableChoices(p){return p.rows.filter(row=>!tableFailures(p,row).length).map(row=>row.id);}
-const api={sideSlots,traceRay,flashes,firstJoint,periodicAnswer,validatePeriodicDifficulty,validateDistributionDifficulty,distributionPartitions,tableFailures,tableChoices,transferChoices,definition,initial,validState,crossingMove,crossingGoal,optimalCrossingCost,shortestCrossing,reduce,panWeights,validate};if(typeof module!=='undefined')module.exports=api;else root.PlanningActivities=api;
+
+// Lever Reasoning — canonical template: The Enormous Lever.
+// All tiers use four qualitative choices: Explorer helpful action; Adventurer unhelpful action;
+// Expert predict one movement from balance; Legendary predict two movements from balance.
+// No visible numbers, calculations or formulas. Use playful objects and at least one silly distractor;
+// funny choices may be correct. Check explicitly, then show movement and explain the physical effect.
+// Internal magnitudes only establish a unique, physically consistent answer; they are not child-facing.
+const leverActions={
+ 'skate-close':s=>{s.right--;s.skate=true;},'duck-far':s=>{s.right++;},
+ 'hippo':s=>{s.heavy+=4;s.hippo=true;},'sit':s=>{s.sit=true;},
+ 'chest-close':s=>{s.left--;},'chest-far':s=>{s.left++;},
+ 'eat':s=>{s.light++;s.eat=true;},'quack':s=>{s.quack=true;}
+};
+function leverDifference(s){return s.right*s.light-s.left*s.heavy;}
+function leverOutcome(s){return Math.sign(leverDifference(s))===-1?'left':Math.sign(leverDifference(s))===1?'right':'level';}
+function leverResult(p,option){const l=p.leverReasoning,s={...l.initial},moves=l.mode==='help'||l.mode==='not-help'?[l.actions[option]]:l.moves;for(const move of moves){if(!Object.hasOwn(leverActions,move))throw Error('Unknown lever action');leverActions[move](s);if(s.left<1||s.left>4||s.right<1||s.right>4)throw Error('Lever movement outside beam');}return s;}
+function leverAnswers(p){const l=p.leverReasoning,before=Math.abs(leverDifference(l.initial));return p.options.filter(o=>{const result=leverResult(p,o);if(l.mode==='help'||l.mode==='not-help'){const helps=Math.abs(leverDifference(result))<before;return l.mode==='help'?helps:!helps;}return l.outcomes[o]===leverOutcome(result);});}
+function validateLeverDifficulty(p,rating){const l=p.leverReasoning,tier=String(rating).split(' ')[0],mode={Explorer:'help',Adventurer:'not-help',Expert:'predict-one',Legendary:'predict-two'}[tier];if(!l||p.type!=='choice'||!mode||l.mode!==mode||!Array.isArray(p.options)||p.options.length!==4||new Set(p.options).size!==4||p.options.some(o=>typeof o!=='string'||!o.trim())||!l.initial||!['left','right','heavy','light'].every(k=>Number.isInteger(l.initial[k])&&l.initial[k]>0)||l.initial.left>4||l.initial.right>4||l.initial.heavy<=l.initial.light)throw Error('Invalid lever reasoning definition: '+tier);
+ const prediction=mode.startsWith('predict');if(prediction){if(leverDifference(l.initial)!==0||!Array.isArray(l.moves)||l.moves.length!==(mode==='predict-one'?1:2)||!l.moves.every(x=>['skate-close','duck-far','chest-close','chest-far'].includes(x))||!l.outcomes||!same(Object.values(l.outcomes).sort(),['left','level','right','silly'])||p.options.some(o=>!Object.hasOwn(l.outcomes,o)))throw Error('Invalid lever prediction');}else if(leverDifference(l.initial)>=0||!l.actions||new Set(Object.values(l.actions)).size!==4||p.options.some(o=>!Object.hasOwn(l.actions,o)))throw Error('Invalid lever actions');
+ const answers=leverAnswers(p);if(answers.length!==1||!same(answers,p.answers))throw Error('Lever reasoning must have one physically correct answer');return true;}
+
+const api={leverResult,leverOutcome,leverAnswers,validateLeverDifficulty,sideSlots,traceRay,flashes,firstJoint,periodicAnswer,validatePeriodicDifficulty,validateDistributionDifficulty,distributionPartitions,tableFailures,tableChoices,transferChoices,definition,initial,validState,crossingMove,crossingGoal,optimalCrossingCost,shortestCrossing,reduce,panWeights,validate};if(typeof module!=='undefined')module.exports=api;else root.PlanningActivities=api;
 })(typeof window!=='undefined'?window:globalThis);

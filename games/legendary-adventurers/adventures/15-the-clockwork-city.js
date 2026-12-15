@@ -35,55 +35,51 @@ const adventure={
    {
     "id": "lock",
     "title": "The Enormous Lever",
-    "story": "The enormous lever is stuck in REVERSE. Cogsworth finds four metal weights. Balance them to free the lever!",
+    "story": "A heavy treasure chest is on the left side of the lever. A little duck is on the right. The left side is too low. Cogsworth cries, ‘Oh, ducky! You’re going to need some help!’",
     "puzzle": {
-     "type": "equal-distribution",
-     "fixed": true,
-     "prompt": "Place two weights on each side of the lever so both sides weigh the same.",
-     "itemNoun": "Weight",
-     "instructionText": "Choose a weight, then tap an empty place on either side.",
-     "balanceAria": "Lever balance test. Both sides must weigh the same.",
-     "items": [
-      {
-       "id": "weight-2",
-       "label": "2 kg",
-       "icon": "⚙️",
-       "weight": 2
+      "type": "choice",
+      "fixed": true,
+      "prompt": "Which action can help balance the lever?",
+      "options": [
+        "Put the duck on a skateboard so it rolls closer to the pivot.",
+        "Let the duck climb farther from the pivot.",
+        "Ask a sleepy hippo to sit on the treasure chest.",
+        "Tell the duck to sit down and pretend to be heavier."
+      ],
+      "answers": [
+        "Let the duck climb farther from the pivot."
+      ],
+      "leverReasoning": {
+        "mode": "help",
+        "initial": {
+          "left": 2,
+          "right": 2,
+          "heavy": 3,
+          "light": 2
+        },
+        "actions": {
+          "Put the duck on a skateboard so it rolls closer to the pivot.": "skate-close",
+          "Let the duck climb farther from the pivot.": "duck-far",
+          "Ask a sleepy hippo to sit on the treasure chest.": "hippo",
+          "Tell the duck to sit down and pretend to be heavier.": "sit"
+        }
       },
-      {
-       "id": "weight-3",
-       "label": "3 kg",
-       "icon": "⚙️",
-       "weight": 3
+      "wrongFeedback": {
+        "Put the duck on a skateboard so it rolls closer to the pivot.": "QUACK! The skateboard rolls the wrong way. Moving closer makes the duck push down less.",
+        "Ask a sleepy hippo to sit on the treasure chest.": "THUMP! The hippo makes the chest side even heavier!",
+        "Tell the duck to sit down and pretend to be heavier.": "The duck sits down and looks very serious. Looking heavier doesn't make you heavier!"
       },
-      {
-       "id": "weight-5",
-       "label": "5 kg",
-       "icon": "⚙️",
-       "weight": 5
-      },
-      {
-       "id": "weight-6",
-       "label": "6 kg",
-       "icon": "⚙️",
-       "weight": 6
-      }
-     ],
-     "slotsPerSide": 2,
-     "activityHints": [
-      "Use all four weights, with two on each side.",
-      "Find two pairs that weigh the same."
-     ]
+      "activityHints": [
+        "Look at which side is too low.",
+        "An object farther from the pivot has a stronger effect on the lever."
+      ]
     },
-    "hints": [
-     "Use all four weights, with two on each side.",
-     "Find two pairs that weigh the same."
-    ],
-    "after": "CLUNK! The lever moves. A tiny mechanical mouse grabs the control key and jumps onto a moving conveyor belt. ‘Catch that mouse!’ cries Cogsworth.",
+    "hints": ["Look at which side is too low.","An object farther from the pivot has a stronger effect on the lever."],
+    "after": "The duck climbs farther from the pivot and pushes down more strongly. CLUNK! The lever balances! A tiny mechanical mouse grabs the control key and jumps onto a moving conveyor belt. ‘Catch that mouse!’ cries Cogsworth.",
     "generator": {
      "fixed": true
     },
-    "stateVersion": 3
+    "stateVersion": 4
    },
    {
     "id": "power",

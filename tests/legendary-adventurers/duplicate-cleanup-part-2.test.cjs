@@ -16,7 +16,7 @@ test('PR 3 preserves 30 adventures, 177 chapters, all 6 classics, and zero catal
   [33,'tower-network-followup-1','rotation'],
   [16,'luggage','railway-switches'],
   [15,'keeper','logic'],
-  [15,'lock','equal-distribution'],
+  [15,'lock','choice'],
   [34,'stone-bridge-followup-1','score-path'],
   [43,'rainbow','sequence'],
   [43,'goblin-market-followup-2','expression']
@@ -70,7 +70,7 @@ test('3.7 Coral Express: railway switches uniquely solve with left/right/straigh
  assert(Array.isArray(H.hints(p))&&H.hints(p).length>=2);
 });
 
-test('3.8 Clockwork City: switch panel 3-toggle logic, four-piece equal weight distribution, and mouse reverse cycle',()=>{
+test('3.8 Clockwork City: switch panel 3-toggle logic, conceptual lever reasoning, and mouse reverse cycle',()=>{
  const keeper=runtime(15,'keeper');
  assert.equal(keeper.type,'logic');
  assert.equal(keeper.toggleOptions.length,3);
@@ -87,11 +87,10 @@ test('3.8 Clockwork City: switch panel 3-toggle logic, four-piece equal weight d
  assert(!E.validate(keeper,['A','B','X']));
 
  const lock=runtime(15,'lock');
- assert.equal(lock.type,'equal-distribution');
- assert(Plan.validateDistributionDifficulty(lock,'Explorer'));
- assert.equal(Plan.distributionPartitions(lock).length,1);
- assert(E.validate(lock,{...Plan.initial(lock),cells:['weight-2','weight-6','weight-3','weight-5']}));
- assert(!E.validate(lock,{...Plan.initial(lock),cells:['weight-2','weight-3','weight-5','weight-6']}));
+ assert.equal(lock.type,'choice');
+ assert(Plan.validateLeverDifficulty(lock,'Explorer'));
+ assert.deepEqual(Plan.leverAnswers(lock),lock.answers);
+ for(const option of lock.options)assert.equal(E.validate(lock,option),option===lock.answers[0]);
 
  for(const mode of ['explorer','challenge']){
   const power=runtime(15,'power',mode,'cw-1');

@@ -170,24 +170,14 @@
   "rune-security": [
     "tool-moon",
     "cell-1",
-    "tool-leaf",
+    "tool-star",
     "cell-2",
-    "tool-star",
-    "cell-3",
-    "tool-leaf",
-    "cell-4",
-    "tool-sun",
-    "cell-6",
     "tool-moon",
-    "cell-8",
+    "cell-3",
     "tool-sun",
-    "cell-9",
-    "tool-star",
-    "cell-10",
-    "tool-star",
-    "cell-12",
-    "tool-sun",
-    "cell-15"
+    "cell-7",
+    "tool-moon",
+    "cell-8"
   ],
   "map-forgery": [
     "map-A"

@@ -32,7 +32,7 @@ Each family has one authoritative source file for its difficulty, rules, canonic
 | Water synchronization | Coordinate releases along pipes; timing and relative speed. | [`mechanical-activities.js`](mechanical-activities.js) |
 | Rotation connectivity | Rotate tiles to connect complete networks; spatial planning. | [`engine.js`](engine.js) |
 | Fragment assembly and rotation | Reconstruct pictures or notes from fragments; spatial and visual reasoning. | [`image-activities.js`](image-activities.js) |
-| Transparent overlay | Exactly two sheets; Explorer: 2 digits, Adventurer: 1 digit, Expert: 2 uppercase letters, Legendary: 1 uppercase letter. Canonical template: The Broken Cancellation Stamp. | [`image-activities.js`](image-activities.js) |
+| Transparent overlay | Exactly two sheets; Explorer: 2 digits, Adventurer: 1 digit, Expert: 2 uppercase letters, Legendary: 1 uppercase letter. Only one readable orientation (including upside-down); canonical template: The Broken Cancellation Stamp. | [`image-activities.js`](image-activities.js) |
 | Memory recall | Recall words, numbers, objects or positions; working memory. | [`memory-rules.js`](memory-rules.js) |
 | Inspection and weighing | Discover and compare evidence; deductive and experimental reasoning. | [`inspection-activities.js`](inspection-activities.js) |
 | Crossing and periodic signals | Plan legal transfers and predict synchronized signals; sequential reasoning. | [`planning-activities.js`](planning-activities.js) |

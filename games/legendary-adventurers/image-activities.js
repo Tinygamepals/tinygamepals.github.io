@@ -10,7 +10,7 @@
  * Canonical UI: My Homework Grew Wings! — The Land of Lost Papers. Shared image-ui.js, no artwork-specific interaction forks.
  * Difficulty: Explorer 2×2 / 4 pieces / 0 decoys / no rotation; Adventurer 2×2 / 4 / 0 / quarter turns; Expert 2×2 / 6 / 2 or 2×3 (or 3×2) / 6 / 0 / quarter turns; Legendary 2×3 (or 3×2) / 8 / 2 / quarter turns. Enforced by validateFragmentDifficulty for every authored base, Challenge and variant.
  * Placed sources stay visible, disabled, dimmed and unselected in stable slots; select placed fragments directly on the frame. Placement clears selection; remove or replace restores availability. Undo/reset/reload derive state from current placement. Artwork and answer validation may differ; transparent overlays retain adjustable-layer controls.
- * Transparent overlay canonical UI: The Broken Cancellation Stamp. Exactly two sheets at every tier. Explorer: two digits; Adventurer: one digit; Expert: two uppercase letters; Legendary: one uppercase letter. All sheets allow quarter turns. Compact equal-size source and combined artwork, two columns on phones and tablets. Each source has direct Rotate and Place/Remove controls; placed layers stay adjustable and update the composite immediately. No selection prerequisite. Undo/Reset before Check answer; preserve raw code and earned credit.
+ * Transparent overlay canonical UI: The Broken Cancellation Stamp. Exactly two sheets at every tier. Explorer: two digits; Adventurer: one digit; Expert: two uppercase letters; Legendary: one uppercase letter. All sheets allow quarter turns. Only one orientation/stack may form a readable code; use certified asymmetric glyph artwork and reject alternatives, including upside-down codes. Compact equal-size source and combined artwork, two columns on phones and tablets. Each source has direct Rotate and Place/Remove controls; placed layers stay adjustable and update the composite immediately. No selection prerequisite. Undo/Reset before Check answer; preserve raw code and earned credit.
  * Image fragments and overlays use the same SVG coordinate scale as their frame.
  */
 (function(root){'use strict';
@@ -28,11 +28,43 @@ function validateFragmentDifficulty(p,rating){
  if(!valid)throw Error('Invalid fragment-assembly difficulty: '+tier+' ('+p.columns+'×'+p.rows+', '+count+' pieces, '+(count-capacity)+' decoys)');
  return true;
 }
+// Conservative visual certificate: crop whitespace, compare every legal stack to the
+// intended glyphs and to a bank of recognizable block characters in either case style.
+// Any alternative readable code is rejected even if the game would mark it incorrect.
+const overlayGlyphs=[
+ ['0',['###','#.#','#.#','#.#','###']],['1',['.#.','##.','.#.','.#.','###']],['1',['#','#','#','#','#']],['2',['###','..#','###','#..','###']],['3',['###','..#','###','..#','###']],['4',['#.#','#.#','###','..#','..#']],['5',['###','#..','###','..#','###']],['6',['###','#..','###','#.#','###']],['7',['###','..#','..#','..#','..#']],['8',['###','#.#','###','#.#','###']],['9',['###','#.#','###','..#','###']],
+ ['0',['.###.','#...#','#...#','#...#','#...#','#...#','.###.']],['2',['.###.','....#','....#','.###.','#....','#....','.###.']],
+ ...Object.entries({A:['.###.','#...#','#...#','#####','#...#','#...#','#...#'],B:['####.','#...#','#...#','####.','#...#','#...#','####.'],C:['.####','#....','#....','#....','#....','#....','.####'],D:['####.','#...#','#...#','#...#','#...#','#...#','####.'],E:['#####','#....','#....','####.','#....','#....','#####'],F:['#####','#....','#....','####.','#....','#....','#....'],G:['.###.','#....','#....','#.###','#...#','#...#','.###.'],H:['#...#','#...#','#...#','#####','#...#','#...#','#...#'],I:['#####','..#..','..#..','..#..','..#..','..#..','#####'],J:['..###','...#.','...#.','...#.','...#.','#..#.','.##..'],K:['#...#','#..#.','#.#..','##...','#.#..','#..#.','#...#'],L:['#....','#....','#....','#....','#....','#....','#####'],M:['#...#','##.##','#.#.#','#...#','#...#','#...#','#...#'],N:['#...#','##..#','##..#','#.#.#','#..##','#..##','#...#'],O:['.###.','#...#','#...#','#...#','#...#','#...#','.###.'],P:['####.','#...#','#...#','####.','#....','#....','#....'],Q:['.###.','#...#','#...#','#...#','#.#.#','#..#.','.##.#'],R:['####.','#...#','#...#','####.','#.#..','#..#.','#...#'],S:['.####','#....','#....','.###.','....#','....#','####.'],T:['#####','..#..','..#..','..#..','..#..','..#..','..#..'],U:['#...#','#...#','#...#','#...#','#...#','#...#','.###.'],V:['#...#','#...#','#...#','#...#','#...#','.#.#.','..#..'],W:['#...#','#...#','#...#','#...#','#.#.#','##.##','#...#'],X:['#...#','#...#','.#.#.','..#..','.#.#.','#...#','#...#'],Y:['#...#','#...#','.#.#.','..#..','..#..','..#..','..#..'],Z:['#####','....#','...#.','..#..','.#...','#....','#####']})
+];
+function overlaySymbols(rows){
+ const ink=rows.map(r=>[...r].map(c=>c==='.'?'.':'#').join('')),w=ink[0].length,out=[];
+ for(let x=0;x<w;){if(!ink.some(r=>r[x]==='#')){x++;continue;}let end=x+1;while(end<w&&ink.some(r=>r[end]==='#'))end++;
+ const block=ink.map(r=>r.slice(x,end));while(block.length&&!block[0].includes('#'))block.shift();while(block.length&&!block.at(-1).includes('#'))block.pop();out.push(block.join('/'));x=end;
+ }return out;
+}
+function validateOverlayArtwork(p){
+ const intended=overlaySymbols(p.targetRows),bank=new Map();
+ const add=(key,c)=>{if(!bank.has(key))bank.set(key,new Set());bank.get(key).add(c);};
+ for(const [c,rows] of overlayGlyphs){const glyph=overlaySymbols(rows);if(glyph.length===1)add(glyph[0],c);}
+ if(intended.length!==p.answer.length)throw Error('Overlay code artwork must contain one separated glyph per character');
+ intended.forEach((g,i)=>{if(!bank.get(g)?.has(p.answer[i]))throw Error('Overlay artwork must use a certified glyph: '+p.answer[i]);});
+ const allowed=p.answerMode==='numeric'?/^[0-9]$/:/^[A-Z]$/;
+ const known=g=>[...(bank.get(g)||[])].some(c=>allowed.test(c));
+ let exact=0;
+ for(const a of turns(p))for(const b of turns(p))for(let mask=1;mask<=3;mask++){
+  const s=initial(p);s.turns={[p.pieces[0].id]:a,[p.pieces[1].id]:b};s.placed=ids(p).filter((_,i)=>mask&(1<<i));
+  const picture=composite(p,s),glyphs=overlaySymbols(picture),correct=same(picture,p.targetRows);
+  if(correct){exact++;if(mask!==3)throw Error('Overlay solution must require both sheets');continue;}
+  if(glyphs.length===p.answer.length&&glyphs.every(known))throw Error('Ambiguous readable overlay orientation: '+p.answer);
+ }
+ if(exact!==1)throw Error('Overlay artwork must have exactly one solution');
+ return true;
+}
 function validateOverlayDifficulty(p,rating){
  if(p.type!=='transparent-overlay')return true;
  const tier=String(rating||'').trim().split(/\s+/)[0],pattern={Explorer:/^[0-9]{2}$/,Adventurer:/^[0-9]$/,Expert:/^[A-Z]{2}$/,Legendary:/^[A-Z]$/}[tier];
  if(!pattern||p.pieces.length!==2||!pattern.test(p.answer)||p.answerMode!==(tier==='Explorer'||tier==='Adventurer'?'numeric':'text')||!same(turns(p).slice().sort((a,b)=>a-b),[0,1,2,3]))throw Error('Invalid transparent-overlay difficulty: '+tier);
- return true;
+ return validateOverlayArtwork(p);
 }
 function initial(p){return{version:1,turns:Object.fromEntries(ids(p).map(id=>[id,p.initialTurns?.[id]||0])),placed:[],cells:p.type==='fragment-assembly'?Array(p.columns*p.rows).fill(''):[],tool:'',text:'',history:[]};}
 function validSnapshot(p,s){const known=ids(p);return !!s&&s.version===1&&s.turns&&known.every(id=>Number.isInteger(s.turns[id])&&turns(p).includes(s.turns[id]))&&Array.isArray(s.placed)&&new Set(s.placed).size===s.placed.length&&s.placed.every(id=>known.includes(id))&&Array.isArray(s.cells)&&s.cells.length===(p.type==='fragment-assembly'?p.columns*p.rows:0)&&s.cells.every(id=>id===''||known.includes(id))&&new Set(s.cells.filter(Boolean)).size===s.cells.filter(Boolean).length&&typeof s.text==='string'&&s.text.length<=32&&(s.tool===''||known.includes(s.tool));}
@@ -42,5 +74,5 @@ function reduce(p,s,a){if(!validState(p,s))return initial(p);if(a.kind==='reset'
 if(p.type==='fragment-assembly')next.tool='';}else return next;if(!same(snapshot(s),snapshot(next)))next.history=[...s.history,snapshot(s)].slice(-100);return next;}
 function composite(p,s){const out=blank(p.targetRows[0].length,p.targetRows.length);if(p.type==='transparent-overlay'){for(const id of s.placed){const rows=rotate(p.pieces.find(q=>q.id===id).pixels,s.turns[id]);rows.forEach((row,y)=>[...row].forEach((ink,x)=>{if(ink!=='.')out[y][x]=ink;}));}}else s.cells.forEach((id,index)=>{if(!id)return;const rows=rotate(p.pieces.find(q=>q.id===id).pixels,s.turns[id]),x0=index%p.columns*tileWidth(p),y0=Math.floor(index/p.columns)*tileHeight(p);rows.forEach((row,y)=>[...row].forEach((ink,x)=>out[y0+y][x0+x]=ink));});return out.map(row=>row.join(''));}
 function validate(p,s){if(!validState(p,s))return false;if(p.noteAssembly)return same(s.cells,p.solutionPieces)&&s.cells.every(id=>s.turns[id]===0)&&s.text.trim().toLowerCase()===p.answer.toLowerCase();if(p.type==='fragment-rotate')return s.text.trim().toLowerCase()===p.answer.toLowerCase();return (p.type==='transparent-overlay'?s.placed.length===p.pieces.length:s.cells.every(Boolean))&&same(composite(p,s),p.targetRows)&&s.text.trim().toLowerCase()===p.answer.toLowerCase();}
-const api={tileWidth,tileHeight,turns,rotate,definition,validateFragmentDifficulty,validateOverlayDifficulty,initial,validState,reduce,composite,validate};if(typeof module!=='undefined')module.exports=api;else root.ImageActivities=api;
+const api={tileWidth,tileHeight,turns,rotate,definition,validateFragmentDifficulty,validateOverlayDifficulty,validateOverlayArtwork,initial,validState,reduce,composite,validate};if(typeof module!=='undefined')module.exports=api;else root.ImageActivities=api;
 })(typeof window!=='undefined'?window:globalThis);

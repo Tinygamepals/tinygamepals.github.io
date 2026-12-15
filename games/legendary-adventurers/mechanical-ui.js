@@ -188,9 +188,10 @@ function renderNetworkPipes(p,box){
  const legend=node('p',undefined,'pipe-legend');
  for(const net of p.networks)legend.append(node('span',net.legend||(net.exits?`${net.entryLabel} → ${net.exits.map(e=>e.label||net.exitLabel).join(' & ')}`:`${net.entryLabel} → ${net.exitLabel}`),'pipe-legend-item'));
  box.append(frame,legend);
+ if(p.minimumRepair){const count=node('p','Tiles moved: '+E.pipeTilesMoved(p,rotations),'pipe-legend');count.dataset.pipeMoved='true';count.setAttribute('aria-live','polite');box.append(count);}
  const undo=button('Undo',()=>{if(!history.length)return;local().rotations=history.at(-1);local().pipeUndo=history.slice(0,-1);if(!isSolved())say('');renderPlay();});undo.disabled=!history.length;
  const reset=button('Reset puzzle',()=>{local().rotations=[...p.initial];local().pipeUndo=[];if(!isSolved())say('');renderPlay();});reset.disabled=!history.length;
- box.append(undo,reset,button(p.checkLabel||'Check the pipes',()=>{const res=E.circuitNetworks(p,rotations);if(res.valid){check(rotations);return;}const msg=p.networkMessages||{};say(res.mixed?(msg.mixed||'The two networks mixed together! Keep the paths separate.'):!res.sealed?(msg.leak||'Some pipe openings are leaking. Make sure every opening connects cleanly.'):!res.allCovered?(msg.uncovered||'Connect every tile to its network with no unused loops.'):(p.networkHint||'Check that each input reaches its intended output with no leaks.'));},'primary'));
+ box.append(undo,reset,button(p.checkLabel||'Check the pipes',()=>{const res=E.circuitNetworks(p,rotations);if(res.valid){if(p.minimumRepair&&E.pipeTilesMoved(p,rotations)!==E.minimumPipeRepair(p)){say('Both circuits work! Can you repair them by moving fewer tiles?');return;}check(rotations);return;}const msg=p.networkMessages||{};say(res.mixed?(msg.mixed||'The two networks mixed together! Keep the paths separate.'):!res.sealed?(msg.leak||'Some pipe openings are leaking. Make sure every opening connects cleanly.'):!res.allCovered?(msg.uncovered||'Connect every tile to its network with no unused loops.'):(p.networkHint||'Check that each input reaches its intended output with no leaks.'));},'primary'));
 }
 return {render};
 }

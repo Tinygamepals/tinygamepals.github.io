@@ -205,24 +205,8 @@ const adventure={
          3
         ]
        ],
-       "initial": [
-        2,
-        3,
-        1,
-        2,
-        3,
-        1,
-        2,
-        3,
-        1,
-        2,
-        3,
-        1,
-        2,
-        3,
-        1,
-        2
-       ],
+       "initial": [0,3,1,0,0,1,2,0,0,2,3,0,0,0,0,0],
+       "minimumRepair": true,
        "answer": [
         0,
         0,
@@ -269,7 +253,7 @@ const adventure={
          "exitLabel": "🔮 Crystal"
         }
        ],
-       "prompt": "Rotate the tiles to connect the battery to the lamp and magic power to the crystal. Every opening must connect, and every pipe tile must be used. Keep the two networks separate.",
+       "prompt": "Repair both magical circuits by rotating as few tiles as possible. Connect the battery to the lamp and magic power to the crystal. Every opening must connect, and keep the two circuits separate.",
        "checkLabel": "Check answer",
        "activityHints": [
         "Start with corners, edges, and the fixed input and output positions.",

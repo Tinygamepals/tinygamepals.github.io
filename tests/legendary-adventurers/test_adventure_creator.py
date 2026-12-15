@@ -118,8 +118,14 @@ class AdventureCreatorUI(unittest.TestCase):
  def login(self, code='0042'):
   p = self.page
   p.goto(self.base + '#home')
-  p.locator('.about > summary').click()
-  p.locator('#adminCodeEntry').click()
+  expect(p.locator('.about > summary')).to_be_visible()
+  # Hash-only navigation can retain Help state after logout; avoid toggling it closed.
+  if not p.locator('.about').evaluate('(el) => el.open'):
+   p.locator('.about > summary').click()
+  expect(p.locator('#adminCodeEntry')).to_be_visible()
+  if not p.locator('#adminLoginDialog').is_visible():
+   p.locator('#adminCodeEntry').click()
+  expect(p.locator('#adminLoginDialog')).to_be_visible()
   p.locator('#adminCode').fill(code)
   p.locator('#adminLoginSubmit').click()
   p.wait_for_function("document.getElementById('adminAssociateDialog')?.open||document.getElementById('adminLoginError')?.textContent||window.AdventureProfiles?.isAdmin()")

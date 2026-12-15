@@ -122,7 +122,7 @@ class Batch3MergersUI(unittest.TestCase):
         expect(p.locator('.escape-shoe-card')).to_have_count(len(shoes))
         expect(p.locator('.shoe-lock-slot')).to_have_count(len(shoes))
         expect(p.locator('#puzzleControls input')).to_have_count(0)
-        check = p.get_by_role('button', name='Check shoe code', exact=True)
+        check = p.get_by_role('button', name='Check answer', exact=True)
         expect(check).to_be_disabled()
         for direction in answer:
             p.get_by_role('button', name='↓ Down' if direction == 'up' else '↑ Up', exact=True).tap()
@@ -132,7 +132,7 @@ class Batch3MergersUI(unittest.TestCase):
         expect(check).to_be_disabled()
         for direction in answer:
             p.get_by_role('button', name='↑ Up' if direction == 'up' else '↓ Down', exact=True).tap()
-        p.get_by_role('button', name='Undo step', exact=True).tap()
+        p.get_by_role('button', name='Undo', exact=True).tap()
         expect(check).to_be_disabled()
         p.get_by_role('button', name='↑ Up' if answer[-1] == 'up' else '↓ Down', exact=True).tap()
         check.tap()

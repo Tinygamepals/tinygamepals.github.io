@@ -37,9 +37,15 @@ def story(self):
     p.get_by_role('button',name='Let’s draw a treasure map!',exact=True).tap();expect(p.locator('#feedback')).not_to_contain_text('Arrr');p.locator('#next').tap();expect(p.locator('#completionStars')).to_have_text('★ 7 / 7');expect(p.locator('#completionStory')).to_contain_text('whispers, “Arrr.”');p.reload();expect(p.locator('#completionStars')).to_have_text('★ 7 / 7')
 
 def movement(self):
-    p=self.page;p.emulate_media(reduced_motion='reduce');self.open_scene(12,'trail');p.evaluate("()=>{Object.assign(AdventureProgress.challenge(),{sliding:{position:[1,0],previousDirection:'up'},mazeUndo:[{position:[0,5],previousDirection:null},{position:[1,5],previousDirection:'right'}]});AdventureProgress.refresh()}");p.get_by_role('button',name='Undo',exact=True).tap();p.locator('[data-slide-direction="left"]').tap();p.reload();self.assertEqual(p.evaluate('AdventureProgress.challenge().sliding||{position:AdventureProgress.resolved().start}'),{'position':[0,5]});p.get_by_role('button',name='Reset puzzle',exact=True).tap();state=lambda:p.evaluate('AdventureProgress.challenge().sliding||{position:AdventureProgress.resolved().start}')
-    p.locator('[data-slide-direction="right"]').tap();p.locator('[data-slide-direction="up"]').tap();mobile.refresh_puzzle(p);self.assertEqual(state(),{'position':[1,0]});p.get_by_role('button',name='Undo',exact=True).tap();self.assertEqual(state(),{'position':[1,5]})
-    p.locator('[data-slide-direction="left"]').tap();self.assertEqual(state(),{'position':[0,5]});p.locator('[data-slide-direction="down"]').tap();self.assertEqual(state(),{'position':[0,5]});expect(p.locator('#feedback')).to_contain_text('blocks');p.get_by_role('button',name='Reset puzzle',exact=True).tap();self.assertEqual(state(),{'position':[0,5]});p.reload();self.assertEqual(state(),{'position':[0,5]})
+    p=self.page;p.emulate_media(reduced_motion='reduce');self.open_scene(12,'trail')
+    state=lambda:p.evaluate('AdventureProgress.challenge().sliding||{position:AdventureProgress.resolved().start}')
+    expect(p.locator('[data-maze-cell]')).to_have_count(25)
+    p.locator('[data-slide-direction="right"]').tap();p.locator('[data-slide-direction="up"]').tap();mobile.refresh_puzzle(p);self.assertEqual(state(),{'position':[1,1]})
+    p.get_by_role('button',name='Undo',exact=True).tap();self.assertEqual(state(),{'position':[1,4]})
+    p.locator('[data-slide-direction="left"]').tap();self.assertEqual(state(),{'position':[0,4]})
+    p.locator('[data-slide-direction="down"]').tap();expect(p.locator('#feedback')).to_contain_text('blocks')
+    p.locator('[data-slide-direction="right"]').tap();p.get_by_role('button',name='Reset puzzle',exact=True).tap();self.assertEqual(state(),{'position':[0,4]})
+    p.reload();self.assertEqual(state(),{'position':[0,4]})
 
 PirateTests.test_pirate_story=story
 PirateTests.test_sliding_undo_reload_and_reversing=movement

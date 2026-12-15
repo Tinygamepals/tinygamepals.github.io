@@ -57,3 +57,13 @@ test('Latin square tiers have exact dimensions, blank counts, unique deduction-o
 });
 
 test('side photos use the viewer’s left-to-right orientation',()=>{const heights=[[1,2,0],[4,3,1],[0,2,3]];assert.deepEqual(E.blockPhoto({heights,direction:'right'}).selected,[1,3,4,6,7,8,9,10,11]);assert.deepEqual(E.blockPhoto({heights,direction:'left'}).selected,[1,4,5,6,7,8,9,10,11]);assert(E.validate(get('bridge-support'),{selected:[1,3,4,6,7,8,9,10,11]}));});
+
+// Exercise the actual paint reducer instead of injecting solved states.
+test('partition and tile placement paint, erase, undo, reset and solve through actions',()=>{
+ for(const p of pack.filter(p=>['partition','tile_placement'].includes(p.mechanic))){
+  const answer=E.solve(p).examples[0].cells;let s=E.session(p);const paint=(index,value)=>{s=E.reduce(p,s,{kind:'paint',index,value});};
+  paint(0,answer[0]);assert.equal(s.state.cells[0],answer[0],p.id);paint(0,answer[0]);assert.equal(s.state.cells[0],'');s=E.reduce(p,s,{kind:'undo'});assert.equal(s.state.cells[0],answer[0]);s=E.reduce(p,s,{kind:'reset'});assert.deepEqual(s,E.session(p));
+  const before=structuredClone(s);paint(-1,answer[0]);paint(answer.length,answer[0]);paint(0,'invalid');assert.deepEqual(s,before);
+  answer.forEach((value,index)=>paint(index,value));assert.deepEqual(s.state.cells,answer);s=E.reduce(p,s,{kind:'check'});assert(s.solved,p.id);
+ }
+});

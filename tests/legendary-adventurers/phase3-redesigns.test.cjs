@@ -179,12 +179,12 @@ test('Adventure 31 chapters verify frost fold, HAT relative coordinates, two-leg
  const stamp=runtime(31,'snow-cancel-stamp');
  const validOverlays=[];
  for(let a=0;a<4;a++)for(let b=0;b<4;b++){
-  const st={...Img.initial(stamp),turns:{A:a,B:b},placed:['A','B'],text:'62'};
+  const st={...Img.initial(stamp),turns:{A:a,B:b},placed:['A','B'],text:'42'};
   if(Img.validate(stamp,st))validOverlays.push([a,b]);
  }
  assert.deepEqual(validOverlays,[[0,0]]);
- assert(!Img.validate(stamp,{...Img.initial(stamp),turns:{A:0,B:0},placed:['A','B'],text:'26'}));
- assert(!Img.validate(stamp,{...Img.initial(stamp),turns:{A:0,B:0},placed:['A'],text:'62'}));
+ assert(!Img.validate(stamp,{...Img.initial(stamp),turns:{A:0,B:0},placed:['A','B'],text:'24'}));
+ assert(!Img.validate(stamp,{...Img.initial(stamp),turns:{A:0,B:0},placed:['A'],text:'42'}));
 });
 
 test('Adventure 34 chapters verify domino chain, exact 12-unit route, uneven 2/4 balance, and right-view bridge supports',()=>{

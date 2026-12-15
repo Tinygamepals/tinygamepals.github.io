@@ -627,10 +627,13 @@
   display: flex;
   flex-direction: column;
 }
-.block-photo-grids h3 {
+.adventure-screen .block-photo-grids h3 {
   font-size: calc(.9 * var(--game-rem, 1rem));
   line-height: 1.25;
-  min-height: 3.75em;
+  box-sizing: border-box;
+  height: 5em;
+  min-height: 5em;
+  flex: 0 0 5em;
   margin: 0;
   text-align: center;
 }
@@ -666,10 +669,12 @@
 .bonus-support-models section {
   min-width: 0;
 }
-.bonus-support-models h4 {
+.adventure-screen .bonus-support-models h4 {
   font-size: calc(.9 * var(--game-rem, 1rem));
   line-height: 1.25;
-  min-height: 2.5em;
+  box-sizing: border-box;
+  height: 3.75em;
+  min-height: 3.75em;
   text-align: center;
   margin: 0;
 }

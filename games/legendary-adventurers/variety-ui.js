@@ -31,6 +31,25 @@ function art(p,seated=false){
  return svg;
 }
 function svgNode(tag,attrs,parent){const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const[k,v]of Object.entries(attrs))n.setAttribute(k,String(v));if(parent)parent.append(n);return n;}
+// Shared minimal art for the magic collection path; legend and board use identical pearl sizes.
+function magicArt(kind){
+ const svg=svgNode('svg',{viewBox:'0 0 60 60','aria-hidden':'true',focusable:'false',class:'magic-art'});
+ const shape=(tag,attrs)=>svgNode(tag,attrs,svg);
+ if(kind==='actor'){
+  shape('path',{d:'M34 12 Q28 3 20 9 Q14 14 20 20 L10 24 L24 29 Q30 31 25 37 Q17 48 29 51 Q40 55 39 43 Q38 38 33 41',fill:'#f1c66c',stroke:'#b77b35','stroke-width':2,'stroke-linejoin':'round','stroke-linecap':'round'});
+  shape('path',{d:'M32 25 Q47 21 40 34 L31 34',fill:'#f8e6ad',stroke:'#b77b35','stroke-width':1.5});
+  shape('circle',{cx:26,cy:16,r:2.5,fill:'#3a3426'});
+ }else if(kind==='chest'){
+  shape('rect',{x:10,y:28,width:40,height:22,rx:4,fill:'#bd935c',stroke:'#775c3e','stroke-width':2});
+  shape('path',{d:'M10 28 V20 Q30 4 50 20 V28 Z',fill:'#d3b17d',stroke:'#775c3e','stroke-width':2});
+  shape('rect',{x:25,y:25,width:10,height:13,rx:2,fill:'#e6cb83',stroke:'#775c3e'});
+ }else{
+  const r=kind==='pearl-large'?17:9,dark=kind==='pearl-dark';
+  shape('circle',{cx:30,cy:30,r,fill:dark?'#68737d':'#e2e8ed',stroke:dark?'#49535c':'#a0aeb9','stroke-width':1.3});
+  shape('circle',{cx:30-r*.3,cy:30-r*.35,r:r*.28,fill:'white',opacity:.85});
+ }
+ return svg;
+}
 const colors=['#cce9fa','#e3dbf9','#ffd9cb','#cfebd6','#f7dfb7','#e7d9ed','#d5e8e6'];
 function picture(label,viewBox='0 0 360 320'){const s=svgNode('svg',{'viewBox':viewBox,role:'img','aria-label':label});s.classList.add('reasoning-picture');return s;}
 // Shared grid-piece artwork, counters, controls and board for tile fitting and marked partitions.
@@ -98,14 +117,15 @@ function render(p,box,api){
   const canMove=i=>i>=0&&i<p.grid.length&&p.grid[i].kind!=='water'&&(i===at+p.width||i===at+1&&Math.floor(i/p.width)===Math.floor(at/p.width));
   const move=i=>{if(canMove(i)){state.path=[...path,i];refresh();}};
   // Visited tiles use green highlighting, never ticks; the dot still identifies the current position.
-  const budget=Number.isInteger(p.budget);if(budget)board.classList.add('exact-budget-board');const icons={grass:'·',apple:'🍎',pear:'🍐',wall:'🧱',water:'🌊',stone:'▦'};
-  p.grid.forEach((tile,i)=>{const start=i===0,end=i===p.grid.length-1,b=button('',()=>move(i),'path-cell path-'+tile.kind);b.setAttribute('data-path-cell',String(i));b.setAttribute('aria-label','Row '+(Math.floor(i/p.width)+1)+', column '+(i%p.width+1)+': '+(start?'start':end?'finish':budget?'stone tile':tile.kind)+(budget?', costs '+tile.value+(tile.value===1?' stone unit':' stone units'):tile.value?', '+tile.value+' points':'')+(i===at?', you are here':path.includes(i)?', visited':''));b.disabled=!canMove(i);b.append(el('span',start?'Start':end?'Finish':budget?(tile.value===0?'':String(tile.value)):icons[tile.kind],'path-icon'),...(!budget?[el('small',tile.kind==='water'?'Blocked':tile.value>0?'+'+tile.value:tile.value<0?String(tile.value):'')]:[]));if(path.includes(i))b.classList.add('path-traversed');if(i===at)b.append(el('span','●','path-position'));board.append(b);});scroll.append(board);
-  const points=el('p',budget?'Stones used: '+result.score+' of '+p.budget:'Points: '+result.score,'path-points');points.setAttribute('role','status');
+  const magic=p.collectionTheme==='pearls',budget=Number.isInteger(p.budget);if(magic)board.classList.add('magic-path-board');if(budget)board.classList.add('exact-budget-board');const icons={grass:'·',apple:'🍎',pear:'🍐',wall:'🧱',water:'🌊',stone:'▦'};
+  p.grid.forEach((tile,i)=>{const start=i===0,end=i===p.grid.length-1,b=button('',()=>move(i),'path-cell path-'+tile.kind);b.setAttribute('data-path-cell',String(i));b.setAttribute('aria-label','Row '+(Math.floor(i/p.width)+1)+', column '+(i%p.width+1)+': '+(start?'start':end?'finish':budget?'stone tile':tile.kind)+(budget?', costs '+tile.value+(tile.value===1?' stone unit':' stone units'):tile.value?', '+tile.value+' points':'')+(i===at?', you are here':path.includes(i)?', visited':''));b.disabled=!canMove(i);if(magic){if(i===at)b.append(magicArt('actor'));else if(end)b.append(magicArt('chest'));else if(tile.value&&!path.includes(i))b.append(magicArt(tile.kind));}else b.append(el('span',start?'Start':end?'Finish':budget?(tile.value===0?'':String(tile.value)):icons[tile.kind],'path-icon'),...(!budget?[el('small',tile.kind==='water'?'Blocked':tile.value>0?'+'+tile.value:tile.value<0?String(tile.value):'')]:[]));if(path.includes(i))b.classList.add('path-traversed');if(i===at&&!magic)b.append(el('span','●','path-position'));board.append(b);});scroll.append(board);
+  const points=el('p',magic?'Magic: '+result.score:budget?'Stones used: '+result.score+' of '+p.budget:'Points: '+result.score,'path-points');points.setAttribute('role','status');
   const right=button('Right →',()=>move(at+1)),down=button('Down ↓',()=>move(at+p.width));right.disabled=!canMove(at+1);down.disabled=!canMove(at+p.width);
-  const undo=button('Undo move',()=>{state.path=path.slice(0,-1);refresh();});undo.disabled=path.length===1;
-  const check=button('Check route',()=>api.check(path,root.PuzzleFeedback.path(p,path)),'primary');check.disabled=!result.finished;
-  box.append(el('p',budget?'Numbers show the cost of entering a tile. Empty tiles cost zero.':'🍎 +1 · 🍐 +3 · 🧱 −6 · 🌊 cannot cross','path-legend'),points,scroll,el('div',undefined,'path-directions direction-controls'));
-  box.children[box.children.length-1].append(down,right);box.append(undo,button('Start path again',()=>{state.path=[0];refresh(path.length>1);}),check);return;
+  const undo=button(magic?'Undo':'Undo move',()=>{state.path=path.slice(0,-1);refresh();});undo.disabled=path.length===1;
+  const check=button(magic?'Check answer':'Check route',()=>api.check(path,root.PuzzleFeedback.path(p,path)),'primary');check.disabled=!result.finished;
+  const legend=el('div',undefined,'magic-path-legend');if(magic)for(const [kind,label] of [['pearl-small','+1'],['pearl-large','+3'],...(p.grid.some(c=>c.value<0)?[['pearl-dark','−1']]:[])]){const item=el('span',undefined,'magic-legend-item');item.append(magicArt(kind),el('span',label));legend.append(item);}
+  if(magic)box.append(points,legend,scroll,el('div',undefined,'path-directions direction-controls'));else box.append(el('p',budget?'Numbers show the cost of entering a tile. Empty tiles cost zero.':'🍎 +1 · 🍐 +3 · 🧱 −6 · 🌊 cannot cross','path-legend'),points,scroll,el('div',undefined,'path-directions direction-controls'));
+  box.children[box.children.length-1].append(down,right);box.append(undo,button(magic?'Reset puzzle':'Start path again',()=>{state.path=[0];refresh(path.length>1);}),check);return;
  }
  // Keep letter charades social: another person guesses before the player confirms completion.
  if(p.type==='letter-charades'){

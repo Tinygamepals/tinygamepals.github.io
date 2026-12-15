@@ -5,7 +5,7 @@ const project=([x,y,z])=>[180+(x-y)*30,200+(x+y)*16-z*28];
 function rotate(x,y,size,turn){switch(((turn%4)+4)%4){case 1:return[size-1-y,x];case 2:return[size-1-x,size-1-y];case 3:return[y,size-1-x];default:return[x,y];}}
 function geometry(heights,adjustable,turn=0){
  const n=heights.length,stacks=[],grid=Array.from({length:n},()=>Array(n).fill(0));
- const marks=Array.isArray(adjustable?.[0])?adjustable:[adjustable];
+ const marks=adjustable==null?[]:Array.isArray(adjustable?.[0])?adjustable:[adjustable];
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const [u,v]=rotate(x,y,n,turn);grid[v][u]=heights[y][x];stacks.push({x,y,u,v,height:heights[y][x],markIndex:marks.findIndex(m=>x===m[0]&&y===m[1]),marked:marks.some(m=>x===m[0]&&y===m[1])});}
  stacks.sort((a,b)=>a.u+a.v-b.u-b.v||a.u-b.u);
  const faces=[],floors=stacks.map(s=>({marked:s.marked,points:[[s.u,s.v,0],[s.u+1,s.v,0],[s.u+1,s.v+1,0],[s.u,s.v+1,0]].map(project)}));

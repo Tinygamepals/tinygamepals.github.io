@@ -32,6 +32,7 @@ const adventure={
      ]
     },
     "generator": {
+     "randomNumberCode": "island",
      "fixed": true,
      "variants": [
       {

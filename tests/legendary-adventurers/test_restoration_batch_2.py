@@ -44,6 +44,35 @@ class RestorationBatch2UI(unittest.TestCase):
         )
         p.goto(self.base + f'#adventure-{adventure_id}')
 
+    def test_garden_partition_paint_erase_and_solve(self):
+        p = self.page
+        p.set_viewport_size({'width': 375, 'height': 812})
+        self.seed_adventure(40)
+        p.evaluate("""() => {
+            const s = AdventureStore.fresh();
+            s.activeAdventure = 40;
+            const c = AdventureCatalog.campaigns.find(x => x.id === 40);
+            const a = AdventureStore.getAdventure(s, c);
+            a.currentScene = 'garden-partition';
+            a.completedScenes = c.scenes.slice(0, -1).map(x => x.id);
+            AdventureProgress.replace(s);
+        }""")
+        p.reload()
+        expect(p.locator('#sceneTitle')).to_have_text('The Great Garden Mix-Up')
+        answer = p.evaluate('BoardEngine.solve(AdventureProgress.resolved()).examples[0].cells')
+        cell = p.locator('[data-action="cell-0"]')
+        p.locator(f'[data-action="tool-{answer[0]}"]').tap()
+        cell.tap()
+        expect(cell).to_have_attribute('data-piece', answer[0])
+        cell.tap()
+        expect(cell).not_to_have_attribute('data-piece', answer[0])
+        for i, value in enumerate(answer):
+            p.locator(f'[data-action="tool-{value}"]').tap()
+            p.locator(f'[data-action="cell-{i}"]').tap()
+            expect(p.locator(f'[data-action="cell-{i}"]')).to_have_attribute('data-piece', value)
+        p.locator('[data-ui-action="check"]').tap()
+        expect(p.locator('#next')).to_be_visible()
+
     def solve_rotation_in_ui(self):
         p = self.page
         data = p.evaluate('AdventureProgress.resolved()')

@@ -209,25 +209,23 @@ const adventure={
    {
     "id": "sign",
     "title": "The Wobbly Sled",
-    "story": "Pip loads six parcels onto a wobbly sled. The seal family is waiting, but the sled keeps leaning sideways.",
+    "story": "Pip loads four parcels onto a wobbly sled. The seal family is waiting, but the sled keeps leaning sideways.",
     "puzzle": {
      "type": "equal-distribution",
      "fixed": true,
-     "prompt": "Put exactly three parcels on each side of the sled. Both sides must have the same total weight.",
+     "prompt": "Put exactly two parcels on each side of the sled. Both sides must have the same total weight.",
      // Parcel labels describe weight, not game points; retain numeric weights and stable IDs.
      "items": [
       { "id": "parcel-1", "label": "1 weight unit", "icon": "📦", "weight": 1 },
       { "id": "parcel-2", "label": "2 weight units", "icon": "📦", "weight": 2 },
       { "id": "parcel-3", "label": "3 weight units", "icon": "📦", "weight": 3 },
-      { "id": "parcel-4", "label": "4 weight units", "icon": "📦", "weight": 4 },
-      { "id": "parcel-5", "label": "5 weight units", "icon": "📦", "weight": 5 },
-      { "id": "parcel-7", "label": "7 weight units", "icon": "📦", "weight": 7 }
+      { "id": "parcel-4", "label": "4 weight units", "icon": "📦", "weight": 4 }
      ],
-     "slotsPerSide": 3,
+     "slotsPerSide": 2,
      "activityHints": [
       "Both the number of parcels and their weights matter.",
       "Think about what a fair share of all the weight would be.",
-      "Try two partners for the heaviest parcel, then compare the other side."
+      "Try pairing the heaviest parcel with the lightest one."
      ],
      "solvedRider": {
       "icon": "🐧",
@@ -238,7 +236,7 @@ const adventure={
     "generator": {
      "fixed": true
     },
-    "stateVersion": 2
+    "stateVersion": 3
    },
    {
     "id": "welcome",

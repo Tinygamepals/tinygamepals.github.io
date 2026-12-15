@@ -107,3 +107,13 @@ Canonical UI template: **The Broken Cancellation Stamp** (Oops! Too Much Snow!).
 - Short instructions: rotate and combine the two sheets to reveal the hidden code. Use numeric input for Explorer (2 digits) and Adventurer (1 digit); text input for Expert (2 uppercase letters) and Legendary (1 uppercase letter). Undo and Reset before Check answer.
 - The code must have exactly one readable orientation, including 180° rotation. At least one glyph must become unreadable as a valid character when inverted; avoid all-rotatable codes such as 62/29. Use certified glyph artwork and check every rotation/partial stack for alternative readable codes.
 - Both sheets and the correct composite and code are required to solve. Preserve entered code across refresh, and earned credit across compatible content updates. Enforce tier rules for base, Challenge and authored variants via `image-activities.js` and catalog validation.
+
+
+### Equal weight distribution
+
+Canonical template: **The Wobbly Sled**. Use `planning-ui.js` and shared styles, never a challenge-specific interaction fork. Explorer: four pieces, two each side; Adventurer: five pieces, freestyle; Expert: six pieces, three each side; Legendary: six pieces, freestyle. Fixed tiers display exact slots; freestyle tiers show two flexible side areas and a Place here control, with no target count. All pieces must be used exactly once and total weight must match; one partition modulo side swaps and order. Keep placed source cards visible, dimmed and disabled; select destination cards to move or Remove. Preserve stable selection feedback and Undo/Reset. Only Check answer reveals tilt; do not show running weight totals. Preserve earned credit on content updates.
+
+
+### Lever reasoning
+
+Canonical template: **The Enormous Lever**. Shared `choice-ui.js` renderer for `choice` puzzles with `leverReasoning`, using a compact seesaw illustration with clearly labeled heavy chest, light duck and pivot. Show the initial tilt or level state, without numbers, formulas, torque values or premature motion. Four full-width text choices; use shared selected state and a single Check answer button. Only after Check answer animate the chosen action and resulting tilt, with reduced-motion support and concise child-friendly feedback. Explorer asks what helps; Adventurer asks what does NOT help; Expert predicts one movement from balance; Legendary predicts two movements from balance. Funny choices can be right or wrong; include at least one silly distractor. Do not reuse equal-weight-distribution slots or balance-scale deduction UI. Preserve credit on scene-local content migration.

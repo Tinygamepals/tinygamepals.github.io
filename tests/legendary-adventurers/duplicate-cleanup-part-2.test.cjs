@@ -1,12 +1,14 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const C=require('../../games/legendary-adventurers/adventure-catalog.js'),G=require('../../games/legendary-adventurers/generator.js'),E=require('../../games/legendary-adventurers/engine.js'),M=require('../../games/legendary-adventurers/mechanical-activities.js'),V=require('../../games/legendary-adventurers/variety-puzzles.js'),H=require('../../games/legendary-adventurers/hint-policy.js'),P=require('../../games/legendary-adventurers/progress.js'),A=require('../../scripts/audit_adventurer_diversity.cjs');
 
+const Plan=require('../../games/legendary-adventurers/planning-activities.js');
+
 const runtime=(id,sid,mode='explorer',seed='pr3-audit')=>{
  const c=C.campaigns.find(x=>x.id===id),s=c.scenes.find(x=>x.id===sid);
  return G.puzzle(s,{seed,sceneId:sid,mode,adventure:c});
 };
 
-test('PR 3 preserves 30 adventures, 173 chapters, all 6 classics, and zero catalog/generator-pool duplicates',()=>{
+test('PR 3 preserves 30 adventures, 177 chapters, all 6 classics, and zero catalog/generator-pool duplicates',()=>{
  assert.equal(C.visibleCampaigns.length,30);
  assert.equal(C.visibleCampaigns.reduce((n,c)=>n+c.scenes.length,0),177);
  for(const cid of [1,3,5,6,7,8])assert(C.visibleCampaigns.some(c=>c.id===cid));
@@ -68,7 +70,7 @@ test('3.7 Coral Express: railway switches uniquely solve with left/right/straigh
  assert(Array.isArray(H.hints(p))&&H.hints(p).length>=2);
 });
 
-test('3.8 Clockwork City: switch panel 3-toggle logic, lever balance counterweight, and mouse reverse cycle',()=>{
+test('3.8 Clockwork City: switch panel 3-toggle logic, conceptual lever reasoning, and mouse reverse cycle',()=>{
  const keeper=runtime(15,'keeper');
  assert.equal(keeper.type,'logic');
  assert.equal(keeper.toggleOptions.length,3);
@@ -86,8 +88,9 @@ test('3.8 Clockwork City: switch panel 3-toggle logic, lever balance counterweig
 
  const lock=runtime(15,'lock');
  assert.equal(lock.type,'choice');
- assert.deepEqual(lock.lever,{left:{kg:6,at:2},right:{kg:4,min:1,max:4}});
- for(const opt of lock.options)assert.equal(E.validate(lock,opt),opt==='3 units');
+ assert(Plan.validateLeverDifficulty(lock,'Explorer'));
+ assert.deepEqual(Plan.leverAnswers(lock),lock.answers);
+ for(const option of lock.options)assert.equal(E.validate(lock,option),option===lock.answers[0]);
 
  for(const mode of ['explorer','challenge']){
   const power=runtime(15,'power',mode,'cw-1');
@@ -96,7 +99,7 @@ test('3.8 Clockwork City: switch panel 3-toggle logic, lever balance counterweig
  }
 });
 
-test('3.9 Stone Bridge: exact 12-unit budget enumerates all 10 monotonic routes with unique solution, plus 2/4 balance',()=>{
+test('3.9 Stone Bridge: exact 12-unit budget enumerates all 10 monotonic routes with unique solution, plus five-piece freestyle balance',()=>{
  const p=runtime(34,'stone-bridge-followup-1');
  assert.equal(p.type,'score-path');
  assert.equal(p.width,4);assert.equal(p.height,3);assert.equal(p.budget,12);
@@ -121,7 +124,15 @@ test('3.9 Stone Bridge: exact 12-unit budget enumerates all 10 monotonic routes 
  for(const mode of ['explorer','challenge']){
   const hat=runtime(34,'stone-bridge-followup-2',mode,'sb-1');
   assert.equal(hat.type,'equal-distribution');
-  assert.deepEqual(hat.slotsBySide,[2,4]);
+  assert(Plan.validateDistributionDifficulty(hat,'Adventurer'));
+  assert.equal(hat.freestyle,true);
+  assert.equal(hat.items.length,5);
+  assert.equal(hat.slotsBySide,undefined);
+  assert.equal(hat.slotsPerSide,undefined);
+  assert.equal(Plan.distributionPartitions(hat).length,1);
+  assert(E.validate(hat,{...Plan.initial(hat),cells:['L','R','R','R','L']}));
+  assert(E.validate(hat,{...Plan.initial(hat),cells:['R','L','L','L','R']}));
+  assert(!E.validate(hat,{...Plan.initial(hat),cells:['L','L','R','R','R']}));
  }
 });
 

@@ -773,6 +773,11 @@
 .sliding-maze .wall {
   background: #a5b7ab;
 }
+.sliding-maze .maze-cell.is-current {
+  background: #c5e5d0;
+  border-color: #438363;
+  box-shadow: inset 0 0 0 1px #438363;
+}
 .sliding-captain {
   display: inline-block;
   position: relative;

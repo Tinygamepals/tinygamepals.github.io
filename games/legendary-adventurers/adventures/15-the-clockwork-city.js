@@ -189,7 +189,7 @@ const adventure={
      "Start with the red light: it tells you about switch C.",
      "With C off, use A for green and B for yellow."
     ],
-    "after": "The door slides open. Inside, six city machines are still stuck in reverse. Cogsworth uncovers four linked switches. ‘This is where everything went wrong!’",
+    "after": "The door slides open. Inside, three city machines are still stuck in reverse. Cogsworth uncovers two linked switches. ‘This is where everything went wrong!’",
     "generator": {
      "fixed": true
     },
@@ -198,21 +198,19 @@ const adventure={
    {
     "id": "festival",
     "title": "The Great Forward Button",
-    "story": "Four city machines have indicator lights. Cogsworth finds three switches that control them. Turn on all four lights to fix the city!",
+    "story": "Three city machines are still running backward. Cogsworth finds two switches that control their lights. Turn on all three lights to fix the city!",
     "puzzle": {
      "type": "linked-switches",
      "fixed": true,
      "requireCheck": true,
      "lightsLabel": "City machine indicator lights",
-     "prompt": "Use the switches to turn on all four lights.",
+     "prompt": "Use the switches to turn on all three lights.",
      "initial": [
       false,
       true,
-      false,
-      true
+      false
      ],
      "target": [
-      true,
       true,
       true,
       true
@@ -231,26 +229,20 @@ const adventure={
         1,
         2
        ]
-      },
-      {
-       "id": "C",
-       "affects": [
-        3
-       ]
       }
      ],
-     "closedText": "All four lights must be on.",
-     "openText": "All four city machine lights glow!",
+     "closedText": "All three lights must be on.",
+     "openText": "All three city machine lights glow!",
      "activityHints": [
-      "Light 4 is already on. Which switch controls it?",
-      "Switches A and B both flip light 2. What happens if you use both?"
+      "Switch A flips lights 1 and 2.",
+      "Switch B flips lights 2 and 3. What happens if you use both?"
      ]
     },
     "hints": [
-     "Light 4 is already on. Which switch controls it?",
-     "Switches A and B both flip light 2. What happens if you use both?"
+     "Switch A flips lights 1 and 2.",
+     "Switch B flips lights 2 and 3. What happens if you use both?"
     ],
-    "after": "All four lights glow. Cogsworth presses the Great Forward Button. The city shudders, stops, then starts moving normally!",
+    "after": "All three lights glow. Cogsworth presses the Great Forward Button. The city shudders, stops, then starts moving normally!",
     "generator": {
      "fixed": true
     }

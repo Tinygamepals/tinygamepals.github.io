@@ -233,11 +233,11 @@ const adventure={
     {
       "id": "dragon-trade-followup-2",
       "title": "The Magical Blanket Cupboard",
-      "story": "The dragons are finally clean. Now they need their blankets.\n\nBut the cupboard has five magical lights and four switches. Every switch changes several lights at once.",
+      "story": "Five sleepy dragons want their blankets, but the magical cupboard won't open! One dragon is already snoring in a laundry basket.",
       "puzzle": {
         "type": "linked-switches",
         "fixed": true,
-        "prompt": "Turn on all five lights to open the cupboard.",
+        "prompt": "Turn on all five lights. Each switch flips the lights connected to it.",
         "initial": [
           true,
           false,

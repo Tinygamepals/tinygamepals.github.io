@@ -71,6 +71,38 @@ class PhaseTwoUI(unittest.TestCase):
         rotors=p.locator('.gear-svg g[transform^="rotate"]');before=rotors.evaluate_all('es=>es.map(e=>e.getAttribute("transform"))');p.get_by_role('button',name='Turn A once',exact=True).click();p.clock.run_for(700);middle=rotors.evaluate_all('es=>es.map(e=>e.getAttribute("transform"))');self.assertNotEqual(before,middle);expect(p.get_by_role('button',name='Turn A once',exact=True)).to_be_disabled();p.get_by_role('button',name='Reset preview',exact=True).click();expect(p.locator('#gearTurns')).to_have_value('2');expect(p.locator('[data-gear-teeth="B"]')).to_have_value('9');self.check();expect(p.locator('#next')).to_be_visible()
     def test_seat_placement_move_swap_remove_undo_and_reload(self):
         p=self.page;self.open_scene(20,'ghost-swap');p.locator('[data-seat-animal="Bat"]').click();p.locator('[data-action="seat-0"]').click();expect(p.locator('[data-seat-animal="Bat"]')).to_be_disabled();p.locator('[data-seat-animal="Cat"]').click();p.locator('[data-action="seat-1"]').click();p.locator('[data-action="seat-0"]').click();p.locator('[data-action="seat-1"]').click();self.assertEqual(p.evaluate('AdventureProgress.challenge().board.state.order[:2]'.replace('[:2]','.slice(0,2)')),['Cat','Bat']);p.get_by_role('button',name='Undo',exact=True).click();mobile.refresh_puzzle(p);expect(p.locator('[data-action="seat-0"]')).to_contain_text('Bat');p.get_by_role('button',name='Reset puzzle',exact=True).click();self.plan('ghost-swap');self.check();expect(p.locator('#next')).to_be_visible()
+    def test_compact_block_family_geometry(self):
+        p=self.page
+        photos=[(24,'sky-castle'),(24,'temple-blocks'),(34,'bridge-support'),(33,'airship-platform-supports')]
+        repairs=[(38,'dragon-hiding-clues'),(8,'together')]
+        for width,height in [(390,844),(820,1180),(1180,820)]:
+            p.set_viewport_size({'width':width,'height':height})
+            for aid,sid in photos:
+                self.open_scene(aid,sid);mobile.settle_layout(p)
+                grids=p.locator('.block-photo-grids .bonus-board')
+                expect(grids).to_have_count(2)
+                first,second=[grids.nth(i).bounding_box() for i in range(2)]
+                self.assertAlmostEqual(first['width'],140,delta=1)
+                self.assertAlmostEqual(second['width'],140,delta=1)
+                self.assertAlmostEqual(first['y'],second['y'],delta=1)
+                self.assertGreater(second['x'],first['x']+first['width'])
+                cell=grids.nth(1).locator('.bonus-cell').first
+                self.assertAlmostEqual(cell.bounding_box()['width'],44,delta=1)
+                self.assertAlmostEqual(cell.bounding_box()['height'],44,delta=1)
+                self.assertLessEqual(p.locator('.block-photo-model svg').bounding_box()['width'],221)
+                cell.click();expect(cell).to_have_attribute('aria-pressed','true')
+                self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
+            for aid,sid in repairs:
+                self.open_scene(aid,sid);mobile.settle_layout(p)
+                models=p.locator('.bonus-support-models .support-model')
+                expect(models).to_have_count(2)
+                first,second=[models.nth(i).bounding_box() for i in range(2)]
+                self.assertLessEqual(first['width'],161)
+                self.assertLessEqual(second['width'],161)
+                self.assertAlmostEqual(first['y'],second['y'],delta=1)
+                self.assertGreater(second['x'],first['x'])
+                self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
+
     def test_same_mobile_card_geometry_on_larger_screens(self):
         p=self.page
         scenes=[(45,'syrup-pipes'),(42,'kingdom-split-followup-2'),(27,'carnival-parade'),(7,'piano'),(7,'pedestal'),(46,'homework-note'),(31,'frost-fold'),(24,'temple-blocks'),(38,'dragon-hiding-clues'),(22,'correct-deliveries')]

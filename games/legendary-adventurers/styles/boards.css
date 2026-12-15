@@ -607,31 +607,88 @@
   aspect-ratio: 1/1;
   padding: 0;
 }
+/* Canonical compact 3D block family; do not resize unrelated reasoning boards. */
+.block-photo-model .bonus-art {
+  width: 100%;
+  max-width: 220px;
+  height: auto;
+  margin: 4px auto 8px;
+}
+.block-photo-grids {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 12px;
+}
+.block-photo-grids > section {
+  width: 140px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.adventure-screen .block-photo-grids h3 {
+  font-size: calc(.9 * var(--game-rem, 1rem));
+  line-height: 1.25;
+  box-sizing: border-box;
+  height: 5em;
+  min-height: 5em;
+  flex: 0 0 5em;
+  margin: 0;
+  text-align: center;
+}
+.block-photo-grids .bonus-scroll {
+  padding: 2px 0;
+  overflow: visible;
+}
+.block-photo-grids .bonus-board {
+  width: 140px;
+  max-width: 140px;
+  grid-template-columns: repeat(3,44px);
+  gap: 4px;
+}
+.block-photo-grids :is(.bonus-cell,.bonus-reference-cell) {
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  padding: 2px;
+}
+.block-photo-grids .map-note {
+  font-size: calc(.75 * var(--game-rem, 1rem));
+  margin: 4px 0;
+  text-align: center;
+}
 .bonus-support-models {
   display: grid;
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  gap: calc(1 * var(--game-rem, 1rem));
-  max-width: 900px;
-  margin: calc(1 * var(--game-rem, 1rem)) auto;
+  grid-template-columns: repeat(2,minmax(0,160px));
+  gap: 8px;
+  max-width: 328px;
+  justify-content: center;
+  margin: 8px auto;
 }
 .bonus-support-models section {
   min-width: 0;
 }
-.bonus-support-models h4 {
-  font-size: calc(1 * var(--game-rem, 1rem));
-  margin: calc(.5 * var(--game-rem, 1rem)) 0;
+.adventure-screen .bonus-support-models h4 {
+  font-size: calc(.9 * var(--game-rem, 1rem));
+  line-height: 1.25;
+  box-sizing: border-box;
+  height: 3.75em;
+  min-height: 3.75em;
+  text-align: center;
+  margin: 0;
 }
 .bonus-support-models .support-model {
   width: 100%;
+  max-width: 160px;
   height: auto;
   max-height: none;
   display: block;
   margin: 0 auto;
 }
-@container puzzle (max-width: 584px) {
+@container puzzle (max-width: 240px) {
   .bonus-support-models {
-    grid-template-columns: 1fr;
-    max-width: 400px;
+    grid-template-columns: minmax(0,160px);
   }
 }
 .adventure-screen .bonus-palette {

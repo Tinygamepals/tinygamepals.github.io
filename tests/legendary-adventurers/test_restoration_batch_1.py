@@ -72,7 +72,7 @@ class RestorationBatch1UI(unittest.TestCase):
         expect(p.locator('#next')).not_to_be_visible()
         p.locator('#hint').tap()
         expect(p.locator('#hintArea p')).to_have_count(1)
-        expect(p.locator('#hintArea p').first).to_contain_text('Start with the last digit')
+        expect(p.locator('#hintArea p').first).to_contain_text(data['activityHints'][0])
         mobile.refresh_puzzle(p)
         expect(p.locator('#answer')).to_have_value('123')
         expect(p.locator('#hintArea p')).to_have_count(1)

@@ -49,7 +49,7 @@
  * Tap a symbol then a pane; tap same symbol again to erase, Undo/Reset and explicit Check. Preserve earned credit and IDs.
  *
  * Partition
- * Partition uses The Window That Went Bananas — The Great Garden Mix-Up as the canonical template (`board-ui.js`): one shape reference, visible markers, colored section tools, tap-to-paint/erase, Undo/Reset and explicit Check. Section count and shape size are data-driven; see the tier contract in `board-registry.js`.
+ * Partition uses The Window That Went Bananas — The Great Garden Mix-Up as the canonical template (`board-ui.js`): one shape reference, visible markers, colored section tools, tap-to-paint/erase, Undo/Reset and explicit Check. Section count and shape size are data-driven; see the tier contract below. Disable a section's stable white palette button once its required square count is reached, independently of shape correctness. Prevent overpainting; tap a completed section's painted cell to erase it and re-enable the tool. Undo and Reset also restore capacity.
  */
 (function(root){
 'use strict';

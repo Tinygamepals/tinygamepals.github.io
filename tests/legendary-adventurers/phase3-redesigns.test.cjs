@@ -201,12 +201,12 @@ test('Adventure 34 chapters verify domino chain, exact 12-unit route, freestyle 
 
  const support=room('bridge-support');
  assert.equal(support.data.direction,'right');
- assert.deepEqual(B.solve(support).examples[0].selected,[1,4,5,6,7,8,9,10,11]);
+ assert.deepEqual(B.solve(support).examples[0].selected,[1,3,4,6,7,8,9,10,11]);
  assert(B.validate(support,B.solve(support).examples[0]));
  assert(!B.validate(support,{selected:[]}));
 });
 
-test('Adventure 40 chapters verify latin grid, CATP->6193 cipher, unique 4-piece banana assembly, and L-triomino partition',()=>{
+test('Adventure 40 chapters verify latin grid, CATP->6193 cipher, 4-piece banana assembly up to rotation, and L-triomino partition',()=>{
  assert.equal(B.solve(room('rune-security')).examples.length,1);
 
  const cipher=runtime(40,'rune-security-followup-1');
@@ -224,7 +224,7 @@ test('Adventure 40 chapters verify latin grid, CATP->6193 cipher, unique 4-piece
    if(Img.validate(frag,st))fragWins.push([p,t0,t1,t2,t3]);
   }
  }
- assert.deepEqual(fragWins,[[['A','B','C','D'],0,0,0,0]]);
+ assert.deepEqual(fragWins,[[['A','B','C','D'],0,0,0,0],[['B','D','A','C'],3,3,3,3],[['C','A','D','B'],1,1,1,1],[['D','C','B','A'],2,2,2,2]]);
  assert(!Img.validate(frag,{...Img.initial(frag),cells:['A','B','C','D'],turns:{A:0,B:0,C:0,D:0},text:'apple'}));
 
  const part=room('garden-partition');

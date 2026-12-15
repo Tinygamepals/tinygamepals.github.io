@@ -31,6 +31,7 @@ Each family has one authoritative source file for its difficulty, rules, canonic
 | Exact-total selection | Choose a combination under numerical or visual constraints; number sense and constraint reasoning. | [`variety-puzzles.js`](variety-puzzles.js) |
 | Gear rotation | Predict meshed motion and turn ratios; proportional reasoning. | [`gear-activities.js`](gear-activities.js) |
 | Water synchronization | Coordinate releases along pipes; timing and relative speed. | [`mechanical-activities.js`](mechanical-activities.js) |
+| Sliding maze | Reach the goal by sliding to obstacles; four-tier board size and complexity contract, no minimum-move objective. | [`engine.js`](engine.js) |
 | Rotation connectivity | Rotate tiles to connect complete networks; spatial planning. | [`engine.js`](engine.js) |
 | Fragment assembly and rotation | Reconstruct pictures or notes from fragments; spatial and visual reasoning. | [`image-activities.js`](image-activities.js) |
 | Transparent overlay | Exactly two sheets; Explorer: 2 digits, Adventurer: 1 digit, Expert: 2 uppercase letters, Legendary: 1 uppercase letter. Only one readable orientation (including upside-down); canonical template: The Broken Cancellation Stamp. | [`image-activities.js`](image-activities.js) |

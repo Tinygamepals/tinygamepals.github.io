@@ -61,16 +61,11 @@ class Phase3RedesignsUI(unittest.TestCase):
         p = self.page
         p.set_viewport_size({'width': 390, 'height': 844})
 
-        # 10:seeds fewest-slides objective rejects 5-move route, accepts 4-move route
+        # 10:seeds accepts a longer valid route without move-count scoring
         self.open_scene(10, 'seeds')
         self.assert_no_overflow()
+        expect(p.locator('[data-maze-cell]')).to_have_count(25)
         for d in ['Down', 'Right', 'Down', 'Right', 'Down']:
-            p.locator('#puzzleControls').get_by_role('button', name=d, exact=True).tap()
-        p.get_by_role('button', name='Check answer', exact=True).tap()
-        expect(p.locator('#feedback')).to_contain_text('fewer moves')
-        expect(p.locator('#next')).not_to_be_visible()
-        p.get_by_role('button', name='Reset puzzle', exact=True).tap()
-        for d in ['Right', 'Down', 'Right', 'Down']:
             p.locator('#puzzleControls').get_by_role('button', name=d, exact=True).tap()
         p.get_by_role('button', name='Check answer', exact=True).tap()
         expect(p.locator('#next')).to_be_visible()

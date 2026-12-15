@@ -158,50 +158,11 @@ const adventure={
      "type": "maze",
      "fixed": true,
      "movement": "slide",
-     "width": 6,
-     "height": 6,
-     "start": [
-      0,
-      5
-     ],
-     "end": [
-      5,
-      0
-     ],
-     "walls": [
-      [
-       4,
-       0
-      ],
-      [
-       3,
-       1
-      ],
-      [
-       0,
-       2
-      ],
-      [
-       5,
-       2
-      ],
-      [
-       2,
-       3
-      ],
-      [
-       5,
-       3
-      ],
-      [
-       5,
-       4
-      ],
-      [
-       2,
-       5
-      ]
-     ],
+     "width": 5,
+     "height": 5,
+     "start": [0, 4],
+     "end": [4, 0],
+     "walls": [[1, 0], [4, 1], [3, 2], [2, 3], [2, 4]],
      "actor": "🦦",
      "goalIcon": "🚪",
      "prompt": "Captain Buttons slides in the direction you choose until a rock or the edge stops him. Help him reach the treasure door.",

@@ -97,6 +97,7 @@ function generatorPool(c,s){
  return{kind:'base-make',baseType:base.type,baseKind:g.base?.kind||null,varies:JSON.stringify(p)!==JSON.stringify(G.puzzle(s,{seed:'pool-probe-2',sceneId:c.id+':'+s.id,mode:'explorer',adventure:c}))};
 }
 const approvedCloseRelatives=[
+ {group:['10:seeds','12:trail'],distinction:'Owner-approved goal-only Adventurer sliding mazes: shared 5×5 contract, distinct obstacle layouts, stopping routes and characters.'},
  {group:['3:silver','7:memory'],distinction:'Owner-approved word-recall family: distinct authored lists and story contexts; item counts follow their adventure tiers.'},
  {group:['8:jug','43:goblin-market-followup-1','38:dragon-bath-jugs','45:syrup-barrels'],distinction:'Approved multi-jug capacity/goal variants: 5/3->4, 4/3->2, 7/5/3->[4,4,0], and pour-only [5,4,2]->[2,2,2].'},
  {group:['6:coaster','8:circuit','22:robot-rescue-followup-1'],distinction:'Classic Carnival coaster + Magic School 3x3 single-path circuits plus generated Beta single-path circuits (Lantern branching network and Maple Syrup dual-liquid pipes remain distinct network modes).'},

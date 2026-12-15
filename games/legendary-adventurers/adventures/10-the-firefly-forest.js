@@ -35,8 +35,7 @@ const adventure={
      "type": "maze",
      "fixed": true,
      "movement": "slide",
-     "objective": "fewest-slides",
-     "prompt": "Slide until a rock or the edge stops you. Reach the trail in the fewest moves.",
+     "prompt": "Slide Flick until a rock or the edge stops him. Help him reach the flower.",
      "width": 5,
      "height": 5,
      "start": [
@@ -75,12 +74,12 @@ const adventure={
      "boardAria": "Slippery mushroom clearing",
      "activityHints": [
       "The rock just below the middle row helps you stop before sliding again.",
-      "Count only your entered slide directions, and compare routes to find the fewest moves."
+      "Look for a rock that lets Flick stop in the right row or column to reach the flower."
      ]
     },
     "hints": [
      "The rock just below the middle row helps you stop before sliding again.",
-     "Count only your entered slide directions, and compare routes to find the fewest moves."
+     "Look for a rock that lets Flick stop in the right row or column to reach the flower."
     ],
     "after": "Flick slides off the last mushroom and lands on a tiny ferry. A fox, a rabbit and a basket of carrots are waiting. Across the river, something yellow is glowing.",
     "generator": {

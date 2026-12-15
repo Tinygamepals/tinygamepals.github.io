@@ -80,11 +80,11 @@ function writeLocal(next){if(!profiles.isCurrent())throw Error('Profile changed.
 let resettingAdventure=false;
 function restartCampaign(){
  if(resettingAdventure||$('confirmDialog').open)return;
- const id=state.activeAdventure,stillHere=()=>profiles.isCurrent()&&state.activeAdventure===id&&(!$('playScreen').hidden||!$('completionScreen').hidden);
+ const id=state.activeAdventure,observed=cloud?.enabled?cloud.snapshot():null,stillHere=()=>profiles.isCurrent()&&state.activeAdventure===id&&(!$('playScreen').hidden||!$('completionScreen').hidden);
  const setBusy=busy=>{resettingAdventure=busy;for(const name of ['newPlaythrough','completionReplay'])$(name).disabled=busy;};
  ask('Reset this adventure?','This resets only this adventure’s stars and puzzles. Your other adventures stay safe.',async()=>{
   if(!stillHere())return;setBusy(true);
-  try{const stamp=cloud?.enabled?await cloud.prepareChange(id):null;if(!stillHere())return;const next=structuredClone(state);P.resetAdventure(next,id);if(cloud?.enabled)await cloud.change(next,stamp,id);else writeLocal(next);if(!stillHere())return;cancelSceneWork();stopVoice();cache=null;renderCurrent();focusChapter();}
+  try{const stamp=cloud?.enabled?await cloud.prepareChange(id):null;if(!stillHere())return;if(observed&&stamp&&window.SyncRules.relevant(observed,String(id),window.SyncRules.catalog(campaigns))!==stamp.relevant)throw new window.SyncRules.SyncError('confirm');const next=structuredClone(state);P.resetAdventure(next,id);if(cloud?.enabled)await cloud.change(next,stamp,id);else writeLocal(next);if(!stillHere())return;cancelSceneWork();stopVoice();cache=null;renderCurrent();focusChapter();}
   catch(e){if(profiles.isCurrent())reportProgressError(e);}
   finally{setBusy(false);}
  });

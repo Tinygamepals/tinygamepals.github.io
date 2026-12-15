@@ -28,6 +28,7 @@ function answerForm(p,box){const scaffold=root.AdventureEngine.fractionScaffold(
  if(p.type==='expression'){const pad=node('div',undefined,'expression-pad');for(const x of [...new Set(p.operands.map(String)),'+','−','×','÷','(',')'])pad.append(button(x,()=>{input.value+=x;setLocal('text',input.value);}));pad.append(button('Clear',()=>{if(input.value){input.value='';setLocal('text','');}}));form.append(pad);}
 
  const submit=node('button','Check answer','primary');submit.type=p.type==='expression'?'button':'submit';if(p.type==='expression')submit.addEventListener('click',()=>check(input.value));form.append(submit);form.addEventListener('submit',event=>{event.preventDefault();if(p.type==='expression')return;if(p.type==='memory'&&!local().hidden){say('Hide the objects first, then try to recall them. Looking again is always allowed.');return;}check(input.value);});box.append(form);}
+// Illustrated finite codes allow any slot order; used shells stay disabled in place and partial answers remain chapter-local.
 function renderShellCode(p,box){
  const n=p.answer.length,validSlots=values=>Array.isArray(values)&&values.length===n&&values.every(v=>v===''||p.availableDigits.includes(v))&&(!p.singleUse||new Set(values.filter(Boolean)).size===values.filter(Boolean).length);
  const saved=local().shellCode,legacy=typeof local().text==='string'?[...local().text]:[],initial=Array.from({length:n},(_,i)=>legacy[i]||'');

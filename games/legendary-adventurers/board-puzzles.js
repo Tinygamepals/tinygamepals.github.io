@@ -975,7 +975,7 @@ const records=[
     "title": "The Frozen Postal Map",
     "icon": "📮",
     "mechanic": "coordinate_decode",
-    "instruction": "Start at B1. Move down one square and record its letter. Move down one more square and record its letter. Move right one square and record its letter. Tap the three letters along this route, in order.",
+    "instruction": "Start at B1, but don't tap it. Follow the arrows below, moving one square at a time. Tap each square you land on, in order.",
     "data": {
       "columns": "ABCD",
       "rows": [

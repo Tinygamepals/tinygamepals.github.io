@@ -69,7 +69,7 @@ const adventure={
     "puzzle": {
      "type": "transparent-overlay",
      "fixed": true,
-     "prompt": "Rotate and stack all three transparent lenses in the frame. Read the activation code that their markings reveal, then enter it. Transparent layers can be stacked in any order.",
+     "prompt": "Rotate the three lenses and put them together to reveal a three-digit code.",
      "pieces": [
       {
        "id": "A",
@@ -200,7 +200,7 @@ const adventure={
       "All three lenses contribute to the picture. Rotate one lens while comparing its marks with the others.",
       "Read the completed markings from left to right."
      ],
-     "frameLabel": "Code window · upright, left to right →"
+     "frameLabel": "Combined lenses"
     },
     "generator": {
      "fixed": true

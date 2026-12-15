@@ -100,13 +100,12 @@ test('deterministic authored variants are reachable, stable across reload/mode a
     assert.deepEqual(exp,ch,`${id}:${scene.id} must match across modes`);
     assert.deepEqual(exp,expReload,`${id}:${scene.id} must be stable across reload`);
     const matchIndex=variants.findIndex(v=>v.prompt===exp.prompt&&JSON.stringify(v.answer)===JSON.stringify(exp.answer)&&JSON.stringify(v.answers)===JSON.stringify(exp.answers)&&JSON.stringify(v.items)===JSON.stringify(exp.items)&&JSON.stringify(v.factClues)===JSON.stringify(exp.factClues)&&JSON.stringify(v.target)===JSON.stringify(exp.target)&&v.slices===exp.slices);
-    if(scene.generator.randomNumberCode||scene.generator.randomPositionCode){assert(E.validate(exp,exp.answer));if(exp.clues)assert.deepEqual(E.codes(exp.clues,exp.matchMode),[exp.answer]);seen.add(exp.answer);continue;}
     assert(matchIndex>=0,`${id}:${scene.id} resolved puzzle must match an authored variant`);
     seen.add(matchIndex);
     exp.prompt='MUTATED';
     if(Array.isArray(exp.items))exp.items.push('MUTATED');
    }
-   if(scene.generator.randomNumberCode||scene.generator.randomPositionCode)assert(seen.size>1);else assert.equal(seen.size,variants.length,`${id}:${scene.id} should reach all ${variants.length} variants`);
+   assert.equal(seen.size,variants.length,`${id}:${scene.id} should reach all ${variants.length} variants`);
    assert.equal(JSON.stringify(scene),before,`${id}:${scene.id} source definition must not be mutated`);
   }
  }

@@ -21,7 +21,7 @@ def story(self):
     for i,digit in enumerate('0246'):
         p.locator(f'[data-code-slot="{i}"]').tap();p.locator('[data-code-digit="'+digit+'"]').tap()
     p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible();p.get_by_role('button',name='Reset puzzle',exact=True).tap()
-    p.locator('[data-code-digit="6"]').tap();expect(p.locator('[data-code-digit="6"]')).to_be_disabled();mobile.refresh_puzzle(p);expect(p.locator('.code-slot').first).to_have_text('6');p.get_by_role('button',name='Undo',exact=True).tap();expect(p.locator('.code-slot').first).to_have_text('·')
+    p.locator('[data-code-digit="6"]').tap();p.locator('[data-code-slot="0"]').tap();expect(p.locator('[data-code-digit="6"]')).to_be_disabled();mobile.refresh_puzzle(p);expect(p.locator('.code-slot').first.locator('strong')).to_have_text('6');p.get_by_role('button',name='Undo',exact=True).tap();expect(p.locator('.code-slot').first).to_have_text('·')
     for i,digit in enumerate('6024'):
         p.locator(f'[data-code-slot="{i}"]').tap();p.locator('[data-code-digit="'+digit+'"]').tap()
     p.get_by_role('button',name='Check answer',exact=True).tap();p.locator('#next').tap()

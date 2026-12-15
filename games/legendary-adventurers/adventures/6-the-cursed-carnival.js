@@ -26,6 +26,7 @@ const adventure={
     },
     {
       "id": "wheel",
+    "interaction": {"family": "placement", "instruction": "Match each weight with its correct basket.", "question": ""},
       "title": "The stranded Ferris wheel",
       "story": "Three baskets are stuck in the air. Their counterweights have fallen into a pile. Mr Hops opens a repair note.",
       "after": "The wheel turns slowly and the visitors step down. Ticket 2 of 7 drops into Mr Hops’ hat. “My hat is an excellent filing cabinet!”",
@@ -642,6 +643,7 @@ const adventure={
     },
     {
       "id": "diary",
+    "interaction": {"family": "sequence", "instruction": "Tap the diary pages from earliest to latest.", "question": ""},
       "title": "The mixed-up diary",
       "story": "The pages belong to a child who once visited the carnival. The ink glows at the mention of midnight.",
       "after": "The pages reveal a name: Oliver. The writer loved the carnival so much that he wished the day would never end. Ticket 6 of 7 slips out. The clock tower is just ahead.",

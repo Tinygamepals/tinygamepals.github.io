@@ -238,3 +238,26 @@ dialog p {
   color: var(--adventure-selected-ink);
   box-shadow: inset 0 0 0 1px var(--green);
 }
+
+/* Placement and sequence entry distinguish stable white sources from gray answers;
+   a used source is disabled, never selected or hidden. */
+.interaction-separator { border: 0; border-top: 1px solid var(--line); margin: 16px 0 0; width: 100%; }
+.interaction-instruction { margin: 8px 0 12px; }
+.interaction-palette,.interaction-answers { display: grid; grid-template-columns: repeat(var(--source-count, var(--answer-count, 4)),minmax(0,1fr)); gap: 8px; width: 100%; }
+.interaction-palette { margin-bottom: 12px; align-items: stretch; }
+.interaction-answers { margin-bottom: 12px; align-items: stretch; }
+.adventure-screen .adventure-challenge .interaction-source,
+.adventure-screen .adventure-challenge .interaction-slot { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; min-width: 0; min-height: 80px; padding: 8px 4px; border: 2px solid var(--line); border-radius: 12px; color: var(--ink); font: 700 calc(.9 * var(--game-rem,1rem))/1.3 var(--adventure-body-family); text-align: center; overflow-wrap: normal; }
+.adventure-screen .adventure-challenge .interaction-source { background: #fff; }
+.adventure-screen .adventure-challenge .interaction-slot { background: #f3f4f6; }
+.adventure-screen .adventure-challenge .interaction-source:disabled { opacity: 1; filter: none; background: #fff; box-shadow: none; border-color: var(--line); color: var(--ink); }
+.adventure-screen .adventure-challenge .interaction-source:disabled > * { opacity: .42; }
+.interaction-source::after,.interaction-slot::after { content: none !important; display: none !important; }
+.interaction-empty { display: grid; place-items: center; width: 100%; font-size: calc(1.4 * var(--game-rem,1rem)); }
+.interaction-source .compact-card-label,.interaction-slot .compact-card-label { font-size: inherit; white-space: normal; overflow-wrap: normal; }
+.interaction-answers .interaction-slot:empty::before { content: '·'; }
+.interaction-palette:has(.text-choice),.text-sequence-answer { grid-template-columns: repeat(2,minmax(0,1fr)); }
+/* Long text and diary cards stay readable rather than shrinking into a narrow strip. */
+.interaction-palette:has([data-page-id]),.page-order-answer { grid-template-columns: 1fr; }
+.interaction-palette:has(.choice-label) { grid-template-columns: 1fr; }
+@media(max-width:380px){.interaction-palette,.interaction-answers { gap: 4px; }}

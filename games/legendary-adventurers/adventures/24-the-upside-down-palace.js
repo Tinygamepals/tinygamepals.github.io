@@ -174,6 +174,7 @@ const adventure={
     },
     {
       "id": "palace-safety-order",
+    "interaction": {"family": "sequence", "instruction": "Tap the cards in a safe order.", "question": ""},
       "title": "Back to the Floor!",
       "story": "“My wand can bring things down gently, one group at a time,” says the queen.\n\n“Let’s give everything a safe place to land.”",
       "puzzle": {

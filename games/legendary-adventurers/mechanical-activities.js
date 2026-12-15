@@ -3,6 +3,11 @@
  * General product and UI rules: PRODUCT_GUIDANCE.md, UI_DESIGN_SPEC.md.
  * Update these specifications, implementation and tests together.
  *
+ * Linked light switches
+ * Explorer: 3 lights / 2 switches; Adventurer: 4 / 3; Expert: 5 / 4; Legendary: 6 / 4.
+ * Every authored configuration must start unsolved and have exactly one winning switch parity combination. Repeated presses toggle the same lights back. No procedural generation required.
+ * Canonical UI: The Great Forward Button. All tiers share numbered ON/OFF lights and one full-width row per switch, with the switch name on the left and aligned dot/dash connection indicators on the right. Show the success status only after completion; omit the redundant unsolved status box. Preserve each scene's completion behavior and earned credit.
+ *
  * Water synchronization
  * Water synchronization difficulty follows the authoritative validator in [`mechanical-activities.js`](mechanical-activities.js): Explorer two unequal pipes; Adventurer three with exactly two equal lengths; Expert three distinct lengths; Legendary four distinct lengths, exactly one taking two beats per section, all others one. All pipes have 1–10 equal-sized sections. Release ranges must permit a solution; accept every valid plan. Length alone does not determine difficulty.
  * Water synchronization uses The Naughty Baby Dragons — The Magical Bubble Bath as the canonical shared `mechanical-ui.js` template for every tier: equal marked sections, tank labels and release-beat rows, explicit Run the machine, actual arrivals after simulation, Undo/Reset and unlimited retries. When speeds differ, label each tank's beats per section without showing calculated travel times. No separate tier renderers. Difficulty specified above.
@@ -43,6 +48,12 @@ function validateWaterDifficulty(p,rating){
  if(!expected||!equal([lengths.length,distinct,slow],expected))throw Error('Invalid water-sync difficulty: '+tier);
  return true;
 }
+function validateLinkedSwitchDifficulty(p,rating){
+ validateDefinition(p);
+ const tier=String(rating).split(' ')[0],expected={Explorer:[3,2],Adventurer:[4,3],Expert:[5,4],Legendary:[6,4]}[tier];
+ if(!expected||!equal([p.initial.length,p.switches.length],expected)||equal(p.initial,p.target))throw Error('Invalid linked-switch difficulty: '+tier);
+ let wins=0;for(let mask=0;mask<2**p.switches.length;mask++){let lights=[...p.initial];p.switches.forEach((sw,i)=>{if(mask&(1<<i))lights=toggle(p,lights,sw.id);});if(equal(lights,p.target))wins++;}if(wins!==1)throw Error('Linked-switch puzzle must have exactly one winning parity');return true;
+}
 function validReleases(p,r,complete=false){return !!r&&typeof r==='object'&&!Array.isArray(r)&&Object.entries(r).every(([id,n])=>p.pipes.some(q=>q.id===id)&&Number.isInteger(n)&&n>=p.releaseRange[0]&&n<=p.releaseRange[1])&&(!complete||p.pipes.every(q=>Object.hasOwn(r,q.id)));}
 function arrivals(p,r){return validReleases(p,r,true)?Object.fromEntries(p.pipes.map(q=>[q.id,r[q.id]+travelBeats(q)])):null;}
 function flowFrame(p,r,beat){const ends=arrivals(p,r);if(!ends||!Number.isFinite(beat))return null;return p.pipes.map(pipe=>{const progress=Math.max(0,Math.min(segmentCount(pipe),(beat-r[pipe.id])/beatsPerSection(pipe))),i=Math.min(Math.floor(progress),pipe.path.length-2),part=progress-i,a=pipe.path[i],b=pipe.path[i+1];return{id:pipe.id,progress,released:beat>=r[pipe.id],arrived:beat>=ends[pipe.id],point:[a[0]+(b[0]-a[0])*part,a[1]+(b[1]-a[1])*part]};});}
@@ -52,5 +63,5 @@ function initial(p){if(p.type==='railway-switches')return{version:1,positions:{.
 function validState(p,s){if(p.type==='railway-switches')return !!s&&s.version===1&&railwayValid(p,s.positions)&&Array.isArray(s.history)&&s.history.length<=100&&s.history.every(h=>railwayValid(p,h));const valid=v=>p.type==='water-sync'?validReleases(p,v):validLights(p,v);return !!s&&s.version===1&&valid(p.type==='water-sync'?s.releases:s.lights)&&Array.isArray(s.history)&&s.history.length<=100&&s.history.every(valid);}
 function reduce(p,s,a){if(!validState(p,s))return initial(p);if(p.type==='railway-switches'){if(a.kind==='reset')return initial(p);const next=copy(s);if(a.kind==='undo'){if(next.history.length)next.positions=next.history.pop();return next;}const sw=p.switches.find(x=>x.id===a.id);if(a.kind!=='switch'||!sw)return next;next.history=[...s.history,copy(s.positions)].slice(-100);next.positions={...s.positions,[sw.id]:sw.states.find(st=>st!==s.positions[sw.id])};return next;}const next=copy(s),key=p.type==='water-sync'?'releases':'lights';if(a.kind==='reset')return initial(p);if(a.kind==='undo'){if(next.history.length)next[key]=next.history.pop();return next;}let value;if(p.type==='water-sync'&&a.kind==='release'){value={...s.releases,[a.id]:a.beat};if(!validReleases(p,value))return next;}else if(p.type==='linked-switches'&&a.kind==='switch'&&p.switches.some(sw=>sw.id===a.id))value=toggle(p,s.lights,a.id);else return next;if(!equal(value,s[key])){next.history=[...s.history,copy(s[key])].slice(-100);next[key]=value;}return next;}
 function validate(p,value){if(p.type==='railway-switches')return railwaySolved(p,value);if(p.type==='water-sync'){const at=arrivals(p,value);return !!at&&new Set(Object.values(at)).size===1;}return p.type==='linked-switches'&&validLights(p,value)&&equal(value,p.target);}
-const api={railwayTrace,railwayRoute,railwaySolutions,validateDefinition,validateWaterDifficulty,segmentCount,beatsPerSection,travelBeats,validReleases,arrivals,flowFrame,toggle,initial,validState,reduce,validate};if(typeof module!=='undefined')module.exports=api;else root.MechanicalActivities=api;
+const api={railwayTrace,railwayRoute,railwaySolutions,validateDefinition,validateWaterDifficulty,validateLinkedSwitchDifficulty,segmentCount,beatsPerSection,travelBeats,validReleases,arrivals,flowFrame,toggle,initial,validState,reduce,validate};if(typeof module!=='undefined')module.exports=api;else root.MechanicalActivities=api;
 })(typeof window!=='undefined'?window:globalThis);

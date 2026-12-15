@@ -189,7 +189,7 @@ const adventure={
      "Start with the red light: it tells you about switch C.",
      "With C off, use A for green and B for yellow."
     ],
-    "after": "The door slides open. Inside, six city machines are still stuck in reverse. Cogsworth uncovers four linked switches. ‘This is where everything went wrong!’",
+    "after": "The door slides open. Inside, three city machines are still stuck in reverse. Cogsworth uncovers two linked switches. ‘This is where everything went wrong!’",
     "generator": {
      "fixed": true
     },
@@ -198,25 +198,19 @@ const adventure={
    {
     "id": "festival",
     "title": "The Great Forward Button",
-    "story": "The toaster, fountains, robot workshop, clock tower, balloons and festival gate all have indicator lights. Every light must be on to return the city to normal. Each switch flips several lights at once.",
+    "story": "Cars are driving backward, and toasters are swallowing toast! Cogsworth finds two switches that could fix everything.",
     "puzzle": {
      "type": "linked-switches",
      "fixed": true,
      "requireCheck": true,
      "lightsLabel": "City machine indicator lights",
-     "prompt": "Flip the linked switches until all six indicator lights are on, then check your answer.",
+     "prompt": "Turn on all three lights. Each switch flips the lights connected to it.",
      "initial": [
       false,
-      false,
-      false,
       true,
-      false,
       false
      ],
      "target": [
-      true,
-      true,
-      true,
       true,
       true,
       true
@@ -233,38 +227,22 @@ const adventure={
        "id": "B",
        "affects": [
         1,
-        2,
-        4
-       ]
-      },
-      {
-       "id": "C",
-       "affects": [
-        2,
-        3
-       ]
-      },
-      {
-       "id": "D",
-       "affects": [
-        3,
-        4,
-        5
+        2
        ]
       }
      ],
-     "closedText": "Some city machines are still in reverse — all six lights must be ON.",
-     "openText": "All six city machine lights glow!",
+     "closedText": "All three lights must be on.",
+     "openText": "All three city machine lights glow!",
      "activityHints": [
-      "Light 6 can only be flipped by Switch D.",
-      "Light 1 can only be flipped by Switch A."
+      "Switch A flips lights 1 and 2.",
+      "Switch B flips lights 2 and 3. What happens if you use both?"
      ]
     },
     "hints": [
-     "Light 6 can only be flipped by Switch D.",
-     "Light 1 can only be flipped by Switch A."
+     "Switch A flips lights 1 and 2.",
+     "Switch B flips lights 2 and 3. What happens if you use both?"
     ],
-    "after": "All six lights glow. Cogsworth presses the Great Forward Button. The city shudders, stops, then starts moving normally!",
+    "after": "All three lights glow. Cogsworth presses the Great Forward Button. The city shudders, stops, then starts moving normally!",
     "generator": {
      "fixed": true
     }

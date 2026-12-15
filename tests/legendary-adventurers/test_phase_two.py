@@ -89,7 +89,11 @@ class PhaseTwoUI(unittest.TestCase):
                 cell=grids.nth(1).locator('.bonus-cell').first
                 self.assertAlmostEqual(cell.bounding_box()['width'],44,delta=1)
                 self.assertAlmostEqual(cell.bounding_box()['height'],44,delta=1)
-                self.assertLessEqual(p.locator('.block-photo-model svg').bounding_box()['width'],221)
+                self.assertAlmostEqual(p.locator('.block-photo-model svg').bounding_box()['width'],260,delta=1)
+                expect(p.locator('.block-photo-model [data-orientation]')).to_have_count(2)
+                expect(p.locator('.block-photo-model polygon').first).to_be_visible()
+                expect(p.locator('.block-photo-grids section').first.locator('.block-photo-direction')).to_have_text(['Back','Front'])
+                self.assertGreaterEqual(second['x']-first['x']-first['width'],11)
                 cell.click();expect(cell).to_have_attribute('aria-pressed','true')
                 self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
             for aid,sid in repairs:

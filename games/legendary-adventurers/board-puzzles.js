@@ -190,7 +190,7 @@ const records=[
     "title": "Coral’s Sky Camera",
     "icon": "🪸",
     "mechanic": "top_view",
-    "instruction": "Look at the block model from the front. Tap every square that would contain a block in the photo.",
+    "instruction": "Imagine standing in front of the blocks and taking a picture. Tap the squares to draw what you would see.",
     "data": {
       "heights": [
         [
@@ -456,7 +456,7 @@ const records=[
     "title": "The Missing Coral Cubes",
     "icon": "🧱",
     "mechanic": "top_view",
-    "instruction": "Look at the block model from the left. Tap every square that would contain a block in the photo.",
+    "instruction": "Imagine standing on the left side of the blocks and taking a picture. Tap the squares to draw what you would see.",
     "data": {
       "heights": [
         [
@@ -974,7 +974,7 @@ const records=[
     "title": "The Missing Bridge Supports",
     "icon": "🧱",
     "mechanic": "top_view",
-    "instruction": "Look at the block model from the right. Tap every square that would contain a block in the photo.",
+    "instruction": "Imagine standing on the right side of the blocks and taking a picture. Tap the squares to draw what you would see.",
     "data": {
       "heights": [
         [
@@ -1073,7 +1073,7 @@ const records=[
     "title": "The Wobbly Landing Platform",
     "icon": "🧱",
     "mechanic": "top_view",
-    "instruction": "Look at the builder’s block model from above. Tap every square that would contain a block in the photo.",
+    "instruction": "Imagine looking straight down at the blocks from above. Tap the squares to draw what you would see.",
     "data": {
       "heights": [
         [

@@ -397,7 +397,7 @@ class RestorationBatch2UI(unittest.TestCase):
         expect(p.locator('#completionAdventure')).to_have_text('Master of the Phoenix Wand')
         expect(p.locator('#completionStars')).to_have_text('★ 10 / 10')
         expect(p.locator('#completionStory')).to_contain_text('Togetherlight')
-        expect(p.locator('#wandEndingStats')).to_contain_text('Students saved')
+        expect(p.locator('#wandEndingStats')).to_have_count(0)
         self.assert_no_overflow()
 
 

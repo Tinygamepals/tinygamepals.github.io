@@ -16,8 +16,8 @@ class GraphColorPills(unittest.TestCase):
         self.open_scene(33,'tower-network')
         pills=p.locator('.graph-color-pill')
         expect(pills).to_have_count(4)
-        for pill in pills.all():
-            expect(pill).to_have_text('')
+        for pill,symbol in zip(pills.all(),['☀','☾','♧','★']):
+            expect(pill).to_have_text(symbol)
         sun=p.locator('[data-action="tool-sun"]')
         moon=p.locator('[data-action="tool-moon"]')
         before=moon.evaluate('e=>getComputedStyle(e).backgroundColor')

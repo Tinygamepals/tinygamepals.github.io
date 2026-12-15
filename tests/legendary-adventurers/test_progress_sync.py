@@ -105,14 +105,14 @@ class ProgressSyncUI(unittest.TestCase):
         p.locator('#next').click();answer=p.evaluate('AdventureProgress.resolved().answer');p.locator('#answer').fill(str(answer));p.get_by_role('button',name='Check answer',exact=True).click()
         expect(p.locator('#totalStars')).to_have_text('3')
         p.reload();expect(p.locator('#syncStatus')).to_have_text('No internet');expect(p.locator('#totalStars')).to_have_text('3');self.capture(p,'offline-phone')
-        p.locator('#newPlaythrough').click();expect(p.locator('#confirmDialog')).not_to_be_visible();expect(p.locator('#totalStars')).to_have_text('3')
+        p.locator('#newPlaythrough').click();expect(p.locator('#confirmDialog')).to_be_visible();p.locator('#confirmAction').click();expect(p.locator('#newPlaythrough')).to_be_enabled();expect(p.locator('#syncStatus')).to_have_text('No internet');expect(p.locator('#totalStars')).to_have_text('3')
         self.record['adventures']['1']['epoch']=str(uuid.uuid4());self.record['adventures']['1']['completedScenes']=[];self.record['revision']+=1;self.blob+=1
         p.evaluate("sessionStorage.removeItem('test-offline')");p.evaluate('FamilyCloud.syncNow()')
         expect(p.locator('#totalStars')).to_have_text('0');self.assertEqual(p.evaluate('FamilyCloud.pending().length'),0)
         p.locator('#newPlaythrough').click();expect(p.locator('#confirmDialog')).to_be_visible()
         self.record['adventures']['1']['completedScenes']=['chest'];self.record['revision']+=1;self.blob+=1
         p.locator('#confirmDialog button[value="confirm"]').click()
-        expect(p.locator('#storageNotice')).to_contain_text('Progress changed')
+        expect(p.locator('#syncStatus')).to_have_text('Sync conflict');expect(p.locator('#storageNotice')).to_have_text('')
         self.assertEqual(self.record['adventures']['1']['completedScenes'],['chest'])
         p.evaluate('FamilyCloud.syncNow()');expect(p.locator('#totalStars')).to_have_text('1')
 

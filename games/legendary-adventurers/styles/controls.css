@@ -1,8 +1,8 @@
 /* Controls styles. Component responsive rules stay beside their rules. */
-button,input,select {
+button,input,select,textarea {
   font: inherit;
 }
-button,a,input,select,summary {
+button,a,input,select,textarea,summary {
   -webkit-tap-highlight-color: transparent;
 }
 button,summary {
@@ -25,12 +25,12 @@ button:focus-visible,a:focus-visible,summary:focus-visible,[role=button]:focus-v
   outline: 2px solid var(--green);
   outline-offset: 2px;
 }
-input:focus,select:focus,input:focus-visible,select:focus-visible {
+input:focus,select:focus,textarea:focus,input:focus-visible,select:focus-visible,textarea:focus-visible {
   outline: none;
   border-color: var(--green);
   box-shadow: 0 0 0 2px rgba(21,107,93,.18);
 }
-input,select {
+input,select,textarea {
   min-height: 49px;
   border: 2px solid var(--line);
   border-radius: 12px;

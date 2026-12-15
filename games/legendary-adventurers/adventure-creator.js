@@ -66,21 +66,18 @@ function escapeIssueTitle(title){
 }
 
 function escapeMarkdown(text){
- let out=normalizeLineBreaks(text)
+ return normalizeLineBreaks(text)
   .replace(/\\/g,'\\\\')
   .replace(/</g,'&lt;')
   .replace(/>/g,'&gt;')
-  .replace(/[`*_~[\]|]/g,ch=>'\\'+ch);
- out=out
+  .replace(/[`*_~[\]|]/g,ch=>'\\'+ch)
   .replace(/^(\s*)#/gm,'$1\\#')
   .replace(/^(\s*)([-+*])(?=\s)/gm,'$1\\$2')
-  .replace(/^(\s*\d+)\.(?=\s)/gm,'$1\\.');
- out=out
+  .replace(/^(\s*\d+)\.(?=\s)/gm,'$1\\.')
   .replace(/\bhttps?:\/\/[^\s<>`]+/gi,url=>'`'+url+'`')
   .replace(/(^|[^\w])@([A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\/[A-Za-z0-9._-]+)?)/g,'$1`@$2`')
   .replace(/(^|[^\w\\])#(\d+)\b/g,'$1`#$2`')
   .replace(/\b(GH-\d+)\b/gi,'`$1`');
- return out;
 }
 
 function formatIssuePayload(draft){
@@ -91,18 +88,11 @@ function formatIssuePayload(draft){
  const extrasText=cleaned.extras?escapeMarkdown(cleaned.extras):'None';
  const body=[
   'Adventure title: '+escapeMarkdown(cleaned.title),
-  '',
-  'Story:',
-  escapeMarkdown(cleaned.story),
-  '',
-  'Favorite puzzle types:',
-  puzzleText,
-  '',
-  'Other ideas:',
-  extrasText,
-  '',
+  'Story:\n'+escapeMarkdown(cleaned.story),
+  'Favorite puzzle types:\n'+puzzleText,
+  'Other ideas:\n'+extrasText,
   'Submission reference: '+cleaned.submissionRef,
- ].join('\n');
+ ].join('\n\n');
  return{title:escapeIssueTitle(cleaned.title),body,labels:[ISSUE_LABEL],submissionRef:cleaned.submissionRef};
 }
 
@@ -111,15 +101,27 @@ function bodyMatchesSubmissionRef(body,submissionRef){
  return normalizeLineBreaks(body).split('\n').some(line=>line.trimEnd()==='Submission reference: '+submissionRef);
 }
 
-function emptyDraft(cryptoObj=root.crypto){
- return{version:1,title:'',story:'',puzzles:[],extras:'',submissionRef:generateSubmissionRef(cryptoObj),pendingSubmission:false};
+function normalizeDraft(raw,cryptoObj=root.crypto){
+ return{
+  version:1,
+  title:typeof raw?.title==='string'?raw.title:'',
+  story:typeof raw?.story==='string'?raw.story:'',
+  puzzles:canonicalizePuzzles(raw?.puzzles),
+  extras:typeof raw?.extras==='string'?raw.extras:'',
+  submissionRef:isValidRef(raw?.submissionRef)?raw.submissionRef:generateSubmissionRef(cryptoObj),
+  pendingSubmission:Boolean(raw?.pendingSubmission||raw?.uncertain),
+ };
 }
+
+function emptyDraft(cryptoObj=root.crypto){return normalizeDraft(null,cryptoObj);}
 function hasContent(draft){
  return Boolean(draft&&(String(draft.title||'').trim()||String(draft.story||'').trim()||String(draft.extras||'').trim()||(Array.isArray(draft.puzzles)&&draft.puzzles.length)));
 }
+function draftKey(identity,storage){return isAdminIdentity(identity)&&storage?DRAFT_PREFIX+identity:'';}
+
 function loadDraft(identity,storage,cryptoObj=root.crypto){
- if(!isAdminIdentity(identity)||!storage)return{ok:false,draft:emptyDraft(cryptoObj),error:''};
- const key=DRAFT_PREFIX+identity;
+ const key=draftKey(identity,storage);
+ if(!key)return{ok:false,draft:emptyDraft(cryptoObj),error:''};
  try{
   const raw=storage.getItem(key);
   if(raw===null||raw===undefined)return{ok:true,draft:emptyDraft(cryptoObj),error:''};
@@ -127,35 +129,16 @@ function loadDraft(identity,storage,cryptoObj=root.crypto){
   if(!parsed||typeof parsed!=='object'||Array.isArray(parsed)||parsed.version!==1||typeof parsed.title!=='string'||typeof parsed.story!=='string'||typeof parsed.extras!=='string'){
    return{ok:false,draft:emptyDraft(cryptoObj),error:'Saved draft could not be loaded from this browser.'};
   }
-  return{
-   ok:true,
-   draft:{
-    version:1,
-    title:parsed.title,
-    story:parsed.story,
-    puzzles:canonicalizePuzzles(parsed.puzzles),
-    extras:parsed.extras,
-    submissionRef:isValidRef(parsed.submissionRef)?parsed.submissionRef:generateSubmissionRef(cryptoObj),
-    pendingSubmission:Boolean(parsed.pendingSubmission||parsed.uncertain),
-   },
-   error:'',
-  };
+  return{ok:true,draft:normalizeDraft(parsed,cryptoObj),error:''};
  }catch(_){
   return{ok:false,draft:emptyDraft(cryptoObj),error:'Saved draft could not be loaded from this browser.'};
  }
 }
+
 function saveDraft(identity,draft,storage){
- if(!isAdminIdentity(identity)||!storage)return{ok:false,error:'Admin profile required.'};
- const key=DRAFT_PREFIX+identity;
- const record={
-  version:1,
-  title:typeof draft?.title==='string'?draft.title:'',
-  story:typeof draft?.story==='string'?draft.story:'',
-  puzzles:canonicalizePuzzles(draft?.puzzles),
-  extras:typeof draft?.extras==='string'?draft.extras:'',
-  submissionRef:isValidRef(draft?.submissionRef)?draft.submissionRef:generateSubmissionRef(),
-  pendingSubmission:Boolean(draft?.pendingSubmission),
- };
+ const key=draftKey(identity,storage);
+ if(!key)return{ok:false,error:'Admin profile required.'};
+ const record=normalizeDraft(draft);
  try{
   const bytes=JSON.stringify(record);
   storage.setItem(key,bytes);
@@ -165,9 +148,10 @@ function saveDraft(identity,draft,storage){
   return{ok:false,draft:record,error:'Your draft could not be saved on this device. Keep this page open until you send it.'};
  }
 }
+
 function clearDraft(identity,storage){
- if(!isAdminIdentity(identity)||!storage)return{ok:false,error:'Admin profile required.'};
- const key=DRAFT_PREFIX+identity;
+ const key=draftKey(identity,storage);
+ if(!key)return{ok:false,error:'Admin profile required.'};
  try{
   storage.removeItem(key);
   if(storage.getItem(key)!==null)throw Error('Storage verification failed.');

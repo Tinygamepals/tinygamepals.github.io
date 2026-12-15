@@ -29,6 +29,7 @@ class AdventureCreatorUI(unittest.TestCase):
   self.repo_meta = {'private': True, 'full_name': 'Tinygamepals/game-progress', 'has_issues': True}
   self.created_issues = []
   self.pending_post = None
+  self.pending_get = None
   self.context, self.page = self.device()
 
  def tearDown(self):
@@ -73,6 +74,9 @@ class AdventureCreatorUI(unittest.TestCase):
    route.fulfill(status=200, headers=cors, json=self.repo_meta)
    return
   if '/issues' in url and req.method == 'GET':
+   if self.issue_mode == 'hold_reconcile':
+    self.pending_get = route
+    return
    if self.issue_mode == 'reconcile_fail':
     route.fulfill(status=503, headers=cors, json={'message': 'Upstream down'})
     return
@@ -447,3 +451,160 @@ class AdventureCreatorUI(unittest.TestCase):
   self.pending_post = None
   p.wait_for_timeout(50)
   self.assertIsNotNone(p.evaluate("localStorage.getItem(AdventureCreator.DRAFT_PREFIX+'admin:demo')"))
+
+ def test_failed_draft_persistence_before_post_and_failed_clear_after_success(self):
+  p = self.page
+  self.login('0042')
+  self.api_calls.clear()
+  p.evaluate("location.hash='#creator'")
+  p.locator('#creatorAdventureTitle').fill('Persistence Guard Idea')
+  p.locator('#creatorStory').fill('Storage failures before POST must stop submission.')
+  p.locator('#creatorExtras').fill('Keep every word safe.')
+  p.locator('[data-puzzle-id="logic"]').click()
+
+  # 1) setItem failure before POST aborts before POST, preserves draft, and restores controls.
+  p.evaluate("""()=>{
+   window.__origSet = Storage.prototype.setItem;
+   Storage.prototype.setItem = function(k, v) {
+    if (k.startsWith(AdventureCreator.DRAFT_PREFIX)) throw Error('Quota exceeded');
+    return window.__origSet.call(this, k, v);
+   };
+  }""")
+  p.locator('#creatorSubmitIdea').click()
+  p.locator('#confirmAction').click()
+  expect(p.locator('#creatorSendStatus')).to_contain_text("couldn't save your draft before sending, so nothing was sent")
+  self.assertEqual([c for c in self.api_calls if c['method'] == 'POST'], [])
+  expect(p.locator('#creatorReconcileRow')).to_be_hidden()
+  expect(p.locator('#creatorAdventureTitle')).to_be_enabled()
+  expect(p.locator('#creatorAdventureTitle')).to_have_value('Persistence Guard Idea')
+  expect(p.locator('#creatorStory')).to_have_value('Storage failures before POST must stop submission.')
+  expect(p.locator('[data-puzzle-id="logic"]')).to_have_attribute('aria-pressed', 'true')
+  expect(p.locator('#creatorSubmitIdea')).to_be_enabled()
+
+  # 2) getItem read-back verification mismatch before POST also aborts before POST.
+  p.evaluate("""()=>{
+   Storage.prototype.setItem = window.__origSet;
+   window.__origGet = Storage.prototype.getItem;
+   Storage.prototype.getItem = function(k) {
+    if (k.startsWith(AdventureCreator.DRAFT_PREFIX)) return null;
+    return window.__origGet.call(this, k);
+   };
+  }""")
+  p.locator('#creatorSubmitIdea').click()
+  p.locator('#confirmAction').click()
+  expect(p.locator('#creatorSendStatus')).to_contain_text("couldn't save your draft before sending, so nothing was sent")
+  self.assertEqual([c for c in self.api_calls if c['method'] == 'POST'], [])
+  expect(p.locator('#creatorSubmitIdea')).to_be_enabled()
+
+  # Recover storage -> submission succeeds normally.
+  p.evaluate("()=>{Storage.prototype.getItem = window.__origGet;}")
+  p.locator('#creatorSubmitIdea').click()
+  p.locator('#confirmAction').click()
+  expect(p.locator('#creatorSuccessTitle')).to_have_text('Your idea is on its way!')
+  self.assertIsNone(p.evaluate("localStorage.getItem(AdventureCreator.DRAFT_PREFIX+'admin:demo')"))
+
+  # 3) Failed removeItem after confirmed 201 shows non-resubmission clear notice and keeps pendingSubmission lock if reopened.
+  p.get_by_role('button', name='Back to adventures', exact=True).click()
+  p.locator('.creator-card-button').click()
+  p.locator('#creatorAdventureTitle').fill('Unclearable Draft Idea')
+  p.locator('#creatorStory').fill('Already delivered even if browser cannot delete draft.')
+  p.evaluate("""()=>{
+   window.__origRemove = Storage.prototype.removeItem;
+   Storage.prototype.removeItem = function(k) {
+    if (k.startsWith(AdventureCreator.DRAFT_PREFIX)) throw Error('Remove blocked');
+    return window.__origRemove.call(this, k);
+   };
+  }""")
+  p.locator('#creatorSubmitIdea').click()
+  p.locator('#confirmAction').click()
+  expect(p.locator('#creatorSuccessTitle')).to_have_text('Your idea is on its way!')
+  expect(p.locator('#creatorClearNotice')).to_contain_text('No need to send again.')
+  expect(p.locator('#creatorSubmitIdea')).to_have_count(0)
+  p.evaluate("()=>{Storage.prototype.removeItem = window.__origRemove;}")
+
+  # Stuck localStorage draft still holds pendingSubmission:true, so reopening blocks blind POST until reconciled.
+  p.get_by_role('button', name='Back to adventures', exact=True).click()
+  p.locator('.creator-card-button').click()
+  expect(p.locator('#creatorSendStatus')).to_contain_text("couldn't confirm if your idea was sent")
+  expect(p.locator('#creatorSubmitIdea')).to_be_disabled()
+  expect(p.locator('#creatorClearDraft')).to_be_disabled()
+  expect(p.locator('#creatorAdventureTitle')).to_be_disabled()
+  p.locator('#creatorCheckReceived').click()
+  expect(p.locator('#creatorSuccessTitle')).to_have_text('Your idea is on its way!')
+  expect(p.locator('#creatorClearNotice')).to_have_count(0)
+  self.assertIsNone(p.evaluate("localStorage.getItem(AdventureCreator.DRAFT_PREFIX+'admin:demo')"))
+
+ def test_controls_locked_during_sending_checking_and_unresolved_states(self):
+  p = self.page
+  def assert_locked(expected_locked, busy=False):
+   for sel in ['#creatorAdventureTitle', '#creatorStory', '#creatorExtras', '#creatorClearDraft', '#creatorSubmitIdea']:
+    if expected_locked: expect(p.locator(sel)).to_be_disabled()
+    else: expect(p.locator(sel)).to_be_enabled()
+   self.assertTrue(p.locator('.creator-puzzle-tile').evaluate_all('(ns,v)=>ns.length===15&&ns.every(n=>n.disabled===v)', expected_locked))
+   if busy: expect(p.locator('#creatorScreen .chooser-nav button')).to_be_disabled()
+   else: expect(p.locator('#creatorScreen .chooser-nav button')).to_be_enabled()
+   if p.locator('#creatorCheckReceived').is_visible():
+    if busy: expect(p.locator('#creatorCheckReceived')).to_be_disabled()
+    else: expect(p.locator('#creatorCheckReceived')).to_be_enabled()
+
+  self.login('0042')
+  p.evaluate("location.hash='#creator'")
+  p.locator('#creatorAdventureTitle').fill('Locked Form Idea')
+  p.locator('#creatorStory').fill('Inputs and tiles must lock while requests run.')
+  p.locator('#creatorExtras').fill('Original extras')
+  p.locator('[data-puzzle-id="logic"]').click()
+  assert_locked(False, busy=False)
+
+  # Sending phase: all editable fields, tiles, Clear, Send, and Back are disabled.
+  self.issue_mode = 'hold_post'
+  p.locator('#creatorSubmitIdea').click()
+  p.locator('#confirmAction').click()
+  for _ in range(50):
+   if self.pending_post: break
+   p.wait_for_timeout(20)
+  self.assertIsNotNone(self.pending_post)
+  assert_locked(True, busy=True)
+  req = self.pending_post
+  self.pending_post = None
+  self.assertEqual(req.request.post_data_json['title'], 'LA Idea: Locked Form Idea')
+  req.fulfill(status=500, headers={'access-control-allow-origin': '*'}, json={'message': 'Server error'})
+
+  # Unresolved phase: editable fields, tiles, Clear, and Send remain disabled; Check and Back are enabled.
+  expect(p.locator('#creatorCheckReceived')).to_be_visible()
+  assert_locked(True, busy=False)
+  p.reload()
+  p.evaluate("location.hash='#creator'")
+  expect(p.locator('#creatorCheckReceived')).to_be_visible()
+  assert_locked(True, busy=False)
+
+  # Checking phase: Check and Back become disabled too.
+  self.issue_mode = 'hold_reconcile'
+  p.locator('#creatorCheckReceived').click()
+  for _ in range(50):
+   if self.pending_get: break
+   p.wait_for_timeout(20)
+  self.assertIsNotNone(self.pending_get)
+  assert_locked(True, busy=True)
+  get_req = self.pending_get
+  self.pending_get = None
+  get_req.fulfill(status=503, headers={'access-control-allow-origin': '*'}, json={'message': 'Unavailable'})
+  assert_locked(True, busy=False)
+
+  # Clean not-found reconcile restores idle state and unlocks all controls.
+  p.locator('#creatorCheckReceived').click()
+  for _ in range(50):
+   if self.pending_get: break
+   p.wait_for_timeout(20)
+  self.assertIsNotNone(self.pending_get)
+  get_req = self.pending_get
+  self.pending_get = None
+  get_req.fulfill(status=200, headers={'access-control-allow-origin': '*'}, json=[])
+  expect(p.locator('#creatorSendStatus')).to_contain_text("wasn't sent yet")
+  assert_locked(False, busy=False)
+
+  # Confirmed definite failure (429) also restores all controls.
+  self.issue_mode = 'post_429'
+  p.locator('#creatorSubmitIdea').click()
+  p.locator('#confirmAction').click()
+  expect(p.locator('#creatorSendStatus')).to_have_text("Your idea couldn't be sent. Please try again.")
+  assert_locked(False, busy=False)

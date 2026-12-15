@@ -569,40 +569,10 @@ const records=[
     "title": "The Rune Security Window",
     "icon": "🪟",
     "mechanic": "latin_grid",
-    "instruction": "Fill the empty window panes. Each row and each column needs Sun, Moon, Leaf, and Star once. The etched panes cannot change.",
+    "instruction": "Fill the empty window panes. Use Sun, Moon and Star exactly once in every row and column. The etched panes cannot change.",
     "data": {
-      "grid": [
-        [
-          "sun",
-          null,
-          null,
-          null
-        ],
-        [
-          null,
-          "star",
-          null,
-          "moon"
-        ],
-        [
-          null,
-          null,
-          null,
-          "leaf"
-        ],
-        [
-          null,
-          "leaf",
-          "moon",
-          null
-        ]
-      ],
-      "symbols": [
-        "sun",
-        "moon",
-        "leaf",
-        "star"
-      ]
+      "grid": [["sun",null,null],[null,"star","sun"],["star",null,null]],
+      "symbols": ["sun", "moon", "star"]
     }
   },
   {

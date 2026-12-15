@@ -107,3 +107,8 @@ Canonical UI template: **The Broken Cancellation Stamp** (Oops! Too Much Snow!).
 - Short instructions: rotate and combine the two sheets to reveal the hidden code. Use numeric input for Explorer (2 digits) and Adventurer (1 digit); text input for Expert (2 uppercase letters) and Legendary (1 uppercase letter). Undo and Reset before Check answer.
 - The code must have exactly one readable orientation, including 180° rotation. At least one glyph must become unreadable as a valid character when inverted; avoid all-rotatable codes such as 62/29. Use certified glyph artwork and check every rotation/partial stack for alternative readable codes.
 - Both sheets and the correct composite and code are required to solve. Preserve entered code across refresh, and earned credit across compatible content updates. Enforce tier rules for base, Challenge and authored variants via `image-activities.js` and catalog validation.
+
+
+### Latin square
+
+Canonical template: **The Dancing Flowerpots**. Use the shared `board-ui.js` symbol palette and square board, with 3 or 4 columns determined by adventure difficulty. Keep the same cell style at all tiers; show only the symbol in each pane and a dot in an empty pane. Fixed etched clues are visibly disabled and immutable; edited panes remain editable without a persistent selection tint. Select a symbol, then tap a pane; tapping the same symbol erases it. Use accessible row/column names, Undo/Reset and explicit Check. No answer leakage or guesses required. See `board-registry.js` for the exact tier contract.

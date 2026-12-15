@@ -41,7 +41,7 @@ test('five redesigned adventures match authored metadata, subtitles, chapter IDs
   {id:34,title:'The Bridge That Walked Away',subtitle:'Find a runaway bridge and its very unusual thief.',guide:'Coral the octopus',rating:'Adventurer',icon:'🦀',color:'#477c9d',scenes:['stone-bridge','stone-bridge-followup-1','stone-bridge-followup-2','bridge-support']},
   {id:40,title:'The Window That Went Bananas',subtitle:'Stop a magical garden from growing the wrong things!',guide:'Oliver the ghost',rating:'Adventurer',icon:'🪟',color:'#75609d',scenes:['rune-security','rune-security-followup-1','rune-security-followup-2','garden-partition']}
  ];
- assert.equal(Cfg.catalogRevision,3);
+ assert.equal(Cfg.catalogRevision,4);
  for(const exp of spec){
   const c=adv(exp.id);
   assert.equal(c.version,2);

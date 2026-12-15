@@ -1540,16 +1540,6 @@
   min-height: 28px;
   margin: 0 0 10px;
 }
-.crossing-operator-slot {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  min-height: 28px;
-  margin-bottom: 8px;
-  font-size: calc(.85 * var(--game-rem, 1rem));
-  font-weight: 600;
-}
-.crossing-operator-icon { font-size: calc(1.3 * var(--game-rem, 1rem)); }
 .crossing-bank-head h3 {
   margin: 0;
 }

@@ -25,7 +25,7 @@ class CrossingUI(unittest.TestCase):
             if ident==3:
                 p.locator('[data-passenger="grandma"]').tap();p.locator('[data-passenger="grandpa"]').tap();p.get_by_role('button',name=action,exact=True).tap();expect(p.locator('#feedback')).to_contain_text('too heavy');expect(p.locator('#next')).not_to_be_visible();p.get_by_role('button',name='Reset puzzle',exact=True).tap()
             else:
-                p.locator('[data-passenger="fox"]').tap();p.get_by_role('button',name=action,exact=True).tap();expect(p.locator('#feedback')).to_contain_text('picnic');p.get_by_role('button',name='Reset puzzle',exact=True).tap()
+                expect(p.locator('[data-passenger="flick"]')).to_have_attribute('aria-pressed','false');p.locator('[data-passenger="fox"]').tap();p.get_by_role('button',name=action,exact=True).tap();expect(p.locator('#feedback')).to_contain_text('Select Flick');p.locator('[data-passenger="flick"]').tap();p.get_by_role('button',name=action,exact=True).tap();expect(p.locator('#feedback')).to_contain_text('picnic');p.get_by_role('button',name='Reset puzzle',exact=True).tap()
             before_h=p.evaluate("()=>[...document.querySelectorAll('.crossing-bank')].map(e=>Math.round(e.getBoundingClientRect().height))")
             for passenger in route[0]:p.locator('[data-passenger="'+passenger+'"]').tap()
             p.get_by_role('button',name=action,exact=True).tap()

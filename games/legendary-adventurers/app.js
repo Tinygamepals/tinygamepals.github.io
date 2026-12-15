@@ -5,7 +5,7 @@ const loaded=P.load(profileID,profiles.storage);let state=loaded.state,pending=n
 $('storageNotice').textContent=loaded.notice;
 // Editing an answer invalidates old failed-attempt feedback, without rebuilding the board.
 for(const event of ['input','change'])$('puzzleControls').addEventListener(event,e=>{if(e.target.matches('input,select,textarea')&&!isSolved())say('');});
-function save(){try{if(!profiles.isCurrent())throw Error('Profile changed. Reload to continue.');cloud?.assertLocalContext();P.save(profileID,state,profiles.storage);}catch(e){$('storageNotice').textContent=e?.code==='reset'?cloudError(e):'Progress cannot be saved in this browser right now. You can still play until you leave the page.';}}
+function save(){try{if(!profiles.isCurrent())throw Error('Profile changed. Reload to continue.');cloud?.assertLocalContext();P.save(profileID,state,profiles.storage);}catch(e){reportProgressError(e);}}
 const {node,button}=window.PuzzleDOM;
 function difficultyBadge(rating,extra=''){const b=node('span',rating,('difficulty-badge '+extra).trim());b.dataset.tier=rating.split(' ')[0].toLowerCase();return b;}
 const campaign=()=>campaigns.find(c=>c.id===state.activeAdventure),record=()=>P.getAdventure(state,campaign()),index=()=>campaign().scenes.findIndex(s=>s.id===record().currentScene),current=()=>campaign().scenes[index()],key=()=>state.activeAdventure+':'+current()?.id;
@@ -21,7 +21,7 @@ function setAttribution(parent,afterEl,id,text){let el=$(id);if(!text){if(el)el.
 
 function say(text,success=false){$('feedback').textContent=text;$('feedback').className=success?'success':'';}
 function ask(title,text,action,options={}){$('confirmDialog').returnValue='';pending=action;$('confirmTitle').textContent=title;$('confirmText').textContent=text;$('confirmCancel').textContent=options.cancelText||'Cancel';$('confirmAction').textContent=options.confirmText||'Confirm';$('confirmDialog').showModal();}
-$('confirmDialog').addEventListener('close',()=>{const action=pending;pending=null;if($('confirmDialog').returnValue==='confirm'&&action)Promise.resolve().then(action).catch(e=>{$('storageNotice').textContent=cloudError(e);});});
+$('confirmDialog').addEventListener('close',()=>{const action=pending;pending=null;if($('confirmDialog').returnValue==='confirm'&&action)Promise.resolve().then(action).catch(reportProgressError);});
 function hideScreens(){for(const id of ['completionScreen','mapScreen','chooseScreen','playScreen','creatorScreen'])$(id).hidden=true;creatorUI?.close();layout.update();}
 function showHome(push=true){cancelSceneWork();stopVoice();hideScreens();$('mapScreen').hidden=false;if(push&&location.hash!=='#home')history.pushState(null,'','#home');renderMap();window.scrollTo({top:0});}
 // A deployment check is independent of progress synchronization. Only reload on the chooser.
@@ -72,14 +72,27 @@ function renderChapter(){const c=campaign(),s=current(),p=puzzle();$('campaignNa
 function refreshPuzzle(){const body=$('puzzleBody');if(!body||!viewport||$('playScreen').hidden||!profiles.isCurrent())return;viewport.run(()=>{body.replaceChildren();drawPuzzle();});}
 function renderSolvedState(refresh=true){if(refresh)refreshPuzzle();updateChapterProgress();$('helpControls').hidden=true;say(successText(puzzle()),true);if(campaign().personalizedWands)window.WandUI.reward($('feedback'),current());}
 function goScene(i){cancelSceneWork();stopVoice();record().currentScene=campaign().scenes[i]?.id??null;save();renderCurrent();focusChapter();}
-function check(value,incorrect){if(isSolved())return;const p=puzzle(),valid=p.mechanic?window.BoardUI.validate(p,value):E.validate(p,value);if(valid){if(cloud?.enabled){const next=structuredClone(state);P.complete(next,state.activeAdventure,current().id);if(current().wand)next.adventures[state.activeAdventure].wand=value;try{cloud.recordCompletion(current().id,state.activeAdventure,next);}catch(e){say(cloudError(e));return;}}else{P.complete(state,state.activeAdventure,current().id);if(current().wand)record().wand=value;save();}stopVoice();renderSolvedState();}else{const custom=p.wrongFeedback&&(typeof p.wrongFeedback==='string'?p.wrongFeedback:p.wrongFeedback[String(value)]);say(incorrect||custom||window.PuzzleFeedback.fallback);}}
+function check(value,incorrect){if(isSolved())return;const p=puzzle(),valid=p.mechanic?window.BoardUI.validate(p,value):E.validate(p,value);if(valid){if(cloud?.enabled){const next=structuredClone(state);P.complete(next,state.activeAdventure,current().id);if(current().wand)next.adventures[state.activeAdventure].wand=value;try{cloud.recordCompletion(current().id,state.activeAdventure,next);}catch(e){reportProgressError(e);return;}}else{P.complete(state,state.activeAdventure,current().id);if(current().wand)record().wand=value;save();}stopVoice();renderSolvedState();}else{const custom=p.wrongFeedback&&(typeof p.wrongFeedback==='string'?p.wrongFeedback:p.wrongFeedback[String(value)]);say(incorrect||custom||window.PuzzleFeedback.fallback);}}
+function reportProgressError(e){if(cloud?.enabled){cloud.reportProgressError(e);return;}$('storageNotice').textContent='Progress could not be saved in this browser. Check available storage and try again.';}
 function cloudError(e){return e?.code==='reset'?'Progress changed after a reset. Try the new challenge.':e?.code==='confirm'?'Progress changed. Review it and confirm again.':e?.code==='offline'||e?.code==='auth'?'Connect and sign in again before changing shared progress.':e?.code==='busy'?'Progress is updating. Please try again.':'Progress could not be updated. Your saved progress is kept.';}
 function writeLocal(next){if(!profiles.isCurrent())throw Error('Profile changed.');const valid=P.normalize(next),key=P.KEY+profileID,previous=profiles.storage.getItem(key);try{P.save(profileID,valid,profiles.storage);if(profiles.storage.getItem(key)!==JSON.stringify(valid))throw Error('Progress could not be saved.');}catch(error){try{if(previous===null)profiles.storage.removeItem(key);else profiles.storage.setItem(key,previous);}catch(_){}throw error;}state=valid;}
-function restartCampaign(){const id=state.activeAdventure;const open=stamp=>{if(!profiles.isCurrent()||state.activeAdventure!==id)return;ask('Reset this adventure?','This resets only this adventure’s stars and puzzles. Your other adventures stay safe.',async()=>{const next=structuredClone(state);P.resetAdventure(next,id);if(cloud?.enabled)await cloud.change(next,stamp,id);else writeLocal(next);cancelSceneWork();stopVoice();cache=null;renderCurrent();focusChapter();});};if(cloud?.enabled)cloud.prepareChange(id).then(open).catch(e=>{$('storageNotice').textContent=cloudError(e);});else open(null);}
+// Shared progress errors use the existing header sync status; retry never repeats a destructive reset.
+let resettingAdventure=false;
+function restartCampaign(){
+ if(resettingAdventure||$('confirmDialog').open)return;
+ const id=state.activeAdventure,observed=cloud?.enabled?cloud.snapshot():null,stillHere=()=>profiles.isCurrent()&&state.activeAdventure===id&&(!$('playScreen').hidden||!$('completionScreen').hidden);
+ const setBusy=busy=>{resettingAdventure=busy;for(const name of ['newPlaythrough','completionReplay'])$(name).disabled=busy;};
+ ask('Reset this adventure?','This resets only this adventure’s stars and puzzles. Your other adventures stay safe.',async()=>{
+  if(!stillHere())return;setBusy(true);
+  try{const stamp=cloud?.enabled?await cloud.prepareChange(id):null;if(!stillHere())return;if(observed&&stamp&&window.SyncRules.relevant(observed,String(id),window.SyncRules.catalog(campaigns))!==stamp.relevant)throw new window.SyncRules.SyncError('confirm');const next=structuredClone(state);P.resetAdventure(next,id);if(cloud?.enabled)await cloud.change(next,stamp,id);else writeLocal(next);if(!stillHere())return;cancelSceneWork();stopVoice();cache=null;renderCurrent();focusChapter();}
+  catch(e){if(profiles.isCurrent())reportProgressError(e);}
+  finally{setBusy(false);}
+ });
+}
 $('newPlaythrough').addEventListener('click',restartCampaign);$('completionReplay').addEventListener('click',restartCampaign);
 function replaceProgress(next,options={}){const finish=()=>{cancelSceneWork();stopVoice();cache=null;showHome();};if(cloud?.enabled)return cloud.change(P.normalize(next),options.stamp,options.adventure).then(finish);writeLocal(next);finish();}
 function resetProgress(options){return replaceProgress(P.fresh(),options);}
-$('resetAll').addEventListener('click',()=>{if(profiles.isAdmin())return;ask('Reset this profile?',`This clears ${profiles.current().name}’s adventure stars and puzzles. Other profiles and games are unaffected.`,()=>{try{resetProgress();}catch(e){$('storageNotice').textContent=e.message;}});});
+$('resetAll').addEventListener('click',()=>{if(profiles.isAdmin())return;ask('Reset this profile?',`This clears ${profiles.current().name}’s adventure stars and puzzles. Other profiles and games are unaffected.`,()=>resetProgress());});
 function invalidateProfile(){cloud?.stop();creatorUI?.invalidate();if(!$('creatorScreen').hidden)showHome(false);cancelSceneWork();stopVoice();pending=null;if($('confirmDialog').open)$('confirmDialog').close();}
 window.addEventListener('adventure-profile-change',invalidateProfile);
 window.addEventListener('storage',event=>{if(event.key==='legendary-adventurers-profiles-v1')invalidateProfile();if(event.key==='tinygamepals-cloud-session-v1:'+profileID){creatorUI?.invalidate();if(!$('creatorScreen').hidden)showCreator(false);}});

@@ -8,11 +8,11 @@ if(p.type==='crossing')crossing(p,box,api,s,apply);else if(p.type==='equal-distr
 function history(box,s,apply){const undo=button('Undo',()=>apply({kind:'undo'}));undo.disabled=!s.history.length;box.append(undo,button('Reset puzzle',()=>apply({kind:'reset'})));}
 // Crossing template: The Sticky Rescue Cart (The Day It Rained Maple Syrup).
 // Match its compact two-bank layout, passenger cards, active-bank highlight and vehicle icon.
-// Show weights and trip counts only when required; identify an explicit operator on the active bank.
+// An explicit driver is an ordinary passenger card that must be selected for each crossing.
 function crossing(p,box,api,s,apply){
  const bankNames=p.bankLabels||['Left bank','Right bank'],vLabel=p.vehicleLabel||(p.vehicleKind==='cart'?'Rescue cart':p.vehicleKind==='platform'?'Floating platform':'Ferry'),unit=p.weightUnit||'',vehicleIcon=p.vehicleIcon||(p.vehicleKind==='cart'?'🛒':p.vehicleKind==='platform'?'🛸':'⛵');
  const banks=el('div',undefined,'crossing-banks crossing-banks--compact');
- banks.style.setProperty('--crossing-rows',String(p.items.length));
+ banks.style.setProperty('--crossing-rows',String(p.items.length+(p.operator?.id?1:0)));
  for(let side=0;side<2;side++){
   const bank=el('section',undefined,'crossing-bank'+(side===s.side?' is-active-side':''));
   const head=el('div',undefined,'crossing-bank-head');
@@ -22,9 +22,8 @@ function crossing(p,box,api,s,apply){
   else vehicleSlot.setAttribute('aria-hidden','true');
   head.append(vehicleSlot);
   bank.append(head);
-  if(p.operator){const driver=el('div',undefined,'crossing-operator-slot');if(side===s.side){driver.append(el('span',p.operator.icon||'','crossing-operator-icon'),el('span',p.operator.label+' · Driver'));driver.setAttribute('aria-label',p.operator.label+', '+vLabel+' driver');}else driver.setAttribute('aria-hidden','true');bank.append(driver);}
   const list=el('div',undefined,'crossing-bank-list');
-  const here=p.items.filter((_,i)=>s.banks[i]===side);
+  const here=[...(p.operator?.id&&side===s.side?[p.operator]:[]),...p.items.filter((_,i)=>s.banks[i]===side)];
   // Empty banks reserve their grid rows without a visible placeholder.
   list.setAttribute('aria-label',bankNames[side]+(here.length?' passengers':': empty'));
   for(const item of here){
@@ -42,7 +41,7 @@ function crossing(p,box,api,s,apply){
  box.append(banks);
  if(p.objective==='fewestLoadedOutboundTrips'){const count=el('p','Trips taken: '+(s.trips||0),'planning-facts crossing-trips');count.setAttribute('role','status');box.append(count);}
  const actionText=p.actionLabel||(s.side===0?'Cross to '+bankNames[1].toLowerCase():'Return to '+bankNames[0].toLowerCase());
- const cross=button(actionText,()=>{const current=api.local().planning,result=P.crossingMove(p,current,current.selected);if(!result.valid){api.feedback(result.reason==='unsupervised'?result.pair.message:result.reason==='empty'?'At least one passenger must ride the platform.':result.reason==='capacity'?'Too many passengers! The '+vLabel.toLowerCase()+' carries at most '+p.maxPassengers+'.':result.reason==='weight'?'That load is too heavy'+(unit?` (max ${p.maxWeight} ${unit})`:'')+'. Try a lighter load.':'Choose passengers from the side where the '+vLabel.toLowerCase()+' is waiting.');return;}const next=P.reduce(p,current,{kind:'cross'});api.local().planning=next;if(P.validate(p,next)){api.check(next);return;}api.feedback('');api.render();if(p.objective==='fewestLoadedOutboundTrips'&&P.crossingGoal(next))api.feedback('Everyone reached the '+bankNames[1].toLowerCase()+', but it can be done in fewer trips. Use Undo or Reset puzzle to try a better plan.');},'primary ui-check');
+ const cross=button(actionText,()=>{const current=api.local().planning,result=P.crossingMove(p,current,current.selected);if(!result.valid){api.feedback(result.reason==='operator'?'Select '+p.operator.label+' to drive the '+vLabel.toLowerCase()+' on every trip.':result.reason==='unsupervised'?result.pair.message:result.reason==='empty'?'At least one passenger must ride the platform.':result.reason==='capacity'?'Too many passengers! The '+vLabel.toLowerCase()+' carries at most '+p.maxPassengers+'.':result.reason==='weight'?'That load is too heavy'+(unit?` (max ${p.maxWeight} ${unit})`:'')+'. Try a lighter load.':'Choose passengers from the side where the '+vLabel.toLowerCase()+' is waiting.');return;}const next=P.reduce(p,current,{kind:'cross'});api.local().planning=next;if(P.validate(p,next)){api.check(next);return;}api.feedback('');api.render();if(p.objective==='fewestLoadedOutboundTrips'&&P.crossingGoal(next))api.feedback('Everyone reached the '+bankNames[1].toLowerCase()+', but it can be done in fewer trips. Use Undo or Reset puzzle to try a better plan.');},'primary ui-check');
  box.append(cross);history(box,s,apply);
 }
 // Canonical equal-distribution template: The Wobbly Sled.

@@ -39,6 +39,7 @@ Each family has one authoritative source file for its difficulty, rules, canonic
 | Jug and barrel | Measure target volumes using legal pours; conservation and planning. | [`jug-activities.js`](jug-activities.js) |
 | Logic, code deduction, magic squares, small assignment and charades | Deduce answers, assign objects, solve number constraints or communicate a hidden target; logic and creative reasoning. | [`engine.js`](engine.js) |
 | Listening | Recognize sounds, patterns and evidence by ear; auditory discrimination. | [`listening-audio.js`](listening-audio.js) |
+| Equal weight distribution | Explorer: 4 pieces, 2/2; Adventurer: 5 freestyle; Expert: 6, 3/3; Legendary: 6 freestyle. All pieces used once, equal weight, unique partition modulo side/order. Canonical template: The Wobbly Sled. | [`planning-activities.js`](planning-activities.js) |
 | Other planning and mechanical activities | Predict routes, switches, distributions and experiments using their shared definitions; causal reasoning. | [`planning-activities.js`](planning-activities.js) |
 | Other visual, word, arithmetic and escape activities | Use shared authored mechanics for visual deduction, language, number sense and escape-room reasoning. | [`variety-puzzles.js`](variety-puzzles.js) |
 

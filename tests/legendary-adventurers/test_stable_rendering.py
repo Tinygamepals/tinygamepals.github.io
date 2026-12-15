@@ -190,7 +190,8 @@ class StableRenderingUI(unittest.TestCase):
 
         # 34:stone-bridge-followup-2 — balance parcel selection syncs across palette and placed slots without rebuilding beam
         self.open_scene(34,'stone-bridge-followup-2');mobile.settle_layout(p)
-        p.locator('[data-parcel]').nth(0).tap();p.locator('[data-parcel-slot="0"]').tap()
+        p.locator('[data-parcel]').nth(0).tap();p.locator('[data-parcel-side="L"]').tap()
+        p.locator('[data-parcel-slot="0"]').tap()
         p.evaluate('window._beam = document.querySelector(".sled-beam")')
         expect(p.locator('[data-parcel-slot="0"]')).to_have_attribute('aria-pressed','true')
         p.locator('[data-parcel]').nth(1).tap()

@@ -106,3 +106,8 @@ Canonical UI template: **The Broken Cancellation Stamp** (Oops! Too Much Snow!).
 - Each sheet has its own Rotate (90°) and Place/Remove buttons. No selection step. A placed sheet stays adjustable; rotation immediately updates the combined picture. Keep controls in stable positions and retain the placed-state border.
 - Short instructions: rotate and combine the two sheets to reveal the hidden code. Use numeric input for Explorer (2 digits) and Adventurer (1 digit); text input for Expert (2 uppercase letters) and Legendary (1 uppercase letter). Undo and Reset before Check answer.
 - Both sheets and the correct composite and code are required to solve. Preserve entered code across refresh, and earned credit across compatible content updates. Enforce tier rules for base, Challenge and authored variants via `image-activities.js` and catalog validation.
+
+
+### Equal weight distribution
+
+Canonical template: **The Wobbly Sled**. Use `planning-ui.js` and shared styles, never a challenge-specific interaction fork. Explorer: four pieces, two each side; Adventurer: five pieces, freestyle; Expert: six pieces, three each side; Legendary: six pieces, freestyle. Fixed tiers display exact slots; freestyle tiers show two flexible side areas and a Place here control, with no target count. All pieces must be used exactly once and total weight must match; one partition modulo side swaps and order. Keep placed source cards visible, dimmed and disabled; select destination cards to move or Remove. Preserve stable selection feedback and Undo/Reset. Only Check answer reveals tilt; do not show running weight totals. Preserve earned credit on content updates.

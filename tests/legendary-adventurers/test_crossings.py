@@ -39,7 +39,7 @@ class CrossingUI(unittest.TestCase):
             expect(p.locator('#next')).to_be_visible();self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
     def test_sled_rejects_unequal_loads_without_clearing_work(self):
         p=self.page;self.open_scene(11,'sign')
-        for i,n in enumerate([1,2,3,4,5,7]):p.locator('[data-parcel="parcel-'+str(n)+'"]').tap();p.locator('[data-parcel-slot="'+str(i)+'"]').tap()
-        p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible();expect(p.locator('#feedback')).to_contain_text('heavier');mobile.refresh_puzzle(p);expect(p.locator('[data-parcel-slot="5"]')).to_contain_text('7');p.get_by_role('button',name='Reset puzzle',exact=True).tap()
-        for i,n in enumerate([1,3,7,2,4,5]):p.locator('[data-parcel="parcel-'+str(n)+'"]').tap();p.locator('[data-parcel-slot="'+str(i)+'"]').tap()
+        for i,n in enumerate([1,2,3,4]):p.locator('[data-parcel="parcel-'+str(n)+'"]').tap();p.locator('[data-parcel-slot="'+str(i)+'"]').tap()
+        p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible();expect(p.locator('#feedback')).to_contain_text('heavier');mobile.refresh_puzzle(p);expect(p.locator('[data-parcel-slot="3"]')).to_contain_text('4');p.get_by_role('button',name='Reset puzzle',exact=True).tap()
+        for i,n in enumerate([1,4,2,3]):p.locator('[data-parcel="parcel-'+str(n)+'"]').tap();p.locator('[data-parcel-slot="'+str(i)+'"]').tap()
         p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).to_be_visible();expect(p.locator('#feedback')).to_contain_text('penguin')

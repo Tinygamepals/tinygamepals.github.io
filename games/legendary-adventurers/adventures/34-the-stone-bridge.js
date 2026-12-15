@@ -110,23 +110,20 @@ const adventure={
     {
       "id": "stone-bridge-followup-2",
       "title": "The Crab's Terrible Hat",
-      "story": "The crab agrees to give the bridge back if Coral helps balance a smaller practice hat. One side has two hooks. The other has four. Each side must carry the same weight.",
+      "story": "The crab agrees to give the bridge back if Coral helps balance a smaller practice hat. He has five stones to hang on the hat. Each side must carry the same weight.",
       "after": "The hat stops tipping. ‘Perfect!’ says the crab. He takes the bridge off his head and puts it back. But two stone supports underneath have broken.",
       "puzzle": {
         "type": "equal-distribution",
         "fixed": true,
-        "slotsBySide": [
-          2,
-          4
-        ],
+        "freestyle": true,
         "sideLabels": [
-          "Left claw (2 hooks)",
-          "Right side (4 hooks)"
+          "Left side",
+          "Right side"
         ],
         "itemNoun": "Stone",
-        "instructionText": "Choose a stone, then tap a hook on either side of the hat.",
-        "balanceAria": "Crab hat balance test. Place two stones on the left and four on the right.",
-        "prompt": "Place two stones on the left and four on the right so both sides weigh the same.",
+        "instructionText": "Choose a stone, then tap either side of the hat.",
+        "balanceAria": "Crab hat balance test. Both sides must weigh the same.",
+        "prompt": "Place all five stones on the hat so both sides weigh the same.",
         "items": [
           {
             "id": "s1",
@@ -153,12 +150,6 @@ const adventure={
             "icon": "🪨"
           },
           {
-            "id": "s6",
-            "label": "Stone 6",
-            "weight": 6,
-            "icon": "🪨"
-          },
-          {
             "id": "s8",
             "label": "Stone 8",
             "weight": 8,
@@ -166,17 +157,18 @@ const adventure={
           }
         ],
         "activityHints": [
-          "Both sides together weigh 24 units.",
-          "Find the two stones on the left claw that make half of 24."
+          "Both sides together weigh 18 units.",
+          "Find a group of stones that weighs 9 units."
         ]
       },
       "hints": [
-        "Both sides together weigh 24 units.",
-        "Find the two stones on the left claw that make half of 24."
+        "Both sides together weigh 18 units.",
+        "Find a group of stones that weighs 9 units."
       ],
       "generator": {
         "fixed": true
-      }
+      },
+      "stateVersion": 2
     },
     {
       "id": "bridge-support",

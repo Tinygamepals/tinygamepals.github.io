@@ -669,35 +669,29 @@
 @container puzzle (max-width: 315px) {.block-photo-grids {gap: 12px;}}
 .bonus-support-models {
   display: grid;
-  grid-template-columns: repeat(2,minmax(0,160px));
-  gap: 8px;
-  max-width: 328px;
-  justify-content: center;
-  margin: 8px auto;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: calc(1 * var(--game-rem, 1rem));
+  max-width: 900px;
+  margin: calc(1 * var(--game-rem, 1rem)) auto;
 }
 .bonus-support-models section {
   min-width: 0;
 }
-.adventure-screen .bonus-support-models h4 {
-  font-size: calc(.9 * var(--game-rem, 1rem));
-  line-height: 1.25;
-  box-sizing: border-box;
-  height: 3.75em;
-  min-height: 3.75em;
-  text-align: center;
-  margin: 0;
+.bonus-support-models h4 {
+  font-size: calc(1 * var(--game-rem, 1rem));
+  margin: calc(.5 * var(--game-rem, 1rem)) 0;
 }
 .bonus-support-models .support-model {
   width: 100%;
-  max-width: 160px;
   height: auto;
   max-height: none;
   display: block;
   margin: 0 auto;
 }
-@container puzzle (max-width: 240px) {
+@container puzzle (max-width: 584px) {
   .bonus-support-models {
-    grid-template-columns: minmax(0,160px);
+    grid-template-columns: 1fr;
+    max-width: 400px;
   }
 }
 .adventure-screen .bonus-palette {

@@ -102,8 +102,9 @@ test('Adventure 15 chapters verify waypoint navigation, lever balance, reverse c
  assert(!B.turnAnswerValid('LFF','2'));
 
  const lock=runtime(15,'lock');
- assert.equal(E.validate(lock,'3 units'),true);
- for(const wrong of['1 unit','2 units','4 units'])assert.equal(E.validate(lock,wrong),false);
+ assert(Plan.validateLeverDifficulty(lock,'Explorer'));
+ assert.deepEqual(Plan.leverAnswers(lock),lock.answers);
+ for(const option of lock.options)assert.equal(E.validate(lock,option),option===lock.answers[0]);
 
  const mouse=room('mouse-conveyor');
  assert.deepEqual(B.solve(mouse).examples,[{station:'C'}]);
@@ -187,19 +188,14 @@ test('Adventure 31 chapters verify frost fold, HAT relative coordinates, two-leg
  assert(!Img.validate(stamp,{...Img.initial(stamp),turns:{A:0,B:0},placed:['A'],text:'42'}));
 });
 
-test('Adventure 34 chapters verify domino chain, exact 12-unit route, uneven 2/4 balance, and right-view bridge supports',()=>{
+test('Adventure 34 chapters verify domino chain, exact 12-unit route, freestyle five-stone balance, and right-view bridge supports',()=>{
  assert.equal(B.solve(room('stone-bridge')).optimum,4);
  assert.deepEqual(Var.budgetRoute(runtime(34,'stone-bridge-followup-1')),[0,1,5,9,10,11]);
 
  const hat=runtime(34,'stone-bridge-followup-2');
- const leftWeights=[];
- for(let i=0;i<6;i++)for(let j=i+1;j<6;j++){
-  const left=[hat.items[i].id,hat.items[j].id];
-  const right=hat.items.filter((_,k)=>k!==i&&k!==j).map(x=>x.id);
-  if(Plan.validate(hat,{...Plan.initial(hat),cells:[...left,...right]}))leftWeights.push([hat.items[i].weight,hat.items[j].weight]);
- }
- assert.deepEqual(leftWeights,[[4,8]]);
- assert.equal(runtime(11,'sign').slotsPerSide,3);
+ assert(Plan.validateDistributionDifficulty(hat,'Adventurer'));
+ assert(Plan.validate(hat,{...Plan.initial(hat),cells:['L','R','R','R','L']}));
+ assert.equal(runtime(11,'sign').slotsPerSide,2);
 
  const support=room('bridge-support');
  assert.equal(support.data.direction,'right');

@@ -140,7 +140,7 @@ class Phase4UICorrectionsTests(unittest.TestCase):
                 self.open_scene(34, 'stone-bridge-followup-2')
                 mobile.settle_layout(p)
                 p.locator('[data-parcel]').first.tap()
-                p.locator('[data-parcel-slot="0"]').tap()
+                p.locator('[data-parcel-side="L"]').tap()
                 src_fs = p.locator('.parcel-piece .parcel-icon').first.evaluate('n=>parseFloat(getComputedStyle(n).fontSize)')
                 dst_fs = p.locator('.parcel-slot .parcel-icon').first.evaluate('n=>parseFloat(getComputedStyle(n).fontSize)')
                 self.assertAlmostEqual(src_fs, dst_fs, delta=0.5)
@@ -165,7 +165,7 @@ class Phase4UICorrectionsTests(unittest.TestCase):
         # 34:stone-bridge-followup-2: failed check -> tilt -> parcel select preserves beam & feedback -> placement clears feedback
         self.open_scene(34, 'stone-bridge-followup-2')
         p.locator('[data-parcel]').nth(0).tap()
-        p.locator('[data-parcel-slot="0"]').tap()
+        p.locator('[data-parcel-side="L"]').tap()
         p.get_by_role('button', name='Check answer', exact=True).tap()
         expect(p.locator('#feedback')).not_to_be_empty()
         wrong = p.locator('#feedback').inner_text()
@@ -176,7 +176,7 @@ class Phase4UICorrectionsTests(unittest.TestCase):
         expect(p.locator('#feedback')).to_have_text(wrong)
         self.assertTrue(p.evaluate('window._savedBeam === document.querySelector(".sled-beam")'))
         self.assertEqual(p.locator('.sled-beam').evaluate('n=>n.style.transform'), beam_tf)
-        p.locator('[data-parcel-slot="1"]').tap()
+        p.locator('[data-parcel-side="L"]').tap()
         expect(p.locator('#feedback')).to_be_empty()
 
         # 45:syrup-energy: hint retains wrong feedback; answer selection clears it
@@ -221,7 +221,7 @@ class Phase4UICorrectionsTests(unittest.TestCase):
                 'stone-bridge-followup-2',
                 lambda: (
                     p.locator('[data-parcel]').first.tap(),
-                    p.locator('[data-parcel-slot="0"]').tap(),
+                    p.locator('[data-parcel-side="L"]').tap(),
                 ),
                 lambda: (
                     expect(p.locator('[data-parcel-slot="0"]')).not_to_contain_text('·'),

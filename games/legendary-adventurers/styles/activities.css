@@ -1937,3 +1937,17 @@
  position:absolute; transform:translate(-50%,-50%); width:54px; height:54px; min-width:44px; min-height:44px; padding:0; border-radius:50%; text-align:center; font-size:calc(1.2 * var(--game-rem, 1rem)); font-weight:800; background:#fff; color:var(--ink); border:2px solid #547e77;
 }
 .adventure-screen .adventure-challenge .magic-triangle input[readonly] {background:#e2eee8;border-color:#86a99b;color:var(--ink);font-weight:850;opacity:1;}
+
+/* Shared equal-distribution layout: no hidden slot capacity in freestyle. */
+.distribution-pans { min-width:0;gap:12px; }
+.parcel-slots--free { grid-template-columns:repeat(2,minmax(0,1fr));min-height:72px; }
+.distribution-pans section { min-width:0; }
+.distribution-pans [data-parcel-side] { width:100%;margin-bottom:8px; }
+.adventure-screen .parcel-piece:disabled { opacity:.45; }
+
+/* Canonical Lever Reasoning template: The Enormous Lever. */
+.lever-reasoning-art{display:block;width:100%;max-width:440px;height:auto;margin-inline:auto;overflow:visible;}
+.lever-reasoning-beam{transform-origin:180px 100px;transition:transform .45s ease;}
+.lever-reasoning-object{transition:transform .45s ease;}
+.lever-reasoning-choices{display:grid;grid-template-columns:minmax(0,1fr);}
+@media(prefers-reduced-motion:reduce){.lever-reasoning-beam,.lever-reasoning-object{transition:none;}}

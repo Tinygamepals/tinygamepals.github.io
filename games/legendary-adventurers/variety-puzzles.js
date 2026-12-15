@@ -8,7 +8,7 @@
  * Exact-total selection has two canonical templates: The Lighthouse That Shone Backward — The Three-Crystal Reactor (numeric, shared `board-ui.js` subset_sum); The Day It Rained Maple Syrup — The Super Syrup Sucker 3000 (visual, shared `variety-ui.js` subset-sum). Preserve selection states, common cell scale, explicit Check and no running sum; additional constraints are declarative, not a new UI. Difficulty specified above.
  * Exact-total selection never displays automatic running sums, partial correctness or computed deductions.
  *
- * Magic Collection Path (score-path with collectionTheme:'pearls'): canonical The Enchanted Track Map. Explorer/Adventurer/Expert/Legendary use 4×4/4×4/5×5/5×5 with exact small/large/dark counts 4/2/0, 5/3/0, 5/2/3, 6/3/3 (6/8/10/12 total). Values +1/+3/−1 never change. Start and finish are empty. All tiles walkable, right/down only; collect once on entry, signed running total, accept every maximum-scoring route. No target or partial correctness hints. Same muted pearl shape, large light pearl bigger, dark pearl same size as small. Show legend only for present types, blank empty/collected cells, green visited cells and moving story character; tap neighbors or use directions, Undo, Reset puzzle, Check answer. Harder boards require a meaningful sacrifice: every optimal route collects a dark pearl and some lower-scoring route collects more positive objects. Keep earned stars; version transient path state when rules change.
+ * Magic Collection Path (score-path with collectionTheme:'pearls'): canonical The Enchanted Track Map. Explorer/Adventurer/Expert/Legendary use 4×4/4×4/5×5/5×5 with exact small/large/dark counts 4/2/0, 5/3/0, 5/2/3, 6/3/3 (6/8/10/12 total). Values +1/+3/−1 never change. Start and finish are empty. All tiles walkable, right/down only; collect once on entry, signed running total, require exactly one maximum-scoring route and accept only that route. No target or partial correctness hints. Same muted pearl shape, large light pearl bigger, dark pearl same size as small. Show legend only for present types, blank empty/collected cells, green visited cells and moving story character; tap neighbors or use directions, Undo, Reset puzzle, Check answer. Harder boards require a meaningful sacrifice: every optimal route collects a dark pearl and some lower-scoring route collects more positive objects. Keep earned stars; version transient path state when rules change.
  *
  * Exact-budget paths (score-path with integer budget): The Hungry Pumpkin is the canonical UI (`variety-ui.js`, `styles/boards.css`). Explorer 3 columns × 3 rows, Adventurer 4×3, Expert 4×4, Legendary 4×4. Exactly 3/3/3/0 empty intermediate cells respectively; Start and Finish excluded, both zero. Other intermediate cells have positive integer costs. Empty cells cost zero and are walkable, with the same appearance as numbered cells. Only numbers inside cells, no unit captions. Always show running total and target. Visited cells use background highlight only, current cell retains its dot; no lines or checkmarks. Move right/down, Undo, Reset, explicit Check. Require exactly one exact-budget route by exhaustive enumeration; no automatic route deductions. Preserve earned credit. Non-budget score-path maximization remains unchanged.
  */
@@ -53,8 +53,8 @@ function pathOptimum(p){
 const magicRules={Explorer:[4,4,2,0],Adventurer:[4,5,3,0],Expert:[5,5,2,3],Legendary:[5,6,3,3]};
 const magicFallback={
  Explorer:[0,3,0,1,3,0,0,0,1,0,0,0,1,0,1,0],
- Adventurer:[0,1,1,0,1,1,3,0,1,0,0,3,0,0,3,0],
- Expert:[0,0,0,0,1,0,0,3,0,3,1,0,0,0,-1,1,-1,0,1,1,-1,0,0,0,0],
+ Adventurer:[0,1,1,3,1,1,0,0,1,0,0,3,0,0,3,0],
+ Expert:[0,-1,0,0,1,0,0,3,0,3,1,0,0,0,-1,1,-1,0,1,1,0,0,0,0,0],
  Legendary:[0,0,0,0,3,0,0,1,0,3,0,-1,1,3,1,-1,1,0,0,-1,0,1,1,0,0]
 };
 const pearlKind=v=>v===1?'pearl-small':v===3?'pearl-large':v===-1?'pearl-dark':'grass';
@@ -68,25 +68,25 @@ function magicPathStats(p){
  }
  visit(0,0,0,0);
  const best=Math.max(...outcomes.map(q=>q.score)),minimum=Math.min(...outcomes.map(q=>q.score)),optimal=outcomes.filter(q=>q.score===best);
- return{best,minimum,forcedDark:optimal.every(q=>q.dark>0),tradeoff:outcomes.some(q=>q.score<best&&q.positive>Math.max(...optimal.map(x=>x.positive)))};
+ return{best,minimum,optimalCount:optimal.length,forcedDark:optimal.every(q=>q.dark>0),tradeoff:outcomes.some(q=>q.score<best&&q.positive>Math.max(...optimal.map(x=>x.positive)))};
 }
 function validateMagicPathDifficulty(p,rating){
  if(p.collectionTheme!=='pearls')return true;
  const rule=magicRules[String(rating).split(' ')[0]];
  if(!rule||p.type!=='score-path'||p.budget!==undefined||p.width!==rule[0]||p.height!==rule[0]||!Array.isArray(p.grid)||p.grid.length!==p.width*p.height||!p.grid.every(c=>c&&[0,1,3,-1].includes(c.value)&&c.kind===pearlKind(c.value))||p.grid[0].value!==0||p.grid.at(-1).value!==0||[1,3,-1].some((v,i)=>p.grid.filter(c=>c.value===v).length!==rule[i+1]))throw Error('Invalid magic collection path difficulty');
  const stats=magicPathStats(p);
- if(stats.best<4||stats.best-stats.minimum<3||rule[3]&&(!stats.forcedDark||!stats.tradeoff))throw Error('Magic collection path lacks meaningful route choices');
+ if(stats.optimalCount!==1||stats.best<4||stats.best-stats.minimum<3||rule[3]&&(!stats.forcedDark||!stats.tradeoff))throw Error('Magic collection path lacks meaningful route choices');
  return true;
 }
 function makeMagicPath(seed,rating){
  const tier=String(rating).split(' ')[0],rule=magicRules[tier];
  if(!rule)throw Error('Unknown magic collection tier');
- const [width,small,large,dark]=rule,rng=random(String(seed)+'|magic-pearls-v1');
+ const [width,small,large,dark]=rule,rng=random(String(seed)+'|magic-pearls-v2');
  const build=values=>({type:'score-path',collectionTheme:'pearls',width,height:width,grid:values.map(value=>({kind:pearlKind(value),value})),prompt:'Move right or down. Reach the treasure chest with the most magic.',activityHints:['Compare routes before moving. A large pearl is worth three small pearls.',...(dark?['Sometimes losing one magic lets you collect more magic later.']:[])]});
  const values=[...Array(small).fill(1),...Array(large).fill(3),...Array(dark).fill(-1),...Array(width*width-2-small-large-dark).fill(0)];
  for(let attempt=0;attempt<256;attempt++){
   const p=build([0,...shuffle(values,rng),0]),stats=magicPathStats(p);
-  if(stats.best>=4&&stats.best-stats.minimum>=3&&(!dark||stats.forcedDark&&stats.tradeoff))return p;
+  if(stats.optimalCount===1&&stats.best>=4&&stats.best-stats.minimum>=3&&(!dark||stats.forcedDark&&stats.tradeoff))return p;
  }
  const p=build(magicFallback[tier]);validateMagicPathDifficulty(p,tier);return p;
 }

@@ -146,7 +146,6 @@ const adventure={
     },
     "after": "The chest opens, revealing the island trail and a mysterious card:\n\n“The door home remembers the captain’s books.”",
     "generator": {
-     "randomNumberCode": "shell",
      "fixed": true
     }
    },

@@ -127,8 +127,8 @@ test('Adventure 15 chapters verify waypoint navigation, lever balance, reverse c
 
  const fest=runtime(15,'festival');
  assert.equal(fest.requireCheck,true);
- assert.deepEqual(fest.initial,[false,true,false,true]);
- assert.deepEqual(fest.switches.map(s=>s.affects),[[0,1],[1,2],[3]]);
+ assert.deepEqual(fest.initial,[false,true,false]);
+ assert.deepEqual(fest.switches.map(s=>s.affects),[[0,1],[1,2]]);
  const hits=[];
  for(let m=0;m<2**fest.switches.length;m++){
   let l=[...fest.initial];

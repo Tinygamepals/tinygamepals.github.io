@@ -90,7 +90,11 @@ class ExpandedRedesignUI(unittest.TestCase):
         expect(card).to_be_disabled()
         expect(card).to_have_attribute('aria-pressed', 'false')
         expect(rotate).to_be_disabled()
-        self.assertLess(float(card.evaluate('e=>getComputedStyle(e).opacity')), 1)
+        # Disabled pieces retain a white card; dim only its contents, not the surface.
+        self.assertEqual(card.evaluate('e=>getComputedStyle(e).backgroundColor'), 'rgb(255, 255, 255)')
+        self.assertEqual(float(card.evaluate('e=>getComputedStyle(e).opacity')), 1)
+        for child in card.locator(':scope > *').all():
+            self.assertLess(float(child.evaluate('e=>getComputedStyle(e).opacity')), 1)
         erase.tap()
         p.locator('[data-fit-cell="0"]').tap()
         expect(card).to_be_enabled()

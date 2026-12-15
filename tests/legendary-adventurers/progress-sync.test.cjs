@@ -35,7 +35,7 @@ test('unresolved progress has a specific diagnostic reason and no progress recor
 
 test('catalog revision 1-to-2 upgrade preserves offline completions in unchanged adventures and resets only the five redesigned adventures',async()=>{
  const Ccat=require('../../games/legendary-adventurers/adventure-catalog'),ProdConfig=require('../../games/legendary-adventurers/cloud-progress-config');
- assert.equal(ProdConfig.catalogRevision,3);
+ assert.equal(ProdConfig.catalogRevision,4);
  const realCatalog=Ccat.visibleCampaigns,realCs=R.catalog(realCatalog),redesigned=new Set([10,15,31,34,40]);
  assert.equal(realCatalog.length,30);
  const v1Cs=Object.fromEntries(Object.entries(realCs).map(([id,c])=>[id,{version:redesigned.has(Number(id))?1:c.version,scenes:c.scenes}]));

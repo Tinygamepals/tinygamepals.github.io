@@ -1,6 +1,6 @@
 /* Shared styles, loaded in cascade order. */
 @import url("styles/base.css?v=127");
-@import url("styles/controls.css?v=127");
+@import url("styles/controls.css?v=creator-3");
 @import url("styles/catalog.css?v=127");
 @import url("styles/gameplay.css?v=132");
 @import url("styles/boards.css?v=fit-tools-disabled");
@@ -8,4 +8,4 @@
 @import url("styles/mechanical.css?v=132");
 @import url("styles/inspection.css?v=127");
 @import url("styles/profiles.css?v=134");
-@import url("styles/creator.css?v=2");
+@import url("styles/creator.css?v=3");

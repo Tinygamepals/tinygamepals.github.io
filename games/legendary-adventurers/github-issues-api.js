@@ -32,9 +32,26 @@ function validateConfig(config){
  }
 }
 
+function classifyStatus(status,headers,data,isWrite){
+ if(status===401)return new CreatorAPIError('auth',{httpStatus:status});
+ if(status===403){
+  const rateLimited=headers?.get?.('x-ratelimit-remaining')==='0'||headers?.get?.('retry-after');
+  return new CreatorAPIError(rateLimited?'rate_limit':'permission',{httpStatus:status});
+ }
+ if(status===404||status===410)return new CreatorAPIError('not_configured',{httpStatus:status});
+ if(status===422){
+  const labelError=Array.isArray(data?.errors)&&data.errors.some(e=>e?.field==='label'||e?.field==='labels'||/label/i.test(String(e?.resource||'')));
+  return new CreatorAPIError(labelError?'missing_label':'validation',{httpStatus:status});
+ }
+ if(status===429)return new CreatorAPIError('rate_limit',{httpStatus:status});
+ const code=status>=500?(isWrite?'ambiguous':'server'):(isWrite?'ambiguous':'invalid');
+ return new CreatorAPIError(code,{httpStatus:status,ambiguous:isWrite});
+}
+
 function create(config,{fetch:request=root.fetch,token,timeout=15000,label=Creator.ISSUE_LABEL,maxPages=20}={}){
  validateConfig(config);
  const base='https://api.github.com/repos/Tinygamepals/game-progress';
+ const hasLabel=labels=>Array.isArray(labels)&&labels.some(entry=>(typeof entry==='string'?entry:entry?.name)===label);
 
  async function sendRequest(method,suffix,{body=null,signal=null,isWrite=false}={}){
   const secret=typeof token==='function'?token():null;
@@ -46,41 +63,17 @@ function create(config,{fetch:request=root.fetch,token,timeout=15000,label=Creat
   signal?.addEventListener('abort',onAbort,{once:true});
   const timer=setTimeout(()=>{timedOut=true;controller.abort();},timeout);
   try{
-   const headers={
-    Authorization:'Bearer '+secret,
-    Accept:'application/vnd.github+json',
-    'X-GitHub-Api-Version':'2022-11-28',
-   };
+   const headers={Authorization:'Bearer '+secret,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
    const options={method,headers,redirect:'error',credentials:'omit',cache:'no-store',signal:controller.signal};
    if(body!==null){headers['Content-Type']='application/json';options.body=JSON.stringify(body);}
    const response=await request(base+suffix,options);
    httpStatus=Number.isInteger(response?.status)?response.status:null;
    if(response?.redirected)throw new CreatorAPIError('invalid',{httpStatus});
-   if(!response?.ok){
-    let data={};
-    try{data=await response.json();}catch(_){}
-    const status=response.status;
-    if(status===401)throw new CreatorAPIError('auth',{httpStatus});
-    if(status===403){
-     const remaining=response.headers?.get?.('x-ratelimit-remaining');
-     const retry=response.headers?.get?.('retry-after');
-     throw new CreatorAPIError(remaining==='0'||retry?'rate_limit':'permission',{httpStatus});
-    }
-    if(status===404||status===410)throw new CreatorAPIError('not_configured',{httpStatus});
-    if(status===422){
-     const labelError=Array.isArray(data?.errors)&&data.errors.some(e=>e?.field==='label'||e?.field==='labels'||/label/i.test(String(e?.resource||'')));
-     throw new CreatorAPIError(labelError?'missing_label':'validation',{httpStatus});
-    }
-    if(status===429)throw new CreatorAPIError('rate_limit',{httpStatus});
-    if(status>=500)throw new CreatorAPIError(isWrite?'ambiguous':'server',{httpStatus,ambiguous:isWrite});
-    throw new CreatorAPIError(isWrite?'ambiguous':'invalid',{httpStatus,ambiguous:isWrite});
-   }
-   let data;
-   try{data=await response.json();}catch(_){
-    throw new CreatorAPIError(isWrite?'ambiguous':'invalid',{httpStatus,ambiguous:isWrite});
-   }
-   const linkHeader=response.headers?.get?.('link')||'';
-   return{status:httpStatus,data,linkHeader};
+   let data=null;
+   try{data=await response.json();}catch(_){}
+   if(!response?.ok)throw classifyStatus(response.status,response.headers,data||{},isWrite);
+   if(data===null)throw new CreatorAPIError(isWrite?'ambiguous':'invalid',{httpStatus,ambiguous:isWrite});
+   return{status:httpStatus,data,linkHeader:response.headers?.get?.('link')||''};
   }catch(err){
    if(err instanceof CreatorAPIError)throw err;
    if(callerAborted)throw new CreatorAPIError('aborted',{httpStatus});
@@ -109,8 +102,7 @@ function create(config,{fetch:request=root.fetch,token,timeout=15000,label=Creat
     if(!item||item.pull_request)continue;
     if(Creator.bodyMatchesSubmissionRef(item.body,submissionRef)){
      const issueNumber=Number.isInteger(item.number)&&item.number>0?item.number:null;
-     const hasRequiredLabel=Array.isArray(item.labels)&&item.labels.some(entry=>(typeof entry==='string'?entry:entry?.name)===label);
-     return{found:true,complete:true,issueNumber,state:item.state||'open',hasRequiredLabel};
+     return{found:true,complete:true,issueNumber,state:item.state||'open',hasRequiredLabel:hasLabel(item.labels)};
     }
    }
    const hasNext=/rel=["']?next["']?/i.test(linkHeader)||(!linkHeader&&data.length===100);
@@ -132,8 +124,7 @@ function create(config,{fetch:request=root.fetch,token,timeout=15000,label=Creat
   if(status!==201||!Number.isInteger(data?.number)||data.number<=0){
    throw new CreatorAPIError('ambiguous',{httpStatus:status,ambiguous:true});
   }
-  const hasRequiredLabel=Array.isArray(data.labels)&&data.labels.some(entry=>(typeof entry==='string'?entry:entry?.name)===label);
-  return{confirmed:true,issueNumber:data.number,hasRequiredLabel};
+  return{confirmed:true,issueNumber:data.number,hasRequiredLabel:hasLabel(data.labels)};
  }
 
  return{verifyRepository,findIssueByReference,createIssue};

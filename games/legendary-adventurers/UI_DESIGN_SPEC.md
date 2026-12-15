@@ -96,3 +96,13 @@ Developer preview: open `reference/ui-preview.html` locally (excluded from produ
 
 ## Adventure list worlds
 The adventure chooser alone groups the unchanged adventure cards into four always-expanded illustrated pastel sections in this order: Wonder Island (5), Whimsy World (9), Starwave Islands (7), Moonshadow Kingdom (9). World membership and card order are explicitly curated in `catalog-worlds.js` for story appeal, an approachable introduction and mixed difficulty; never dynamically sort by difficulty, length or score. Wonder Island retains its first five adventures; Whimsy opens with The Day It Rained Maple Syrup followed by Oops! Too Much Snow!, and Moonshadow includes The Town Where Time Went Crazy after The Ghost Who Crashed the Party. Keep the existing responsive card grid, card appearance and earned-credit indicators unchanged. The completion screen’s Next Adventure follows this same flattened world/card order, skipping completed adventures, crossing world boundaries and wrapping to earlier unfinished adventures; hide Next when none remain. Both the chooser and completion navigation use `CatalogWorlds.group` as their ordering source. Do not reorder the underlying gameplay catalog, require world selection, lock adventures, or change progress. World membership and artwork live in `catalog-worlds.js`. Show a brief invitation to explore above the worlds, and a current-profile completed/total adventure count in each world banner (not a global completion summary).
+
+
+### Transparent overlay
+
+Canonical UI template: **The Broken Cancellation Stamp** (Oops! Too Much Snow!). Use the shared `image-ui.js` renderer and `styles/activities.css` for every overlay challenge; do not create challenge-specific UI forks.
+
+- Exactly two square transparent sheets, side by side at all supported viewport sizes. The combined picture has the same dimensions and artwork scale as each source (compact, up to 116px).
+- Each sheet has its own Rotate (90°) and Place/Remove buttons. No selection step. A placed sheet stays adjustable; rotation immediately updates the combined picture. Keep controls in stable positions and retain the placed-state border.
+- Short instructions: rotate and combine the two sheets to reveal the hidden code. Use numeric input for Explorer (2 digits) and Adventurer (1 digit); text input for Expert (2 uppercase letters) and Legendary (1 uppercase letter). Undo and Reset before Check answer.
+- Both sheets and the correct composite and code are required to solve. Preserve entered code across refresh, and earned credit across compatible content updates. Enforce tier rules for base, Challenge and authored variants via `image-activities.js` and catalog validation.

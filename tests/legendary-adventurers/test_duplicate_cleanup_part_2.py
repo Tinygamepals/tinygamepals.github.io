@@ -124,16 +124,20 @@ class DuplicateCleanupPart2UI(unittest.TestCase):
         p.get_by_role('button', name='Check answer', exact=True).tap()
         expect(p.locator('#next')).to_be_visible()
 
-        # 15:lock level SVG lever with equal-spaced ticks
+        # 15:lock conceptual lever starts with the chest side lower.
         self.open_scene(15, 'lock')
-        expect(p.locator('.lever-svg')).to_have_count(1)
-        beam_box = p.locator('.lever-svg rect').first.bounding_box()
-        self.assertLess(beam_box['height'], 14)  # flat beam, zero tilt
+        art = p.locator('.lever-reasoning-art')
+        expect(art).to_have_count(1)
+        expect(art).to_have_attribute('data-lever-outcome', 'left')
+        expect(p.locator('[data-lever-choice]')).to_have_count(4)
         self.assert_no_overflow()
-        p.locator('[data-choice-value="2 units"]').tap()
+        p.locator('[data-lever-choice="Put the duck on a skateboard so it rolls closer to the pivot."]').tap()
+        p.get_by_role('button', name='Check answer', exact=True).tap()
         expect(p.locator('#next')).not_to_be_visible()
-        p.locator('[data-choice-value="3 units"]').tap()
+        p.locator('[data-lever-choice="Let the duck climb farther from the pivot."]').tap()
+        p.get_by_role('button', name='Check answer', exact=True).tap()
         expect(p.locator('#next')).to_be_visible()
+        expect(art).to_have_attribute('data-lever-outcome', 'level')
 
     def test_stone_bridge_budget_path_rainbow_transform_and_parade_charades(self):
         p = self.page

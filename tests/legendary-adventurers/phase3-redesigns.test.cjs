@@ -169,9 +169,9 @@ test('Adventure 31 chapters verify frost fold, HAT relative coordinates, two-leg
  assert.deepEqual(B.foldCells(room('frost-fold')),[4,7]);
 
  const map=room('frozen-postal-map');
- assert.deepEqual(B.decodeTaps(map),[5,9,10]);
- assert(B.validate(map,{taps:[5,9,10]}));
- assert(!B.validate(map,{taps:[1,5,9]}));
+ assert.deepEqual(B.decodeTaps(map),[4,7,8]);
+ assert(B.validate(map,{taps:[4,7,8]}));
+ assert(!B.validate(map,{taps:[1,4,7]}));
 
  const express=runtime(31,'frost-fold-followup-2');
  assert.deepEqual(Plan.transferChoices(express),[['A','E']]);

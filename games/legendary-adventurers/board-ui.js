@@ -23,14 +23,24 @@ function list(box,texts){const ul=el('ul',undefined,'bonus-rules');for(const tex
 function summary(box,text){box.append(el('p',text,'bonus-live'));}
 // Label only the original Front and Right edges when visible; rotate labels with the model, never label a flat photo.
 function orientationLabels(art,front,right,angle,turn=0){const sides=[['Front','Right'],['Right',null],[null,null],[null,'Front']][((turn%4)+4)%4];for(const [name,[x,y],rotation] of [[sides[0],front,angle],[sides[1],right,-angle]].filter(([name])=>name))shape(art,'text',{x,y,transform:`rotate(${rotation} ${x} ${y})`,'text-anchor':'middle','font-size':18,'font-weight':700,fill:'#2d5960','data-orientation':name.toLowerCase()},name);}
-function cubes(box,heights,caption){const art=svg(360,250,caption+' Front is the near left edge; right is the near right edge.');const colors=['#a8d9cf','#6eb4ac','#e4f2e9'];for(let y=0;y<heights.length;y++)for(let x=0;x<heights[y].length;x++)for(let z=0;z<heights[y][x];z++){const cx=170+(x-y)*34,cy=112+(x+y)*19-z*22;shape(art,'path',{d:`M${cx} ${cy} l30 16 v22 l-30 -16z`,fill:colors[0],stroke:'#2e6065','stroke-width':1.5});shape(art,'path',{d:`M${cx+30} ${cy+16} l30 -16 v22 l-30 16z`,fill:colors[1],stroke:'#2e6065','stroke-width':1.5});shape(art,'path',{d:`M${cx} ${cy} l30 -16 30 16 -30 16z`,fill:colors[2],stroke:'#2e6065','stroke-width':1.5});}orientationLabels(art,[146,214],[240,214],28);box.append(art);}
-function supportModel(box,heights,damaged,turn,title,fixed=false){
- const marks=Array.isArray(damaged?.[0])?damaged:[damaged];
- const model=window.IsometricCubes.geometry(heights,damaged,turn),art=svg(360,320,title+'. Turn to inspect hidden cubes. Front and Right labels follow the original edges when visible. '+(marks.length>1?'A and B mark the adjustable stacks.':'The star marks the adjustable stack.'));art.classList.add('support-model');art.setAttribute('data-turn',String(model.turn));
+function cubes(box,heights,caption){
+ const art=svg(360,320,caption+' Front is the near left edge; right is the near right edge.');
+ art.setAttribute('viewBox','70 68 220 244');
+ const model=window.IsometricCubes.geometry(heights,null);
+ drawCubeFaces(art,model);
+ orientationLabels(art,[132,285],[228,285],28);
+ box.append(art);
+}
+function drawCubeFaces(art,model){
  const points=ps=>ps.map(point=>point.join(',')).join(' ');
  for(const floor of model.floors)shape(art,'polygon',{points:points(floor.points),fill:floor.marked?'#eee4fb':'#f2f5f3',stroke:floor.marked?'#6a459c':'#c3d5cf','stroke-width':floor.marked?2:1});
  const colors={right:'#6faea7',left:'#a4d1c8',top:'#d9eee7'},marked={right:'#7653a2',left:'#ad8bd0',top:'#e0cef4'};
  for(const face of model.faces)shape(art,'polygon',{points:points(face.points),fill:(face.marked?marked:colors)[face.side],stroke:face.marked?'#49306f':'#2d5960','stroke-width':1.6,'stroke-linejoin':'round','data-stack':face.source.join(','),'data-side':face.side});
+}
+function supportModel(box,heights,damaged,turn,title,fixed=false){
+ const marks=Array.isArray(damaged?.[0])?damaged:[damaged];
+ const model=window.IsometricCubes.geometry(heights,damaged,turn),art=svg(360,320,title+'. Turn to inspect hidden cubes. Front and Right labels follow the original edges when visible. '+(marks.length>1?'A and B mark the adjustable stacks.':'The star marks the adjustable stack.'));art.classList.add('support-model');art.setAttribute('data-turn',String(model.turn));
+ drawCubeFaces(art,model);
  const labels=model.markers.length>1?['A','B']:['★'];
  model.markers.forEach((m,i)=>{const [x,y]=m.flag,[ax,ay]=m.anchor;shape(art,'line',{x1:x,y1:y+12,x2:ax,y2:ay-3,stroke:'#67438f','stroke-width':1.5,'stroke-dasharray':'3 4',opacity:.7});const badge=shape(art,'circle',{cx:x,cy:y,r:15,fill:'#f4edfc',stroke:'#67438f','stroke-width':1.5});badge.classList.add('support-marker');shape(art,'text',{x,y:y+6,'text-anchor':'middle','font-size':labels[i]==='★'?21:16,'font-weight':'800',fill:'#58377d'},labels[i]);});
  orientationLabels(art,[132,288],[228,288],28,model.turn);
@@ -78,10 +88,11 @@ function renderWidget(p,s,box){checkButton.disabled=false;const d=p.data,m=p.mec
  if(m==='top_view'){
   const model=el('div',undefined,'block-photo-model');cubes(model,d.heights,copy.modelDescription||'Coral towers arranged on a three-by-three footprint; stack heights shown in the plan below.');box.append(model);
   const pair=el('div',undefined,'block-photo-grids'),plan=el('section'),answer=el('section');
-  plan.append(el('h3',copy.planHeading||'Tower plan · numbers show cube heights'));
+  plan.append(el('h3','Block heights'),el('p','Numbers show how many blocks are stacked.','block-photo-description'),el('p','Back','block-photo-direction'));
   const w=d.heights[0].length;board(plan,w,d.heights.length*w,i=>el('span',String(d.heights.flat()[i]),'bonus-reference-cell'),'Block heights');
+  plan.append(el('p','Front','block-photo-direction'));
   const photo=E.blockPhoto(d),dir=d.direction||'top';
-  answer.append(el('h3',copy.photoHeading||'Your photo from '+(dir==='top'?'above':'the '+dir)));
+  answer.append(el('h3','Your picture'),el('p','Tap the squares where you would see blocks.','block-photo-description'),el('p',dir.charAt(0).toUpperCase()+dir.slice(1)+' view','block-photo-direction'));
   board(answer,photo.width,photo.width*photo.height,i=>cell(s.selected.includes(i)?'■':'·',{kind:'toggle',index:i},i,`Photo column ${i%photo.width+1}, row ${Math.floor(i/photo.width)+1}${s.selected.includes(i)?', marked':', empty'}`,s.selected.includes(i)),'Photo answer');
   if(dir!=='top')answer.append(el('p','Bottom row = ground','map-note'));
   pair.append(plan,answer);box.append(pair);return;

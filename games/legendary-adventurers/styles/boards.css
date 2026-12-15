@@ -1208,8 +1208,8 @@
 /* Shared tile-fitting edit row and fully used palette cards. Keep card geometry stable. */
 .consistent-fit .fit-edit-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:stretch}
 .adventure-screen .consistent-fit .fit-edit-tools button{width:100%;min-width:0;margin:0}
-.adventure-screen .consistent-fit .fit-tool--used:disabled{background:#f1f4f3;border-color:#dce5e1;color:#82948e;opacity:.55;cursor:default}
-.adventure-screen .consistent-fit .fit-tool--used:disabled .reasoning-picture{filter:grayscale(.8)}
+.adventure-screen .consistent-fit .fit-tool--used:disabled{background:#fff;border-color:var(--line);color:var(--ink);opacity:1;filter:none;box-shadow:none;cursor:default}
+.adventure-screen .consistent-fit .fit-tool--used:disabled > *{opacity:.42}
 
 /* Secret cipher: one warm board, standard challenge typography outside it. */
 .cipher-clue-board{background:#f3ead8;border:1px solid #d5c29c;border-radius:10px;padding:14px 12px;color:#694e30;width:100%;max-width:480px;margin-inline:auto;box-sizing:border-box}

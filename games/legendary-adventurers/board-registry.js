@@ -49,7 +49,7 @@
  * Tap a symbol then a pane; tap same symbol again to erase, Undo/Reset and explicit Check. Preserve earned credit and IDs.
  *
  * Partition
- * Partition uses The Window That Went Bananas — The Great Garden Mix-Up as the canonical template (`board-ui.js`): one shape reference, visible markers, colored section tools, tap-to-paint/erase, Undo/Reset and explicit Check. Section count and shape size are data-driven; see the tier contract below. Disable a section's stable white palette button once its required square count is reached, independently of shape correctness. Prevent overpainting; tap a completed section's painted cell to erase it and re-enable the tool. Undo and Reset also restore capacity.
+ * Partition shares The Gardening Machine's illustrated grid-piece editor (`VarietyUI.renderFitGrid`), with matching shape cards, counters, Rotate/Erase, visible markers, Undo/Reset and explicit Check. Rotation and reflection are allowed in validation; every section must contain one marker. A full card stays white and dimmed, disabled by square count alone. Erasing, Undo and Reset restore capacity. See the tier contract below; do not change geometry or marker rules.
  */
 (function(root){
 'use strict';

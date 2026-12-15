@@ -608,11 +608,17 @@
   padding: 0;
 }
 /* Canonical compact 3D block family; do not resize unrelated reasoning boards. */
-.block-photo-model .bonus-art {
+.block-photo-model {
   width: 100%;
-  max-width: 260px;
+  max-width: 400px;
+  margin: 0 auto;
+}
+.block-photo-model .support-model {
+  width: 100%;
   height: auto;
-  margin: 4px auto 8px;
+  max-height: none;
+  display: block;
+  margin: 0 auto;
 }
 .block-photo-grids {
   display: flex;

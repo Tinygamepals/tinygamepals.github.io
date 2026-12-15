@@ -76,7 +76,31 @@ function renderChoiceCards(p,box){
  }
  box.append(grid);
 }
+function renderLampPanel(p,box){
+ const selected=(local().toggled||[]).filter(id=>p.toggleOptions.some(o=>o.id===id)),solved=api.isSolved();
+ const panel=node('div',undefined,'control-lamp-panel'),lamps=node('div',undefined,'control-lamp-row'),switches=node('div',undefined,'control-switch-row');
+ lamps.setAttribute('role','group');lamps.setAttribute('aria-label','Current warning lamps');
+ for(const rule of p.lampRules){
+  const on=rule.switches.some(id=>selected.includes(id)),item=node('div',undefined,'control-lamp-item'),lamp=node('span',undefined,'control-lamp '+rule.color+(on?' is-on':''));
+  lamp.setAttribute('aria-hidden','true');item.dataset.lamp=rule.color;item.dataset.on=String(on);item.append(lamp,node('strong',rule.label),node('span',on?'ON':'OFF','control-lamp-state'));lamps.append(item);
+ }
+ switches.setAttribute('role','group');switches.setAttribute('aria-label',p.toggleGroupLabel);
+ for(const opt of p.toggleOptions){
+  const on=selected.includes(opt.id),b=button('',()=>{if(solved)return;setLocal('toggled',on?selected.filter(id=>id!==opt.id):[...selected,opt.id]);renderPlay();},'secondary control-switch');
+  b.dataset.switchToggle=opt.id;b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',opt.label+': '+(on?'on':'off'));b.disabled=solved;
+  const track=node('span',undefined,'control-switch-track');track.setAttribute('aria-hidden','true');b.append(node('strong',opt.label),track,node('span',on?'ON':'OFF','control-lamp-state'));switches.append(b);
+ }
+ panel.append(lamps,switches);box.append(panel);
+ const rules=node('div',undefined,'control-lamp-rules');rules.append(node('strong','How the lamps work'));
+ for(const rule of p.lampRules){
+  const row=node('div',undefined,'control-lamp-rule'),dot=node('span',undefined,'control-lamp '+rule.color+' is-on');
+  dot.setAttribute('aria-hidden','true');const names=rule.switches.join(' or '),text='Lights up when switch '+names+' is on'+(rule.switches.length>1?', or both.':'.');
+  row.append(dot,node('span',text));row.setAttribute('aria-label',rule.label+' lamp. '+text);rules.append(row);
+ }
+ const submit=button('Check answer',()=>check(selected),'primary'),reset=button('Reset puzzle',()=>{setLocal('toggled',[]);renderPlay();});submit.disabled=solved;reset.disabled=solved||!selected.length;box.append(rules,submit,reset);
+}
 function renderToggleLogic(p,box){
+ if(p.lampRules)return renderLampPanel(p,box);
  const valid=p.toggleOptions.map(o=>o.id||o),selected=Array.isArray(local().toggled)?local().toggled.filter((x,i,a)=>valid.includes(x)&&a.indexOf(x)===i):[];
  const group=node('div',undefined,'switch-toggle-group');group.setAttribute('role','group');group.setAttribute('aria-label',p.toggleGroupLabel||(p.bellCount?'Piano keys':'Switch settings'));if(p.bellCount)group.classList.add('bell-keys');
  for(const opt of p.toggleOptions){

@@ -1249,3 +1249,7 @@
 .control-lamp-rules{display:grid;gap:9px;margin:12px 0}
 .control-lamp-rule{display:flex;align-items:center;gap:10px}
 .control-lamp-rule .control-lamp{width:20px;flex:none;border-width:0;box-shadow:none}
+
+/* Graph coloring: selection is an outline, not a replacement for the paint color. */
+.adventure-screen .bonus-palette button.graph-color-pill{background:var(--graph-paint);border:1px solid #55716d;border-radius:999px;min-height:44px;box-shadow:none}
+.adventure-screen .bonus-palette button.graph-color-pill[aria-pressed=true]{background:var(--graph-paint);border-color:#25433b;box-shadow:inset 0 0 0 2px #25433b,inset 0 0 0 4px #fff}

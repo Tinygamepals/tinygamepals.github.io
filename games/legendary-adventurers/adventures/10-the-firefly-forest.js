@@ -69,7 +69,7 @@ const adventure={
        4
       ]
      ],
-     "actor": "✨",
+     "actor": "🐝",
      "actorName": "Flick",
      "goalIcon": "🌼",
      "boardAria": "Slippery mushroom clearing",
@@ -90,11 +90,11 @@ const adventure={
    {
     "id": "path",
     "title": "The River Ferry",
-    "story": "Flick pilots the ferry. The fox keeps trying to chase the rabbit. The rabbit keeps trying to eat the carrots. ‘There is no time for an unplanned picnic!’ says Flick.",
+    "story": "Flick the firefly pilots the ferry. The fox keeps trying to chase the rabbit. The rabbit keeps trying to eat the carrots. ‘There is no time for an unplanned picnic!’ says Flick.",
     "puzzle": {
      "type": "crossing",
      "fixed": true,
-     "prompt": "Ferry everyone and the carrots across the river. Flick always operates the ferry and may cross alone.",
+     "prompt": "Help Flick ferry the fox, rabbit and carrots across the river. Flick drives the ferry and can cross alone.",
      "items": [
       {
        "id": "fox",
@@ -114,7 +114,7 @@ const adventure={
      ],
      "operator": {
       "label": "Flick",
-      "icon": "✨"
+      "icon": "🐝"
      },
      "vehicleIcon": "⛵",
      "maxPassengers": 1,

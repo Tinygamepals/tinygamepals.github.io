@@ -55,7 +55,7 @@ const adventure={
     },
     "hints": [
      "B is a column, and row 1 is at the top. Move from B1 without tapping B1 itself.",
-     "After tapping a square’s letter, keep your place on the chart before following the next arrow."
+     "Find the whole route first. Then tap the visited squares from last to first."
     ],
     "generator": {
      "fixed": true

@@ -105,22 +105,25 @@ class DuplicateCleanupPart2UI(unittest.TestCase):
         # 15:keeper 3-switch toggle deduction
         self.open_scene(15, 'keeper')
         expect(p.locator('[data-switch-toggle]')).to_have_count(3)
-        expect(p.locator('.visual-fact-card')).to_have_count(3)
-        before_lamps = p.locator('.visual-fact-cards').inner_text()
+        expect(p.locator('[data-lamp]')).to_have_count(3)
+        expect(p.locator('[data-lamp][data-on="false"]')).to_have_count(3)
         self.assert_no_overflow()
 
-        # Toggle A and C -> wrong; lamp clues stay immutable
+        # Toggle A and C -> wrong; all lamps light up
         p.locator('[data-switch-toggle="A"]').tap()
         p.locator('[data-switch-toggle="C"]').tap()
         expect(p.locator('[data-switch-toggle="A"]')).to_have_attribute('aria-pressed', 'true')
         expect(p.locator('[data-switch-toggle="C"]')).to_have_attribute('aria-pressed', 'true')
-        self.assertEqual(p.locator('.visual-fact-cards').inner_text(), before_lamps)
+        expect(p.locator('[data-lamp][data-on="true"]')).to_have_count(3)
         p.get_by_role('button', name='Check answer', exact=True).tap()
         expect(p.locator('#next')).not_to_be_visible()
 
         # Fix to A + B
         p.locator('[data-switch-toggle="C"]').tap()
         p.locator('[data-switch-toggle="B"]').tap()
+        expect(p.locator('[data-lamp="green"]')).to_have_attribute('data-on', 'true')
+        expect(p.locator('[data-lamp="yellow"]')).to_have_attribute('data-on', 'true')
+        expect(p.locator('[data-lamp="red"]')).to_have_attribute('data-on', 'false')
         p.get_by_role('button', name='Check answer', exact=True).tap()
         expect(p.locator('#next')).to_be_visible()
 

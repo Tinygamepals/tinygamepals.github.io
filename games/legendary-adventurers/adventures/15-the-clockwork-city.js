@@ -151,33 +151,15 @@ const adventure={
    {
     "id": "keeper",
     "title": "The Secret Control Room",
-    "story": "Cogsworth finds a note explaining the three warning lamps. ‘The lamps remember the old settings,’ he says. ‘We need to work out which switches were on.’",
+    "story": "‘That sneaky mouse!’ cries Cogsworth. ‘He's locked the control room and scrambled the switches!’ A note beside three warning lamps explains how to open the door. One wrong light, and the alarm will ring!",
     "puzzle": {
      "type": "logic",
      "fixed": true,
-     "prompt": "Which switches were on?",
-     "factClues": [
-      "The Green lamp is on exactly when A AND B are on.",
-      "The Amber lamp is on when B OR C (or both) is on.",
-      "The Red lamp is on exactly when C is on."
-     ],
-     "visualCardsAria": "Recorded lights: Green ON, Amber ON, Red OFF",
-     "visualCards": [
-      {
-       "icon": "🟢",
-       "label": "Green lamp",
-       "value": "ON"
-      },
-      {
-       "icon": "🟠",
-       "label": "Amber lamp",
-       "value": "ON"
-      },
-      {
-       "icon": "🔴",
-       "label": "Red lamp",
-       "value": "OFF"
-      }
+     "prompt": "Turn on the green and yellow lamps, but keep the red lamp off.",
+     "lampRules": [
+      {"label":"Green","color":"green","switches":["A","C"],"target":true},
+      {"label":"Yellow","color":"yellow","switches":["B","C"],"target":true},
+      {"label":"Red","color":"red","switches":["C"],"target":false}
      ],
      "toggleGroupLabel": "Control-room switches",
      "toggleOptions": [
@@ -200,12 +182,12 @@ const adventure={
      ],
      "activityHints": [
       "Start with the red light: it tells you about switch C.",
-      "Green requires two switches to be on together."
+      "With C off, use A for green and B for yellow."
      ]
     },
     "hints": [
      "Start with the red light: it tells you about switch C.",
-     "Green requires two switches to be on together."
+     "With C off, use A for green and B for yellow."
     ],
     "after": "The door slides open. Inside, six city machines are still stuck in reverse. Cogsworth uncovers four linked switches. ‘This is where everything went wrong!’",
     "generator": {

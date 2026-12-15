@@ -36,6 +36,15 @@ class ImageUI(unittest.TestCase):
             p.locator(f'[data-overlay-toggle="{pid}"]').tap()
         p.locator('#imageAnswer').fill(data['answer'])
         p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).to_be_visible()
+    def test_three_lenses_share_compact_scale(self):
+        p=self.page
+        self.open_scene(39,'crystal-reactor-followup-2')
+        for width,height in [(320,568),(390,844),(820,1180)]:
+            p.set_viewport_size({'width':width,'height':height})
+            mobile.settle_layout(p)
+            geom=p.evaluate("""()=>{const a=[...document.querySelectorAll('.overlay-piece .image-art')].map(e=>e.getBoundingClientRect()),f=document.querySelector('.assembly-art').getBoundingClientRect();return {sizes:[...a,f].map(r=>[r.width,r.height]),firstRow:Math.abs(a[0].y-a[1].y)<1,center:Math.abs(a[2].x+a[2].width/2-f.x-f.width/2)<1,overflow:document.documentElement.scrollWidth>innerWidth+1};}""")
+            self.assertTrue(geom['firstRow']);self.assertTrue(geom['center']);self.assertFalse(geom['overflow'])
+            self.assertTrue(all(abs(w-geom['sizes'][0][0])<1 and abs(h-w)<1 and w<=117 for w,h in geom['sizes']))
     def test_both_fragment_discoveries(self):
         p=self.page
         for ident,scene,order,answer in [(7,'pedestal',['D','B','F','E','A','C'],'A')]:

@@ -10,7 +10,7 @@
  * Canonical UI: My Homework Grew Wings! — The Land of Lost Papers. Shared image-ui.js, no artwork-specific interaction forks.
  * Difficulty: Explorer 2×2 / 4 pieces / 0 decoys / no rotation; Adventurer 2×2 / 4 / 0 / quarter turns; Expert 2×2 / 6 / 2 or 2×3 (or 3×2) / 6 / 0 / quarter turns; Legendary 2×3 (or 3×2) / 8 / 2 / quarter turns. Enforced by validateFragmentDifficulty for every authored base, Challenge and variant.
  * Placed sources stay visible, disabled, dimmed and unselected in stable slots; select placed fragments directly on the frame. Placement clears selection; remove or replace restores availability. Undo/reset/reload derive state from current placement. Artwork and answer validation may differ; transparent overlays retain adjustable-layer controls.
- * Transparent overlay canonical UI: The Broken Cancellation Stamp. Compact equal-size source and combined artwork, two columns on phones and tablets (additional sources wrap). Each source has direct Rotate and Place/Remove controls; placed layers stay adjustable and update the composite immediately. No selection prerequisite. Undo/Reset before Check answer; preserve raw code and earned credit.
+ * Transparent overlay canonical UI: The Broken Cancellation Stamp. Compact equal-size source and combined artwork, two columns on phones and tablets (an odd final source is centered). Each source has direct Rotate and Place/Remove controls; placed layers stay adjustable and update the composite immediately. No selection prerequisite. Undo/Reset before Check answer; preserve raw code and earned credit.
  * Image fragments and overlays use the same SVG coordinate scale as their frame.
  */
 (function(root){'use strict';

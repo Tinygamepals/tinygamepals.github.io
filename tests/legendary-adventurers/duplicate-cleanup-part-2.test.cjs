@@ -74,7 +74,7 @@ test('3.8 Clockwork City: switch panel 3-toggle logic, conceptual lever reasonin
  const keeper=runtime(15,'keeper');
  assert.equal(keeper.type,'logic');
  assert.equal(keeper.toggleOptions.length,3);
- assert.equal(keeper.visualCards.length,3);
+ assert.equal(keeper.lampRules.length,3);
  const ids=['A','B','C'];
  const passing=[];
  for(let m=0;m<8;m++){

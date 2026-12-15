@@ -85,7 +85,7 @@ function renderWidget(p,s,box){checkButton.disabled=false;const d=p.data,m=p.mec
   const w=d.heights[0].length;board(plan,w,d.heights.length*w,i=>el('span',String(d.heights.flat()[i]),'bonus-reference-cell'),'Block heights');
   plan.append(el('p','Front','block-photo-direction'));
   const photo=E.blockPhoto(d),dir=d.direction||'top';
-  answer.append(el('h3','Your picture'),el('p','Tap the squares where you would see blocks.','block-photo-description'),el('p',dir.charAt(0).toUpperCase()+dir.slice(1)+' view','block-photo-direction'));
+  answer.append(el('h3','Your picture'),el('p','Tap the squares that show blocks.','block-photo-description'),el('p',dir.charAt(0).toUpperCase()+dir.slice(1)+' view','block-photo-direction'));
   board(answer,photo.width,photo.width*photo.height,i=>cell(s.selected.includes(i)?'■':'·',{kind:'toggle',index:i},i,`Photo column ${i%photo.width+1}, row ${Math.floor(i/photo.width)+1}${s.selected.includes(i)?', marked':', empty'}`,s.selected.includes(i)),'Photo answer');
   if(dir!=='top')answer.append(el('p','Bottom row = ground','map-note'));
   pair.append(plan,answer);box.append(pair);return;

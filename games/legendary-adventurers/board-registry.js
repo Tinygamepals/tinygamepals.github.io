@@ -33,7 +33,7 @@
  * 3D block puzzles (top_view / voxel_reconstruction)
  * Explorer photographs from above; Adventurer photographs from front, left or right.
  * Canonical photo UI: Coral's Sky Camera, green cubes, numeric floor plan, tap photo squares.
- * Compact shared sizing: photo model max 220px; floor plan and answer grid each 140px (44px cells, 4px gaps), side by side when space permits, otherwise wrap without shrinking touch targets. Repair reference and editable models side by side, max 160px each, with narrow-screen fallback. No tablet enlargement; preserve projection geometry and labels.
+ * Photo puzzles reuse the repair model renderer, original 360×320 SVG viewport, label styles and Turn left/right controls; single model max 400px, without repair markers. The numeric plan and required photo stay fixed when the model rotates. Photo grids remain compact (140px each; 44px cells, 4px gaps). Expert and Legendary repair layout remains unchanged.
  * All tiers use a 3 × 3 footprint and at most four cubes per stack.
  * Every 3D model shows only the original Front and Right edge labels when visible; labels move or disappear as the model turns. Never label Back, Left or flat 2D photos.
  * Expert repairs exactly one purple ★ stack against a rotatable 3D reference and counts all cubes; canonical UI: pre-183 Coral Cubes.

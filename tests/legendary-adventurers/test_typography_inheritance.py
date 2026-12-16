@@ -16,7 +16,7 @@ class TypographyInheritance(unittest.TestCase):
 
     def test_prose_clues_hints_and_unclassified_text_inherit_without_selector_lists(self):
         p=self.page
-        for ident,scene,selector in [(12,'code','.reasoning-facts li'),(27,'carnival-parade-followup-1','.interaction-instruction'),(24,'temple-blocks','.support-instructions'),(38,'dragon-bedrooms','.interaction-instruction')]:
+        for ident,scene,selector in [(12,'code','.reasoning-facts li'),(27,'carnival-parade-followup-1','.interaction-instruction'),(38,'dragon-hiding-clues','.support-instructions'),(38,'dragon-bedrooms','.interaction-instruction')]:
             self.open_scene(ident,scene)
             for width,height in [(390,844),(820,1180)]:
                 p.set_viewport_size({'width':width,'height':height})
@@ -34,7 +34,7 @@ class TypographyInheritance(unittest.TestCase):
             self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
 
     def test_inspection_heading_consolidation_and_control_emphasis_remain_distinct(self):
-        p=self.page;self.open_scene(38,'dragon-hiding-clues')
+        p=self.page;self.open_scene(22,'delivery-clues')
         p.locator('[data-inspect]').first.click()
         body=self.typography('.adventure-challenge');heading=self.typography('.inspection-evidence h3')
         self.assertEqual(heading[:2]+heading[3:],body[:2]+body[3:]);self.assertEqual(heading[2],'700')

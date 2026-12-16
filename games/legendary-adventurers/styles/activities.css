@@ -239,6 +239,7 @@
     grid-template-columns: repeat(2,minmax(0,1fr));
   }
 }
+/* Descriptive copy inside a button restores body typography rather than inheriting its bold label. */
 .adventure-challenge .pose-card>span:not(.pose-emoji) {
   font: 400 calc(1 * var(--game-rem, 1rem))/1.65 var(--adventure-body-family);
 }

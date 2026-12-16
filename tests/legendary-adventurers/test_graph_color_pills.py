@@ -36,3 +36,33 @@ class GraphColorPills(unittest.TestCase):
         node.tap()
         expect(node.locator('text')).to_have_text('A')
         expect(node).to_have_attribute('aria-label','Lane A: sun. Paint with sun')
+
+    def test_moth_garden_and_homework_traffic_use_colored_pills_and_identity_only_nodes(self):
+        p=self.page
+        cases=[
+            (10,'bridge',['☀','☾','♧','★'],'moon','Flower A: moon. Paint with moon','sun','Flower A: sun. Paint with sun'),
+            (46,'homework-investigation',['●','▲','◆','★'],'gold','Lane A: gold. Paint with gold','red','Lane A: red. Paint with red'),
+        ]
+        for adv_id,scene_id,symbols,pick_first,label_first,pick_second,label_second in cases:
+            self.open_scene(adv_id,scene_id)
+            pills=p.locator('.graph-color-pill')
+            expect(pills).to_have_count(4)
+            for pill,symbol in zip(pills.all(),symbols):
+                expect(pill).to_have_text(symbol)
+            first_btn=p.locator(f'[data-action="tool-{pick_first}"]')
+            second_btn=p.locator(f'[data-action="tool-{pick_second}"]')
+            fill_color=first_btn.evaluate('e=>getComputedStyle(e).backgroundColor')
+            first_btn.tap()
+            expect(first_btn).to_have_attribute('aria-pressed','true')
+            self.assertEqual(first_btn.evaluate('e=>getComputedStyle(e).backgroundColor'),fill_color)
+            node=p.locator('[data-action="node-0"]')
+            node.tap()
+            expect(node).to_have_attribute('aria-label',label_first)
+            expect(node.locator('text')).to_have_count(1)
+            expect(node.locator('text')).to_have_text('A')
+            self.assertEqual(node.locator('circle').last.evaluate('e=>getComputedStyle(e).fill'),fill_color)
+            second_btn.tap()
+            node.tap()
+            expect(node.locator('text')).to_have_text('A')
+            expect(node).to_have_attribute('aria-label',label_second)
+

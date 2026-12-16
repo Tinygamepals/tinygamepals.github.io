@@ -52,7 +52,6 @@
   background: #e7f2ec;
   padding: 12px;
   border-radius: 12px;
-  line-height: 1.6;
 }
 .pose-cards {
   display: grid;
@@ -102,7 +101,6 @@
 }
 .memory-status {
   text-align: center;
-  font-weight: 750;
 }
 .number-memory-pad {
   display: grid;
@@ -120,7 +118,6 @@
   min-height: calc(3 * var(--game-rem, 1rem));
 }
 .date-format {
-  font-weight: 800;
   color: var(--green);
 }
 .date-cards {
@@ -153,9 +150,7 @@
   border: 1px solid var(--line);
   border-radius: 16px;
 }
-.pose-instruction {
-  line-height: 1.65;
-}
+
 .pose-clock {
   font-size: calc(1.8 * var(--game-rem, 1rem));
   font-weight: 900;
@@ -244,6 +239,7 @@
     grid-template-columns: repeat(2,minmax(0,1fr));
   }
 }
+/* Descriptive copy inside a button restores body typography rather than inheriting its bold label. */
 .adventure-challenge .pose-card>span:not(.pose-emoji) {
   font: 400 calc(1 * var(--game-rem, 1rem))/1.65 var(--adventure-body-family);
 }
@@ -946,7 +942,8 @@
 .page-order-text {
   flex: 1;
   min-width: 0;
-  font: 400 calc(1 * var(--game-rem, 1rem))/1.5 var(--adventure-body-family);
+  font-weight: 400;
+  line-height: 1.5;
   color: inherit;
 }
 .rainbow-bridge {
@@ -1267,7 +1264,6 @@
 }
 .performance-instruction {
   margin: 0;
-  font: 400 calc(1 * var(--game-rem, 1rem))/1.55 var(--adventure-body-family);
   color: var(--ink);
 }
 .performance-target {
@@ -1289,12 +1285,10 @@
 }
 .performance-detail {
   margin: 0;
-  font: 400 calc(.95 * var(--game-rem, 1rem))/1.45 var(--adventure-body-family);
   color: #325158;
 }
 .performance-note {
   margin: 0;
-  font: 400 calc(.9 * var(--game-rem, 1rem))/1.45 var(--adventure-body-family);
   color: #426068;
   background: #eef6f2;
   padding: 10px 12px;
@@ -1873,8 +1867,6 @@
   gap: 4px;
   justify-content: center;
 }
-
-
 
 /* Container space and palette capacity determine one shared artwork scale. */
 .note-assembly { container:note-fragments / inline-size; --fragment-columns:2;--fragment-overhead:36px;--fragment-unit:max(44px,calc((100cqi - var(--fragment-overhead))/var(--fragment-columns)));overflow-x:auto; }

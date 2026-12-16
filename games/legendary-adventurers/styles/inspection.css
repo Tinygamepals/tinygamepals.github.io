@@ -21,10 +21,13 @@
   border-radius: 12px;
   padding: 12px 12px 20px;
 }
-.inspection-evidence h3 {
+#puzzleControls .inspection-evidence h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font: inherit;
   font-weight: 700;
-  margin: 0 0 4px;
+  margin: 0 0 8px;
 }
 .inspection-evidence p {
   margin: 0;
@@ -65,7 +68,6 @@
 }
 .inspection-question {
   margin: 0;
-  font: 700 calc(1 * var(--game-rem, 1rem))/1.4 var(--adventure-body-family);
   color: var(--ink);
 }
 .inspection-reveal {
@@ -116,7 +118,7 @@
   line-height: 1;
 }
 .evidence-section h4 {
-  font: 700 calc(1 * var(--game-rem, 1rem))/1.65 var(--adventure-body-family);
+  font-weight: 700;
   margin: 8px 0 4px;
 }
 .evidence-section ul {
@@ -158,11 +160,7 @@
 .inspection-central .evidence-table {
   margin-top: 8px;
 }
-.inspection-evidence {
-  font-family: var(--adventure-body-family);
-  font-size: var(--adventure-body-size);
-  line-height: var(--adventure-body-leading);
-}
+
 .adventure-screen .adventure-challenge button.inspection-object {
   padding: 6px 4px 8px;
   min-height: 48px;
@@ -293,7 +291,7 @@
     grid-template-columns: repeat(4,minmax(0,1fr));
   }
 }
-.adventure-screen .adventure-challenge .inspection-answers :is(.inspection-question,label,.inspection-choice-card,.inspection-choices button,.inspection-card-head strong,.inspection-visual-label) {
+.adventure-screen .adventure-challenge .inspection-answers :is(label,.inspection-choice-card,.inspection-choices button,.inspection-card-head strong,.inspection-visual-label) {
   font-weight: 400;
 }
 .evidence-question {

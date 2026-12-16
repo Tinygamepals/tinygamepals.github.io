@@ -159,8 +159,6 @@
   background: #eff5ed;
   border: 1px solid var(--line);
   border-radius: 10px;
-  font-weight: 750;
-  font-size: calc(.95 * var(--game-rem, 1rem));
 }
 .bonus-mirror-reference,.bonus-mirror-answer {
   display: grid;
@@ -218,7 +216,6 @@
 }
 .liar-claim p {
   margin: 0;
-  line-height: 1.55;
 }
 .score-path-scroll {
   max-width: 100%;
@@ -285,10 +282,7 @@
   font-weight: 900;
   margin: calc(.6 * var(--game-rem, 1rem)) 0;
 }
-.path-legend {
-  font-size: calc(.88 * var(--game-rem, 1rem));
-  line-height: 1.7;
-}
+
 .path-directions {
   display: flex;
   gap: calc(.6 * var(--game-rem, 1rem));
@@ -418,8 +412,6 @@
   font-size: calc(1 * var(--game-rem, 1rem));
 }
 .escape-keys p {
-  font-size: calc(.9 * var(--game-rem, 1rem));
-  line-height: 1.7;
   margin: calc(.3 * var(--game-rem, 1rem)) 0;
 }
 .escape-shoe-card svg {
@@ -489,14 +481,7 @@
 .scale-box-right {
   background: #e3dbf9;
 }
-.scale-result,.scale-count {
-  font-weight: 750;
-  line-height: 1.6;
-}
-.scale-pans,.scale-history {
-  line-height: 1.7;
-  font-size: calc(.9 * var(--game-rem, 1rem));
-}
+
 .scale-history {
   padding-left: calc(1.2 * var(--game-rem, 1rem));
 }
@@ -597,7 +582,6 @@
   margin: calc(.7 * var(--game-rem, 1rem)) auto;
 }
 .wheel-turns {
-  line-height: 1.8;
   padding-left: calc(1.5 * var(--game-rem, 1rem));
 }
 .wheel-turns li {
@@ -660,7 +644,6 @@
   padding: 2px;
 }
 .block-photo-grids .map-note {
-  font-size: calc(.75 * var(--game-rem, 1rem));
   margin: 4px 0;
   text-align: center;
 }
@@ -985,7 +968,6 @@
   white-space: normal;
   word-break: normal;
   overflow-wrap: break-word;
-  line-height: var(--adventure-body-leading);
 }
 .clues.logic-clue-list .logic-clue-speaker {
   font: inherit;
@@ -1155,7 +1137,6 @@
   white-space: nowrap;
   overflow-wrap: normal;
 }
-
 
 .voxel-footprint,.voxel-projection,.voxel-height-board { display:grid;grid-template-columns:repeat(var(--cols),minmax(44px,1fr));gap:4px;max-width:250px; }
 .voxel-filled { background:#6faea7; }

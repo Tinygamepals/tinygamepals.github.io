@@ -15,7 +15,7 @@ Follow [repository UI design](../../docs/UI_DESIGN_SPEC.md) and [testing and rel
 - **Stable container geometry:** Interactive containers (such as crossing banks) must reserve capacity-based space independent of current game state so heights and downstream control Y positions never jump during moves, splits, undo, or reset.
 - **Read aloud:** Optional story-only narration reads the displayed `#storyText` from the beginning, never puzzle content, clues, instructions, hints or answers. See the lifecycle contract below.
 
-- **Instruction typography:** Interaction, placement and activity instruction paragraphs use the shared body font, size, weight and 1.65 line height, including below separators. Preserve existing margins and control typography.
+- **Inherited puzzle typography:** The existing `.adventure-challenge` rule owns the shared body family, size, weight and leading tokens. Ordinary instructions, prose, clues, evidence, hints and feedback inherit them automatically, including newly introduced text classes. Remove redundant local resets and class-by-class typography lists; override only an intentional semantic difference. Preserve margins, shared control/input styling, headings, emphasis, compact metadata and specialized puzzle symbols. Body text outside the panel retains its shared typography rule.
 
 ## Component contracts
 

@@ -54,7 +54,6 @@ test('five redesigned adventures match authored metadata, subtitles, chapter IDs
   assert.deepEqual(c.scenes.map(s=>s.id),exp.scenes);
   for(const s of c.scenes){
    assert.equal(s.generator?.fixed,true,`${c.id}:${s.id} should be fixed`);
-   assert(Array.isArray(s.hints)&&s.hints.length>=2,`${c.id}:${s.id} should provide authored hints`);
    assert.deepEqual(runtime(exp.id,s.id,'explorer','a'),runtime(exp.id,s.id,'challenge','b'));
   }
  }

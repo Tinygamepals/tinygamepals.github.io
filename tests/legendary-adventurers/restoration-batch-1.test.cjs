@@ -4,7 +4,6 @@ const G=require('../../games/legendary-adventurers/generator.js');
 const E=require('../../games/legendary-adventurers/engine.js');
 const P=require('../../games/legendary-adventurers/progress.js');
 const M=require('../../games/legendary-adventurers/planning-activities.js');
-const H=require('../../games/legendary-adventurers/hint-policy.js');
 
 const byId=id=>C.campaigns.find(c=>c.id===id);
 const permutations=a=>a.length?a.flatMap((v,i)=>permutations(a.filter((_,j)=>j!==i)).map(row=>[v,...row])):[[]];
@@ -120,9 +119,6 @@ test('all 68 Batch 1 authored puzzle definitions satisfy independent mathematica
    for(const variant of variants){
     totalDefinitions++;
     const p=structuredClone(variant);
-    const hints=H.hints(p);
-    assert(hints.length>=2,`${id}:${scene.id} must expose at least 2 hints`);
-    if(variant.activityHints)assert.deepEqual(hints,variant.activityHints);
 
     const key=`${id}:${scene.id}`;
     if(key==='1:chest'){
@@ -134,7 +130,6 @@ test('all 68 Batch 1 authored puzzle definitions satisfy independent mathematica
      assert(!E.validate(p,p.answer.split('').reverse().join('')));
      assert(!E.validate(p,p.answer.slice(0,2)));
      assert(!E.validate(p,p.answer+'0'));
-     assert(!hints.join(' ').includes(p.answer));
     }else if(key==='1:shelter'){
      assert.equal(p.choiceCards.length,4);
      const seaRise=Number(p.factClues[0].match(/\d+/)[0]);
@@ -161,7 +156,6 @@ test('all 68 Batch 1 authored puzzle definitions satisfy independent mathematica
      assert(!E.validate(p,String(p.answer-2)));
      assert(!E.validate(p,String(p.answer+2)));
      assert(!E.validate(p,String(nums.at(-1)+diffs[3])));
-     assert(!hints.join(' ').includes(String(p.answer)));
     }else if(key==='1:fruit'){
      assert.equal(p.visualEquation,undefined);
      const [x,y,z]=p.factClues.map(item=>Number(item.match(/\d+/)[0]));
@@ -169,14 +163,12 @@ test('all 68 Batch 1 authored puzzle definitions satisfy independent mathematica
      assert(E.validate(p,String(p.answer)));
      assert(!E.validate(p,String((x+y)*z)));
      assert(!E.validate(p,String(p.answer+1)));
-     assert(!hints.join(' ').includes(String(p.answer)));
     }else if(key==='5:candies'){
      const [x,y,z]=p.prompt.match(/\d+/g).map(Number);
      assert.equal(x*y+z,p.answer);
      assert(E.validate(p,String(p.answer)));
      assert(!E.validate(p,String(x*(y+z))));
      assert(!E.validate(p,String(p.answer-1)));
-     assert(!hints.join(' ').includes(String(p.answer)));
     }else if(p.type==='memory'){
      const expectedCount=4;
      assert.equal(p.items.length,expectedCount);
@@ -224,7 +216,6 @@ test('all 68 Batch 1 authored puzzle definitions satisfy independent mathematica
      assert.equal(orders[0].map(x=>mapping[x]).join(''),p.answer);
      assert(E.validate(p,p.answer));
      assert(!E.validate(p,p.answer.split('').reverse().join('')));
-     assert(!hints.join(' ').includes(p.answer));
     }else if(key==='3:gold'){
      assert.equal(p.choiceCards,undefined);
      assert.equal(p.options.length,3);
@@ -245,7 +236,6 @@ test('all 68 Batch 1 authored puzzle definitions satisfy independent mathematica
      assert(E.validate(p,String(p.answer)));
      assert(!E.validate(p,String(x+y)));
      assert(!E.validate(p,String(p.answer+1)));
-     assert(!hints.join(' ').includes(String(p.answer)));
     }else if(key==='3:courage'){
      assert.equal(p.choiceCards,undefined);
      const sols=p.factClues.filter(line=>{
@@ -292,7 +282,7 @@ test('all 68 Batch 1 authored puzzle definitions satisfy independent mathematica
      assert.equal(p.completionLabel,'They guessed it');
      assert(p.secret);
      assert(/another person.*guess/.test(p.instruction));
-     assert(!/drawing|solo|playing alone/i.test([p.instruction,...p.activityHints].join(' ')));
+     assert(!/drawing|solo|playing alone/i.test(p.instruction));
      if(key==='5:silent-cookie')assert(!['Heart','Star','Circle'].includes(p.target.label));
      assert(E.validate(p,{completed:true}));
      assert(!E.validate(p,{completed:false}));

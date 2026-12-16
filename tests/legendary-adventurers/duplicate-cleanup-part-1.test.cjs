@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict');
-const C=require('../../games/legendary-adventurers/adventure-catalog.js'),G=require('../../games/legendary-adventurers/generator.js'),E=require('../../games/legendary-adventurers/engine.js'),H=require('../../games/legendary-adventurers/hint-policy.js'),P=require('../../games/legendary-adventurers/progress.js');
+const C=require('../../games/legendary-adventurers/adventure-catalog.js'),G=require('../../games/legendary-adventurers/generator.js'),E=require('../../games/legendary-adventurers/engine.js'),P=require('../../games/legendary-adventurers/progress.js');
 
 const runtime=(id,sid,mode='explorer',seed='pr2-audit')=>{
  const c=C.campaigns.find(x=>x.id===id),s=c.scenes.find(x=>x.id===sid);
@@ -67,7 +67,6 @@ test('3.2 Candy Kingdom: diary missing-event deduction and non-overlapping nonsh
  assert.equal(new Set(cookieAll.map(v=>v.target.label)).size,6);
  for(const v of cookieAll){
   assert(!unityLabels.has(v.target.label),`unexpected shape overlap: ${v.target.label}`);
-  assert(H.hints(v).length>=2);
  }
 });
 

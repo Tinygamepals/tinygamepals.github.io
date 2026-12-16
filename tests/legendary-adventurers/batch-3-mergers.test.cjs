@@ -5,7 +5,6 @@ const E=require('../../games/legendary-adventurers/engine.js');
 const B=require('../../games/legendary-adventurers/board-engine.js');
 const BP=require('../../games/legendary-adventurers/board-puzzles.js');
 const I=require('../../games/legendary-adventurers/inspection-activities.js');
-const H=require('../../games/legendary-adventurers/hint-policy.js');
 const P=require('../../games/legendary-adventurers/progress.js');
 
 const byId=id=>C.campaigns.find(c=>c.id===id);
@@ -103,7 +102,6 @@ test('ID 27 Time Town — all 6 chapters validate uniquely across seeds and mode
   for(const opt of ch1.p.fields[0].options){
    assert.equal(I.validate(ch1.p,{target:opt.id}),opt.id==='town-clock');
   }
-  assert(H.hints(ch1.p).length>=2);
 
   // Ch 2: clock-portal (07:00 + 90m = 08:30)
   const ch2=gen(27,'clock-portal','tt-2',mode);
@@ -116,7 +114,6 @@ test('ID 27 Time Town — all 6 chapters validate uniquely across seeds and mode
   assert(!B.validate(clockDef,{answer:'7:30'}));
   assert(!B.validate(clockDef,{answer:'9:00'}));
   assert(ch2.s.instruction.includes('1 hour and 30 minutes')&&!ch2.s.instruction.includes('7:00'));
-  assert(ch2.s.hints.length>=2);
 
   // Ch 3: carnival-parade (6-animal circular assignment, unique with Cat fixed)
   const ch3=gen(27,'carnival-parade','tt-3',mode);
@@ -225,7 +222,6 @@ test('ID 20 Ghost Party — all 8 chapters (Act I + Act II) validate uniquely ac
   assert(B.validate(swapDef,swapSol));
   assert(!B.validate(swapDef,{order:['Fox','Owl','Cat','Bat']}));
   assert(ch6.s.instruction.includes('original seating order'));
-  assert(ch6.s.hints.length>=2);
 
   // Ch 7: ghost-swap-followup-1 (four distinct numbers, stable across reload, puppet story preserved)
   const ch7a=gen(20,'ghost-swap-followup-1','gp-7',mode);

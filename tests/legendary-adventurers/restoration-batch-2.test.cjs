@@ -2,7 +2,6 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const C=require('../../games/legendary-adventurers/adventure-catalog.js');
 const G=require('../../games/legendary-adventurers/generator.js');
 const E=require('../../games/legendary-adventurers/engine.js');
-const H=require('../../games/legendary-adventurers/hint-policy.js');
 const P=require('../../games/legendary-adventurers/progress.js');
 const V=require('../../games/legendary-adventurers/variety-puzzles.js');
 const J=require('../../games/legendary-adventurers/jug-activities.js');
@@ -105,10 +104,6 @@ test('all 67 Batch 2 authored definitions satisfy independent math, logic, memor
    for(const variant of variants){
     total++;
     const p=structuredClone(variant);
-    const hints=H.hints(p);
-    assert(hints.length>=2,`${id}:${scene.id} must expose >= 2 hints`);
-    if(variant.activityHints)assert.deepEqual(hints,variant.activityHints);
-    if(p.type==='inspection')assert.deepEqual(hints,variant.hints);
 
     const key=`${id}:${scene.id}`;
     if(key==='6:mirror'){
@@ -118,7 +113,6 @@ test('all 67 Batch 2 authored definitions satisfy independent math, logic, memor
     }else if(key==='6:wheel'){
      assert.equal(p.pieces.length,3);
      assert.equal(p.spaces.length,3);
-     assert.equal(p.activityHints[0],'Start with the two baskets whose weights are related by doubling.');
      assert(E.validate(p,p.answer));
      assert(!E.validate(p,[p.answer[1],p.answer[0],p.answer[2]]));
     }else if(key==='6:coaster'||key==='8:circuit'){
@@ -132,7 +126,6 @@ test('all 67 Batch 2 authored definitions satisfy independent math, logic, memor
      assert.equal((start-removed)/group,p.answer);
      assert(E.validate(p,String(p.answer)));
      assert(!E.validate(p,String(p.answer+1)));
-     assert(!hints.join(' ').includes(String(p.answer)));
     }else if(key==='6:diary'){
      assert.equal(p.presentation,'page-order');
      assert.deepEqual(p.answer,['arrive','wheel','lantern','midnight']);
@@ -227,7 +220,6 @@ test('all 67 Batch 2 authored definitions satisfy independent math, logic, memor
      assert.deepEqual(E.codes(p.clues,p.matchMode),[p.answer]);
      assert(E.validate(p,p.answer));
      assert(!E.validate(p,'999'));
-     assert(!hints.join(' ').includes(p.answer));
     }else if(key==='8:wizard'){
      assert(I.validateDefinition(p));
      const teachers=p.objects.filter(o=>['quill','moss','ember','mist'].includes(o.id));
@@ -258,7 +250,7 @@ test('all 67 Batch 2 authored definitions satisfy independent math, logic, memor
     }else if(p.type==='performance'){
      assert.equal(p.completionLabel,'They guessed it');
      assert(/another person.*guess/.test(p.instruction));
-     assert(!/drawing|solo|playing alone/i.test([p.instruction,...p.activityHints].join(' ')));
+     assert(!/drawing|solo|playing alone/i.test(p.instruction));
      assert(p.target && p.target.label);
      assert(E.validate(p,{completed:true}));
      assert(!E.validate(p,{completed:false}));

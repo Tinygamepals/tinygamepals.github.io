@@ -643,7 +643,9 @@
   height: 44px;
   padding: 2px;
 }
+/* Miniature view captions are diagram metadata, not instructional prose. */
 .block-photo-grids .map-note {
+  font-size: calc(.75 * var(--game-rem, 1rem));
   margin: 4px 0;
   text-align: center;
 }

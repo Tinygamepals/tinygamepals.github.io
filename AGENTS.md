@@ -14,3 +14,11 @@ Every new playable game must include a local AGENTS.md linking back here. Keep o
 
 ## Game shelf
 Every playable game must follow [the game shelf metadata and UI contract](docs/game-shelf.md). Update local metadata and regenerate the catalog when changing listings.
+
+## Owner review and delivery workflow
+
+- Preview user-facing changes before implementation and wait for approval, unless the owner explicitly requests immediate implementation.
+- Never present previews in horizontal columns or side-by-side layouts. Stack all design options vertically.
+- For changes to an existing experience, first list the user-facing changes, then show each change separately with Before above After in a vertical stream.
+- After approval, implement directly. Run only necessary targeted tests; avoid excessive testing and repetitive status updates.
+- Enable auto-merge when appropriate, respecting required checks and branch protection. Stop after creating or updating the PR; do not wait for CI to finish unless explicitly requested.

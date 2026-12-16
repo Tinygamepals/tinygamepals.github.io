@@ -73,5 +73,11 @@ function hints(p){if(p.activityHints)return [...p.activityHints];if(p.review)ret
  case'equal-sector':return ['Every slice needs to be the same size all the way around the cake.','Compare the spaces between neighboring cuts so none are wider or narrower than the others.'];
  default:return ['Try a smaller part of the puzzle first.','Check one rule at a time, then combine what you learned.'];
  }}
-const api={hints};if(typeof module!=='undefined')module.exports=api;root.HintPolicy=api;
+// Authored copy (hint-copy.js) wins: a scene's own array, a shared ladder name, or a variant table keyed by the generated puzzle.
+function authored(key,p){
+ const copy=root.HintCopy;let e=copy?.scenes[key];if(e===undefined)return undefined;
+ if(e&&!Array.isArray(e)&&typeof e==='object')e=e[p?.twoStepMath?p.twoStepMath.kind:[...(p?.operands||[])].sort((a,b)=>a-b).join(',')];
+ return typeof e==='string'?copy.ladders[e]:e;
+}
+const api={hints,authored};if(typeof module!=='undefined')module.exports=api;root.HintPolicy=api;
 })(typeof window!=='undefined'?window:globalThis);

@@ -104,7 +104,7 @@ $('completionNext').addEventListener('click',()=>{const c=nextAdventure();if(c)o
 
 window.addEventListener('keydown',event=>{if(!profiles.isCurrent()||layout.isBlocked()||['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName)||$('confirmDialog').open)return;const d={ArrowUp:'up',ArrowRight:'right',ArrowDown:'down',ArrowLeft:'left'}[event.key];if(d&&!$('playScreen').hidden&&current()&&puzzle().type==='maze'&&!isSolved()){event.preventDefault();puzzleUI.move(d);}});
 
-const hintTexts=p=>current()?.hints??window.HintPolicy.hints(p);
+const hintTexts=p=>window.HintPolicy.authored(key(),p)??current()?.hints??window.HintPolicy.hints(p);
 function renderHints(p){const hints=hintTexts(p),n=Math.min(local().hintsShown||0,hints.length);$('helpControls').hidden=isSolved()||!hints.length||p.type==='number-memory';$('hintArea').replaceChildren();for(let i=0;i<n;i++)$('hintArea').append(node('p',`Hint ${i+1}: ${hints[i]}`));$('hint').disabled=n>=hints.length;$('hint').textContent=n>=hints.length?'All hints shown':'Give me a hint';}
 $('hint').addEventListener('click',()=>{local().hintsShown=Math.min((local().hintsShown||0)+1,hintTexts(puzzle()).length);renderHints(puzzle());});
 function continueStory(){if(!isSolved())return;const c=campaign(),next=index()+1;if(next<c.scenes.length)goScene(next);else if(P.isComplete(state,c.id)){record().currentScene=null;save();showCompletion(c);}else{goScene(c.scenes.findIndex(s=>!record().completedScenes.includes(s.id)));}}

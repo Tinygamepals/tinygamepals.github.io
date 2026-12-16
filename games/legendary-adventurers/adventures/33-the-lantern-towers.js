@@ -165,62 +165,83 @@ const adventure={
    {
     "id": "airship-docking-schedule",
     "title": "The Last Docking Slot",
-    "story": "The airship passengers must take a shuttle from Station B to the docking platform, then a second shuttle to the terminal. Mango arrives at Station B at 10:00 AM, needs at least five minutes to change shuttles, and must reach the terminal by 10:50 AM. Which two shuttles should Mango reserve?",
-    "after": "The shuttles carry the passengers to the terminal just before it closes.",
+    "story": "The passengers need a shuttle from Station B to the terminal before it closes. Mango checks the departure board.",
+    "after": "The shuttle carries the passengers to the terminal just before it closes.",
     "puzzle": {
      "type": "timetable",
      "fixed": true,
-     "readyAt": 600,
-     "deadline": 650,
-     "minTransfer": 5,
-     "deadlineInclusive": true,
-     "transferCheckFeedback": "Check ready time at Station B, minimum transfer minutes between shuttles, and the 10:50 AM terminal deadline together.",
-     "prompt": "Mango arrives at Station B at 10:00 AM and needs at least 5 minutes to change shuttles. Choose one shuttle for each leg to reach the terminal by 10:50 AM.",
-     "factClues": [
-      "Ready to board at Station B: 10:00 AM.",
-      "Minimum transfer time at the docking platform: 5 minutes.",
-      "Must reach the terminal by 10:50 AM."
-     ],
-     "legs": [
+     "prompt": "Which shuttle should the passengers take?",
+     "readyAt": 540,
+     "deadline": 580,
+     "requiredPlatform": 2,
+     "columns": [
       {
-       "label": "Leg 1 · Station B → Platform",
-       "columns": [
-        { "key": "label", "label": "Shuttle" },
-        { "key": "departure", "label": "Departs" },
-        { "key": "arrival", "label": "Arrives" }
-       ],
-       "rows": [
-        { "id": "A", "label": "Shuttle A", "departure": 598, "arrival": 613 },
-        { "id": "B", "label": "Shuttle B", "departure": 604, "arrival": 619 },
-        { "id": "C", "label": "Shuttle C", "departure": 610, "arrival": 628 }
-       ]
+       "key": "label",
+       "label": "Shuttle"
       },
       {
-       "label": "Leg 2 · Platform → Terminal",
-       "columns": [
-        { "key": "label", "label": "Shuttle" },
-        { "key": "departure", "label": "Departs" },
-        { "key": "arrival", "label": "Arrives" }
-       ],
-       "rows": [
-        { "id": "D", "label": "Shuttle D", "departure": 622, "arrival": 642 },
-        { "id": "E", "label": "Shuttle E", "departure": 624, "arrival": 649 },
-        { "id": "F", "label": "Shuttle F", "departure": 634, "arrival": 654 }
-       ]
+       "key": "departure",
+       "label": "Departure"
+      },
+      {
+       "key": "duration",
+       "label": "Duration"
+      },
+      {
+       "key": "platform",
+       "label": "Platform"
       }
      ],
+     "rows": [
+      {
+       "id": "A",
+       "label": "Shuttle A",
+       "departure": 545,
+       "duration": 25,
+       "platform": 2
+      },
+      {
+       "id": "B",
+       "label": "Shuttle B",
+       "departure": 535,
+       "duration": 30,
+       "platform": 2
+      },
+      {
+       "id": "C",
+       "label": "Shuttle C",
+       "departure": 550,
+       "duration": 35,
+       "platform": 2
+      },
+      {
+       "id": "D",
+       "label": "Shuttle D",
+       "departure": 555,
+       "duration": 15,
+       "platform": 3
+      }
+     ],
+     "factClues": [
+      "The passengers reach Station B at 9:00 AM.",
+      "The shuttle must leave from Platform 2.",
+      "The passengers must reach the terminal before 9:40 AM."
+     ],
      "activityHints": [
-      "Discard shuttles that depart before Mango arrives at 10:00 AM.",
-      "Add five transfer minutes to the first shuttle’s arrival before picking the second shuttle."
+      "First compare the departure times with the passengers’ arrival at Station B.",
+      "The platform number matters as well as the times.",
+      "Add each journey’s duration to its departure time, then check all three requirements."
      ]
     },
     "hints": [
-     "Discard shuttles that depart before Mango arrives at 10:00 AM.",
-     "Add five transfer minutes to the first shuttle’s arrival before picking the second shuttle."
+     "First compare the departure times with the passengers’ arrival at Station B.",
+     "The platform number matters as well as the times.",
+     "Add each journey’s duration to its departure time, then check all three requirements."
     ],
     "generator": {
      "fixed": true
-    }
+    },
+    "stateVersion": 2
    }
   ]
  };

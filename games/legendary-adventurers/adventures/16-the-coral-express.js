@@ -289,78 +289,102 @@ const adventure={
    {
     "id": "welcome",
     "title": "The Missing Connecting Train",
-    "story": "One passenger still needs a connecting train. They stagger along with an enormous suitcase.\n\n“That case needs its own ticket!” says Pearl.",
+    "story": "One passenger still needs to catch two trains. They stagger along with an enormous suitcase.\n\n“That case needs its own ticket!” says Pearl.",
     "puzzle": {
      "type": "timetable",
      "fixed": true,
-     "prompt": "Which train should the passenger take?",
-     "readyAt": 540,
-     "deadline": 580,
-     "requiredPlatform": 2,
-     "columns": [
+     "readyAt": 600,
+     "deadline": 650,
+     "minTransfer": 5,
+     "deadlineInclusive": true,
+     "transferCheckFeedback": "Check the departure time, the five-minute gap between trains, and the arrival deadline.",
+     "prompt": "The passenger reaches Coral Station at 10:00 AM.\nThe second train must leave at least 5 minutes after the first train arrives.\nThe passenger must reach Ocean Station by 10:50 AM.\n\nChoose one train from each table.",
+     "legs": [
       {
-       "key": "label",
-       "label": "Train"
+       "label": "Coral Station → Shell Station",
+       "columns": [
+        {
+         "key": "label",
+         "label": "Train"
+        },
+        {
+         "key": "departure",
+         "label": "Departs"
+        },
+        {
+         "key": "arrival",
+         "label": "Arrives"
+        }
+       ],
+       "rows": [
+        {
+         "id": "A",
+         "label": "Train A",
+         "departure": 598,
+         "arrival": 613
+        },
+        {
+         "id": "B",
+         "label": "Train B",
+         "departure": 604,
+         "arrival": 619
+        },
+        {
+         "id": "C",
+         "label": "Train C",
+         "departure": 610,
+         "arrival": 628
+        }
+       ]
       },
       {
-       "key": "departure",
-       "label": "Departure"
-      },
-      {
-       "key": "duration",
-       "label": "Duration"
-      },
-      {
-       "key": "platform",
-       "label": "Platform"
+       "label": "Shell Station → Ocean Station",
+       "columns": [
+        {
+         "key": "label",
+         "label": "Train"
+        },
+        {
+         "key": "departure",
+         "label": "Departs"
+        },
+        {
+         "key": "arrival",
+         "label": "Arrives"
+        }
+       ],
+       "rows": [
+        {
+         "id": "D",
+         "label": "Train D",
+         "departure": 622,
+         "arrival": 642
+        },
+        {
+         "id": "E",
+         "label": "Train E",
+         "departure": 624,
+         "arrival": 649
+        },
+        {
+         "id": "F",
+         "label": "Train F",
+         "departure": 634,
+         "arrival": 654
+        }
+       ]
       }
-     ],
-     "rows": [
-      {
-       "id": "Dolphin",
-       "label": "Dolphin",
-       "departure": 545,
-       "duration": 25,
-       "platform": 2
-      },
-      {
-       "id": "Octopus",
-       "label": "Octopus",
-       "departure": 535,
-       "duration": 30,
-       "platform": 2
-      },
-      {
-       "id": "Turtle",
-       "label": "Turtle",
-       "departure": 550,
-       "duration": 35,
-       "platform": 2
-      },
-      {
-       "id": "Fish",
-       "label": "Fish",
-       "departure": 555,
-       "duration": 15,
-       "platform": 3
-      }
-     ],
-     "factClues": [
-      "The passenger reaches the station at 9:00 AM.",
-      "The train must leave from Platform 2.",
-      "The passenger must arrive before 9:40 AM."
      ],
      "activityHints": [
-      "First compare the departure times with the passenger’s arrival at the station.",
-      "The platform number matters as well as the times.",
-      "Add each journey’s duration to its departure time, then check all three requirements."
+      "First, check which trains leave Coral Station at or after the passenger arrives.",
+      "Add 5 minutes to the first train’s arrival time before choosing the second train."
      ]
     },
-    "after": "The connecting train carries the passenger safely onward. Pearl finally gets a chance to look inside that enormous suitcase.",
+    "after": "The two trains carry the passenger safely onward. Pearl finally gets a chance to look inside that enormous suitcase.",
     "generator": {
      "fixed": true
     },
-    "stateVersion": 2
+    "stateVersion": 3
    }
   ]
  };

@@ -160,14 +160,13 @@ class ExpandedRedesignUI(unittest.TestCase):
         p.locator('[data-ui-action="check"]').tap()
         expect(p.locator('#next')).to_be_visible()
 
-        # 33:airship-docking-schedule two-leg transfer uses neutral non-train feedback
+        # 33:airship-docking-schedule single shuttle uses the shared timetable controls
         self.check_viewports(33, 'airship-docking-schedule')
-        p.locator('[data-timetable-leg="0"][data-timetable-choice="B"]').tap()
-        p.locator('[data-timetable-leg="1"][data-timetable-choice="D"]').tap()
+        p.locator('[data-timetable-choice="C"]').tap()
         p.get_by_role('button', name='Check answer', exact=True).tap()
         expect(p.locator('#next')).not_to_be_visible()
         self.assertNotIn('between trains', p.locator('#feedback').inner_text())
-        p.locator('[data-timetable-leg="1"][data-timetable-choice="E"]').tap()
+        p.locator('[data-timetable-choice="A"]').tap()
         p.get_by_role('button', name='Check answer', exact=True).tap()
         expect(p.locator('#next')).to_be_visible()
 

@@ -89,7 +89,7 @@ const adventure={
    {
     "id": "path",
     "title": "The River Ferry",
-    "story": "Flick the firefly pilots the ferry. The fox keeps trying to chase the rabbit. The rabbit keeps trying to eat the carrots. ‘There is no time for an unplanned picnic!’ says Flick.",
+    "story": "Flick the firefly pilots the ferry. The rabbit keeps trying to eat the carrots. ‘There is no time for an unplanned picnic!’ says Flick.",
     "puzzle": {
      "type": "crossing",
      "fixed": true,
@@ -123,40 +123,33 @@ const adventure={
      "forbiddenPairs": [
       {
        "items": [
-        "fox",
-        "rabbit"
-       ],
-       "message": "Those two would start a game of chase without Flick! Choose a crossing that keeps them supervised."
-      },
-      {
-       "items": [
         "rabbit",
         "carrots"
        ],
        "message": "Rabbit would start an unplanned picnic! Flick needs to stay nearby."
       }
      ],
+     "showRulesHeading": false,
      "factClues": [
       "Flick is the driver. He must be on every trip and can take up to one passenger or item.",
-      "Never leave the fox and rabbit together without Flick.",
       "Never leave the rabbit and carrots together without Flick."
      ],
      "activityHints": [
-      "Who needs supervision on both sides of the river?",
+      "Which passenger must stay with Flick when the carrots are nearby?",
       "A return crossing can be useful even when nobody new comes along.",
-      "You can bring a passenger back if it helps keep the banks peaceful."
+      "Take the rabbit first, then think about which item can cross next."
      ]
     },
     "hints": [
-     "Who needs supervision on both sides of the river?",
+     "Which passenger must stay with Flick when the carrots are nearby?",
      "A return crossing can be useful even when nobody new comes along.",
-     "You can bring a passenger back if it helps keep the banks peaceful."
+     "Take the rabbit first, then think about which item can cross next."
     ],
     "after": "Everyone reaches the far bank safely. A sleepy snail points toward a hidden garden. ‘A giant moth flew past carrying something round and glowing,’ he says. ‘She was in quite a hurry. For a moth.’",
     "generator": {
      "fixed": true
     },
-    "stateVersion": 2
+    "stateVersion": 3
    },
    {
     "id": "bridge",

@@ -10,6 +10,7 @@ const adventure={
   "guide": "Professor Pickles",
   "storySequence": true,
   "personalizedWands": true,
+  "finalAdventure": true,
   "ending": "Your wand sparkles brighter than ever! You and your friends have rescued the students and restored magic to Moonstone Academy. You raise your wands together, and Togetherlight paints a magnificent rainbow across the sky! At graduation, the headmaster awards your team the academy's highest magical honor.\n\nSuddenly, Professor Pickles' hat grabs its diploma, puts on two tiny shoes, and races away. “NOT AGAIN!” cries Professor Pickles as everyone bursts into laughter. Congratulations, Legendary Magician!",
   "scenes": [
     {

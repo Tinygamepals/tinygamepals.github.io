@@ -28,7 +28,7 @@ class CatalogPolishUI(unittest.TestCase):
     def test_completion_next_follows_displayed_world_order(self):
         p=self.page;p.goto(self.base+'#map')
         order=p.locator('.world-card').evaluate_all('ns=>ns.map(n=>Number(n.dataset.adventureId))')
-        self.assertEqual(order,[1,19,24,5,43,45,31,11,22,15,46,34,42,40,9,10,33,12,16,39,18,44,20,27,3,6,7,8,38,17])
+        self.assertEqual(order,[1,19,24,5,43,45,31,11,22,15,46,34,42,40,9,10,33,12,16,39,18,44,20,27,3,6,7,38,17,8])
         cases=[(0,[0,1],2),(4,[4],5),(13,[13],14),(20,[20],21),(22,[22],23),(len(order)-1,[len(order)-1],0),(0,list(range(len(order))),None)]
         for current,done,target in cases:
             p.evaluate("""([order,current,done])=>{const s=AdventureStore.fresh();s.activeAdventure=order[current];for(const i of done){const c=AdventureCatalog.visibleCampaigns.find(c=>c.id===order[i]),a=AdventureStore.getAdventure(s,c);a.completedScenes=c.scenes.map(s=>s.id);a.currentScene=null;}AdventureProgress.replace(s)}""",[order,current,done])
@@ -43,6 +43,30 @@ class CatalogPolishUI(unittest.TestCase):
                 p.locator('#completionNext').click()
                 expect(p.locator('#playScreen')).to_be_visible()
                 self.assertEqual(p.evaluate('location.hash'),'#adventure-'+str(order[target]))
+
+    def test_final_adventure_keepsake_uses_saved_wand_only_after_completion(self):
+        p=self.page;p.set_viewport_size({'width':390,'height':844});p.goto(self.base+'#map')
+        card=p.locator('.world-card-final');expect(card).to_have_count(1)
+        expect(card).to_have_attribute('data-adventure-id','8')
+        self.assertEqual(p.locator('.world-card').last.get_attribute('data-adventure-id'),'8')
+        expect(card.locator('.wand-keepsake')).to_have_count(0)
+        # A chosen wand alone is not an earned badge.
+        p.evaluate("""()=>{const s=AdventureStore.fresh(),c=AdventureCatalog.campaigns.find(c=>c.id===8),a=AdventureStore.getAdventure(s,c);a.completedScenes=['wand'];a.wand='Crystal';AdventureProgress.replace(s)}""")
+        p.goto(self.base+'#map');expect(card.locator('.wand-keepsake')).to_have_count(0)
+        p.evaluate("""()=>{const s=AdventureProgress.snapshot(),c=AdventureCatalog.campaigns.find(c=>c.id===8),a=s.adventures[8];a.completedScenes=c.scenes.map(s=>s.id);a.currentScene=null;AdventureProgress.replace(s)}""")
+        p.goto(self.base+'#map');expect(card.locator('.wand-keepsake-name')).to_have_text('Crystal Wand')
+        expect(card.locator('.wand-keepsake')).to_have_css('background-color','rgb(245, 250, 248)')
+        expect(card.locator('.wand-keepsake-art')).to_be_visible()
+        expect(p.locator('.world-card .wand-keepsake')).to_have_count(1)
+        self.assertAlmostEqual(card.bounding_box()['width'],card.locator('..').bounding_box()['width'],delta=1)
+        self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
+        card.click();expect(p.locator('#completionScreen')).to_be_visible()
+        expect(p.locator('#wandEndingReward .wand-keepsake-name')).to_have_text('Crystal Wand')
+        expect(p.locator('#completionStars')).to_have_text('★ 10 / 10')
+        p.goto(self.base+'#map');expect(card.locator('.wand-keepsake-name')).to_have_text('Crystal Wand')
+        names=p.evaluate("()=>['Phoenix','Frost','Thunder','Forest','Moonlight','Crystal'].map(n=>WandUI.keepsake(n).querySelector('.wand-keepsake-name').textContent)")
+        self.assertEqual(names,[n+' Wand' for n in ['Phoenix','Frost','Thunder','Forest','Moonlight','Crystal']])
+        self.assertTrue(p.evaluate('()=>WandUI.keepsake(undefined)===null'))
 
     def test_completion_home_matches_navigation_and_preserves_earned_credit(self):
         p=self.page;self.seed_catalog()

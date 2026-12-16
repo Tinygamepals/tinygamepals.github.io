@@ -1,6 +1,8 @@
 /* Gameplay styles. Component responsive rules stay beside their rules. */
 .map-note {
+  font-size: calc(.9 * var(--game-rem, 1rem));
   color: var(--muted);
+  line-height: 1.6;
   margin: calc(1 * var(--game-rem, 1rem)) 0 calc(1.4 * var(--game-rem, 1rem));
 }
 .journey {
@@ -351,7 +353,8 @@
     width: 35%;
   }
 }
-.story-text {
+.story-text,
+.adventure-screen .adventure-challenge {
   font-family: var(--adventure-body-family);
   font-size: var(--adventure-body-size);
   font-weight: var(--adventure-body-weight);
@@ -407,10 +410,6 @@
 }
 /* Prose inherits the body tokens from its panel; only intentional semantic differences override them. */
 .adventure-screen .adventure-challenge {
-  font-family: var(--adventure-body-family);
-  font-size: var(--adventure-body-size);
-  font-weight: var(--adventure-body-weight);
-  line-height: var(--adventure-body-leading);
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -497,6 +496,9 @@
   box-sizing: border-box;
 }
 
+:where(.adventure-challenge) .map-note {
+  font: inherit;
+}
 .adventure-challenge :is(.map-note,.birthday-story,.birthday-line,.activity-instruction,.card-answer,.sector-status) {
   margin: 0;
 }

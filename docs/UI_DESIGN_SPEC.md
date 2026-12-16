@@ -2,6 +2,7 @@
 
 ## Shared principles
 Simplicity is a product requirement.
+- Prefer existing game styles and shared components for typography, line height, spacing, colors, borders and controls. Inspect comparable UI before introducing CSS; reuse existing classes or tokens wherever practical. Introduce a new style only when it provides a concrete user-experience improvement that existing styles cannot achieve; keep any justified exception scoped and reusable.
 - A UI defect requires a component-family audit and shared root-cause fix, not a game/content-specific patch.
 - One interaction pattern uses one shared implementation within the applicable game and shared components. Same objects use matching card dimensions, typography, icon size, and spacing in reference and interactive views; selection must not change geometry.
 - Present each instruction, clue, or choice once. Use text when sufficient; add visuals only when they improve understanding or interaction. Compact ordered answers use one display, not unnecessary slots or simulations.

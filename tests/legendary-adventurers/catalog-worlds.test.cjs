@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),C=require('../../games/legendary-adventurers/adventure-catalog.js'),W=require('../../games/legendary-adventurers/catalog-worlds.js');
-const expected=[[1,19,24,5,43],[45,31,11,22,15,46,34,42,40],[9,10,33,12,16,39,18],[44,20,27,3,6,7,8,38,17]];
+const expected=[[1,19,24,5,43],[45,31,11,22,15,46,34,42,40],[9,10,33,12,16,39,18],[44,20,27,3,6,7,38,17,8]];
 test('worlds use explicitly curated order without mutating catalog',()=>{
  const before=C.visibleCampaigns.map(c=>c.id),worlds=W.group(C.visibleCampaigns);
  assert.deepEqual(worlds.map(w=>w.id),['wonder','whimsy','starwave','moonshadow']);

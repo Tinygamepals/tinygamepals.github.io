@@ -34,6 +34,7 @@ class CatalogPolishUI(unittest.TestCase):
             p.evaluate("""([order,current,done])=>{const s=AdventureStore.fresh();s.activeAdventure=order[current];for(const i of done){const c=AdventureCatalog.visibleCampaigns.find(c=>c.id===order[i]),a=AdventureStore.getAdventure(s,c);a.completedScenes=c.scenes.map(s=>s.id);a.currentScene=null;}AdventureProgress.replace(s)}""",[order,current,done])
             p.goto(self.base+'#adventure-'+str(order[current]))
             expect(p.locator('#completionScreen')).to_be_visible()
+            expect(p.locator('#completionHome')).to_be_visible()
             if target is None:
                 expect(p.locator('#completionNext')).to_be_hidden()
             else:
@@ -42,6 +43,29 @@ class CatalogPolishUI(unittest.TestCase):
                 p.locator('#completionNext').click()
                 expect(p.locator('#playScreen')).to_be_visible()
                 self.assertEqual(p.evaluate('location.hash'),'#adventure-'+str(order[target]))
+
+    def test_completion_home_matches_navigation_and_preserves_earned_credit(self):
+        p=self.page;self.seed_catalog()
+        for width,height in [(390,844),(820,1180)]:
+            p.set_viewport_size({'width':width,'height':height})
+            p.goto(self.base+'#adventure-1')
+            expect(p.locator('#completionScreen')).to_be_visible()
+            home=p.locator('#completionHome');card=p.locator('.completion-card')
+            expect(home).to_have_text('Home')
+            expect(home).to_have_css('background-color','rgb(255, 255, 255)')
+            expect(home).to_have_css('border-top-color','rgb(207, 223, 218)')
+            box=home.bounding_box();panel=card.bounding_box()
+            self.assertAlmostEqual(box['x'],panel['x'],delta=1)
+            self.assertLessEqual(box['y']+box['height'],panel['y'])
+            self.assertGreaterEqual(box['height'],44)
+            self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
+            expect(p.locator('#completionStars')).to_have_text('★ 5 / 5')
+            home.click()
+            expect(p.locator('#mapScreen')).to_be_visible()
+            expect(p.locator('#completionScreen')).to_be_hidden()
+            expect(p.locator('#chooseScreen')).to_be_hidden()
+            self.assertEqual(p.evaluate('location.hash'),'#home')
+            self.assertEqual(p.evaluate('AdventureProgress.snapshot().adventures[1].completedScenes.length'),5)
 
     def test_catalog_statuses_shared_difficulty_and_responsive_cards(self):
         p=self.page;self.seed_catalog();expect(p.locator('#featuredTitle')).to_contain_text('🍼');expect(p.locator('#featuredMeta .difficulty-badge')).to_have_css('color','rgb(147, 97, 44)')

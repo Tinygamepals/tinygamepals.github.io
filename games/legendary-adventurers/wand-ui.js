@@ -30,7 +30,7 @@ function keepsakeArt(name){const earned=Object.hasOwn(powers,name),s=svg('svg',{
 // Awaited and granted panels share geometry; only completed runs can reveal a real saved wand.
 function keepsakePanel(name,ending=false){const earned=Object.hasOwn(powers,name),panel=el('span',null,'wand-keepsake '+(earned?'is-earned':'is-awaited')),copy=el('span',null,'wand-keepsake-copy');
  panel.append(el('span',earned?(ending?'✦ Your Magic Awakens! ✦':'✦ Your Magic Awakens ✦'):'✦ Your Magic Awaits ✦','wand-keepsake-label'),keepsakeArt(name));
- copy.append(el('strong',earned?name+' Wand':'Your Magical Wand','wand-keepsake-name'),el('span',earned?powers[name][3]:'Complete this adventure to make it yours!',earned?'wand-keepsake-trait':'wand-keepsake-message'));panel.append(copy);return panel;
+ copy.append(el('strong',earned?name+' Wand':'Your Magical Wand','wand-keepsake-name'),el('span',earned?powers[name][3]:'Complete the adventure to earn it!',earned?'wand-keepsake-trait':'wand-keepsake-message'));panel.append(copy);return panel;
 }
 function keepsake(name,ending=false){return Object.hasOwn(powers,name)?keepsakePanel(name,ending):null;}
 function teaser(){return keepsakePanel(null);}

@@ -74,10 +74,6 @@ const adventure={
      "answer": {
       "target": "town-clock"
      },
-     "hints": [
-      "What do the bakery and the school bell have in common?",
-      "Compare the town clock with the moon outside."
-     ],
      "inspectInline": true
     },
     "generator": {

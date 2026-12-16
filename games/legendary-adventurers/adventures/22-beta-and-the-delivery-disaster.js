@@ -175,10 +175,6 @@ const adventure={
      "answer": {
       "shed": "blue"
      },
-     "hints": [
-      "What do the wrong boxes have in common?",
-      "Compare both marks with the delivery notebook."
-     ],
      "displayMode": "single"
     },
     "title": "The Mixed-Up Packages",
@@ -359,10 +355,6 @@ const adventure={
      ],
      "prompt": "Rotate the light tiles so the battery powers both lamps. Every opening must connect, and every pipe tile must be used.",
      "checkLabel": "Check answer",
-     "activityHints": [
-      "Start with corners, edges, and the fixed input and output positions.",
-      "Follow each network from its input to its destination. Check every opening."
-     ],
      "networkMessages": {
       "mixed": "The two networks are connected to each other. Keep them separate.",
       "leak": "Some openings are unconnected. Match every open end.",
@@ -531,11 +523,6 @@ const adventure={
       "mixup": "labels",
       "cause": "jam"
      },
-     "hints": [
-      "Have you inspected every object? Read all the clues carefully before deciding what happened.",
-      "Read Pip’s note again. What did he do before and after cleaning the boxes?",
-      "Compare the weather report, the window, the jam jar and the address cards. Which explanation fits all these clues?"
-     ],
      "reveal": [
       {
        "icon": "🫙",

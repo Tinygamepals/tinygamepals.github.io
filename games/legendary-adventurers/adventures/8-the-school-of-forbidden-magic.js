@@ -20,10 +20,6 @@ const adventure={
       "puzzle": {
         "type": "choice",
         "prompt": "Choose your wand.",
-        "activityHints": [
-          "Choose the kind of magic you like best.",
-          "Each wand has its own kind of magic. Together, they make a powerful team."
-        ],
         "fixed": true,
         "options": [
           "Phoenix",
@@ -57,10 +53,6 @@ const adventure={
         "type": "grid",
         "givens": [0,1,0,3,0,7,0,9,0],
         "prompt": "Use each digit 1–9 once. Every row, column and diagonal must add to 15.",
-        "activityHints": [
-          "The center belongs to 5.",
-          "Numbers opposite each other across the center must add to 10."
-        ],
         "fixed": true,
         "answer": [
           8,
@@ -94,10 +86,6 @@ const adventure={
       "puzzle": {
         "type": "jug",
         "prompt": "Jug A holds 5 liters, and jug B holds 3 liters. Your goal is to get exactly 4 liters in jug A.\n\nYou may fill either jug, empty it, or pour water from one jug into the other. When pouring, continue until one jug is empty or the other is full.",
-        "activityHints": [
-          "Use the 3 L jug to create a leftover in the 5 L jug.",
-          "After getting 2 L into the small jug, think how much more it can hold."
-        ],
         "fixed": true,
         "capacities": [
           5,
@@ -255,10 +243,6 @@ const adventure={
        ],
        "prompt": "Repair both magical circuits by rotating as few tiles as possible. Connect the battery to the lamp and magic power to the crystal. Every opening must connect, and keep the two circuits separate.",
        "checkLabel": "Check answer",
-       "activityHints": [
-        "Start with corners, edges, and the fixed input and output positions.",
-        "Follow each network from its input to its destination. Check every opening."
-       ],
        "networkMessages": {
         "mixed": "The two networks are connected to each other. Keep them separate.",
         "leak": "Some openings are unconnected. Match every open end.",
@@ -314,11 +298,7 @@ const adventure={
             "quote": "“Oliver does not have the key.”"
           }
         ],
-        "fixed": true,
-        "activityHints": [
-          "Oliver and Bella make opposite statements about Bella having the key. One must be true.",
-          "Now think about whether Midnight’s statement can be true as well."
-        ]
+        "fixed": true
       },
       "generator": {
         "fixed": true
@@ -393,11 +373,6 @@ const adventure={
       "puzzle": {
         "type": "code",
         "prompt": "Find the Phoenix’s three-digit code. Digits do not repeat; zero may come first. Every clue gives exact counts of right-spot and wrong-spot matches.",
-        "activityHints": [
-          "Start with the clue that contains no correct digits. Cross them out mentally.",
-          "Compare the clues that share a digit. A digit in the wrong spot must move to another position.",
-          "Use the remaining possible digits and check every clue against your complete code."
-        ],
         "fixed": true,
         "answer": "042",
         "clues": [
@@ -434,11 +409,6 @@ const adventure={
           {
             "type": "code",
             "prompt": "Find the Phoenix’s three-digit code. Digits do not repeat; zero may come first. Every clue gives exact counts of right-spot and wrong-spot matches.",
-            "activityHints": [
-              "Start with the clue that contains no correct digits. Cross them out mentally.",
-              "Compare the clues that share a digit. A digit in the wrong spot must move to another position.",
-              "Use the remaining possible digits and check every clue against your complete code."
-            ],
             "fixed": true,
             "answer": "042",
             "clues": [
@@ -472,11 +442,6 @@ const adventure={
           {
             "type": "code",
             "prompt": "Find the Phoenix’s three-digit code. Digits do not repeat; zero may come first. Every clue gives exact counts of right-spot and wrong-spot matches.",
-            "activityHints": [
-              "Start with the clue that contains no correct digits. Cross them out mentally.",
-              "Compare the clues that share a digit. A digit in the wrong spot must move to another position.",
-              "Use the remaining possible digits and check every clue against your complete code."
-            ],
             "fixed": true,
             "answer": "204",
             "clues": [
@@ -510,11 +475,6 @@ const adventure={
           {
             "type": "code",
             "prompt": "Find the Phoenix’s three-digit code. Digits do not repeat; zero may come first. Every clue gives exact counts of right-spot and wrong-spot matches.",
-            "activityHints": [
-              "Start with the clue that contains no correct digits. Cross them out mentally.",
-              "Compare the clues that share a digit. A digit in the wrong spot must move to another position.",
-              "Use the remaining possible digits and check every clue against your complete code."
-            ],
             "fixed": true,
             "answer": "537",
             "clues": [
@@ -616,10 +576,6 @@ const adventure={
         "answer": {
           "teacher": "quill"
         },
-        "hints": [
-          "Look at the mask’s clasp, the cloak material and the passage seal separately.",
-          "A teacher who matches two clues might still fail the third. Compare all three."
-        ],
         "reference": {
           "headers": [
             "Teacher",
@@ -674,10 +630,6 @@ const adventure={
       "puzzle": {
         "type": "linked-switches",
         "prompt": "Turn on all six lanterns. Each switch flips the lanterns connected to it.",
-        "activityHints": [
-          "Look for a lantern that only one switch can change.",
-          "A switch can turn some lights on while turning others off. Track the effects together."
-        ],
         "fixed": true,
         "initial": [
           false,
@@ -736,10 +688,6 @@ const adventure={
           {
             "type": "linked-switches",
             "prompt": "Turn on all six lanterns. Each switch flips the lanterns connected to it.",
-            "activityHints": [
-              "Look for a lantern that only one switch can change.",
-              "A switch can turn some lights on while turning others off. Track the effects together."
-            ],
             "fixed": true,
             "initial": [
               false,
@@ -795,10 +743,6 @@ const adventure={
           {
             "type": "linked-switches",
             "prompt": "Turn on all six lanterns. Each switch flips the lanterns connected to it.",
-            "activityHints": [
-              "Look for a lantern that only one switch can change.",
-              "A switch can turn some lights on while turning others off. Track the effects together."
-            ],
             "fixed": true,
             "initial": [
               false,
@@ -854,10 +798,6 @@ const adventure={
           {
             "type": "linked-switches",
             "prompt": "Turn on all six lanterns. Each switch flips the lanterns connected to it.",
-            "activityHints": [
-              "Look for a lantern that only one switch can change.",
-              "A switch can turn some lights on while turning others off. Track the effects together."
-            ],
             "fixed": true,
             "initial": [
               true,

@@ -302,11 +302,6 @@ const adventure={
      "answer": {
       "password": "4602"
      },
-     "hints": [
-      "Have you inspected all the objects? Read the captain’s diary to understand how he chose the password.",
-      "Compare the library receipt with the letter and the ship’s log. Where are the borrowed books now?",
-      "Once you know which book was left on the island, look for its number in the library catalog."
-     ],
      "displayMode": "single"
     },
     "generator": {
@@ -327,8 +322,7 @@ const adventure={
       "You can borrow my storybook!",
       "Let’s draw a treasure map!",
       "I can share my crayons!"
-     ],
-     "activityHints": []
+     ]
     },
     "after": "The first visitors hurry in to choose their books. Captain Buttons has one last use for the spare maps…",
     "generator": {

@@ -191,10 +191,6 @@ const adventure={
     "title": "The Great Syrup Traffic Jam",
     "story": "The vacuum cannot collect more syrup until its tank is emptied.\n\nThere are three barrels — Barrel A is full, Barrel C already holds one liter, and the town’s syrup-recycling machine needs exactly two liters in each barrel.",
     "after": "The barrels are ready, and Tara clears the remaining streets. Everyone cheers. SPLAT! A fresh blob of syrup lands on Tara’s nose.\n\nTara realizes that clearing the streets is not enough. They must stop the syrup rain.",
-    "hints": [
-     "The total amount of syrup stays the same. Think about how much space is left in each barrel.",
-     "Try filling Barrel B from Barrel A first."
-    ],
     "puzzle": {
      "type": "jug",
      "theme": "syrup",
@@ -230,10 +226,6 @@ const adventure={
     "title": "Mystery Above the Clouds",
     "story": "Tara follows the falling syrup to a floating weather workshop. An inventor has connected a rain machine to his enormous breakfast machine. Something has gone very wrong!",
     "after": "“The pipes are mixed up!” says Tara. The inventor looks at his breakfast plate. “That explains why my pancakes are swimming.” Tara opens the machine’s repair panel.",
-    "hints": [
-     "Compare the two manuals with the pipe diagram.",
-     "Trace where each liquid goes, and what the machine does with it."
-    ],
     "puzzle": {
      "type": "inspection",
      "fixed": true,
@@ -452,10 +444,6 @@ const adventure={
      ],
      "prompt": "Rotate the pipes to connect Water to Rain and Syrup to Pancakes. Every opening must connect, and every pipe tile must be used. Keep the two networks separate.",
      "checkLabel": "Check the pipes",
-     "activityHints": [
-      "Start with corners, edges, and the fixed input and output positions.",
-      "Follow each network from its input to its destination. Check every opening."
-     ],
      "networkMessages": {
       "mixed": "The two networks are connected to each other. Keep them separate.",
       "leak": "Some openings are unconnected. Match every open end.",

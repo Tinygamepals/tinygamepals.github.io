@@ -108,10 +108,6 @@ const adventure={
       ],
       "prompt": "Rotate the cables to power both airships’ signal lamps through one connected cable. Connect every opening and use every pipe tile.",
       "checkLabel": "Check answer",
-      "activityHints": [
-        "Start with the input and output.",
-        "Follow the cable from the tower to the lamps."
-      ],
       "networkMessages": {
         "leak": "Some openings are unconnected. Match every open end.",
         "uncovered": "Every pipe tile must belong to the connected network."

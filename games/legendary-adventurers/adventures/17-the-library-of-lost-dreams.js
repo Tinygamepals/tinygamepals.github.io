@@ -129,10 +129,6 @@ const adventure={
      ],
      "prompt": "Find the three-letter animal word. Each clue counts letters in the right spot and matching letters in a different spot. A letter is counted only once. Use every clue together."
     },
-    "hints": [
-     "A clue with zero matches crosses out every letter in that word.",
-     "Use the misplaced-letter clues together to fix which letter starts the word."
-    ],
     "after": "The book opens and a very confused dream owl flutters out holding a torn page.",
     "generator": {
      "fixed": true

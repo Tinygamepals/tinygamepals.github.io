@@ -204,12 +204,7 @@ const adventure={
       "container": 0,
       "amount": 2
      },
-     "prompt": "Container A holds 4 liters, and container B holds 3 liters. Your goal is to get exactly 2 liters in container A.\n\nYou may fill either container, empty it, or pour water from one container into the other. When pouring, continue until one container is empty or the other is full.",
-     "activityHints": [
-      "Try making a useful leftover.",
-      "A full smaller container cannot fill the larger one on its own.",
-      "Compare the water left over with the empty space in the other container."
-     ]
+     "prompt": "Container A holds 4 liters, and container B holds 3 liters. Your goal is to get exactly 2 liters in container A.\n\nYou may fill either container, empty it, or pour water from one container into the other. When pouring, continue until one container is empty or the other is full."
     },
     "generator": {
      "fixed": true

@@ -1,18 +1,22 @@
-// Child-facing hint copy, keyed by "<adventure>:<scene id>".
-// A scene maps to its own array of 0-4 hints, a shared ladder name, or (for generated puzzles) a variant table.
-// Shared ladders are stored once under `ladders`. Resolution lives in HintPolicy.authored.
-// Four hints are reserved for exact/misplaced code deduction; unrelated variants keep their own strategies.
+// Child-facing hint copy: reviewed families are selected from the live puzzle's mechanics.
+// Other scenes map to their own array, shared ladder name or generated variant table.
+// Four hints are reserved for exact/misplaced deduction; unrelated puzzles keep their strategies.
 (function(root){
 'use strict';
 const ladders={
+ "digital-rotation": [
+  "Imagine turning the whole display halfway around. Watch which end becomes the beginning.",
+  "Pick the original last character. Imagine it turning upside down and see what its lines look like.",
+  "Turn the whole display in your mind. Read each character from the new left edge, keeping any starting zero."
+ ],
  "clue-investigation": [
   "Tap each clue to reveal what's inside. Some clues might be totally unrelated. Don't let them distract you!",
   "Find the clue that's most closely related to the question. Can you connect other clues to it to piece together the answer?"
  ],
  "jug-measure": [
-  "Fill a bigger jug, then use it to fill a smaller empty jug. How many liters are left? Can you find two jug capacities whose difference matches your target?",
-  "The bigger jug has some liquid left after pouring. Can you easily move that amount into any other jug that's big enough?",
-  "Imagine a smaller jug already has some liquid in it. Fill a bigger jug and pour from it until the smaller jug is full. How much liquid will be left in the bigger jug?"
+  "Imagine a full bigger jug fills a smaller empty jug. How many liters are left? Can you find two jug capacities whose difference matches your target?",
+  "The bigger jug has some liquid left after pouring. Can you easily move that amount into any other jug with enough empty space?",
+  "Imagine a smaller jug already has some liquid in it. Pour from a full bigger jug until the smaller jug is full. How much liquid will be left in the bigger jug?"
  ],
  "equal-sum": [
   "Which line has only one empty square? Fill it in, then look again. Keep going until no line has just one empty square.",
@@ -416,15 +420,12 @@ const scenes={
   "The cake was still untouched at bedtime. What kind of event could explain that?",
   "Draw the events in order, leaving a gap for the missing event. Test which choice fits that gap."
  ],
- "5:silent-cookie": "gesture",
  "5:rescue": "side-slot-order",
  "5:party": "equal-slices",
  "5:rainbow": "order-clues",
  "43:candies": "subtract-divide-share",
  "43:gingerbread-trail": "reflector",
- "43:memory": "word-clues",
  "43:goblin-market": "trade-chain",
- "43:goblin-market-followup-1": "jug-measure",
  "43:goblin-market-followup-2": [
   "Which number could you multiply by 3 to make 18?",
   "Divide 18 by 3. Try making that amount with the other two cards, then use brackets and the 3."
@@ -446,13 +447,6 @@ const scenes={
   "Subtract that weight from the cart limit to find partners. Make as many safe pairs as you can without repeats. Count single trips too."
  ],
  "45:syrup-energy": "subset-exact",
- "45:syrup-barrels": [
-  "Imagine a full bigger barrel filling a smaller empty barrel. How many liters are left? Can you find two barrel capacities whose difference matches your target?",
-  "The bigger barrel has some syrup left after pouring. Can you easily move that amount into any other barrel with enough empty space?",
-  "Imagine a smaller barrel already has some syrup in it. Pour from a full bigger barrel until the smaller one is full. How much syrup will be left in the bigger barrel?"
- ],
- "45:syrup-investigation": "clue-investigation",
- "45:syrup-pipes": "pipe-connect",
  "31:frost-fold": "fold-single",
  "31:frost-fold-followup-1": "coord-route",
  "31:frost-fold-followup-2": "timetable-transfer",
@@ -466,12 +460,9 @@ const scenes={
  "11:cocoa": "railway",
  "11:sign": "balance-fixed-slots",
  "11:welcome": "domino-longest",
- "22:delivery-clues": "clue-investigation",
  "22:robot-rescue": "restricted-robot",
  "22:patrol-clock": "cycle",
- "22:robot-rescue-followup-1": "pipe-connect",
  "22:robot-rescue-followup-2": "memory-numbers",
- "22:sticky-mystery": "clue-investigation",
  "22:correct-deliveries": [
   "Think of the packages as tools. What job does each customer need to do?",
   "Find the customer with the clearest need. Try matching a package to that job.",
@@ -493,7 +484,6 @@ const scenes={
   "Imagine flipping the switch connected to red. Notice what happens to the other lights too.",
   "Write which lights each switch flips. Two flips cancel each other. Look for switches that change the needed lights without changing red overall."
  ],
- "15:festival": "linked-lights",
  "46:homework-footprints": "grid-trail",
  "46:homework-note": "fragment-riddle",
  "46:homework-reverse-route": "grid-backtrack",
@@ -527,7 +517,6 @@ const scenes={
  "10:bridge": "color-graph",
  "10:parade": "reflector",
  "33:tower-network": "color-graph",
- "33:tower-network-followup-1": "pipe-connect",
  "33:airship-platform-supports": "view-top",
  "33:tower-network-followup-2": "cycle",
  "33:airship-docking-schedule": "timetable-single",
@@ -551,22 +540,18 @@ const scenes={
   "What does the crew need to find for the library?",
   "Read the mission again and imagine opening each chest. Which treasure would help the mission?"
  ],
- "12:island-escape-clues": "clue-investigation",
- "12:crew": "open-choice",
  "16:tickets": [
   "Could a big ticket pack save trips but leave the wrong number of tickets to buy?",
   "Try imagining as many big packs as fit. Find the gap that the small packs would need to fill.",
   "Try one fewer big pack at a time. Fill each gap with small packs and compare the total pack counts."
  ],
  "16:route": "max-score",
- "16:signal": "truth-check",
  "16:luggage": "railway",
  "16:welcome": "timetable-transfer",
  "39:crystal-reactor": "subset-crystals",
  "39:crystal-reactor-followup-1": "mirror-grid",
  "39:lighthouse-storage-chart": "coord-reverse",
  "39:crystal-reactor-followup-2": "overlay",
- "18:square": "equal-sum",
  "18:circuit": [
   "Where would the top-left corner go after a turn to the right?",
   "Trace just the top row with your finger. Imagine the row swinging around to the right side.",
@@ -608,17 +593,13 @@ const scenes={
   "Replay the first clue and find the starting digit yourself. Imagine using it to solve the next clue.",
   "Replay the last clue and use its rule. Write the digits in speaking order and check each clue."
  ],
- "44:spy-investigation": "listen-evidence",
  "44:spy-final": "listen-evidence",
  "20:ghost-mirror": "mirror-arrow",
  "20:ghost-mirror-followup-1": "maze-walk",
  "20:ghost-mirror-followup-2": "order-clues",
- "20:ghost-mirror-followup-3": "open-choice",
- "20:party-crasher-clues": "clue-investigation",
  "20:ghost-swap": "reverse-swaps",
  "20:ghost-swap-followup-1": "memory-numbers",
  "20:ghost-swap-followup-2": "swap-parity",
- "27:time-mystery": "clue-investigation",
  "27:clock-portal": [
   "What happens to the hour hand when the minute hand makes a full trip around?",
   "Read the clock first. Imagine jumping ahead by just the whole hours of the wait.",
@@ -646,12 +627,10 @@ const scenes={
   "Use the before clue to check the open spots. Look up the digits once every symbol is in place."
  ],
  "3:silver": "memory-objects",
- "3:gold": "truth-check",
  "3:friend": [
   "Think about how the ghost helped the team. Which choice might help everyone?"
  ],
  "3:wisdom": "equal-groups",
- "3:unity": "gesture",
  "3:courage": "constraints-choice",
  "3:escape-bridge": [
   "After two people cross, how will the platform get back to the others?",
@@ -665,11 +644,8 @@ const scenes={
   "Pick a possible weight for C. Imagine two of that weight on the other side to find A.",
   "Double C for A, then add 3 kg to A for B. Check that each weight is available and used once."
  ],
- "6:performance": "gesture",
- "6:coaster": "pipe-connect",
  "6:marbles": "subtract-divide-groups",
  "6:diary": "story-order",
- "6:key": "truth-check",
  "6:friendship": [
   "Pick just one ride. How many different snack and guest pairs could go with it?",
   "Try making a little list of guests for one snack. Imagine making another list for every other snack.",
@@ -694,16 +670,6 @@ const scenes={
   "Draw a path from Start. Subtract one from its row and column counts each time you visit a room."
  ],
  "7:pedestal": "fragment-picture",
- "7:charades": "gesture",
- "8:wand": "open-choice",
- "8:square": "equal-sum",
- "8:jug": "jug-measure",
- "8:circuit": "pipe-connect",
- "8:owls": "truth-check",
- "8:silent": "gesture",
- "8:phoenix": "digit-deduction",
- "8:wizard": "clue-investigation",
- "8:thirteenth": "linked-lights",
  "8:together": "voxel-repair",
  "38:dragon-hiding-clues": "voxel-repair",
  "38:dragon-trade": "trade-optimize",
@@ -713,14 +679,31 @@ const scenes={
   "Find each moon and sun's feather weight. Add the feather weights for two suns and one moon."
  ],
  "38:dragon-trade-followup-1": "timing-water",
- "38:dragon-bath-jugs": "jug-measure",
- "38:dragon-trade-followup-2": "linked-lights",
  "38:dragon-bedrooms": "side-slot-order",
- "17:lock": "digit-deduction",
+ "17:lock": "digital-rotation",
  "17:pages": "memory-missing",
- "17:key": "word-clues",
  "17:spell": "fragment-riddle",
  "17:ending": "reverse-swaps"
 };
-const api={ladders,scenes};if(typeof module!=='undefined')module.exports=api;root.HintCopy=api;
+// Resolve reviewed families by their actual puzzle rules, never by adventure, chapter or difficulty.
+function family(p){
+ if(!p)return undefined;
+ switch(p.type){
+  case 'code': return p.clues?.length&&p.matchMode!=='position-only'?'digit-deduction':undefined;
+  case 'word-detective': return 'word-clues';
+  case 'choice': return p.options?.length&&p.options.every(option=>p.answers?.includes(option))?'open-choice':undefined;
+  case 'reflection': case 'poses': return 'open-choice';
+  case 'grid': return 'equal-sum';
+  case 'small-assignment': return p.constraint?.kind==='line-sums'?'equal-sum':undefined;
+  case 'jug': return 'jug-measure';
+  case 'rotation': return p.networks?'pipe-connect':undefined;
+  case 'logic': return !p.toggleOptions&&!p.bellCount?'truth-check':undefined;
+  case 'one-liar': return 'truth-check';
+  case 'performance': case 'letter-charades': return 'gesture';
+  case 'inspection': return 'clue-investigation';
+  case 'linked-switches': return p.target?.every(Boolean)?'linked-lights':undefined;
+  default:return undefined;
+ }
+}
+const api={ladders,scenes,family};if(typeof module!=='undefined')module.exports=api;root.HintCopy=api;
 })(typeof window!=='undefined'?window:globalThis);

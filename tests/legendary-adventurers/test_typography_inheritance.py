@@ -45,3 +45,15 @@ class TypographyInheritance(unittest.TestCase):
         p.evaluate("document.querySelector('.adventure-challenge').style.setProperty('--adventure-body-leading','2')")
         self.assertEqual(button,self.typography('[data-ui-action="check"]'));self.assertEqual(title,self.typography('#sceneTitle'))
         self.assertEqual(button[2],'700');self.assertEqual(title[2],'800')
+
+    def test_map_note_keeps_non_puzzle_spacing_while_inheriting_inside_puzzles(self):
+        p=self.page;p.goto(self.base+'#map')
+        outside=p.locator('#chooseScreen .map-note').first.evaluate('e=>{const s=getComputedStyle(e);return [parseFloat(s.fontSize),parseFloat(s.lineHeight),parseFloat(getComputedStyle(document.documentElement).fontSize)]}')
+        self.assertAlmostEqual(outside[0]/outside[2],0.9,places=2)
+        self.assertAlmostEqual(outside[1]/outside[0],1.6,places=2)
+        self.open_scene(11,'cocoa')
+        p.evaluate('''()=>{const n=document.createElement('p');n.className='map-note';n.dataset.mapNoteProbe='';n.textContent='Inherited puzzle note.';document.querySelector('#puzzleBody').append(n);}''')
+        self.assertEqual(self.typography('.adventure-challenge'),self.typography('[data-map-note-probe]'))
+        self.open_scene(24,'temple-blocks')
+        caption=p.locator('.block-photo-grids .map-note').first.evaluate('e=>parseFloat(getComputedStyle(e).fontSize)/parseFloat(getComputedStyle(document.documentElement).fontSize)')
+        self.assertAlmostEqual(caption,0.75,places=2)

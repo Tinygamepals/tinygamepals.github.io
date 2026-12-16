@@ -27,5 +27,15 @@ class SignalsUI(unittest.TestCase):
             p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).to_be_visible();self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
     def test_timetable_whole_choice_check_and_readability(self):
         p=self.page
-        self.open_scene(16,'welcome');p.locator('[data-timetable-choice="Turtle"]').tap();p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible();mobile.refresh_puzzle(p);expect(p.locator('[data-timetable-choice="Turtle"]')).to_have_attribute('aria-pressed','true');p.locator('[data-timetable-choice="Dolphin"]').tap();p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).to_be_visible();self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
+        self.open_scene(16,'welcome')
+        expect(p.locator('#puzzlePrompt')).to_be_hidden()
+        expect(p.locator('.evidence-question')).to_have_count(0)
+        expect(p.locator('.reasoning-facts li')).to_have_text(['The passenger reaches the station at 9:00 AM.','The train must leave from Platform 2.','The passenger must arrive before 9:40 AM.'])
+        q=p.locator('#puzzleBody .puzzle-prompt')
+        expect(q).to_have_text('Which train should the passenger take?')
+        self.assertEqual(q.evaluate('e=>getComputedStyle(e).borderTopWidth'),'0px')
+        q_box=q.bounding_box();facts_box=p.locator('.reasoning-facts').bounding_box();table_box=p.locator('.puzzle-table-scroll').bounding_box()
+        self.assertGreater(q_box['y'],facts_box['y'])
+        self.assertLess(q_box['y'],table_box['y'])
+        p.locator('[data-timetable-choice="Turtle"]').tap();p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible();mobile.refresh_puzzle(p);expect(p.locator('[data-timetable-choice="Turtle"]')).to_have_attribute('aria-pressed','true');p.locator('[data-timetable-choice="Dolphin"]').tap();p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).to_be_visible();self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
         self.open_scene(33,'airship-docking-schedule');p.locator('[data-timetable-leg="0"][data-timetable-choice="B"]').tap();p.locator('[data-timetable-leg="1"][data-timetable-choice="D"]').tap();p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible();expect(p.locator('#feedback')).not_to_contain_text('between trains');mobile.refresh_puzzle(p);expect(p.locator('[data-timetable-leg="0"][data-timetable-choice="B"]')).to_have_attribute('aria-pressed','true');p.locator('[data-timetable-leg="1"][data-timetable-choice="E"]').tap();p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).to_be_visible();self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))

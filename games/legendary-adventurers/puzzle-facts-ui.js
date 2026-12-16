@@ -25,6 +25,8 @@ function placeQuestion(p,box){
  const prompt=$('puzzlePrompt');
  // The question follows reference material; the original prompt is hidden, never duplicated in speech.
  const references=[...box.children].filter(n=>n.matches('.clues,.puzzle-table-scroll,.illustrated-books,.mirror-prompt,.scoop-recipe,.visual-groups,.visual-fact-cards,.star-grid-reference,.inspection-divider,.puzzle-facts'));
+ // A single-leg timetable is itself the answer control: put its question above the table without a separator.
+ if(p.type==='timetable'&&!Array.isArray(p.legs)){const table=box.querySelector('.puzzle-table-scroll');if(table&&prompt.textContent.trim()){table.before(node('p',prompt.textContent,'puzzle-prompt'));prompt.hidden=true;return;}}
  if(p.type==='inspection'){prompt.hidden=true;return;}
  // Crossing objectives stay above a plain rule list, without a separator or duplicate prompt.
  if(p.type==='crossing'){prompt.hidden=!prompt.textContent.trim();return;}

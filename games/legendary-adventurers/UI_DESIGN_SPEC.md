@@ -8,6 +8,7 @@ This specification is the authoritative universal UI reference for Legendary Adv
 Follow [repository UI design](../../docs/UI_DESIGN_SPEC.md) and [testing and release](../../docs/TESTING_AND_RELEASE.md). The following are Legendary Adventurers-specific component contracts.
 
 ## Shared shell, spacing, and actions
+- **Home navigation:** Keep the Home secondary button at the top left of the adventure chooser, active gameplay and completion screen. On completion it sits outside the card, aligned with its left edge, and returns to the game homepage without changing earned credit; keep next-adventure and choose-adventure actions inside the card.
 - **Story panel padding:** `16px` horizontal padding on mobile; `16px` on tablet and desktop, applied consistently to chapter titles and story paragraphs.
 - **Single instruction source:** Render the primary puzzle instruction once in `#puzzlePrompt`. Individual renderers must not duplicate `p.prompt` or `p.instruction`.
 - **Action hierarchy and history:** Place secondary Undo/Reset controls before final submission (including inside forms), with full-width primary action (`Check answer`, etc.) underneath. Maintain ≥ 44px touch targets.

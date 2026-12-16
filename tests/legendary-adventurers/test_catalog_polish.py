@@ -48,6 +48,8 @@ class CatalogPolishUI(unittest.TestCase):
         p=self.page;self.seed_catalog()
         for width,height in [(390,844),(820,1180)]:
             p.set_viewport_size({'width':width,'height':height})
+            # Seed an ended adventure explicitly, as in the completion-order test.
+            p.evaluate("()=>{const s=AdventureProgress.snapshot();s.activeAdventure=1;s.adventures[1].currentScene=null;AdventureProgress.replace(s)}")
             p.goto(self.base+'#adventure-1')
             expect(p.locator('#completionScreen')).to_be_visible()
             home=p.locator('#completionHome');card=p.locator('.completion-card')

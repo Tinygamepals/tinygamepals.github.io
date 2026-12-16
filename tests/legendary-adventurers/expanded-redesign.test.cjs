@@ -146,7 +146,7 @@ test('ID 42 Garden: partition kept, moon-seed-shop optimum 4, unique exact-20 pu
   assert(!E.validate(fit, Array(20).fill(fit.pieces[0].id)));
 });
 
-test('ID 33 Airship: Explorer top photo, three-station cycle, unique two-leg shuttle B+E', () => {
+test('ID 33 Airship: Explorer top photo, three-station cycle, unique single shuttle A', () => {
   const sup=room('airship-platform-supports');
   assert.equal(sup.mechanic,'top_view');
   assert.equal(sup.data.direction,'top');
@@ -159,13 +159,10 @@ test('ID 33 Airship: Explorer top photo, three-station cycle, unique two-leg shu
   assert(B.validate(sign,{station:'B'}));
   assert(!B.validate(sign,{station:'C'}));
 
-  // Ch 5 airship-docking-schedule: unique B+E
+  // Ch 5 airship-docking-schedule: unique single shuttle A.
   const sched = runtime(33, 'airship-docking-schedule');
-  assert.deepEqual(PA.transferChoices(sched), [['B', 'E']]);
-  assert(PA.validate(sched, { version: 1, choices: ['B', 'E'], history: [] }));
-  for (const [a, b] of [['A', 'D'], ['A', 'E'], ['B', 'D'], ['C', 'D'], ['C', 'E'], ['B', 'F'], ['C', 'F']]) {
-    assert(!PA.validate(sched, { version: 1, choices: [a, b], history: [] }), `${a}+${b} must fail`);
-  }
+  assert.deepEqual(PA.tableChoices(sched), ['A']);
+  for(const row of sched.rows)assert.equal(PA.validate(sched, PA.reduce(sched, PA.initial(sched), {kind:'choose',id:row.id})), row.id==='A');
 });
 
 test('ID 39 Lighthouse: unique right-edge reflection and LENSES coordinate decode', () => {

@@ -479,3 +479,7 @@
 .catalog-world-count {margin-top:3px!important;font-weight:650;}
 .catalog-world-art {width:116px;max-width:38%;height:auto;flex:0 0 auto;}
 @media(max-width:350px){.catalog-world-banner{padding:10px 12px;gap:8px;}.catalog-world-art{width:96px;}}
+
+/* The curated finale fills its own row; the existing grid and ordinary cards are unchanged. */
+.world-card-final {grid-column:1/-1;}
+.world-final-label {font-size:.7rem;letter-spacing:.09em;font-weight:850;color:var(--green);}

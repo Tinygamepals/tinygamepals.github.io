@@ -151,7 +151,9 @@ test('Adventure 10 chapters verify map elimination, goal-only mushroom maze, fer
  const longer=['down','right','down','right','down'].reduce((st,d)=>E.slideMove(st,d,seeds),{position:[...seeds.start]});assert(E.validate(seeds,longer));assert(!E.validate(seeds,{position:seeds.start}));
 
  const path=runtime(10,'path');
- assert.equal(Plan.shortestCrossing(path).length,7);
+ // The Adventurer ferry has one forbidden pair and needs five crossings.
+ assert.equal(path.forbiddenPairs.length,1);
+ assert.equal(Plan.shortestCrossing(path).length,5);
 
  const garden=room('moth-garden');
  assert.equal(B.solve(garden).optimum,3);

@@ -1232,10 +1232,6 @@ const adventure={
      },
      "secret": true,
      "fixed": true,
-     "activityHints": [
-      "Use simple movements or expressions without saying the animal’s name.",
-      "Keep the card hidden and try another movement if they need another clue."
-     ],
      "completionLabel": "They guessed it"
     },
     "generator": {
@@ -1251,10 +1247,6 @@ const adventure={
        },
        "secret": true,
        "fixed": true,
-       "activityHints": [
-        "Use simple movements or expressions without saying the animal’s name.",
-        "Keep the card hidden and try another movement if they need another clue."
-       ],
        "completionLabel": "They guessed it"
       },
       {
@@ -1267,10 +1259,6 @@ const adventure={
        },
        "secret": true,
        "fixed": true,
-       "activityHints": [
-        "Use simple movements or expressions without saying the animal’s name.",
-        "Keep the card hidden and try another movement if they need another clue."
-       ],
        "completionLabel": "They guessed it"
       },
       {
@@ -1283,10 +1271,6 @@ const adventure={
        },
        "secret": true,
        "fixed": true,
-       "activityHints": [
-        "Use simple movements or expressions without saying the animal’s name.",
-        "Keep the card hidden and try another movement if they need another clue."
-       ],
        "completionLabel": "They guessed it"
       },
       {
@@ -1299,10 +1283,6 @@ const adventure={
        },
        "secret": true,
        "fixed": true,
-       "activityHints": [
-        "Use simple movements or expressions without saying the animal’s name.",
-        "Keep the card hidden and try another movement if they need another clue."
-       ],
        "completionLabel": "They guessed it"
       },
       {
@@ -1315,10 +1295,6 @@ const adventure={
        },
        "secret": true,
        "fixed": true,
-       "activityHints": [
-        "Use simple movements or expressions without saying the animal’s name.",
-        "Keep the card hidden and try another movement if they need another clue."
-       ],
        "completionLabel": "They guessed it"
       }
      ]

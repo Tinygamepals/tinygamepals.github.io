@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict');
-const C=require('../../games/legendary-adventurers/adventure-catalog.js'),G=require('../../games/legendary-adventurers/generator.js'),E=require('../../games/legendary-adventurers/engine.js'),M=require('../../games/legendary-adventurers/mechanical-activities.js'),V=require('../../games/legendary-adventurers/variety-puzzles.js'),H=require('../../games/legendary-adventurers/hint-policy.js'),P=require('../../games/legendary-adventurers/progress.js'),A=require('../../scripts/audit_adventurer_diversity.cjs');
+const C=require('../../games/legendary-adventurers/adventure-catalog.js'),G=require('../../games/legendary-adventurers/generator.js'),E=require('../../games/legendary-adventurers/engine.js'),M=require('../../games/legendary-adventurers/mechanical-activities.js'),V=require('../../games/legendary-adventurers/variety-puzzles.js'),P=require('../../games/legendary-adventurers/progress.js'),A=require('../../scripts/audit_adventurer_diversity.cjs');
 
 const Plan=require('../../games/legendary-adventurers/planning-activities.js');
 
@@ -67,7 +67,6 @@ test('3.7 Coral Express: railway switches uniquely solve with left/right/straigh
  st=M.reduce(p,st,{kind:'undo'});assert.equal(st.positions.S1,'right');
  st=M.reduce(p,st,{kind:'switch',id:'S2'});st=M.reduce(p,st,{kind:'reset'});
  assert.deepEqual(st.positions,p.initial);
- assert(Array.isArray(H.hints(p))&&H.hints(p).length>=2);
 });
 
 test('3.8 Clockwork City: switch panel 3-toggle logic, conceptual lever reasoning, and mouse reverse cycle',()=>{

@@ -261,10 +261,6 @@ const adventure={
      "answer": {
       "ghost": "wisp"
      },
-     "hints": [
-      "Look for objects or marks left behind in the room.",
-      "Which ghost matches both the glitter and the bell?"
-     ],
      "reference": {
       "headers": [
        "Ghost",

@@ -218,11 +218,7 @@ const adventure={
             0
           ]
         },
-        "prompt": "Container A holds 7 liters, B holds 5 liters, and C holds 3 liters. Get exactly 4 liters in A and 4 liters in B, with C empty. You may fill, empty or pour between containers. Pour until the source is empty or the destination is full.",
-        "activityHints": [
-          "Start by collecting eight liters using two of the jugs.",
-          "Try using the 7-liter jug to leave one liter behind in the 5-liter jug."
-        ]
+        "prompt": "Container A holds 7 liters, B holds 5 liters, and C holds 3 liters. Get exactly 4 liters in A and 4 liters in B, with C empty. You may fill, empty or pour between containers. Pour until the source is empty or the destination is full."
       },
       "after": "Both baths are perfect! The machine produces hundreds of bubbles. One dragon disappears inside an enormous bubble and floats toward the ceiling. “Bath time is over!” cries Pickles.",
       "generator": {
@@ -284,11 +280,6 @@ const adventure={
               4
             ]
           }
-        ],
-        "activityHints": [
-          "Compare the lights that are shared by two switches.",
-          "Try tracking which lights flip twice.",
-          "Check that all five lights are on."
         ],
         "closedText": "🗄️ The blanket cupboard is closed.",
         "openText": "🧺 The blanket cupboard is open!"

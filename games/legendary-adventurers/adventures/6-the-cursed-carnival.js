@@ -196,10 +196,6 @@ const adventure={
         },
         "secret": true,
         "fixed": true,
-        "activityHints": [
-          "Simple seated or standing gestures work great—no actual acrobatics needed.",
-          "Keep the card hidden and try another gesture if they need another clue."
-        ],
         "completionLabel": "They guessed it"
       },
       "generator": {
@@ -216,10 +212,6 @@ const adventure={
             },
             "secret": true,
             "fixed": true,
-            "activityHints": [
-              "Simple seated or standing gestures work great—no actual acrobatics needed.",
-              "Keep the card hidden and try another gesture if they need another clue."
-            ],
             "completionLabel": "They guessed it"
           },
           {
@@ -233,10 +225,6 @@ const adventure={
             },
             "secret": true,
             "fixed": true,
-            "activityHints": [
-              "Simple seated or standing gestures work great—no actual acrobatics needed.",
-              "Keep the card hidden and try another gesture if they need another clue."
-            ],
             "completionLabel": "They guessed it"
           },
           {
@@ -250,10 +238,6 @@ const adventure={
             },
             "secret": true,
             "fixed": true,
-            "activityHints": [
-              "Simple seated or standing gestures work great—no actual acrobatics needed.",
-              "Keep the card hidden and try another gesture if they need another clue."
-            ],
             "completionLabel": "They guessed it"
           },
           {
@@ -267,10 +251,6 @@ const adventure={
             },
             "secret": true,
             "fixed": true,
-            "activityHints": [
-              "Simple seated or standing gestures work great—no actual acrobatics needed.",
-              "Keep the card hidden and try another gesture if they need another clue."
-            ],
             "completionLabel": "They guessed it"
           },
           {
@@ -284,10 +264,6 @@ const adventure={
             },
             "secret": true,
             "fixed": true,
-            "activityHints": [
-              "Simple seated or standing gestures work great—no actual acrobatics needed.",
-              "Keep the card hidden and try another gesture if they need another clue."
-            ],
             "completionLabel": "They guessed it"
           }
         ]
@@ -430,10 +406,6 @@ const adventure={
        ],
        "prompt": "Rotate the track tiles so each carriage reaches its own station. Every opening must connect, and every pipe tile must be used. Keep the two networks separate.",
        "checkLabel": "Check answer",
-       "activityHints": [
-        "Start with corners, edges, and the fixed input and output positions.",
-        "Follow each network from its input to its destination. Check every opening."
-       ],
        "networkMessages": {
         "mixed": "The two networks are connected to each other. Keep them separate.",
         "leak": "Some openings are unconnected. Match every open end.",
@@ -575,10 +547,6 @@ const adventure={
            ],
            "prompt": "Rotate the track tiles so each carriage reaches its own station. Every opening must connect, and every pipe tile must be used. Keep the two networks separate.",
            "checkLabel": "Check answer",
-           "activityHints": [
-            "Start with corners, edges, and the fixed input and output positions.",
-            "Follow each network from its input to its destination. Check every opening."
-           ],
            "networkMessages": {
             "mixed": "The two networks are connected to each other. Keep them separate.",
             "leak": "Some openings are unconnected. Match every open end.",
@@ -728,11 +696,7 @@ const adventure={
             "quote": "“Fox has the key.”"
           }
         ],
-        "fixed": true,
-        "activityHints": [
-          "Try each animal as the key holder.",
-          "For each possibility, count how many statements are false."
-        ]
+        "fixed": true
       },
       "generator": {
         "fixed": true

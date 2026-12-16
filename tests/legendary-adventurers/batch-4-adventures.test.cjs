@@ -206,12 +206,6 @@ test('ID 44 Spy School — spoken clues match answers, tones use 330/550/880 Hz,
  let errCode='';
  assert.equal(Listen.speakClip('test',{onError:c=>{errCode=c;}}),false);
  assert.equal(errCode,'unavailable');
- const badHintRe=/\b(play|replay|slower|transcript|sound pattern)\b/i;
- for(const idx of [0,2]){
-  const sc=byId(44).scenes[idx];
-  const hints=sc.hints||sc.puzzle.hints||[];
-  for(const h of hints)assert(!badHintRe.test(h),`44:${sc.id} stale audio hint: ${h}`);
- }
 
  const spy=byId(44);
  // Ch 1: spy-entrance base + variants spoken text matches answer order
@@ -257,7 +251,7 @@ test('ID 44 Spy School — spoken clues match answers, tones use 330/550/880 Hz,
   assert(!E.validate(p,{position:pos,moves:['right']}));
  }
 
- // Ch 4: spy-radio digits match spoken clues and hints do not leak hidden numbers
+ // Ch 4: spy-radio digits match spoken clues
  const ch4=spy.scenes[3];
  const numWord={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9};
  for(const p of [ch4.puzzle,...ch4.generator.variants]){
@@ -267,7 +261,6 @@ test('ID 44 Spy School — spoken clues match answers, tones use 330/550/880 Hz,
   assert.equal(p.answer,`${d1}${d2}${d3}`);
   assert(E.validate(p,p.answer));
  }
- assert(!ch4.hints.join(' ').includes('462'));
 
  // Ch 5: spy-investigation intersection uniquely identifies Fox
  const ch5=spy.scenes[4].puzzle;
@@ -408,7 +401,6 @@ test('ID 46 Homework — footprints, fragment assembly, reverse route, gears, de
  assert(E.validate(fp,'52'));
  assert(E.validate(fp,' 52 '));
  assert(!E.validate(fp,'54'));
- assert(!hw.scenes[0].hints.join(' ').includes('52'));
  assert(!fp.gridAria.includes('52'));
 
  // Ch 2: Torn-note direct tap-to-rotate (4 genuine + 2 decoys, choice-only validation)

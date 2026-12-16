@@ -27,6 +27,20 @@ def refresh_puzzle(page):
     """Exercise an ordinary view refresh; intentionally does not leave the chapter."""
     page.evaluate('AdventureProgress.refresh()')
 
+def reveal_all_hints(page):
+    """Check progressive reveal and exhaustion, independent of the authored hint count."""
+    button=page.locator('#hint')
+    expect(button).to_be_enabled()
+    shown=page.locator('#hintArea p').count()
+    for _ in range(20):
+        if not button.is_enabled():
+            break
+        button.tap()
+        shown+=1
+        expect(page.locator('#hintArea p')).to_have_count(shown)
+    expect(button).to_be_disabled()
+    return shown
+
 class BonusMobileTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -171,7 +185,7 @@ class BonusMobileTests(unittest.TestCase):
         p.locator('#ticketCount').fill('26');p.get_by_role('button',name='Print my ticket',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
         refresh_puzzle(p);expect(p.locator('#ticketCount')).to_have_value('26');expect(p.locator('.activity-choice[aria-pressed="true"]')).to_have_count(3)
         p.locator('#ticketCount').fill('');refresh_puzzle(p);expect(p.locator('#ticketCount')).to_have_value('')
-        p.locator('#hint').tap();expect(p.locator('#hintArea')).to_contain_text('Pick just one ride. How many different snack and guest pairs could go with it?');p.locator('#hint').tap();expect(p.locator('#hintArea')).to_contain_text('Try making a little list of guests for one snack. Imagine making another list for every other snack.');self.assertNotIn('27',p.locator('#hintArea').inner_text())
+        p.locator('#hint').tap();expect(p.locator('#hintArea p')).to_have_count(1)
         p.locator('#ticketCount').fill('27');p.locator('#ticketCount').press('Enter');expect(p.locator('#next')).to_be_visible();expect(p.locator('.carnival-ticket')).to_contain_text('Roller coaster');expect(p.locator('#feedback')).to_contain_text('Mr Hops’ ears spin around')
 
     def test_beta_program_and_typed_left_turn_count(self):

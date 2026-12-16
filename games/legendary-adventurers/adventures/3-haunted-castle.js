@@ -287,7 +287,7 @@ const adventure={
     "story": "One of three chests contains the gold key. A stone sign says exactly ONE of the three chest messages is true. Oliver warns you that the sorcerer loves tricky signs.",
     "after": "Chest A opens. You have the Gold Key!\n\nA mirror at the end of the hall ripples. A mysterious ghost steps out of it.",
     "puzzle": {
-     "type": "choice",
+     "type": "logic",
      "prompt": "Which chest contains the gold key?",
      "options": [
       "Chest A",
@@ -298,10 +298,6 @@ const adventure={
       "Chest A"
      ],
      "fixed": true,
-     "activityHints": [
-      "Imagine the key is in one chest at a time. Count how many messages would be true.",
-      "If the key were in Chest B or Chest C, two messages would be true."
-     ],
      "factClues": [
       "Chest A: The key is in B or C.",
       "Chest B: The key is in A or B.",
@@ -420,10 +416,6 @@ const adventure={
      },
      "secret": true,
      "fixed": true,
-     "activityHints": [
-      "Use your hands, arms or body to show the shape without talking.",
-      "Keep the card hidden and try a different gesture if they need another clue."
-     ],
      "completionLabel": "They guessed it"
     },
     "generator": {
@@ -439,10 +431,6 @@ const adventure={
        },
        "secret": true,
        "fixed": true,
-       "activityHints": [
-        "Use your hands, arms or body to show the shape without talking.",
-        "Keep the card hidden and try a different gesture if they need another clue."
-       ],
        "completionLabel": "They guessed it"
       },
       {
@@ -455,10 +443,6 @@ const adventure={
        },
        "secret": true,
        "fixed": true,
-       "activityHints": [
-        "Use your hands, arms or body to show the shape without talking.",
-        "Keep the card hidden and try a different gesture if they need another clue."
-       ],
        "completionLabel": "They guessed it"
       }
      ]

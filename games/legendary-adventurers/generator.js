@@ -24,7 +24,7 @@ function make(base,config,seed){
  else if(p.type==='expression'){p.operands=[int(2,5),int(2,5),int(2,5)];p.target=p.operands.reduce((a,b)=>a*b,1);p.prompt=`Use ${p.operands.join(', ')} once each to make ${p.target}. Use +, −, ×, ÷, and brackets.`;p.solution=p.operands.join('*');p.hints=['Try multiplying the number cards.',`${p.operands[0]} × ${p.operands[1]} = ${p.operands[0]*p.operands[1]}; then use ${p.operands[2]}.`];}
  else if(p.type==='memory'){p.items=shuffle(p.memoryBank||['key','moon','book','bell','leaf','cup','star','hat','shell','apple','frog','cake','bird','fish','boat','kite','sock','drum','ring','pear','lamp','coin','rose','wand']).slice(0,p.items.length);p.answer=[...p.items];p.solution=p.items.join(', ');p.hints=['Group the objects into pairs.',`The first two are ${p.items.slice(0,2).join(' and ')}.`];}
  else if(p.type==='code'){
-  if(p.clues){const digits=shuffle('0123456789'.split('')),map=s=>s.split('').map(n=>digits[Number(n)]).join('');p.answer=map(base.answer);p.clues=base.clues.map(clue=>({...clue,guess:map(clue.guess)}));p.hints=[`${map('738').split('').join(', ')} are absent. The first digit is ${p.answer[0]}.`,`The last digit is ${p.answer[2]}: ${p.answer[0]} _ ${p.answer[2]}.`,`The middle digit is ${p.answer[1]}: ${p.answer.split('').join(' ')}.`];p.solution=p.answer;}
+  if(p.clues){const digits=shuffle('0123456789'.split('')),map=s=>s.split('').map(n=>digits[Number(n)]).join('');p.answer=map(base.answer);p.clues=base.clues.map(clue=>({...clue,guess:map(clue.guess)}));p.solution=p.answer;}
   else {p.answer=Array.from({length:4},(_,i)=>kind==='zero-code'&&i===0?'0':String(int(0,9))).join('');p.prompt=`Read the digits in order: ${p.answer.split('').map((n,i)=>`${n} ${['stars','bats','candles','moons'][i]}`).join(', ')}. Type all four digits, including any zeros.`;p.hints=['Use one digit for each group, in the same order.',`Start with ${p.answer.slice(0,2)}, then ${p.answer.slice(2)}.`];p.solution=p.answer;}
  }
  else if(p.type==='sequence'){
@@ -37,12 +37,12 @@ function make(base,config,seed){
  else if(p.type==='logic'){
   const names=shuffle(['Amber','Bramble','Clover','Dewdrop','Echo','Fern']).slice(0,3),[a,b,d]=names;
   p.story=`${a} says: “${b} has the key.” ${b} says: “I do not have the key.” ${d} says: “${a} does not have the key.” Exactly one tells the truth.`;
-  p.prompt=`Who has the key? Only ${names.join(', ')} can have it.`;p.options=shuffle(names);p.answers=[a];p.solution=a;p.logicNames=names;p.hints=[`${a} and ${b} say opposite things, so one must be truthful.`,`${d} must be lying. That means ${a} has the key.`];
+  p.prompt=`Who has the key? Only ${names.join(', ')} can have it.`;p.options=shuffle(names);p.answers=[a];p.solution=a;p.logicNames=names;
  }
  else if(kind==='cupcakes'){const n=int(1,8);p.prompt=`Boxes ${Array.from({length:8},(_,i)=>i+1).filter(i=>i!==n).join(', ')} weigh 10 g each. Box ${n} weighs 12 g. Which box is heavier?`;p.options=shuffle(Array.from({length:8},(_,i)=>String(i+1)));p.answers=[String(n)];p.solution=String(n);p.hints=['Compare each weight to 10.',`Box ${n} weighs 12 g, which is greater than 10 g.`];p.after='A tiny silver star becomes your next clue.';}
  else if(p.type==='grid'){
   let board=[8,1,6,3,5,7,4,9,2];for(let i=0,n=int(0,3);i<n;i++)board=[board[6],board[3],board[0],board[7],board[4],board[1],board[8],board[5],board[2]];if(rng()<.5)board=[board[2],board[1],board[0],board[5],board[4],board[3],board[8],board[7],board[6]];
-  p.answer=board;p.givens=Array(9).fill(0);for(const i of shuffle([0,1,2,3,4,5,6,7,8]).slice(0,3))p.givens[i]=board[i];p.solution=[0,3,6].map(i=>board.slice(i,i+3).join(' ')).join(' / ');p.prompt+=' Three starter numbers are fixed for this puzzle.';p.hints=['Put 5 in the center. Opposite numbers add to 10.',`One working first row is ${board.slice(0,3).join(', ')}.`];
+  p.answer=board;p.givens=Array(9).fill(0);for(const i of shuffle([0,1,2,3,4,5,6,7,8]).slice(0,3))p.givens[i]=board[i];p.solution=[0,3,6].map(i=>board.slice(i,i+3).join(' ')).join(' / ');p.prompt+=' Three starter numbers are fixed for this puzzle.';
  }
  else if(p.type==='rotation'&&!p.networks){
   const moves=shuffle([1,1,3,3]),path=[0];for(const move of moves)path.push(path.at(-1)+move);p.ports=Array.from({length:9},()=>pick([[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]]));

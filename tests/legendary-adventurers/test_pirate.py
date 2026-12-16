@@ -32,8 +32,8 @@ def story(self):
     p.locator('[data-inspect="receipt"]').tap();expect(p.locator('.evidence-section')).to_have_count(2);expect(p.locator('.evidence-section').first.locator('li')).to_have_count(3)
     p.locator('#readAloud').tap();self.assertEqual(p.evaluate('window.hostText ?? window.lastSpoken'),p.locator('#storyText').inner_text());self.assertNotIn('Yesterday, I left exactly one',p.evaluate('hostText'));p.locator('#readAloud').tap()
     p.locator('[data-inspect="catalog"]').tap();expect(p.locator('.evidence-table tbody tr')).to_have_count(4);p.locator('#evidence-password').fill('0460');p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
-    for _ in range(3):p.locator('#hint').tap()
-    mobile.refresh_puzzle(p);expect(p.locator('#hintArea p')).to_have_count(3);expect(p.locator('#evidence-password')).to_have_value('0460');p.locator('#evidence-password').fill('4602');p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).to_be_visible();p.locator('#next').tap()
+    shown=mobile.reveal_all_hints(p)
+    mobile.refresh_puzzle(p);expect(p.locator('#hintArea p')).to_have_count(shown);expect(p.locator('#evidence-password')).to_have_value('0460');p.locator('#evidence-password').fill('4602');p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).to_be_visible();p.locator('#next').tap()
     p.get_by_role('button',name='Let’s draw a treasure map!',exact=True).tap();expect(p.locator('#feedback')).not_to_contain_text('Arrr');p.locator('#next').tap();expect(p.locator('#completionStars')).to_have_text('★ 7 / 7');expect(p.locator('#completionStory')).to_contain_text('whispers, “Arrr.”');p.reload();expect(p.locator('#completionStars')).to_have_text('★ 7 / 7')
 
 def movement(self):

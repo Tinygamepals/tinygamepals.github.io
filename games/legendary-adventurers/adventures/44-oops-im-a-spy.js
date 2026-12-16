@@ -515,10 +515,6 @@ const adventure={
     "title": "The Missing Whistle",
     "story": "Three trainee spies were near the music room when the whistle disappeared. Someone heard an unusual sound and noticed a piece of clothing. Listen to the witnesses, then compare the suspects.",
     "after": "“I found the whistle on the floor and put it somewhere safe,” explains Agent Fox. He did not steal it, but he cannot remember his hiding place.\n\nLuckily, he left himself two voice reminders.",
-    "hints": [
-     "Listen to both Witness 1 and Witness 2 — each clue matches two spies.",
-     "Only one trainee spy matches both witness clues at the same time."
-    ],
     "puzzle": {
      "type": "inspection",
      "fixed": true,

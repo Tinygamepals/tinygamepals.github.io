@@ -232,16 +232,8 @@ const adventure={
       }
      ],
      "closedText": "All three lights must be on.",
-     "openText": "All three city machine lights glow!",
-     "activityHints": [
-      "Switch A flips lights 1 and 2.",
-      "Switch B flips lights 2 and 3. What happens if you use both?"
-     ]
+     "openText": "All three city machine lights glow!"
     },
-    "hints": [
-     "Switch A flips lights 1 and 2.",
-     "Switch B flips lights 2 and 3. What happens if you use both?"
-    ],
     "after": "All three lights glow. Cogsworth presses the Great Forward Button. The city shudders, stops, then starts moving normally!",
     "generator": {
      "fixed": true

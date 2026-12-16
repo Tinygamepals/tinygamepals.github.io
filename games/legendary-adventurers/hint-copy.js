@@ -1,9 +1,34 @@
-// Child-facing hint copy, keyed by "<adventure>:<scene id>".
-// A scene maps to its own array of 0-3 hints, a shared ladder name, or (for generated puzzles) a variant table.
-// Shared ladders are stored once under `ladders`. Resolution lives in HintPolicy.hints.
+// Child-facing hint copy: reviewed families are selected from the live puzzle's mechanics.
+// Other scenes map to their own array, shared ladder name or generated variant table.
+// Four hints are reserved for exact/misplaced deduction; unrelated puzzles keep their strategies.
 (function(root){
 'use strict';
 const ladders={
+ "digital-rotation": [
+  "Imagine turning the whole display halfway around. Watch which end becomes the beginning.",
+  "Pick the original last character. Imagine it turning upside down and see what its lines look like.",
+  "Turn the whole display in your mind. Read each character from the new left edge, keeping any starting zero."
+ ],
+ "clue-investigation": [
+  "Tap each clue to reveal what's inside. Some clues might be totally unrelated. Don't let them distract you!",
+  "Find the clue that's most closely related to the question. Can you connect other clues to it to piece together the answer?"
+ ],
+ "jug-measure": [
+  "Imagine a full bigger jug fills a smaller empty jug. How many liters are left? Can you find two jug capacities whose difference matches your target?",
+  "The bigger jug has some liquid left after pouring. Can you easily move that amount into any other jug with enough empty space?",
+  "Imagine a smaller jug already has some liquid in it. Pour from a full bigger jug until the smaller jug is full. How much liquid will be left in the bigger jug?"
+ ],
+ "equal-sum": [
+  "Which line has only one empty square? Fill it in, then look again. Keep going until no line has just one empty square.",
+  "Grab a piece of paper! Add the numbers already in each line. Write down how much each line still needs to reach its target sum. Also, list all the numbers you haven't used yet.",
+  "Start with a small remaining sum that's easy to check. Can you find a sum that can only be made with one combination of unused numbers?"
+ ],
+ "digit-deduction": [
+  "Imagine a clue has 0 right spots and 0 right digits. Can any of its digits appear in the secret code?",
+  "Grab a piece of paper! Cross out impossible digits in every clue. Can you now find a digit that must be in the code? Put a checkmark next to it. Keep crossing out and checking off as you discover more.",
+  "Imagine a digit must be in the code. It appears in different spots in two clues, but both clues have 0 right spots. Where could that digit belong?",
+  "Imagine the same digit appears in the same spot in two clues. One clue has 1 right spot, but the other has 0 right spots and 0 right digits. Could that digit be part of the secret code?"
+ ],
  "number-pattern": [
   "Look at the jumps between the numbers, not just the numbers themselves.",
   "Write the first three jumps underneath the row. Look at how much bigger each jump is than the last.",
@@ -56,8 +81,8 @@ const ladders={
   "Say the story out loud in little groups. Hide the pictures and try telling it again."
  ],
  "gesture": [
-  "What would make someone recognize your card without hearing a word?",
-  "Use your hands or body to show that feature. Try a different feature next."
+  "What would make someone recognize your card without hearing a word? Use your hands or body to show that feature.",
+  "Didn't get it on the first try? Keep going! Try a different gesture to help your friend guess."
  ],
  "side-slot-order": [
   "Which clue tells you exactly where something belongs or keeps things together?",
@@ -85,9 +110,10 @@ const ladders={
   "Trace backward from the target to find where the beam must enter it. At each mirror, test both slants with your finger. Reject paths that miss the target."
  ],
  "word-clues": [
-  "Can a letter belong in the word but sit in the wrong spot?",
-  "Pick two clues with a letter in common. Imagine moving that letter and see which counts could change.",
-  "Try a word on paper. Count letters in the right spot first, then matching letters in other spots."
+  "Imagine a clue has 0 right spots and 0 right letters. Can any of its letters appear in the secret word?",
+  "Grab a piece of paper! Cross out impossible letters in every clue. Can you now find a letter that must be in the word? Put a checkmark next to it. Keep crossing out and checking off as you discover more.",
+  "Imagine a letter must be in the word. It appears in different spots in two clues, but both clues have 0 right spots. Where could that letter belong?",
+  "Imagine the same letter appears in the same spot in two clues. One clue has 1 right spot, but the other has 0 right spots and 0 right letters. Could that letter be part of the secret word?"
  ],
  "trade-chain": [
   "Can you buy a key with just part of the coins it costs?",
@@ -98,11 +124,6 @@ const ladders={
   "Which packs together might reach the target without going over it?",
   "Imagine starting with one big pack. Work out the gap between its total and the target.",
   "Write the unused pack sizes. Cross out sizes bigger than the gap. Test single packs first, then pairs and larger groups without repeats."
- ],
- "pipe-connect-two": [
-  "Trace just one path with your finger. Where does its first broken link appear?",
-  "Try turning the next tile so the path continues toward its own end.",
-  "Trace one route backward from its destination. Set aside its tiles while tracing the other route. At each break, test rotations that keep the routes separate."
  ],
  "fold-single": [
   "When you open folded paper, where would the other hole appear?",
@@ -137,11 +158,6 @@ const ladders={
   "Try one starting piece. Look at the unused pieces with a left number matching its right number.",
   "Start at the goal and list pieces whose right number matches it. Work backward through unused pieces. Compare completed paths by length."
  ],
- "graph-deduction": [
-  "Which clue tells you something that not every choice has?",
-  "Pick a clue and see which choices it rules out. Try the same with another clue.",
-  "Make a row for each remaining choice. Mark a cross whenever a clue rules it out. Use the clue with the fewest matches first."
- ],
  "restricted-robot": [
   "Can you make the robot face right using only left turns? Try it with your finger.",
   "Trace a path around the walls. At the first corner, try turning your finger left until it faces the path.",
@@ -153,9 +169,8 @@ const ladders={
   "Divide the total moves by the loop size. Start at the given spot and move only the leftover steps."
  ],
  "pipe-connect": [
-  "Which openings have nowhere to go? Look for one pointing at a wall.",
-  "Try turning one tile beside a fixed end. Look for a way to make their openings meet.",
-  "Start at the destination and trace backward through matching openings. At a break, test which neighboring tile can connect both sides. Repeat toward the start."
+  "Find the starting and ending points of each route on the map before connecting the pipes.",
+  "Every pipe end must connect to another pipe or a marked starting or ending point. Don't leave any open ends, or the pipes will leak!"
  ],
  "memory-numbers": [
   "Try saying the numbers like a song, two at a time.",
@@ -167,9 +182,9 @@ const ladders={
   "Multiply the last gear's teeth by the turns it needs. Divide that by the first gear's teeth. Touching gears spin opposite ways."
  ],
  "linked-lights": [
-  "What happens to a light when two switches both flip it? Try flipping it twice.",
-  "Pick one light and look at the switches joined to it. Imagine the light after flipping just one of those switches.",
-  "Write the lights each switch flips. Cross out pairs of flips to the same light and check what remains."
+  "Tap a switch and watch what happens to the lights. What happens when you tap the same switch twice?",
+  "Can you find a light that is controlled by only one switch? What should you do with that switch to keep the light on?",
+  "Keep experimenting with the remaining switches. You are getting close!"
  ],
  "grid-trail": [
   "How do the two digits in the starting code tell you where to look?",
@@ -335,7 +350,7 @@ const ladders={
   "Trace the whole path from Start with your finger first. Follow it one turn at a time."
  ],
  "open-choice": [
-  "Which choice would you enjoy most?"
+  "Maybe there's no single right answer? Choose the one that speaks to your soul."
  ],
  "reverse-swaps": [
   "What would you do to undo just the very last swap?",
@@ -347,9 +362,8 @@ const ladders={
   "Cross out pairs of swaps. Work out what any leftover swap does to the starting seats."
  ],
  "truth-check": [
-  "What happens to each statement if you pretend the first choice has the key?",
-  "Try that idea with one choice. Say which statements would be true and which would be false.",
-  "Make a row of true or false marks for each possible choice. Find the count that fits the rule."
+  "Can you find two statements that say opposite things? One must be true, and the other must be a lie.",
+  "Pretend one statement is true. Work out which other statements are true or false. Does this match the puzzle's rules? If not, try a different statement."
  ],
  "equal-groups": [
   "What do you notice about the number of things in each group?",
@@ -365,20 +379,10 @@ const ladders={
   "Make groups of three, three and two. Weigh the groups of three and keep the possible hiding group.",
   "Compare two boxes from that group. A heavier side holds the heavy box. If they balance, look at the box left out."
  ],
- "pipe-minimum": [
-  "Where does a pipe stop even though it should keep going?",
-  "Look at the two tiles beside one break. See whether turning just one could fix both openings.",
-  "Trace from each fixed end until you reach a break. Test the neighboring tiles before turning either. Count changed tiles and undo unnecessary turns."
- ],
  "voxel-repair": [
   "Can a tall stack hide a shorter stack in the photo?",
   "Look along the line through the damaged stack. Find the space where the model is shorter than the photo.",
   "Change only the damaged stacks until the views match. Add the heights of all stacks, even hidden ones."
- ],
- "digital-rotation": [
-  "Imagine turning the whole display halfway around. Watch which end becomes the beginning.",
-  "Pick the original last character. Imagine it turning upside down and see what its lines look like.",
-  "Turn the whole display in your mind. Read each character from the new left edge, keeping any starting zero."
  ],
  "memory-missing": [
   "Can you give each page number a place in your memory, like seats in a row?",
@@ -416,19 +420,12 @@ const scenes={
   "The cake was still untouched at bedtime. What kind of event could explain that?",
   "Draw the events in order, leaving a gap for the missing event. Test which choice fits that gap."
  ],
- "5:silent-cookie": "gesture",
  "5:rescue": "side-slot-order",
  "5:party": "equal-slices",
  "5:rainbow": "order-clues",
  "43:candies": "subtract-divide-share",
  "43:gingerbread-trail": "reflector",
- "43:memory": "word-clues",
  "43:goblin-market": "trade-chain",
- "43:goblin-market-followup-1": [
-  "What happens when a full four-liter jug fills a three-liter jug? Look at what is left.",
-  "Try filling A and pouring it into B until B is full. Notice the small amount left in A.",
-  "Empty B, then pour A's leftover water into B. Fill A again. Think about how B's empty space can help."
- ],
  "43:goblin-market-followup-2": [
   "Which number could you multiply by 3 to make 18?",
   "Divide 18 by 3. Try making that amount with the other two cards, then use brackets and the 3."
@@ -450,17 +447,6 @@ const scenes={
   "Subtract that weight from the cart limit to find partners. Make as many safe pairs as you can without repeats. Count single trips too."
  ],
  "45:syrup-energy": "subset-exact",
- "45:syrup-barrels": [
-  "A full barrel can help you measure syrup. What happens when you pour into a smaller barrel?",
-  "Try filling barrel B from A. Look at how much syrup is left in A.",
-  "Pour C into A until C is empty. Leave A alone. How can you use the empty space in C to share what remains?"
- ],
- "45:syrup-investigation": [
-  "Do the pipes tell you what the liquids become, or just where they go?",
-  "Follow one liquid along its pipe. Look in the manuals to see what it becomes.",
-  "Do the same for the second liquid. Find the explanation that fits both paths and both manuals."
- ],
- "45:syrup-pipes": "pipe-connect-two",
  "31:frost-fold": "fold-single",
  "31:frost-fold-followup-1": "coord-route",
  "31:frost-fold-followup-2": "timetable-transfer",
@@ -474,16 +460,9 @@ const scenes={
  "11:cocoa": "railway",
  "11:sign": "balance-fixed-slots",
  "11:welcome": "domino-longest",
- "22:delivery-clues": "graph-deduction",
  "22:robot-rescue": "restricted-robot",
  "22:patrol-clock": "cycle",
- "22:robot-rescue-followup-1": "pipe-connect",
  "22:robot-rescue-followup-2": "memory-numbers",
- "22:sticky-mystery": [
-  "Some clues tell us about the boxes before cleaning. Sort them from the clues about what happened afterward.",
-  "Try placing Pip's note in the middle of a before-and-after picture. Match the jam and address clues to it.",
-  "For each question, cross out choices that break a clue. Look for two explanations that fit the whole story."
- ],
  "22:correct-deliveries": [
   "Think of the packages as tools. What job does each customer need to do?",
   "Find the customer with the clearest need. Try matching a package to that job.",
@@ -505,7 +484,6 @@ const scenes={
   "Imagine flipping the switch connected to red. Notice what happens to the other lights too.",
   "Write which lights each switch flips. Two flips cancel each other. Look for switches that change the needed lights without changing red overall."
  ],
- "15:festival": "linked-lights",
  "46:homework-footprints": "grid-trail",
  "46:homework-note": "fragment-riddle",
  "46:homework-reverse-route": "grid-backtrack",
@@ -539,7 +517,6 @@ const scenes={
  "10:bridge": "color-graph",
  "10:parade": "reflector",
  "33:tower-network": "color-graph",
- "33:tower-network-followup-1": "pipe-connect",
  "33:airship-platform-supports": "view-top",
  "33:tower-network-followup-2": "cycle",
  "33:airship-docking-schedule": "timetable-single",
@@ -563,34 +540,18 @@ const scenes={
   "What does the crew need to find for the library?",
   "Read the mission again and imagine opening each chest. Which treasure would help the mission?"
  ],
- "12:island-escape-clues": [
-  "Does the diary tell you the password itself, or how to find it?",
-  "Follow the borrowed books through the receipt, letter and ship log. Look for the book that fits the diary's rule.",
-  "Find that book in the catalog. Use the number the diary asks for."
- ],
- "12:crew": [],
  "16:tickets": [
   "Could a big ticket pack save trips but leave the wrong number of tickets to buy?",
   "Try imagining as many big packs as fit. Find the gap that the small packs would need to fill.",
   "Try one fewer big pack at a time. Fill each gap with small packs and compare the total pack counts."
  ],
  "16:route": "max-score",
- "16:signal": [
-  "If exactly one friend lies, what must be true about the other friends?",
-  "Pretend the first friend is lying. See whether all the other statements could be true.",
-  "Try each friend in turn. Mark the statements true or false and look for exactly one false statement."
- ],
  "16:luggage": "railway",
  "16:welcome": "timetable-transfer",
  "39:crystal-reactor": "subset-crystals",
  "39:crystal-reactor-followup-1": "mirror-grid",
  "39:lighthouse-storage-chart": "coord-reverse",
  "39:crystal-reactor-followup-2": "overlay",
- "18:square": [
-  "When you add all three sides, which spots get counted twice?",
-  "Add the three side totals. Take away the total of all six pieces to find the corner sum.",
-  "Fit the corners using that sum. Subtract each side’s two corner numbers from its target to find the middle."
- ],
  "18:circuit": [
   "Where would the top-left corner go after a turn to the right?",
   "Trace just the top row with your finger. Imagine the row swinging around to the right side.",
@@ -632,17 +593,13 @@ const scenes={
   "Replay the first clue and find the starting digit yourself. Imagine using it to solve the next clue.",
   "Replay the last clue and use its rule. Write the digits in speaking order and check each clue."
  ],
- "44:spy-investigation": "listen-evidence",
  "44:spy-final": "listen-evidence",
  "20:ghost-mirror": "mirror-arrow",
  "20:ghost-mirror-followup-1": "maze-walk",
  "20:ghost-mirror-followup-2": "order-clues",
- "20:ghost-mirror-followup-3": "open-choice",
- "20:party-crasher-clues": "graph-deduction",
  "20:ghost-swap": "reverse-swaps",
  "20:ghost-swap-followup-1": "memory-numbers",
  "20:ghost-swap-followup-2": "swap-parity",
- "27:time-mystery": "graph-deduction",
  "27:clock-portal": [
   "What happens to the hour hand when the minute hand makes a full trip around?",
   "Read the clock first. Imagine jumping ahead by just the whole hours of the wait.",
@@ -670,12 +627,10 @@ const scenes={
   "Use the before clue to check the open spots. Look up the digits once every symbol is in place."
  ],
  "3:silver": "memory-objects",
- "3:gold": "truth-check",
  "3:friend": [
   "Think about how the ghost helped the team. Which choice might help everyone?"
  ],
  "3:wisdom": "equal-groups",
- "3:unity": "gesture",
  "3:courage": "constraints-choice",
  "3:escape-bridge": [
   "After two people cross, how will the platform get back to the others?",
@@ -689,11 +644,8 @@ const scenes={
   "Pick a possible weight for C. Imagine two of that weight on the other side to find A.",
   "Double C for A, then add 3 kg to A for B. Check that each weight is available and used once."
  ],
- "6:performance": "gesture",
- "6:coaster": "pipe-connect-two",
  "6:marbles": "subtract-divide-groups",
  "6:diary": "story-order",
- "6:key": "truth-check",
  "6:friendship": [
   "Pick just one ride. How many different snack and guest pairs could go with it?",
   "Try making a little list of guests for one snack. Imagine making another list for every other snack.",
@@ -718,28 +670,6 @@ const scenes={
   "Draw a path from Start. Subtract one from its row and column counts each time you visit a room."
  ],
  "7:pedestal": "fragment-picture",
- "7:charades": "gesture",
- "8:wand": "open-choice",
- "8:square": [
-  "Which line has only one empty square?",
-  "Try adding the numbers already in that line. Find how far their sum is from the line total.",
-  "For each new empty spot, subtract the other numbers in its line. Check the rows, columns and diagonals."
- ],
- "8:jug": [
-  "What is left when a full big jug fills the small jug?",
-  "Try filling A and pouring into B until it's full. Notice the small amount left in A.",
-  "Empty B, then pour A's leftover water into B. Fill A again. How could B's empty space help?"
- ],
- "8:circuit": "pipe-minimum",
- "8:owls": "truth-check",
- "8:silent": "gesture",
- "8:phoenix": [
-  "Can a digit be part of the code without being in the right spot?",
-  "Pick two clues that use the same digit. Imagine moving it and see which counts could change.",
-  "Try a code on paper. Count right-digit, right-spot matches first, then the digits in the wrong spots."
- ],
- "8:wizard": "graph-deduction",
- "8:thirteenth": "linked-lights",
  "8:together": "voxel-repair",
  "38:dragon-hiding-clues": "voxel-repair",
  "38:dragon-trade": "trade-optimize",
@@ -749,18 +679,31 @@ const scenes={
   "Find each moon and sun's feather weight. Add the feather weights for two suns and one moon."
  ],
  "38:dragon-trade-followup-1": "timing-water",
- "38:dragon-bath-jugs": [
-  "Could two jugs hold all the water you need for the bath? Look at their sizes.",
-  "Fill B and C. Pour C into A, then B into A until A is full. Notice the leftover water.",
-  "Fill C from A. Now A has the right amount. Think how B could get the water left in C."
- ],
- "38:dragon-trade-followup-2": "linked-lights",
  "38:dragon-bedrooms": "side-slot-order",
  "17:lock": "digital-rotation",
  "17:pages": "memory-missing",
- "17:key": "word-clues",
  "17:spell": "fragment-riddle",
  "17:ending": "reverse-swaps"
 };
-const api={ladders,scenes};if(typeof module!=='undefined')module.exports=api;root.HintCopy=api;
+// Resolve reviewed families by their actual puzzle rules, never by adventure, chapter or difficulty.
+function family(p){
+ if(!p)return undefined;
+ switch(p.type){
+  case 'code': return p.clues?.length&&p.matchMode!=='position-only'?'digit-deduction':undefined;
+  case 'word-detective': return 'word-clues';
+  case 'choice': return p.options?.length&&p.options.every(option=>p.answers?.includes(option))?'open-choice':undefined;
+  case 'reflection': case 'poses': return 'open-choice';
+  case 'grid': return 'equal-sum';
+  case 'small-assignment': return p.constraint?.kind==='line-sums'?'equal-sum':undefined;
+  case 'jug': return 'jug-measure';
+  case 'rotation': return p.networks?'pipe-connect':undefined;
+  case 'logic': return !p.toggleOptions&&!p.bellCount?'truth-check':undefined;
+  case 'one-liar': return 'truth-check';
+  case 'performance': case 'letter-charades': return 'gesture';
+  case 'inspection': return 'clue-investigation';
+  case 'linked-switches': return p.target?.every(Boolean)?'linked-lights':undefined;
+  default:return undefined;
+ }
+}
+const api={ladders,scenes,family};if(typeof module!=='undefined')module.exports=api;root.HintCopy=api;
 })(typeof window!=='undefined'?window:globalThis);

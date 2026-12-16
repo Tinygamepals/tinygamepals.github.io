@@ -95,11 +95,7 @@ const adventure={
        "Bottom side",
        "Right side"
       ]
-     },
-     "activityHints": [
-      "Corner numbers are counted twice when adding all three side totals.",
-      "The six numbers add up to 21, while three sides of 10 total 30—so the three corners must add up to 9."
-     ]
+     }
     },
     "after": "The triangular constellation shines evenly and sends its beam into space.",
     "generator": {

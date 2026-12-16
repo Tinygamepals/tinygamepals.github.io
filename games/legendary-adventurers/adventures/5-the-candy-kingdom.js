@@ -294,10 +294,6 @@ const adventure={
      },
      "secret": true,
      "fixed": true,
-     "activityHints": [
-      "Use quiet movements or expressions without speaking.",
-      "Keep the card hidden and try another gesture if they need another clue."
-     ],
      "completionLabel": "They guessed it"
     },
     "generator": {
@@ -313,10 +309,6 @@ const adventure={
        },
        "secret": true,
        "fixed": true,
-       "activityHints": [
-        "Use quiet movements or expressions without speaking.",
-        "Keep the card hidden and try another gesture if they need another clue."
-       ],
        "completionLabel": "They guessed it"
       },
       {
@@ -329,10 +321,6 @@ const adventure={
        },
        "secret": true,
        "fixed": true,
-       "activityHints": [
-        "Use quiet movements or expressions without speaking.",
-        "Keep the card hidden and try another gesture if they need another clue."
-       ],
        "completionLabel": "They guessed it"
       },
       {
@@ -345,10 +333,6 @@ const adventure={
        },
        "secret": true,
        "fixed": true,
-       "activityHints": [
-        "Use quiet movements or expressions without speaking.",
-        "Keep the card hidden and try another gesture if they need another clue."
-       ],
        "completionLabel": "They guessed it"
       },
       {
@@ -361,10 +345,6 @@ const adventure={
        },
        "secret": true,
        "fixed": true,
-       "activityHints": [
-        "Use quiet movements or expressions without speaking.",
-        "Keep the card hidden and try another gesture if they need another clue."
-       ],
        "completionLabel": "They guessed it"
       },
       {
@@ -377,10 +357,6 @@ const adventure={
        },
        "secret": true,
        "fixed": true,
-       "activityHints": [
-        "Use quiet movements or expressions without speaking.",
-        "Keep the card hidden and try another gesture if they need another clue."
-       ],
        "completionLabel": "They guessed it"
       }
      ]

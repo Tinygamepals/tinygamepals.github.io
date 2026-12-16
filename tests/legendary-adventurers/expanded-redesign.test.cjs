@@ -15,7 +15,6 @@ const GA = require('../../games/legendary-adventurers/gear-activities.js');
 const IA = require('../../games/legendary-adventurers/image-activities.js');
 const TP = require('../../games/legendary-adventurers/tiling-puzzles.js');
 const WP = require('../../games/legendary-adventurers/word-puzzles.js');
-const H = require('../../games/legendary-adventurers/hint-policy.js');
 const Store = require('../../games/legendary-adventurers/progress.js');
 const SyncRules = require('../../games/legendary-adventurers/sync-rules.js');
 const ProdConfig = require('../../games/legendary-adventurers/cloud-progress-config.js');
@@ -58,7 +57,6 @@ test('seven-adventure redesign catalog contract, 30/177 totals, 46 rooms, catalo
     assert.deepEqual(c.scenes.map(s => s.id), exp.scenes);
     for (const s of c.scenes) {
       const pe = runtime(exp.id, s.id, 'explorer');
-      assert(H.hints(pe).length >= 2, `${exp.id}:${s.id} must have >= 2 hints`);
       if (exp.id !== 17 || !['lock', 'pages'].includes(s.id)) {
         assert.deepEqual(pe, runtime(exp.id, s.id, 'challenge'), `${exp.id}:${s.id} mode parity`);
       }
@@ -398,9 +396,6 @@ test('redesign copy polish connects the pump, covers balanced and unbalanced wei
   const fountain = C.visibleCampaigns.find(c => c.id === 19);
   assert.match(fountain.scenes.find(s => s.id === 'rune-floor').after, /toothbrush.*pump/);
   const stamps = runtime(11, 'stamps');
-  const hints = H.hints(stamps).join(' ');
-  assert.match(hints, /balances, compare the two parcels left off/);
-  assert.match(hints, /heavier side/);
   for (let heavy = 1; heavy <= 6; heavy++) {
     const p = {...stamps, heavy};
     const left = [1, 2], right = [3, 4];

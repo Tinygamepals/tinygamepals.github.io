@@ -4,6 +4,7 @@
  * Update these specifications, implementation and tests together.
  *
  * Crossing
+ * Difficulty: Explorer uses simple capacity; Adventurer uses at most one forbidden pair; Expert may combine capacity and weight limits; reserve multiple forbidden pairs requiring strategic passenger returns for Legendary. The River Ferry is the Adventurer single-pair template.
  * **Crossing puzzles:** Use one compact two-bank layout based on the Rescue Cart: matching passenger cards, active-bank highlight and a vehicle icon in its header. Show weight and unit only when a weight limit applies, and trip count only for optimization objectives. Omit the separate vehicle illustration and selected-passenger summary; preserve authored movement labels, rules and operator semantics. When an operator is defined with an id, render it as an ordinary selectable passenger on the active bank. Require explicit selection for every crossing, including returns; it does not consume an additional-passenger slot. Clear selection after every trip. No locked or preselected operator. Reserve equal capacity-based space on both banks.
  *
  * Equal weight distribution: The Wobbly Sled is the canonical shared UI. Explorer 4 pieces (2/2), Adventurer 5 freestyle, Expert 6 (3/3), Legendary 6 freestyle. All items once, equal weights, unique partition ignoring side swaps and order. Freestyle uses two flexible side areas, never exposes fixed capacity. Placed palette items are disabled; select on the destination to move or remove. Check reveals tilt, not placement.

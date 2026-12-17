@@ -247,7 +247,6 @@ const adventure={
    },
    {
     "id": "rainbow",
-    "interaction": {"family": "sequence", "instruction": "Tap the colors in the new order.", "question": "Apply the rules to the starting row."},
     "title": "The Rainbow Escape",
     "story": "The enchanted shortcut rearranges the rainbow’s lights. Pip must predict the new order before the army reaches the palace.\n\nBelow, the general shouts, “One, two, three, BISCUIT!”",
     "puzzle": {
@@ -297,7 +296,6 @@ const adventure={
    },
    {
     "id": "party",
-    "interaction": {"family": "placement", "instruction": "Match each sweet with its correct spot.", "question": ""},
     "title": "The Chocolate King’s Crown",
     "story": "Pip reaches the king just before the cookies.\n\nThe three magical sweets belong in the crown’s empty spaces. Put them back correctly to end the runaway enchantment.",
     "puzzle": {

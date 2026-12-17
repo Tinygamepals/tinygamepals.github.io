@@ -298,7 +298,9 @@ class AdventureCreatorUI(unittest.TestCase):
   # Restore unlocked session via logout + login -> draft intact.
   p.evaluate("location.hash='#home'")
   p.locator('.about > summary').click()
-  p.locator('#adminLogout').click()
+  # Wait for the logout-triggered document reload before interacting again.
+  with p.expect_event('load'):
+   p.locator('#adminLogout').click()
   expect(p.locator('#profileButton')).to_contain_text('Player 1')
   self.login('0042')
   p.evaluate("location.hash='#creator'")

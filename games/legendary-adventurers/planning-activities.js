@@ -17,6 +17,7 @@
 const sideSlots=p=>p.freestyle?[p.items.length,p.items.length]:Array.isArray(p.slotsBySide)?p.slotsBySide:[p.slotsPerSide,p.slotsPerSide];
 const rowArrival=row=>row.arrival??row.departure+row.duration;
 // Timetable: one choice per schedule; a transfer requires a gap of at least minTransfer minutes.
+// Shared table choices use 44px height; visible duration cells use min/mins, with full units in accessible labels.
 // State the ready time, explicit transfer gap and arrival deadline in plain text, without repeating them in the story.
 function transferChoices(p){if(!Array.isArray(p.legs)||p.legs.length!==2)return[];const gap=p.minTransfer||0,fit=(arr,lim)=>p.deadlineInclusive?arr<=lim:arr<lim,out=[];for(const r1 of p.legs[0].rows){if(r1.departure<p.readyAt)continue;const arr1=rowArrival(r1);for(const r2 of p.legs[1].rows){if(r2.departure<arr1+gap)continue;if(fit(rowArrival(r2),p.deadline))out.push([r1.id,r2.id]);}}return out;}
 function validRow(row){return !!row&&!!row.id&&!!row.label&&Number.isInteger(row.departure)&&Number.isInteger(row.arrival??row.duration);}

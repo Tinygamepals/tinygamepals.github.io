@@ -302,7 +302,7 @@ class UIStabilizationTests(unittest.TestCase):
         self.open_scene(44,'spy-entrance')
         expect(p.locator('button.compact-card')).to_have_count(4)
         p.locator('button.compact-card').first.tap()
-        expect(p.locator('.card-answer')).to_have_count(1)
+        expect(p.locator('.lineup-palette .compact-card-ref')).to_have_count(3)
         p.locator('[data-ui-action="reset"]').tap()
 
         # 4. Mirror palette: 5 equal buttons A..D,. aligned with editable grid track, no legend, .bonus-scroll 0 horiz padding

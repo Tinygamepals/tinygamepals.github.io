@@ -16,7 +16,7 @@ class TypographyInheritance(unittest.TestCase):
 
     def test_prose_clues_hints_and_unclassified_text_inherit_without_selector_lists(self):
         p=self.page
-        for ident,scene,selector in [(12,'code','.reasoning-facts li'),(27,'carnival-parade-followup-1','.interaction-instruction'),(38,'dragon-hiding-clues','.support-instructions'),(38,'dragon-bedrooms','.interaction-instruction')]:
+        for ident,scene,selector in [(12,'code','.reasoning-facts li'),(27,'carnival-parade-followup-1','.clues li'),(38,'dragon-hiding-clues','.support-instructions'),(38,'dragon-bedrooms','.assignment-guidance')]:
             self.open_scene(ident,scene)
             for width,height in [(390,844),(820,1180)]:
                 p.set_viewport_size({'width':width,'height':height})

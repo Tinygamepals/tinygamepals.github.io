@@ -35,7 +35,7 @@
  * Render exact and misplaced counts as separate semantic `.clue-phrase` spans inside `.clue-counts` with no isolated bullet/dot separators, so narrow viewports wrap cleanly between phrases rather than mid-phrase.
  *
  * Small assignment
- * Grid `small-assignment` uses matching three-column package/destination grids with shared padding and minimum height and no visible empty captions; spatial row/circle/triangle/crown layouts keep their geometry separate, identifying filled slots via destination name, piece icon and full accessible `aria-label`.
+ * Grid `small-assignment` uses matching three-column package/destination grids with shared label typography, padding and minimum height and no visible empty captions; spatial row/circle/triangle/crown layouts keep their geometry separate, identifying filled slots via destination name, piece icon and full accessible `aria-label`.
  */
 (function(root){
 'use strict';

@@ -34,6 +34,8 @@ class OwnerPolishUI(unittest.TestCase):
             palette=p.locator('.assignment-palette')
             placements=p.locator('.assignment-placement')
             self.assertEqual(palette.evaluate('(e)=>getComputedStyle(e).gridTemplateColumns'),placements.evaluate('(e)=>getComputedStyle(e).gridTemplateColumns'))
+            label_font='e=>{const s=getComputedStyle(e);return [s.fontFamily,s.fontSize,s.fontWeight,s.lineHeight]}'
+            self.assertEqual(palette.locator('button > span:last-child').first.evaluate(label_font),placements.locator('.assignment-customer').first.evaluate(label_font))
             self.assertNotIn('Empty',p.locator('#puzzleControls').inner_text())
             self.capture(f'assignment-{width}')
 

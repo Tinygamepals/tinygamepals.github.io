@@ -245,7 +245,7 @@ class Batch4AdventuresUI(unittest.TestCase):
         for tone in ('Low', 'Low', 'Middle', 'High'):
             p.locator(f'.tone-pad button[data-card-value="{tone}"]').tap()
         self.assertEqual(p.evaluate('window.__mockAudio.oscLog.length'), 0)
-        expect(p.locator('.tone-pad button[data-card-value="Low"]')).to_be_disabled()  # Full sequences block further entry
+        p.locator('.tone-pad button[data-card-value="Low"]').tap()  # 5th tap when slots full
         self.assertEqual(p.evaluate('window.__mockAudio.oscLog.length'), 0)
         self.assertEqual(p.locator('.tone-slot.is-filled .tone-slot-label').all_inner_texts(), ['Low', 'Low', 'Middle', 'High'])
         p.get_by_role('button', name='Undo', exact=True).tap()

@@ -765,11 +765,13 @@
   margin: 0!important;
 }
 
+/* Keep timetable choice rows at the same compact touch-target height. */
 .adventure-screen .adventure-challenge button.timetable-choice {
   white-space: nowrap;
   word-break: normal;
   width: 100%;
-  min-height: 48px;
+  height: 44px;
+  min-height: 44px;
   padding: 8px 4px;
   position: relative;
   overflow-wrap: normal;

@@ -154,12 +154,19 @@ class UIStabilizationTests(unittest.TestCase):
         p.get_by_role('button', name='They guessed it', exact=True).tap()
         expect(p.locator('#next')).to_be_visible()
 
-    def test_wizard_inline_discoveries_and_suspect_reference(self):
+    def test_wizard_shared_clue_panel_and_hidden_suspect_table(self):
         p=self.page;self.open_scene(8,'wizard')
         for width in [390,820]:
             p.set_viewport_size({'width':width,'height':1180})
-            expect(p.locator('[data-inspect]')).to_have_count(3)
-            expect(p.locator('.inspection-reference tr')).to_have_count(5)
+            expect(p.locator('[data-inspect]')).to_have_count(6)
+            expect(p.locator('#puzzlePrompt')).to_be_hidden()
+            expect(p.locator('.inspection-row[data-count="3"]')).to_have_count(2)
+            p.locator('[data-inspect="mask"]').tap()
+            expect(p.locator('.inspection-evidence')).to_have_count(1)
+            expect(p.locator('.evidence-table')).to_have_count(0)
+            p.locator('[data-inspect="records"]').tap()
+            expect(p.locator('.inspection-central .evidence-table tr')).to_have_count(5)
+            expect(p.locator('.inspection-evidence')).to_have_count(1)
             self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
 
     def test_subset_sum_hides_automatic_running_sum(self):

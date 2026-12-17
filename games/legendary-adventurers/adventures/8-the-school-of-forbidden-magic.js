@@ -518,19 +518,25 @@ const adventure={
     {
       "id": "wizard",
       "title": "The golden mask",
-      "story": "Back in the library, Moonlight magic makes a mysterious feather glow. A discarded mask and a secret door note reveal more clues. Professor Pickles suspects that one of the academy's teachers is hiding something.\n\nCan you discover who trapped the headmaster?",
-      "after": "Professor Quill removes his mask. “I tried to cast the thirteenth spell alone. It went terribly wrong! I hid the headmaster so nobody would discover my mistake.”\n\nHe opens a secret door, and the missing headmaster steps out. “Magic is strongest when we work together,” says the headmaster. “Help us put things right.”",
+      "story": "Back in the library, Moonlight magic makes a mysterious feather glow. Professor Pickles discovers that a masked wizard locked the headmaster inside a secret room. The wizard dropped a feather while escaping.\n\nCan you discover which teacher was the masked wizard?",
+      "after": "Professor Quill lowers his head. “I tried to cast the thirteenth spell alone. It went terribly wrong! I hid the headmaster so nobody would discover my mistake.”\n\nHe opens a secret door, and the missing headmaster steps out. “Magic is strongest when we work together,” says the headmaster. “Help us put things right.”",
       "puzzle": {
         "type": "inspection",
         "fixed": true,
-        "prompt": "Inspect the golden mask, the feather and the secret door note.",
-        "displayMode": "inline",
+        "prompt": "Tap the objects to inspect the clues. Which teacher is the most likely the suspect?",
+        "displayMode": "single",
         "objects": [
           {
             "id": "mask",
             "label": "Golden mask",
             "icon": "🎭",
-            "text": "The mask has a symbol shaped like a crescent moon."
+            "text": "The wizard left behind a mask with a symbol shaped like a crescent moon."
+          },
+          {
+            "id": "footprints",
+            "label": "Dusty footprints",
+            "icon": "👣",
+            "text": "Footprints lead toward the secret door."
           },
           {
             "id": "feather",
@@ -542,14 +548,59 @@ const adventure={
             "id": "passage",
             "label": "Secret door note",
             "icon": "📜",
-            "text": "Only a key that shines like a mirror can open the secret door."
+            "text": "The headmaster’s room was locked from the outside with a key that shines like a mirror."
+          },
+          {
+            "id": "cookies",
+            "label": "Cookie crumbs",
+            "icon": "🍪",
+            "text": "Someone has been secretly eating cookies in the library."
+          },
+          {
+            "id": "records",
+            "label": "Teacher records",
+            "icon": "📚",
+            "table": {
+              "headers": [
+                "Teacher",
+                "Symbol",
+                "Feather",
+                "Key"
+              ],
+              "rows": [
+                [
+                  "Quill",
+                  "☾",
+                  "Gold",
+                  "Silver"
+                ],
+                [
+                  "Moss",
+                  "☾",
+                  "Leaf",
+                  "Silver"
+                ],
+                [
+                  "Ember",
+                  "●",
+                  "Gold",
+                  "Silver"
+                ],
+                [
+                  "Mist",
+                  "☾",
+                  "Gold",
+                  "Bronze"
+                ]
+              ]
+            }
           }
         ],
         "fields": [
           {
             "id": "teacher",
             "kind": "choice",
-            "label": "Which teacher fits every clue?",
+            "label": "Tap the objects to inspect the clues. Which teacher is the most likely the suspect?",
             "options": [
               {
                 "id": "quill",
@@ -577,46 +628,12 @@ const adventure={
         "answer": {
           "teacher": "quill"
         },
-        "reference": {
-          "headers": [
-            "Teacher",
-            "Symbol",
-            "Feather",
-            "Key"
-          ],
-          "rows": [
-            [
-              "Quill",
-              "☾",
-              "Gold",
-              "Silver"
-            ],
-            [
-              "Moss",
-              "☾",
-              "Leaf",
-              "Silver"
-            ],
-            [
-              "Ember",
-              "●",
-              "Gold",
-              "Silver"
-            ],
-            [
-              "Mist",
-              "☾",
-              "Gold",
-              "Bronze"
-            ]
-          ]
-        },
         "requiredEvidence": [
           "mask",
           "feather",
-          "passage"
-        ],
-        "inspectInline": true
+          "passage",
+          "records"
+        ]
       },
       "generator": {
         "fixed": true

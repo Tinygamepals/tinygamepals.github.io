@@ -303,8 +303,9 @@ class Batch4AdventuresUI(unittest.TestCase):
         # Ch 5: The Missing Whistle — two witness clips, inline clues, compact cards, 12/12/8 spacing
         expect(p.locator('#sceneTitle')).to_have_text('The Missing Whistle')
         expect(p.locator('[data-listening-play]')).to_have_count(2)
-        expect(p.locator('[data-inspect]')).to_have_count(0)
+        expect(p.locator('[data-inspect]')).to_have_count(3)
         expect(p.locator('.inspection-inline-clue')).to_have_count(3)
+        p.locator('[data-inspect]').first.tap()
         p.evaluate('window.__mockAudio.holdSpeech = true')
         w1 = p.locator('[data-listening-play="w1"]')
         w2 = p.locator('[data-listening-play="w2"]')

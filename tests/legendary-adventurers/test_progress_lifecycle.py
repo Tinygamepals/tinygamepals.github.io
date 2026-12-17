@@ -35,6 +35,7 @@ class ProgressLifecycleUI(unittest.TestCase):
         p.locator('[data-inspect]').first.click();p.locator('#hint').click()
         p.reload();expect(p.locator('.is-inspected')).to_have_count(0)
         expect(p.locator('#hintArea p')).to_have_count(0)
+        p.locator('[data-inspect]').first.click()
         p.locator('[data-evidence-choice="blue"]').click()
         p.get_by_role('button',name='Check answer',exact=True).click()
         expect(p.locator('#next')).to_be_visible();stars=p.locator('#campaignStars').inner_text()

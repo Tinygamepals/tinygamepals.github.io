@@ -269,9 +269,9 @@ test('ID 44 Spy School — spoken clues match answers, tones use 330/550/880 Hz,
  assert.equal(ch5.objects.length,3);
  assert(ch5.objects.every(o=>String(o.label||o.name||'').length<=16&&String(o.details||o.text||o.clue||'').length<=60));
  assert.equal(ch5.fields[0].presentation,'compact');
- assert(I.validate(ch5,{spy:'fox'}));
- assert(!I.validate(ch5,{spy:'rabbit'}));
- assert(!I.validate(ch5,{spy:'duck'}));
+ assert(I.validate(ch5,{answers:{spy:'fox'},inspected:[ch5.objects[0].id]}));
+ assert(!I.validate(ch5,{answers:{spy:'rabbit'},inspected:[ch5.objects[0].id]}));
+ assert(!I.validate(ch5,{answers:{spy:'duck'},inspected:[ch5.objects[0].id]}));
 
  // Ch 6: spy-final all 4 color+symbol combinations uniquely identify one box
  const ch6=spy.scenes[5];

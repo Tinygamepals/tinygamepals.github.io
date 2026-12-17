@@ -98,9 +98,9 @@ test('ID 27 Time Town — all 6 chapters validate uniquely across seeds and mode
   assert.equal(ch1.p.type,'inspection');
   assert.equal(ch1.p.displayMode,'inline');
   assert.equal(ch1.p.objects.length,4);
-  assert(I.validate(ch1.p,{target:'town-clock'}));
+  assert(I.validate(ch1.p,{answers:{target:'town-clock'},inspected:[ch1.p.objects[0].id]}));
   for(const opt of ch1.p.fields[0].options){
-   assert.equal(I.validate(ch1.p,{target:opt.id}),opt.id==='town-clock');
+   assert.equal(I.validate(ch1.p,{answers:{target:opt.id},inspected:[ch1.p.objects[0].id]}),opt.id==='town-clock');
   }
 
   // Ch 2: clock-portal (07:00 + 90m = 08:30)

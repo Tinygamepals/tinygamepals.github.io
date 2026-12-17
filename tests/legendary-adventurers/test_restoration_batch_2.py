@@ -438,8 +438,8 @@ class RestorationBatch2UI(unittest.TestCase):
 
         # 8. wizard (inspection — Professor Quill has neutral icon, no feather)
         expect(p.locator('#sceneTitle')).to_have_text('The golden mask')
-        expect(p.locator('.inspection-reference')).to_contain_text('Quill')
-        for clue in ['mask','feather','passage']:p.locator('[data-inspect="'+clue+'"]').tap()
+        for clue in ['mask','feather','passage','records']:p.locator('[data-inspect="'+clue+'"]').tap()
+        expect(p.locator('.inspection-central .evidence-table')).to_contain_text('Quill')
         self.assertNotIn('🪶', p.locator('[data-evidence-field="teacher"][data-evidence-choice="quill"]').inner_text())
         p.locator('[data-evidence-field="teacher"][data-evidence-choice="quill"]').tap()
         p.get_by_role('button', name='Check answer', exact=True).tap()

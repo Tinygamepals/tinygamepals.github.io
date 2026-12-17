@@ -225,8 +225,9 @@ test('all 67 Batch 2 authored definitions satisfy independent math, logic, memor
      const teachers=p.objects.filter(o=>['quill','moss','ember','mist'].includes(o.id));
      assert(teachers.every(t=>t.icon!=='🪶'),'Professor Quill must not have feather icon');
      assert(p.fields[0].options.every(o=>o.icon!=='🪶'),'Teacher answer options must not have feather icon');
-     assert(I.validate(p,{answers:{teacher:'quill'},inspected:['mask','feather','passage']}));
-     assert(!I.validate(p,{teacher:'moss'}));
+     assert(!I.validate(p,{answers:{teacher:'quill'},inspected:[]}));
+     assert(I.validate(p,{answers:{teacher:'quill'},inspected:['records']}));
+     assert(!I.validate(p,{answers:{teacher:'moss'},inspected:['records']}));
     }else if(key==='8:thirteenth'){
      assert(M.validateDefinition(p));
      assert(!M.validate(p,p.initial));

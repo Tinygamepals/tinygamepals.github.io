@@ -30,21 +30,18 @@ function answerForm(p,box){const scaffold=root.AdventureEngine.fractionScaffold(
  const submit=node('button','Check answer','primary');submit.type=p.type==='expression'?'button':'submit';if(p.type==='expression')submit.addEventListener('click',()=>check(input.value));form.append(submit);form.addEventListener('submit',event=>{event.preventDefault();if(p.type==='expression')return;if(p.type==='memory'&&!local().hidden){say('Hide the objects first, then try to recall them. Looking again is always allowed.');return;}check(input.value);});box.append(form);}
 // Illustrated finite codes allow any slot order; used shells stay disabled in place and partial answers remain chapter-local.
 function renderShellCode(p,box){
- const n=p.answer.length,validSlots=values=>Array.isArray(values)&&values.length===n&&values.every(v=>v===''||p.availableDigits.includes(v))&&(!p.singleUse||new Set(values.filter(Boolean)).size===values.filter(Boolean).length);
- const saved=local().shellCode,legacy=typeof local().text==='string'?[...local().text]:[],initial=Array.from({length:n},(_,i)=>legacy[i]||'');
- const state=saved&&validSlots(saved.slots)&&Number.isInteger(saved.active)&&saved.active>=0&&saved.active<n&&Array.isArray(saved.history)?saved:{slots:validSlots(initial)?initial:Array(n).fill(''),active:0,history:[]};
- const update=next=>{setLocal('shellCode',next);setLocal('text',next.slots.every(Boolean)?next.slots.join(''):'');renderPlay();};
- function edit(values){update({...state,slots:values,history:[...state.history,{slots:[...state.slots],active:state.active}].slice(-100)});}
- const form=node('form',undefined,'answer-form'),slots=node('div',undefined,'code-slots');slots.style.gridTemplateColumns='repeat('+n+',minmax(0,1fr))';slots.setAttribute('role','group');slots.setAttribute('aria-label','Your code');
- for(let i=0;i<n;i++){const cell=button(state.slots[i]||'·',()=>update({...state,active:i}),'secondary code-slot');cell.dataset.codeSlot=i;cell.setAttribute('aria-label','Code position '+(i+1)+': '+(state.slots[i]||'empty'));cell.setAttribute('aria-pressed',String(state.active===i));slots.append(cell);}
- form.append(node('p','Tap a code box, then tap a shell to fill it.','map-note'),slots);
- const pad=node('div',undefined,'shell-digit-pad');
- for(const digit of p.availableDigits){const b=button('',()=>{if(p.singleUse&&state.slots.includes(digit))return;const next=[...state.slots];next[state.active]=digit;edit(next);},'secondary shell-digit');b.dataset.codeDigit=digit;b.setAttribute('aria-label','Shell '+digit);b.disabled=!!p.singleUse&&state.slots.includes(digit);b.append(node('span','🐚','shell-icon'),node('strong',digit));pad.append(b);}
- const clear=button('Erase',()=>{const next=[...state.slots];next[state.active]='';edit(next);});clear.disabled=!state.slots[state.active];
- const undo=button('Undo',()=>{const prev=state.history.at(-1);if(prev&&validSlots(prev.slots))update({...prev,history:state.history.slice(0,-1)});});undo.disabled=!state.history.length;
- const reset=button('Reset puzzle',()=>update({slots:Array(n).fill(''),active:0,history:[]}));reset.disabled=!state.slots.some(Boolean)&&!state.history.length;
- const submit=node('button','Check answer','primary');submit.type='submit';submit.dataset.uiAction='check';submit.disabled=!state.slots.every(Boolean);form.addEventListener('submit',event=>{event.preventDefault();if(state.slots.every(Boolean))check(state.slots.join(''));});
- form.append(pad,clear,undo,reset,submit);box.append(form);
+ const n=p.answer.length,A=root.ReflectionActivities,config={items:p.availableDigits,count:n},saved=local().shellCode||{},state=A.placementState(config,{cells:saved.cells||saved.slots,selection:saved.selection,history:saved.cells?saved.history:[]});
+ const act=action=>{const next=A.placementAct(config,state,action);setLocal('shellCode',next);if(next.cells.join('|')!==state.cells.join('|'))setLocal('text',next.cells.every(Boolean)?next.cells.join(''):'');renderPlay();};
+ const form=node('form',undefined,'answer-form'),slots=node('div',undefined,'code-slots'),pad=node('div',undefined,'shell-digit-pad');
+ slots.style.gridTemplateColumns='repeat('+n+',minmax(0,1fr))';slots.setAttribute('role','group');slots.setAttribute('aria-label','Your code');
+ const art=(b,d)=>{b.append(node('span','🐚','shell-icon'),node('strong',d));};
+ for(let i=0;i<n;i++){const d=state.cells[i],b=button('',()=>act({kind:'destination',index:i}),'secondary code-slot');b.dataset.codeSlot=i;b.setAttribute('aria-label','Code position '+(i+1)+': '+(d||'empty'));b.setAttribute('aria-pressed',String(state.selection?.kind==='destination'&&state.selection.index===i));if(d)art(b,d);else b.textContent='·';slots.append(b);}
+ for(const d of p.availableDigits){const b=button('',()=>act({kind:'source',id:d}),'secondary shell-digit');b.dataset.codeDigit=d;b.setAttribute('aria-label','Shell '+d);b.disabled=state.cells.includes(d);b.setAttribute('aria-pressed',String(!b.disabled&&state.selection?.kind==='source'&&state.selection.id===d));art(b,d);pad.append(b);}
+ const undo=button('Undo',()=>act({kind:'undo'}));undo.disabled=!state.history.length;
+ const reset=button('Reset puzzle',()=>act({kind:'reset'}));
+ const erase=button('Erase',()=>act({kind:'erase'}));erase.disabled=state.selection?.kind!=='destination'||!state.cells[state.selection.index];
+ const submit=node('button','Check answer','primary');submit.type='submit';submit.dataset.uiAction='check';submit.disabled=!state.cells.every(Boolean);form.addEventListener('submit',e=>{e.preventDefault();if(state.cells.every(Boolean))check(state.cells.join(''));});
+ form.append(node('p','Match each shell with its correct box.','map-note'),pad,slots,erase,undo,reset,submit);box.append(form);
 }
 function renderCode(p,box){
  if(p.type==='code'&&p.clues){const clues=node('ul',undefined,'clues code-clues');for(const c of p.clues){const li=node('li'),counts=node('span',undefined,'clue-counts');const phrases=p.matchMode==='position-only'?[`${c.exact} ${c.exact===1?'digit':'digits'} in the correct position`]:[`${c.exact} right spot`,`${c.misplaced} right digit, wrong spot`];for(const phrase of phrases)counts.append(node('span',phrase,'clue-phrase'));li.setAttribute('aria-label',c.guess+'. '+phrases.join(', '));li.append(node('strong',c.guess,'clue-guess'),counts);clues.append(li);}box.append(clues);}

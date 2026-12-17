@@ -292,6 +292,7 @@ const adventure={
     },
     {
       "id": "dragon-bedrooms",
+    "interaction": {"family": "placement", "instruction": "Match each dragon with its correct bed.", "question": ""},
       "title": "Five Sleepy Dragons",
       "story": "Each dragon wants a particular bed. Help Professor Pickles put everyone in the right place.",
       "puzzle": {

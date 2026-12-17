@@ -12,7 +12,7 @@ function renderPageOrder(p,box){
  for(const pg of pages){
   const pos=tokens.indexOf(pg.id),b=button('',()=>{if(pos<0&&tokens.length<p.answer.length){setLocal('cardTokens',[...tokens,pg.id]);renderPlay();}},'secondary page-order-card'+(pos>=0?' is-selected':''));
   b.dataset.cardValue=pg.id;b.dataset.pageId=pg.id;b.disabled=pos>=0;b.setAttribute('aria-pressed',String(pos>=0));
-  b.append(node('span',pos>=0?String(pos+1):'','page-order-badge'),node('span',pg.text,'page-order-text'));
+  b.append(node('span',pos>=0?String(pos+1):'·','page-order-badge'),node('span',pg.text,'page-order-text'));
   b.setAttribute('aria-label',(pos>=0?`Position ${pos+1}: `:'')+pg.text);list.append(b);
  }
  const undo=button('Undo',()=>{setLocal('cardTokens',tokens.slice(0,-1));renderPlay();});undo.disabled=!tokens.length;
@@ -28,7 +28,7 @@ function renderRainbowBridge(p,box){
  const slots=node('div',undefined,'rainbow-slots');slots.setAttribute('role','group');slots.setAttribute('aria-label','Rainbow bridge light slots');
  for(let i=0;i<p.answer.length;i++){
   const color=tokens[i],slot=node('div',undefined,'rainbow-slot'+(color?' is-filled':''));slot.dataset.slotIndex=String(i);
-  const dot=node('span',color?'':String(i+1),'rainbow-dot');if(color)dot.style.background=colorHex[color]||'#ccc';
+  const dot=node('span',color?'':'·','rainbow-dot');if(color)dot.style.background=colorHex[color]||'#ccc';
   // Blank slots keep their geometry and accessible empty label.
   slot.append(dot,node('span',color||'','rainbow-slot-label'));slot.setAttribute('aria-label',`Light ${i+1}: ${color||'empty'}`);slots.append(slot);
  }
@@ -70,7 +70,7 @@ function renderTonePad(p,box){
  const slots=node('div',undefined,'tone-slots');slots.setAttribute('role','group');slots.setAttribute('aria-label','Your tone pattern');
  for(let i=0;i<p.answer.length;i++){
   const t=tokens[i],slot=node('div',undefined,'tone-slot'+(t?' is-filled tone-'+t.toLowerCase():''));
-  slot.append(node('span',String(i+1),'tone-slot-num'),node('strong',t||'·','tone-slot-label'));
+  slot.append(node('strong',t||'·','tone-slot-label'));slot.setAttribute('aria-label','Tone '+(i+1)+': '+(t||'empty'));
   slots.append(slot);
  }
  const pad=node('div',undefined,'tone-pad');pad.setAttribute('role','group');pad.setAttribute('aria-label','Choose a tone');
@@ -98,9 +98,19 @@ function renderTokenCards(p,box){
  if(p.type==='sequence'&&p.presentation==='lineup'){
   const items=seededShuffle(p.lineupItems,'lineup-palette-v1');if(items.every((it,i)=>it.id===p.answer[i])&&items.length>1)[items[0],items[1]]=[items[1],items[0]];
   const validIds=items.map(it=>it.id),tokens=Array.isArray(local().cardTokens)?local().cardTokens.filter((x,i,a)=>validIds.includes(x)&&a.indexOf(x)===i).slice(0,p.answer.length):[];
+  if(p.interaction?.family==='placement'){
+   const A=root.ReflectionActivities,config={items,count:p.answer.length},state=A.placementState(config,local().lineupPlacement||{cells:tokens});
+   const act=action=>{const next=A.placementAct(config,state,action);setLocal('lineupPlacement',next);if(next.cells.join('|')!==state.cells.join('|'))setLocal('cardTokens',next.cells);renderPlay();};
+   const pad=root.PuzzleControls.choices(items,{compact:true,icon:it=>it.icon,label:it=>it.label,select:it=>act({kind:'source',id:it.id}),disabled:it=>state.cells.includes(it.id),selected:it=>state.selection?.kind==='source'&&state.selection.id===it.id,decorate:(b,it)=>{b.dataset.cardValue=it.id;}});
+   pad.classList.add('lineup-palette');const slots=node('div',undefined,'compact-card-row lineup-palette');
+   state.cells.forEach((id,i)=>{const it=items.find(x=>x.id===id),b=button('',()=>act({kind:'destination',index:i}),'secondary compact-card');b.dataset.slotIndex=i;b.setAttribute('aria-label','Position '+(i+1)+': '+(it?.label||'empty'));b.setAttribute('aria-pressed',String(state.selection?.kind==='destination'&&state.selection.index===i));b.append(node('span',it?.icon||'·','compact-card-icon'),node('span',it?.label||'','compact-card-label'));slots.append(b);});
+   const undo=button('Undo',()=>act({kind:'undo'}));undo.disabled=!state.history.length;const erase=button('Erase',()=>act({kind:'erase'}));erase.disabled=state.selection?.kind!=='destination'||!state.cells[state.selection.index];
+   box.append(node('p',p.interaction.instruction,'map-note'),pad,slots,erase,undo,button('Reset puzzle',()=>act({kind:'reset'})),button('Check answer',()=>check(state.cells.join(' ')),'primary'));return;
+  }
   const pad=window.PuzzleControls.ordered(items,tokens.map(id=>items.find(it=>it.id===id)),{compact:true,icon:it=>it.icon,label:it=>it.label,select:it=>{if(!tokens.includes(it.id)&&tokens.length<p.answer.length){setLocal('cardTokens',[...tokens,it.id]);renderPlay();}},decorate:(b,it)=>{b.dataset.cardValue=it.id;}});
   pad.classList.add('lineup-palette');pad.setAttribute('role','group');pad.setAttribute('aria-label',p.paletteAria||'Choices');
-  const answer=window.PuzzleControls.orderedAnswer(tokens,{emptyText:'Tap the cards in order.',label:id=>items.find(it=>it.id===id)?.label||id});
+  const answer=p.interaction?.family==='sequence'?node('div',undefined,'compact-card-row lineup-palette'):window.PuzzleControls.orderedAnswer(tokens,{emptyText:'Tap the cards in order.',label:id=>items.find(it=>it.id===id)?.label||id});
+  if(p.interaction?.family==='sequence')for(let i=0;i<p.answer.length;i++){const it=items.find(x=>x.id===tokens[i]),card=node('div',undefined,'compact-card compact-card-ref');card.append(node('span',it?.icon||'·','compact-card-icon'),node('span',it?.label||'','compact-card-label'));card.setAttribute('aria-label','Position '+(i+1)+': '+(it?.label||'empty'));answer.append(card);}
   const undo=button('Undo',()=>{setLocal('cardTokens',tokens.slice(0,-1));renderPlay();});undo.disabled=!tokens.length;
   const reset=button('Reset puzzle',()=>{setLocal('cardTokens',[]);renderPlay();});reset.disabled=!tokens.length;
   box.append(pad,answer,undo,reset,button('Check answer',()=>check(tokens.join(' ')),'primary'));

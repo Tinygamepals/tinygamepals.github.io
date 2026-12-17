@@ -15,7 +15,7 @@ Inspect current `main` and relevant code. Latest explicit owner decisions supers
 
 ## Local contracts
 - Keep the static dependency-free runtime, shared declarative definitions, pure validators and shared renderers. No adventure-ID-specific overrides.
-- Preserve stable adventure/scene IDs, profiles and earned stars. Substantial approved redesigns reset only affected adventures; UI polish never resets credit. Temporary attempts are memory-only.
+- Preserve stable adventure/scene IDs, profiles and earned stars. Follow the [adventure progress invalidation contract](ARCHITECTURE.md#adventure-progress-invalidation): structural chapter changes require whole-adventure version bumps; content-only changes preserve credit. Temporary attempts are memory-only.
 - Preserve Node solvability/content tests, WebKit core and Chromium smoke coverage; see the local CI guide.
 - free retries, one star per completed scene, forward gameplay and no answer leakage. See product and UI guidance.
 - Four-tier rendering and memory-only challenge lifecycle: preserve state and viewport during ordinary updates and rotation; see architecture.

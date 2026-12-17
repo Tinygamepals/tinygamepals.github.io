@@ -302,7 +302,7 @@ class UIStabilizationTests(unittest.TestCase):
         self.open_scene(44,'spy-entrance')
         expect(p.locator('button.compact-card')).to_have_count(4)
         p.locator('button.compact-card').first.tap()
-        expect(p.locator('.interaction-answers .interaction-slot')).to_have_count(3)
+        expect(p.locator('.card-answer')).to_have_count(1)
         p.locator('[data-ui-action="reset"]').tap()
 
         # 4. Mirror palette: 5 equal buttons A..D,. aligned with editable grid track, no legend, .bonus-scroll 0 horiz padding
@@ -686,13 +686,11 @@ class UIStabilizationTests(unittest.TestCase):
         self.assertEqual(measure_rect_and_style('button.battery-pack[aria-pressed="true"] .battery-pack-head')['color'], 'rgb(40, 91, 61)')
 
         self.open_scene(6, 'diary')
-        page=p.locator('button.page-order-card').first
-        before=measure_rect_and_style('button.page-order-card')
-        page.tap()
-        expect(page).to_be_disabled()
-        self.assertEqual(measure_rect_and_style('button.page-order-card')['bg'],'rgb(255, 255, 255)')
-        expect(p.locator('.page-order-badge')).to_have_count(0)
-        expect(p.locator('.page-order-answer .interaction-slot')).to_have_count(4)
+        assert_shared_contract('button.page-order-card[aria-pressed="false"]', 'button.page-order-card[aria-pressed="false"]', 'button.page-order-card[aria-pressed="true"]')
+        self.assertEqual(measure_rect_and_style('button.page-order-card[aria-pressed="true"] .page-order-text')['color'], 'rgb(40, 91, 61)')
+        badge = measure_rect_and_style('button.page-order-card[aria-pressed="true"] .page-order-badge')
+        self.assertEqual(badge['bg'], 'rgb(213, 235, 223)')
+        self.assertEqual(badge['color'], 'rgb(40, 91, 61)')
 
         # 8. Shared choice contract + inline clue typography parity + Read aloud on 44:spy-investigation
         self.open_scene(44, 'spy-investigation')

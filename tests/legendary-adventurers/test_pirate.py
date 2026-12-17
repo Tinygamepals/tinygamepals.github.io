@@ -34,7 +34,7 @@ def story(self):
     p.locator('[data-inspect="catalog"]').tap();expect(p.locator('.evidence-table tbody tr')).to_have_count(4);p.locator('#evidence-password').fill('0460');p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible()
     shown=mobile.reveal_all_hints(p)
     mobile.refresh_puzzle(p);expect(p.locator('#hintArea p')).to_have_count(shown);expect(p.locator('#evidence-password')).to_have_value('0460');p.locator('#evidence-password').fill('4602');p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).to_be_visible();p.locator('#next').tap()
-    p.get_by_role('button',name='Let’s draw a treasure map!',exact=True).tap();expect(p.locator('#feedback')).not_to_contain_text('Arrr');p.locator('#next').tap();expect(p.locator('#completionStars')).to_have_text('★ 7 / 7');expect(p.locator('#completionStory')).to_contain_text('whispers, “Arrr.”');p.reload();expect(p.locator('#completionStars')).to_have_text('★ 7 / 7')
+    p.get_by_role('button',name='Let’s draw a treasure map!',exact=True).tap();expect(p.locator('#feedback')).not_to_contain_text('Arrr');p.locator('#next').tap();expect(p.locator('#completionStars')).to_have_text('★ 7 / 7');expect(p.locator('#completionStory')).to_contain_text('whispers, “Arrr.”');expect(p.locator('#completionHome')).to_have_css('font-weight','700');p.reload();expect(p.locator('#completionStars')).to_have_text('★ 7 / 7')
 
 def movement(self):
     p=self.page;p.emulate_media(reduced_motion='reduce');self.open_scene(12,'trail')

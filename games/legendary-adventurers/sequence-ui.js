@@ -153,12 +153,12 @@ function renderTokenCards(p,box){
  const options=[...new Set(p.options||p.answer)].sort((a,b)=>String(a).localeCompare(String(b)));
  const uniqueMemory=p.type==='memory'&&new Set(p.items).size===p.items.length;
  const tokens=Array.isArray(local().cardTokens)?local().cardTokens.filter((x,i,a)=>options.includes(x)&&(!uniqueMemory||a.indexOf(x)===i)).slice(0,p.answer.length):[];
- const pad=window.PuzzleControls.ordered(options,tokens,{allowRepeat:!uniqueMemory,label:x=>p.optionLabels?.[x]||String(x),cls:isWordMemory?'secondary memory-word-card':'secondary',select:x=>{if(tokens.length<p.answer.length&&(!uniqueMemory||!tokens.includes(x))){setLocal('cardTokens',[...tokens,x]);renderPlay();}},decorate:(card,x)=>{card.dataset.cardValue=String(x);if(p.recallKind==='numbers')card.classList.add('memory-number-card');if(isWordMemory&&tokens.includes(x))card.classList.add('is-used');if(p.icingTray)card.append(node('span',undefined,'icing-swatch icing-'+String(x).toLowerCase()));}});
+ const pad=window.PuzzleControls.ordered(options,tokens,{allowRepeat:p.interaction?.family==='sequence'?!!p.interaction.allowRepeat:!uniqueMemory,label:x=>p.optionLabels?.[x]||String(x),cls:isWordMemory?'secondary memory-word-card':'secondary',select:x=>{if(tokens.length<p.answer.length&&(!uniqueMemory&&p.interaction?.family!=='sequence'||p.interaction?.allowRepeat||!tokens.includes(x))){setLocal('cardTokens',[...tokens,x]);renderPlay();}},decorate:(card,x)=>{card.dataset.cardValue=String(x);if(p.recallKind==='numbers')card.classList.add('memory-number-card');if(isWordMemory&&tokens.includes(x))card.classList.add('is-used');if(p.icingTray)card.append(node('span',undefined,'icing-swatch icing-'+String(x).toLowerCase()));}});
  pad.className=(p.optionLabels?'sequence-pad labeled-sequence':'sequence-pad')+(p.recallKind==='numbers'?' memory-number-cards':isWordMemory?' memory-word-cards':'');
  const undo=button('Undo',()=>{setLocal('cardTokens',tokens.slice(0,-1));renderPlay();});undo.disabled=!tokens.length;
  const emptyText=isWordMemory?(p.recallMode==='backward'?'Tap each word in reverse order, from last to first.':'Tap each word in order.'):'Your answer will appear here.';
- const answer=window.PuzzleControls.orderedAnswer(tokens,{emptyText,label:x=>p.optionLabels?.[x]||String(x)});
- if(isWordMemory){
+ const answer=window.PuzzleControls.orderedAnswer(tokens,{emptyText:p.interaction?.family==='sequence'?'·':emptyText,label:x=>p.optionLabels?.[x]||String(x)});
+ if(isWordMemory||p.interaction?.family==='sequence'){
   const reset=button('Reset puzzle',()=>{setLocal('cardTokens',[]);renderPlay();});reset.disabled=!tokens.length;
   box.append(pad,answer,undo,reset,button('Check answer',()=>check(tokens.join(' ')),'primary'));
  }else{

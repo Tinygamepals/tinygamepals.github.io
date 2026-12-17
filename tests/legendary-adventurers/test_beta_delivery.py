@@ -14,6 +14,7 @@ class BetaDeliveryTests(unittest.TestCase):
     solve=mobile.BonusMobileTests.solve
     def active_puzzle(self):return self.page.evaluate('AdventureProgress.resolved()')
     def answer_inspection(self,puzzle):
+        self.page.locator('[data-inspect]').first.tap()
         for field in puzzle['fields']:
             if field['kind']=='choice':self.page.locator('[data-evidence-field="'+field['id']+'"][data-evidence-choice="'+puzzle['answer'][field['id']]+'"]').tap()
             else:self.page.locator('#evidence-'+field['id']).fill(puzzle['answer'][field['id']])

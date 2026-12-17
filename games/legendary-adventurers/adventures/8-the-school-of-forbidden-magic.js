@@ -518,6 +518,7 @@ const adventure={
     {
       "id": "wizard",
       "title": "The golden mask",
+      "instruction": "",
       "story": "Back in the library, Moonlight magic makes a mysterious feather glow. Professor Pickles discovers that a masked wizard locked the headmaster inside a secret room. The wizard dropped a feather while escaping.\n\nCan you discover which teacher was the masked wizard?",
       "after": "Professor Quill lowers his head. “I tried to cast the thirteenth spell alone. It went terribly wrong! I hid the headmaster so nobody would discover my mistake.”\n\nHe opens a secret door, and the missing headmaster steps out. “Magic is strongest when we work together,” says the headmaster. “Help us put things right.”",
       "puzzle": {
@@ -600,7 +601,7 @@ const adventure={
           {
             "id": "teacher",
             "kind": "choice",
-            "label": "Tap the objects to inspect the clues. Which teacher is the most likely the suspect?",
+            "label": "Which teacher is the most likely the suspect?",
             "options": [
               {
                 "id": "quill",

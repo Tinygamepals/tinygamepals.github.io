@@ -705,6 +705,7 @@ const adventure={
     {
       "id": "friendship",
       "title": "Tomorrow’s ticket",
+      "instruction": "",
       "story": "Inside the tower, the ringmaster is a small ghost named Oliver. “That was my happiest day,” he says, pointing at the diary. “If midnight comes, it will be gone forever.”\n\nMr Hops sits beside him. “A wonderful memory doesn’t disappear just because the day ends. Let’s make a new one tomorrow.”",
       "after": "Oliver has a wonderful new carnival day to look forward to.",
       "puzzle": {

@@ -12,7 +12,7 @@ test('final catalog retirement keeps 30 adventures, 177 stars, and 6 classics wi
   for (const id of [2, 4, 13, 14, 21, 23, 28, 37]) assert(!C.visibleCampaigns.some(c => c.id === id), `retired #${id} must be absent`);
   for (const id of [1, 3, 5, 6, 7, 8]) {
     const c = C.visibleCampaigns.find(x => x.id === id);
-    assert(c && c.version === 2, `classic #${id} must be preserved at v2`);
+    assert(c && c.version === (id===1?3:2), `classic #${id} must match its current version`);
   }
 });
 

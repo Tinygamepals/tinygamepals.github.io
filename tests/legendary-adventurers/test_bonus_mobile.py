@@ -88,9 +88,7 @@ class BonusMobileTests(unittest.TestCase):
         if data.get('illustration')=='portals':
             p.locator('[data-portal="Portal B"]').tap()
         elif data['type']=='small-assignment':
-            for i,piece in enumerate(data['answer']):
-                if str(i) in data.get('fixedPlacements',{}):continue
-                p.locator('[data-sweet="'+piece+'"]').tap();p.locator('[data-space="'+str(i)+'"]').tap()
+            for i,piece in enumerate(data['answer']):p.locator('[data-sweet="'+piece+'"]').tap();p.locator('[data-space="'+str(i)+'"]').tap()
             p.get_by_role('button',name='Check answer',exact=True).tap()
         elif data['type']=='grouped-choice':
             for g in data['groups']:p.locator('[data-ticket-choice="'+g['choices'][0]['id']+'"]').tap()
@@ -144,11 +142,7 @@ class BonusMobileTests(unittest.TestCase):
         elif data['type'] in ['sequence','memory','expression','code','number']:
             if data['type']=='memory':p.get_by_role('button',name='Hide and recall',exact=True).tap()
             answer=data['solution'] if data['type']=='expression' else ' '.join(data['answer']) if data['type'] in ['sequence','memory'] else str(data['answer'])
-            if data['type']=='sequence' and data.get('interaction'):
-                for i,x in enumerate(data['answer']):
-                    p.locator('[data-card-value="'+x+'"]').tap()
-                    if data['interaction']['family']=='placement':p.locator('[data-lineup-slot="'+str(i)+'"]').tap()
-            elif data['type']=='memory' or (data['type']=='sequence' and not all(str(x).isdigit() for x in data['answer'])):
+            if data['type']=='memory' or (data['type']=='sequence' and not all(str(x).isdigit() for x in data['answer'])):
                 for x in data['answer']:p.locator('.sequence-pad').get_by_role('button',name=str(data.get('optionLabels',{}).get(x,x)),exact=True).tap()
             elif data['type']=='expression':
                 tokens=__import__('re').findall(r'\d+|[^\s]',answer)

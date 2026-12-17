@@ -30,8 +30,6 @@ function placeQuestion(p,box){
  if(p.type==='inspection'){prompt.hidden=true;return;}
  // Crossing objectives stay above a plain rule list, without a separator or duplicate prompt.
  if(p.type==='crossing'){prompt.hidden=!prompt.textContent.trim();return;}
- // Interaction instructions live beside their palette; keep substantive questions before the separator.
- if(p.interaction){prompt.hidden=!prompt.textContent.trim();if(p.question){const q=node('p',p.question,'evidence-question puzzle-facts');if(references.length)references.at(-1).insertAdjacentElement('afterend',q);else box.insertBefore(q,box.firstChild);}return;}
  // Code instructions explain how to read the clues; keep them above all references.
  if(p.type==='code'){prompt.hidden=!prompt.textContent.trim();if(p.question){const q=node('p',p.question,'evidence-question puzzle-facts');if(references.length)references.at(-1).insertAdjacentElement('afterend',q);else box.insertBefore(q,box.firstChild);}return;}
  if(p.question||references.length){const q=node('p',p.question||prompt.textContent,'evidence-question puzzle-facts');if(!q.textContent)return;

@@ -119,7 +119,6 @@ const adventure={
    },
    {
     "id": "code",
-    "interaction": {"family": "placement", "instruction": "Match each shell with its correct box."},
     "title": "The Secret Shell Lock",
     "story": "Captain Buttons finds a locked chest with four numbered shells beside it.\n\n“I remember the numbers, but I’ve forgotten their order!”",
     "puzzle": {

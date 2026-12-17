@@ -1943,39 +1943,3 @@
 .lever-reasoning-object{transition:transform .45s ease;}
 .lever-reasoning-choices{display:grid;grid-template-columns:minmax(0,1fr);}
 @media(prefers-reduced-motion:reduce){.lever-reasoning-beam,.lever-reasoning-object{transition:none;}}
-
-/* Shared interactions preserve custom destination geometry, not their old source order/badges. */
-.object-placement .interaction-palette { --source-count: var(--piece-count,3); }
-.object-placement .placement-piece-label { font-size: calc(.9 * var(--game-rem,1rem)); line-height: 1.3; }
-.object-placement .assignment-placeholder { display: grid; place-items: center; }
-.object-placement .assignment-space:disabled { opacity: 1; filter: none; }
-.object-placement .assignment-placement--row .assignment-space { justify-content: flex-start; }
-.interaction-palette.page-order-cards .page-order-card { align-items: center; justify-content: center; text-align: left; }
-.interaction-answers.page-order-answer .interaction-slot { align-items: stretch; text-align: left; }
-.interaction-palette.rainbow-palette { --color-object-size: 30px; }
-.interaction-palette.rainbow-palette .color-order-swatch,.interaction-custom-answer .rainbow-dot { width: 30px; height: 30px; flex: 0 0 30px; }
-.interaction-custom-answer .rainbow-slot-label { font-size: calc(.9 * var(--game-rem,1rem)); line-height: 1.3; overflow-wrap: normal; }
-.interaction-palette.tone-pad { grid-template-columns: repeat(3,minmax(0,1fr)); }
-.interaction-answers.tone-slots { grid-template-columns: repeat(var(--answer-count),minmax(0,1fr)); }
-.interaction-palette .tone-icon,.interaction-answers .tone-icon { font-size: calc(1.45 * var(--game-rem,1rem)); }
-.interaction-palette.escape-shoe-controls { grid-template-columns: repeat(2,minmax(0,1fr)); }
-.small-assignment.object-placement .assignment-palette { grid-template-columns: repeat(3,minmax(0,1fr)); }
-.small-assignment.object-placement .assignment-palette--line { grid-template-columns: repeat(var(--piece-count),minmax(0,1fr)); }
-.interaction-palette:not(.rainbow-palette):has(.compact-card-label) { grid-auto-rows: 1fr; }
-@media(max-width:380px){.small-assignment.object-placement .assignment-palette--line { gap: 4px; }}
-.interaction-palette.text-sequence-palette { grid-template-columns: repeat(2,minmax(0,1fr)); }
-.adventure-screen .adventure-challenge :is(.text-sequence-palette,.text-sequence-answer) :is(.interaction-source,.interaction-slot) { min-height: 92px; }
-
-.object-placement .placement-piece-label { min-height: 1.3em; }
-.object-placement .assignment-placement:not(.assignment-placement--circle) .assignment-content { min-height: calc(var(--piece-size) + 1.3em + 4px); }
-/* Grid customers and crown spaces reserve a wrapped item label before an object is placed. */
-.object-placement:not(:has(.assignment-placement--row,.assignment-placement--circle)) .assignment-content .placement-piece-label { min-height: 2.6em; }
-.adventure-screen .adventure-challenge :is(button,div).interaction-slot:disabled { opacity: 1; filter: none; color: var(--ink); }
-.object-placement.small-assignment--grid .assignment-customer { min-height: 2.6em; }
-/* Diary answers reserve four readable lines, so entering a page cannot push later controls. */
-.adventure-screen .adventure-challenge :is(.interaction-palette.page-order-cards,.page-order-answer) :is(.interaction-source,.interaction-slot) { min-height: calc(6 * var(--game-rem,1rem) + 32px); padding: 12px 14px; }
-.interaction-custom-answer .rainbow-slot-label { overflow-wrap: anywhere; min-height: 2.6em; }
-
-/* Entry and answer labels share normal button typography, including custom light/tone cards. */
-.interaction-palette.rainbow-palette .interaction-source>span:last-child,.interaction-custom-answer .rainbow-slot-label { font: 700 calc(1 * var(--game-rem,1rem))/1.3 var(--adventure-body-family); }
-.interaction-palette.tone-pad strong,.interaction-answers.tone-slots strong { font: inherit; color: inherit; }

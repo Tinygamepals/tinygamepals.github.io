@@ -34,18 +34,6 @@
  * Display each guess with aligned tabular digits (`.clue-guess`).
  * Render exact and misplaced counts as separate semantic `.clue-phrase` spans inside `.clue-counts` with no isolated bullet/dot separators, so narrow viewports wrap cleanly between phrases rather than mid-phrase.
  *
- * Object Placement and Sequence Entry (scene.interaction, independent of validation type)
- * Finite single-use shell codes and Lantern Crew use standard object placement; the six approved
- * small assignments keep crown, customer, room, basket, bed and circular-seat geometry. Pure
- * selection/placement/history rules are shared in ReflectionActivities. Code submission remains
- * a raw string (including a leading zero); lineup submission remains an ordered token string.
- * Sequence entry appends to the next position, with read-only answers and configured repeats.
- * Unique entered sources stay disabled in place. Back to the Floor explicitly disallows duplicates;
- * tones, Shoe Direction Lock and Gingerbread rainbow permit repeats. Standard answer slots omit
- * visible numbers; numbered shoe slots remain meaningful. Preserve references, seeded variants,
- * audio previews (never enter answers), memory interactions and mathematical triangle exclusions.
- * No new difficulty tiers; use the approved existing puzzle definitions and validators.
- *
  * Small assignment
  * Grid `small-assignment` uses matching three-column package/destination grids with shared padding and minimum height and no visible empty captions; spatial row/circle/triangle/crown layouts keep their geometry separate, identifying filled slots via destination name, piece icon and full accessible `aria-label`.
  */

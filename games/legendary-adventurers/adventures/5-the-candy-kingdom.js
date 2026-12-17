@@ -365,7 +365,6 @@ const adventure={
    },
    {
     "id": "rescue",
-    "interaction": {"family": "placement", "instruction": "Match each key with its correct room.", "question": ""},
     "title": "The twelve missing villagers",
     "story": "Four cookie villagers are trapped in each of three rooms. Pip finds three keys: Star, Heart and Moon. The room doors have been scrambled by Sourpants’ magic. Place each key in the right lock to free everyone.",
     "after": "The three doors spring open, and all twelve cookie villagers hurry out! They give you the last Rainbow Candy: a purple jellybean. 6 of 6 Rainbow Candies found. 12 of 12 villagers safe.\n\nA villager whispers, “Princess Sugar is beyond the rainbow bridge. The king hasn’t smiled since Sourpants spoiled his birthday.”",
@@ -492,7 +491,6 @@ const adventure={
    },
    {
     "id": "rainbow",
-    "interaction": {"family": "sequence", "instruction": "Tap the colors in the correct order.", "question": ""},
     "title": "The rainbow bridge",
     "story": "Professor Sourpants blocks the bridge. “Nobody shall cross my perfectly sour rainbow!”\n\nThe six magical candies float beside six empty lights. Pip finds a royal recipe telling you where to place each color.",
     "after": "The six lights blaze in the right order. The bridge carries you toward Princess Sugar. Professor Sourpants waves his wand wildly, but the rainbow is already stronger than his curse.",

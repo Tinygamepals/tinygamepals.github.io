@@ -523,7 +523,7 @@ const adventure={
       "puzzle": {
         "type": "inspection",
         "fixed": true,
-        "prompt": "Tap the objects to inspect the clues. Which teacher is the most likely the suspect?",
+        "prompt": "Which teacher is the most likely the suspect?",
         "displayMode": "single",
         "objects": [
           {

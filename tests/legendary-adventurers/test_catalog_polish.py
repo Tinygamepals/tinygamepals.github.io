@@ -159,7 +159,7 @@ class CatalogPolishUI(unittest.TestCase):
         self.open_scene(20,'ghost-mirror-followup-2')
         for width,height in [(375,812),(390,844)]:
             p.set_viewport_size({'width':width,'height':height})
-            boxes=p.evaluate("()=>[...document.querySelectorAll('.lineup-palette .interaction-source')].map(b=>b.getBoundingClientRect().toJSON())")
+            boxes=p.evaluate("()=>[...document.querySelectorAll('.compact-card-row .compact-card')].map(b=>b.getBoundingClientRect().toJSON())")
             self.assertEqual(len(boxes),4)
             self.assertEqual(len({round(b['y']) for b in boxes}),1)
             self.assertAlmostEqual(boxes[0]['width'],boxes[1]['width'],delta=2)

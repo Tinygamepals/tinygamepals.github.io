@@ -332,6 +332,8 @@
 }
 /* Override shared #puzzleControls heading margins so the palette gap is the actual spacing. */
 #puzzleBody.grouped-choice .activity-group-label { margin: 0; }
+/* Opt-in labels use the standard body weight while preserving shared option geometry. */
+.ticket-choice-group .activity-choice > .regular-choice-label { font-weight: var(--adventure-body-weight); }
 /* Keep both sides of the existing divider equally spaced at --space-3. */
 #puzzleBody.grouped-choice > .inspection-divider { margin-block: var(--space-1); }
 .carnival-ticket {

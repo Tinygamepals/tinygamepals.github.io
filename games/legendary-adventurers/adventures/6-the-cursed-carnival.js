@@ -711,6 +711,7 @@ const adventure={
       "puzzle": {
         "type": "grouped-choice",
         "prompt": "Make a new carnival ticket for Oliver.",
+        "regularChoiceLabels": true,
         "activityHints": [
           "Keep the ride fixed and count every snack-and-guest combination.",
           "Each of the three rides has the same number of snack-and-guest combinations."

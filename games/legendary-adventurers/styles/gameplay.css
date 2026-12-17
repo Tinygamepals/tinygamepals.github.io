@@ -602,7 +602,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-weight: 400;
+  font-weight: 700;
   border-radius: 12px;
   border: 1px solid var(--line);
 }

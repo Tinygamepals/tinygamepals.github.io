@@ -12,7 +12,7 @@ function renderPageOrder(p,box){
  for(const pg of pages){
   const pos=tokens.indexOf(pg.id),b=button('',()=>{if(pos<0&&tokens.length<p.answer.length){setLocal('cardTokens',[...tokens,pg.id]);renderPlay();}},'secondary page-order-card'+(pos>=0?' is-selected':''));
   b.dataset.cardValue=pg.id;b.dataset.pageId=pg.id;b.disabled=pos>=0;b.setAttribute('aria-pressed',String(pos>=0));
-  b.append(node('span',pos>=0?String(pos+1):'','page-order-badge'),node('span',pg.text,'page-order-text'));
+  b.append(node('span',pos>=0?String(pos+1):'·','page-order-badge'),node('span',pg.text,'page-order-text'));
   b.setAttribute('aria-label',(pos>=0?`Position ${pos+1}: `:'')+pg.text);list.append(b);
  }
  const undo=button('Undo',()=>{setLocal('cardTokens',tokens.slice(0,-1));renderPlay();});undo.disabled=!tokens.length;
@@ -130,7 +130,10 @@ function renderApprovedSequence(p,box){
 }
 
 function renderTokenCards(p,box){
- if(p.interaction&&['placement','sequence'].includes(p.interaction.family)){renderApprovedSequence(p,box);return;}
+ // Compact diary, labeled text and illustrated sequence presentations are intentional.
+ // Do not route them through shared placement sizing: PR #230 made short cards excessively tall.
+ const compactSequence=p.interaction?.family==='sequence'&&(p.presentation==='page-order'||p.presentation==='lineup'||!!p.optionLabels);
+ if(!compactSequence&&p.interaction&&['placement','sequence'].includes(p.interaction.family)){renderApprovedSequence(p,box);return;}
  if(p.type==='sequence'&&p.presentation==='page-order'){renderPageOrder(p,box);return;}
  if(p.type==='sequence'&&p.presentation==='rainbow-bridge'){renderRainbowBridge(p,box);return;}
  if(p.type==='sequence'&&p.presentation==='piano-keys'){renderPianoKeys(p,box);return;}
@@ -140,7 +143,8 @@ function renderTokenCards(p,box){
   const validIds=items.map(it=>it.id),tokens=Array.isArray(local().cardTokens)?local().cardTokens.filter((x,i,a)=>validIds.includes(x)&&a.indexOf(x)===i).slice(0,p.answer.length):[];
   const pad=window.PuzzleControls.ordered(items,tokens.map(id=>items.find(it=>it.id===id)),{compact:true,icon:it=>it.icon,label:it=>it.label,select:it=>{if(!tokens.includes(it.id)&&tokens.length<p.answer.length){setLocal('cardTokens',[...tokens,it.id]);renderPlay();}},decorate:(b,it)=>{b.dataset.cardValue=it.id;}});
   pad.classList.add('lineup-palette');pad.setAttribute('role','group');pad.setAttribute('aria-label',p.paletteAria||'Choices');
-  const answer=window.PuzzleControls.orderedAnswer(tokens,{emptyText:'Tap the cards in order.',label:id=>items.find(it=>it.id===id)?.label||id});
+  const answer=node('div',undefined,'compact-lineup-answer');answer.style.setProperty('--answer-count',p.answer.length);answer.setAttribute('role','group');answer.setAttribute('aria-label',p.slotsAria||'Your answer');
+ for(let i=0;i<p.answer.length;i++){const item=items.find(it=>it.id===tokens[i]),slot=node('div',undefined,'compact-lineup-slot');slot.setAttribute('aria-label',`Position ${i+1}: ${item?.label||'empty'}`);if(item)window.PuzzleControls.interactionContent(slot,item);else slot.append(node('strong','·'));answer.append(slot);}
   const undo=button('Undo',()=>{setLocal('cardTokens',tokens.slice(0,-1));renderPlay();});undo.disabled=!tokens.length;
   const reset=button('Reset puzzle',()=>{setLocal('cardTokens',[]);renderPlay();});reset.disabled=!tokens.length;
   box.append(pad,answer,undo,reset,button('Check answer',()=>check(tokens.join(' ')),'primary'));

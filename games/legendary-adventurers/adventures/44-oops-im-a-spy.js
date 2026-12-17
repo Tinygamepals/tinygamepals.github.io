@@ -13,7 +13,6 @@ const adventure={
   "scenes": [
    {
     "id": "spy-entrance",
-    "interaction": {"family": "sequence", "instruction": "Tap the symbols in the correct order.", "question": "Listen to the secret entrance instructions."},
     "title": "The Secret Entrance",
     "story": "You discover a tiny door behind the school library. A very serious owl wearing sunglasses peers through the letterbox. “Agent Hoot. Secret School for Super Spies. Can you follow secret instructions?”",
     "after": "The door opens. Agent Hoot whispers, “Excellent. You have passed the first test.” He walks into the doorframe because his sunglasses are too dark.",
@@ -221,7 +220,6 @@ const adventure={
    },
    {
     "id": "spy-sounds",
-    "interaction": {"family": "sequence", "allowRepeat": true, "instruction": "Tap the tones in the correct order.", "question": "Listen to the four secret tones. You can test each sound."},
     "title": "The Sound Laboratory",
     "story": "Three little machines make different secret sounds: a sleepy robot, a cheerful bird and a very confused doorbell. Agent Hoot asks you to remember their signals.",
     "after": "The machines beep together, and a hidden drawer opens. A note reveals that the school’s golden signal whistle has disappeared! Without it, nobody can begin the graduation ceremony.",

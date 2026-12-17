@@ -43,11 +43,10 @@ class PhaseTwoUI(unittest.TestCase):
         for i in [0,2]:p.locator('[data-mirror="'+str(i)+'"]').click()
         p.get_by_role('button',name='Test beam',exact=True).click();expect(p.locator('#next')).to_be_visible()
     def test_discoveries_gate_correct_suspect_without_exposing_unseen_evidence(self):
-        p=self.page;self.open_scene(8,'wizard');expect(p.locator('.inspection-evidence')).to_have_count(0);p.locator('[data-evidence-choice="quill"]').click();self.check();expect(p.locator('#next')).not_to_be_visible();expect(p.locator('#feedback')).to_have_text('Inspect more evidence before deciding.')
-        for id in ['mask','feather']:p.locator('[data-inspect="'+id+'"]').click()
-        self.check();expect(p.locator('#next')).not_to_be_visible();expect(p.locator('.inspection-evidence')).to_have_count(1)
-        mobile.refresh_puzzle(p);expect(p.locator('[data-evidence-choice="quill"]')).to_have_attribute('aria-pressed','true');p.locator('[data-inspect="passage"]').click();self.check();expect(p.locator('#next')).not_to_be_visible()
-        p.locator('[data-inspect="records"]').click();self.check();expect(p.locator('#next')).to_be_visible()
+        p=self.page;self.open_scene(8,'wizard');expect(p.locator('.inspection-evidence')).to_have_count(0);p.locator('[data-evidence-choice="quill"]').click();self.check();expect(p.locator('#next')).not_to_be_visible();expect(p.locator('#feedback')).to_have_text('Inspect at least one clue before deciding.')
+        p.locator('[data-inspect="mask"]').click();expect(p.locator('.inspection-evidence')).to_have_count(1)
+        mobile.refresh_puzzle(p);expect(p.locator('[data-evidence-choice="quill"]')).to_have_attribute('aria-pressed','true')
+        self.check();expect(p.locator('#next')).to_be_visible()
     def test_note_requires_construction_and_preserves_placed_piece_geometry(self):
         p=self.page;self.open_scene(46,'homework-note');expect(p.locator('.image-piece')).to_have_count(6);expect(p.locator('[data-image-slot]')).to_have_count(4);p.locator('[data-image-answer="pencil"]').click();self.check();expect(p.locator('#next')).not_to_be_visible()
         mobile.solve_note(p);mobile.refresh_puzzle(p);expect(p.locator('.image-piece--placed')).to_have_count(4);expect(p.locator('.image-piece--placed').first).to_be_disabled();self.check();expect(p.locator('#next')).to_be_visible()

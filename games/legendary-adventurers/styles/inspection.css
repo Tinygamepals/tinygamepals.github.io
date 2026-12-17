@@ -162,13 +162,17 @@
 }
 
 .adventure-screen .adventure-challenge button.inspection-object {
-  padding: 6px 4px 8px;
   min-height: 48px;
   background: #fff;
-  border: 2px solid var(--line);
+  border-color: var(--line);
   gap: 4px;
   overflow-wrap: normal;
   word-break: normal;
+}
+/* Inline evidence is a separate horizontal control, not a compact icon card. */
+.adventure-screen .adventure-challenge .inspection-inline-object button.inspection-object {
+  padding: 6px 4px 8px;
+  border-width: 2px;
 }
 .adventure-screen .adventure-challenge button.inspection-object.is-inspected:not([aria-pressed=true]) {
   background: #fff;

@@ -332,8 +332,9 @@
 }
 /* Override shared #puzzleControls heading margins so the palette gap is the actual spacing. */
 #puzzleBody.grouped-choice .activity-group-label { margin: 0; }
-/* Opt-in labels use the standard body weight while preserving shared option geometry. */
-.ticket-choice-group .activity-choice > .regular-choice-label { font-weight: var(--adventure-body-weight); }
+/* Inspection object labels and opted-in ticket labels use the shared body weight. */
+.ticket-choice-group .activity-choice > .regular-choice-label,
+.inspection-objects button.inspection-object > span:not(.activity-icon,.inspection-check) { font-weight: var(--adventure-body-weight); }
 /* Keep both sides of the existing divider equally spaced at --space-3. */
 #puzzleBody.grouped-choice > .inspection-divider { margin-block: var(--space-1); }
 .carnival-ticket {
@@ -383,7 +384,8 @@
   grid-auto-rows: 1fr;
   gap: 8px;
 }
-.adventure-screen .assignment-palette button {
+.adventure-screen .assignment-palette button,
+.adventure-screen .inspection-objects button.inspection-object {
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -394,7 +396,8 @@
   gap: 4px;
   text-align: center;
 }
-.assignment-palette button>span:last-child {
+.assignment-palette button>span:last-child,
+.inspection-objects button.inspection-object > span:not(.activity-icon,.inspection-check) {
   min-height: 0;
   display: flex;
   align-items: center;
@@ -475,7 +478,13 @@
 .adventure-screen .activity-palette.assignment-palette button {
   padding: 8px 4px;
 }
-.assignment-palette button>span:last-child {
+/* Ticket and inspection icon cards share their compact geometry; checks overlay without taking space. */
+.adventure-screen .adventure-challenge :is(.ticket-choice-group,.inspection-objects) button:is(.activity-choice,.inspection-object) {
+  padding: 6px 4px 8px;
+  border-width: 1px;
+}
+.assignment-palette button>span:last-child,
+.inspection-objects button.inspection-object > span:not(.activity-icon,.inspection-check) {
   overflow-wrap: normal;
   hyphens: auto;
 }

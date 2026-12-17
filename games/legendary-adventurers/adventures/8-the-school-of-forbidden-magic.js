@@ -518,31 +518,31 @@ const adventure={
     {
       "id": "wizard",
       "title": "The golden mask",
-      "story": "Back in the library, Moonlight magic makes the golden feather glow. A discarded mask and a secret-passage record reveal more clues. Professor Pickles suspects that one of the academy's teachers is hiding something.\n\nCan you discover who trapped the headmaster?",
+      "story": "Back in the library, Moonlight magic makes a mysterious feather glow. A discarded mask and a secret door note reveal more clues. Professor Pickles suspects that one of the academy's teachers is hiding something.\n\nCan you discover who trapped the headmaster?",
       "after": "Professor Quill removes his mask. “I tried to cast the thirteenth spell alone. It went terribly wrong! I hid the headmaster so nobody would discover my mistake.”\n\nHe opens a secret door, and the missing headmaster steps out. “Magic is strongest when we work together,” says the headmaster. “Help us put things right.”",
       "puzzle": {
         "type": "inspection",
         "fixed": true,
-        "prompt": "Inspect the golden mask, the feather and the secret-passage record.",
+        "prompt": "Inspect the golden mask, the feather and the secret door note.",
         "displayMode": "inline",
         "objects": [
           {
             "id": "mask",
             "label": "Golden mask",
             "icon": "🎭",
-            "text": "The mask has a crescent-shaped clasp."
+            "text": "The mask has a symbol shaped like a crescent moon."
           },
           {
             "id": "feather",
             "label": "Dropped feather",
             "icon": "🪶",
-            "text": "A golden feather fell from the wizard’s cloak outside the library."
+            "text": "A feather fell from the wizard’s cape outside the library. It shines like a king’s crown."
           },
           {
             "id": "passage",
-            "label": "Passage record",
+            "label": "Secret door note",
             "icon": "📜",
-            "text": "Only a teacher with a silver passage seal could enter the headmaster’s hidden room."
+            "text": "Only a key that shines like a mirror can open the secret door."
           }
         ],
         "fields": [
@@ -580,32 +580,32 @@ const adventure={
         "reference": {
           "headers": [
             "Teacher",
-            "Clasp",
+            "Symbol",
             "Feather",
-            "Seal"
+            "Key"
           ],
           "rows": [
             [
               "Quill",
-              "Crescent",
+              "☾",
               "Gold",
               "Silver"
             ],
             [
               "Moss",
-              "Crescent",
+              "☾",
               "Leaf",
               "Silver"
             ],
             [
               "Ember",
-              "Sun",
+              "●",
               "Gold",
               "Silver"
             ],
             [
               "Mist",
-              "Crescent",
+              "☾",
               "Gold",
               "Bronze"
             ]

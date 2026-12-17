@@ -781,11 +781,11 @@ const adventure={
           }
         ],
         "actionLabel": "Print my ticket",
-        "designHeading": "Step 1: Design tomorrow’s ticket",
-        "designInstruction": "Choose one ride, one snack and one special guest.",
+        "designHeading": "",
+        "designInstruction": "Design Oliver’s ticket by choosing one ride, one snack and one special guest.",
         "countTask": {
-          "heading": "Step 2: Count the possibilities",
-          "prompt": "If every ticket has one ride, one snack and one special guest, how many different tickets could you make?",
+          "heading": "",
+          "prompt": "How many different tickets like this can you design?",
           "answer": 27
         },
         "neutralAfter": "Oliver has a wonderful new day to look forward to.",

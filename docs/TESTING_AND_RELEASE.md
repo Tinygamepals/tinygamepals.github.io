@@ -6,7 +6,8 @@
 - **Reporting:** Provide the PR link, deployment status and a few short bullet points of significant changes. Mention outstanding issues only if any exist, including essential verification not performed. Omit CI results, command logs and detailed implementation explanations. Distinguish browser emulation from physical device testing.
 
 - For browser games, prioritize representative iPhone/iPad layouts and WebKit/Chromium coverage where applicable. Match test scope to affected behavior; preserve existing game-specific suites. Use lightweight checks for documentation-only changes when supported by CI, without bypassing required contexts.
-- Add targeted regression tests for corrections and verify actual deployment when accessible. Explicit owner release holds and game-specific playtest gates override automatic release; never bypass checks.
+- **Keep tests proportional and simple:** Do not add exhaustive regression coverage or repeat the same shared behavior across individual challenges, games, or UI variants. Test a shared contract once with representative cases; retain distinct behavior checks where necessary. When a change simplifies production logic, expect the corresponding tests to become no more complicated than before, and prefer simplifying or removing redundant tests. Update existing tests before adding new ones. Do not remove meaningful coverage merely to pass CI. If unsure whether additional coverage is necessary or existing tests should be removed, ask the owner before proceeding.
+- Add targeted regression tests for corrections only when existing coverage is insufficient, and verify actual deployment when accessible. Explicit owner release holds and game-specific playtest gates override automatic release; never bypass checks.
 - Run `python3 scripts/check_guidance.py` for documentation entry points and local Markdown links.
 
 ## Required CI gate

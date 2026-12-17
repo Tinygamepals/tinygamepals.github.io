@@ -295,11 +295,12 @@
     grid-template-columns: repeat(4,minmax(0,1fr));
   }
 }
-/* Answer options use the shared bold button weight; supporting text stays regular. */
+/* Answer labels use the shared bold button weight, including nested text spans.
+   Question labels and supporting evidence/details remain regular. */
 .adventure-screen .adventure-challenge .inspection-answers label {
   font-weight: 400;
 }
-.adventure-screen .adventure-challenge .inspection-answers :is(.inspection-card-head strong,.inspection-visual-label) {
+.adventure-screen .adventure-challenge .inspection-answers :is(.choice-label,.compact-card-label,.inspection-card-head strong,.inspection-visual-label) {
   font-weight: 700;
 }
 .evidence-question {

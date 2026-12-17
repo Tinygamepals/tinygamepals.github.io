@@ -765,11 +765,12 @@
   margin: 0!important;
 }
 
+/* Keep a compact minimum touch target while allowing longer labels to wrap and grow. */
 .adventure-screen .adventure-challenge button.timetable-choice {
-  white-space: nowrap;
+  white-space: normal;
   word-break: normal;
   width: 100%;
-  min-height: 48px;
+  min-height: 44px;
   padding: 8px 4px;
   position: relative;
   overflow-wrap: normal;

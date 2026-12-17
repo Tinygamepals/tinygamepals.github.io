@@ -100,6 +100,7 @@ const adventure={
    },
    {
     "id": "carnival-parade",
+    "interaction": {"family": "placement", "instruction": "Match each performer with its correct seat.", "question": ""},
     "title": "The Pajama Parade",
     "story": "Six parade performers gather around a circular table. Cat has already claimed a seat. “Somebody pass the moon-shaped sandwiches!” Help everyone find their seats so they can explain what happened.",
     "after": "Everyone sits down. Cat remembers a little rabbit carrying a birthday card into the clock room. “Perhaps the rabbit saw something?”\n\nMr Hops notices how dark it is inside the giant clock. “We’ll need the lantern crew!”",
@@ -185,6 +186,7 @@ const adventure={
    },
    {
     "id": "carnival-parade-followup-1",
+    "interaction": {"family": "placement", "instruction": "Match each animal with its correct spot.", "question": ""},
     "title": "The Lantern Crew",
     "story": "Four animals arrive carrying lanterns. They must stand in the correct order to light the inside of the clock. One lantern is so large that Frog has disappeared behind it.",
     "after": "The lanterns illuminate a tiny cupboard inside the clock and a locked costume basket beside it. The caretaker remembers leaving a clue note inside the basket.",
@@ -272,6 +274,7 @@ const adventure={
    },
    {
     "id": "carnival-parade-followup-2",
+    "interaction": {"family": "sequence", "instruction": "Tap Up or Down in the correct order.", "question": "Can you crack the shoe-shelf lock?"},
     "title": "Shoe Direction Lock",
     "story": "The lanterns reveal a locked costume basket beside the clock. A row of numbered parade shoes hangs above it, some upside down. “The caretaker’s note is inside!” says Mr Hops. “Why do shoes need a secret code?”",
     "after": "CLICK! The basket opens and a parade shoe springs out, landing on Mr Hops’s head. Underneath lies a folded note: “My birthday comes tomorrow. I wish it were today!”\n\nMr Hops looks at the clock cupboard. “Perhaps the writer knows where the clock key is.”",

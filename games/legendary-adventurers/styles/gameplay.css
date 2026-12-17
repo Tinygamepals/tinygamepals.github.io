@@ -327,11 +327,17 @@
   overflow-x: auto;
   margin: calc(1 * var(--game-rem, 1rem)) 0;
 }
+/* Shared tables size to content; zero spacing keeps header fill flush with the grid. */
 .reasoning-table {
   width: 100%;
-  border-collapse: collapse;
-  min-width: 350px;
+  min-width: 0;
+  table-layout: auto;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
   background: #fff;
+  color: var(--ink);
 }
 .reasoning-table caption {
   text-align: left;
@@ -340,24 +346,25 @@
 }
 .reasoning-table th,.reasoning-table td {
   padding: calc(.65 * var(--game-rem, 1rem));
-  border: 1px solid var(--line);
+  border: 0;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
   text-align: left;
+  overflow-wrap: break-word;
 }
+.reasoning-table tr > :last-child { border-right: 0; }
+.reasoning-table tr:last-child > td { border-bottom: 0; }
 .reasoning-table th {
-  background: #e3dbf9;
-  color: #493779;
+  background: var(--paper);
+  color: var(--ink);
 }
+.reasoning-table tr:first-child > th:first-child { border-top-left-radius: 9px; }
+.reasoning-table tr:first-child > th:last-child { border-top-right-radius: 9px; }
+.reasoning-table tr:last-child > td:first-child { border-bottom-left-radius: 9px; }
+.reasoning-table tr:last-child > td:last-child { border-bottom-right-radius: 9px; }
 @media(max-width:500px) {
-  .reasoning-table {
-    min-width: 0;
-    table-layout: fixed;
-  }
   .reasoning-table th,.reasoning-table td {
     padding: calc(.5 * var(--game-rem, 1rem)) calc(.3 * var(--game-rem, 1rem));
-    overflow-wrap: anywhere;
-  }
-  .reasoning-table th:first-child {
-    width: 35%;
   }
 }
 .story-text,
@@ -791,9 +798,7 @@
 .phone-rotation-card>span { font-size:48px; }
 .gameplay-blocked { pointer-events:none;user-select:none; }
 @container puzzle (max-width:434px) {
- .reasoning-table { min-width:0;table-layout:fixed; }
- .reasoning-table th,.reasoning-table td { padding:8px 4.8px;overflow-wrap:anywhere; }
- .reasoning-table th:first-child { width:35%; }
+ .reasoning-table th,.reasoning-table td { padding:8px 4.8px; }
 }
 @container puzzle (min-width:440px) {
  .directions { max-width:320px; }

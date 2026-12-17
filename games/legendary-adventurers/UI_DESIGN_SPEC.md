@@ -7,6 +7,9 @@ This specification is the authoritative universal UI reference for Legendary Adv
 ## Shared guidance
 Follow [repository UI design](../../docs/UI_DESIGN_SPEC.md) and [testing and release](../../docs/TESTING_AND_RELEASE.md). The following are Legendary Adventurers-specific component contracts.
 
+## Shared tables
+All reasoning tables use automatic content-based column sizing, white cells, paper-colored header cells, inherited typography, and the shared line color. Use a continuous single-width grid with rounded outer corners and zero cell spacing; header fill must meet borders directly. Never reserve a fixed percentage for the first column. Preserve timetable controls and their compact padding.
+
 ## Shared shell, spacing, and actions
 - **Home navigation:** Keep the Home secondary button at the top left of the adventure chooser, active gameplay and completion screen. On completion it sits outside the card, aligned with its left edge, and returns to the game homepage without changing earned credit; keep next-adventure and choose-adventure actions inside the card.
 - **Story panel padding:** `16px` horizontal padding on mobile; `16px` on tablet and desktop, applied consistently to chapter titles and story paragraphs.

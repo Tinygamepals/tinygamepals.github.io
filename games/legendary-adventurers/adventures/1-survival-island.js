@@ -1,7 +1,7 @@
 (function(root){'use strict';
 const adventure={
   "id": 1,
-  "version": 2,
+  "version": 3,
   "title": "Survival Island",
   "rating": "Explorer",
   "subtitle": "Three crystals. One dragon-sized escape.",

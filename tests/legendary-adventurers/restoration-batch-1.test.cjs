@@ -16,7 +16,7 @@ test('catalog totals, adjacency, scene counts and Gingerbread isolation match Ba
  assert(!byId(25));
  const survival=byId(1),castle=byId(3),candy=byId(5),gingerbread=byId(43);
  assert.equal(survival.title,'Survival Island');
- assert.equal(survival.version,2);
+ assert.equal(survival.version,3);
  assert.equal(survival.scenes.length,5);
  assert.equal(castle.title,'Haunted Castle');
  assert.equal(castle.version,2);
@@ -46,7 +46,7 @@ test('versioned resets affect only redesigned adventures; donor IDs are not rema
  saved.adventures[unrelated.id]={version:unrelated.version||1,seed:'keep-15',currentScene:uScene,completedScenes:[uScene],puzzles:{[uScene]:{text:'12',hintsShown:1}}};
  const normalized=P.normalize(saved);
  for(const id of [1,3,5]){
-  assert.equal(normalized.adventures[id].version,2);
+  assert.equal(normalized.adventures[id].version,id===1?3:2);
   assert.deepEqual(normalized.adventures[id].completedScenes,[]);
   assert.equal(normalized.adventures[id].currentScene,byId(id).scenes[0].id);
   assert.notEqual(normalized.adventures[id].seed,'old-'+id);

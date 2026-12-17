@@ -68,7 +68,7 @@ test('versioned resets affect only IDs 27 and 20 and preserve unrelated progress
  saved.activeAdventure=27;
  saved.adventures['27']={version:1,seed:'old-27',currentScene:'carnival-parade',completedScenes:['carnival-parade'],puzzles:{'carnival-parade':{done:true}}};
  saved.adventures['20']={version:1,seed:'old-20',currentScene:'ghost-mirror-followup-2',completedScenes:['ghost-mirror','ghost-mirror-followup-1'],puzzles:{}};
- saved.adventures['1']={version:2,seed:'keep-1',currentScene:'shelter',completedScenes:['chest'],puzzles:{}};
+ saved.adventures['1']={version:3,seed:'keep-1',currentScene:'shelter',completedScenes:['chest'],puzzles:{}};
  saved.adventures['43']={version:1,seed:'keep-43',currentScene:'memory',completedScenes:['candies','gingerbread-trail'],puzzles:{}};
  saved.adventures['30']={version:1,seed:'retired-30',currentScene:'clock-portal',completedScenes:['clock-portal'],puzzles:{}};
  saved.adventures['32']={version:1,seed:'retired-32',currentScene:'ghost-swap',completedScenes:['ghost-swap'],puzzles:{}};

@@ -905,9 +905,10 @@
   display: grid;
   gap: 8px;
 }
+/* Keep the order circle centered beside diary text, including wrapped pages. */
 .adventure-screen .adventure-challenge button.page-order-card {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 12px;
   text-align: left;
   padding: 12px 14px;

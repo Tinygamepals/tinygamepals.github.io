@@ -56,13 +56,16 @@ test('8:silent uses deterministic letter-charades across T, Y, X, M, K and scope
   assert.deepEqual(normalized.adventures[8].puzzles,{});
 });
 
-test('Golden Mask combines three discoveries with an inline four-suspect reference',()=>{
+test('Golden Mask hides six objects including four required discoveries',()=>{
  const p=findScene(8,'wizard').puzzle;
- assert.deepEqual(p.objects.map(o=>o.id),['mask','feather','passage']);
- assert.deepEqual(p.requiredEvidence,['mask','feather','passage']);
- assert.deepEqual(p.reference.headers,['Teacher','Symbol','Feather','Key']);
- assert.deepEqual(p.reference.rows,[['Quill','☾','Gold','Silver'],['Moss','☾','Leaf','Silver'],['Ember','●','Gold','Silver'],['Mist','☾','Gold','Bronze']]);
- assert.deepEqual(p.reference.rows.filter(r=>r[1]==='☾'&&r[2]==='Gold'&&r[3]==='Silver').map(r=>r[0]),['Quill']);
+ assert.equal(p.displayMode,'single');
+ assert.deepEqual(p.objects.map(o=>o.id),['mask','footprints','feather','passage','cookies','records']);
+ assert.equal(p.reference,undefined);
+ const table=p.objects.find(o=>o.id==='records').table;
+ assert.deepEqual(p.requiredEvidence,['mask','feather','passage','records']);
+ assert.deepEqual(table.headers,['Teacher','Symbol','Feather','Key']);
+ assert.deepEqual(table.rows,[['Quill','☾','Gold','Silver'],['Moss','☾','Leaf','Silver'],['Ember','●','Gold','Silver'],['Mist','☾','Gold','Bronze']]);
+ assert.deepEqual(table.rows.filter(r=>r[1]==='☾'&&r[2]==='Gold'&&r[3]==='Silver').map(r=>r[0]),['Quill']);
 });
 
 test('all base word-memory item lists stay capped at 10 items or fewer', () => {

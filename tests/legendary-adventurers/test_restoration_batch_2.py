@@ -202,6 +202,11 @@ class RestorationBatch2UI(unittest.TestCase):
         # 5. marbles (number)
         expect(p.locator('#sceneTitle')).to_have_text('The marble booth')
         data = p.evaluate('AdventureProgress.resolved()')
+        for blank in ['', '   ']:
+            p.locator('#answer').fill(blank)
+            p.get_by_role('button', name='Check answer', exact=True).tap()
+            expect(p.locator('#next')).to_be_hidden()
+            expect(p.locator('#sceneTitle')).to_have_text('The marble booth')
         p.locator('#answer').fill(str(data['answer']))
         p.get_by_role('button', name='Check answer', exact=True).tap()
         expect(p.locator('#next')).to_be_visible()

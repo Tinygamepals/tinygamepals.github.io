@@ -60,7 +60,9 @@ test('Golden Mask combines three discoveries with an inline four-suspect referen
  const p=findScene(8,'wizard').puzzle;
  assert.deepEqual(p.objects.map(o=>o.id),['mask','feather','passage']);
  assert.deepEqual(p.requiredEvidence,['mask','feather','passage']);
- assert.deepEqual(p.reference.rows,[['Quill','Crescent','Gold','Silver'],['Moss','Crescent','Leaf','Silver'],['Ember','Sun','Gold','Silver'],['Mist','Crescent','Gold','Bronze']]);
+ assert.deepEqual(p.reference.headers,['Teacher','Symbol','Feather','Key']);
+ assert.deepEqual(p.reference.rows,[['Quill','☾','Gold','Silver'],['Moss','☾','Leaf','Silver'],['Ember','●','Gold','Silver'],['Mist','☾','Gold','Bronze']]);
+ assert.deepEqual(p.reference.rows.filter(r=>r[1]==='☾'&&r[2]==='Gold'&&r[3]==='Silver').map(r=>r[0]),['Quill']);
 });
 
 test('all base word-memory item lists stay capped at 10 items or fewer', () => {

@@ -295,8 +295,12 @@
     grid-template-columns: repeat(4,minmax(0,1fr));
   }
 }
-.adventure-screen .adventure-challenge .inspection-answers :is(label,.inspection-choice-card,.inspection-choices button,.inspection-card-head strong,.inspection-visual-label) {
+/* Answer options use the shared bold button weight; supporting text stays regular. */
+.adventure-screen .adventure-challenge .inspection-answers label {
   font-weight: 400;
+}
+.adventure-screen .adventure-challenge .inspection-answers :is(.inspection-card-head strong,.inspection-visual-label) {
+  font-weight: 700;
 }
 .evidence-question {
   border-top: 1px solid var(--line);

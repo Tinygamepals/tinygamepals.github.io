@@ -17,6 +17,8 @@ Every playable game must follow [the game shelf metadata and UI contract](docs/g
 
 ## Owner review and delivery workflow
 
+- Default to inspecting existing code, shared components, styles, and comparable screens across the repository before proposing any UI or interaction design, including requests for design ideas or previews. Identify the closest existing pattern and reuse its layout, controls, styling, and interaction behavior as much as possible. Prefer consistency over novelty; introduce a new pattern only when it significantly improves the user experience, and explain the improvement and why existing patterns are insufficient. Apply this rule to all games and shared experiences.
+
 - Preview user-facing changes before implementation and wait for approval, unless the owner explicitly requests immediate implementation.
 - Never present previews in horizontal columns or side-by-side layouts. Stack all design options vertically.
 - Keep owner-facing communication concise and change-only. Omit existing behavior and styles that are already correct or unchanged. For each proposed change, state the exact Before → After (old value, wording or behavior → new value, wording or behavior). When visual previews are needed, stack Before above After vertically for each changed item only. Distinguish verified behavior from mockups and disclose blockers or unverified assumptions.

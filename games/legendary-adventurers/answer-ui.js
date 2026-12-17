@@ -28,14 +28,23 @@ function answerForm(p,box){const scaffold=root.AdventureEngine.fractionScaffold(
  if(p.type==='expression'){const pad=node('div',undefined,'expression-pad');for(const x of [...new Set(p.operands.map(String)),'+','−','×','÷','(',')'])pad.append(button(x,()=>{input.value+=x;setLocal('text',input.value);}));pad.append(button('Clear',()=>{if(input.value){input.value='';setLocal('text','');}}));form.append(pad);}
 
  const submit=node('button','Check answer','primary');submit.type=p.type==='expression'?'button':'submit';if(p.type==='expression')submit.addEventListener('click',()=>check(input.value));form.append(submit);form.addEventListener('submit',event=>{event.preventDefault();if(p.type==='expression')return;if(p.type==='memory'&&!local().hidden){say('Hide the objects first, then try to recall them. Looking again is always allowed.');return;}check(input.value);});box.append(form);}
-// Finite shell codes share placement selection/history, preserving raw string codes and leading zeros.
+// Illustrated finite codes allow any slot order; used shells stay disabled in place and partial answers remain chapter-local.
 function renderShellCode(p,box){
- const UI=root.PuzzleControls,n=p.answer.length,items=p.availableDigits.map(id=>({id,label:id,icon:'🐚'}));
- const state=local().shellCode||(local().shellCode={cells:Array(n).fill(''),history:[],selection:null});
- const content=(el,item)=>{el.append(node('span',item.icon,'shell-icon'),node('strong',item.label));};
- const ui=UI.placementControls({items,count:n,state,renderItem:content,sourceClass:'shell-digit-pad',destinationClass:'code-slot',decorateSource:(b,item)=>{b.dataset.codeDigit=item.id;b.setAttribute('aria-label','Shell '+item.id);b.classList.add('shell-digit');},decorateDestination:(b,i,item)=>{b.dataset.codeSlot=i;b.setAttribute('aria-label','Code position '+(i+1)+': '+(item?.label||'empty'));},submit:cells=>check(cells.join('')),refresh:changed=>{if(changed){local().text=state.cells.every(Boolean)?state.cells.join(''):'';say('');}renderPlay();}});
- const slots=node('div',undefined,'code-slots interaction-answers');slots.style.setProperty('--answer-count',n);slots.style.gridTemplateColumns='repeat('+n+',minmax(0,1fr))';slots.setAttribute('role','group');slots.setAttribute('aria-label','Your code');slots.append(...ui.slots);
- box.append(...UI.interactionIntro(p.interaction?.instruction||'Match each shell with its correct box.'),ui.palette,slots,...ui.actions);
+ const n=p.answer.length,validSlots=values=>Array.isArray(values)&&values.length===n&&values.every(v=>v===''||p.availableDigits.includes(v))&&(!p.singleUse||new Set(values.filter(Boolean)).size===values.filter(Boolean).length);
+ const saved=local().shellCode,legacy=typeof local().text==='string'?[...local().text]:[],initial=Array.from({length:n},(_,i)=>legacy[i]||'');
+ const state=saved&&validSlots(saved.slots)&&Number.isInteger(saved.active)&&saved.active>=0&&saved.active<n&&Array.isArray(saved.history)?saved:{slots:validSlots(initial)?initial:Array(n).fill(''),active:0,history:[]};
+ const update=next=>{setLocal('shellCode',next);setLocal('text',next.slots.every(Boolean)?next.slots.join(''):'');renderPlay();};
+ function edit(values){update({...state,slots:values,history:[...state.history,{slots:[...state.slots],active:state.active}].slice(-100)});}
+ const form=node('form',undefined,'answer-form'),slots=node('div',undefined,'code-slots');slots.style.gridTemplateColumns='repeat('+n+',minmax(0,1fr))';slots.setAttribute('role','group');slots.setAttribute('aria-label','Your code');
+ for(let i=0;i<n;i++){const cell=button(state.slots[i]||'·',()=>update({...state,active:i}),'secondary code-slot');cell.dataset.codeSlot=i;cell.setAttribute('aria-label','Code position '+(i+1)+': '+(state.slots[i]||'empty'));cell.setAttribute('aria-pressed',String(state.active===i));slots.append(cell);}
+ form.append(node('p','Tap a code box, then tap a shell to fill it.','map-note'),slots);
+ const pad=node('div',undefined,'shell-digit-pad');
+ for(const digit of p.availableDigits){const b=button('',()=>{if(p.singleUse&&state.slots.includes(digit))return;const next=[...state.slots];next[state.active]=digit;edit(next);},'secondary shell-digit');b.dataset.codeDigit=digit;b.setAttribute('aria-label','Shell '+digit);b.disabled=!!p.singleUse&&state.slots.includes(digit);b.append(node('span','🐚','shell-icon'),node('strong',digit));pad.append(b);}
+ const clear=button('Erase',()=>{const next=[...state.slots];next[state.active]='';edit(next);});clear.disabled=!state.slots[state.active];
+ const undo=button('Undo',()=>{const prev=state.history.at(-1);if(prev&&validSlots(prev.slots))update({...prev,history:state.history.slice(0,-1)});});undo.disabled=!state.history.length;
+ const reset=button('Reset puzzle',()=>update({slots:Array(n).fill(''),active:0,history:[]}));reset.disabled=!state.slots.some(Boolean)&&!state.history.length;
+ const submit=node('button','Check answer','primary');submit.type='submit';submit.dataset.uiAction='check';submit.disabled=!state.slots.every(Boolean);form.addEventListener('submit',event=>{event.preventDefault();if(state.slots.every(Boolean))check(state.slots.join(''));});
+ form.append(pad,clear,undo,reset,submit);box.append(form);
 }
 function renderCode(p,box){
  if(p.type==='code'&&p.clues){const clues=node('ul',undefined,'clues code-clues');for(const c of p.clues){const li=node('li'),counts=node('span',undefined,'clue-counts');const phrases=p.matchMode==='position-only'?[`${c.exact} ${c.exact===1?'digit':'digits'} in the correct position`]:[`${c.exact} right spot`,`${c.misplaced} right digit, wrong spot`];for(const phrase of phrases)counts.append(node('span',phrase,'clue-phrase'));li.setAttribute('aria-label',c.guess+'. '+phrases.join(', '));li.append(node('strong',c.guess,'clue-guess'),counts);clues.append(li);}box.append(clues);}

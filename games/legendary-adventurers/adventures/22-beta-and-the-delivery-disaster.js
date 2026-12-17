@@ -560,6 +560,7 @@ const adventure={
    },
    {
     "id": "correct-deliveries",
+    "interaction": {"family": "placement", "instruction": "Match each package with its correct customer.", "question": ""},
     "puzzle": {
      "type": "small-assignment",
      "fixed": true,

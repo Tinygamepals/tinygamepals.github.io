@@ -20,5 +20,6 @@ Every playable game must follow [the game shelf metadata and UI contract](docs/g
 - Preview user-facing changes before implementation and wait for approval, unless the owner explicitly requests immediate implementation.
 - Never present previews in horizontal columns or side-by-side layouts. Stack all design options vertically.
 - For changes to an existing experience, first list the user-facing changes, then show each change separately with Before above After in a vertical stream.
+- When reviewing a PR with user-facing changes, show only the implemented After preview and assess it against the original approved design, following [handoff review rules](HANDOFF_GUIDELINES.md). Do not routinely produce before/after screenshots or repeat the original preview.
 - After approval, implement directly. Run only necessary targeted tests; avoid excessive testing and repetitive status updates.
 - Enable auto-merge when appropriate, respecting required checks and branch protection. Stop after creating or updating the PR; do not wait for CI to finish unless explicitly requested.

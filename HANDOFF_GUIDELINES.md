@@ -31,6 +31,14 @@ For substantial packages, include a README with scope, reading order and kickoff
 - Use the existing game architecture, shared controls and reusable mechanics by default. Preserve unaffected behavior and data. For bug fixes, identify the intended invariant and require a concise comment immediately above the relevant fix when appropriate under the game's engineering contract.
 - If there is a material unresolved product decision, settle it with the owner or clearly flag it; otherwise proceed autonomously with reasonable implementation details.
 
+## Visual fidelity and PR review
+
+- Treat the owner-approved preview as the visual acceptance contract. Record the approved layout, content hierarchy, interaction states and material visual details in the handoff, using concise specifications and existing component references. Preserve unspecified visual properties; do not reinterpret a behavior change as permission to redesign.
+- Share interaction logic without forcing specialized presentations into uniform geometry. Preserve existing card sizes, padding, typography, spacing, artwork, alignment and responsive density unless the owner approves a change. Flag material deviations rather than silently accepting them.
+- When reviewing a user-facing PR, inspect the actual implementation and, where available, its rendered UI at a representative viewport. Show the owner only the implemented After preview, vertically arranged, and assess how closely it matches the original approved design. Identify concrete mismatches and their user impact, including excessive height, duplicated content, wrapping and changed interaction states. Use concise previews grounded in the PR, not a recreation of the intended design.
+- Do not routinely generate before/after screenshots, screenshot sets, or repeat approved previews; keep review token-efficient. Use a lightweight rendered or source-grounded preview as appropriate. Clearly label source-grounded approximations and any unverified runtime behavior. Do not claim visual acceptance from code or passing CI alone; distinguish functional verification from visual fidelity. If the original design is unavailable, say so rather than inventing it.
+- Keep the existing automatic merge and release workflow; this review rule does not introduce a separate owner approval gate or require waiting for CI.
+
 ## Context and token efficiency
 
 Select relevant files and sections using targeted searches. Reuse context already read; avoid duplicate reads, generated copies and unrelated files unless needed for correctness.

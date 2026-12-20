@@ -11,6 +11,7 @@ test('profile identity and PIN validation',async()=>{
  assert.notEqual(await nameKey('Bella 🌈'),await nameKey('Bella 🦄'));
  const maxName='PlayerX '+ '🦒'.repeat(8);
  assert.equal(normalizeRegistrationName(maxName),maxName);
+ assert.throws(()=>normalizeRegistrationName('A '+ '🦒'.repeat(9)),/8 emojis or fewer/);
  assert.throws(()=>normalizeRegistrationName(maxName+'🦒'),/too long/);
  assert.throws(()=>normalizeRegistrationName('Player@123'),/English letters/);
  assert.throws(()=>normalizeRegistrationName('玩家'),/English letters/);

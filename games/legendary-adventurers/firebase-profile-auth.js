@@ -48,7 +48,12 @@ function create(config){
    },
    async submit(draft){
     check();const ref=submission(draft.submissionRef);
-    await f.runTransaction(db,async tx=>{const existing=await tx.get(ref);check();if(!existing.exists())tx.set(ref,{...draft,createdAt:f.serverTimestamp()});});
+    await root.AdventureCreator.saveAndNotify(draft,()=>f.runTransaction(db,async tx=>{
+     const existing=await tx.get(ref);check();
+     if(existing.exists())return false;
+     tx.set(ref,{...draft,createdAt:f.serverTimestamp()});
+     return true;
+    }),{notify:!config.emulator});
     return {hasRequiredLabel:true};
    },
    async findSubmission(ref){check();return {found:(await f.getDocFromServer(submission(ref))).exists(),complete:true,hasRequiredLabel:true};}

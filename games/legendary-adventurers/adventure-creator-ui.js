@@ -21,7 +21,7 @@ function create({firebase=false,container,profiles,config,storage=profiles.stora
  const makeAPI=async()=>{
   if(!firebase)return API.create(config,{token:()=>creds.get(boundIdentity)});
   const client=await profiles.cloudClient();
-  return {verifyRepository:async()=>{},createIssue:async()=>{try{return await client.submit(C.validateDraft(draft).cleaned);}catch(e){throw Object.assign(e,{ambiguous:true});}},findIssueByReference:ref=>client.findSubmission(ref)};
+  return {verifyRepository:async()=>{},createIssue:async payload=>{try{return await client.submit(payload);}catch(e){throw Object.assign(e,{ambiguous:true});}},findIssueByReference:ref=>client.findSubmission(ref)};
  };
  const isBusy=()=>phase==='sending'||phase==='checking';
 
@@ -278,7 +278,10 @@ function create({firebase=false,container,profiles,config,storage=profiles.stora
  async function startSend(){
   if(phase!=='idle'||!isAuthorized())return;
   let payload;
-  try{payload=C.formatIssuePayload(draft);}catch(_){renderForm(true);return;}
+  try{
+   if(firebase){const checked=C.validateDraft(draft);if(!checked.valid)throw Error('Invalid adventure idea.');payload=checked.cleaned;}
+   else payload=C.formatIssuePayload(draft);
+  }catch(_){renderForm(true);return;}
 
   await runRequest('sending','Sending your idea…',async(api,signal,stillValid)=>{
    // Persist and verify pendingSubmission locally before POST so refresh/close cannot duplicate.

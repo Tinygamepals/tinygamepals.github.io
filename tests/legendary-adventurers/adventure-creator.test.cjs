@@ -106,6 +106,31 @@ test('issue payload preserves approved format, escapes markdown/html/mentions an
  assert.equal(C.bodyMatchesSubmissionRef('Title: idea-fedcba9876543210fedcba98','idea-fedcba9876543210fedcba98'),false);
 });
 
+test('new Firebase submissions notify Formspree once without exposing account details',async()=>{
+ const draft={title:'Cloud Castle',story:'A story',puzzles:['logic','clues'],extras:'Funny ending',submissionRef:'idea-00112233445566778899aabb',uid:'private-uid',pin:'private-pin'};
+ const calls=[];
+ let saved=false;
+ const options={fetch:async(url,opts)=>{assert(saved);calls.push({url,opts});return {ok:true,status:200};}};
+ await C.saveAndNotify(draft,async()=>{saved=true;return true;},options);
+ assert.equal(calls.length,1);
+ const {url,opts}=calls[0];
+ assert.equal(url,'https://formspree.io/f/moewkdop');
+ assert.equal(opts.method,'POST');
+ assert.equal(opts.credentials,'omit');
+ assert.equal(opts.redirect,'error');
+ assert.deepEqual(JSON.parse(opts.body),{
+  subject:'[Tinygamepals] New Adventure — Cloud Castle',adventure_title:'Cloud Castle',story:'A story',
+  favorite_puzzle_types:'Logic puzzles, Hidden clues',other_ideas:'Funny ending',submission_reference:draft.submissionRef
+ });
+ await C.saveAndNotify(draft,async()=>false,options);
+ await assert.rejects(()=>C.saveAndNotify(draft,async()=>{throw Error('Firebase failed');},options),/Firebase failed/);
+ await C.saveAndNotify(draft,async()=>true,{...options,notify:false});
+ assert.equal(calls.length,1);
+ // A rejected or unavailable email provider cannot turn a stored idea into a failed submission.
+ await C.saveAndNotify(draft,async()=>true,{fetch:async()=>({ok:false,status:429})});
+ await C.saveAndNotify(draft,async()=>true,{fetch:async()=>{throw Error('Offline');}});
+});
+
 test('draft storage isolates admins, refuses guests, reports write errors and stays outside progress',()=>{
  const storage=memoryStorage();
  assert.equal(C.saveDraft('p1',{title:'Guest',story:'Should fail',puzzles:[],extras:''},storage).ok,false);

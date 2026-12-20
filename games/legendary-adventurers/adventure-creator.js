@@ -96,6 +96,31 @@ function formatIssuePayload(draft){
  return{title:escapeIssueTitle(cleaned.title),body,labels:[ISSUE_LABEL],submissionRef:cleaned.submissionRef};
 }
 
+// Firebase is authoritative. Notify only after the transaction creates a new record,
+// never from inside a retried transaction or on reconciliation of an existing idea.
+async function saveAndNotify(draft,save,{notify=true,fetch:request=root.fetch,timeout=5000}={}){
+ const created=await save();
+ if(!created||!notify)return;
+ // No profile identity or credentials leave Firebase. The grown-up checks the story before sending.
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),timeout);
+ try{
+  const {title,story,puzzles,extras,submissionRef}=draft;
+  await request('https://formspree.io/f/moewkdop',{
+   method:'POST',headers:{Accept:'application/json','Content-Type':'application/json'},
+   credentials:'omit',redirect:'error',keepalive:true,signal:controller.signal,
+   body:JSON.stringify({
+    subject:'[Tinygamepals] New Adventure — '+collapseWhitespace(title).replace(/[\u0000-\u001f\u007f]/g,''),
+    adventure_title:title,story,
+    favorite_puzzle_types:canonicalizePuzzles(puzzles).map(id=>BY_ID.get(id).label).join(', ')||'Not specified',
+    other_ideas:extras||'None',submission_reference:submissionRef
+   })
+  });
+ }catch(_){
+  // Email is best effort; do not change confirmed Firebase success or resend automatically.
+ }finally{clearTimeout(timer);}
+}
+
 function bodyMatchesSubmissionRef(body,submissionRef){
  if(typeof body!=='string'||!isValidRef(submissionRef))return false;
  return normalizeLineBreaks(body).split('\n').some(line=>line.trimEnd()==='Submission reference: '+submissionRef);
@@ -165,7 +190,7 @@ const api={
  ISSUE_LABEL,DRAFT_PREFIX,MAX_TITLE,MAX_STORY,MAX_EXTRAS,PUZZLE_TYPES,
  isAdminIdentity,isValidRef,generateSubmissionRef,canonicalizePuzzles,selectedCountText,
  normalizeLineBreaks,collapseWhitespace,charLength,validateDraft,escapeIssueTitle,escapeMarkdown,
- formatIssuePayload,bodyMatchesSubmissionRef,emptyDraft,hasContent,loadDraft,saveDraft,clearDraft,
+ formatIssuePayload,saveAndNotify,bodyMatchesSubmissionRef,emptyDraft,hasContent,loadDraft,saveDraft,clearDraft,
 };
 if(typeof module!=='undefined')module.exports=api;else root.AdventureCreator=api;
 })(typeof window!=='undefined'?window:globalThis);

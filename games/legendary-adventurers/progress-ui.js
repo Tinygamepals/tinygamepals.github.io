@@ -1,4 +1,4 @@
-(function(){'use strict';const T=window.ProgressTools,P=window.AdventureProfiles,A=window.AdventureProgress,C=window.AdventureCatalog,Store=window.AdventureStore,$=id=>document.getElementById(id);let selected,inputs=[],epoch=0,editContext=null;
+(function(){'use strict';function start(){const T=window.ProgressTools,P=window.AdventureProfiles,A=window.AdventureProgress,C=window.AdventureCatalog,Store=window.AdventureStore,$=id=>document.getElementById(id);let selected,inputs=[],epoch=0,editContext=null;
 const message=text=>$('progressStatus').textContent=text,capture=()=>({epoch,key:P.effectiveKey()}),valid=t=>P.isAdmin()&&t.epoch===epoch&&t.key===P.effectiveKey();
 function admin(){return P.isAdmin();}
 async function confirm(title,text,action,id){const ticket=capture();if(!valid(ticket))return;try{const stamp=id==='local'?null:await A.prepareChange(id);if(!valid(ticket))return;A.confirm(title,text,async()=>{if(!valid(ticket))return;try{await action(stamp);}catch(e){message(A.errorMessage(e));}});}catch(e){if(valid(ticket))message(A.errorMessage(e));}}
@@ -15,4 +15,6 @@ $('saveCompletion').addEventListener('click',()=>{if(!admin()||!selected||!$('pr
 $('resetAdminProgress').addEventListener('click',()=>{if(!admin()||!$('progressDialog').open)return;confirm('Reset all progress?','This clears all stars and saved puzzles for '+P.current().name+'. This cannot be undone.',async stamp=>{await A.reset({stamp});$('progressDialog').close();message('Progress reset.');});});
 window.addEventListener('adventure-profile-change',invalidate);window.addEventListener('storage',event=>{if(event.key==='legendary-adventurers-profiles-v1')invalidate();});
 refresh();
+}
+if(window.FirebaseProfileConfig?.enabled)window.AdventureReady.then(ready=>{if(ready)start();});else start();
 })();

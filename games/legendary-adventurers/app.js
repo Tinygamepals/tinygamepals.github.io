@@ -1,5 +1,6 @@
 (function(){
 'use strict';
+function start(){
 const E=window.AdventureEngine,G=window.AdventureGenerator,P=window.AdventureStore,C=window.AdventureCatalog,campaigns=C.visibleCampaigns,$=id=>document.getElementById(id),profiles=window.AdventureProfiles,profileID=profiles.effectiveKey();
 const loaded=P.load(profileID,profiles.storage);let state=loaded.state,pending=null,token=0,cache=null,cloud=null,creatorUI=null,viewport=null,challengeState={};
 $('storageNotice').textContent=loaded.notice;
@@ -57,7 +58,7 @@ function renderMap(){const imaginary=refreshStars();const selected=P.isComplete(
 $('featuredLabel').textContent=started?'YOUR CURRENT ADVENTURE':'YOUR NEXT ADVENTURE';$('featuredTitle').textContent=selected.icon+' '+selected.title;$('featuredDescription').textContent=selected.subtitle;$('featuredMeta').replaceChildren(difficultyBadge(selected.rating),node('span',` · ${selected.scenes.length} challenges · ${P.stars(state,selected.id)} / ${selected.scenes.length} stars`));$('continueArea').replaceChildren(button(started?'Continue your journey':'Start',()=>openCampaign(selected.id),'primary'),button('Choose a different adventure',()=>showMap()));
 const list=$('campaignGrid');list.replaceChildren();for(const world of window.CatalogWorlds.group(campaigns)){const {section,grid}=window.CatalogWorlds.section(world,node,world.adventures.filter(c=>P.isComplete(state,c.id)).length);list.append(section);for(const c of world.adventures){const earned=P.stars(state,c.id),done=P.isComplete(state,c.id),started=earned>0||!!state.adventures[c.id],card=button('',()=>openCampaign(c.id),'world-card');card.dataset.adventureId=String(c.id);card.style.setProperty('--accent',c.color);if(done)card.classList.add('is-complete');if(c.finalAdventure)card.classList.add('world-card-final');const keepsake=done&&c.personalizedWands?window.WandUI.keepsake(state.adventures[c.id]?.wand):null,teaser=!done&&c.finalAdventure&&c.personalizedWands?window.WandUI.teaser():null;card.setAttribute('aria-label',`${c.title}, ${c.rating}, ${earned} of ${c.scenes.length} stars. ${done?'Completed':started?'In progress':'Not started'}${keepsake?`. ${state.adventures[c.id].wand} Wand earned.`:teaser?'. Complete this adventure to earn your wand.':''}`);const cover=node('span',undefined,'world-cover');cover.append(node('span',c.icon,'world-emoji'));if(done){const mark=node('span',undefined,'world-status');mark.setAttribute('role','img');mark.setAttribute('aria-label','Completed');const ns='http://www.w3.org/2000/svg',icon=document.createElementNS(ns,'svg');icon.setAttribute('viewBox','0 0 26 26');icon.setAttribute('aria-hidden','true');const circle=document.createElementNS(ns,'circle');circle.setAttribute('cx','13');circle.setAttribute('cy','13');circle.setAttribute('r','13');const tick=document.createElementNS(ns,'path');tick.setAttribute('d','M7 13l4 4 8-8');icon.append(circle,tick);mark.append(icon);cover.append(mark);}const copy=node('span',undefined,'world-content'),foot=node('span',undefined,'world-footer');if(c.finalAdventure)copy.append(node('span','THE FINAL ADVENTURE','world-final-label'));copy.append(node('span',c.title,'world-title'),difficultyBadge(c.rating,'adventure-rating'),node('span',c.subtitle,'world-description'));foot.append(node('span',`${earned} / ${c.scenes.length} stars`),node('span',done?'Completed':started?'In progress':'Not started',done?'world-completion':'world-state'));if(keepsake||teaser)copy.append(keepsake||teaser);copy.append(foot);card.append(cover,copy);grid.append(card);}}
 // The fifth island is display-only; the existing creator form stays admin-only.
-const island=window.CatalogWorlds.imaginarySection(imaginary,node);list.append(island.section);
+const island=window.CatalogWorlds.imaginarySection(imaginary,node);list.append(node('hr',undefined,'creator-catalog-separator'),island.section);
 if(imaginary.unlocked&&profiles.isAdmin()){const tpl=$('creatorCardTemplate');if(tpl){const card=tpl.content.firstElementChild.cloneNode(true);card.querySelector('.creator-card-button').addEventListener('click',()=>showCreator(true));island.grid.append(card);}}
 if(!island.grid.childElementCount)island.grid.remove();
 }
@@ -136,7 +137,7 @@ function cloudStatus(s){
  window.dispatchEvent(new Event('adventure-sync-status'));
 }
 let session;try{session=window.sessionStorage;}catch(_){session=null;}
-cloud=window.FamilyCloud=window.FamilyProgressSync.create({config:window.CloudProgressConfig,identity:profileID,buildVersion:new URL(document.querySelector('script[src^="app.js"]').src).searchParams.get('v')||'unknown',storage:profiles.storage,session,catalog:C.visibleCampaigns,store:P,getLocal:()=>state,commitLocal:writeLocal,isCurrent:()=>profiles.isCurrent(),onStatus:cloudStatus,onProjection:cloudProjection});
+cloud=window.FamilyCloud=window.FamilyProgressSync.create({config:window.FirebaseProfileConfig?.enabled?{...window.CloudProgressConfig,enabled:false}:window.CloudProgressConfig,identity:profileID,buildVersion:new URL(document.querySelector('script[src^="app.js"]').src).searchParams.get('v')||'unknown',storage:profiles.storage,session,catalog:C.visibleCampaigns,store:P,getLocal:()=>state,commitLocal:writeLocal,isCurrent:()=>profiles.isCurrent(),onStatus:cloudStatus,onProjection:cloudProjection});
 $('syncRetry').addEventListener('click',()=>{if(cloud.status().view.retry)cloud.syncNow().catch(()=>{});});
 $('copySyncError').addEventListener('click',async()=>{
  const owner=cloud,revision=syncViewRevision;if(!owner.status().view.copy)return;const text=owner.diagnostics();if(!text)return;
@@ -155,4 +156,14 @@ creatorUI=window.AdventureCreatorUI.create({container:$('creatorScreen'),profile
 if('scrollRestoration'in history)history.scrollRestoration='manual';
 cloudStatus(cloud.status());
 cloud.start();cloudStatus(cloud.status());route();
+}
+// The Firebase profile path settles remembered Auth sessions before loading UID-scoped progress.
+if(window.FirebaseProfileConfig?.enabled){
+ const config=window.FirebaseProfileConfig,auth=window.FirebaseProfileAuth.create(config);
+ window.AdventureReady=window.FirebaseProfiles.create(window.localStorage,auth,{onChange:()=>window.dispatchEvent(new Event('adventure-profile-change')),onInvalid:()=>location.reload(),legacyGuestKey:config.legacyGuestKey}).then(profiles=>{
+  window.AdventureProfiles=profiles;
+  window.addEventListener('storage',event=>{if(event.key===window.FirebaseProfiles.META)location.reload();});
+  start();return true;
+ }).catch(()=>{document.getElementById('storageNotice').textContent='Could not load profiles. Check your connection and reload.';document.getElementById('profileButton').disabled=true;return false;});
+}else start();
 })();

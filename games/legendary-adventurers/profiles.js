@@ -65,5 +65,5 @@ function create(raw,registry=accounts(),authenticated=id=>{try{const c=root.Clou
  applyDelete(plan){if(plan?.id!==bound||boundAdmin||meta.profiles.find(p=>p.id===bound)?.adminId)throw Error('Choose the profile again.');const profiles=meta.profiles.filter(p=>p.id!==bound),free=profiles.find(p=>!p.adminId),blank=profiles.length?bound:'p1';if(!free)profiles.push(guest(blank));const next={...meta,active:free?.id||blank,profiles};delete next.activeAdmin;const result=commit(next,[[KEY+bound,null],[RECOVERY+bound,null],[IMAGINARY+bound,null]]);if(!result.ok)throw Error(result.error);}
  };
 }
-const api={create,META,IDS,RECOVERY};if(typeof module!=='undefined')module.exports=api;else{let raw;try{raw=root.localStorage;}catch(_){raw={getItem(){throw Error('Storage unavailable');},setItem(){throw Error('Storage unavailable');},removeItem(){throw Error('Storage unavailable');}};}root.AdventureProfiles=create(raw);}
+const api={create,META,IDS,RECOVERY};if(typeof module!=='undefined')module.exports=api;else{if(root.FirebaseProfileConfig?.enabled)return;let raw;try{raw=root.localStorage;}catch(_){raw={getItem(){throw Error('Storage unavailable');},setItem(){throw Error('Storage unavailable');},removeItem(){throw Error('Storage unavailable');}};}root.AdventureProfiles=create(raw);}
 })(typeof window!=='undefined'?window:globalThis);

@@ -1,5 +1,6 @@
 (function(){
 'use strict';
+if(window.FirebaseProfileConfig?.enabled){window.AdventureReady.then(ready=>{if(ready)window.FirebaseProfileUI.mount();});return;}
 const P=window.AdventureProfiles,A=window.AdventureProgress,Accounts=window.AdminAccounts,$=id=>document.getElementById(id),icons={p1:'🐉',p2:'🦊',p3:'🐼'};let mode='add',deletePlan=null,verified=null,verifiedSession=null,attempt=0;
 function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
 function button(text,action,cls='secondary'){const n=el('button',text,cls);n.type='button';n.addEventListener('click',action);return n;}

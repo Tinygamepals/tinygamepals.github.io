@@ -1,6 +1,5 @@
 (function(root){
 'use strict';
-const ISSUE_LABEL='adventure-idea';
 const DRAFT_PREFIX='legendary-adventurers-creator-draft-v1:';
 const MAX_TITLE=80,MAX_STORY=3000,MAX_EXTRAS=1000;
 const PUZZLE_TYPES=Object.freeze([
@@ -22,7 +21,7 @@ const PUZZLE_TYPES=Object.freeze([
 ].map(entry=>Object.freeze(entry)));
 const BY_ID=new Map(PUZZLE_TYPES.map(entry=>[entry.id,entry]));
 
-function isAdminIdentity(identity){return typeof identity==='string'&&/^(?:admin:[a-z0-9-]+|firebase:(?!guest$)[A-Za-z0-9_-]+)$/.test(identity);}
+function isAdminIdentity(identity){return typeof identity==='string'&&/^firebase:(?!guest$)[A-Za-z0-9_-]+$/.test(identity);}
 function isValidRef(ref){return typeof ref==='string'&&/^idea-[a-f0-9]{24}$/.test(ref);}
 function generateSubmissionRef(cryptoObj=root.crypto){
  const bytes=new Uint8Array(12);
@@ -57,45 +56,6 @@ function validateDraft(draft){
  return{valid:!errors.title&&!errors.story&&!errors.extras,errors,cleaned:{title,story,puzzles,extras,submissionRef}};
 }
 
-function escapeIssueTitle(title){
- const clean=collapseWhitespace(title).replace(/[\u0000-\u001f\u007f]/g,'')
-  .replace(/(^|[^\w])@(?=[A-Za-z0-9_-])/g,'$1@\u200B')
-  .replace(/(^|[^\w])#(?=\d)/g,'$1#\u200B')
-  .replace(/\b(GH-)(?=\d)/gi,'$1\u200B');
- return 'LA Idea: '+clean;
-}
-
-function escapeMarkdown(text){
- return normalizeLineBreaks(text)
-  .replace(/\\/g,'\\\\')
-  .replace(/</g,'&lt;')
-  .replace(/>/g,'&gt;')
-  .replace(/[`*_~[\]|]/g,ch=>'\\'+ch)
-  .replace(/^(\s*)#/gm,'$1\\#')
-  .replace(/^(\s*)([-+*])(?=\s)/gm,'$1\\$2')
-  .replace(/^(\s*\d+)\.(?=\s)/gm,'$1\\.')
-  .replace(/\bhttps?:\/\/[^\s<>`]+/gi,url=>'`'+url+'`')
-  .replace(/(^|[^\w])@([A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\/[A-Za-z0-9._-]+)?)/g,'$1`@$2`')
-  .replace(/(^|[^\w\\])#(\d+)\b/g,'$1`#$2`')
-  .replace(/\b(GH-\d+)\b/gi,'`$1`');
-}
-
-function formatIssuePayload(draft){
- const result=validateDraft(draft);
- if(!result.valid)throw Error('Adventure idea is incomplete or too long.');
- const {cleaned}=result;
- const puzzleText=cleaned.puzzles.length?cleaned.puzzles.map(id=>BY_ID.get(id).label).join(', '):'Not specified';
- const extrasText=cleaned.extras?escapeMarkdown(cleaned.extras):'None';
- const body=[
-  'Adventure title: '+escapeMarkdown(cleaned.title),
-  'Story:\n'+escapeMarkdown(cleaned.story),
-  'Favorite puzzle types:\n'+puzzleText,
-  'Other ideas:\n'+extrasText,
-  'Submission reference: '+cleaned.submissionRef,
- ].join('\n\n');
- return{title:escapeIssueTitle(cleaned.title),body,labels:[ISSUE_LABEL],submissionRef:cleaned.submissionRef};
-}
-
 // Firebase is authoritative. Notify only after the transaction creates a new record,
 // never from inside a retried transaction or on reconciliation of an existing idea.
 async function saveAndNotify(draft,save,{notify=true,fetch:request=root.fetch,timeout=5000}={}){
@@ -119,11 +79,6 @@ async function saveAndNotify(draft,save,{notify=true,fetch:request=root.fetch,ti
  }catch(_){
   // Email is best effort; do not change confirmed Firebase success or resend automatically.
  }finally{clearTimeout(timer);}
-}
-
-function bodyMatchesSubmissionRef(body,submissionRef){
- if(typeof body!=='string'||!isValidRef(submissionRef))return false;
- return normalizeLineBreaks(body).split('\n').some(line=>line.trimEnd()==='Submission reference: '+submissionRef);
 }
 
 function normalizeDraft(raw,cryptoObj=root.crypto){
@@ -187,10 +142,10 @@ function clearDraft(identity,storage){
 }
 
 const api={
- ISSUE_LABEL,DRAFT_PREFIX,MAX_TITLE,MAX_STORY,MAX_EXTRAS,PUZZLE_TYPES,
+ DRAFT_PREFIX,MAX_TITLE,MAX_STORY,MAX_EXTRAS,PUZZLE_TYPES,
  isAdminIdentity,isValidRef,generateSubmissionRef,canonicalizePuzzles,selectedCountText,
- normalizeLineBreaks,collapseWhitespace,charLength,validateDraft,escapeIssueTitle,escapeMarkdown,
- formatIssuePayload,saveAndNotify,bodyMatchesSubmissionRef,emptyDraft,hasContent,loadDraft,saveDraft,clearDraft,
+ normalizeLineBreaks,collapseWhitespace,charLength,validateDraft,
+ saveAndNotify,emptyDraft,hasContent,loadDraft,saveDraft,clearDraft,
 };
 if(typeof module!=='undefined')module.exports=api;else root.AdventureCreator=api;
 })(typeof window!=='undefined'?window:globalThis);

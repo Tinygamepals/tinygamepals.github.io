@@ -1,28 +1,15 @@
 (function(root){
 'use strict';
-const SETUP_MESSAGES={
- missing_label:'Ask a grown-up to finish setting it up (the adventure-idea label is missing in GitHub).',
- permission:'Ask a grown-up to finish setting it up (check GitHub Issues permission on this sign-in).',
- auth:'Ask a grown-up to finish setting it up (check GitHub Issues permission on this sign-in).',
-};
-
-function create({firebase=false,container,profiles,config,storage=profiles.storage,session=null,onBack,onConfirm}){
- const C=root.AdventureCreator,API=root.GitHubIssuesAPI,Cred=root.CloudCredential;
+function create({container,profiles,storage=profiles.storage,onBack,onConfirm}){
+ const C=root.AdventureCreator;
  const boundIdentity=profiles.effectiveKey();
- const creds=firebase?null:Cred.create(config,{storage,session});
  const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
  const btn=(text,action,cls='secondary')=>{const b=el('button',text,cls);b.type='button';b.addEventListener('click',action);return b;};
 
  // phase: 'idle' | 'sending' | 'unresolved' | 'checking'
- let draft=C.emptyDraft(),errors={title:'',story:'',extras:''},storageNotice='',statusText='',statusError=false,phase='idle',sessionToken=0,controller=null,syncUI=null;
+ let draft=C.emptyDraft(),errors={title:'',story:'',extras:''},storageNotice='',statusText='',statusError=false,phase='idle',sessionToken=0,syncUI=null;
 
- const isAuthorized=()=>profiles.isAdmin()&&profiles.isCurrent()&&profiles.effectiveKey()===boundIdentity;
- const hasCredential=()=>isAuthorized()&&(firebase||Boolean(config?.enabled&&creds.get(boundIdentity)));
- const makeAPI=async()=>{
-  if(!firebase)return API.create(config,{token:()=>creds.get(boundIdentity)});
-  const client=await profiles.cloudClient();
-  return {verifyRepository:async()=>{},createIssue:async payload=>{try{return await client.submit(payload);}catch(e){throw Object.assign(e,{ambiguous:true});}},findIssueByReference:ref=>client.findSubmission(ref)};
- };
+ const isAuthorized=()=>C.isAdminIdentity(boundIdentity)&&profiles.isAdmin()&&profiles.isCurrent()&&profiles.effectiveKey()===boundIdentity;
  const isBusy=()=>phase==='sending'||phase==='checking';
 
  function resetState(nextDraft=C.emptyDraft(),notice=''){
@@ -55,22 +42,17 @@ function create({firebase=false,container,profiles,config,storage=profiles.stora
   title.focus({preventScroll:true});
  }
 
- function renderSetup(code='not_configured'){
-  renderStatePanel('creatorSetupTitle',"Adventure Creator isn't ready yet",(!firebase&&SETUP_MESSAGES[code])||'Ask a grown-up to finish setting it up.');
- }
-
- function renderSuccess({missingLabel=false,clearError=''}={}){
+ function renderSuccess({clearError=''}={}){
   const makeNote=(id,text)=>{const n=el('p',text,'creator-label-note');n.id=id;n.setAttribute('role','status');return n;};
   const notes=[];
-  if(missingLabel)notes.push(makeNote('creatorLabelNotice','Note for a grown-up: Your idea was saved, but the adventure-idea label is missing in GitHub. Add the label there — no need to send again.'));
   if(clearError)notes.push(makeNote('creatorClearNotice','Note: Your idea was sent, but the saved draft could not be cleared from this device. No need to send again.'));
   renderStatePanel('creatorSuccessTitle','Your idea is on its way!','Thank you for sharing your imagination with us!',notes);
  }
 
- function completeSubmission(missingLabel){
+ function completeSubmission(){
   const cleared=C.clearDraft(boundIdentity,storage);
   resetState();
-  renderSuccess({missingLabel,clearError:cleared.ok?'':cleared.error});
+  renderSuccess({clearError:cleared.ok?'':cleared.error});
  }
 
  function buildField({key,id,errorId,label,tag='input',rows,maxLength,placeholder,hint}){
@@ -218,7 +200,6 @@ function create({firebase=false,container,profiles,config,storage=profiles.stora
    for(const f of fields)f.errorEl.textContent=errors[f.key];
    const firstError=fields.find(f=>errors[f.key]);
    if(firstError){firstError.input.focus();return;}
-   if(!hasCredential()){renderSetup('auth');return;}
    draft.submissionRef=check.cleaned.submissionRef;
    statusText='';
    statusError=false;
@@ -240,26 +221,21 @@ function create({firebase=false,container,profiles,config,storage=profiles.stora
 
  async function runRequest(activePhase,busyMessage,work,onError){
   if(!isAuthorized()||isBusy())return;
-  if(!hasCredential()){renderSetup('auth');return;}
   phase=activePhase;
   statusText=busyMessage;
   statusError=false;
   syncUI?.();
 
   const ticket=sessionToken,mine=boundIdentity;
-  controller?.abort();
-  controller=new AbortController();
-  const signal=controller.signal;
   const stillValid=()=>ticket===sessionToken&&isAuthorized()&&!container.hidden&&profiles.effectiveKey()===mine;
   let completedView=false;
 
   try{
-   const api=await makeAPI();
-   await api.verifyRepository(signal);
+   const client=await profiles.cloudClient();
    if(!stillValid())return;
-   completedView=Boolean(await work(api,signal,stillValid));
+   completedView=Boolean(await work(client,stillValid));
   }catch(err){
-   if(!stillValid()||err?.code==='aborted')return;
+   if(!stillValid())return;
    completedView=Boolean(await onError(err));
   }finally{
    if(ticket===sessionToken&&!completedView){
@@ -277,22 +253,19 @@ function create({firebase=false,container,profiles,config,storage=profiles.stora
 
  async function startSend(){
   if(phase!=='idle'||!isAuthorized())return;
-  let payload;
-  try{
-   if(firebase){const checked=C.validateDraft(draft);if(!checked.valid)throw Error('Invalid adventure idea.');payload=checked.cleaned;}
-   else payload=C.formatIssuePayload(draft);
-  }catch(_){renderForm(true);return;}
+  const checked=C.validateDraft(draft);
+  if(!checked.valid){renderForm(true);return;}
 
-  await runRequest('sending','Sending your idea…',async(api,signal,stillValid)=>{
-   // Persist and verify pendingSubmission locally before POST so refresh/close cannot duplicate.
+  await runRequest('sending','Sending your idea…',async(client,stillValid)=>{
+   // Persist and verify pendingSubmission before the Firebase write so refresh cannot duplicate it.
    draft.pendingSubmission=true;
    if(!persistDraft()){
     draft.pendingSubmission=false;
     return setStatus("We couldn't save your draft before sending, so nothing was sent. Check browser storage and try again.");
    }
-   const created=await api.createIssue(payload,signal,{repoVerified:true});
+   try{await client.submit(checked.cleaned);}catch(e){throw Object.assign(e,{ambiguous:true});}
    if(!stillValid())return true;
-   completeSubmission(!created.hasRequiredLabel);
+   completeSubmission();
    return true;
   },err=>{
    if(err?.ambiguous){
@@ -302,10 +275,6 @@ function create({firebase=false,container,profiles,config,storage=profiles.stora
    }
    draft.pendingSubmission=false;
    persistDraft();
-   if(['auth','permission','not_configured','missing_label'].includes(err?.code)){
-    renderSetup(err.code);
-    return true;
-   }
    return setStatus("Your idea couldn't be sent. Please try again.");
   });
  }
@@ -314,26 +283,17 @@ function create({firebase=false,container,profiles,config,storage=profiles.stora
   if(phase!=='unresolved'||!isAuthorized())return;
   const retryMsg="We still couldn't confirm delivery. Try checking again in a moment.";
 
-  await runRequest('checking','Checking if your idea was sent…',async(api,signal,stillValid)=>{
-   const result=await api.findIssueByReference(draft.submissionRef,signal);
+  await runRequest('checking','Checking if your idea was sent…',async(client,stillValid)=>{
+   const found=await client.findSubmission(draft.submissionRef);
    if(!stillValid())return true;
-   if(result.found){
-    completeSubmission(!result.hasRequiredLabel);
+   if(found){
+    completeSubmission();
     return true;
    }
-   if(result.complete){
-    draft.pendingSubmission=false;
-    persistDraft();
-    return setStatus("We checked and your idea wasn't sent yet. You can send it now.",false);
-   }
-   return setStatus(retryMsg);
-  },err=>{
-   if(['auth','permission','not_configured'].includes(err?.code)){
-    renderSetup(err.code);
-    return true;
-   }
-   return setStatus(retryMsg);
-  });
+   draft.pendingSubmission=false;
+   persistDraft();
+   return setStatus("We checked and your idea wasn't sent yet. You can send it now.",false);
+  },()=>setStatus(retryMsg));
  }
 
  function open(){
@@ -341,15 +301,12 @@ function create({firebase=false,container,profiles,config,storage=profiles.stora
   if(!isAuthorized())return false;
   const loaded=C.loadDraft(boundIdentity,storage);
   resetState(loaded.draft,loaded.error||'');
-  if(!hasCredential()){renderSetup('auth');return true;}
   renderForm(true);
   return true;
  }
 
  function close(){
   sessionToken++;
-  controller?.abort();
-  controller=null;
   phase='idle';
   syncUI=null;
   container.replaceChildren();

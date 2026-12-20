@@ -54,9 +54,8 @@ function create(config){
      tx.set(ref,{...draft,createdAt:f.serverTimestamp()});
      return true;
     }),{notify:!config.emulator});
-    return {hasRequiredLabel:true};
    },
-   async findSubmission(ref){check();return {found:(await f.getDocFromServer(submission(ref))).exists(),complete:true,hasRequiredLabel:true};}
+   async findSubmission(ref){check();return (await f.getDocFromServer(submission(ref))).exists();}
   };
  }
  return {

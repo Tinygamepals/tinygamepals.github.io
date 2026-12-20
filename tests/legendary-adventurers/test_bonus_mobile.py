@@ -340,18 +340,12 @@ class BonusMobileTests(unittest.TestCase):
         self.switch_profile('p1');p.goto(self.base+'#adventure-1');expect(p.locator('#answer')).to_have_value('');p.get_by_role('button',name='Reset adventure',exact=True).tap();p.locator('#confirmAction').tap();expect(p.locator('#answer')).to_have_value('')
         self.switch_profile('p2');p.goto(self.base+'#adventure-1');expect(p.locator('#answer')).to_have_value('')
 
-    def test_guest_export_invalid_save_and_admin_mutations_blocked(self):
-        import tempfile
-        from pathlib import Path
+    def test_guest_invalid_save_and_admin_mutations_blocked(self):
         p=self.page;p.goto(self.base+'#home')
         p.evaluate("localStorage.setItem('legendary-adventurers-progress-v2:profile:p1','{broken')");p.reload();expect(p.locator('#storageNotice')).to_contain_text('original record is kept for recovery');self.assertEqual(p.evaluate("localStorage.getItem('legendary-adventurers-progress-v2:profile:p1')"),'{broken')
         p.goto(self.base+'#adventure-1');p.locator('#answer').fill(str(p.evaluate('AdventureProgress.resolved().answer')));p.get_by_role('button',name='Check answer',exact=True).tap();p.get_by_role('button',name='Home',exact=True).tap();p.locator('summary').click()
-        expect(p.locator('#editProgress')).not_to_be_visible();expect(p.locator('#importProgress')).not_to_be_visible()
-        before=p.evaluate('AdventureProgress.snapshot()');p.evaluate("document.getElementById('editProgress').click();document.getElementById('saveCompletion').click();document.getElementById('importProgress').click()");expect(p.locator('#progressDialog')).not_to_be_visible();expect(p.locator('#confirmDialog')).not_to_be_visible();self.assertEqual(p.evaluate('AdventureProgress.snapshot()'),before)
-        with p.expect_download() as download:p.locator('#exportProgress').click()
-        with tempfile.TemporaryDirectory() as directory:
-            path=Path(directory)/'progress.json';download.value.save_as(path);file=json.loads(path.read_text());self.assertEqual(file['format'],'legendary-adventurers-progress-v2');self.assertEqual(file['progress']['adventures']['1']['completedScenes'],['chest'])
-            p.locator('#progressFile').set_input_files(path);expect(p.locator('#confirmDialog')).not_to_be_visible();self.assertEqual(p.evaluate('AdventureProgress.snapshot()'),before)
+        expect(p.locator('#editProgress')).not_to_be_visible();expect(p.locator('#exportProgress, #importProgress, #progressFile')).to_have_count(0)
+        before=p.evaluate('AdventureProgress.snapshot()');p.evaluate("document.getElementById('editProgress').click();document.getElementById('saveCompletion').click();");expect(p.locator('#progressDialog')).not_to_be_visible();expect(p.locator('#confirmDialog')).not_to_be_visible();self.assertEqual(p.evaluate('AdventureProgress.snapshot()'),before)
         p.locator('#resetAll').click();p.locator('#confirmAction').click();expect(p.locator('#totalStars')).to_have_text('0');p.reload();expect(p.locator('#totalStars')).to_have_text('0')
 
     def test_forward_navigation_scrolls_only_on_chapter_changes(self):

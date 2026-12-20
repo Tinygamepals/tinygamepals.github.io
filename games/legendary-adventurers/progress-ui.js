@@ -2,11 +2,8 @@
 const message=text=>$('progressStatus').textContent=text,capture=()=>({epoch,key:P.effectiveKey()}),valid=t=>P.isAdmin()&&t.epoch===epoch&&t.key===P.effectiveKey();
 function admin(){return P.isAdmin();}
 async function confirm(title,text,action,id){const ticket=capture();if(!valid(ticket))return;try{const stamp=id==='local'?null:await A.prepareChange(id);if(!valid(ticket))return;A.confirm(title,text,async()=>{if(!valid(ticket))return;try{await action(stamp);}catch(e){message(A.errorMessage(e));}});}catch(e){if(valid(ticket))message(A.errorMessage(e));}}
-function refresh(){$('progressProfile').textContent='Manage '+P.current().name+'’s progress.';for(const id of ['importProgress','editProgress','adminImportNote'])$(id).hidden=!admin();$('resetAll').hidden=admin();}
-function invalidate(){epoch++;selected=null;inputs=[];$('progressFile').value='';if($('progressDialog').open)$('progressDialog').close();refresh();}
-$('exportProgress').addEventListener('click',()=>{if(!P.isCurrent())return;const blob=new Blob([JSON.stringify(T.pack(A.snapshot(),P.current().name),null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='legendary-adventurers-'+P.effectiveKey().replace(':','-')+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),30000);message('Save this profile’s progress file to your device.');});
-$('importProgress').addEventListener('click',()=>{if(!admin())return;$('progressFile').value='';$('progressFile').click();});
-$('progressFile').addEventListener('change',async()=>{const ticket=capture();if(!valid(ticket))return;const file=$('progressFile').files[0];if(!file)return;try{if(file.size>T.MAX_FILE_BYTES)throw Error('Choose a file smaller than 2 MB.');const text=await file.text();if(!valid(ticket))return;const imported=T.inspect(text);if(typeof imported.name!=='string'||!imported.name.trim())throw Error('This file has no profile name.');const current=P.current(),owner=firebase?null:window.AdminAccounts.importOwner(imported.name);if(owner&&owner!==current.adminId)throw Error('This progress file belongs to a different account.');const count=Store.stars(imported.state),countText=count+' '+(count===1?'star':'stars'),mapping=imported.name===current.name?'':'This file is named '+imported.name+'. You are choosing to use it for '+current.name+'. ';confirm('Replace this profile’s progress?',mapping+'This replaces '+current.name+'’s progress with '+countText+' after current adventure updates. Other profiles are unchanged.',async stamp=>{if(!valid(ticket))return;await A.replace(imported.state,{stamp});message('Progress imported: '+countText+'.');});}catch(e){if(valid(ticket))message(e.message);}});
+function refresh(){$('progressProfile').textContent='Manage '+P.current().name+'’s progress.';$('editProgress').hidden=!admin();$('resetAll').hidden=admin();}
+function invalidate(){epoch++;selected=null;inputs=[];if($('progressDialog').open)$('progressDialog').close();refresh();}
 function update(){if(!admin())return;$('completionCount').textContent=inputs.filter(i=>i.checked).length+' / '+inputs.length+' challenges marked done. Changes are not saved yet.';}
 function choose(){if(!admin())return;selected=C.visibleCampaigns.find(c=>c.id===Number($('editAdventure').value));if(!selected)return;editContext=A.editContext(selected.id);const a=A.snapshot().adventures[selected.id],list=$('completionChecklist');list.replaceChildren();inputs=[];for(const [i,s]of selected.scenes.entries()){const label=document.createElement('label'),input=document.createElement('input'),text=document.createElement('span');input.type='checkbox';input.checked=!!a?.completedScenes.includes(s.id);input.dataset.sceneId=s.id;input.dataset.challengeIndex=String(i);text.textContent=(i+1)+'. '+s.title;input.addEventListener('change',update);label.append(input,text);list.append(label);inputs.push(input);}update();}
 function renderGrid(){
@@ -30,7 +27,10 @@ function openGrid(){
  $('editAdventure').nextElementSibling.hidden=true;
  $('markAllDone').parentElement.hidden=true;
  $('completionChecklist').className='progress-tile-grid';
- $('cancelCompletion').textContent='Close';$('completionError').textContent='';
+ // Keep the close action reachable before the long adventure grid.
+ const close=$('cancelCompletion'),actions=$('saveCompletion').parentElement;
+ dialog.querySelector('.profile-dialog-heading').append(close);actions.hidden=true;
+ close.textContent='Close';$('completionError').textContent='';
  dialog.showModal();renderGrid();
 }
 $('editProgress').addEventListener('click',()=>{if(!admin())return;if(firebase){openGrid();return;}const select=$('editAdventure');select.replaceChildren();for(const c of C.visibleCampaigns){const option=document.createElement('option');option.value=String(c.id);option.textContent=c.icon+' '+c.title;select.append(option);}select.value=String(A.snapshot().activeAdventure);$('completionProfile').textContent='Editing '+P.current().name+' only.';choose();$('progressDialog').showModal();});$('editAdventure').addEventListener('change',choose);

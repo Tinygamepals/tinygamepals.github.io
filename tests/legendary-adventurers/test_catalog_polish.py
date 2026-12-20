@@ -23,7 +23,11 @@ class CatalogPolishUI(unittest.TestCase):
         p.evaluate("()=>{const s=AdventureStore.fresh();for(const id of [22,27,19,9,44]){const c=AdventureCatalog.campaigns.find(c=>c.id===id),a=AdventureStore.getAdventure(s,c);a.completedScenes=c.scenes.map(s=>s.id);}AdventureProgress.replace(s)}")
         p.goto(self.base+'#map')
         expect(counts).to_have_text(['1 of 5 adventures','1 of 9 adventures','1 of 7 adventures','2 of 9 adventures'])
-        expect(p.locator('#chooseScreen .map-note').last).to_have_text('Difficulty tiers describe the whole adventure. Hints and retries are free at every rating.')
+        expect(p.locator('#chooseScreen').get_by_text('Difficulty tiers describe the whole adventure.', exact=False)).to_have_count(0)
+        # With eight completions but no finale, the fulfilled checkpoint matches the star color.
+        p.evaluate("()=>{const s=AdventureStore.fresh();for(const c of AdventureCatalog.visibleCampaigns.filter(c=>!c.finalAdventure).slice(0,8)){const a=AdventureStore.getAdventure(s,c);a.completedScenes=c.scenes.map(s=>s.id);}AdventureProgress.replace(s)}")
+        p.goto(self.base+'#map')
+        expect(p.locator('.imaginary-requirement-mark.is-met')).to_have_css('color',p.locator('.star-total').evaluate('n=>getComputedStyle(n).color'))
 
     def test_completion_next_follows_displayed_world_order(self):
         p=self.page;p.goto(self.base+'#map')

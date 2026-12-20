@@ -122,19 +122,20 @@ class ProgressSyncUI(unittest.TestCase):
             Path(directory).mkdir(parents=True,exist_ok=True)
             p.screenshot(path=str(Path(directory)/(name+'.png')),full_page=True)
 
-    def test_new_tab_remembers_login_and_offline_import_cannot_replace_cloud(self):
+    def test_new_tab_remembers_login_and_offline_reset_cannot_replace_cloud(self):
         p=self.page;self.login(p)
         new=self.context.new_page();new.on('pageerror',lambda error:self.errors.append(str(error)))
         try:
             new.goto(self.base+'#home')
             expect(new.locator('#syncStatus')).to_have_text('Synced')
-            self.assertTrue(new.locator('#syncNow').evaluate('e=>e.hidden'))
+            expect(new.locator('#syncHelp, #syncLast, #syncNow')).to_have_count(0)
             self.assertFalse(new.evaluate('FamilyCloud.needsUnlock()'))
             new.locator('.about > summary').click()
             self.capture(new,'help-phone')
             new.evaluate("sessionStorage.setItem('test-offline','1')")
-            exported=new.evaluate("ProgressTools.pack(AdventureStore.fresh(),'Demo family')")
-            new.locator('#progressFile').set_input_files({'name':'synthetic-progress.json','mimeType':'application/json','buffer':json.dumps(exported).encode()})
+            new.locator('#editProgress').click()
+            new.locator('#resetAdminProgress').click()
+            new.locator('#cancelCompletion').click()
             expect(new.locator('#progressStatus')).to_contain_text('Connect and sign in again')
             expect(new.locator('#totalStars')).to_have_text('1')
             expect(new.locator('#confirmDialog')).not_to_be_visible()
@@ -157,7 +158,7 @@ class ProgressSyncUI(unittest.TestCase):
         expect(p.locator('#copySyncError')).to_be_hidden()
         expect(p.locator('#syncRetryIcon')).to_be_visible()
         expect(p.locator('#syncRetry')).to_have_css('color','rgb(146, 112, 14)')
-        self.assertFalse(p.locator('#syncNow').evaluate('e=>e.hidden'))
+        expect(p.locator('#syncRetry')).to_be_enabled()
         self.assertEqual(self.puts,puts)
         p.evaluate("sessionStorage.removeItem('test-offline')")
         self.assertEqual(self.puts,puts)
@@ -171,7 +172,7 @@ class ProgressSyncUI(unittest.TestCase):
         self.failure_status=403;p.evaluate('FamilyCloud.syncNow().catch(()=>{})')
         expect(p.locator('#syncStatus')).to_have_text('Sync failed')
         expect(p.locator('#copySyncError')).to_have_accessible_name('Copy error logs')
-        self.assertFalse(p.locator('#syncNow').evaluate('e=>e.hidden'))
+        expect(p.locator('#syncRetry')).to_be_enabled()
         for w,h in [(320,568),(390,844)]:
             p.set_viewport_size({'width':w,'height':h})
             self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
@@ -203,7 +204,7 @@ class ProgressSyncUI(unittest.TestCase):
         expect(p.locator('#syncRetryIcon')).to_be_hidden()
         expect(p.locator('#syncRetry')).to_be_disabled()
         self.assertIsNone(p.evaluate('FamilyCloud.diagnostics()'))
-        self.assertTrue(p.locator('#syncNow').evaluate('e=>e.hidden'))
+        expect(p.locator('#syncRetry')).to_be_disabled()
         # The status text itself (not just its button) reaches the strip's right content edge.
         for w,h in [(320,568),(390,844),(820,1180),(1280,800)]:
             p.set_viewport_size({'width':w,'height':h})

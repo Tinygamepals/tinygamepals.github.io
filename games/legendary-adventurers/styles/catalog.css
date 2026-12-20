@@ -491,3 +491,6 @@
 /* The curated finale fills its own row; the existing grid and ordinary cards are unchanged. */
 .world-card-final {grid-column:1/-1;}
 .world-final-label {font-size:.7rem;letter-spacing:.09em;font-weight:850;color:var(--green);}
+
+/* Separate Imaginary Island from the final playable adventure with the original divider spacing. */
+.creator-catalog-separator {grid-column:1/-1;width:100%;height:0;border:0;border-top:1px solid var(--line);margin:12px 0;}

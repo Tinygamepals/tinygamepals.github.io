@@ -1,0 +1,32 @@
+const {test}=require('node:test'),assert=require('node:assert/strict');
+const {create,nameKey,META,GUEST,KEY}=require('../../games/legendary-adventurers/firebase-profiles.js');
+function fixture(){
+ const values=new Map(),users=new Map(),sessions=new Map();
+ const storage={getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,String(v)),removeItem:k=>values.delete(k)};
+ const auth={restore:async k=>sessions.get(k),register:async(k,email,name)=>{if(users.has(k))throw Object.assign(Error(),{code:'auth/email-already-in-use'});const user={uid:'uid-'+users.size,displayName:name};users.set(k,user);sessions.set(k,user);return user;},login:async(k,email,pin)=>{if(pin!=='123456'||!users.has(k))throw Object.assign(Error(),{code:'auth/invalid-credential'});sessions.set(k,users.get(k));return sessions.get(k);},remove:async k=>sessions.delete(k),observe:async()=>()=>{}};
+ return {storage,open:()=>create(storage,auth),auth,users,sessions};
+}
+test('profile identity and PIN validation',async()=>{
+ assert.equal(await nameKey(' Bella 🌈 '),await nameKey('BELLA 🌈'));
+ assert.notEqual(await nameKey('Bella 🌈'),await nameKey('Bella 🦄'));
+ const f=fixture(),p=await f.open();
+ assert.equal((await p.register('Bella','1234','1234')).ok,false);
+ assert.equal((await p.register('Bella','123456','654321')).ok,false);
+});
+test('guest conversion, remembered profiles, three slots and removal',async()=>{
+ const f=fixture();let p=await f.open();
+ assert.equal(p.current().name,'Guest');f.storage.setItem(KEY+GUEST,'guest credit');
+ assert.equal((await p.register('Magic Unicorn 🦄','012345','012345')).ok,true);
+ p=await f.open();const first=p.effectiveKey();assert.equal(f.storage.getItem(KEY+first),'guest credit');assert.equal(f.storage.getItem(KEY+GUEST),null);
+ assert.equal((await p.register('Rainbow Dragon 🐉','123456','123456')).ok,true);
+ p=await f.open();const second=p.effectiveKey();assert.notEqual(first,second);assert.equal(f.storage.getItem(KEY+second),null);
+ assert.equal(p.select('p1').ok,true);p=await f.open();assert.equal(p.effectiveKey(),first);
+ assert.equal((await p.register('Star','123456','123456')).ok,true);p=await f.open();assert.equal(p.canAdd(),false);
+ assert.equal((await p.remove('p3')).ok,true);p=await f.open();assert.equal(p.effectiveKey(),first);
+ assert.equal((await p.remove('p1')).ok,true);p=await f.open();assert.equal(p.effectiveKey(),second);assert.equal(f.storage.getItem(KEY+first),'guest credit');
+ assert.equal((await p.remove('p2')).ok,true);p=await f.open();assert.equal(p.current().name,'Guest');assert.equal(f.storage.getItem(KEY+GUEST),null);
+ f.storage.setItem(KEY+GUEST,'new guest credit');
+ assert.equal((await p.login('Rainbow Dragon 🐉','000000')).ok,false);assert.equal(f.storage.getItem(KEY+GUEST),'new guest credit');
+ assert.equal((await p.login('Rainbow Dragon 🐉','123456')).ok,true);p=await f.open();assert.equal(p.effectiveKey(),second);assert.equal(f.storage.getItem(KEY+GUEST),null);
+ assert.equal(f.storage.getItem(KEY+first),'guest credit');assert.equal(JSON.parse(f.storage.getItem(META)).profiles.length,1);
+});

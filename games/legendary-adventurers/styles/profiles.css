@@ -254,3 +254,10 @@
 .sync-row svg { width:16px; height:16px; flex:none; }
 .profile-strip .sync-copy-error { flex:none; width:44px; min-width:44px; }
 #syncCopyFeedback { position:absolute; right:0; top:calc(50% + 10px); font-size:.7rem; line-height:1; white-space:nowrap; color:var(--muted); pointer-events:none; }
+
+/* Firebase preview reuses the original choice row; removal is a separate touch target. */
+.firebase-profile-row {display:flex;align-items:stretch;gap:8px;}
+.firebase-profile-row .profile-choice {flex:1;min-width:0;}
+.firebase-profile-row>button:last-child:not(.profile-choice) {flex:0 0 44px;padding:0;min-height:44px;}
+#firebaseProfilePin,#firebaseProfileConfirm {display:block;width:100%;margin:.5rem 0 1rem;}
+#firebaseProfileConfirm[hidden] {display:none;}

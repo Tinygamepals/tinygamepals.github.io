@@ -27,10 +27,15 @@ test('puzzle types match exact 15 canonical definitions and selection rules',()=
   'logic','math','clues','mirrors','blocks','mazes','machines','pictures',
   'memory','codes','balance','mysteries','clocks','robots','surprise',
  ]);
- assert.deepEqual(C.canonicalizePuzzles(['surprise','codes','clues','clues','unknown']),['clues','codes','surprise']);
- assert.equal(C.selectedCountText([]),'0 puzzle types selected');
- assert.equal(C.selectedCountText(['surprise']),'1 puzzle type selected');
- assert.equal(C.selectedCountText(['logic','surprise']),'2 puzzle types selected');
+ assert.deepEqual(C.canonicalizePuzzles(['surprise','codes','clues','clues','unknown']),['surprise']);
+ assert.equal(C.selectedCountText([]),'0 of 3 selected');
+ assert.equal(C.selectedCountText(['surprise']),'1 of 3 selected');
+ assert.equal(C.selectedCountText(['logic','surprise']),'1 of 3 selected');
+ const group=C.PREFERENCES[0];
+ assert.deepEqual(C.togglePreference(group,['logic','math','clues'],'codes'),['logic','math','clues']);
+ assert.deepEqual(C.togglePreference(group,['logic','math','clues'],'surprise'),['surprise']);
+ assert.deepEqual(C.togglePreference(group,['surprise'],'codes'),['codes']);
+ assert.equal(C.togglePreference(C.PREFERENCES.at(-1),'expert','legendary'),'legendary');
 });
 
 test('validation handles trimming, whitespace, line breaks, unicode and character maximums',()=>{
@@ -52,10 +57,10 @@ test('validation handles trimming, whitespace, line breaks, unicode and characte
 });
 
 test('new Firebase submissions notify Formspree once without exposing account details',async()=>{
- const draft={title:'Cloud Castle',story:'A story',puzzles:['logic','clues'],extras:'Funny ending',submissionRef:'idea-00112233445566778899aabb',uid:'private-uid',pin:'private-pin'};
+ const draft={title:'Cloud Castle',story:'A story',puzzles:['logic','clues'],atmosphere:['humor'],characters:['ghosts'],magic:['time'],surprises:['twist'],length:'classic',difficulty:'expert',extras:'Funny ending',submissionRef:'idea-00112233445566778899aabb',uid:'private-uid',pin:'private-pin'};
  const calls=[];
  let saved=false;
- const options={fetch:async(url,opts)=>{assert(saved);calls.push({url,opts});return {ok:true,status:200};}};
+ const options={username:"Demo 🦄",fetch:async(url,opts)=>{assert(saved);calls.push({url,opts});return {ok:true,status:200};}};
  await C.saveAndNotify(draft,async()=>{saved=true;return true;},options);
  assert.equal(calls.length,1);
  const {url,opts}=calls[0];
@@ -64,8 +69,8 @@ test('new Firebase submissions notify Formspree once without exposing account de
  assert.equal(opts.credentials,'omit');
  assert.equal(opts.redirect,'error');
  assert.deepEqual(JSON.parse(opts.body),{
-  subject:'[Tinygamepals] New Adventure — Cloud Castle',adventure_title:'Cloud Castle',story:'A story',
-  favorite_puzzle_types:'Logic puzzles, Hidden clues',other_ideas:'Funny ending',submission_reference:draft.submissionRef
+  subject:'[Tinygamepals] New Adventure — Cloud Castle',username:'Demo 🦄',adventure_title:'Cloud Castle',story:'A story',
+  favorite_puzzle_types:'Logic puzzles, Hidden clues',story_feel:'Humor',characters:'Ghosts',magic:'Time magic',surprises:'Unexpected twist',adventure_length:'Classic — 6–7 challenges',difficulty:'Expert — Tricky puzzles that test my brain',other_ideas:'Funny ending',submission_reference:draft.submissionRef
  });
  await C.saveAndNotify(draft,async()=>false,options);
  await assert.rejects(()=>C.saveAndNotify(draft,async()=>{throw Error('Firebase failed');},options),/Firebase failed/);
@@ -76,13 +81,13 @@ test('new Firebase submissions notify Formspree once without exposing account de
  await C.saveAndNotify(draft,async()=>true,{fetch:async()=>{throw Error('Offline');}});
 });
 
-test('draft storage isolates admins, refuses guests, reports write errors and stays outside progress',()=>{
+test('draft storage isolates registered profiles, refuses guests, reports write errors and stays outside progress',()=>{
  const storage=memoryStorage();
  assert.equal(C.saveDraft('firebase:guest',{title:'Guest',story:'Should fail',puzzles:[],extras:''},storage).ok,false);
  assert.equal(storage.length,0);
 
  const d1=C.emptyDraft();
- d1.title='Dragon Cake';d1.story='Line 1\nLine 2';d1.puzzles=['surprise','logic'];d1.pendingSubmission=true;
+ d1.title='Dragon Cake';d1.story='Line 1\nLine 2';d1.puzzles=['logic'];d1.atmosphere=['humor'];d1.length='classic';d1.pendingSubmission=true;
  assert.equal(C.saveDraft('firebase:demo',d1,storage).ok,true);
  assert(storage.getItem(C.DRAFT_PREFIX+'firebase:demo'));
 
@@ -94,7 +99,9 @@ test('draft storage isolates admins, refuses guests, reports write errors and st
  assert.equal(loadedDemo.ok,true);
  assert.equal(loadedDemo.draft.title,'Dragon Cake');
  assert.equal(loadedDemo.draft.pendingSubmission,true);
- assert.deepEqual(loadedDemo.draft.puzzles,['logic','surprise']);
+ assert.deepEqual(loadedDemo.draft.puzzles,['logic']);
+ assert.deepEqual(loadedDemo.draft.atmosphere,['humor']);
+ assert.equal(loadedDemo.draft.length,'classic');
  assert.equal(loadedDemo.draft.submissionRef,d1.submissionRef);
 
  storage.setItem(C.DRAFT_PREFIX+'firebase:legacy',JSON.stringify({version:1,title:'Old',story:'Story',puzzles:[],extras:'',uncertain:true}));

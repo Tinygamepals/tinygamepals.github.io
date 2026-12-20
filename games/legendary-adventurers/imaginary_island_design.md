@@ -37,13 +37,14 @@ A new, permanent island at the end of the existing world list, dedicated to adve
 | School of Forbidden Magic | Final adventure completed |
 | Difficulty | Any difficulty level |
 | Replay | Does not count as an additional adventure |
-| Unlock persistence | Permanent once unlocked |
+| Unlock persistence | Permanent once unlocked, synced to Firebase |
+| Profile | Registered profile required |
 | Admin | Same unlock requirements as every player |
 | Island position | Last island in the world list |
 
 The final adventure in the School of Forbidden Magic also counts toward the eight completed adventures. Both requirements must be satisfied by every profile, including admins.
 
-**M0:** The island is always expanded and visible when locked. After unlocking, admins see the existing creator card unchanged; non-admins see only the island banner. The current admin-only form and submission logic are unchanged. No personal adventures, invitations or new forms are introduced in M0. Permanent unlock is browser-local per effective profile identity.
+**M1:** The island is always visible. Before unlocking, its description previews the creator: “Design your own adventure, choose your favorite puzzles, and bring your imagination to life!” All unlocked registered profiles see the existing creator card. Admin and regular players have the same experience. M2 adds personalized invitations and adventures.
 
 ## Inside Imaginary Island (future personal-adventure milestone)
 
@@ -77,109 +78,36 @@ The final adventure in the School of Forbidden Magic also counts toward the eigh
 
 The adventure cards should reuse the existing game card styles. No new adventure card design is necessary. Only the player's own published personal adventures appear in their island. Published personal cards are a future milestone, not M0.
 
-# 2. Form 1 — Initial submission
+# 2. Form 1 — Initial submission (M1)
 
-## ✨ Design Your Own Adventure
+The existing adventure name and story fields remain required. All preference questions and other ideas are optional. Use the existing creator tiles and canonical options in `adventure-creator.js` as the authoritative choice list.
 
-Every legendary adventure begins with an idea. Let's bring yours to life!
+| Before | After |
+|---|---|
+| Unlimited favorite puzzle selections | Pick up to three |
+| No story preferences | Story feel, characters, magic, surprises; up to three each |
+| No length preference | Short (4–5), Classic (6–7), Epic (8–9), or Surprise me |
+| No difficulty preference | Explorer, Adventurer, Expert, Legendary, or Surprise me |
 
-### 1. 🏰 What's your adventure called?
+Surprise me is exclusive in every group. Selecting a fourth option retains the first three. All collected preferences persist in the draft, submission and notification email. Notification also includes the authenticated profile name (username), not the PIN or UID.
 
-*Give your adventure a name...*
+# 3. Form 1 submission confirmation (M1)
 
-### 2. 📖 What's your story about?
+Before: “Ready to send your adventure?” and “Make sure a grown-up has checked your idea.”
 
-Who is your hero? What happens? What mystery or problem do they face?
+After: “Ready to send your adventure?” with Keep editing / Send idea.
 
-*One day...*
+After confirmed submission:
 
-### 3. 🧩 What kinds of puzzles do you enjoy?
-
-Pick up to 3 favorites! — 0/3 selected
-
-- [ ] 🧠 Logic puzzles
-- [ ] 🔍 Hidden clues
-- [ ] 🖼️ Picture puzzles
-- [ ] 🔢 Math puzzles
-- [ ] 🔐 Secret codes
-- [ ] 🧭 Mazes and paths
-- [ ] 🧱 Building and arranging
-- [ ] 🃏 Memory challenges
-- [ ] 🎁 Surprise me!
-
-### 4. 🌈 What would make your adventure fun?
-
-Pick up to 3 favorites! — 0/3 selected
-
-- [ ] 😂 **Humor** — Funny characters and ridiculous moments.
-- [ ] 🔍 **Mystery** — Hidden secrets and surprising discoveries.
-- [ ] ✨ **Fantasy** — Magical worlds and impossible things.
-- [ ] ⚔️ **Action** — Exciting missions and daring escapes.
-- [ ] 👻 **Spooky** — Creepy places and mysterious creatures.
-- [ ] 💗 **Heartwarming** — Friendship, kindness and dreams coming true.
-
-### 5. ⏳ How long should your adventure be?
-
-- ○ 🐇 **Short Adventure** — 4–5 challenges
-- ○ 🦊 **Classic Adventure** — 6–7 challenges
-- ○ 🐉 **Epic Adventure** — 8–9 challenges
-- ○ 🎁 Surprise me!
-
-### 6. 🏆 How challenging should your adventure be?
-
-- ○ **Explorer** — Fun and easy to solve.
-- ○ **Adventurer** — Makes me think a little harder.
-- ○ **Expert** — Tricky puzzles that test my brain.
-- ○ **Legendary** — Give me your toughest challenges!
-- ○ 🎁 Surprise me!
-
-### 7. 💡 Any other amazing ideas?
-
-A magical object, a funny character, a surprising ending, or anything you can imagine!
-
-*What if...*
-
-**Submit My Adventure**
-
-*Your imagination. Your adventure.*
-
-Only the adventure title and story are required. There is no opt-in or opt-out question for Form 2.
-
-# 3. Form 1 submission confirmation
-
-Every child sees this confirmation after submitting an idea.
-
-> ## Adventure Idea Submitted!
+> ## Your idea is on its way!
 >
-> Every legendary adventure begins with an idea!
+> Thank you for sharing your imagination with us!
 >
-> ---
+> If we need a little more inspiration, we may ask you a few more questions to make your adventure uniquely yours!
 >
-> **✨ Your Adventure Journey**
->
-> **✓ Step 1 — Imagine Your Adventure**
->
-> You've shared your amazing idea! We carefully review adventure ideas and select some to bring to life.
->
-> ↓
->
-> **🪄 Step 2 — Bring Your Story to Life**
->
-> If your idea is selected, we'll invite you to answer a few more questions to make your adventure uniquely yours!
->
-> ↓
->
-> **🏰 Step 3 — A Legendary Adventure Is Born**
->
-> Complete Step 2, and your adventure will be ready to play within a week!
->
-> ---
->
-> Check back to see if your idea is selected, and keep sharing new ideas!
->
-> *Your imagination. Your adventure.*
+> Check back often to see if your idea has been selected, and keep sharing new ideas!
 
-This establishes expectations without discouraging children whose ideas are not immediately selected.
+Not every submission is selected. The one-week delivery commitment begins only after a selected player completes Form 2 (M2).
 
 # 4. Adventure idea review and selection
 
@@ -417,11 +345,11 @@ Internal review statuses do not need to be displayed to children.
 
 | Rule | Specification |
 |---|---|
-| Form 1 questions | 7 |
+| Form 1 questions | 10 |
 | Form 2 questions | 7, personalized |
 | Maximum interactions | 2 |
 | Multiple-choice limit | 3 favorites per question |
-| Selection counter | Visible, e.g. 2/3 selected |
+| Selection counter | Visible, e.g. 2 of 3 selected |
 | Surprise me | Exclusive choice wherever offered |
 | Short adventure | 4–5 challenges |
 | Classic adventure | 6–7 challenges |

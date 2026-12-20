@@ -53,7 +53,7 @@ function create(config){
      if(existing.exists())return false;
      tx.set(ref,{...draft,createdAt:f.serverTimestamp()});
      return true;
-    }),{notify:!config.emulator});
+    }),{notify:!config.emulator,username:client.currentUser.displayName});
    },
    async findSubmission(ref){check();return (await f.getDocFromServer(submission(ref))).exists();}
   };

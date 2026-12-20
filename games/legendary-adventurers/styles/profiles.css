@@ -267,3 +267,14 @@
 .progress-tile-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px; }
 .progress-tile-grid .progress-tile { min-height:44px;white-space:normal;overflow-wrap:anywhere;text-align:left;padding:8px; }
 .progress-tile-grid .progress-tile.is-complete { background:var(--adventure-selected);color:var(--adventure-selected-ink); }
+
+/* Inline registration guidance uses the existing form typography and error color. */
+.profile-field-note { margin:.35rem 0 .8rem; }
+.profile-field-error { color:#c43d3d; font-size:.9rem; line-height:1.5; margin:.35rem 0 .8rem; }
+#profileForm input[aria-invalid="true"] { border-color:#c43d3d; }
+.profile-show-pin { display:flex; align-items:center; gap:.5rem; margin:.5rem 0; }
+.profile-show-pin input { width:auto; margin:0; }
+.profile-pin-reminder { background:var(--adventure-selected); color:var(--adventure-selected-ink); border-radius:8px; padding:.75rem; margin-top:.8rem; }
+.profile-pin-reminder p { margin:.35rem 0 0; font-size:.9rem; }
+
+.profile-show-pin[hidden] { display:none; }

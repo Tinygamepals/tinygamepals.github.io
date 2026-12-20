@@ -19,6 +19,7 @@ function normalizeRegistrationName(value){
  const name=collapseSpaces(String(value??'').trim().normalize('NFC')),chars=segments(name);
  if(name.length>256||chars.length>16)throw Error('Your name is too long! Use 16 characters or fewer.');
  if(chars.some(c=>!(/^[A-Za-z0-9 ]$/.test(c)||emoji.test(c))))throw Error('Use only English letters, numbers, spaces, and emojis.');
+ if(chars.filter(c=>emoji.test(c)).length>8)throw Error('Use 8 emojis or fewer.');
  if(chars.length<2)throw Error('Use at least 2 characters.');
  return name;
 }

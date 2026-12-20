@@ -156,7 +156,14 @@ class AdventureCreatorUI(unittest.TestCase):
    p.set_viewport_size({'width': width, 'height': height})
    cols = len(p.locator('.creator-puzzle-grid').first.evaluate('n=>getComputedStyle(n).gridTemplateColumns').split())
    self.assertEqual(cols, expected_cols)
-   self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
+   self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'),
+                    f'Viewport {width}: ' + str(p.evaluate("""() => ({
+                      scrollWidth: document.documentElement.scrollWidth,
+                      overflowing: [...document.querySelectorAll('body *')]
+                        .filter(n => n.getBoundingClientRect().right > innerWidth + 1)
+                        .slice(0, 12).map(n => [n.tagName, n.id, String(n.className),
+                                               n.getBoundingClientRect().right])
+                    })""")))
 
   p.locator('#creatorSubmitIdea').click()
   expect(p.locator('#creatorTitleError')).to_have_text('Please give your adventure a name.')

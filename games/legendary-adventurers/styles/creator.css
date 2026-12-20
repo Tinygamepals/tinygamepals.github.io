@@ -51,7 +51,7 @@
 .creator-actions,
 .creator-reconcile {
   display: grid;
-  /* Long preference legends must not enlarge the form's implicit grid track on WebKit. */
+  /* Keep the form's implicit grid track within its container on narrow screens. */
   grid-template-columns: minmax(0, 1fr);
   min-width: 0;
   gap: 18px;
@@ -77,31 +77,14 @@
 .creator-field,
 .creator-fieldset {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   min-width: 0;
-}
-.creator-fieldset {
-  /* Fieldsets and legends have special intrinsic sizing in WebKit. Keep both within the track. */
-  width: 100%;
-  max-width: 100%;
-  box-sizing: border-box;
-  grid-template-columns: minmax(0, 1fr);
-  border: 0;
-  padding: 0;
-  margin: 0;
-}
-.creator-fieldset legend {
-  width: 100%;
-  max-width: 100%;
-  box-sizing: border-box;
-  white-space: normal;
-  overflow-wrap: anywhere;
-  padding: 0;
-  margin-bottom: 2px;
 }
 .creator-field-label {
   font-weight: 800;
   line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 .creator-field-hint {
   margin: 0;
@@ -111,6 +94,7 @@
 }
 .creator-field :is(input, textarea) {
   width: 100%;
+  min-width: 0;
   line-height: 1.5;
 }
 .creator-field textarea {
@@ -131,6 +115,7 @@
 .creator-puzzle-tile {
   min-height: 78px;
   min-width: 0;
+  width: 100%;
   padding: 10px 8px;
   display: flex;
   flex-direction: column;

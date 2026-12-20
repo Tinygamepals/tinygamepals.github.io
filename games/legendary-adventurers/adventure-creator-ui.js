@@ -113,7 +113,12 @@ function create({container,profiles,storage=profiles.storage,onBack,onConfirm}){
   // Reuse the puzzle tile layout and pressed styling for every preference question.
   const tiles=[];
   const preferenceSets=C.PREFERENCES.map(group=>{
-   const set=el('fieldset',undefined,'creator-fieldset');
+   // Use a named ARIA group instead of fieldset/legend: WebKit's intrinsic legend sizing can overflow narrow grid tracks.
+   const set=el('div',undefined,'creator-fieldset');
+   const heading=el('div',group.question,'creator-field-label');
+   heading.id=`creatorQuestion-${group.key}`;
+   set.setAttribute('role','group');
+   set.setAttribute('aria-labelledby',heading.id);
    const grid=el('div',undefined,'creator-puzzle-grid');
    const count=el('p','','creator-selection-count');
    if(group.key==='puzzles')count.id='creatorPuzzleCount';
@@ -144,7 +149,7 @@ function create({container,profiles,storage=profiles.storage,onBack,onConfirm}){
     count.textContent=group.max===3?picked.length+' of 3 selected':'';
    }
    refresh();
-   set.append(el('legend',group.question,'creator-field-label'),el('p',group.max===3?'Pick up to 3 favorites!':'Choose one (optional).','creator-field-hint'),grid);
+   set.append(heading,el('p',group.max===3?'Pick up to 3 favorites!':'Choose one (optional).','creator-field-hint'),grid);
    if(group.max===3)set.append(count);
    return set;
   });

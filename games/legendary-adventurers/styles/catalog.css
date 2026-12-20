@@ -473,10 +473,18 @@
 .catalog-world[data-world="wonder"] .catalog-world-banner {background:#e5f2df;color:#315a39;}
 .catalog-world[data-world="starwave"] .catalog-world-banner {background:#dfeefb;color:#315e91;}
 .catalog-world[data-world="moonshadow"] .catalog-world-banner {background:#ece5f7;color:#64418a;}
+.catalog-world[data-world="imaginary"] .catalog-world-banner {background:#f6f0df;color:#80582e;flex-wrap:wrap;}
+.catalog-world[data-world="imaginary"] .catalog-world-banner:last-child {margin-bottom:0;}
+.imaginary-island-icon {font-size:2rem;line-height:1;flex:0 0 auto;}
+.imaginary-requirements {flex:0 0 100%;border-top:1px solid #dfd3b5;padding-top:12px;display:grid;gap:8px;}
+.imaginary-requirement {display:flex;align-items:center;gap:8px;font-size:.83rem;line-height:1.4;}
+.imaginary-requirement-mark {font-weight:700;flex:0 0 1em;text-align:center;}
+.imaginary-requirement-mark.is-met {color:var(--green);}
+.imaginary-count {margin-left:auto;flex:0 0 auto;font-weight:650;}
 .catalog-world-copy {min-width:0;flex:1;}
 .catalog-world-banner h3 {font-size:1.2rem;line-height:1.25;margin:0 0 4px;font-weight:800;overflow-wrap:anywhere;}
 .catalog-world-banner p {font-size:.83rem;line-height:1.4;margin:0;}
-.catalog-world-count {margin-top:3px!important;font-weight:650;}
+.catalog-world-count,.imaginary-requirements-title {margin-top:3px!important;font-weight:650;}
 .catalog-world-art {width:116px;max-width:38%;height:auto;flex:0 0 auto;}
 @media(max-width:350px){.catalog-world-banner{padding:10px 12px;gap:8px;}.catalog-world-art{width:96px;}}
 

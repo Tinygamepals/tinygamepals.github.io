@@ -15,7 +15,7 @@ A new, permanent island at the end of the existing world list, dedicated to adve
 
 > 🔒 **🏝️ Imaginary Island**
 >
-> A magical island where your imagination becomes an adventure!
+> Where your imagination comes to life.
 >
 > **Unlock Requirements**
 >
@@ -26,11 +26,8 @@ A new, permanent island at the end of the existing world list, dedicated to adve
 
 > **🏝️ Imaginary Island**
 >
-> A magical island where your imagination becomes an adventure!
+> Where your imagination comes to life.
 >
-> 2 of 2 adventures
->
-> **Explore Island**
 
 ## Final unlock rules
 
@@ -41,12 +38,14 @@ A new, permanent island at the end of the existing world list, dedicated to adve
 | Difficulty | Any difficulty level |
 | Replay | Does not count as an additional adventure |
 | Unlock persistence | Permanent once unlocked |
-| Admin | Always unlocked |
+| Admin | Same unlock requirements as every player |
 | Island position | Last island in the world list |
 
-The final adventure in the School of Forbidden Magic also counts toward the eight completed adventures. Both requirements must be satisfied.
+The final adventure in the School of Forbidden Magic also counts toward the eight completed adventures. Both requirements must be satisfied by every profile, including admins.
 
-## Inside Imaginary Island
+**M0:** The island is always expanded and visible when locked. After unlocking, admins see the existing creator card unchanged; non-admins see only the island banner. The current admin-only form and submission logic are unchanged. No personal adventures, invitations or new forms are introduced in M0. Permanent unlock is browser-local per effective profile identity.
+
+## Inside Imaginary Island (future personal-adventure milestone)
 
 > **🏝️ Imaginary Island**
 >
@@ -76,7 +75,7 @@ The final adventure in the School of Forbidden Magic also counts toward the eigh
 >
 > **Create Your Adventure**
 
-The adventure cards should reuse the existing game card styles. No new adventure card design is necessary. Only the player's own published personal adventures appear in their island.
+The adventure cards should reuse the existing game card styles. No new adventure card design is necessary. Only the player's own published personal adventures appear in their island. Published personal cards are a future milestone, not M0.
 
 # 2. Form 1 — Initial submission
 
@@ -385,7 +384,7 @@ The new adventure simply appears in the player's Imaginary Island adventure list
 | Other players' personal adventures | Hidden | Visible for management |
 | Own selected idea invitations | Visible | Visible for management |
 | Other players' invitations | Hidden | Visible for management |
-| Design Your Own Adventure | After unlocking | Always available |
+| Design Your Own Adventure | Future milestone after unlocking | Available after unlocking |
 
 Personal adventures should be associated with the player's persistent identity, not just their display name or current device.
 

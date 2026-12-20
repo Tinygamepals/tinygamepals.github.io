@@ -94,7 +94,7 @@ function imaginaryStatus(campaigns,isComplete){
  return {completed,final,eligible:completed>=8&&final};
 }
 function imaginarySection(status,node){
- const {section:panel,grid}=section({id:'imaginary',name:'Imaginary Island',description:'Where your imagination comes to life.',adventures:[]},node,null);
+ const {section:panel,grid}=section({id:'imaginary',name:'Imaginary Island',description:status.unlocked?'Where your imagination comes to life.':'Design your own adventure, choose your favorite puzzles, and bring your imagination to life!',adventures:[]},node,null);
  const banner=panel.firstElementChild,icon=node('span',status.unlocked?'🏝️':'🔒','imaginary-island-icon');icon.setAttribute('role','img');icon.setAttribute('aria-label',status.unlocked?'Unlocked':'Locked');banner.append(icon);
  if(!status.unlocked){
   const requirements=node('div',undefined,'imaginary-requirements');

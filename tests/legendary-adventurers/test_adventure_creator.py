@@ -73,7 +73,7 @@ class AdventureCreatorUI(unittest.TestCase):
   self.page.locator('#creatorSubmitIdea').click()
   self.page.locator('#confirmAction').click()
 
- def test_guest_and_non_admin_cannot_open_creator(self):
+ def test_guest_and_locked_profile_cannot_open_creator_but_regular_unlocked_can(self):
   p=self.page
   p.evaluate("location.hash='#map'")
   expect(p.locator('.catalog-world')).to_have_count(5)
@@ -83,12 +83,18 @@ class AdventureCreatorUI(unittest.TestCase):
   expect(p.locator('#chooseScreen')).to_be_visible()
   expect(p.locator('#creatorScreen')).to_be_hidden()
   self.assertEqual(self.calls,[])
-  self.register('Regular player')
+  self.register('Regular player',unlock=False)
   p.evaluate("location.hash='#map'")
   expect(p.locator('.creator-catalog-card')).to_have_count(0)
   p.evaluate("location.hash='#creator'")
   expect(p.locator('#chooseScreen')).to_be_visible()
   expect(p.locator('#creatorScreen')).to_be_hidden()
+  expect(p.locator('[data-world="imaginary"]')).to_contain_text('Design your own adventure')
+  p.evaluate("AdventureProfiles.imaginaryUnlocked(true); location.hash='#home'")
+  p.evaluate("location.hash='#map'")
+  expect(p.locator('.creator-catalog-card')).to_have_count(1)
+  p.locator('.creator-card-button').click()
+  expect(p.locator('#creatorTitle')).to_be_visible()
 
  def test_admin_catalog_card_form_tiles_layout_and_validation(self):
   p = self.page
@@ -122,9 +128,9 @@ class AdventureCreatorUI(unittest.TestCase):
   expect(p.locator('#creatorStory')).to_have_attribute('placeholder', 'One day, a giant marshmallow fell from the sky...')
   expect(p.locator('#creatorExtras')).to_have_attribute('placeholder', 'I want a really funny ending!')
   expect(p.locator('#creatorScreen')).to_contain_text("Keep your story imaginary. Don't include your name, address, school or other personal details.")
-  expect(p.locator('#creatorPuzzleCount')).to_have_text('0 puzzle types selected')
+  expect(p.locator('#creatorPuzzleCount')).to_have_text('0 of 3 selected')
 
-  tiles = p.locator('.creator-puzzle-tile')
+  tiles = p.locator('[data-puzzle-id]')
   expect(tiles).to_have_count(15)
   before_box = tiles.first.bounding_box()
   self.assertGreaterEqual(before_box['height'], 44)
@@ -136,13 +142,19 @@ class AdventureCreatorUI(unittest.TestCase):
   after_box = tiles.first.bounding_box()
   self.assertAlmostEqual(before_box['width'], after_box['width'], delta=0.5)
   self.assertAlmostEqual(before_box['height'], after_box['height'], delta=0.5)
-  expect(p.locator('#creatorPuzzleCount')).to_have_text('1 puzzle type selected')
+  expect(p.locator('#creatorPuzzleCount')).to_have_text('1 of 3 selected')
+  tiles.nth(1).click()
+  tiles.nth(2).click()
+  tiles.nth(3).click()
+  expect(p.locator('#creatorPuzzleCount')).to_have_text('3 of 3 selected')
+  expect(tiles.nth(3)).to_have_attribute('aria-pressed','false')
   tiles.last.click()
-  expect(p.locator('#creatorPuzzleCount')).to_have_text('2 puzzle types selected')
+  expect(p.locator('#creatorPuzzleCount')).to_have_text('1 of 3 selected')
+  expect(tiles.first).to_have_attribute('aria-pressed','false')
 
   for width, height, expected_cols in [(320, 568, 2), (390, 844, 2), (820, 1180, 3), (1180, 820, 3)]:
    p.set_viewport_size({'width': width, 'height': height})
-   cols = len(p.locator('.creator-puzzle-grid').evaluate('n=>getComputedStyle(n).gridTemplateColumns').split())
+   cols = len(p.locator('.creator-puzzle-grid').first.evaluate('n=>getComputedStyle(n).gridTemplateColumns').split())
    self.assertEqual(cols, expected_cols)
    self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
 
@@ -154,12 +166,14 @@ class AdventureCreatorUI(unittest.TestCase):
 
  def test_draft_isolation_confirmation_and_submit(self):
   p=self.page
-  self.register('Demo family')
+  self.register('Regular player')
   self.open_creator()
   p.locator('#creatorAdventureTitle').fill('  Cloud Castle  ')
   p.locator('#creatorStory').fill('Line one\nLine two')
   p.locator('#creatorExtras').fill('Funny ending')
   p.locator('[data-puzzle-id="clues"]').click()
+  p.locator('[data-preference="atmosphere"][data-choice="humor"]').click()
+  p.locator('[data-preference="length"][data-choice="classic"]').click()
   p.reload()
   expect(p.locator('#syncStatus')).to_have_text('Synced')
   self.open_creator()
@@ -171,13 +185,14 @@ class AdventureCreatorUI(unittest.TestCase):
   p.evaluate("location.hash='#home'")
   p.locator('#profileButton').click()
   p.locator('[data-profile-id=p1]').click()
-  expect(p.locator('#profileButton')).to_contain_text('Demo family')
+  expect(p.locator('#profileButton')).to_contain_text('Regular player')
   expect(p.locator('#syncStatus')).to_have_text('Synced')
   self.open_creator()
   expect(p.locator('#creatorStory')).to_have_value('Line one\nLine two')
+  expect(p.locator('[data-preference="length"][data-choice="classic"]')).to_have_attribute('aria-pressed','true')
   p.locator('#creatorSubmitIdea').click()
   expect(p.locator('#confirmTitle')).to_have_text('Ready to send your adventure?')
-  expect(p.locator('#confirmText')).to_have_text('Make sure a grown-up has checked your idea.')
+  expect(p.locator('#confirmText')).to_be_hidden()
   expect(p.locator('#confirmCancel')).to_have_text('Keep editing')
   expect(p.locator('#confirmAction')).to_have_text('Send idea')
   p.locator('#confirmCancel').click()
@@ -189,7 +204,9 @@ class AdventureCreatorUI(unittest.TestCase):
   self.assertEqual(posted['title'],'Cloud Castle')
   self.assertEqual(posted['story'],'Line one\nLine two')
   self.assertEqual(posted['puzzles'],['clues'])
-  self.assertEqual(set(posted),{'title','story','puzzles','extras','submissionRef'})
+  self.assertEqual(posted['atmosphere'],['humor'])
+  self.assertEqual(posted['length'],'classic')
+  self.assertEqual(set(posted),{'title','story','puzzles','atmosphere','characters','magic','surprises','length','difficulty','extras','submissionRef'})
   self.assertIsNone(p.evaluate("localStorage.getItem(AdventureCreator.DRAFT_PREFIX+AdventureProfiles.effectiveKey())"))
 
  def test_ambiguous_save_and_recovery_without_duplicate(self):

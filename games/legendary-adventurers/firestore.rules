@@ -4,9 +4,15 @@ service cloud.firestore {
     function owner(uid) {
       return request.auth != null && request.auth.uid == uid;
     }
-    function admin() {
-      return request.auth != null &&
-        get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'admin';
+    // The unlock is the same owner-scoped, synchronized permanent flag used by the chooser.
+    // Progress is client-owned; this is an eligibility gate, not an anti-cheat guarantee.
+    function unlocked(uid) {
+      return get(/databases/$(database)/documents/users/$(uid)/games/legendary-adventurers).data.imaginaryIslandUnlocked == true;
+    }
+    function choices(values, allowed) {
+      return values is list && values.size() <= 3 &&
+        values.hasOnly(allowed) && values.toSet().size() == values.size() &&
+        (!values.hasAny(['surprise']) || values.size() == 1);
     }
     match /admins/{uid} {
       allow get: if owner(uid);
@@ -30,9 +36,9 @@ service cloud.firestore {
           request.resource.data.adventures.size() <= 500;
       }
       match /submissions/{ref} {
-        allow get: if owner(uid) && admin();
-        allow create: if owner(uid) && admin() &&
-          request.resource.data.keys().hasOnly(['title', 'story', 'puzzles', 'extras', 'submissionRef', 'createdAt']) &&
+        allow get: if owner(uid);
+        allow create: if owner(uid) && unlocked(uid) &&
+          request.resource.data.keys().hasOnly(['title', 'story', 'puzzles', 'atmosphere', 'characters', 'magic', 'surprises', 'length', 'difficulty', 'extras', 'submissionRef', 'createdAt']) &&
           request.resource.data.title is string &&
           request.resource.data.title.size() > 0 &&
           request.resource.data.title.size() <= 320 &&
@@ -41,8 +47,14 @@ service cloud.firestore {
           request.resource.data.story.size() <= 12000 &&
           request.resource.data.extras is string &&
           request.resource.data.extras.size() <= 4000 &&
-          request.resource.data.puzzles is list &&
-          request.resource.data.puzzles.size() <= 30 &&
+          choices(request.resource.data.puzzles, ['logic','math','clues','mirrors','blocks','mazes','machines','pictures','memory','codes','balance','mysteries','clocks','robots','surprise']) &&
+          choices(request.resource.data.atmosphere, ['humor','mystery','fantasy','spooky','action','heartwarming','surprise']) &&
+          choices(request.resource.data.characters, ['animals','ghosts','creatures','heroes','villains','silly','surprise']) &&
+          choices(request.resource.data.magic, ['objects','spells','worlds','time','transformations','powers','surprise']) &&
+          choices(request.resource.data.surprises, ['funny','twist','identity','mystery','solution','heartwarming','surprise']) &&
+          request.resource.data.length in ['', 'short','classic','epic','surprise'] &&
+          request.resource.data.difficulty in ['', 'explorer','adventurer','expert','legendary','surprise'] &&
+          ref.matches('idea-[a-f0-9]{24}') &&
           request.resource.data.submissionRef == ref &&
           request.resource.data.createdAt == request.time;
       }

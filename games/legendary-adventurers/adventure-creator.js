@@ -19,9 +19,20 @@ const PUZZLE_TYPES=Object.freeze([
  {id:'robots',icon:'🤖',label:'Robot commands'},
  {id:'surprise',icon:'🎲',label:'Surprise me!'},
 ].map(entry=>Object.freeze(entry)));
-const BY_ID=new Map(PUZZLE_TYPES.map(entry=>[entry.id,entry]));
+// Stable preference IDs are shared by drafts, UI, Firebase validation and notification labels.
+const options=entries=>Object.freeze(entries.map(([id,icon,label])=>Object.freeze({id,icon,label})));
+const SURPRISE=['surprise','🎲','Surprise me!'];
+const PREFERENCES=Object.freeze([
+ {key:'puzzles',question:'3. Choose your favorite puzzles',options:PUZZLE_TYPES,max:3},
+ {key:'atmosphere',question:'4. What should your adventure feel like?',options:options([['humor','😂','Humor'],['mystery','🔍','Mystery'],['fantasy','✨','Fantasy'],['spooky','👻','Spooky'],['action','⚔️','Action'],['heartwarming','💗','Heartwarming'],SURPRISE]),max:3},
+ {key:'characters',question:'5. Who should appear in your adventure?',options:options([['animals','🐱','Talking animals'],['ghosts','👻','Ghosts'],['creatures','🐉','Magical creatures'],['heroes','🦸','Heroes'],['villains','🦹','Villains'],['silly','🤪','Silly characters'],SURPRISE]),max:3},
+ {key:'magic',question:'6. What magical things would you like?',options:options([['objects','✨','Magical objects'],['spells','🪄','Spells'],['worlds','🪞','Secret worlds'],['time','⏳','Time magic'],['transformations','🦋','Transformations'],['powers','🦸','Superpowers'],SURPRISE]),max:3},
+ {key:'surprises',question:'7. What kind of surprise would you like?',options:options([['funny','😂','Funny ending'],['twist','😲','Unexpected twist'],['identity','🎭','Secret identity'],['mystery','🔍','Hidden mystery'],['solution','💡','Clever solution'],['heartwarming','💜','Heartwarming ending'],SURPRISE]),max:3},
+ {key:'length',question:'8. How long should your adventure be?',options:options([['short','🐇','Short — 4–5 challenges'],['classic','🦊','Classic — 6–7 challenges'],['epic','🐉','Epic — 8–9 challenges'],SURPRISE]),max:1},
+ {key:'difficulty',question:'9. How challenging should your adventure be?',options:options([['explorer','🌱','Explorer — Fun and easy to solve'],['adventurer','🧭','Adventurer — Makes me think a little harder'],['expert','🧠','Expert — Tricky puzzles that test my brain'],['legendary','🏆','Legendary — Give me your toughest challenges!'],SURPRISE]),max:1},
+].map(Object.freeze));
 
-function isAdminIdentity(identity){return typeof identity==='string'&&/^firebase:(?!guest$)[A-Za-z0-9_-]+$/.test(identity);}
+function isRegisteredIdentity(identity){return typeof identity==='string'&&/^firebase:(?!guest$)[A-Za-z0-9_-]+$/.test(identity);}
 function isValidRef(ref){return typeof ref==='string'&&/^idea-[a-f0-9]{24}$/.test(ref);}
 function generateSubmissionRef(cryptoObj=root.crypto){
  const bytes=new Uint8Array(12);
@@ -29,14 +40,28 @@ function generateSubmissionRef(cryptoObj=root.crypto){
  else for(let i=0;i<bytes.length;i++)bytes[i]=Math.floor(Math.random()*256);
  return 'idea-'+Array.from(bytes,n=>n.toString(16).padStart(2,'0')).join('');
 }
-function canonicalizePuzzles(ids){
- const picked=new Set(Array.isArray(ids)?ids.filter(id=>typeof id==='string'&&BY_ID.has(id)):[]);
- return PUZZLE_TYPES.filter(entry=>picked.has(entry.id)).map(entry=>entry.id);
+// Old drafts may have more selections; retain up to three in canonical order.
+function choices(group,value){
+ const picked=new Set(Array.isArray(value)?value:[value]);
+ if(picked.has('surprise'))return ['surprise'];
+ return group.options.filter(entry=>picked.has(entry.id)).slice(0,group.max).map(entry=>entry.id);
 }
-function selectedCountText(ids){
- const n=canonicalizePuzzles(ids).length;
- return n+(n===1?' puzzle type selected':' puzzle types selected');
+function canonicalizePuzzles(ids){return choices(PREFERENCES[0],ids);}
+function normalizePreferences(raw){
+ return Object.fromEntries(PREFERENCES.map(group=>{
+  const selected=choices(group,raw?.[group.key]);
+  return [group.key,group.max===1?(selected[0]||''):selected];
+ }));
 }
+function togglePreference(group,value,id){
+ const picked=choices(group,value);
+ if(picked.includes(id))return group.max===1?'':picked.filter(x=>x!==id);
+ if(group.max===1)return id;
+ if(id==='surprise')return ['surprise'];
+ const next=picked.filter(x=>x!=='surprise');
+ return choices(group,next.length<group.max?[...next,id]:next);
+}
+function selectedCountText(ids){return canonicalizePuzzles(ids).length+' of 3 selected';}
 function normalizeLineBreaks(text){return String(text??'').replace(/\r\n?/g,'\n');}
 function collapseWhitespace(text){return normalizeLineBreaks(text).trim().replace(/\s+/g,' ');}
 function charLength(text){return Array.from(String(text??'')).length;}
@@ -45,7 +70,7 @@ function validateDraft(draft){
  const title=collapseWhitespace(draft?.title||'');
  const story=normalizeLineBreaks(draft?.story||'').trim();
  const extras=normalizeLineBreaks(draft?.extras||'').trim();
- const puzzles=canonicalizePuzzles(draft?.puzzles);
+ const preferences=normalizePreferences(draft);
  const submissionRef=isValidRef(draft?.submissionRef)?draft.submissionRef:generateSubmissionRef();
  const errors={title:'',story:'',extras:''};
  if(!title)errors.title='Please give your adventure a name.';
@@ -53,26 +78,27 @@ function validateDraft(draft){
  if(!story)errors.story='Please tell us your story.';
  else if(charLength(story)>MAX_STORY)errors.story=`Keep your story to ${MAX_STORY.toLocaleString('en-US')} characters or fewer.`;
  if(charLength(extras)>MAX_EXTRAS)errors.extras=`Keep other ideas to ${MAX_EXTRAS.toLocaleString('en-US')} characters or fewer.`;
- return{valid:!errors.title&&!errors.story&&!errors.extras,errors,cleaned:{title,story,puzzles,extras,submissionRef}};
+ return{valid:!errors.title&&!errors.story&&!errors.extras,errors,cleaned:{title,story,...preferences,extras,submissionRef}};
 }
 
 // Firebase is authoritative. Notify only after the transaction creates a new record,
 // never from inside a retried transaction or on reconciliation of an existing idea.
-async function saveAndNotify(draft,save,{notify=true,fetch:request=root.fetch,timeout=5000}={}){
+async function saveAndNotify(draft,save,{notify=true,username='',fetch:request=root.fetch,timeout=5000}={}){
  const created=await save();
  if(!created||!notify)return;
- // No profile identity or credentials leave Firebase. The grown-up checks the story before sending.
+ // Include only the authenticated display name and story preferences, never UID or credentials.
  const controller=new AbortController();
  const timer=setTimeout(()=>controller.abort(),timeout);
  try{
-  const {title,story,puzzles,extras,submissionRef}=draft;
+  const {title,story,extras,submissionRef}=draft;
+  const labels=Object.fromEntries(PREFERENCES.map(group=>[group.key,choices(group,draft[group.key]).map(id=>group.options.find(o=>o.id===id).label).join(', ')||'Not specified']));
   await request('https://formspree.io/f/moewkdop',{
    method:'POST',headers:{Accept:'application/json','Content-Type':'application/json'},
    credentials:'omit',redirect:'error',keepalive:true,signal:controller.signal,
    body:JSON.stringify({
     subject:'[Tinygamepals] New Adventure — '+collapseWhitespace(title).replace(/[\u0000-\u001f\u007f]/g,''),
-    adventure_title:title,story,
-    favorite_puzzle_types:canonicalizePuzzles(puzzles).map(id=>BY_ID.get(id).label).join(', ')||'Not specified',
+    username,adventure_title:title,story,
+    favorite_puzzle_types:labels.puzzles,story_feel:labels.atmosphere,characters:labels.characters,magic:labels.magic,surprises:labels.surprises,adventure_length:labels.length,difficulty:labels.difficulty,
     other_ideas:extras||'None',submission_reference:submissionRef
    })
   });
@@ -86,7 +112,7 @@ function normalizeDraft(raw,cryptoObj=root.crypto){
   version:1,
   title:typeof raw?.title==='string'?raw.title:'',
   story:typeof raw?.story==='string'?raw.story:'',
-  puzzles:canonicalizePuzzles(raw?.puzzles),
+  ...normalizePreferences(raw),
   extras:typeof raw?.extras==='string'?raw.extras:'',
   submissionRef:isValidRef(raw?.submissionRef)?raw.submissionRef:generateSubmissionRef(cryptoObj),
   pendingSubmission:Boolean(raw?.pendingSubmission||raw?.uncertain),
@@ -95,9 +121,9 @@ function normalizeDraft(raw,cryptoObj=root.crypto){
 
 function emptyDraft(cryptoObj=root.crypto){return normalizeDraft(null,cryptoObj);}
 function hasContent(draft){
- return Boolean(draft&&(String(draft.title||'').trim()||String(draft.story||'').trim()||String(draft.extras||'').trim()||(Array.isArray(draft.puzzles)&&draft.puzzles.length)));
+ return Boolean(draft&&(String(draft.title||'').trim()||String(draft.story||'').trim()||String(draft.extras||'').trim()||PREFERENCES.some(group=>choices(group,draft[group.key]).length)));
 }
-function draftKey(identity,storage){return isAdminIdentity(identity)&&storage?DRAFT_PREFIX+identity:'';}
+function draftKey(identity,storage){return isRegisteredIdentity(identity)&&storage?DRAFT_PREFIX+identity:'';}
 
 function loadDraft(identity,storage,cryptoObj=root.crypto){
  const key=draftKey(identity,storage);
@@ -117,7 +143,7 @@ function loadDraft(identity,storage,cryptoObj=root.crypto){
 
 function saveDraft(identity,draft,storage){
  const key=draftKey(identity,storage);
- if(!key)return{ok:false,error:'Admin profile required.'};
+ if(!key)return{ok:false,error:'Registered profile required.'};
  const record=normalizeDraft(draft);
  try{
   const bytes=JSON.stringify(record);
@@ -131,7 +157,7 @@ function saveDraft(identity,draft,storage){
 
 function clearDraft(identity,storage){
  const key=draftKey(identity,storage);
- if(!key)return{ok:false,error:'Admin profile required.'};
+ if(!key)return{ok:false,error:'Registered profile required.'};
  try{
   storage.removeItem(key);
   if(storage.getItem(key)!==null)throw Error('Storage verification failed.');
@@ -142,8 +168,8 @@ function clearDraft(identity,storage){
 }
 
 const api={
- DRAFT_PREFIX,MAX_TITLE,MAX_STORY,MAX_EXTRAS,PUZZLE_TYPES,
- isAdminIdentity,isValidRef,generateSubmissionRef,canonicalizePuzzles,selectedCountText,
+ DRAFT_PREFIX,MAX_TITLE,MAX_STORY,MAX_EXTRAS,PUZZLE_TYPES,PREFERENCES,choices,togglePreference,
+ isRegisteredIdentity,isValidRef,generateSubmissionRef,canonicalizePuzzles,selectedCountText,
  normalizeLineBreaks,collapseWhitespace,charLength,validateDraft,
  saveAndNotify,emptyDraft,hasContent,loadDraft,saveDraft,clearDraft,
 };

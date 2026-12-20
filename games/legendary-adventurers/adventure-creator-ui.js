@@ -9,7 +9,7 @@ function create({container,profiles,storage=profiles.storage,onBack,onConfirm}){
  // phase: 'idle' | 'sending' | 'unresolved' | 'checking'
  let draft=C.emptyDraft(),errors={title:'',story:'',extras:''},storageNotice='',statusText='',statusError=false,phase='idle',sessionToken=0,syncUI=null;
 
- const isAuthorized=()=>C.isAdminIdentity(boundIdentity)&&profiles.isAdmin()&&profiles.isCurrent()&&profiles.effectiveKey()===boundIdentity;
+ const isAuthorized=()=>C.isRegisteredIdentity(boundIdentity)&&profiles.imaginaryUnlocked(false)&&profiles.isCurrent()&&profiles.effectiveKey()===boundIdentity;
  const isBusy=()=>phase==='sending'||phase==='checking';
 
  function resetState(nextDraft=C.emptyDraft(),notice=''){
@@ -44,7 +44,8 @@ function create({container,profiles,storage=profiles.storage,onBack,onConfirm}){
 
  function renderSuccess({clearError=''}={}){
   const makeNote=(id,text)=>{const n=el('p',text,'creator-label-note');n.id=id;n.setAttribute('role','status');return n;};
-  const notes=[];
+  const notes=[el('p','If we need a little more inspiration, we may ask you a few more questions to make your adventure uniquely yours!')];
+  notes.push(el('p','Check back often to see if your idea has been selected, and keep sharing new ideas!'));
   if(clearError)notes.push(makeNote('creatorClearNotice','Note: Your idea was sent, but the saved draft could not be cleared from this device. No need to send again.'));
   renderStatePanel('creatorSuccessTitle','Your idea is on its way!','Thank you for sharing your imagination with us!',notes);
  }
@@ -105,41 +106,50 @@ function create({container,profiles,storage=profiles.storage,onBack,onConfirm}){
   const fields=[
    buildField({key:'title',id:'creatorAdventureTitle',errorId:'creatorTitleError',label:'1. Give your adventure a name',maxLength:C.MAX_TITLE,placeholder:'The Castle Made of Ice Cream...'}),
    buildField({key:'story',id:'creatorStory',errorId:'creatorStoryError',tag:'textarea',rows:5,label:'2. Tell us your story',maxLength:C.MAX_STORY,placeholder:'One day, a giant marshmallow fell from the sky...',hint:'What happens? Who are the characters? What silly or mysterious problems will they need to solve?'}),
-   buildField({key:'extras',id:'creatorExtras',errorId:'creatorExtrasError',tag:'textarea',rows:2,label:'Anything else? (Optional)',maxLength:C.MAX_EXTRAS,placeholder:'I want a really funny ending!'}),
+   buildField({key:'extras',id:'creatorExtras',errorId:'creatorExtrasError',tag:'textarea',rows:2,label:'10. Anything else? (Optional)',maxLength:C.MAX_EXTRAS,placeholder:'I want a really funny ending!'}),
   ];
   const [titleField,storyField,extrasField]=fields;
 
-  const puzzleSet=el('fieldset',undefined,'creator-fieldset');
-  const grid=el('div',undefined,'creator-puzzle-grid');
-  const selected=new Set(draft.puzzles);
-  const countText=el('p',C.selectedCountText(draft.puzzles),'creator-selection-count');
-  countText.id='creatorPuzzleCount';
-  countText.setAttribute('aria-live','polite');
-  const tiles=C.PUZZLE_TYPES.map(item=>{
-   const tile=document.createElement('button');
-   tile.type='button';
-   tile.className='creator-puzzle-tile';
-   tile.dataset.puzzleId=item.id;
-   tile.setAttribute('aria-pressed',selected.has(item.id)?'true':'false');
-   const iconSpan=el('span',item.icon,'creator-puzzle-icon');
-   iconSpan.setAttribute('aria-hidden','true');
-   tile.append(iconSpan,el('span',item.label,'creator-puzzle-label'));
-   tile.addEventListener('click',()=>{
-    if(phase!=='idle'||!isAuthorized())return;
-    const picked=new Set(draft.puzzles);
-    if(picked.has(item.id))picked.delete(item.id);else picked.add(item.id);
-    draft.puzzles=C.canonicalizePuzzles([...picked]);
-    tile.setAttribute('aria-pressed',draft.puzzles.includes(item.id)?'true':'false');
-    countText.textContent=C.selectedCountText(draft.puzzles);
-    syncUI?.();
-    persistDraft();
+  // Reuse the puzzle tile layout and pressed styling for every preference question.
+  const tiles=[];
+  const preferenceSets=C.PREFERENCES.map(group=>{
+   const set=el('fieldset',undefined,'creator-fieldset');
+   const grid=el('div',undefined,'creator-puzzle-grid');
+   const count=el('p','','creator-selection-count');
+   if(group.key==='puzzles')count.id='creatorPuzzleCount';
+   count.setAttribute('aria-live','polite');
+   const groupTiles=group.options.map(item=>{
+    const tile=el('button',undefined,'creator-puzzle-tile');
+    tile.type='button';
+    tile.dataset.preference=group.key;
+    tile.dataset.choice=item.id;
+    if(group.key==='puzzles')tile.dataset.puzzleId=item.id;
+    const icon=el('span',item.icon,'creator-puzzle-icon');
+    icon.setAttribute('aria-hidden','true');
+    tile.append(icon,el('span',item.label,'creator-puzzle-label'));
+    tile.addEventListener('click',()=>{
+     if(phase!=='idle'||!isAuthorized())return;
+     draft[group.key]=C.togglePreference(group,draft[group.key],item.id);
+     refresh();
+     persistDraft();
+     syncUI?.();
+    });
+    grid.append(tile);
+    tiles.push(tile);
+    return tile;
    });
-   grid.append(tile);
-   return tile;
+   function refresh(){
+    const picked=C.choices(group,draft[group.key]);
+    groupTiles.forEach(tile=>tile.setAttribute('aria-pressed',String(picked.includes(tile.dataset.choice))));
+    count.textContent=group.max===3?picked.length+' of 3 selected':'';
+   }
+   refresh();
+   set.append(el('legend',group.question,'creator-field-label'),el('p',group.max===3?'Pick up to 3 favorites!':'Choose one (optional).','creator-field-hint'),grid);
+   if(group.max===3)set.append(count);
+   return set;
   });
-  puzzleSet.append(el('legend','3. Choose your favorite puzzles','creator-field-label'),el('p','Pick as many as you like!','creator-field-hint'),grid,countText);
 
-  const privacy=el('p',"Keep your story imaginary. Don't include your name, address, school or other personal details.",'creator-privacy-note');
+  const privacy=el('p',"Keep your story imaginary. Don't include your name, address, school or other personal details. Your profile name is included with your idea.",'creator-privacy-note');
   const storageEl=el('p',storageNotice,'creator-error');
   storageEl.id='creatorStorageNotice';
   storageEl.setAttribute('role','status');
@@ -206,13 +216,13 @@ function create({container,profiles,storage=profiles.storage,onBack,onConfirm}){
    persistDraft();
    syncUI?.();
    const ticket=sessionToken,mine=boundIdentity;
-   onConfirm('Ready to send your adventure?','Make sure a grown-up has checked your idea.',()=>{
+   onConfirm('Ready to send your adventure?','',()=>{
     if(ticket===sessionToken&&isAuthorized()&&!container.hidden&&profiles.effectiveKey()===mine)void startSend();
    },{cancelText:'Keep editing',confirmText:'Send idea'});
   });
 
   const footer=el('p',"Every legendary adventure begins with someone's imagination. Maybe the next one will be yours!",'creator-footer');
-  form.append(titleField.field,storyField.field,puzzleSet,extrasField.field,privacy,storageEl,statusEl,reconcileRow,actions,footer);
+  form.append(titleField.field,storyField.field,...preferenceSets,extrasField.field,privacy,storageEl,statusEl,reconcileRow,actions,footer);
   panel.append(title,subtitle,form);
   container.replaceChildren(nav,panel);
   container.setAttribute('aria-labelledby',title.id);

@@ -243,7 +243,6 @@
 @media(max-width:359px) {
   .profile-strip { flex-wrap:wrap; }
 }
-#syncLast { font-size:.85rem; color:var(--muted); }
 .sync-inline { position:relative; display:inline-flex; flex-direction:column; align-items:flex-end; max-width:100%; min-width:0; color:var(--muted); }
 .sync-row { display:flex; align-items:center; max-width:100%; }
 .profile-strip .sync-row button { display:inline-flex; align-items:center; justify-content:center; min-height:44px; border:0; padding:0; background:transparent; box-shadow:none; font-size:.85rem; font-weight:400; line-height:1.4; white-space:nowrap; color:var(--muted); }
@@ -265,7 +264,7 @@
 
 /* Compact adventure-level progress editor; use the existing selection palette. */
 .progress-tile-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px; }
-.progress-tile-grid .progress-tile { min-height:44px;white-space:normal;overflow-wrap:anywhere;text-align:left;padding:8px; }
+.progress-tile-grid .progress-tile { min-height:44px;white-space:normal;overflow-wrap:anywhere;text-align:left;padding:8px;font-size:.9rem;font-weight:400; }
 .progress-tile-grid .progress-tile.is-complete { background:var(--adventure-selected);color:var(--adventure-selected-ink); }
 
 /* Inline registration guidance uses the existing form typography and error color. */

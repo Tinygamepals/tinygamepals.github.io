@@ -129,13 +129,12 @@ function clearCopyFeedback(){clearTimeout(copiedTimer);$('syncCopyFeedback').tex
 function cloudStatus(s){
  const v=s.view,enabled=s.enabled;
  syncViewRevision++;clearCopyFeedback();
- $('syncHelp').hidden=!profiles.isAdmin();$('syncInline').hidden=!enabled;
+ // The profile strip is the single status and retry surface.
+ $('syncInline').hidden=!enabled;
  $('syncStatus').textContent=v.label;$('syncStatus').hidden=!enabled;
  const retry=$('syncRetry');retry.disabled=!v.retry;retry.dataset.tone=v.tone;
  if(v.retry)retry.setAttribute('aria-label',v.label+' — Retry sync');else retry.removeAttribute('aria-label');
  $('syncRetryIcon').toggleAttribute('hidden',!v.retry);$('copySyncError').hidden=!enabled||!v.copy;
- $('syncHelpStatus').textContent=enabled?v.label:'Saved locally';$('syncNow').hidden=!enabled||!v.retry;
- $('syncNow').textContent='Retry';$('syncLast').hidden=!s.lastSuccess;$('syncLast').textContent=s.lastSuccess?'Last synced: '+new Date(s.lastSuccess).toLocaleString():'';
  window.dispatchEvent(new Event('adventure-sync-status'));
 }
 let session;try{session=window.sessionStorage;}catch(_){session=null;}
@@ -148,7 +147,7 @@ $('copySyncError').addEventListener('click',async()=>{
  clearCopyFeedback();$('syncCopyFeedback').textContent=message;
  copiedTimer=setTimeout(clearCopyFeedback,2000);
 });
-$('syncNow').addEventListener('click',()=>cloud.syncNow().catch(()=>{}));window.addEventListener('storage',event=>cloud.storageChanged(event.key,event.newValue));if(firebase)window.addEventListener('online',()=>cloud.syncNow());
+window.addEventListener('storage',event=>cloud.storageChanged(event.key,event.newValue));if(firebase)window.addEventListener('online',()=>cloud.syncNow());
 
 window.addEventListener('pagehide',()=>cloud.stop({keepSession:true}));window.addEventListener('pageshow',event=>{if(event.persisted&&cloud.enabled)location.reload();});
 async function toggleCompletion(id){

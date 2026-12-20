@@ -20,16 +20,16 @@ Guests remain local-only and show no sync status.
 | --- | --- |
 | Load and merge | Open, authenticate or switch to an authenticated profile |
 | Merge and save | Complete a challenge or manually add earned credit |
-| Replace | Explicit adventure/profile reset, removal of stars or progress import |
+| Replace | Explicit adventure/profile reset, removal of stars |
 | No cloud request | Puzzle moves, hints, unfinished puzzle reset |
 
 There is one active sync operation per client. Additional journaled completions are processed afterward. A failed operation retains local progress and its journal; the next relevant operation or **Retry** attempts it again. There is no polling, periodic sync, visibility/focus refresh, scheduled retry or background sync timer. Network request deadlines and cross-tab ownership are transport protections, not retry schedules.
 
 ## Merge and reset protection
 
-Compatible completed scene IDs combine across devices. Existing compatible local progress merges automatically without parent review. Profile and adventure epochs fence destructive replacements, so an outdated device cannot resurrect removed credit. Destructive changes require a successful confirmed cloud transaction before changing local progress. If confirmation is interrupted, the next successful verified sync reconciles against the actual cloud state and clears the pending reset marker, including when the attempted reset never committed. An unsuccessful reset is never automatically replayed; a new explicit reset is required. Current-format imports explicitly replace progress. Adventure versions retain the existing reset policy.
+Compatible completed scene IDs combine across devices. Existing compatible local progress merges automatically without parent review. Profile and adventure epochs fence destructive replacements, so an outdated device cannot resurrect removed credit. Destructive changes require a successful confirmed cloud transaction before changing local progress. If confirmation is interrupted, the next successful verified sync reconciles against the actual cloud state and clears the pending reset marker, including when the attempted reset never committed. An unsuccessful reset is never automatically replayed; a new explicit reset is required. Adventure versions retain the existing reset policy.
 
-Legacy local credit without an observed generation merges only when original-generation compatibility is provable: an initial revision with initial adventure epochs, or the original profile epoch recorded by owner provisioning. Unknown-generation credit remains recoverable locally, is never silently uploaded, and shows a failed sync status. An explicit progress import can deliberately replace it. Establishing a later observation alone does not turn unknown legacy credit into compatible credit.
+Legacy local credit without an observed generation merges only when original-generation compatibility is provable: an initial revision with initial adventure epochs, or the original profile epoch recorded by owner provisioning. Unknown-generation credit remains recoverable locally, is never silently uploaded, and shows a failed sync status. Establishing a later observation alone does not turn unknown legacy credit into compatible credit.
 
 Local journals, precloud backups, SHA compare-and-swap conflict handling and generation fencing remain in place. No localStorage operation is described as a multi-record atomic transaction.
 
@@ -42,11 +42,11 @@ Local journals, precloud backups, SHA compare-and-swap conflict handling and gen
 - **Server error**: HTTP 5xx failure.
 - **Sync failed**: all other failures.
 
-The three failure states use red status text and refresh icon, and a separate neutral error-document icon for copying logs. The whole status/refresh pair retries; neither action appears in normal states. The last successful time appears only in Help. Presentation does not change the internal state machine or retry schedule.
+The three failure states use red status text and refresh icon, and a separate neutral error-document icon for copying logs. The whole status/refresh pair retries; neither action appears in normal states. The profile strip is the only sync status and retry surface; Help does not show sync status or last successful time. Presentation does not change the internal state machine or retry schedule.
 
 ## Maintenance and recovery
 
-Keep catalog revisions aligned with published adventure versions. Never add names, codes, tokens or puzzle-local state to cloud credit records. Export remains a local progress backup and excludes credentials. Removing a journal or clearing browser data can remove unsynchronized credit; export before recovery. Keep existing backups until recovery is verified.
+Keep catalog revisions aligned with published adventure versions. Never add names, codes, tokens or puzzle-local state to cloud credit records. The game no longer offers progress file import or export. Removing a journal or clearing browser data can remove unsynchronized credit; preserve existing local records and backups until recovery is verified.
 
 Revoke a compromised token in GitHub and rerun owner provisioning to rotate credentials without changing profile IDs or cloud records. A credential-version change invalidates remembered credentials. Disable production sync with `enabled:false` and publish through the normal process if needed. Never print configuration envelopes or inspect real family records during automated testing; use intercepted synthetic records.
 

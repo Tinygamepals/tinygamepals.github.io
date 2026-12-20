@@ -479,7 +479,8 @@
 .imaginary-requirements {flex:0 0 100%;border-top:1px solid #dfd3b5;padding-top:12px;display:grid;gap:8px;}
 .imaginary-requirement {display:flex;align-items:center;gap:8px;font-size:.83rem;line-height:1.4;}
 .imaginary-requirement-mark {font-weight:700;flex:0 0 1em;text-align:center;}
-.imaginary-requirement-mark.is-met {color:var(--green);}
+/* Unlock checkpoints use the same gold as earned stars. */
+.imaginary-requirement-mark.is-met {color:var(--gold);}
 .imaginary-count {margin-left:auto;flex:0 0 auto;font-weight:650;}
 .catalog-world-copy {min-width:0;flex:1;}
 .catalog-world-banner h3 {font-size:1.2rem;line-height:1.25;margin:0 0 4px;font-weight:800;overflow-wrap:anywhere;}

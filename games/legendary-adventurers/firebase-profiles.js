@@ -29,6 +29,7 @@ async function create(raw,auth,{crypto=root.crypto,onChange=()=>{},onInvalid=()=
  const valid=[];for(const p of meta.profiles){const user=await auth.restore(p.key);if(user?.uid===p.uid)valid.push(p);}
  if(valid.length!==meta.profiles.length)commit({profiles:valid,active:valid.some(p=>p.id===meta.active)?meta.active:valid[0]?.id??null},valid.length?[]:[[KEY+GUEST,null],[ISLAND+GUEST,null]]);
  const bound=meta.profiles.find(p=>p.id===meta.active)||guest;
+ let admin=false;
  const current=()=>({...bound}),isCurrent=()=>!ended&&raw.getItem(META)===bytes;
  const list=()=>meta.profiles.length?meta.profiles.map(p=>({...p})):[{...guest}];
  // Authentication must succeed before consuming guest progress. Registered saves are UID-scoped.
@@ -64,7 +65,8 @@ async function create(raw,auth,{crypto=root.crypto,onChange=()=>{},onInvalid=()=
   catch(e){return{ok:false,error:errorMessage(e)};}finally{busy=false;}
  }
  for(const p of meta.profiles)await auth.observe(p.key,user=>{if(user?.uid!==p.uid&&!busy&&!ended){ended=true;onInvalid();}});
- return {bound:bound.id,storage:raw,list,current,isCurrent,isAdmin:()=>false,imaginaryUnlocked:eligible=>{const key=ISLAND+identity(bound);if(eligible&&isCurrent())raw.setItem(key,'1');return eligible||raw.getItem(key)==='1';},effectiveKey:()=>identity(bound),status:()=>({available:isCurrent(),error:''}),canAdd:()=>meta.profiles.length<3,register:(name,pin,confirm)=>enter('register',name,pin,confirm),login:(name,pin)=>enter('login',name,pin),select,remove};
+ return {bound:bound.id,storage:raw,list,current,isCurrent,isAdmin:()=>admin,cloudClient:async()=>{if(!bound.uid||!isCurrent())throw Error("Profile changed.");return auth.cloud(bound.key,bound.uid);},refreshAdmin:async()=>{if(!bound.uid||!isCurrent()||!auth.cloud)return;try{const client=await auth.cloud(bound.key,bound.uid);const next=await client.isAdmin();if(isCurrent())admin=next;}catch(_){admin=false;}},imaginaryUnlocked:eligible=>{if(!bound.uid)return false;const key=ISLAND+identity(bound);if(eligible&&isCurrent())raw.setItem(key,'1');return eligible||raw.getItem(key)==='1';},effectiveKey:()=>identity(bound),status:()=>({available:isCurrent(),error:''}),canAdd:()=>meta.profiles.length<3,register:(name,pin,confirm)=>enter('register',name,pin,confirm),login:(name,pin)=>enter('login',name,pin),select,remove};
 }
 const api={create,normalizeName,nameKey,META,GUEST,KEY};if(typeof module!=='undefined')module.exports=api;else root.FirebaseProfiles=api;
 })(typeof window!=='undefined'?window:globalThis);
+

@@ -2,6 +2,7 @@
 'use strict';
 function start(){
 const E=window.AdventureEngine,G=window.AdventureGenerator,P=window.AdventureStore,C=window.AdventureCatalog,campaigns=C.visibleCampaigns,$=id=>document.getElementById(id),profiles=window.AdventureProfiles,profileID=profiles.effectiveKey();
+const firebase=!!window.FirebaseProfileConfig?.enabled;
 const loaded=P.load(profileID,profiles.storage);let state=loaded.state,pending=null,token=0,cache=null,cloud=null,creatorUI=null,viewport=null,challengeState={};
 $('storageNotice').textContent=loaded.notice;
 // Editing an answer invalidates old failed-attempt feedback, without rebuilding the board.
@@ -52,13 +53,14 @@ function showMap(push=true){cancelSceneWork();stopVoice();hideScreens();$('choos
 function showCreator(push=true){if(!profiles.isAdmin()||!profiles.isCurrent()||!imaginaryIsland().unlocked){if(location.hash==='#creator')history.replaceState(null,'','#map');return showMap(false);}cancelSceneWork();stopVoice();hideScreens();$('creatorScreen').hidden=false;if(!creatorUI||!creatorUI.open())return showMap(false);if(push&&location.hash!=='#creator')history.pushState(null,'','#creator');window.scrollTo({top:0});}
 function focusChapter(){(!$('completionScreen').hidden?$('completionTitle'):$('sceneTitle')).focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});}
 function openCampaign(id,push=true){if(!campaigns.some(c=>c.id===id))return showMap(false);cancelSceneWork();stopVoice();state.activeAdventure=id;P.getAdventure(state,campaign());save();if(push)history.pushState(null,'','#adventure-'+id);renderCurrent();focusChapter();}
-function imaginaryIsland(){const status=window.CatalogWorlds.imaginaryStatus(campaigns,id=>P.isComplete(state,id));return {...status,unlocked:profiles.imaginaryUnlocked(status.eligible)};}
+function imaginaryIsland(){const status=window.CatalogWorlds.imaginaryStatus(campaigns,id=>P.isComplete(state,id));return {...status,registered:firebase?!!profiles.current().uid:undefined,unlocked:profiles.imaginaryUnlocked(status.eligible)};}
 function refreshStars(){$('totalStars').textContent=String(P.stars(state));$('maxStars').textContent=String(campaigns.reduce((n,c)=>n+c.scenes.length,0));return imaginaryIsland();}
 function renderMap(){const imaginary=refreshStars();const selected=P.isComplete(state,state.activeAdventure)?campaigns.find(c=>!P.isComplete(state,c.id))||campaign():campaign(),a=state.adventures[selected.id],started=!!a;
 $('featuredLabel').textContent=started?'YOUR CURRENT ADVENTURE':'YOUR NEXT ADVENTURE';$('featuredTitle').textContent=selected.icon+' '+selected.title;$('featuredDescription').textContent=selected.subtitle;$('featuredMeta').replaceChildren(difficultyBadge(selected.rating),node('span',` · ${selected.scenes.length} challenges · ${P.stars(state,selected.id)} / ${selected.scenes.length} stars`));$('continueArea').replaceChildren(button(started?'Continue your journey':'Start',()=>openCampaign(selected.id),'primary'),button('Choose a different adventure',()=>showMap()));
 const list=$('campaignGrid');list.replaceChildren();for(const world of window.CatalogWorlds.group(campaigns)){const {section,grid}=window.CatalogWorlds.section(world,node,world.adventures.filter(c=>P.isComplete(state,c.id)).length);list.append(section);for(const c of world.adventures){const earned=P.stars(state,c.id),done=P.isComplete(state,c.id),started=earned>0||!!state.adventures[c.id],card=button('',()=>openCampaign(c.id),'world-card');card.dataset.adventureId=String(c.id);card.style.setProperty('--accent',c.color);if(done)card.classList.add('is-complete');if(c.finalAdventure)card.classList.add('world-card-final');const keepsake=done&&c.personalizedWands?window.WandUI.keepsake(state.adventures[c.id]?.wand):null,teaser=!done&&c.finalAdventure&&c.personalizedWands?window.WandUI.teaser():null;card.setAttribute('aria-label',`${c.title}, ${c.rating}, ${earned} of ${c.scenes.length} stars. ${done?'Completed':started?'In progress':'Not started'}${keepsake?`. ${state.adventures[c.id].wand} Wand earned.`:teaser?'. Complete this adventure to earn your wand.':''}`);const cover=node('span',undefined,'world-cover');cover.append(node('span',c.icon,'world-emoji'));if(done){const mark=node('span',undefined,'world-status');mark.setAttribute('role','img');mark.setAttribute('aria-label','Completed');const ns='http://www.w3.org/2000/svg',icon=document.createElementNS(ns,'svg');icon.setAttribute('viewBox','0 0 26 26');icon.setAttribute('aria-hidden','true');const circle=document.createElementNS(ns,'circle');circle.setAttribute('cx','13');circle.setAttribute('cy','13');circle.setAttribute('r','13');const tick=document.createElementNS(ns,'path');tick.setAttribute('d','M7 13l4 4 8-8');icon.append(circle,tick);mark.append(icon);cover.append(mark);}const copy=node('span',undefined,'world-content'),foot=node('span',undefined,'world-footer');if(c.finalAdventure)copy.append(node('span','THE FINAL ADVENTURE','world-final-label'));copy.append(node('span',c.title,'world-title'),difficultyBadge(c.rating,'adventure-rating'),node('span',c.subtitle,'world-description'));foot.append(node('span',`${earned} / ${c.scenes.length} stars`),node('span',done?'Completed':started?'In progress':'Not started',done?'world-completion':'world-state'));if(keepsake||teaser)copy.append(keepsake||teaser);copy.append(foot);card.append(cover,copy);grid.append(card);}}
 // The fifth island is display-only; the existing creator form stays admin-only.
-const island=window.CatalogWorlds.imaginarySection(imaginary,node);list.append(node('hr',undefined,'creator-catalog-separator'),island.section);
+const island=window.CatalogWorlds.imaginarySection(imaginary,node);
+if(firebase&&!profiles.current().uid){const requirements=island.section.querySelector(".imaginary-requirements");requirements?.append(button("Create Profile",()=>window.FirebaseProfileUI.createProfile(),"secondary"));}list.append(node('hr',undefined,'creator-catalog-separator'),island.section);
 if(imaginary.unlocked&&profiles.isAdmin()){const tpl=$('creatorCardTemplate');if(tpl){const card=tpl.content.firstElementChild.cloneNode(true);card.querySelector('.creator-card-button').addEventListener('click',()=>showCreator(true));island.grid.append(card);}}
 if(!island.grid.childElementCount)island.grid.remove();
 }
@@ -121,7 +123,7 @@ function route(){const old=location.hash.match(/^#bonus\/([a-z0-9-]+)$/);if(old)
 window.addEventListener('popstate',route);window.addEventListener('hashchange',route);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('chooseScreen').hidden)checkListBuild();});
 window.addEventListener('pageshow',event=>{if(event.persisted&&!$('chooseScreen').hidden)checkListBuild();});
-function cloudProjection(next,{reset}){if(reset){cancelSceneWork();stopVoice();cache=null;if(!$('playScreen').hidden){renderCurrent();focusChapter();return;}}refreshStars();if(!$('mapScreen').hidden||!$('chooseScreen').hidden)renderMap();else if(!$('playScreen').hidden&&current()){updateChapterProgress();if(isSolved()){$('helpControls').hidden=true;const body=$('puzzleBody');if(body?.tagName==='FIELDSET'&&puzzle().type!=='inspection')body.disabled=true;}}}
+function cloudProjection(next,{reset,chapterChanged}){if(reset||chapterChanged){cancelSceneWork();stopVoice();cache=null;if(!$('playScreen').hidden||(firebase&&!$('completionScreen').hidden)){renderCurrent();focusChapter();return;}}refreshStars();if(!$('mapScreen').hidden||!$('chooseScreen').hidden)renderMap();else if(!$('playScreen').hidden&&current()){updateChapterProgress();if(isSolved()){$('helpControls').hidden=true;const body=$('puzzleBody');if(body?.tagName==='FIELDSET'&&puzzle().type!=='inspection')body.disabled=true;}}}
 let copiedTimer=0,syncViewRevision=0;
 function clearCopyFeedback(){clearTimeout(copiedTimer);$('syncCopyFeedback').textContent='';}
 function cloudStatus(s){
@@ -137,7 +139,7 @@ function cloudStatus(s){
  window.dispatchEvent(new Event('adventure-sync-status'));
 }
 let session;try{session=window.sessionStorage;}catch(_){session=null;}
-cloud=window.FamilyCloud=window.FamilyProgressSync.create({config:window.FirebaseProfileConfig?.enabled?{...window.CloudProgressConfig,enabled:false}:window.CloudProgressConfig,identity:profileID,buildVersion:new URL(document.querySelector('script[src^="app.js"]').src).searchParams.get('v')||'unknown',storage:profiles.storage,session,catalog:C.visibleCampaigns,store:P,getLocal:()=>state,commitLocal:writeLocal,isCurrent:()=>profiles.isCurrent(),onStatus:cloudStatus,onProjection:cloudProjection});
+cloud=window.FamilyCloud=firebase?window.FirebaseProgress.create({profiles,catalog:campaigns,store:P,getLocal:()=>state,commitLocal:writeLocal,onStatus:cloudStatus,onProjection:cloudProjection}):window.FamilyProgressSync.create({config:window.FirebaseProfileConfig?.enabled?{...window.CloudProgressConfig,enabled:false}:window.CloudProgressConfig,identity:profileID,buildVersion:new URL(document.querySelector('script[src^="app.js"]').src).searchParams.get('v')||'unknown',storage:profiles.storage,session,catalog:C.visibleCampaigns,store:P,getLocal:()=>state,commitLocal:writeLocal,isCurrent:()=>profiles.isCurrent(),onStatus:cloudStatus,onProjection:cloudProjection});
 $('syncRetry').addEventListener('click',()=>{if(cloud.status().view.retry)cloud.syncNow().catch(()=>{});});
 $('copySyncError').addEventListener('click',async()=>{
  const owner=cloud,revision=syncViewRevision;if(!owner.status().view.copy)return;const text=owner.diagnostics();if(!text)return;
@@ -146,13 +148,27 @@ $('copySyncError').addEventListener('click',async()=>{
  clearCopyFeedback();$('syncCopyFeedback').textContent=message;
  copiedTimer=setTimeout(clearCopyFeedback,2000);
 });
-$('syncNow').addEventListener('click',()=>cloud.syncNow().catch(()=>{}));window.addEventListener('storage',event=>cloud.storageChanged(event.key,event.newValue));
+$('syncNow').addEventListener('click',()=>cloud.syncNow().catch(()=>{}));window.addEventListener('storage',event=>cloud.storageChanged(event.key,event.newValue));if(firebase)window.addEventListener('online',()=>cloud.syncNow());
 
 window.addEventListener('pagehide',()=>cloud.stop({keepSession:true}));window.addEventListener('pageshow',event=>{if(event.persisted&&cloud.enabled)location.reload();});
-window.AdventureProgress={snapshot:()=>P.normalize(state),challenge:()=>local(),refresh:refreshPuzzle,replace:replaceProgress,reset:resetProgress,confirm:ask,resolved:puzzle,prepareChange:id=>cloud.prepareChange(id),editContext:id=>cloud.editContext(id),additions:(next,id,context)=>cloud.enabled?cloud.additions(next,id,context):replaceProgress(next),errorMessage:cloudError};
+async function toggleCompletion(id){
+ if(!firebase||!profiles.isAdmin()||!profiles.isCurrent())return;
+ const c=campaigns.find(c=>c.id===id),next=P.normalize(state);
+ if(!c)return;
+ if(P.isComplete(next,id)){
+  P.resetAdventure(next,id);
+  await cloud.change(next,null,id);
+ }else{
+  const record=P.getAdventure(next,c);
+  record.completedScenes=c.scenes.map(s=>s.id);record.currentScene=null;
+  await cloud.additions(next,id);
+ }
+ refreshStars();renderMap();
+}
+window.AdventureProgress={toggleCompletion,snapshot:()=>P.normalize(state),challenge:()=>local(),refresh:refreshPuzzle,replace:replaceProgress,reset:resetProgress,confirm:ask,resolved:puzzle,prepareChange:id=>cloud.prepareChange(id),editContext:id=>cloud.editContext(id),additions:(next,id,context)=>cloud.enabled?cloud.additions(next,id,context):replaceProgress(next),errorMessage:cloudError};
 const layout=window.AdventureLayout.create({playScreen:$('playScreen'),notice:$('phoneRotationNotice'),onHome:()=>showHome(),onBlock:stopVoice,onOrientation:()=>window.AdventureSpeech.stop()});
 const puzzleUI=window.PuzzleUI.create({$,local,check,current,puzzle,isSolved,key,stopVoice,seed:()=>record().seed,refresh:refreshPuzzle,render:refreshPuzzle,feedback:say,captureActive:()=>{const mine=token;return()=>mine===token&&profiles.isCurrent()&&!$('playScreen').hidden;},schedule});
-creatorUI=window.AdventureCreatorUI.create({container:$('creatorScreen'),profiles,config:window.CloudProgressConfig,session,onBack:()=>showMap(true),onConfirm:ask});
+creatorUI=window.AdventureCreatorUI.create({firebase,container:$('creatorScreen'),profiles,config:window.CloudProgressConfig,session,onBack:()=>showMap(true),onConfirm:ask});
 if('scrollRestoration'in history)history.scrollRestoration='manual';
 cloudStatus(cloud.status());
 cloud.start();cloudStatus(cloud.status());route();
@@ -167,3 +183,4 @@ if(window.FirebaseProfileConfig?.enabled){
  }).catch(()=>{document.getElementById('storageNotice').textContent='Could not load profiles. Check your connection and reload.';document.getElementById('profileButton').disabled=true;return false;});
 }else start();
 })();
+

@@ -1,13 +1,4 @@
 /* Adventure Creator styles (admin-only). */
-/* The separator exists only alongside the creator card; keep the catalog's normal gap. */
-.creator-catalog-separator {
-  grid-column: 1 / -1;
-  width: 100%;
-  height: 0;
-  border: 0;
-  border-top: 1px solid var(--line);
-  margin: 12px 0;
-}
 .creator-catalog-card {
   grid-column: 1 / -1;
   display: flex;

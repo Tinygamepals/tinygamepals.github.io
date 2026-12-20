@@ -84,9 +84,26 @@ function section(world,node,completed){
  const section=node('section',undefined,'catalog-world');section.dataset.world=world.id;
  const heading=node('header',undefined,'catalog-world-banner');const copy=node('div',undefined,'catalog-world-copy');
  const title=node('h3',world.name);title.id='catalog-world-'+world.id;section.setAttribute('aria-labelledby',title.id);
- copy.append(title,node('p',world.description,'catalog-world-description'),node('p',`${completed} of ${world.adventures.length} adventures`,'catalog-world-count'));heading.append(copy);
+ copy.append(title,node('p',world.description,'catalog-world-description'));if(completed!==null)copy.append(node('p',`${completed} of ${world.adventures.length} adventures`,'catalog-world-count'));heading.append(copy);
  if(illustrations[world.id]){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 140 92');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');svg.classList.add('catalog-world-art');svg.innerHTML=illustrations[world.id];heading.append(svg);}
  const grid=node('div',undefined,'campaign-grid');section.append(heading,grid);return {section,grid};
 }
-const api={group,next,section};if(typeof module!=='undefined')module.exports=api;else root.CatalogWorlds=api;
+// Only distinct fully completed adventures count; the finale is one of the eight.
+function imaginaryStatus(campaigns,isComplete){
+ const completedIds=new Set(campaigns.filter(c=>isComplete(c.id)).map(c=>c.id)),completed=completedIds.size,final=campaigns.some(c=>c.finalAdventure&&completedIds.has(c.id));
+ return {completed,final,eligible:completed>=8&&final};
+}
+function imaginarySection(status,node){
+ const {section:panel,grid}=section({id:'imaginary',name:'Imaginary Island',description:'Where your imagination comes to life.',adventures:[]},node,null);
+ const banner=panel.firstElementChild,icon=node('span',status.unlocked?'🏝️':'🔒','imaginary-island-icon');icon.setAttribute('role','img');icon.setAttribute('aria-label',status.unlocked?'Unlocked':'Locked');banner.append(icon);
+ if(!status.unlocked){
+  const requirements=node('div',undefined,'imaginary-requirements');
+  // Keep adventure-count labels exclusive to playable worlds; reuse their visual style only.
+  requirements.append(node('p','Unlock Requirements','imaginary-requirements-title'));
+  const requirement=(text,done,count)=>{const row=node('div',undefined,'imaginary-requirement'),mark=node('span',done?'✓':'○','imaginary-requirement-mark');mark.setAttribute('aria-label',done?'Completed':'Not completed');if(done)mark.classList.add('is-met');row.append(mark,node('span',text));if(count)row.append(node('span',count,'imaginary-count'));return row;};
+  requirements.append(requirement('Complete 8 adventures',status.completed>=8,`${Math.min(status.completed,8)}/8`),requirement('Complete The School of Forbidden Magic',status.final));banner.append(requirements);
+ }
+ return {section:panel,grid};
+}
+const api={group,next,section,imaginaryStatus,imaginarySection};if(typeof module!=='undefined')module.exports=api;else root.CatalogWorlds=api;
 })(typeof window!=='undefined'?window:globalThis);

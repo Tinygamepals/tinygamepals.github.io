@@ -115,7 +115,7 @@ class AdventureCreatorUI(unittest.TestCase):
    return
   route.fulfill(status=404, headers=cors, json={'message': 'Unexpected'})
 
- def login(self, code='0042'):
+ def login(self, code='0042', unlock=True):
   p = self.page
   p.goto(self.base + '#home')
   expect(p.locator('.about > summary')).to_be_visible()
@@ -133,11 +133,14 @@ class AdventureCreatorUI(unittest.TestCase):
    p.get_by_role('button', name='Add a new profile', exact=True).click()
   expect(p.locator('#profileButton .is-admin')).to_be_visible()
   expect(p.locator('#syncStatus')).to_have_text('Synced')
+  # Existing creator form tests start with an already-earned island.
+  if unlock:
+   p.evaluate('AdventureProfiles.imaginaryUnlocked(true)')
 
  def test_guest_hides_card_blocks_creator_route_and_preserves_catalog(self):
   p = self.page
   p.goto(self.base + '#map')
-  expect(p.locator('.catalog-world')).to_have_count(4)
+  expect(p.locator('.catalog-world')).to_have_count(5)
   expect(p.locator('.world-card')).to_have_count(30)
   expect(p.locator('.creator-catalog-card')).to_have_count(0)
   expect(p.locator('#maxStars')).to_have_text('177')
@@ -146,13 +149,37 @@ class AdventureCreatorUI(unittest.TestCase):
   expect(p.locator('#creatorScreen')).to_be_hidden()
   self.assertEqual(p.locator('#creatorScreen').inner_html(), '')
   self.assertEqual([c for c in self.api_calls if '/issues' in c['url'] or c['url'].endswith('/game-progress')], [])
+  island = p.locator('[data-world="imaginary"]')
+  expect(island).to_contain_text('Unlock Requirements')
+  # Eight distinct completions without the finale do not unlock.
+  p.evaluate("""()=>{const s=AdventureStore.fresh(),cs=AdventureCatalog.visibleCampaigns.filter(c=>!c.finalAdventure).slice(0,8);for(const c of cs)AdventureStore.getAdventure(s,c).completedScenes=c.scenes.map(x=>x.id);AdventureProgress.replace(s)}""")
+  p.goto(self.base+'#map')
+  expect(island).to_contain_text('8/8')
+  expect(island).to_contain_text('Unlock Requirements')
+  # The finale counts as one of eight; an unlocked guest still has no creator.
+  p.evaluate("""()=>{const s=AdventureStore.fresh(),cs=[...AdventureCatalog.visibleCampaigns.filter(c=>!c.finalAdventure).slice(0,7),AdventureCatalog.visibleCampaigns.find(c=>c.finalAdventure)];for(const c of cs)AdventureStore.getAdventure(s,c).completedScenes=c.scenes.map(x=>x.id);AdventureProgress.replace(s)}""")
+  p.goto(self.base+'#map')
+  expect(island.locator('.imaginary-requirements')).to_have_count(0)
+  expect(island.locator('.creator-catalog-card')).to_have_count(0)
+  p.reload()
+  expect(island.locator('.imaginary-requirements')).to_have_count(0)
+  p.evaluate("location.hash='#creator'")
+  expect(p.locator('#chooseScreen')).to_be_visible()
 
  def test_admin_catalog_card_form_tiles_layout_and_validation(self):
   p = self.page
-  self.login('0042')
+  self.login('0042', unlock=False)
   self.api_calls.clear()
   p.evaluate("location.hash='#map'")
-  expect(p.locator('.catalog-world')).to_have_count(4)
+  island = p.locator('[data-world="imaginary"]')
+  expect(island).to_contain_text('Unlock Requirements')
+  expect(island.locator('.creator-card-button')).to_have_count(0)
+  p.evaluate("location.hash='#creator'")
+  expect(p.locator('#chooseScreen')).to_be_visible()
+  expect(p.locator('#creatorScreen')).to_be_hidden()
+  p.evaluate("AdventureProfiles.imaginaryUnlocked(true); location.hash='#home'")
+  p.evaluate("location.hash='#map'")
+  expect(p.locator('.catalog-world')).to_have_count(5)
   expect(p.locator('.world-card')).to_have_count(30)
   expect(p.locator('#maxStars')).to_have_text('177')
   card = p.locator('.creator-catalog-card')
@@ -161,9 +188,9 @@ class AdventureCreatorUI(unittest.TestCase):
   expect(card.locator('.creator-card-description')).to_have_text('Every great adventure starts with an idea. What will yours be?')
   expect(card.locator('.creator-card-button')).to_have_text('Design my adventure')
   self.assertTrue(card.locator('.creator-map-art').evaluate('img=>img.complete && img.naturalWidth > 0'))
-  # Verify creator card renders below all four worlds.
-  last_world_bottom = p.locator('.catalog-world').last.bounding_box()['y'] + p.locator('.catalog-world').last.bounding_box()['height']
-  self.assertGreaterEqual(card.bounding_box()['y'], last_world_bottom)
+  # The unchanged creator card belongs to the fifth island.
+  expect(island.locator('.creator-catalog-card')).to_have_count(1)
+  expect(island.locator('.imaginary-requirements')).to_have_count(0)
 
   card.locator('.creator-card-button').click()
   expect(p.locator('#creatorScreen')).to_be_visible()

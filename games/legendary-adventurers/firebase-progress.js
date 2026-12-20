@@ -51,7 +51,7 @@ function fromLocal(state,catalog,unlocked=false){
 // The old gameplay renderer consumes a local projection. Only the compact checkpoint is synchronized.
 function project(state,data,catalog,store){
  const next=structuredClone(state);next.firebaseProgress=data;
- let reset=false;
+ let reset=false,chapterChanged=false;
  for(const c of catalog){
   const r=data.adventures[c.id],before=state.adventures[c.id];
   if(!r)continue;
@@ -66,18 +66,19 @@ function project(state,data,catalog,store){
   record.completedScenes=ids;
   if(resetChanged||!before||!same(Object.fromEntries((before.completedScenes||[]).map(id=>[id,true])),Object.fromEntries(ids.map(id=>[id,true])))||!record.currentScene||!c.scenes.some(s=>s.id===record.currentScene))record.currentScene=c.scenes.find(s=>!ids.includes(s.id))?.id??null;
   if(r.wand)record.wand=r.wand;else delete record.wand;
+  if(String(c.id)===String(state.activeAdventure)&&before?.currentScene!==record.currentScene)chapterChanged=true;
  }
- return {next,reset};
+ return {next,reset,chapterChanged};
 }
 function create({profiles,catalog,store,getLocal,commitLocal,onStatus,onProjection,now=Date.now,online=()=>root.navigator?.onLine!==false}){
  const enabled=!!profiles.current().uid,active=()=>!stopped&&profiles.isCurrent();
- let stopped=false,inFlight=null,dirty=false,lastSuccess=null,code='local',failure=null;
+ let stopped=false,inFlight=null,dirty=false,lastSuccess=time(getLocal().firebaseLastSyncedAt)?getLocal().firebaseLastSyncedAt:null,code='local',failure=null;
  const local=()=>fromLocal(getLocal(),catalog,profiles.imaginaryUnlocked(false));
  function view(){return code==='synced'?{label:'Synced',tone:'neutral',retry:false,copy:false}:['local','pending','syncing'].includes(code)?{label:'Syncing…',tone:'neutral',retry:false,copy:false}:code==='offline'?{label:'No internet',tone:'warning',retry:true,copy:false}:{label:failure==='aborted'?'Sync conflict':['internal','unavailable','deadline-exceeded','resource-exhausted'].includes(failure)?'Server error':'Sync failed',tone:'error',retry:true,copy:true};}
  const status=()=>({enabled,code,lastSuccess,view:view()});
  function emit(c){code=c;if(active())onStatus(status());}
  function reportProgressError(e){if(!active())return;failure=typeof e?.code==='string'?e.code.split('/').at(-1):'unknown';emit(!online()||failure==='network-request-failed'?'offline':'unavailable');}
- function apply(data,notify=true){if(!active())return;const p=project(getLocal(),data,catalog,store);commitLocal(p.next);if(data.imaginaryIslandUnlocked)profiles.imaginaryUnlocked(true);if(notify)onProjection(p.next,{reset:p.reset});}
+ function apply(data,notify=true,syncedAt=lastSuccess){if(!active())return;const p=project(getLocal(),data,catalog,store);if(syncedAt!==null)p.next.firebaseLastSyncedAt=syncedAt;commitLocal(p.next);if(data.imaginaryIslandUnlocked)profiles.imaginaryUnlocked(true);if(notify)onProjection(p.next,{reset:p.reset,chapterChanged:p.chapterChanged});}
  function syncNow(){
   if(!enabled||!active())return Promise.resolve(null);
   if(inFlight)return inFlight;
@@ -93,15 +94,15 @@ function create({profiles,catalog,store,getLocal,commitLocal,onStatus,onProjecti
     if(!active())return;
     // Re-read local state after the transaction: a challenge may have been solved while it ran.
     const latest=merge(local(),remote,catalog);
-    apply(latest);
+    const syncedAt=now();apply(latest,true,syncedAt);
     if(!same(latest,remote))dirty=true;
-    lastSuccess=now();failure=null;
+    lastSuccess=syncedAt;failure=null;
    }while(dirty&&active());
    emit('synced');
   })().catch(reportProgressError).finally(()=>{inFlight=null;if(dirty&&active()&&code==='synced')void syncNow();});
   return inFlight;
  }
- function changed(next,data){if(!active())throw Error('Profile changed.');next.firebaseProgress=merge(data,empty(),catalog);commitLocal(next);if(next.firebaseProgress.imaginaryIslandUnlocked)profiles.imaginaryUnlocked(true);dirty=true;emit(online()?'pending':'offline');void syncNow();}
+ function changed(next,data){if(!active())throw Error('Profile changed.');next.firebaseProgress=merge(data,empty(),catalog);if(lastSuccess!==null)next.firebaseLastSyncedAt=lastSuccess;commitLocal(next);if(next.firebaseProgress.imaginaryIslandUnlocked)profiles.imaginaryUnlocked(true);dirty=true;emit(online()?'pending':'offline');void syncNow();}
  function recordCompletion(scene,id,next){
   const c=catalog.find(c=>c.id===id),data=structuredClone(local()),prior=data.adventures[id];
   if(prior?.adventureVersion>(c.version||1))throw Error('Update the game before saving progress.');

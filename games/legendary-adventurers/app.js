@@ -123,7 +123,7 @@ function route(){const old=location.hash.match(/^#bonus\/([a-z0-9-]+)$/);if(old)
 window.addEventListener('popstate',route);window.addEventListener('hashchange',route);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('chooseScreen').hidden)checkListBuild();});
 window.addEventListener('pageshow',event=>{if(event.persisted&&!$('chooseScreen').hidden)checkListBuild();});
-function cloudProjection(next,{reset}){if(reset){cancelSceneWork();stopVoice();cache=null;if(!$('playScreen').hidden){renderCurrent();focusChapter();return;}}refreshStars();if(!$('mapScreen').hidden||!$('chooseScreen').hidden)renderMap();else if(!$('playScreen').hidden&&current()){updateChapterProgress();if(isSolved()){$('helpControls').hidden=true;const body=$('puzzleBody');if(body?.tagName==='FIELDSET'&&puzzle().type!=='inspection')body.disabled=true;}}}
+function cloudProjection(next,{reset,chapterChanged}){if(reset||chapterChanged){cancelSceneWork();stopVoice();cache=null;if(!$('playScreen').hidden||(firebase&&!$('completionScreen').hidden)){renderCurrent();focusChapter();return;}}refreshStars();if(!$('mapScreen').hidden||!$('chooseScreen').hidden)renderMap();else if(!$('playScreen').hidden&&current()){updateChapterProgress();if(isSolved()){$('helpControls').hidden=true;const body=$('puzzleBody');if(body?.tagName==='FIELDSET'&&puzzle().type!=='inspection')body.disabled=true;}}}
 let copiedTimer=0,syncViewRevision=0;
 function clearCopyFeedback(){clearTimeout(copiedTimer);$('syncCopyFeedback').textContent='';}
 function cloudStatus(s){

@@ -30,3 +30,28 @@ test('checkpoint and permanent island unlock',()=>{
  assert.equal(P.merge(all,P.empty(),worlds).imaginaryIslandUnlocked,false);
  assert.equal(P.merge({...P.empty(),imaginaryIslandUnlocked:true},P.empty(),worlds).imaginaryIslandUnlocked,true);
 });
+
+test('migrated completed catalog projects into the real local store; remote chapter advance refreshes gameplay',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+ const dir=path.resolve(__dirname,'../../games/legendary-adventurers');
+ const current=require(path.join(dir,'adventure-content.js'));
+ const browser={AdventureCatalog:{visibleCampaigns:current},AdventureGenerator:{newSeed:()=>'test-seed'},structuredClone};
+ browser.window=browser;
+ vm.runInNewContext(fs.readFileSync(path.join(dir,'progress.js'),'utf8'),browser);
+ const store=browser.AdventureStore;
+ const imported=P.empty();
+ for(const c of current)imported.adventures[c.id]={adventureVersion:c.version||1,lastCompletedChallengeId:c.scenes.at(-1).id,lastCompletedAt:null,lastResetAt:null,completed:true,...(c.personalizedWands?{wand:'Forest'}:{})};
+ imported.imaginaryIslandUnlocked=true;
+ const merged=P.merge(P.empty(),imported,current);
+ const projected=P.project(store.fresh(),merged,current,store);
+ assert.equal(store.stars(projected.next),current.reduce((n,c)=>n+c.scenes.length,0));
+ assert(current.every(c=>store.isComplete(projected.next,c.id)));
+ assert.equal(projected.next.adventures[current.find(c=>c.personalizedWands).id].wand,'Forest');
+ assert.equal(projected.next.firebaseProgress.imaginaryIslandUnlocked,true);
+ const c=current[0],state=store.fresh();store.getAdventure(state,c);
+ const partial=P.empty();partial.adventures[c.id]=P.checkpoint(c,{completedScenes:[c.scenes[0].id]},100);
+ const advanced=P.project(state,partial,current,store);
+ assert.equal(advanced.chapterChanged,true);
+ assert.equal(advanced.next.adventures[c.id].currentScene,c.scenes[1].id);
+ assert.equal(P.project(advanced.next,partial,current,store).chapterChanged,false);
+});

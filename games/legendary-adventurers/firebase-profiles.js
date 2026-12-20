@@ -2,10 +2,24 @@
 'use strict';
 const META='legendary-adventurers-firebase-profiles-v1',GUEST='firebase:guest',KEY='legendary-adventurers-progress-v2:profile:',IDS=['p1','p2','p3'],ISLAND='legendary-adventurers-imaginary-unlock-v1:';
 const guest={id:'p1',name:'Guest',uid:null},identity=p=>p.uid?'firebase:'+p.uid:GUEST;
+const TAKEN='This name is already taken. Try a different name!';
+const segments=name=>typeof Intl.Segmenter==='function'?[...new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(name)].map(x=>x.segment):Array.from(name);
+const collapseSpaces=name=>name.replace(/ +/g,' ');
+// Keep legacy name hashing unchanged so existing names and UIDs remain accessible.
 function normalizeName(value){
- const name=String(value??'').trim().normalize('NFC'),count=typeof Intl.Segmenter==='function'?[...new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(name)].length:Array.from(name).length;
+ const name=String(value??'').trim().normalize('NFC'),count=segments(name).length;
  // Allow emoji joiners but reject invisible controls and bidi formatting.
- if(name.length>256||count<2||count>20||/[\p{Cc}\p{Cs}\p{Zl}\p{Zp}]/u.test(name)||/\p{Cf}/u.test(name.replace(/\u200d/g,''))||!/[\p{L}\p{N}\p{P}\p{S}]/u.test(name))throw Error('Choose a name with 2–20 characters.');
+ if(name.length>256||count<2||count>20||/[\p{Cc}\p{Cs}\p{Zl}\p{Zp}]/u.test(name)||/\p{Cf}/u.test(name.replace(/\u200d/g,'').replace(/\u{1F3F4}[\u{E0020}-\u{E007E}]+\u{E007F}/gu,m=>emoji.test(m)?'':m))||!/[\p{L}\p{N}\p{P}\p{S}]/u.test(name))throw Error('Choose a name with 2–20 characters.');
+ return name;
+}
+// Registration counts visible characters, not UTF-16 code units. Accept emoji sequences as one character.
+let emoji;
+try{emoji=new RegExp('^\\p{RGI_Emoji}$','v');}catch(_){emoji=/^(?:\p{Regional_Indicator}{2}|[0-9#*]\uFE0F?\u20E3|\p{Extended_Pictographic}\uFE0F?\p{Emoji_Modifier}?(?:\u200D\p{Extended_Pictographic}\uFE0F?\p{Emoji_Modifier}?)*)$/u;}
+function normalizeRegistrationName(value){
+ const name=collapseSpaces(String(value??'').trim().normalize('NFC')),chars=segments(name);
+ if(name.length>256||chars.length>16)throw Error('Your name is too long! Use 16 characters or fewer.');
+ if(chars.some(c=>!(/^[A-Za-z0-9 ]$/.test(c)||emoji.test(c))))throw Error('Use only English letters, numbers, spaces, and emojis.');
+ if(chars.length<2)throw Error('Use at least 2 characters.');
  return name;
 }
 async function nameKey(name,crypto=root.crypto){
@@ -13,7 +27,7 @@ async function nameKey(name,crypto=root.crypto){
  const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(canonical));
  return Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');
 }
-function errorMessage(e){switch(e?.code){case 'auth/email-already-in-use':return 'That name is taken. Try another one!';case 'auth/invalid-credential':case 'auth/wrong-password':case 'auth/user-not-found':return 'Check your profile name and PIN.';case 'auth/too-many-requests':return 'Too many tries. Please try again later.';case 'auth/network-request-failed':return 'No internet. Try again when connected.';default:return 'Could not save your profile. Please try again.';}}
+function errorMessage(e){switch(e?.code){case 'auth/email-already-in-use':return TAKEN;case 'auth/invalid-credential':case 'auth/wrong-password':case 'auth/user-not-found':return 'Check your profile name and PIN.';case 'auth/too-many-requests':return 'Too many tries. Please try again later.';case 'auth/network-request-failed':return 'No internet. Try again when connected.';default:return 'Could not save your profile. Please try again.';}}
 async function create(raw,auth,{crypto=root.crypto,onChange=()=>{},onInvalid=()=>{},legacyGuestKey=null}={}){
  let bytes=raw.getItem(META),meta=bytes===null?{profiles:[],active:null}:JSON.parse(bytes),busy=false,ended=false;
  if(!Array.isArray(meta.profiles)||meta.profiles.length>3||new Set(meta.profiles.map(p=>p.id)).size!==meta.profiles.length||new Set(meta.profiles.map(p=>p.uid)).size!==meta.profiles.length||meta.profiles.some(p=>!IDS.includes(p.id)||typeof p.uid!=='string'||!p.uid||typeof p.name!=='string'||! /^[a-f0-9]{64}$/.test(p.key))|| (meta.profiles.length?!meta.profiles.some(p=>p.id===meta.active):meta.active!==null))throw Error('Invalid saved profile list.');
@@ -36,14 +50,26 @@ async function create(raw,auth,{crypto=root.crypto,onChange=()=>{},onInvalid=()=
  async function enter(mode,value,pin,confirm){
   if(busy||!isCurrent()||meta.profiles.length>=3)return {ok:false,error:'Up to three profiles are allowed.'};
   let key,name;
-  try{name=normalizeName(value);if(!/^\d{6}$/.test(pin))return{ok:false,error:'Your PIN needs 6 digits.'};if(mode==='register'&&pin!==confirm)return{ok:false,error:"Your PINs don't match. Try again!"};key=await nameKey(name,crypto);}catch(e){return{ok:false,error:e.message};}
+  try{name=mode==='register'?normalizeRegistrationName(value):normalizeName(value);if(!/^\d{6}$/.test(pin))return{ok:false,error:'Your PIN needs 6 digits.'};if(mode==='register'&&pin!==confirm)return{ok:false,error:"Your PINs don't match. Try again!"};key=await nameKey(name,crypto);}catch(e){return{ok:false,error:e.message};}
   if(busy||!isCurrent())return{ok:false,error:'Please try again.'};
   busy=true;let user,existing;
   try{
    existing=meta.profiles.find(p=>p.key===key);
-   if(existing){if(mode==='register')return{ok:false,error:'That name is taken. Try another one!'};return select(existing.id);}
-   const email=key+'@players.tinygamepals.invalid';
-   user=await (mode==='register'?auth.register(key,email,name,pin):auth.login(key,email,pin));
+   if(existing){if(mode==='register')return{ok:false,error:TAKEN};return select(existing.id);}
+   const emailFor=k=>k+'@players.tinygamepals.invalid';
+   if(mode==='register')user=await auth.register(key,emailFor(key),name,pin);
+   else{
+    try{user=await auth.login(key,emailFor(key),pin);}
+    catch(e){
+     // Try the original identity first; only fall back to collapsed spaces for new names.
+     const collapsed=collapseSpaces(name);
+     if(collapsed===name||!['auth/invalid-credential','auth/user-not-found','auth/wrong-password'].includes(e?.code))throw e;
+     key=await nameKey(collapsed,crypto);name=collapsed;
+     existing=meta.profiles.find(p=>p.key===key);
+     if(existing)return select(existing.id);
+     user=await auth.login(key,emailFor(key),pin);
+    }
+   }
    if(!user?.uid)throw Error('Authentication incomplete.');
    const id=IDS.find(id=>!meta.profiles.some(p=>p.id===id)),profile={id,uid:user.uid,key,name:user.displayName||name};
    const changes=[];
@@ -67,6 +93,6 @@ async function create(raw,auth,{crypto=root.crypto,onChange=()=>{},onInvalid=()=
  for(const p of meta.profiles)await auth.observe(p.key,user=>{if(user?.uid!==p.uid&&!busy&&!ended){ended=true;onInvalid();}});
  return {bound:bound.id,storage:raw,list,current,isCurrent,isAdmin:()=>admin,cloudClient:async()=>{if(!bound.uid||!isCurrent())throw Error("Profile changed.");return auth.cloud(bound.key,bound.uid);},refreshAdmin:async()=>{if(!bound.uid||!isCurrent()||!auth.cloud)return;try{const client=await auth.cloud(bound.key,bound.uid);const next=await client.isAdmin();if(isCurrent())admin=next;}catch(_){admin=false;}},imaginaryUnlocked:eligible=>{if(!bound.uid)return false;const key=ISLAND+identity(bound);if(eligible&&isCurrent())raw.setItem(key,'1');return eligible||raw.getItem(key)==='1';},effectiveKey:()=>identity(bound),status:()=>({available:isCurrent(),error:''}),canAdd:()=>meta.profiles.length<3,register:(name,pin,confirm)=>enter('register',name,pin,confirm),login:(name,pin)=>enter('login',name,pin),select,remove};
 }
-const api={create,normalizeName,nameKey,META,GUEST,KEY};if(typeof module!=='undefined')module.exports=api;else root.FirebaseProfiles=api;
+const api={create,normalizeName,normalizeRegistrationName,nameKey,TAKEN,META,GUEST,KEY};if(typeof module!=='undefined')module.exports=api;else root.FirebaseProfiles=api;
 })(typeof window!=='undefined'?window:globalThis);
 

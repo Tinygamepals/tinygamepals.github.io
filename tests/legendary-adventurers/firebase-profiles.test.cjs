@@ -1,5 +1,5 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
-const {create,nameKey,META,GUEST,KEY}=require('../../games/legendary-adventurers/firebase-profiles.js');
+const {create,nameKey,normalizeRegistrationName,TAKEN,META,GUEST,KEY}=require('../../games/legendary-adventurers/firebase-profiles.js');
 function fixture(){
  const values=new Map(),users=new Map(),sessions=new Map();
  const storage={getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,String(v)),removeItem:k=>values.delete(k)};
@@ -9,6 +9,12 @@ function fixture(){
 test('profile identity and PIN validation',async()=>{
  assert.equal(await nameKey(' Bella 🌈 '),await nameKey('BELLA 🌈'));
  assert.notEqual(await nameKey('Bella 🌈'),await nameKey('Bella 🦄'));
+ const maxName='PlayerX '+ '🦒'.repeat(8);
+ assert.equal(normalizeRegistrationName(maxName),maxName);
+ assert.throws(()=>normalizeRegistrationName(maxName+'🦒'),/too long/);
+ assert.throws(()=>normalizeRegistrationName('Player@123'),/English letters/);
+ assert.throws(()=>normalizeRegistrationName('玩家'),/English letters/);
+ assert.equal(normalizeRegistrationName('  Player   👨‍👩‍👧‍👦  '),'Player 👨‍👩‍👧‍👦');
  const f=fixture(),p=await f.open();
  assert.equal((await p.register('Bella','1234','1234')).ok,false);
  assert.equal((await p.register('Bella','123456','654321')).ok,false);
@@ -29,4 +35,21 @@ test('guest conversion, remembered profiles, three slots and removal',async()=>{
  assert.equal((await p.login('Rainbow Dragon 🐉','000000')).ok,false);assert.equal(f.storage.getItem(KEY+GUEST),'new guest credit');
  assert.equal((await p.login('Rainbow Dragon 🐉','123456')).ok,true);p=await f.open();assert.equal(p.effectiveKey(),second);assert.equal(f.storage.getItem(KEY+GUEST),null);
  assert.equal(f.storage.getItem(KEY+first),'guest credit');assert.equal(JSON.parse(f.storage.getItem(META)).profiles.length,1);
+});
+
+
+test('new registration normalizes spaces and preserves legacy logins',async()=>{
+ const f=fixture(),legacy='Old@Player  Space',legacyKey=await nameKey(legacy);
+ f.users.set(legacyKey,{uid:'legacy-uid',displayName:legacy});
+ let p=await f.open();
+ assert.equal((await p.login(legacy,'123456')).ok,true);
+ p=await f.open();assert.equal(p.current().uid,'legacy-uid');
+ assert.equal((await p.register('New  Player','123456','123456')).ok,true);
+ p=await f.open();assert.equal(p.current().name,'New Player');
+ assert.equal((await p.register('NEW PLAYER','123456','123456')).error,TAKEN);
+ const uid=p.current().uid;
+ assert.equal((await p.remove(p.current().id)).ok,true);
+ p=await f.open();assert.equal((await p.register('new player','123456','123456')).error,TAKEN);
+ assert.equal((await p.login('New  Player','123456')).ok,true);
+ p=await f.open();assert.equal(p.current().uid,uid);
 });

@@ -22,7 +22,7 @@ const PUZZLE_TYPES=Object.freeze([
 ].map(entry=>Object.freeze(entry)));
 const BY_ID=new Map(PUZZLE_TYPES.map(entry=>[entry.id,entry]));
 
-function isAdminIdentity(identity){return typeof identity==='string'&&/^admin:[a-z0-9-]+$/.test(identity);}
+function isAdminIdentity(identity){return typeof identity==='string'&&/^(?:admin:[a-z0-9-]+|firebase:(?!guest$)[A-Za-z0-9_-]+)$/.test(identity);}
 function isValidRef(ref){return typeof ref==='string'&&/^idea-[a-f0-9]{24}$/.test(ref);}
 function generateSubmissionRef(cryptoObj=root.crypto){
  const bytes=new Uint8Array(12);
@@ -169,3 +169,4 @@ const api={
 };
 if(typeof module!=='undefined')module.exports=api;else root.AdventureCreator=api;
 })(typeof window!=='undefined'?window:globalThis);
+

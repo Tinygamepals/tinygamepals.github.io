@@ -101,9 +101,11 @@ function imaginarySection(status,node){
   // Keep adventure-count labels exclusive to playable worlds; reuse their visual style only.
   requirements.append(node('p','Unlock Requirements','imaginary-requirements-title'));
   const requirement=(text,done,count)=>{const row=node('div',undefined,'imaginary-requirement'),mark=node('span',done?'✓':'○','imaginary-requirement-mark');mark.setAttribute('aria-label',done?'Completed':'Not completed');if(done)mark.classList.add('is-met');row.append(mark,node('span',text));if(count)row.append(node('span',count,'imaginary-count'));return row;};
+  if(status.registered===false)requirements.append(requirement('Create a profile',false));
   requirements.append(requirement('Complete 8 adventures',status.completed>=8,`${Math.min(status.completed,8)}/8`),requirement('Complete The School of Forbidden Magic',status.final));banner.append(requirements);
  }
  return {section:panel,grid};
 }
 const api={group,next,section,imaginaryStatus,imaginarySection};if(typeof module!=='undefined')module.exports=api;else root.CatalogWorlds=api;
 })(typeof window!=='undefined'?window:globalThis);
+

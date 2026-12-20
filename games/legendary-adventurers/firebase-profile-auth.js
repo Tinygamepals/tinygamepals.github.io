@@ -3,7 +3,7 @@
 // One named Firebase app per normalized name lets the SDK own each persisted session.
 // Local development may opt into the Auth emulator; production uses Firebase Auth.
 function create(config){
- let sdk;const sessions=new Map();
+ let sdk,dbSDK;const sessions=new Map(),databases=new Map();
  async function session(key){
   if(sessions.has(key))return sessions.get(key);
   const pending=(async()=>{
@@ -16,12 +16,46 @@ function create(config){
    const client=auth.initializeAuth(instance,{persistence:[auth.indexedDBLocalPersistence,auth.browserLocalPersistence]});
    if(config.emulator)auth.connectAuthEmulator(client,config.emulator,{disableWarnings:true});
    await client.authStateReady();
-   return {client,auth};
+   return {client,auth,instance};
   })();
   sessions.set(key,pending);
   try{return await pending;}catch(e){sessions.delete(key);throw e;}
  }
+ async function cloud(key,uid){
+  const {client,instance}=await session(key);
+  if(client.currentUser?.uid!==uid)throw Error('Profile changed.');
+  const f=await (dbSDK ||= import('https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js'));
+  if(!databases.has(key)){
+   const db=f.getFirestore(instance);
+   if(config.emulator)f.connectFirestoreEmulator(db,'127.0.0.1',8080);
+   databases.set(key,db);
+  }
+  const db=databases.get(key),progress=f.doc(db,'users',uid,'games','legendary-adventurers');
+  const profile=f.doc(db,'users',uid),admin=f.doc(db,'admins',uid);
+  const submission=ref=>f.doc(db,'users',uid,'submissions',ref);
+  const check=()=>{if(client.currentUser?.uid!==uid)throw Error('Profile changed.');};
+  return {
+   async isAdmin(){check();return (await f.getDocFromServer(admin)).data()?.role==='admin';},
+   async sync(local,merge){
+    check();
+    return f.runTransaction(db,async tx=>{
+     check();const [remote,owner]=await Promise.all([tx.get(progress),tx.get(profile)]);
+     const prior=remote.exists()?remote.data():{schemaVersion:1,imaginaryIslandUnlocked:false,adventures:{}},next=merge(local,prior);
+     if(!owner.exists())tx.set(profile,{profileName:client.currentUser.displayName,createdAt:f.serverTimestamp()});
+     if(!remote.exists()||!root.FirebaseProgress.same(prior,next))tx.set(progress,next);
+     check();return next;
+    });
+   },
+   async submit(draft){
+    check();const ref=submission(draft.submissionRef);
+    await f.runTransaction(db,async tx=>{const existing=await tx.get(ref);check();if(!existing.exists())tx.set(ref,{...draft,createdAt:f.serverTimestamp()});});
+    return {hasRequiredLabel:true};
+   },
+   async findSubmission(ref){check();return {found:(await f.getDocFromServer(submission(ref))).exists(),complete:true,hasRequiredLabel:true};}
+  };
+ }
  return {
+  cloud,
   async restore(key){const {client}=await session(key);return client.currentUser;},
   async register(key,email,name,pin){const {client,auth}=await session(key);const {user}=await auth.createUserWithEmailAndPassword(client,email,pin);try{await auth.updateProfile(user,{displayName:name});}catch(e){try{await auth.deleteUser(user);}catch(_){await auth.signOut(client);}throw e;}return user;},
   async login(key,email,pin){const {client,auth}=await session(key);return (await auth.signInWithEmailAndPassword(client,email,pin)).user;},
@@ -31,3 +65,4 @@ function create(config){
 }
 root.FirebaseProfileAuth={create};
 })(window);
+

@@ -6,10 +6,10 @@ const SETUP_MESSAGES={
  auth:'Ask a grown-up to finish setting it up (check GitHub Issues permission on this sign-in).',
 };
 
-function create({container,profiles,config,storage=profiles.storage,session=null,onBack,onConfirm}){
+function create({firebase=false,container,profiles,config,storage=profiles.storage,session=null,onBack,onConfirm}){
  const C=root.AdventureCreator,API=root.GitHubIssuesAPI,Cred=root.CloudCredential;
  const boundIdentity=profiles.effectiveKey();
- const creds=Cred.create(config,{storage,session});
+ const creds=firebase?null:Cred.create(config,{storage,session});
  const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
  const btn=(text,action,cls='secondary')=>{const b=el('button',text,cls);b.type='button';b.addEventListener('click',action);return b;};
 
@@ -17,8 +17,12 @@ function create({container,profiles,config,storage=profiles.storage,session=null
  let draft=C.emptyDraft(),errors={title:'',story:'',extras:''},storageNotice='',statusText='',statusError=false,phase='idle',sessionToken=0,controller=null,syncUI=null;
 
  const isAuthorized=()=>profiles.isAdmin()&&profiles.isCurrent()&&profiles.effectiveKey()===boundIdentity;
- const hasCredential=()=>Boolean(config?.enabled&&isAuthorized()&&creds.get(boundIdentity));
- const makeAPI=()=>API.create(config,{token:()=>creds.get(boundIdentity)});
+ const hasCredential=()=>isAuthorized()&&(firebase||Boolean(config?.enabled&&creds.get(boundIdentity)));
+ const makeAPI=async()=>{
+  if(!firebase)return API.create(config,{token:()=>creds.get(boundIdentity)});
+  const client=await profiles.cloudClient();
+  return {verifyRepository:async()=>{},createIssue:async()=>{try{return await client.submit(C.validateDraft(draft).cleaned);}catch(e){throw Object.assign(e,{ambiguous:true});}},findIssueByReference:ref=>client.findSubmission(ref)};
+ };
  const isBusy=()=>phase==='sending'||phase==='checking';
 
  function resetState(nextDraft=C.emptyDraft(),notice=''){
@@ -52,7 +56,7 @@ function create({container,profiles,config,storage=profiles.storage,session=null
  }
 
  function renderSetup(code='not_configured'){
-  renderStatePanel('creatorSetupTitle',"Adventure Creator isn't ready yet",SETUP_MESSAGES[code]||'Ask a grown-up to finish setting it up.');
+  renderStatePanel('creatorSetupTitle',"Adventure Creator isn't ready yet",(!firebase&&SETUP_MESSAGES[code])||'Ask a grown-up to finish setting it up.');
  }
 
  function renderSuccess({missingLabel=false,clearError=''}={}){
@@ -250,7 +254,7 @@ function create({container,profiles,config,storage=profiles.storage,session=null
   let completedView=false;
 
   try{
-   const api=makeAPI();
+   const api=await makeAPI();
    await api.verifyRepository(signal);
    if(!stillValid())return;
    completedView=Boolean(await work(api,signal,stillValid));
@@ -354,3 +358,4 @@ function create({container,profiles,config,storage=profiles.storage,session=null
 const api={create};
 if(typeof module!=='undefined')module.exports=api;else root.AdventureCreatorUI=api;
 })(typeof window!=='undefined'?window:globalThis);
+

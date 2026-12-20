@@ -40,7 +40,9 @@ function mount(){
  $('profilesDialog').addEventListener('cancel',e=>{if(busy)e.preventDefault();else picker();});
  form.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;const args=[name.value,pin.value,confirm.value];setBusy(true);message('');try{const r=await (mode==='register'?P.register(...args):P.login(...args));if(r.ok)reloadHome();else message(r.error);}finally{pin.value=confirm.value='';setBusy(false);}});
  $('profileDeleteConfirmButton').addEventListener('click',async()=>{if(busy||!target)return;setBusy(true);try{const r=await P.remove(target);if(r.ok)reloadHome();else message(r.error);}finally{setBusy(false);}});
+ root.FirebaseProfileUI.createProfile=()=>{picker();$('profilesDialog').showModal();edit('register');};
  refresh();
 }
 root.FirebaseProfileUI={mount};
 })(window);
+

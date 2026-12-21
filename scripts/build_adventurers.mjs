@@ -7,7 +7,7 @@ const source=join(repo,'games/legendary-adventurers');
 const out=resolve(process.argv[2]||'/tmp/legendary-adventurers-build');
 if(out===source||source.startsWith(out+'/')||out.startsWith(source+'/'))throw Error('Build outside source directory.');
 // Discover executable sources and HTML entry points; no second source manifest.
-const isDevOnly=(dir,ent)=>dir===source&&((ent.isDirectory()&&ent.name==='reference')||(!ent.isDirectory()&&ent.name.endsWith('.md')));
+const isDevOnly=(dir,ent)=>dir===source&&((ent.isDirectory()&&ent.name==='reference')||(!ent.isDirectory()&&ent.name.endsWith('.md')&&ent.name!=='OUR_STORY.md'));
 function files(dir){return readdirSync(dir,{withFileTypes:true}).flatMap(ent=>isDevOnly(dir,ent)?[]:ent.isDirectory()?files(join(dir,ent.name)):[join(dir,ent.name)]);}
 const sources=files(source);
 for(const path of sources.filter(path=>path.endsWith('.html'))){

@@ -17,7 +17,15 @@ const adventure={
       "id": "wand",
       "title": "Welcome to Moonstone Academy",
       "story": "Once every hundred years, Moonstone Academy appears. But tonight, its headmaster has vanished, twelve spells have been stolen, and thirty students are trapped! A tiny purple dragon wearing glasses flies toward you. It's Professor Pickles, the academy's funniest magic teacher!\n\nProfessor Pickles hands you a mysterious box containing six magical wands. “Choose carefully! One will become your very own wand. Your friends will take the others. Together, you must bring magic back to the academy!”",
-      "after": "{chosenWand} jumps into your hand. Your friends pick up the remaining wands.\n\nProfessor Pickles grins. “Excellent! Follow me — and try not to turn me into a pickle!”",
+      "after": "Your friends pick up the remaining wands. Professor Pickles grins. “Excellent! Follow me — and try not to turn me into a pickle!”",
+      "wandSuccess": {
+        "Phoenix": ["🔥 Your courage has awakened!", "Your wand blazes with fearless magic. Even the darkest mysteries cannot stop a brave magician like you!"],
+        "Frost": ["❄️ Your wisdom has awakened!", "Your wand sparkles with icy magic. Even the trickiest puzzles are no match for a clever magician like you!"],
+        "Thunder": ["⚡ Your fearless spirit has awakened!", "Your wand crackles with mighty lightning. No obstacle can stand in the way of a fearless magician like you!"],
+        "Forest": ["🌿 Your kindness has awakened!", "Your wand blossoms with the magic of nature. With your caring heart, even the smallest act of kindness can create extraordinary magic!"],
+        "Moonlight": ["🌙 Your inner magic has awakened!", "Your wand glows with mysterious silver light. Even the best-hidden secrets cannot escape a magician like you!"],
+        "Crystal": ["💎 Your imagination has awakened!", "Your wand sparkles with endless possibilities. With your creativity, even the impossible can become possible!"]
+      },
       "puzzle": {
         "type": "choice",
         "prompt": "Choose your wand.",

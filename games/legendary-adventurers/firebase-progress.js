@@ -32,7 +32,7 @@ function merge(local,remote,catalog){
   out.adventures[id]=a;
  }
  out.imaginaryIslandUnlocked=local.imaginaryIslandUnlocked||remote.imaginaryIslandUnlocked||
-  (catalog.filter(c=>out.adventures[c.id]?.completed).length>=8&&catalog.some(c=>c.finalAdventure&&out.adventures[c.id]?.completed));
+  (catalog.filter(c=>c.ownerUid===undefined&&out.adventures[c.id]?.completed).length>=8&&catalog.some(c=>c.finalAdventure&&out.adventures[c.id]?.completed));
  return out;
 }
 function checkpoint(c,a,at=null,reset=null){

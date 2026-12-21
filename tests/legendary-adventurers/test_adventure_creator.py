@@ -12,6 +12,9 @@ cloud:async(key)=>({
   const response=await fetch('/fake-creator/'+key+'/'+draft.submissionRef,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(draft)});
   if(!response.ok)throw Error('Save unavailable');
  },
+ listFollowUps:async()=>{const idea=AdventureCreator.followUpIdea(JSON.parse(localStorage.getItem('fake-follow-up:'+key)));return idea?[idea]:[];},
+ getFollowUp:async ref=>{const idea=AdventureCreator.followUpIdea(JSON.parse(localStorage.getItem('fake-follow-up:'+key)));return idea?.submissionRef===ref?idea:null;},
+ submitFollowUp:async(idea,answers)=>{localStorage.setItem('fake-follow-up:'+key,JSON.stringify({...idea,status:'in_creation',followUpAnswers:answers}));},
  findSubmission:async ref=>{
   const response=await fetch('/fake-creator/'+key+'/'+ref);
   if(!response.ok)throw Error('Check unavailable');
@@ -95,6 +98,40 @@ class AdventureCreatorUI(unittest.TestCase):
   expect(p.locator('.creator-catalog-card')).to_have_count(1)
   p.locator('.creator-card-button').click()
   expect(p.locator('#creatorTitle')).to_be_visible()
+
+ def test_selected_follow_up_can_be_completed_once(self):
+  p=self.page
+  self.register('Regular player')
+  p.evaluate("""() => {
+   const idea={title:'Cloud Castle',submissionRef:'idea-00112233445566778899aabb',status:'selected',
+    followUpForm:{intro:'Choose what happens next!',questions:[
+     {key:'story',question:'Which story?',max:1,options:['a','b','c','d'].map(id=>({id,label:'Story '+id,description:'A short magical direction.'}))},
+     {key:'friends',question:'Choose friends',max:3,options:['cat','dog','ghost','dragon'].map(id=>({id,label:id}))}
+    ]}};
+   localStorage.setItem('fake-follow-up:'+AdventureProfiles.current().key,JSON.stringify(idea));
+   location.hash='#map';
+  }""")
+  invitation=p.locator('.creator-invitation')
+  expect(invitation).to_contain_text('Cloud Castle')
+  expect(p.locator('.creator-invitation-indicator')).to_be_visible()
+  invitation.get_by_role('button').click()
+  expect(p.locator('#followUpTitle')).to_have_text('🪄 Bring Your Adventure to Life!')
+  p.locator('[data-follow-up-choice="a"]').click()
+  p.locator('[data-follow-up-choice="b"]').click()
+  expect(p.locator('[data-follow-up-choice="a"]')).to_have_attribute('aria-pressed','false')
+  for choice in ['cat','dog','ghost','dragon']:
+   p.locator('[data-follow-up-choice="'+choice+'"]').click()
+  expect(p.locator('[data-follow-up-choice="dragon"]')).to_have_attribute('aria-pressed','false')
+  p.locator('#followUpExtras').fill('A funny ending')
+  p.locator('#followUpSubmit').click()
+  expect(p.locator('#followUpTitle')).to_have_text('✨ Let the Magic Begin!')
+  saved=p.evaluate("JSON.parse(localStorage.getItem('fake-follow-up:'+AdventureProfiles.current().key))")
+  self.assertEqual(saved['followUpAnswers'],{'selections':[['b'],['cat','dog','ghost']],'extras':'A funny ending'})
+  p.get_by_role('button',name='Back to adventures').click()
+  expect(invitation).to_have_count(0)
+  expect(p.locator('.creator-card-button')).to_be_visible()
+  p.evaluate("location.hash='#follow-up-idea-00112233445566778899aabb'")
+  expect(p.locator('#chooseScreen')).to_be_visible()
 
  def test_admin_catalog_card_form_tiles_layout_and_validation(self):
   p = self.page
@@ -205,7 +242,7 @@ class AdventureCreatorUI(unittest.TestCase):
   p.locator('#confirmCancel').click()
   self.assertEqual(self.calls,[])
   self.submit()
-  expect(p.locator('#creatorSuccessTitle')).to_have_text('Your idea is on its way!')
+  expect(p.locator('#creatorSuccessTitle')).to_have_text('Adventure Idea Submitted!')
   self.assertEqual(len(self.calls),1)
   posted=self.calls[0]['body']
   self.assertEqual(posted['title'],'Cloud Castle')
@@ -250,7 +287,7 @@ class AdventureCreatorUI(unittest.TestCase):
   expect(p.locator('#creatorSendStatus')).to_have_text("We still couldn't confirm delivery. Try checking again in a moment.")
   self.mode='ok'
   p.locator('#creatorCheckReceived').click()
-  expect(p.locator('#creatorSuccessTitle')).to_have_text('Your idea is on its way!')
+  expect(p.locator('#creatorSuccessTitle')).to_have_text('Adventure Idea Submitted!')
   self.assertEqual(len([c for c in self.calls if c['method']=='POST']),1)
 
  def test_failed_draft_persistence_before_post_and_failed_clear_after_success(self):
@@ -300,7 +337,7 @@ class AdventureCreatorUI(unittest.TestCase):
   p.evaluate("()=>{Storage.prototype.getItem = window.__origGet;}")
   p.locator('#creatorSubmitIdea').click()
   p.locator('#confirmAction').click()
-  expect(p.locator('#creatorSuccessTitle')).to_have_text('Your idea is on its way!')
+  expect(p.locator('#creatorSuccessTitle')).to_have_text('Adventure Idea Submitted!')
   self.assertIsNone(p.evaluate("localStorage.getItem(AdventureCreator.DRAFT_PREFIX+AdventureProfiles.effectiveKey())"))
 
   # 3) Failed removeItem after confirmed save shows non-resubmission clear notice and keeps pendingSubmission lock if reopened.
@@ -317,7 +354,7 @@ class AdventureCreatorUI(unittest.TestCase):
   }""")
   p.locator('#creatorSubmitIdea').click()
   p.locator('#confirmAction').click()
-  expect(p.locator('#creatorSuccessTitle')).to_have_text('Your idea is on its way!')
+  expect(p.locator('#creatorSuccessTitle')).to_have_text('Adventure Idea Submitted!')
   expect(p.locator('#creatorClearNotice')).to_contain_text('No need to send again.')
   expect(p.locator('#creatorSubmitIdea')).to_have_count(0)
   p.evaluate("()=>{Storage.prototype.removeItem = window.__origRemove;}")
@@ -330,7 +367,7 @@ class AdventureCreatorUI(unittest.TestCase):
   expect(p.locator('#creatorClearDraft')).to_be_disabled()
   expect(p.locator('#creatorAdventureTitle')).to_be_disabled()
   p.locator('#creatorCheckReceived').click()
-  expect(p.locator('#creatorSuccessTitle')).to_have_text('Your idea is on its way!')
+  expect(p.locator('#creatorSuccessTitle')).to_have_text('Adventure Idea Submitted!')
   expect(p.locator('#creatorClearNotice')).to_have_count(0)
   self.assertIsNone(p.evaluate("localStorage.getItem(AdventureCreator.DRAFT_PREFIX+AdventureProfiles.effectiveKey())"))
 

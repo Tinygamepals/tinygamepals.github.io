@@ -44,10 +44,16 @@ function create({container,profiles,storage=profiles.storage,onBack,onConfirm}){
 
  function renderSuccess({clearError=''}={}){
   const makeNote=(id,text)=>{const n=el('p',text,'creator-label-note');n.id=id;n.setAttribute('role','status');return n;};
-  const notes=[el('p','If we need a little more inspiration, we may ask you a few more questions to make your adventure uniquely yours!')];
-  notes.push(el('p','Check back often to see if your idea has been selected, and keep sharing new ideas!'));
+  const journey=el('div',undefined,'creator-journey');
+  journey.append(el('h2','✨ Your Adventure Journey'));
+  for(const [title,text] of [
+   ['✓ Step 1 — Imagine Your Adventure',"You've shared your amazing idea! We carefully review adventure ideas and select some to bring to life."],
+   ['🪄 Step 2 — Bring Your Story to Life',"If your idea is selected, we'll invite you to answer a few more questions to make your adventure uniquely yours!"],
+   ['🏰 Step 3 — A Legendary Adventure Is Born','Complete Step 2, and your adventure will be ready to play within a week!']
+  ]){const step=el('div');step.append(el('strong',title),el('p',text));journey.append(step);}
+  const notes=[journey,el('p','Check back to see if your idea is selected, and keep sharing new ideas!'),el('p','Your imagination. Your adventure.')];
   if(clearError)notes.push(makeNote('creatorClearNotice','Note: Your idea was sent, but the saved draft could not be cleared from this device. No need to send again.'));
-  renderStatePanel('creatorSuccessTitle','Your idea is on its way!','Thank you for sharing your imagination with us!',notes);
+  renderStatePanel('creatorSuccessTitle','Adventure Idea Submitted!','Every legendary adventure begins with an idea!',notes);
  }
 
  function completeSubmission(){

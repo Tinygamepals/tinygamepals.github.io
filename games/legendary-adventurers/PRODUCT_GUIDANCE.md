@@ -57,8 +57,9 @@ Preserve compact story paragraphs, natural clue wrapping, shared controls and co
 ## Change management
 UI-only fixes preserve stars, versions, rules and story. Substantial approved adventure redesigns increment only those adventure versions and reset their incompatible progress; no bespoke credit-transfer logic. Catalog compatibility revision follows [ARCHITECTURE.md](ARCHITECTURE.md) and [family sync rules](../../docs/family-progress-sync.md). Keep current release guidance in the authoritative documents, not historical phase notes.
 
-## Admin-only Adventure Creator
-After permanently unlocking Imaginary Island (8 distinct completed adventures including the final adventure in the School of Forbidden Magic; same rule for every profile), an admin profile sees the existing `Create Your Own Adventure!` entry inside the island, which opens `#creator` so children can pitch a title, story, favorite puzzle types (from the 15 approved categories) and optional extras. Guests never see the creator or `#creator` screen, keeping the 30 playable adventures and 177 stars intact. The privacy note reminds children to keep stories imaginary without personal details, confirmation uses the shared dialog (`Make sure a grown-up has checked your idea.`), and draft storage stays per-admin and local until submitted (no V1 quotas or mailbox-full flows).
+## Adventure Creator
+
+All registered profiles can design their own adventure once Imaginary Island is permanently unlocked (eight distinct public adventures including the finale). Selected ideas receive a personalized follow-up, and completed personal adventures appear only for their owner. See [Imaginary Island design](imaginary_island_design.md) for the complete experience and owner workflow.
 
 ## Decoding and password families
 

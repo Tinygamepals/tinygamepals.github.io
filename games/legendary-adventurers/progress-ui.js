@@ -9,7 +9,7 @@ function choose(){if(!admin())return;selected=C.visibleCampaigns.find(c=>c.id===
 function renderGrid(){
  if(!admin()||!$('progressDialog').open)return;
  const list=$('completionChecklist');list.replaceChildren();
- const state=A.snapshot(),ordered=window.CatalogWorlds.group(C.visibleCampaigns).flatMap(w=>w.adventures);
+ const state=A.snapshot(),ordered=window.CatalogWorlds.group(C.visibleCampaigns.filter(c=>c.ownerUid===undefined||P.imaginaryUnlocked(false))).flatMap(w=>w.adventures);
  for(const c of ordered){
   const done=Store.isComplete(state,c.id),tile=document.createElement('button');
   tile.type='button';tile.className='secondary progress-tile'+(done?' is-complete':'');

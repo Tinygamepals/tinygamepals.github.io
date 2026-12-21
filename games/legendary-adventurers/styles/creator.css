@@ -245,3 +245,42 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Keep the journey steps compact and story options readable without changing regular tiles. */
+.creator-journey {
+  width: 100%;
+  min-width: 0;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  display: grid;
+  gap: 14px;
+  text-align: left;
+}
+.creator-journey h2,.creator-follow-up-title {
+  margin: 0;
+  font-size: 1.15rem;
+  overflow-wrap: anywhere;
+}
+.creator-journey p {
+  margin-top: 4px;
+}
+.creator-story-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+.creator-story-description {
+  font-size: .9rem;
+  font-weight: 400;
+  line-height: 1.45;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.creator-invitation {
+  background: #fff9ec;
+  overflow-wrap: anywhere;
+}
+.creator-invitation-indicator {
+  font-weight: 700;
+  color: var(--green);
+  margin: 4px 0 0;
+  font-size: .9rem;
+}

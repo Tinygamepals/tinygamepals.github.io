@@ -12,6 +12,23 @@ class CatalogPolishUI(unittest.TestCase):
     open_checkpoint=mobile.BonusMobileTests.open_checkpoint
     def seed_catalog(self):
         p=self.page;p.goto(self.base+'#home');p.evaluate("()=>{const s=AdventureStore.fresh();s.activeAdventure=38;for(const id of [1,19,38]){const c=AdventureCatalog.campaigns.find(c=>c.id===id),a=AdventureStore.getAdventure(s,c);if(id===1)a.completedScenes=c.scenes.map(s=>s.id);}AdventureProgress.replace(s)}")
+    def test_our_story_returns_to_catalog_without_navigation(self):
+        p=self.page;p.goto(self.base+'#map')
+        link=p.locator('#ourStoryLink');link.scroll_into_view_if_needed()
+        before=p.evaluate('scrollY')
+        link.click()
+        dialog=p.locator('#ourStoryDialog');expect(dialog).to_be_visible()
+        expect(dialog.locator('#ourStorySubtitle')).to_have_text('Legendary Adventurers — Our Story & Adventure Series')
+        expect(dialog.locator('.our-story-section')).to_have_count(5)
+        expect(dialog.locator('.our-story-list li')).to_have_count(15)
+        expect(dialog.locator('.our-story-signature')).to_have_text('Born from little minds ✦ Powered by wonder')
+        dialog.evaluate('n=>n.scrollTop=n.scrollHeight')
+        dialog.locator('#ourStoryBack').click()
+        expect(dialog).to_be_hidden();expect(p.locator('#chooseScreen')).to_be_visible()
+        expect(link).to_be_focused()
+        self.assertEqual(p.evaluate('location.hash'),'#map')
+        self.assertAlmostEqual(p.evaluate('scrollY'),before,delta=1)
+
     def test_chooser_intro_and_per_world_completed_counts(self):
         p=self.page;self.seed_catalog();p.goto(self.base+'#map')
         expect(p.locator('#adventureSummary')).to_have_count(0)

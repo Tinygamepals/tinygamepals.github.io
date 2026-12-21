@@ -151,7 +151,8 @@ def build(source, out):
             shutil.copy2(path, out / path.name)
     def ignore(directory, names):
         return {name for name in names if name.startswith(".") or name in {"source", "reference", "node_modules"}
-                or name.endswith(".md")}
+                or (name.endswith(".md") and
+                    (Path(directory) / name).relative_to(source).as_posix() != "games/legendary-adventurers/OUR_STORY.md")}
     shutil.copytree(source / "games", out / "games", ignore=ignore)
     catalog = json.loads(generate(source))
     assets = Fingerprints(out)

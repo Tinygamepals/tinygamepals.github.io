@@ -141,7 +141,7 @@ function showCompletion(c){cancelSceneWork();stopVoice();hideScreens();$('comple
 function nextAdventure(){return window.CatalogWorlds.next(playableCampaigns(),campaign().id,id=>P.isComplete(state,id));}
 $('completionNext').addEventListener('click',()=>{const c=nextAdventure();if(c)openCampaign(c.id);});$('completionChoose').addEventListener('click',()=>showMap());
 
-window.addEventListener('keydown',event=>{if(!profiles.isCurrent()||layout.isBlocked()||['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName)||$('confirmDialog').open)return;const d={ArrowUp:'up',ArrowRight:'right',ArrowDown:'down',ArrowLeft:'left'}[event.key];if(d&&!$('playScreen').hidden&&current()&&puzzle().type==='maze'&&!isSolved()){event.preventDefault();puzzleUI.move(d);}});
+window.addEventListener('keydown',event=>{if(!profiles.isCurrent()||layout.isBlocked()||['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName)||$('confirmDialog').open||$('ourStoryDialog').open)return;const d={ArrowUp:'up',ArrowRight:'right',ArrowDown:'down',ArrowLeft:'left'}[event.key];if(d&&!$('playScreen').hidden&&current()&&puzzle().type==='maze'&&!isSolved()){event.preventDefault();puzzleUI.move(d);}});
 
 const hintTexts=p=>window.HintPolicy.authored(key(),p)??current()?.hints??window.HintPolicy.hints(p);
 function renderHints(p){const hints=hintTexts(p),n=Math.min(local().hintsShown||0,hints.length);$('helpControls').hidden=isSolved()||!hints.length||p.type==='number-memory';$('hintArea').replaceChildren();for(let i=0;i<n;i++)$('hintArea').append(node('p',`Hint ${i+1}: ${hints[i]}`));$('hint').disabled=n>=hints.length;$('hint').textContent=n>=hints.length?'All hints shown':'Give me a hint';}

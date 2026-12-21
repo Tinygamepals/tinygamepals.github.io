@@ -1,0 +1,78 @@
+(function(root){
+'use strict';
+function create({container,profiles,onBack,onCompleted}){
+ const C=root.AdventureCreator,bound=profiles.effectiveKey();
+ const {node,button}=root.PuzzleDOM;
+ let revision=0;
+ const authorized=()=>profiles.isCurrent()&&profiles.effectiveKey()===bound&&C.isRegisteredIdentity(bound)&&profiles.imaginaryUnlocked(false);
+ function close(){revision++;container.replaceChildren();}
+ function panel(heading){const section=node('section',undefined,'creator-panel'),h=node('h1',heading,'creator-title');h.id='followUpTitle';h.tabIndex=-1;section.append(h);container.replaceChildren(section);container.setAttribute('aria-labelledby',h.id);h.focus({preventScroll:true});return section;}
+ async function open(ref){
+  close();
+  if(!authorized()||!C.isValidRef(ref))return onBack();
+  const ticket=revision,active=()=>ticket===revision&&authorized()&&!container.hidden;
+  let idea,client;
+  const loading=panel('🪄 Bring Your Story to Life');
+  loading.append(node('p','Loading your story choices…'),button('Back to adventures',onBack,'secondary'));
+  try{client=await profiles.cloudClient();idea=await client.getFollowUp(ref);}
+  catch(_){if(active()){loading.replaceChildren(node('h1','Story choices unavailable','creator-title'),node('p','Check your connection and try again.'),button('Try again',()=>open(ref),'primary'),button('Back to adventures',onBack,'secondary'));}return;}
+  if(!active())return;
+  if(!idea)return onBack();
+  const form=idea.followUpForm,key='legendary-adventurers-follow-up:'+bound+':'+ref;
+  const empty=()=>({selections:form.questions.map(()=>[]),extras:''});
+  let answers=empty(),busy=false;
+  try{const stored=profiles.storage.getItem(key);if(stored)answers=C.validateFollowUpAnswers(form,JSON.parse(stored));}catch(_){}
+  function persist(){try{profiles.storage.setItem(key,JSON.stringify(answers));}catch(_){}}
+  const section=panel('🪄 Bring Your Adventure to Life!');
+  section.append(node('h2',idea.title,'creator-follow-up-title'));
+  if(form.intro)section.append(node('p',form.intro,'creator-subtitle'));
+  const controls=[];
+  const back=button('Back to adventures',onBack,'secondary');
+  section.prepend(back);
+  const fields=node('div',undefined,'creator-form');
+  for(const [i,q] of form.questions.entries()){
+   const group=node('div',undefined,'creator-fieldset'),heading=node('div',(i+1)+'. '+q.question,'creator-field-label');
+   heading.id='followUpQuestion-'+q.key;group.setAttribute('role','group');group.setAttribute('aria-labelledby',heading.id);
+   const grid=node('div',undefined,i===0?'creator-puzzle-grid creator-story-grid':'creator-puzzle-grid');
+   const count=node('p',undefined,'creator-selection-count');count.setAttribute('aria-live','polite');
+   const tiles=q.options.map(o=>{
+    const tile=button('',()=>{
+     if(busy||!active())return;
+     const next=C.togglePreference(q,answers.selections[i],o.id);
+     answers.selections[i]=Array.isArray(next)?next:next?[next]:[];
+     refresh();persist();
+    },'creator-puzzle-tile');
+    tile.dataset.followUpChoice=o.id;
+    if(o.icon)tile.append(node('span',o.icon,'creator-puzzle-icon'));
+    tile.append(node('span',o.label,'creator-puzzle-label'));
+    if(o.description)tile.append(node('span',o.description,'creator-story-description'));
+    grid.append(tile);controls.push(tile);return tile;
+   });
+   function refresh(){const chosen=answers.selections[i];tiles.forEach((t,j)=>{t.setAttribute('aria-pressed',String(chosen.includes(q.options[j].id)));});count.textContent=chosen.length+' of 3 selected';}
+   refresh();group.append(heading,node('p',q.max===3?'Pick up to 3 favorites!':'Choose one (optional).','creator-field-hint'),grid);if(q.max===3)group.append(count);fields.append(group);
+  }
+  const extra=node('div',undefined,'creator-field'),label=node('label',(form.questions.length+1)+'. Do you have any other amazing ideas?','creator-field-label'),input=node('textarea');
+  label.htmlFor=input.id='followUpExtras';input.rows=3;input.maxLength=C.MAX_EXTRAS;input.placeholder='What if…';input.value=answers.extras;
+  input.addEventListener('input',()=>{answers.extras=input.value;persist();});
+  extra.append(label,node('p',form.extrasPrompt,'creator-field-hint'),input);fields.append(extra);controls.push(input);
+  fields.append(node('p',"Keep your story imaginary. Don't include your name, address, school or other personal details. Your profile name is included with your answers.",'creator-privacy-note'));
+  const status=node('p','','creator-status');status.setAttribute('role','status');
+  const send=button('Submit My Ideas',async()=>{
+   if(busy||!active())return;
+   busy=true;for(const control of [...controls,send,back])control.disabled=true;
+   status.className='creator-status';status.textContent='Sending your ideas…';
+   try{
+    await client.submitFollowUp(idea,C.validateFollowUpAnswers(form,answers));
+    if(!active())return;
+    try{profiles.storage.removeItem(key);}catch(_){}
+    onCompleted(ref);
+    const done=panel('✨ Let the Magic Begin!');done.classList.add('creator-state-panel');
+    done.append(node('h2',idea.title,'creator-follow-up-title'),node('p','We have everything we need to bring your adventure to life!'),node('p','Check back often — your adventure will be here within a week!'),button('Back to adventures',onBack,'primary'));
+   }catch(_){if(active()){status.className='creator-status is-error';status.textContent="We couldn't confirm your answers were sent. Try again when you're connected.";busy=false;for(const control of [...controls,send,back])control.disabled=false;}}
+  },'primary');
+  send.id='followUpSubmit';fields.append(status,send,node('p','Your legendary adventure awaits!','creator-footer'));section.append(fields);
+ }
+ return {open,close};
+}
+root.AdventureFollowUpUI={create};
+})(window);

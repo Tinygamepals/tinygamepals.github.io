@@ -142,3 +142,22 @@ test('assets match requirements and build excludes reference mailbox artwork',()
   assert.equal(fs.existsSync(path.join(tmpOut,'reference/mailbox-full.svg')),false);
  }finally{fs.rmSync(tmpOut,{recursive:true,force:true});}
 });
+
+test('personalized follow-up validates bounded choices and sends readable answers once',async()=>{
+ const form=C.prepareFollowUp({questions:[
+  {key:'story',question:'Which story?',max:1,options:['a','b','c','d'].map(id=>({id,label:id,description:'Story '+id}))},
+  {key:'friends',question:'Which friends?',max:3,options:['cat','dog','ghost','surprise'].map(id=>({id,label:id}))}
+ ]});
+ const idea={title:'Cloud Castle',submissionRef:'idea-00112233445566778899aabb',followUpForm:form};
+ assert.equal(C.followUpIdea({...idea,status:'submitted'}),null);
+ assert.ok(C.followUpIdea({...idea,status:'selected'}));
+ const answers={selections:[['a'],['cat','ghost']],extras:'More magic'};
+ assert.deepEqual(C.validateFollowUpAnswers(form,answers),answers);
+ assert.throws(()=>C.validateFollowUpAnswers(form,{...answers,selections:[['a','b'],[]]}));
+ assert.throws(()=>C.validateFollowUpAnswers(form,{...answers,selections:[[],['cat','surprise']]}));
+ const calls=[],opts={username:'Demo',fetch:async(_,req)=>calls.push(JSON.parse(req.body))};
+ await C.saveFollowUpAndNotify(idea,answers,async()=>true,opts);
+ await C.saveFollowUpAndNotify(idea,answers,async()=>false,opts);
+ assert.equal(calls.length,1);assert.equal(calls[0].username,'Demo');
+ assert.match(calls[0].story_choices,/Story a/);assert.equal(calls[0].submission_reference,idea.submissionRef);
+});

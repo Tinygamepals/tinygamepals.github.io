@@ -14,6 +14,20 @@ service cloud.firestore {
         values.hasOnly(allowed) && values.toSet().size() == values.size() &&
         (!values.hasAny(['surprise']) || values.size() == 1);
     }
+    function answerAt(form, selections, i) {
+      return i >= form.questions.size() ||
+        (choices(selections[i], form.questions[i].allowedIds) &&
+         selections[i].size() <= form.questions[i].max);
+    }
+    function validFollowUp(form, answers) {
+      return answers is map && answers.keys().hasOnly(['selections', 'extras']) &&
+        answers.extras is string && answers.extras.size() <= 4000 &&
+        form.questions.size() >= 1 && form.questions.size() <= 6 &&
+        answers.selections is list && answers.selections.size() == form.questions.size() &&
+        answerAt(form, answers.selections, 0) && answerAt(form, answers.selections, 1) &&
+        answerAt(form, answers.selections, 2) && answerAt(form, answers.selections, 3) &&
+        answerAt(form, answers.selections, 4) && answerAt(form, answers.selections, 5);
+    }
     match /admins/{uid} {
       allow get: if owner(uid);
       allow list, write: if false;
@@ -37,6 +51,13 @@ service cloud.firestore {
       }
       match /submissions/{ref} {
         allow get: if owner(uid);
+        // The chooser queries only selected invitations; players cannot review other ideas or select their own.
+        allow list: if owner(uid) && resource.data.status == 'selected';
+        allow update: if owner(uid) && unlocked(uid) && resource.data.status == 'selected' &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'followUpAnswers', 'followUpCompletedAt']) &&
+          request.resource.data.status == 'in_creation' &&
+          request.resource.data.followUpCompletedAt == request.time &&
+          validFollowUp(resource.data.followUpForm, request.resource.data.followUpAnswers);
         allow create: if owner(uid) && unlocked(uid) &&
           request.resource.data.keys().hasOnly(['title', 'story', 'puzzles', 'atmosphere', 'characters', 'magic', 'surprises', 'length', 'difficulty', 'extras', 'submissionRef', 'createdAt']) &&
           request.resource.data.title is string &&

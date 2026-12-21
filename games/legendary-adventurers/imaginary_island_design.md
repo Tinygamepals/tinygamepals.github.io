@@ -46,7 +46,7 @@ The final adventure in the School of Forbidden Magic also counts toward the eigh
 
 **M1:** The island is always visible. Before unlocking, its description previews the creator: “Design your own adventure, choose your favorite puzzles, and bring your imagination to life!” All unlocked registered profiles see the existing creator card. Admin and regular players have the same experience. M2 adds personalized invitations and adventures.
 
-## Inside Imaginary Island (future personal-adventure milestone)
+## Inside Imaginary Island (M2)
 
 > **🏝️ Imaginary Island**
 >
@@ -76,7 +76,7 @@ The final adventure in the School of Forbidden Magic also counts toward the eigh
 >
 > **Create Your Adventure**
 
-The adventure cards should reuse the existing game card styles. No new adventure card design is necessary. Only the player's own published personal adventures appear in their island. Published personal cards are a future milestone, not M0.
+The adventure cards should reuse the existing game card styles. No new adventure card design is necessary. Only the player's own published personal adventures appear in their island. Published personal cards use the same star and checkpoint system as the public adventures.
 
 # 2. Form 1 — Initial submission (M1)
 
@@ -91,7 +91,7 @@ The existing adventure name and story fields remain required. All preference que
 
 Surprise me is exclusive in every group. Selecting a fourth option retains the first three. All collected preferences persist in the draft, submission and notification email. Notification also includes the authenticated profile name (username), not the PIN or UID.
 
-# 3. Form 1 submission confirmation (M1)
+# 3. Form 1 submission confirmation (M2 success screen)
 
 Before: “Ready to send your adventure?” and “Make sure a grown-up has checked your idea.”
 
@@ -99,13 +99,27 @@ After: “Ready to send your adventure?” with Keep editing / Send idea.
 
 After confirmed submission:
 
-> ## Your idea is on its way!
+> ## Adventure Idea Submitted!
 >
-> Thank you for sharing your imagination with us!
+> Every legendary adventure begins with an idea!
 >
-> If we need a little more inspiration, we may ask you a few more questions to make your adventure uniquely yours!
+> **✨ Your Adventure Journey**
 >
-> Check back often to see if your idea has been selected, and keep sharing new ideas!
+> **✓ Step 1 — Imagine Your Adventure**
+>
+> You've shared your amazing idea! We carefully review adventure ideas and select some to bring to life.
+>
+> **🪄 Step 2 — Bring Your Story to Life**
+>
+> If your idea is selected, we'll invite you to answer a few more questions to make your adventure uniquely yours!
+>
+> **🏰 Step 3 — A Legendary Adventure Is Born**
+>
+> Complete Step 2, and your adventure will be ready to play within a week!
+>
+> Check back to see if your idea is selected, and keep sharing new ideas!
+>
+> Your imagination. Your adventure.
 
 Not every submission is selected. The one-week delivery commitment begins only after a selected player completes Form 2 (M2).
 
@@ -262,7 +276,7 @@ Want to mix two stories together? Have your own character, secret or funny endin
 | Ending | Different emotional experiences without revealing the actual ending |
 | Other ideas | Unrestricted creative input |
 
-The seven-question structure is a template, not a requirement to always include magic or humor. For example, a detective adventure could ask about mysterious objects instead of magical things.
+The seven-question structure is a template, not a requirement to always include magic or humor. Up to six choice questions (the first has four story directions, with an optional Surprise me) and one optional free-text question are supported. For example, a detective adventure could ask about mysterious objects instead of magical things.
 
 Do not repeat questions about puzzle preferences, length or difficulty from Form 1.
 
@@ -309,10 +323,10 @@ The new adventure simply appears in the player's Imaginary Island adventure list
 | Content | Player | Admin |
 |---|---|---|
 | Own published adventures | Visible | Visible |
-| Other players' personal adventures | Hidden | Visible for management |
-| Own selected idea invitations | Visible | Visible for management |
-| Other players' invitations | Hidden | Visible for management |
-| Design Your Own Adventure | Future milestone after unlocking | Available after unlocking |
+| Other players' personal adventures | Hidden | Hidden |
+| Own selected idea invitations | Visible | Visible |
+| Other players' invitations | Hidden | Hidden |
+| Design Your Own Adventure | Available after unlocking | Available after unlocking |
 
 Personal adventures should be associated with the player's persistent identity, not just their display name or current device.
 
@@ -346,7 +360,7 @@ Internal review statuses do not need to be displayed to children.
 | Rule | Specification |
 |---|---|
 | Form 1 questions | 10 |
-| Form 2 questions | 7, personalized |
+| Form 2 questions | Up to 7, personalized |
 | Maximum interactions | 2 |
 | Multiple-choice limit | 3 favorites per question |
 | Selection counter | Visible, e.g. 2 of 3 selected |
@@ -359,7 +373,7 @@ Internal review statuses do not need to be displayed to children.
 | Delivery commitment | Within 7 days of Form 2 submission |
 | Guaranteed creation | Only selected ideas with completed Form 2 |
 
-Allow zero to three selections. Disable unselected options once three are selected, and always allow selected options to be deselected. Where offered, Surprise me! is exclusive.
+Allow zero to three selections. A fourth ordinary selection leaves the first three unchanged; selected options can always be deselected. Where offered, Surprise me! is exclusive.
 
 ## Managing submission volume
 
@@ -383,3 +397,53 @@ We can adjust the limit later based on actual submission volume and creation cap
 6. **Play your own adventure** — Your adventure appears in Imaginary Island within a week.
 
 The most important design principle is that **children feel like adventure creators, not questionnaire respondents**. Being selected should feel exciting, the follow-up should feel creative, and seeing their finished adventure should feel rewarding.
+
+# 13. Owner workflow
+
+Use an authenticated Cloud Shell in the repository checkout; the browser never receives administrative credentials. The first-form email contains the authenticated profile name and opaque `submission_reference`. Firebase is the source of truth, including when email delivery fails.
+
+1. Install the Admin SDK in the checkout if needed: `npm install --no-save --no-package-lock firebase-admin`. Use application default credentials with administrative access to `tiny-game-pals`.
+2. Review the submitted idea: `node scripts/select_adventure_idea.cjs read idea-<24hex>`. Give ChatGPT the story and preferences, not account credentials. Ask it to draft the personalized form in the JSON structure below. Save it outside the repository.
+3. When ready to commit to the one-week delivery after Form 2, run `node scripts/select_adventure_idea.cjs select /tmp/follow-up.json`. This finds exactly one original reference and updates it in a transaction. Only a submitted idea may be selected.
+4. The owner sees the invitation when returning to the list. Completed choices are saved to Firebase and notified via the same Formspree endpoint, with username/reference and readable answers; check the database with the same `read` command if an email does not arrive.
+5. After Form 2, build the adventure using usual game content modules and register it in `adventure-content.js` and `index.html`. Set the adventure's `ownerUid` to the exact UID printed by the read command. Use a new stable numeric ID, never a retired ID. Keep real profile names, personal information, private questionnaire content and credentials out of the public repository. The owner UID and published story are publicly inspectable in static assets; this feature filters normal gameplay rather than providing confidential content storage.
+6. Once the personal adventure is deployed, run `node scripts/select_adventure_idea.cjs published idea-<24hex> <adventure-id>` from the updated checkout to mark its lifecycle as published. The adventure is visible based on its definition, not on the bookkeeping status.
+
+Example input (synthetic reference, replace it with the email reference; add relevant questions as needed):
+
+```json
+{
+  "submissionRef": "idea-00112233445566778899aabb",
+  "followUpForm": {
+    "intro": "A magical castle has appeared in the clouds. What happens next?",
+    "questions": [
+      {
+        "key": "story",
+        "question": "Which story would you love to play?",
+        "max": 1,
+        "options": [
+          {"id": "a", "icon": "🌈", "label": "The Rainbow Door", "description": "A rainbow opens a mysterious doorway."},
+          {"id": "b", "icon": "🐉", "label": "The Lost Dragon", "description": "A tiny dragon searches for its home."},
+          {"id": "c", "icon": "👻", "label": "The Ghost Library", "description": "Friendly ghosts need help finding a lost book."},
+          {"id": "d", "icon": "🪄", "label": "The Floating Castle", "description": "An unusual spell sends the castle drifting away."},
+          {"id": "surprise", "icon": "🎁", "label": "Surprise me!"}
+        ]
+      },
+      {
+        "key": "characters",
+        "question": "Who would you love to meet?",
+        "max": 3,
+        "options": [
+          {"id": "cat", "icon": "🐱", "label": "A talking cat"},
+          {"id": "ghost", "icon": "👻", "label": "A friendly ghost"},
+          {"id": "dragon", "icon": "🐉", "label": "A tiny dragon"},
+          {"id": "surprise", "icon": "🎁", "label": "Surprise me!"}
+        ]
+      }
+    ],
+    "extrasPrompt": "Have your own character, secret or funny ending? Tell us!"
+  }
+}
+```
+
+Deploy the adjacent `firestore.rules` to the existing Firebase project before merging the M2 client. The rules allow only a signed-in owner to query selected invitations and complete their own selected form with bounded valid answers; the Admin SDK performs selection and publication. Existing Form 1 records without a status are treated as submitted, so no migration is needed.

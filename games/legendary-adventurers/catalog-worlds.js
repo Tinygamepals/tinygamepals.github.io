@@ -68,9 +68,11 @@ const illustrations={
   "moonshadow": "<circle cx=\"107\" cy=\"21\" r=\"18\" fill=\"#f8e7ac\"/><circle cx=\"115\" cy=\"15\" r=\"17\" fill=\"#ece5f7\"/><path d=\"M7 79Q70 59 133 79L120 88H20Z\" fill=\"#a7a2c7\"/><g stroke=\"#705d91\" stroke-width=\"2\" stroke-linejoin=\"round\"><path d=\"M29 75V40H44V75M85 75V40H101V75M44 75V27H85V75Z\" fill=\"#b4a0ce\"/><path d=\"M24 41L36 22L49 41ZM80 41L93 22L106 41ZM40 28L64 7L89 28Z\" fill=\"#8067aa\"/><path d=\"M57 75V58Q64 47 71 58V75Z\" fill=\"#685581\"/><rect x=\"58\" y=\"33\" width=\"12\" height=\"13\" rx=\"6\" fill=\"#ffe8a5\"/><path d=\"M64 33V46M58 39H70\" stroke-width=\"1.5\"/></g><path d=\"M14 50Q14 39 25 39Q36 39 36 50V61L31 57L25 61L20 57L14 61Z\" fill=\"#fff\" stroke=\"#b4a0ce\" stroke-width=\"1.5\"/><circle cx=\"22\" cy=\"49\" r=\"1.8\" fill=\"#705d91\"/><circle cx=\"29\" cy=\"49\" r=\"1.8\" fill=\"#705d91\"/><path d=\"M116 51V59M112 55H120M13 13V23M8 18H18\" stroke=\"#a68cc7\" stroke-width=\"2\" stroke-linecap=\"round\"/>"
 };
 function group(campaigns){
+ const personal=campaigns.filter(c=>c.ownerUid!==undefined);campaigns=campaigns.filter(c=>c.ownerUid===undefined);
  const seen=new Set(),result=definitions.map(w=>{const adventures=w.ids.map(id=>campaigns.find(c=>c.id===id)).filter(Boolean);for(const c of adventures){if(seen.has(c.id))throw Error('Duplicate adventure world: '+c.id);seen.add(c.id);}return {...w,adventures};});
  // A newly published adventure must remain playable even before a theme is assigned.
  const other=campaigns.filter(c=>!seen.has(c.id));if(other.length)result.push({id:'other',name:'More Adventures',description:'New discoveries',adventures:other});
+ if(personal.length)result.push({id:'imaginary',name:'Imaginary Island',description:'Where your imagination comes to life.',adventures:personal});
  return result.filter(w=>w.adventures.length);
 }
 // Walk the same order as the chooser, skipping completed adventures and wrapping once.
@@ -90,7 +92,7 @@ function section(world,node,completed){
 }
 // Only distinct fully completed adventures count; the finale is one of the eight.
 function imaginaryStatus(campaigns,isComplete){
- const completedIds=new Set(campaigns.filter(c=>isComplete(c.id)).map(c=>c.id)),completed=completedIds.size,final=campaigns.some(c=>c.finalAdventure&&completedIds.has(c.id));
+ const completedIds=new Set(campaigns.filter(c=>c.ownerUid===undefined&&isComplete(c.id)).map(c=>c.id)),completed=completedIds.size,final=campaigns.some(c=>c.finalAdventure&&completedIds.has(c.id));
  return {completed,final,eligible:completed>=8&&final};
 }
 function imaginarySection(status,node){

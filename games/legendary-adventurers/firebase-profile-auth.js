@@ -55,7 +55,30 @@ function create(config){
      return true;
     }),{notify:!config.emulator,username:client.currentUser.displayName});
    },
-   async findSubmission(ref){check();return (await f.getDocFromServer(submission(ref))).exists();}
+   async findSubmission(ref){check();return (await f.getDocFromServer(submission(ref))).exists();},
+   async listFollowUps(){
+    check();
+    const query=f.query(f.collection(db,'users',uid,'submissions'),f.where('status','==','selected'));
+    const result=await f.getDocsFromServer(query);check();
+    return result.docs.map(doc=>root.AdventureCreator.followUpIdea(doc.data())).filter(Boolean);
+   },
+   async getFollowUp(ref){
+    check();const snap=await f.getDocFromServer(submission(ref));check();
+    return root.AdventureCreator.followUpIdea(snap.data());
+   },
+   async submitFollowUp(idea,answers){
+    check();const C=root.AdventureCreator,ref=submission(idea.submissionRef);
+    const cleaned=C.validateFollowUpAnswers(idea.followUpForm,answers);
+    await C.saveFollowUpAndNotify(idea,cleaned,()=>f.runTransaction(db,async tx=>{
+     const snap=await tx.get(ref);check();const prior=snap.data();
+     // A retry after an ambiguous response must never write or notify twice.
+     if(prior?.status==='in_creation'||prior?.status==='published')return false;
+     const current=C.followUpIdea(prior);
+     if(!current||JSON.stringify(current.followUpForm)!==JSON.stringify(idea.followUpForm))throw Error('Story choices changed. Reopen the invitation.');
+     tx.update(ref,{status:'in_creation',followUpAnswers:cleaned,followUpCompletedAt:f.serverTimestamp()});
+     return true;
+    }),{notify:!config.emulator,username:client.currentUser.displayName});
+   }
   };
  }
  return {

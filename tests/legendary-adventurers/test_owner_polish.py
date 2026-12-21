@@ -86,3 +86,17 @@ class OwnerPolishUI(unittest.TestCase):
         expect(first.locator('.inspection-check')).to_have_text('✓')
         mobile.refresh_puzzle(p);expect(second).to_have_attribute('aria-pressed','true')
         self.capture('inspection-phone')
+
+    def test_listening_is_inspection_evidence_on_first_submit(self):
+        p=self.page
+        # Simulate successful platform speech events, not a direct mutation of puzzle state.
+        p.add_init_script("""Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{
+            speaking:false,pending:false,paused:false,getVoices:()=>[],cancel(){},
+            addEventListener(){},removeEventListener(){},speak(u){u.onstart?.();u.onend?.();}
+        }});window.SpeechSynthesisUtterance=class {constructor(text){this.text=text;}};""")
+        self.open_scene(44,'spy-investigation')
+        p.locator('[data-listening-play="w1"]').tap()
+        p.locator('[data-listening-play="w2"]').tap()
+        p.locator('[data-evidence-choice="fox"]').tap()
+        p.get_by_role('button',name='Check answer',exact=True).tap()
+        expect(p.locator('#next')).to_be_visible()

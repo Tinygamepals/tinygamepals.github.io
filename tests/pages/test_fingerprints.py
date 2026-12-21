@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
-from build_pages import build, Fingerprints
+from build_pages import ANALYTICS_SNIPPET, ANALYTICS_URL, build, Fingerprints
 
 
 class FingerprintTests(unittest.TestCase):
@@ -49,12 +49,22 @@ class FingerprintTests(unittest.TestCase):
             (game / "child.css").write_text("body{}")
             (game / "source").mkdir()
             (game / "source" / "private.txt").write_text("not public")
-            (root / "index.html").write_text("<h1>Games</h1>")
+            (root / "index.html").write_text("<html><body><h1>Games</h1></body></html>")
+            (game / "play.html").write_text("<body>Play</body>")
+            (game / "existing.html").write_text("<body>" + ANALYTICS_SNIPPET + "</body>")
+            (game / "source" / "preview.html").write_text("<body>Private preview</body>")
             outputs = [Path(tmp) / f"out{i}" for i in range(3)]
             build(root, outputs[0])
             build(root, outputs[1])
             html = lambda n: (outputs[n] / "games/sample/index.html").read_text()
             self.assertEqual(html(0), html(1))
+            for path in ("index.html", "games/sample/index.html", "games/sample/play.html", "games/sample/existing.html"):
+                published = (outputs[0] / path).read_text()
+                self.assertEqual(published.count(ANALYTICS_URL), 1)
+                self.assertIn(ANALYTICS_SNIPPET, published)
+            self.assertIn(ANALYTICS_SNIPPET + "</body>", (outputs[0] / "index.html").read_text())
+            self.assertEqual((root / "index.html").read_text(), "<html><body><h1>Games</h1></body></html>")
+            self.assertEqual((game / "play.html").read_text(), "<body>Play</body>")
             self.assertFalse((outputs[0] / "games/sample/source").exists())
             self.assertEqual((game / "index.html").read_text(), '<script src="app.js?v=old"></script><link rel="stylesheet" href="style.css">')
             self.assertIn("coverVersion", json.loads((outputs[0] / "games.json").read_text())[0])

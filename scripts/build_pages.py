@@ -13,6 +13,15 @@ from update_game_index import generate
 ROOT = Path(__file__).resolve().parents[1]
 # Existing Vite output already owns its module graph and immutable filenames.
 VITE = Path("games/doodle-chicken/assets")
+# Public site identifier, not an API credential. Only full document loads are
+# measured; do not instrument in-game routes or player-specific activity.
+ANALYTICS_URL = "https://static.cloudflareinsights.com/beacon.min.js"
+ANALYTICS_SNIPPET = (
+    "\n<!-- Cloudflare Web Analytics -->\n"
+    f"<script type='module' src='{ANALYTICS_URL}' "
+    """data-cf-beacon='{"token": "f3b52a834c6b47d2afa15e1658454465", "spa": false}'></script>\n"""
+    "<!-- End Cloudflare Web Analytics -->\n"
+)
 STATIC_LINKS = {"stylesheet", "icon", "apple-touch-icon", "preload", "modulepreload", "manifest"}
 ATTR = re.compile(r"""(?P<key>[\w:-]+)(?P<eq>\s*=\s*)(?P<q>["'])(?P<value>.*?)(?P=q)""", re.S)
 CSS = re.compile(r"""(?P<comment>/\*[\s\S]*?\*/)|(?P<url>url\(\s*(?P<q>['"]?)(?P<value>[^'")\s]+)(?P=q)\s*\))|(?P<imp>@import\s+(?P<iq>['"])(?P<iv>[^'"]+)(?P=iq))""", re.I)
@@ -26,7 +35,7 @@ def digest(data):
 
 
 class HTMLAssets(HTMLParser):
-    """Rewrite only asset attributes of actual tags, preserving inline game code."""
+    """Fingerprint real asset tags and add one analytics beacon to staged pages."""
     def __init__(self, source, version):
         super().__init__(convert_charrefs=False)
         self.source = source
@@ -34,9 +43,13 @@ class HTMLAssets(HTMLParser):
         self.lines = [0]
         self.lines.extend(m.end() for m in re.finditer("\n", source))
         self.edits = []
+        self.body_end = None
+        self.has_analytics = False
 
     def handle_starttag(self, tag, attrs):
         values = dict(attrs)
+        if tag == "script" and (values.get("src") or "").split("?", 1)[0] == ANALYTICS_URL:
+            self.has_analytics = True
         keys = set()
         if tag in {"script", "img", "audio", "video", "source", "track", "input"}:
             keys.add("src")
@@ -58,11 +71,21 @@ class HTMLAssets(HTMLParser):
             start = self.lines[row - 1] + col
             self.edits.append((start, start + len(raw), new))
 
+    def handle_endtag(self, tag):
+        if tag == "body":
+            row, col = self.getpos()
+            self.body_end = self.lines[row - 1] + col
+
     def result(self):
         self.feed(self.source)
         self.close()
+        # The Pages build covers the homepage, all games and future pages
+        # without putting analytics into source HTML or local gameplay tests.
+        if not self.has_analytics:
+            offset = self.body_end if self.body_end is not None else len(self.source)
+            self.edits.append((offset, offset, ANALYTICS_SNIPPET))
         out = self.source
-        for start, end, new in reversed(self.edits):
+        for start, end, new in sorted(self.edits, reverse=True):
             out = out[:start] + new + out[end:]
         return out
 

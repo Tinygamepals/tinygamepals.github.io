@@ -4,7 +4,7 @@
  * Update these specifications, implementation and tests together.
  *
  * Inspection and investigation
- * Inspection references contain only known suspect/record data. Short interactive clue sets reveal evidence on inspection; speech never exposes unseen evidence. Every inspection puzzle requires at least one valid object inspection, regardless of display mode or authored required-evidence IDs. Any object counts; use neutral premature-submission feedback.
+ * Inspection references contain only known suspect/record data. Short interactive clue sets reveal evidence on inspection; speech never exposes unseen evidence. Every inspection puzzle requires at least one valid clue inspection, regardless of display mode or authored required-evidence IDs. Any object counts; for audio-assisted investigations, actual playback of any authored listening clue also counts. This is temporary chapter state; use neutral premature-submission feedback.
  * **All inspection modes** (single, grouped, accumulating, inline, one-field, multi-field, choice, visual cards, compact choice cards, code/number) follow one hierarchy: `.inspection-investigation` (or `.inspection-inline-evidence` for inline clues) → `<hr class="inspection-divider">` (`12px` above, `12px` below) → `.answer-form.inspection-answers` with concise combined instructions and regular body weight (`400`) questions and choice labels (`8px` above choices or associated `<label for>` input). Short conditions use plain wrapping lines; never duplicate the question above clues or rely on heuristic suppression.
  * **Short inline evidence rule:** When an inspection puzzle has 1–4 short plain-text objects and no explicit exploration/discovery gameplay reason (`discoveryReason`), use `displayMode: 'inline'` to render `.inspection-inline-clue` paragraphs (`icon` + `<strong>Name:</strong> description`) directly with natural inline word wrapping (no click-to-inspect buttons or empty central panel). Keep 5+ objects, structured records/tables/marks, and grouped/discovery scenes interactive (`displayMode: 'single'` or accumulated notebook).
  * Table-only clues are valid in interactive evidence panels: the heading and table convey the record without redundant prose.
@@ -25,11 +25,13 @@ function validateDefinition(p){
 }
 function initial(){return{version:1,inspected:[],answers:{},history:[]};}
 function validAnswers(p,a){return !!a&&typeof a==='object'&&!Array.isArray(a)&&Object.entries(a).every(([id,value])=>{const f=p.fields.find(f=>f.id===id);return f&&typeof value==='string'&&value.length<=64&&(f.kind!=='choice'||f.options.some(o=>o.id===value));});}
-function validState(p,s){return !!s&&s.version===1&&Array.isArray(s.inspected)&&new Set(s.inspected).size===s.inspected.length&&s.inspected.every(id=>p.objects.some(o=>o.id===id))&&(s.selected===undefined||s.selected===null||s.inspected.includes(s.selected))&&validAnswers(p,s.answers)&&Array.isArray(s.history)&&s.history.length<=50&&s.history.every(a=>validAnswers(p,a));}
+function validState(p,s){return !!s&&s.version===1&&Array.isArray(s.inspected)&&new Set(s.inspected).size===s.inspected.length&&s.inspected.every(id=>p.objects.some(o=>o.id===id))&&(s.selected===undefined||s.selected===null||s.inspected.includes(s.selected))&&(s.heard===undefined||(Boolean(p.listening)&&typeof s.heard==='boolean'))&&validAnswers(p,s.answers)&&Array.isArray(s.history)&&s.history.length<=50&&s.history.every(a=>validAnswers(p,a));}
 function inspect(p,s,id){if(!p.objects.some(o=>o.id===id))return structuredClone(s);const next=structuredClone(s);if(!next.inspected.includes(id))next.inspected.push(id);next.selected=id;return next;}
 function answer(p,s,id,value){const next=structuredClone(s),a={...s.answers,[id]:value};if(!validAnswers(p,a))return next;next.history=[...s.history,structuredClone(s.answers)].slice(-50);next.answers=a;return next;}
 function undo(s){const next=structuredClone(s);if(next.history.length)next.answers=next.history.pop();return next;}
-function hasInspection(p,value){return Array.isArray(value?.inspected)&&value.inspected.some(id=>p.objects.some(o=>o.id===id));}
+function hear(p,s){const next=structuredClone(s);if(p.listening)next.heard=true;return next;}
+// Listening is evidence, not a requirement to tap a separate written suspect.
+function hasInspection(p,value){return Boolean(p.listening&&value?.heard===true)||Array.isArray(value?.inspected)&&value.inspected.some(id=>p.objects.some(o=>o.id===id));}
 function validate(p,value){const a=value?.answers||value;if(!hasInspection(p,value))return false;return validAnswers(p,a)&&p.fields.every(f=>f.kind==='number'?/^\d+$/.test(a[f.id]||'')&&Number(a[f.id])===Number(p.answer[f.id]):a[f.id]===p.answer[f.id]);}
-const api={validateDefinition,initial,validState,inspect,answer,undo,hasInspection,validate};if(typeof module!=='undefined')module.exports=api;else root.InspectionActivities=api;
+const api={validateDefinition,initial,validState,inspect,hear,answer,undo,hasInspection,validate};if(typeof module!=='undefined')module.exports=api;else root.InspectionActivities=api;
 })(typeof window!=='undefined'?window:globalThis);

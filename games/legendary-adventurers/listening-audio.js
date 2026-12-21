@@ -203,8 +203,10 @@ function render(listening,box,api){
   item.dataset.listeningClip=clip.id;
   const row=el('div',undefined,'listening-row');
   const playBtn=btn('',()=>{
-   if(clip.kind==='tones')playTones(clip.tones,{scope,clipId:clip.id});
-   else speakClip(clip.text,{scope,clipId:clip.id});
+   // Credit a clue only when playback has actually begun (or completed), never on a failed Listen tap.
+   const heard=api?.onClueHeard;
+   if(clip.kind==='tones')playTones(clip.tones,{scope,clipId:clip.id,onStep:heard?i=>{if(i===0)heard();}:undefined,onEnd:heard});
+   else speakClip(clip.text,{scope,clipId:clip.id,onStart:heard,onEnd:heard});
   },'secondary listening-play');
   const icon=el('span','🔊','listening-icon');icon.setAttribute('aria-hidden','true');
   playBtn.append(icon,el('span','Listen'));

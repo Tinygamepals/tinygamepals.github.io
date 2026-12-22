@@ -65,6 +65,24 @@ class CatalogPolishUI(unittest.TestCase):
                 expect(p.locator('#playScreen')).to_be_visible()
                 self.assertEqual(p.evaluate('location.hash'),'#adventure-'+str(order[target]))
 
+    def test_wand_selection_and_personalized_success(self):
+        self.open_scene(8,'wand')
+        p=self.page
+        thunder=p.locator('[data-wand="Thunder"]')
+        phoenix=p.locator('[data-wand="Phoenix"]')
+        background=thunder.evaluate('n=>getComputedStyle(n).backgroundColor')
+        phoenix.tap();expect(phoenix.locator('.wand-selected-mark')).to_be_visible()
+        thunder.tap();expect(phoenix.locator('.wand-selected-mark')).to_have_count(0)
+        expect(thunder).to_have_attribute('aria-pressed','true')
+        expect(thunder).to_have_css('background-color',background)
+        expect(thunder.locator('.wand-selected-mark')).to_be_visible()
+        p.get_by_role('button',name='Choose Thunder Wand',exact=True).tap()
+        feedback=p.locator('#feedback')
+        expect(feedback.locator('strong')).to_have_text('⚡ Your fearless spirit has awakened!')
+        expect(feedback).to_contain_text('Your wand crackles with mighty lightning.')
+        expect(feedback).to_contain_text('Your friends pick up the remaining wands. Professor Pickles grins.')
+        expect(thunder.locator('.wand-selected-mark')).to_be_visible()
+
     def test_final_adventure_keepsake_uses_saved_wand_only_after_completion(self):
         p=self.page;p.set_viewport_size({'width':390,'height':844});p.goto(self.base+'#map')
         card=p.locator('.world-card-final');expect(card).to_have_count(1)

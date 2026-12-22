@@ -232,7 +232,8 @@ dialog p {
   white-space: nowrap;
   color: inherit;
 }
-.adventure-screen .adventure-challenge button:is([aria-pressed=true],.is-playing,[data-playing=true]):not(.primary,.bonus-cell,.fit-cell,.tile,.path-cell,.scale-box) {
+/* Wand cards keep their own color palette and selected overlay (see wands.css). */
+.adventure-screen .adventure-challenge button:is([aria-pressed=true],.is-playing,[data-playing=true]):not(.primary,.bonus-cell,.fit-cell,.tile,.path-cell,.scale-box,.wand-card) {
   background: var(--adventure-selected);
   border-color: var(--green);
   color: var(--adventure-selected-ink);

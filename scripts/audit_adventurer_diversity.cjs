@@ -18,7 +18,7 @@ function orderGraph(p){
 function rawFingerprint(orig){
  const p=resolveRuntime(orig),family=p.mechanic==='reflection'?'mirror-reflection':p.type==='reflection'?'creative-choice':p.mechanic||p.type;
  if(p.mechanic)return{family,room:p.id,data:p.data};
- return{family,raw:pick(p,['width','height','movement','objective','start','end','walls','currents','orderedPath','ports','blocked','networks','capacities','initial','operations','goal','grid','budget','operands','target','solution','answer','answers','options','items','recallMode','clues','matchMode','lever','toggleOptions','answerSet','startColors','rules','allowRepeat','starGrid','switches','trains','letter','pose','factClues','factClueLabels','spaces','pieces','constraint','fixedPlacements','illustration','portals','visualGroups','visualCards','scoopRecipe','illustratedBooks','mirrorRow','question','tasks','audioClues','codeOrder','clueTable','direction','heights','signals','afterBeat','rowCounts','columnCounts','bellCount','availableDirections','objects','kind','people','statements','fields','groups','displayMode','twoStepMath','dynamicMath','exchange','review','gears','driverIndex','targetIndex','driverTurns','driverDirection','targetTurns','targetDirection','questionMode','legs','minTransfer','deadlineInclusive','slotsBySide','pictureKey','numberKey','cards','targetRows','prompt','boxes','heavy','maxWeighings','pipes','releaseRange'])};
+ return{family,raw:pick(p,['width','height','movement','objective','start','end','walls','currents','orderedPath','ports','blocked','networks','capacities','initial','operations','goal','grid','budget','operands','target','solution','answer','answers','options','items','recallMode','clues','matchMode','lever','toggleOptions','answerSet','startColors','rules','allowRepeat','starGrid','switches','trains','letter','pose','factClues','factClueLabels','spaces','pieces','constraint','fixedPlacements','illustration','portals','visualGroups','visualCards','scoopRecipe','illustratedBooks','mirrorRow','question','tasks','audioClues','codeOrder','clueTable','direction','heights','signals','afterBeat','rowCounts','columnCounts','bellCount','availableDirections','objects','kind','people','statements','fields','groups','displayMode','twoStepMath','dynamicMath','exchange','review','gears','driverIndex','targetIndex','driverTurns','driverDirection','targetTurns','targetDirection','questionMode','legs','minTransfer','deadlineInclusive','slotsBySide','pictureKey','numberKey','cards','shoes','shoeRule','arrowRows','targetRows','prompt','boxes','heavy','maxWeighings','pipes','releaseRange'])};
 }
 function describe(orig){
  const p=resolveRuntime(orig),family=p.mechanic==='reflection'?'mirror-reflection':p.type==='reflection'?'creative-choice':p.mechanic||p.type;let variation;
@@ -32,6 +32,7 @@ function describe(orig){
  else if(family==='choice'){
   if(p.lever)variation={deduction:'lever-balance',lever:p.lever,options:p.options};
   else if(p.starGrid)variation={deduction:'star-rotation',grid:p.starGrid.stars,options:p.options.length};
+  else if(p.arrowRows)variation={deduction:'arrow-row-pattern',rows:p.arrowRows,options:p.options.length};
   else if(p.mirrorRow)variation={deduction:'mirror-reflection',row:p.mirrorRow,options:p.options.length};
   else if(p.illustration==='portals')variation={deduction:'portals',portals:p.portals};
   else if(p.illustration==='chests')variation={deduction:'chests',choiceCards:p.choiceCards,factClues:p.factClues};
@@ -76,6 +77,8 @@ function describe(orig){
  else if(family==='grid-select')variation={w:p.width,h:p.height,codeInput:!!p.codeInput,answer:p.answer,steps:p.steps?.length||p.trail?.length||p.prompt.replace(/\d+/g,'#')};
  else if(family==='gear-train')variation={questionMode:p.questionMode||'forward',gears:p.gears.map(g=>g.teeth),driverIndex:p.driverIndex,targetIndex:p.targetIndex,driverTurns:p.driverTurns??null,driverDirection:p.driverDirection??null,targetTurns:p.targetTurns??null,targetDirection:p.targetDirection??null};
  else if(family==='escape-cipher')variation={cards:p.cards.map(c=>[c.position,c.id]),pictureKey:p.pictureKey.map(k=>[k.id,k.glyph]),numberKey:p.numberKey.map(k=>[k.glyph,k.digit])};
+ // Reading numbered directions into a code and finding the exception to a hidden rule have different reasoning objectives.
+ else if(family==='escape-shoes')variation={mode:p.shoeRule?'odd-one-out:'+p.shoeRule:'ordered-directions'};
  else if(family==='escape-balance')variation={boxes:p.boxes,maxWeighings:p.maxWeighings||3};
  else if(family==='word-detective')variation={length:String(p.answer).length,clues:digitPattern(p.clues)};
  else variation=pick(p,['audit','width','height','movement','ports','grid','items','operands','target','max','options','answer','answers','tasks']);

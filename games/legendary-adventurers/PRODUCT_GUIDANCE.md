@@ -55,7 +55,7 @@ Evaluate each changed adventure for enjoyment, story logic, puzzle relevance, in
 Preserve compact story paragraphs, natural clue wrapping, shared controls and consistent visual scale per [UI_DESIGN_SPEC.md](UI_DESIGN_SPEC.md). Avoid redundant text, unnecessary buttons and decorative panels. Fix usability at the shared component level, keeping unaffected puzzles intact.
 
 ## Change management
-UI-only fixes preserve stars, versions, rules and story. Substantial approved adventure redesigns increment only those adventure versions and reset their incompatible progress; no bespoke credit-transfer logic. Catalog compatibility revision follows [ARCHITECTURE.md](ARCHITECTURE.md) and [family sync rules](../../docs/family-progress-sync.md). Keep current release guidance in the authoritative documents, not historical phase notes.
+UI-only fixes preserve stars, versions, rules and story. Substantial approved adventure redesigns increment only those adventure versions and reset their incompatible progress; no bespoke credit-transfer logic. Per-adventure compatibility follows [ARCHITECTURE.md](ARCHITECTURE.md) and [Firebase merge rules](firebase_migration_design.md). Keep current release guidance in the authoritative documents, not historical phase notes.
 
 ## Adventure Creator
 

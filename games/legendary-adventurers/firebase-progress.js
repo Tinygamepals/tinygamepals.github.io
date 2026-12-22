@@ -110,7 +110,7 @@ function create({profiles,catalog,store,getLocal,commitLocal,onStatus,onProjecti
   changed(next,data);
  }
  // Reset tombstones cover every current adventure on reset-all, even ones absent locally.
- async function change(next,_stamp,id){
+ async function change(next,id){
   const data=structuredClone(local()),stamp=now();
   for(const c of catalog.filter(c=>id==null||String(c.id)===String(id))){
    const prior=data.adventures[c.id],a=next.adventures[c.id];
@@ -120,7 +120,7 @@ function create({profiles,catalog,store,getLocal,commitLocal,onStatus,onProjecti
   changed(next,data);
  }
  function additions(next,id){const c=catalog.find(c=>String(c.id)===String(id));recordCompletion(c.scenes.at(-1).id,c.id,next);}
- return {enabled,status,start:()=>{if(enabled){try{apply(merge(local(),empty(),catalog),false);}catch(e){reportProgressError(e);return;}void syncNow();}},syncNow,stop:()=>{stopped=true;},storageChanged:()=>{},assertLocalContext:()=>{},snapshot:()=>null,prepareChange:async()=>null,change,additions,recordCompletion,editContext:()=>null,reportProgressError,diagnostics:()=>JSON.stringify({timestamp:new Date(now()).toISOString(),code:failure,lastSuccessfulSync:lastSuccess},null,2)};
+ return {enabled,status,start:()=>{if(enabled){try{apply(merge(local(),empty(),catalog),false);}catch(e){reportProgressError(e);return;}void syncNow();}},syncNow,stop:()=>{stopped=true;},change,additions,recordCompletion,reportProgressError,diagnostics:()=>JSON.stringify({timestamp:new Date(now()).toISOString(),code:failure,lastSuccessfulSync:lastSuccess},null,2)};
 }
 const api={empty,validate,merge,checkpoint,fromLocal,project,create,same};
 if(typeof module!=='undefined')module.exports=api;else root.FirebaseProgress=api;

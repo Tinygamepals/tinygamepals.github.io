@@ -54,7 +54,7 @@ versions in HTML entry points when publishing runtime changes.
 - [Agent entry point and engineering workflow](AGENTS.md)
 - [Product guidance](PRODUCT_GUIDANCE.md)
 - [UI design contracts](UI_DESIGN_SPEC.md)
-- [Family sync contract](../../docs/family-progress-sync.md)
+- [Firebase profile and sync contract](firebase_migration_design.md)
 - [CI guidance](../../docs/adventurers-ci.md)
 - Historical adventure records are preserved in `reference/` (`ADVENTURES.md`,
   `PUZZLES.json`, `GAME_STATE.json`).

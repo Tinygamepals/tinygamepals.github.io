@@ -2,7 +2,7 @@
 'use strict';
 const META='legendary-adventurers-profiles-v1',IDS=['p1','p2','p3'],KEY='legendary-adventurers-progress-v2:profile:',RECOVERY='legendary-adventurers-profile-recovery-v1:',IMAGINARY='legendary-adventurers-imaginary-unlock-v1:',clean=x=>Array.from(String(x||'').trim()).slice(0,24).join('');
 const accounts=()=>typeof module!=='undefined'?require('./admin-accounts.js').accounts:root.AdminAccounts.accounts;
-function create(raw,registry=accounts(),authenticated=id=>{try{const c=root.CloudProgressConfig;if(!c?.enabled)return false;return !!root.CloudCredential.create(c,{storage:raw}).get('admin:'+id);}catch(_){return false;}}){
+function create(raw,registry=accounts(),authenticated=()=>false){
  let meta={version:1,active:'p1',profiles:[{id:'p1',name:'Player 1'}]},available=true,error='',bytes=null,ended=false;
  const known=id=>registry.find(a=>a.id===id),guest=id=>({id,name:'Player '+(IDS.indexOf(id)+1)});
  function recovered(id){try{const b=JSON.parse(raw.getItem(RECOVERY+id));if(b?.profile?.id===id&&typeof b.profile.name==='string'&&clean(b.profile.name)&&!b.profile.adminId&&(b.progress===null||typeof b.progress==='string'))return{profile:structuredClone(b.profile),progress:b.progress};}catch(_){}return{profile:guest(id),progress:null};}

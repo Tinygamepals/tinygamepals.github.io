@@ -10,7 +10,6 @@ const Img=require('../../games/legendary-adventurers/image-activities.js');
 const Mech=require('../../games/legendary-adventurers/mechanical-activities.js');
 const Esc=require('../../games/legendary-adventurers/escape-puzzles.js');
 const Var=require('../../games/legendary-adventurers/variety-puzzles.js');
-const Cfg=require('../../games/legendary-adventurers/cloud-progress-config.js');
 const A=require('../../scripts/audit_adventurer_diversity.cjs');
 
 const adv=id=>C.visibleCampaigns.find(c=>c.id===id);
@@ -41,7 +40,6 @@ test('five redesigned adventures match authored metadata, subtitles, chapter IDs
   {id:34,title:'The Bridge That Walked Away',subtitle:'Find a runaway bridge and its very unusual thief.',guide:'Coral the octopus',rating:'Adventurer',icon:'🦀',color:'#477c9d',scenes:['stone-bridge','stone-bridge-followup-1','stone-bridge-followup-2','bridge-support']},
   {id:40,title:'The Window That Went Bananas',subtitle:'Stop a magical garden from growing the wrong things!',guide:'Oliver the ghost',rating:'Adventurer',icon:'🪟',color:'#75609d',scenes:['rune-security','rune-security-followup-1','rune-security-followup-2','garden-partition']}
  ];
- assert.equal(Cfg.catalogRevision,6);
  for(const exp of spec){
   const c=adv(exp.id);
   assert.equal(c.version,2);

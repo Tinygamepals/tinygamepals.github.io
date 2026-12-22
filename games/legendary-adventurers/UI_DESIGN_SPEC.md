@@ -56,18 +56,18 @@ Catalog counts, reuse eligibility and duplicate/collision checks are governed au
 
 ## Family admin profiles and sync UI (legacy; retained until M1 cleanup)
 
-Production M0 uses the Firebase profile UI described in [Firebase migration](firebase_migration_design.md). The legacy admin login and GitHub sync UI below apply only to the retained legacy runtime used by regression tests.
-### Family admin profiles
-- Entry is the quiet `Admin code` action inside collapsed home Help only. The four-digit client-side lock is bypassable; remembered cloud credentials follow [family progress sync](../../docs/family-progress-sync.md). No automatic imports.
+Production uses the Firebase profile UI described in [Firebase migration](firebase_migration_design.md). Local synthetic admin controls are retained only for offline regression tests; sync UI applies to Firebase.
+### Local test admin profiles
+- Entry is the quiet `Admin code` action inside collapsed home Help only. The four-digit client-side lock is bypassable; only synthetic accounts are enabled by test fixtures. No automatic imports.
 - Use the shared dialog, secondary-button and confirmation styles. Keep exact permanent names naturally wrapped. Color only `.profile-name.is-admin` dark gold; no additional avatar, crown, badge, label or account roster. Guest treatment remains unchanged.
 - Hide inactive associated accounts in the player picker. A verified association chooser labels locked slots neutrally without exposing saved progress; guest replacement requires confirmation and one local recovery record.
 - Only active admins see Manual override. Guard handlers and pending confirmation callbacks as well as visibility. Keep ordinary self-reset; there are no progress import or export controls.
 - Put admin `Reset all progress` at the bottom of Manual override, using the shared fresh-progress replacement primitive. It affects only the effective active account key and retains identity/association.
 
-### Optional family sync UI
+### Firebase sync UI
 - Keep guest UI unchanged with no sync status. For enabled sync display only `Synced`, `Syncing…` (including pending/local transitions), `No internet`, `Sync conflict`, `Server error`, or `Sync failed`. Status and retry appear only in the profile strip, not in Help. Show retry only for the four error/offline states.
-- Keep the existing profile switch left aligned and anchor the entire sync group to the right edge of the profile strip, including on a wrapped row. Right-align the status text inside its touch target; keep retry and copy icons immediately after the text. Wrap only if necessary. Retry is one borderless button containing status text, one space and a refresh icon. Only retry text/icon are yellow for offline or red for other errors; normal states and the separate error-document icon are neutral. Hide the copy action offline and during normal states. After successful native clipboard copy show neutral `Copied!` on a right-aligned second line for two seconds, without a popup, checkmark or layout shift. Preserve minimum 44px touch targets and accessible labels. Never display private/provider details; follow [family progress sync](../../docs/family-progress-sync.md) for redacted diagnostics and sync lifecycle.
-- Preserve gold admin names and the existing four-digit login. Remote star updates refresh progress without rebuilding or scrolling the active puzzle.
+- Keep the existing profile switch left aligned and anchor the entire sync group to the right edge of the profile strip, including on a wrapped row. Right-align the status text inside its touch target; keep retry and copy icons immediately after the text. Wrap only if necessary. Retry is one borderless button containing status text, one space and a refresh icon. Only retry text/icon are yellow for offline or red for other errors; normal states and the separate error-document icon are neutral. Hide the copy action offline and during normal states. After successful native clipboard copy show neutral `Copied!` on a right-aligned second line for two seconds, without a popup, checkmark or layout shift. Preserve minimum 44px touch targets and accessible labels. Never display private/provider details; follow [Firebase migration](firebase_migration_design.md) for redacted diagnostics and sync lifecycle.
+- Preserve gold admin names. Remote star updates refresh progress without rebuilding or scrolling the active puzzle.
 
 ## Reusable interaction contracts
 - **Blank destination contract:** Unoccupied seats, slots, boxes, banks and containers do not display an Empty caption. Keep geometry and identifying labels stable, retain accessible empty labels and meaningful instructions or feedback.

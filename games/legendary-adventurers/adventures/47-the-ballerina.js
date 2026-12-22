@@ -92,8 +92,9 @@ const adventure={
       "puzzle": {
         "type": "fragment-assembly",
         "fixed": true,
-        "columns": 2,
-        "rows": 3,
+        "columns": 3,
+        "rows": 2,
+        "paletteColumns": 3,
         "tileSize": 6,
         "allowedTurns": [
           0,
@@ -144,24 +145,18 @@ const adventure={
         ],
         "answer": "shoe",
         "targetRows": [
-          "BBBBBBBBBBBB",
-          "BR........GB",
-          "B..P....P..B",
-          "B...P..P...B",
-          "B....PP....B",
-          "B...P..P...B",
-          "B..P....P..B",
-          "B...PPPP...B",
-          "B..PPPPPP..B",
-          "B..PYYYYP..B",
-          "B..PYYYYP..B",
-          "B..PPYYPP..B",
-          "B...PPPPP..B",
-          "B...PPPPP..B",
-          "B...PPPP...B",
-          "B...PPPP...B",
-          "BG...PP...RB",
-          "BBBBBBBBBBBB"
+          "BBBBBBBBBBBBBBBBBB",
+          "BG..............RB",
+          "B................B",
+          "B.....PPPP.P...P.B",
+          "B.PPPPPYYPP.P.P..B",
+          "BPPPPPYYYPP..P...B",
+          "BPPPPPYYYPP..P...B",
+          "B.PPPPPYYPP.P.P..B",
+          "B...PPPPPP.P...P.B",
+          "B................B",
+          "BR..............GB",
+          "BBBBBBBBBBBBBBBBBB"
         ],
         "pieces": [
           {
@@ -240,13 +235,13 @@ const adventure={
         "activityHints": [
           "Start by finding the pieces with two purple borders.",
           "Match the pink ribbons and the outline of the object.",
-          "The two pieces with just one outer border go in the middle row."
+          "The two pieces with just one outer border go in the middle column."
         ]
       },
       "hints": [
         "Start by finding the pieces with two purple borders.",
         "Match the pink ribbons and the outline of the object.",
-        "The two pieces with just one outer border go in the middle row."
+        "The two pieces with just one outer border go in the middle column."
       ],
       "generator": {
         "fixed": true

@@ -12,7 +12,7 @@ test('The Ballerina is an owner/admin-only seven-chapter Expert adventure with s
   if(p.type==='reasoning'){const r=C.rooms.find(x=>x.id===p.roomID);assert(r.enabled);assert.equal(r.tier,'Expert');for(const v of B.solve(r).examples)assert(B.validate(r,v));}
   else if(p.type==='one-liar'){assert.deepEqual(V.liarSolutions(p),[{holder:2,liar:'Mouse'}]);assert(V.validate(p,'Mouse'));}
   else if(p.type==='escape-cipher'){assert.equal(Esc.cipherAnswer(p),'0482');assert(Esc.validate(p,'0482'));}
-  else if(p.type==='fragment-assembly'){const v=I.initial(p);v.cells=['A','B','C','D','E','F'];v.turns=Object.fromEntries(v.cells.map(id=>[id,0]));v.text='shoe';assert(I.validate(p,v));v.text='crown';assert(!I.validate(p,v));}
+  else if(p.type==='fragment-assembly'){assert.equal(p.columns,3);assert.equal(p.rows,2);assert.equal(p.paletteColumns,3);const v=I.initial(p);v.cells=['E','C','A','F','D','B'];v.turns=Object.fromEntries(v.cells.map(id=>[id,1]));v.text='shoe';assert(I.validate(p,v));v.text='crown';assert(!I.validate(p,v));}
   else assert.fail('Unexpected puzzle '+p.type);
  }
  assert(a.ending.includes(a.endingEmphasis));assert(a.ending.endsWith('The entire class fails.'));

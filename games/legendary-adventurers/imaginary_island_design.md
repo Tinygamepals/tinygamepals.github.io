@@ -300,9 +300,10 @@ After receiving both forms, we independently complete the adventure. No further 
 
 1. **Finalize the storyline** — Combine the original idea with the child's favorite choices.
 2. **Structure the adventure** — Opening, connected challenges, resolution and ending.
-3. **Design the puzzles** — Respect preferred puzzle types and existing puzzle contracts.
-4. **Polish and test** — Story logic, puzzle correctness, difficulty and consistent UI.
-5. **Publish the adventure** — Within seven days of Form 2 submission.
+3. **Design the puzzles** — Follow [product guidance](PRODUCT_GUIDANCE.md) for the child's puzzle preferences, variety and puzzle contracts.
+4. **Preview and approve** — Show the complete adventure and challenge designs to the owner before implementation, following [repository preview rules](../../AGENTS.md).
+5. **Implement, polish and test** — Reproduce approved visual designs faithfully; review story logic, puzzle correctness, difficulty and UI.
+6. **Publish the adventure** — Within seven days of Form 2 submission.
 
 ## Creative principles
 
@@ -311,7 +312,7 @@ After receiving both forms, we independently complete the adventure. No further 
 - Treat selected characters, objects and surprises as preferences, not mandatory ingredients.
 - Keep the central conflict clear and connect puzzles naturally to the story.
 - Preserve the surprise by not revealing the final twist or punchline in Form 2.
-- Reuse existing puzzle types, difficulty contracts and game UI styles wherever possible.
+- Reuse existing puzzle contracts and game UI styles wherever possible.
 - Credit the child as the inspiration for the adventure.
 
 # 9. Published adventure and visibility

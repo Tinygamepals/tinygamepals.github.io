@@ -21,7 +21,7 @@ const adventure={
       "after": "CLICK! The cupboard opens. The shoes hop out, and Lily finds a note: “Ask the animals!”",
       "puzzle": {
         "type": "escape-hidden-reveal",
-        "prompt": "Drag the magic mirror around the room to reveal hidden numbers.",
+        "prompt": "Explore the room. Some objects can be moved.",
         "objects": [
           {
             "id": "clock",
@@ -89,8 +89,8 @@ const adventure={
         ]
       },
       "hints": [
-        "Move the mirror slowly over the objects. Some hide numbers you cannot see normally.",
-        "Which object grows, which dances, and which tells time? Use the note to put their numbers in order."
+        "Which object shows a reflection? Try dragging it around the room.",
+        "Look for hidden numbers using the mirror. The mysterious note tells you their order."
       ],
       "generator": {
         "fixed": true
@@ -160,7 +160,7 @@ const adventure={
         "columns": 3,
         "rows": 2,
         "paletteColumns": 3,
-        "tileSize": 12,
+        "tileSize": 24,
         "allowedTurns": [
           0,
           1,
@@ -175,15 +175,6 @@ const adventure={
           "E": 3,
           "F": 2
         },
-        "colors": {
-          "B": "#49365e",
-          "P": "#db729e",
-          "Y": "#f9c6d9",
-          "R": "#e4b34f",
-          "G": "#83b9af",
-          "V": "#9564b6"
-        },
-        "backgroundColor": "#f8f2fa",
         "frameLabel": "Mirror picture frame",
         "prompt": "Rotate and arrange all six pieces to reveal the picture. Then choose what it shows.",
         "question": "Which object is in the picture?",
@@ -210,146 +201,70 @@ const adventure={
           }
         ],
         "answer": "shoe",
-        "targetRows": [
-          "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
-          "B..................................B",
-          "B.....PPPPPPP.......R....VVV.......B",
-          "B............P.....RRRVVVVVVVVV....B",
-          "B.......VVVVVVBBB...RVVVVVVVVVVV...B",
-          "B.....VVVVVVVBPPBBB.VVVVV...VVVVV..B",
-          "B....VVVVVVBBYYYYPBBBV.....R...VVV.B",
-          "B...VVVV...BBYYYYYYPBB....RRR...VVVB",
-          "B..VVV.......PYYYYYYPBB....R...VVV.B",
-          "B..VVV.......PYYYYYYYPB.......VVVV.B",
-          "B..VVR.......BPYYYYYYPPBB..VVVVVV..B",
-          "B..VRRR......BBPYYYYPPPBBVVVVVVV...B",
-          "B..VRRR......BBPYYYYPPPBBVVVVVVV...B",
-          "B.VVV..........BBPPPYPYYYVV.....R..B",
-          "B.VVV.....R.....BBPPYPYYYBB....RRR.B",
-          "B.VVV....RRRR....BPPYYPPPPPBB...R..B",
-          "B..VVV....R.....PBBPPPPPPPPPPB.....B",
-          "B..VVV.........P..BBPPPPPYYPPPB....B",
-          "B...VPV.......P....BBPPPPPPYYPB....B",
-          "B....VPP...PPP......BBPPPPPPPYPBV..B",
-          "B.......PPP....R......BPPPPPPPBVVV.B",
-          "B.............RRR......BBPPPBBBVV..B",
-          "B..............R..........BBB......B",
-          "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
-        ],
         "pieces": [
           {
             "id": "D",
             "label": "Piece D",
-            "pixels": [
-              "B..VRRR.....",
-              "B.VVV.......",
-              "B.VVV.....R.",
-              "B.VVV....RRR",
-              "B..VVV....R.",
-              "B..VVV......",
-              "B...VPV.....",
-              "B....VPP...P",
-              "B.......PPP.",
-              "B...........",
-              "B...........",
-              "BBBBBBBBBBBB"
-            ]
+            "col": 0,
+            "row": 1
           },
           {
             "id": "A",
             "label": "Piece A",
-            "pixels": [
-              "BBBBBBBBBBBB",
-              "B...........",
-              "B.....PPPPPP",
-              "B...........",
-              "B.......VVVV",
-              "B.....VVVVVV",
-              "B....VVVVVVB",
-              "B...VVVV...B",
-              "B..VVV......",
-              "B..VVV......",
-              "B..VVR......",
-              "B..VRRR....."
-            ]
+            "col": 0,
+            "row": 0
           },
           {
             "id": "F",
             "label": "Piece F",
-            "pixels": [
-              "BVVVVVVV...B",
-              "YVV.....R..B",
-              "YBB....RRR.B",
-              "PPPBB...R..B",
-              "PPPPPB.....B",
-              "PYYPPPB....B",
-              "PPPYYPB....B",
-              "PPPPPYPBV..B",
-              "PPPPPPBVVV.B",
-              "BPPPBBBVV..B",
-              "..BBB......B",
-              "BBBBBBBBBBBB"
-            ]
+            "col": 2,
+            "row": 1
           },
           {
             "id": "C",
             "label": "Piece C",
-            "pixels": [
-              "BBBBBBBBBBBB",
-              "...........B",
-              ".VVV.......B",
-              "VVVVVVV....B",
-              "VVVVVVVV...B",
-              "V...VVVVV..B",
-              "...R...VVV.B",
-              "..RRR...VVVB",
-              "...R...VVV.B",
-              "......VVVV.B",
-              "B..VVVVVV..B",
-              "BVVVVVVV...B"
-            ]
+            "col": 2,
+            "row": 0
           },
           {
             "id": "B",
             "label": "Piece B",
-            "pixels": [
-              "BBBBBBBBBBBB",
-              "............",
-              "P.......R...",
-              ".P.....RRRVV",
-              "VVBBB...RVVV",
-              "VBPPBBB.VVVV",
-              "BYYYYPBBBV..",
-              "BYYYYYYPBB..",
-              ".PYYYYYYPBB.",
-              ".PYYYYYYYPB.",
-              ".BPYYYYYYPPB",
-              ".BBPYYYYPPPB"
-            ]
+            "col": 1,
+            "row": 0
           },
           {
             "id": "E",
             "label": "Piece E",
-            "pixels": [
-              ".BBPYYYYPPPB",
-              "...BBPPPYPYY",
-              "....BBPPYPYY",
-              "R....BPPYYPP",
-              "....PBBPPPPP",
-              "...P..BBPPPP",
-              "..P....BBPPP",
-              "PP......BBPP",
-              "...R......BP",
-              "..RRR......B",
-              "...R........",
-              "BBBBBBBBBBBB"
-            ]
+            "col": 1,
+            "row": 1
           }
         ],
         "activityHints": [
           "Start by finding the pieces with two purple frame edges.",
           "Match the winding ribbon, stars and outline across the cuts.",
           "The two pieces with just one outer border go in the middle column."
+        ],
+        "pictureArt": [
+          ["rect",{"x":0,"y":0,"width":72,"height":48,"rx":1,"fill":"#f1eaf5"}],
+          ["rect",{"x":0.6,"y":0.6,"width":70.8,"height":46.8,"rx":1,"fill":"none","stroke":"#49365e","stroke-width":1.2}],
+          ["path",{"d":"M5.6 5.2 Q31 -2 27.2 10 M39.6 20 L66.6 12.4 Q69.6 11.6 66.8 16.6 L56.4 42 Q54.8 45 69.4 43.8","fill":"none","stroke":"#9862b6","stroke-width":2.2,"stroke-linecap":"round","stroke-linejoin":"round"}],
+          ["path",{"d":"M20 16.6 L24.8 11.2 L31.6 8.6 L40.8 19.4 Q52.6 26 51.6 34 Q50.4 41.4 40.4 42 Q31.8 42.2 28.2 34.6 L26.4 28.4 Z","fill":"#efa4c8","stroke":"#a54b80","stroke-width":0.7}],
+          ["ellipse",{"cx":28.6,"cy":16.6,"rx":4.6,"ry":4.6,"fill":"#f6cfe1","stroke":"#a54b80","stroke-width":1.4}],
+          ["path",{"d":"M37.4 18.4 L31.8 34.6 M27.2 26.4 L44.2 26.4","fill":"none","stroke":"#ffedf5","stroke-width":1.8}],
+          ["path",{"d":"M36.8 40.8 Q45 38.2 48.8 31.6","fill":"none","stroke":"#bc6598","stroke-width":0.7}],
+          ["path",{"d":"M17.4 12 l0.6 1.4 1.4 0.6 -1.4 0.6 -0.6 1.4 -0.6 -1.4 -1.4 -0.6 1.4 -0.6 Z","fill":"#e4b33e"}],
+          ["path",{"d":"M59.2 6 l1.2 2.8 2.8 1.2 -2.8 1.2 -1.2 2.8 -1.2 -2.8 -2.8 -1.2 2.8 -1.2 Z","fill":"#e4b33e"}],
+          ["path",{"d":"M7.6 30.4 l0.96 2.24 2.24 0.96 -2.24 0.96 -0.96 2.24 -0.96 -2.24 -2.24 -0.96 2.24 -0.96 Z","fill":"#e4b33e"}],
+          ["path",{"d":"M50.6 39.4 l0.6 1.4 1.4 0.6 -1.4 0.6 -0.6 1.4 -0.6 -1.4 -1.4 -0.6 1.4 -0.6 Z","fill":"#e4b33e"}],
+          ["path",{"d":"M65.6 30.8 l0.42 0.98 0.98 0.42 -0.98 0.42 -0.42 0.98 -0.42 -0.98 -0.98 -0.42 0.98 -0.42 Z","fill":"#e4b33e"}]
+        ],
+        "solutionPieces": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
         ]
       },
       "hints": [
@@ -471,47 +386,24 @@ const adventure={
       "puzzle": {
         "type": "choice",
         "fixed": true,
-        "prompt": "Each row shows three dance moves. Look for a pattern across the rows.",
-        "question": "Which move completes the last row?",
+        "prompt": "Each dancer changes the order of the moves. Can you complete the choreography?",
+        "question": "Which dance move is missing?",
         "arrowRows": [
-          [
-            "↑",
-            "→",
-            "↓"
-          ],
-          [
-            "→",
-            "↓",
-            "←"
-          ],
-          [
-            "↓",
-            "←",
-            "↑"
-          ],
-          [
-            "←",
-            "↑",
-            "?"
-          ]
+          ["🩰", "🌀", "⭐"],
+          ["🌀", "⭐", "🩰"],
+          ["⭐", "🩰", "🌀"],
+          ["🩰", "🌀", "?"]
         ],
         "rowIcon": "👻",
-        "options": [
-          "↑",
-          "→",
-          "↓",
-          "←"
-        ],
-        "answers": [
-          "→"
-        ],
+        "options": ["🩰", "🌀", "⭐"],
+        "answers": ["⭐"],
         "activityHints": [
-          "Compare the first dance move in each row. How does its direction change?",
+          "Compare the first dance move in each row. What repeats?",
           "Look at the last dance move in each row. Does it follow the same pattern?"
         ]
       },
       "hints": [
-        "Compare the first dance move in each row. How does its direction change?",
+        "Compare the first dance move in each row. What repeats?",
         "Look at the last dance move in each row. Does it follow the same pattern?"
       ],
       "generator": {

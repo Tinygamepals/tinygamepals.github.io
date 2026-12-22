@@ -14,7 +14,7 @@ test('The Ballerina is an owner/admin-only seven-chapter Expert adventure with s
   else if(p.type==='one-liar'){assert.deepEqual(V.liarSolutions(p),[{holder:2,liar:'Mouse'}]);assert(V.validate(p,'Mouse'));}
   else if(p.type==='escape-shoes'){assert.deepEqual(p.shoes.map(s=>s.size),Array.from({length:10},(_,i)=>i+2));assert.deepEqual(Esc.shoeRuleMistakes(p),[10]);assert(Esc.validate(p,10));assert(!Esc.validate(p,7));assert.equal(s.hints.length,2);}
   else if(p.type==='choice'){assert(E.validate(p,'→'));assert(!E.validate(p,'↓'));}
-  else if(p.type==='fragment-assembly'){assert.equal(p.columns,3);assert.equal(p.rows,2);assert.equal(p.paletteColumns,3);const v=I.initial(p);v.cells=['A','B','C','D','E','F'];v.turns=Object.fromEntries(v.cells.map(id=>[id,0]));v.text='shoe';assert(I.validate(p,v));v.text='crown';assert(!I.validate(p,v));const edges=p.pieces.flatMap(({pixels:q})=>[q[0],q.at(-1),q.map(r=>r[0]).join(''),q.map(r=>r.at(-1)).join('')]);const inner=edges.filter(x=>!/^(B+)$/.test(x)).map(x=>[x,[...x].reverse().join('')].sort()[0]);assert.equal(new Set(inner).size,7);for(const edge of new Set(inner))assert.equal(inner.filter(x=>x===edge).length,2);}
+  else if(p.type==='fragment-assembly'){assert.equal(p.columns,3);assert.equal(p.rows,2);assert.equal(p.paletteColumns,3);const v=I.initial(p);v.cells=['A','B','C','D','E','F'];v.turns=Object.fromEntries(v.cells.map(id=>[id,0]));v.text='shoe';assert(I.validate(p,v));v.text='crown';assert(!I.validate(p,v));assert(p.pictureArt.length);assert(I.definition(p));v.text='shoe';[v.cells[0],v.cells[1]]=[v.cells[1],v.cells[0]];assert(!I.validate(p,v));}
   else assert.fail('Unexpected puzzle '+p.type);
  }
  assert(a.ending.includes(a.endingEmphasis));assert(a.ending.endsWith('The entire class fails.'));

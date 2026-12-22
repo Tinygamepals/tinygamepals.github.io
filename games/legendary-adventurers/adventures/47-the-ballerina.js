@@ -21,7 +21,7 @@ const adventure={
       "after": "CLICK! The cupboard opens. The shoes hop out, and Lily finds a note: “Ask the animals!”",
       "puzzle": {
         "type": "escape-hidden-reveal",
-        "prompt": "Drag the magic mirror around the room to reveal hidden numbers.",
+        "prompt": "Explore the room. Some objects can be moved.",
         "objects": [
           {
             "id": "clock",
@@ -89,8 +89,8 @@ const adventure={
         ]
       },
       "hints": [
-        "Move the mirror slowly over the objects. Some hide numbers you cannot see normally.",
-        "Which object grows, which dances, and which tells time? Use the note to put their numbers in order."
+        "Which object shows a reflection? Try dragging it around the room.",
+        "Look for hidden numbers using the mirror. The mysterious note tells you their order."
       ],
       "generator": {
         "fixed": true
@@ -160,7 +160,7 @@ const adventure={
         "columns": 3,
         "rows": 2,
         "paletteColumns": 3,
-        "tileSize": 12,
+        "tileSize": 120,
         "allowedTurns": [
           0,
           1,
@@ -175,15 +175,6 @@ const adventure={
           "E": 3,
           "F": 2
         },
-        "colors": {
-          "B": "#49365e",
-          "P": "#db729e",
-          "Y": "#f9c6d9",
-          "R": "#e4b34f",
-          "G": "#83b9af",
-          "V": "#9564b6"
-        },
-        "backgroundColor": "#f8f2fa",
         "frameLabel": "Mirror picture frame",
         "prompt": "Rotate and arrange all six pieces to reveal the picture. Then choose what it shows.",
         "question": "Which object is in the picture?",
@@ -210,146 +201,93 @@ const adventure={
           }
         ],
         "answer": "shoe",
-        "targetRows": [
-          "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
-          "B..................................B",
-          "B.....PPPPPPP.......R....VVV.......B",
-          "B............P.....RRRVVVVVVVVV....B",
-          "B.......VVVVVVBBB...RVVVVVVVVVVV...B",
-          "B.....VVVVVVVBPPBBB.VVVVV...VVVVV..B",
-          "B....VVVVVVBBYYYYPBBBV.....R...VVV.B",
-          "B...VVVV...BBYYYYYYPBB....RRR...VVVB",
-          "B..VVV.......PYYYYYYPBB....R...VVV.B",
-          "B..VVV.......PYYYYYYYPB.......VVVV.B",
-          "B..VVR.......BPYYYYYYPPBB..VVVVVV..B",
-          "B..VRRR......BBPYYYYPPPBBVVVVVVV...B",
-          "B..VRRR......BBPYYYYPPPBBVVVVVVV...B",
-          "B.VVV..........BBPPPYPYYYVV.....R..B",
-          "B.VVV.....R.....BBPPYPYYYBB....RRR.B",
-          "B.VVV....RRRR....BPPYYPPPPPBB...R..B",
-          "B..VVV....R.....PBBPPPPPPPPPPB.....B",
-          "B..VVV.........P..BBPPPPPYYPPPB....B",
-          "B...VPV.......P....BBPPPPPPYYPB....B",
-          "B....VPP...PPP......BBPPPPPPPYPBV..B",
-          "B.......PPP....R......BPPPPPPPBVVV.B",
-          "B.............RRR......BBPPPBBBVV..B",
-          "B..............R..........BBB......B",
-          "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
-        ],
         "pieces": [
           {
             "id": "D",
             "label": "Piece D",
-            "pixels": [
-              "B..VRRR.....",
-              "B.VVV.......",
-              "B.VVV.....R.",
-              "B.VVV....RRR",
-              "B..VVV....R.",
-              "B..VVV......",
-              "B...VPV.....",
-              "B....VPP...P",
-              "B.......PPP.",
-              "B...........",
-              "B...........",
-              "BBBBBBBBBBBB"
-            ]
+            "col": 0,
+            "row": 1
           },
           {
             "id": "A",
             "label": "Piece A",
-            "pixels": [
-              "BBBBBBBBBBBB",
-              "B...........",
-              "B.....PPPPPP",
-              "B...........",
-              "B.......VVVV",
-              "B.....VVVVVV",
-              "B....VVVVVVB",
-              "B...VVVV...B",
-              "B..VVV......",
-              "B..VVV......",
-              "B..VVR......",
-              "B..VRRR....."
-            ]
+            "col": 0,
+            "row": 0
           },
           {
             "id": "F",
             "label": "Piece F",
-            "pixels": [
-              "BVVVVVVV...B",
-              "YVV.....R..B",
-              "YBB....RRR.B",
-              "PPPBB...R..B",
-              "PPPPPB.....B",
-              "PYYPPPB....B",
-              "PPPYYPB....B",
-              "PPPPPYPBV..B",
-              "PPPPPPBVVV.B",
-              "BPPPBBBVV..B",
-              "..BBB......B",
-              "BBBBBBBBBBBB"
-            ]
+            "col": 2,
+            "row": 1
           },
           {
             "id": "C",
             "label": "Piece C",
-            "pixels": [
-              "BBBBBBBBBBBB",
-              "...........B",
-              ".VVV.......B",
-              "VVVVVVV....B",
-              "VVVVVVVV...B",
-              "V...VVVVV..B",
-              "...R...VVV.B",
-              "..RRR...VVVB",
-              "...R...VVV.B",
-              "......VVVV.B",
-              "B..VVVVVV..B",
-              "BVVVVVVV...B"
-            ]
+            "col": 2,
+            "row": 0
           },
           {
             "id": "B",
             "label": "Piece B",
-            "pixels": [
-              "BBBBBBBBBBBB",
-              "............",
-              "P.......R...",
-              ".P.....RRRVV",
-              "VVBBB...RVVV",
-              "VBPPBBB.VVVV",
-              "BYYYYPBBBV..",
-              "BYYYYYYPBB..",
-              ".PYYYYYYPBB.",
-              ".PYYYYYYYPB.",
-              ".BPYYYYYYPPB",
-              ".BBPYYYYPPPB"
-            ]
+            "col": 1,
+            "row": 0
           },
           {
             "id": "E",
             "label": "Piece E",
-            "pixels": [
-              ".BBPYYYYPPPB",
-              "...BBPPPYPYY",
-              "....BBPPYPYY",
-              "R....BPPYYPP",
-              "....PBBPPPPP",
-              "...P..BBPPPP",
-              "..P....BBPPP",
-              "PP......BBPP",
-              "...R......BP",
-              "..RRR......B",
-              "...R........",
-              "BBBBBBBBBBBB"
-            ]
+            "col": 1,
+            "row": 1
           }
         ],
         "activityHints": [
           "Start by finding the pieces with two purple frame edges.",
           "Match the winding ribbon, stars and outline across the cuts.",
           "The two pieces with just one outer border go in the middle column."
+        ],
+        "pictureArt": [
+          ["rect",{"x":0,"y":0,"width":360,"height":240,"fill":"#fbf3fa"}],
+          ["rect",{"x":5,"y":5,"width":350,"height":230,"rx":5,"fill":"none","stroke":"#49365e","stroke-width":7}],
+          ["path",{"d":"M13 33 Q68 11 105 27 T187 19 T279 36 T346 22","fill":"none","stroke":"#e6d4eb","stroke-width":2}],
+          ["path",{"d":"M16 208 Q72 169 114 199 T201 219 T296 205 T345 222","fill":"none","stroke":"#e6d4eb","stroke-width":2}],
+          ["path",{"d":"M166 72 C103 8 31 38 53 88 C78 132 150 49 180 106 C205 157 99 188 51 147 C12 113 23 188 95 209 C178 233 176 157 243 129 C301 104 340 139 319 182 C306 209 266 221 236 202","fill":"none","stroke":"#70459a","stroke-width":16,"stroke-linecap":"round","stroke-linejoin":"round"}],
+          ["path",{"d":"M166 72 C103 8 31 38 53 88 C78 132 150 49 180 106 C205 157 99 188 51 147 C12 113 23 188 95 209 C178 233 176 157 243 129 C301 104 340 139 319 182 C306 209 266 221 236 202","fill":"none","stroke":"#b78bdd","stroke-width":10,"stroke-linecap":"round","stroke-linejoin":"round"}],
+          ["path",{"d":"M166 72 C103 8 31 38 53 88 C78 132 150 49 180 106 C205 157 99 188 51 147 C12 113 23 188 95 209 C178 233 176 157 243 129 C301 104 340 139 319 182 C306 209 266 221 236 202","fill":"none","stroke":"#d9b9ef","stroke-width":2,"stroke-linecap":"round"}],
+          ["path",{"d":"M143 42 Q163 27 183 49 C206 73 207 108 234 132 Q256 151 285 163 Q299 171 298 190 L286 210 Q268 221 250 206 C217 192 187 163 169 136 C151 108 124 75 133 52 Q135 46 143 42Z","fill":"#df83aa","stroke":"#633d68","stroke-width":3.5,"stroke-linejoin":"round"}],
+          ["path",{"d":"M142 51 Q160 35 180 57 Q191 75 187 101 Q179 121 162 99 Q135 68 142 51Z","fill":"#9f547f","stroke":"#633d68","stroke-width":2.5}],
+          ["path",{"d":"M149 54 Q162 44 174 60 Q184 76 180 94 Q173 103 161 87 Q148 69 149 54Z","fill":"#fae6e9"}],
+          ["path",{"d":"M187 102 Q214 143 256 163 Q281 172 286 185 L276 201 Q244 193 217 170 Q189 145 175 119Z","fill":"#f5bfd4"}],
+          ["path",{"d":"M179 109 Q202 142 240 164","fill":"none","stroke":"#fff0f7","stroke-width":4,"stroke-linecap":"round"}],
+          ["path",{"d":"M254 174 Q279 180 291 193 L285 206 Q267 216 249 202 Q255 187 254 174Z","fill":"#e7a3bd","stroke":"#a55f91","stroke-width":1.6}],
+          ["path",{"d":"M147 45 Q108 54 104 90 Q101 111 124 134 M177 50 Q205 24 235 43 Q265 66 242 94","fill":"none","stroke":"#b55e97","stroke-width":9,"stroke-linecap":"round"}],
+          ["path",{"d":"M147 45 Q108 54 104 90 Q101 111 124 134 M177 50 Q205 24 235 43 Q265 66 242 94","fill":"none","stroke":"#f2b9d3","stroke-width":5,"stroke-linecap":"round"}],
+          ["path",{"d":"M156 95 Q180 93 198 83 M162 111 Q185 110 205 101","fill":"none","stroke":"#fbe1e9","stroke-width":6,"stroke-linecap":"round"}],
+          ["path",{"d":"M38 18 Q40 27 49 29 Q40 31 38 40 Q36 31 27 29 Q36 27 38 18Z","fill":"#efc267","stroke":"#c18b38","stroke-width":1.2}],
+          ["path",{"d":"M112 9 Q114 14 119 16 Q114 18 112 23 Q110 18 105 16 Q110 14 112 9Z","fill":"#efc267","stroke":"#c18b38","stroke-width":1.2}],
+          ["path",{"d":"M284 43 Q286 56 299 58 Q286 60 284 73 Q282 60 269 58 Q282 56 284 43Z","fill":"#efc267","stroke":"#c18b38","stroke-width":1.2}],
+          ["path",{"d":"M239 102 Q241 111 250 113 Q241 115 239 124 Q237 115 228 113 Q237 111 239 102Z","fill":"#efc267","stroke":"#c18b38","stroke-width":1.2}],
+          ["path",{"d":"M32 113 Q34 121 42 123 Q34 125 32 133 Q30 125 22 123 Q30 121 32 113Z","fill":"#efc267","stroke":"#c18b38","stroke-width":1.2}],
+          ["path",{"d":"M117 164 Q119 174 129 176 Q119 178 117 188 Q115 178 105 176 Q115 174 117 164Z","fill":"#efc267","stroke":"#c18b38","stroke-width":1.2}],
+          ["path",{"d":"M205 205 Q207 212 214 214 Q207 216 205 223 Q203 216 196 214 Q203 212 205 205Z","fill":"#efc267","stroke":"#c18b38","stroke-width":1.2}],
+          ["path",{"d":"M323 93 Q325 100 332 102 Q325 104 323 111 Q321 104 314 102 Q321 100 323 93Z","fill":"#efc267","stroke":"#c18b38","stroke-width":1.2}],
+          ["path",{"d":"M303 213 Q305 217 309 219 Q305 221 303 225 Q301 221 297 219 Q301 217 303 213Z","fill":"#efc267","stroke":"#c18b38","stroke-width":1.2}],
+          ["circle",{"cx":19,"cy":69,"r":2.5,"fill":"#d8a84b"}],
+          ["circle",{"cx":70,"cy":119,"r":2.5,"fill":"#d8a84b"}],
+          ["circle",{"cx":99,"cy":39,"r":2.5,"fill":"#d8a84b"}],
+          ["circle",{"cx":214,"cy":26,"r":2.5,"fill":"#d8a84b"}],
+          ["circle",{"cx":305,"cy":28,"r":2.5,"fill":"#d8a84b"}],
+          ["circle",{"cx":337,"cy":70,"r":2.5,"fill":"#d8a84b"}],
+          ["circle",{"cx":22,"cy":195,"r":2.5,"fill":"#d8a84b"}],
+          ["circle",{"cx":161,"cy":217,"r":2.5,"fill":"#d8a84b"}],
+          ["circle",{"cx":198,"cy":170,"r":2.5,"fill":"#d8a84b"}],
+          ["circle",{"cx":330,"cy":207,"r":2.5,"fill":"#d8a84b"}]
+        ],
+        "solutionPieces": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
         ]
       },
       "hints": [

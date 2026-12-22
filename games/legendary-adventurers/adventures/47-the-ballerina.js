@@ -409,47 +409,24 @@ const adventure={
       "puzzle": {
         "type": "choice",
         "fixed": true,
-        "prompt": "Each row shows three dance moves. Look for a pattern across the rows.",
-        "question": "Which move completes the last row?",
+        "prompt": "Each dancer changes the order of the moves. Can you complete the choreography?",
+        "question": "Which dance move is missing?",
         "arrowRows": [
-          [
-            "↑",
-            "→",
-            "↓"
-          ],
-          [
-            "→",
-            "↓",
-            "←"
-          ],
-          [
-            "↓",
-            "←",
-            "↑"
-          ],
-          [
-            "←",
-            "↑",
-            "?"
-          ]
+          ["🩰", "🌀", "⭐"],
+          ["🌀", "⭐", "🩰"],
+          ["⭐", "🩰", "🌀"],
+          ["🩰", "🌀", "?"]
         ],
         "rowIcon": "👻",
-        "options": [
-          "↑",
-          "→",
-          "↓",
-          "←"
-        ],
-        "answers": [
-          "→"
-        ],
+        "options": ["🩰", "🌀", "⭐"],
+        "answers": ["⭐"],
         "activityHints": [
-          "Compare the first dance move in each row. How does its direction change?",
+          "Compare the first dance move in each row. What repeats?",
           "Look at the last dance move in each row. Does it follow the same pattern?"
         ]
       },
       "hints": [
-        "Compare the first dance move in each row. How does its direction change?",
+        "Compare the first dance move in each row. What repeats?",
         "Look at the last dance move in each row. Does it follow the same pattern?"
       ],
       "generator": {

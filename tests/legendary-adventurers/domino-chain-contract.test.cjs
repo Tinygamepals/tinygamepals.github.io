@@ -17,8 +17,8 @@ test('domino contract derives count and rotation from the adventure, and leaves 
  }
 });
 test('all current chain challenges have fixed orientations and an unused piece',()=>{
- const expected={'ice-bridge-chain':4,'stone-bridge':5,'clock-chain':5};
- const rooms=C.rooms.filter(p=>p.mechanic==='domino_chain');assert.equal(rooms.length,3);
+ const expected={'ice-bridge-chain':4,'stone-bridge':5,'clock-chain':5,'ballerina-dance':6};
+ const rooms=C.rooms.filter(p=>p.mechanic==='domino_chain');assert.equal(rooms.length,4);
  for(const p of rooms){assert(p.enabled);assert.equal(p.data.stones.length,expected[p.id]);assert(!E.dominoCanRotate(p));assert(E.solve(p).optimum<p.data.stones.length);for(const s of E.solve(p).examples)assert(E.validate(p,s));}
 });
 test('all equivalent fixed-direction optimal chains are accepted',()=>{

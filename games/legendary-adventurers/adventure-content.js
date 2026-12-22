@@ -30,7 +30,8 @@ const modules=[
   "./adventures/42-the-lantern-gardens.js",
   "./adventures/44-oops-im-a-spy.js",
   "./adventures/45-the-day-it-rained-maple-syrup.js",
-  "./adventures/46-my-homework-grew-wings.js"
+  "./adventures/46-my-homework-grew-wings.js",
+  "./adventures/47-the-ballerina.js"
 ];
 const campaigns=modules.map(path=>{
  if(typeof module!=='undefined')return require(path);

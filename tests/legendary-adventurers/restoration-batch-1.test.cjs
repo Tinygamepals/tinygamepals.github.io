@@ -10,9 +10,9 @@ const permutations=a=>a.length?a.flatMap((v,i)=>permutations(a.filter((_,j)=>j!=
 
 test('catalog totals, adjacency, scene counts and Gingerbread isolation match Batch 1',()=>{
  assert(C.validate());
- assert.equal(C.campaigns.length,30);
- assert.equal(C.campaigns.reduce((n,c)=>n+c.scenes.length,0),177);
- assert.equal(new Set(C.campaigns.map(c=>c.id)).size,30);
+ assert.equal(C.visibleCampaigns.length,30);
+ assert.equal(C.visibleCampaigns.reduce((n,c)=>n+c.scenes.length,0),177);
+ assert.equal(new Set(C.visibleCampaigns.map(c=>c.id)).size,30);
  assert(!byId(25));
  const survival=byId(1),castle=byId(3),candy=byId(5),gingerbread=byId(43);
  assert.equal(survival.title,'Survival Island');

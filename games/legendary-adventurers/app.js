@@ -7,7 +7,7 @@ const loaded=P.load(profileID,profiles.storage);let state=loaded.state,pending=n
 $('storageNotice').textContent=loaded.notice;
 // Editing an answer invalidates old failed-attempt feedback, without rebuilding the board.
 for(const event of ['input','change'])$('puzzleControls').addEventListener(event,e=>{if(e.target.matches('input,select,textarea')&&!isSolved())say('');});
-function save(){try{if(!profiles.isCurrent())throw Error('Profile changed. Reload to continue.');cloud?.assertLocalContext();P.save(profileID,state,profiles.storage);}catch(e){reportProgressError(e);}}
+function save(){try{if(!profiles.isCurrent())throw Error('Profile changed. Reload to continue.');P.save(profileID,state,profiles.storage);}catch(e){reportProgressError(e);}}
 const {node,button}=window.PuzzleDOM;
 function difficultyBadge(rating,extra=''){const b=node('span',rating,('difficulty-badge '+extra).trim());b.dataset.tier=rating.split(' ')[0].toLowerCase();return b;}
 const campaign=()=>campaigns.find(c=>c.id===state.activeAdventure),record=()=>P.getAdventure(state,campaign()),index=()=>campaign().scenes.findIndex(s=>s.id===record().currentScene),current=()=>campaign().scenes[index()],key=()=>state.activeAdventure+':'+current()?.id;
@@ -124,17 +124,17 @@ function writeLocal(next){if(!profiles.isCurrent())throw Error('Profile changed.
 let resettingAdventure=false;
 function restartCampaign(){
  if(resettingAdventure||$('confirmDialog').open)return;
- const id=state.activeAdventure,observed=cloud?.enabled?cloud.snapshot():null,stillHere=()=>profiles.isCurrent()&&state.activeAdventure===id&&(!$('playScreen').hidden||!$('completionScreen').hidden);
+ const id=state.activeAdventure,stillHere=()=>profiles.isCurrent()&&state.activeAdventure===id&&(!$('playScreen').hidden||!$('completionScreen').hidden);
  const setBusy=busy=>{resettingAdventure=busy;for(const name of ['newPlaythrough','completionReplay'])$(name).disabled=busy;};
  ask('Reset this adventure?','This resets only this adventure’s stars and puzzles. Your other adventures stay safe.',async()=>{
   if(!stillHere())return;setBusy(true);
-  try{const stamp=cloud?.enabled?await cloud.prepareChange(id):null;if(!stillHere())return;if(observed&&stamp&&window.SyncRules.relevant(observed,String(id),window.SyncRules.catalog(campaigns))!==stamp.relevant)throw new window.SyncRules.SyncError('confirm');const next=structuredClone(state);P.resetAdventure(next,id);if(cloud?.enabled)await cloud.change(next,stamp,id);else writeLocal(next);if(!stillHere())return;cancelSceneWork();stopVoice();cache=null;renderCurrent();focusChapter();}
+  try{if(!stillHere())return;const next=structuredClone(state);P.resetAdventure(next,id);if(cloud?.enabled)await cloud.change(next,id);else writeLocal(next);if(!stillHere())return;cancelSceneWork();stopVoice();cache=null;renderCurrent();focusChapter();}
   catch(e){if(profiles.isCurrent())reportProgressError(e);}
   finally{setBusy(false);}
  });
 }
 $('newPlaythrough').addEventListener('click',restartCampaign);$('completionReplay').addEventListener('click',restartCampaign);
-function replaceProgress(next,options={}){const finish=()=>{cancelSceneWork();stopVoice();cache=null;showHome();};if(cloud?.enabled)return cloud.change(P.normalize(next),options.stamp,options.adventure).then(finish);writeLocal(next);finish();}
+function replaceProgress(next,options={}){const finish=()=>{cancelSceneWork();stopVoice();cache=null;showHome();};if(cloud?.enabled)return cloud.change(P.normalize(next),options.adventure).then(finish);writeLocal(next);finish();}
 function resetProgress(options){return replaceProgress(P.fresh(),options);}
 $('resetAll').addEventListener('click',()=>{if(profiles.isAdmin())return;ask('Reset this profile?',`This clears ${profiles.current().name}’s adventure stars and puzzles. Other profiles and games are unaffected.`,()=>resetProgress());});
 function invalidateProfile(){cloud?.stop();creatorUI?.invalidate();followUpUI?.close();invitationRequest++;invitations=[];if(!$('creatorScreen').hidden)showHome(false);cancelSceneWork();stopVoice();pending=null;if($('confirmDialog').open)$('confirmDialog').close();}
@@ -142,7 +142,7 @@ window.addEventListener('adventure-profile-change',invalidateProfile);
 window.addEventListener('storage',event=>{if(event.key==='legendary-adventurers-profiles-v1')invalidateProfile();});
 // Home is always available outside the story, including after the final chapter.
 for(const id of ['backMap','backHome','completionHome'])$(id).addEventListener('click',()=>showHome());
-function showCompletion(c){cancelSceneWork();stopVoice();hideScreens();$('completionScreen').hidden=false;refreshStars();$('completionTitle').textContent='Adventure complete!';$('completionAdventure').textContent=c.icon+' '+c.title;$('completionStars').textContent=`★ ${P.stars(state,c.id)} / ${c.scenes.length}`;$('completionStory').textContent=c.ending;window.WandUI.ending($('completionTitle'),$('completionAdventure'),$('completionStory'),c,c.personalizedWands?state.adventures[c.id]?.wand:null,c.personalizedWands?academyStats():null);setAttribution($('completionStory').parentElement,$('completionStory'),'completionAttribution',c.attribution||'');const next=nextAdventure();$('completionNext').hidden=!next;$('completionNextTitle').hidden=!next;$('completionNextTitle').textContent=next?'Next: '+next.title:'';$('completionRead').hidden=!('speechSynthesis'in window);$('completionTitle').focus({preventScroll:true});window.scrollTo({top:0});}
+function showCompletion(c){cancelSceneWork();stopVoice();hideScreens();$('completionScreen').hidden=false;refreshStars();$('completionTitle').textContent='Adventure complete!';$('completionAdventure').textContent=c.icon+' '+c.title;$('completionStars').textContent=`★ ${P.stars(state,c.id)} / ${c.scenes.length}`;$('completionStory').textContent=c.ending;if(c.endingEmphasis&&c.ending.includes(c.endingEmphasis)){const i=c.ending.indexOf(c.endingEmphasis),strong=node('strong',c.endingEmphasis);$('completionStory').replaceChildren(document.createTextNode(c.ending.slice(0,i)),strong,document.createTextNode(c.ending.slice(i+c.endingEmphasis.length)));}window.WandUI.ending($('completionTitle'),$('completionAdventure'),$('completionStory'),c,c.personalizedWands?state.adventures[c.id]?.wand:null,c.personalizedWands?academyStats():null);setAttribution($('completionStory').parentElement,$('completionStory'),'completionAttribution',c.attribution||'');const next=nextAdventure();$('completionNext').hidden=!next;$('completionNextTitle').hidden=!next;$('completionNextTitle').textContent=next?'Next: '+next.title:'';$('completionRead').hidden=!('speechSynthesis'in window);$('completionTitle').focus({preventScroll:true});window.scrollTo({top:0});}
 function nextAdventure(){return window.CatalogWorlds.next(playableCampaigns(),campaign().id,id=>P.isComplete(state,id));}
 $('completionNext').addEventListener('click',()=>{const c=nextAdventure();if(c)openCampaign(c.id);});$('completionChoose').addEventListener('click',()=>showMap());
 
@@ -174,26 +174,26 @@ function cloudStatus(s){
  $('syncRetryIcon').toggleAttribute('hidden',!v.retry);$('copySyncError').hidden=!enabled||!v.copy;
  window.dispatchEvent(new Event('adventure-sync-status'));
 }
-let session;try{session=window.sessionStorage;}catch(_){session=null;}
-cloud=window.FamilyCloud=firebase?window.FirebaseProgress.create({profiles,catalog:campaigns,store:P,getLocal:()=>state,commitLocal:writeLocal,onStatus:cloudStatus,onProjection:cloudProjection}):window.FamilyProgressSync.create({config:window.FirebaseProfileConfig?.enabled?{...window.CloudProgressConfig,enabled:false}:window.CloudProgressConfig,identity:profileID,buildVersion:new URL(document.querySelector('script[src^="app.js"]').src).searchParams.get('v')||'unknown',storage:profiles.storage,session,catalog:campaigns,store:P,getLocal:()=>state,commitLocal:writeLocal,isCurrent:()=>profiles.isCurrent(),onStatus:cloudStatus,onProjection:cloudProjection});
-$('syncRetry').addEventListener('click',()=>{if(cloud.status().view.retry)cloud.syncNow().catch(()=>{});});
+// Firebase is the sole cloud transport; ordinary localhost tests save locally.
+cloud=firebase?window.FirebaseProgress.create({profiles,catalog:campaigns,store:P,getLocal:()=>state,commitLocal:writeLocal,onStatus:cloudStatus,onProjection:cloudProjection}):null;
+$('syncRetry').addEventListener('click',()=>{if(cloud?.status().view.retry)cloud.syncNow().catch(()=>{});});
 $('copySyncError').addEventListener('click',async()=>{
- const owner=cloud,revision=syncViewRevision;if(!owner.status().view.copy)return;const text=owner.diagnostics();if(!text)return;
+ const owner=cloud,revision=syncViewRevision;if(!owner?.status().view.copy)return;const text=owner.diagnostics();if(!text)return;
  let message;try{await navigator.clipboard.writeText(text);message='Copied!';}catch(_){message='Copy failed';}
  if(owner!==cloud||revision!==syncViewRevision||!profiles.isCurrent()||!owner.status().view.copy)return;
  clearCopyFeedback();$('syncCopyFeedback').textContent=message;
  copiedTimer=setTimeout(clearCopyFeedback,2000);
 });
-window.addEventListener('storage',event=>cloud.storageChanged(event.key,event.newValue));if(firebase)window.addEventListener('online',()=>cloud.syncNow());
+if(cloud)window.addEventListener('online',()=>cloud.syncNow());
 
-window.addEventListener('pagehide',()=>cloud.stop({keepSession:true}));window.addEventListener('pageshow',event=>{if(event.persisted&&cloud.enabled)location.reload();});
+window.addEventListener('pagehide',()=>cloud?.stop());window.addEventListener('pageshow',event=>{if(event.persisted&&cloud?.enabled)location.reload();});
 async function toggleCompletion(id){
  if(!firebase||!profiles.isAdmin()||!profiles.isCurrent())return;
  const c=playableCampaigns().find(c=>c.id===id),next=P.normalize(state);
  if(!c)return;
  if(P.isComplete(next,id)){
   P.resetAdventure(next,id);
-  await cloud.change(next,null,id);
+  await cloud.change(next,id);
  }else{
   const record=P.getAdventure(next,c);
   record.completedScenes=c.scenes.map(s=>s.id);record.currentScene=null;
@@ -201,7 +201,7 @@ async function toggleCompletion(id){
  }
  refreshStars();renderMap();
 }
-window.AdventureProgress={toggleCompletion,snapshot:()=>P.normalize(state),challenge:()=>local(),refresh:refreshPuzzle,replace:replaceProgress,reset:resetProgress,confirm:ask,resolved:puzzle,prepareChange:id=>cloud.prepareChange(id),editContext:id=>cloud.editContext(id),additions:(next,id,context)=>cloud.enabled?cloud.additions(next,id,context):replaceProgress(next),errorMessage:cloudError};
+window.AdventureProgress={toggleCompletion,snapshot:()=>P.normalize(state),challenge:()=>local(),refresh:refreshPuzzle,replace:replaceProgress,reset:resetProgress,confirm:ask,resolved:puzzle,additions:(next,id)=>cloud?.enabled?cloud.additions(next,id):replaceProgress(next),errorMessage:cloudError};
 const layout=window.AdventureLayout.create({playScreen:$('playScreen'),notice:$('phoneRotationNotice'),onHome:()=>showHome(),onBlock:stopVoice,onOrientation:()=>window.AdventureSpeech.stop()});
 const puzzleUI=window.PuzzleUI.create({$,local,check,current,puzzle,isSolved,key,stopVoice,seed:()=>record().seed,refresh:refreshPuzzle,render:refreshPuzzle,feedback:say,captureActive:()=>{const mine=token;return()=>mine===token&&profiles.isCurrent()&&!$('playScreen').hidden;},schedule});
 if(firebase){
@@ -209,8 +209,7 @@ if(firebase){
  followUpUI=window.AdventureFollowUpUI.create({container:$('creatorScreen'),profiles,onBack:()=>showMap(true),onCompleted:ref=>{invitationRequest++;invitations=invitations.filter(i=>i.submissionRef!==ref);}});
 }
 if('scrollRestoration'in history)history.scrollRestoration='manual';
-cloudStatus(cloud.status());
-cloud.start();cloudStatus(cloud.status());route();
+if(cloud){cloudStatus(cloud.status());cloud.start();cloudStatus(cloud.status());}route();
 }
 // The Firebase profile path settles remembered Auth sessions before loading UID-scoped progress.
 if(window.FirebaseProfileConfig?.enabled){

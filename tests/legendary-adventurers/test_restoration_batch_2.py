@@ -371,11 +371,11 @@ class RestorationBatch2UI(unittest.TestCase):
         p.set_viewport_size({'width': 820, 'height': 1180})
         self.seed_adventure(8, 'school-run-1')
 
-        # 1. wand (neutral feedback, 0/6 abilities earned on wand selection!)
+        # 1. wand (personalized welcome, no abilities earned on wand selection)
         expect(p.locator('#sceneTitle')).to_have_text('Welcome to Moonstone Academy')
         p.locator('[data-wand="Phoenix"]').tap()
         p.get_by_role('button', name='Choose Phoenix Wand', exact=True).tap()
-        expect(p.locator('#feedback')).to_contain_text('Your Phoenix Wand jumps into your hand.')
+        expect(p.locator('#feedback strong')).to_have_text('🔥 Your courage has awakened!')
         self.assertNotIn('Forest magic', p.locator('#feedback').inner_text())
         expect(p.locator('#milestones')).to_have_text('1 / 10 challenges complete')
         expect(p.locator('#next')).to_be_visible()

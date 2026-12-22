@@ -1268,3 +1268,27 @@
 /* Graph coloring: selection is an outline, not a replacement for the paint color. */
 .adventure-screen .bonus-palette button.graph-color-pill{background:var(--graph-paint);border:1px solid #55716d;border-radius:999px;min-height:44px;box-shadow:none}
 .adventure-screen .bonus-palette button.graph-color-pill[aria-pressed=true]{background:var(--graph-paint);border-color:#25433b;box-shadow:inset 0 0 0 2px #25433b,inset 0 0 0 4px #fff}
+
+/* Hidden reveal: movable mirror over an illustrated room. */
+.hidden-reveal-room {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  border: 1px solid var(--line, #ddd);
+  border-radius: 12px;
+  touch-action: none;
+  user-select: none;
+}
+.hidden-reveal-mirror { cursor: grab; outline-offset: -3px; }
+.hidden-reveal-mirror:active { cursor: grabbing; }
+.hidden-reveal-note {
+  background: #fff8e9;
+  border: 1px solid #e8d6aa;
+  border-radius: 10px;
+  padding: .75rem;
+  margin: .75rem 0;
+}
+.hidden-reveal-note p { margin: .2rem 0; }
+.hidden-reveal-note + .answer-form { border-top: 1px solid var(--line, #ddd); padding-top: .75rem; }
+.hidden-reveal-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

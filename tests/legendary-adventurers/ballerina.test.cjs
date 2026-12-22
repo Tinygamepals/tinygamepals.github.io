@@ -10,6 +10,7 @@ test('The Ballerina is an owner/admin-only seven-chapter Expert adventure with s
  for(const mode of ['explorer','challenge'])for(const s of a.scenes){
   const p=G.puzzle(s,{seed:'ballerina-test',sceneId:s.id,mode,adventure:a});
   if(p.type==='reasoning'){const r=C.rooms.find(x=>x.id===p.roomID);assert(r.enabled);assert.equal(r.tier,'Expert');for(const v of B.solve(r).examples)assert(B.validate(r,v));}
+  else if(p.type==='escape-hidden-reveal'){assert.deepEqual(Esc.hiddenRevealClues(p,p.mirrorStart),[]);assert.equal(p.order.map(r=>Esc.hiddenRevealClues(p,p.objects.find(o=>o.id===r.objectId))[0].digit).join(''),'937');assert(E.validate(p,'937'));}
   else if(p.type==='one-liar'){assert.deepEqual(V.liarSolutions(p),[{holder:2,liar:'Mouse'}]);assert(V.validate(p,'Mouse'));}
   else if(p.type==='escape-shoes'){assert.deepEqual(p.shoes.map(s=>s.size),Array.from({length:10},(_,i)=>i+2));assert.deepEqual(Esc.shoeRuleMistakes(p),[10]);assert(Esc.validate(p,10));assert(!Esc.validate(p,7));assert.equal(s.hints.length,2);}
   else if(p.type==='choice'){assert(E.validate(p,'→'));assert(!E.validate(p,'↓'));}

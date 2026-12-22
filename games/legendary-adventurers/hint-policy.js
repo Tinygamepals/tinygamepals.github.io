@@ -36,6 +36,7 @@ function hints(p){const shared=familyHints(p);if(shared)return shared;if(p.activ
  case'railway-switches':return ['Trace one train at a time from its starting switch to the end of the track.','Keep both trains off the sidings first, then check whether S3 should be straight or crossed.'];
  case'subset-sum':return ['Find the value of each option first, then look for a combination that hits the exact target.','Try swapping one item out if your total is a little too high or too low.'];
  case'grid-select':return ['Trace carefully one square at a time on the grid.','Double-check the direction of each step before confirming your square.'];
+ case'escape-hidden-reveal':return ['Move the mirror slowly over the objects to look for hidden numbers.','Use each line of the note to decide which number comes next.'];
  case'escape-wheel':return ['Keep your place after each turn; do not return to the start between turns.','Eight basket steps make a full circle. A counterclockwise turn moves against the clock arrow.'];
  case'escape-punch':return ['Match each dark hole’s position to the punch key. Ignore the circles that are not punched.','Decode one tag at a time, adding only its punched values. Keep a separate digit for each tag.'];
  case'escape-balance':return ['Put equal-sized groups on the pans so a heavier side tells you something useful. Boxes left off the scale matter too.','If a weighing balances, the heavier box was not on either pan. Otherwise it was on the heavier pan. Use your next weighing to separate the remaining possibilities.'];

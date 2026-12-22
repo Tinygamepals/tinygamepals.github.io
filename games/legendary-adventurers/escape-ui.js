@@ -6,7 +6,7 @@ function button(text,fn,cls='secondary'){return root.PuzzleControls.button(text,
 function shape(tag,attrs,parent){const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const[k,v]of Object.entries(attrs))n.setAttribute(k,String(v));if(parent)parent.append(n);return n;}
 function digital(p){const w=40+p.answer.length*65,h=110,s=shape('svg',{viewBox:'0 0 '+w+' '+h,role:'img','aria-label':p.orientation==='mirror'?p.answer.length+'-digit digital display seen in a mirror':'Four-digit digital display mounted upside down'});s.classList.add('escape-display');shape('rect',{x:1,y:1,width:w-2,height:h-2,rx:14,fill:'#153542'},s);const g=shape('g',{transform:p.orientation==='mirror'?'translate('+w+' 0) scale(-1 1)':'translate('+w+' 110) rotate(180)'},s),lines=[[5,0,33,0],[38,6,38,35],[38,45,38,74],[5,80,33,80],[0,45,0,74],[0,6,0,35],[5,40,33,40]];
  [...p.answer].forEach((digit,i)=>{const cell=shape('g',{transform:'translate('+(30+i*65)+' 15)'},g);for(let j=0;j<7;j++){const[a,b,c,d]=lines[j];shape('line',{x1:a,y1:b,x2:c,y2:d,stroke:X.segments[digit].includes(j)?'#aaf3d2':'#224751','stroke-width':6,'stroke-linecap':'round'},cell);}});return s;}
-function codeForm(box,state,api,length=4){const form=el('form',undefined,'answer-form'),label=el('label',length===3?'Your three-digit code':'Your four-digit code'),input=root.PuzzleControls.input();input.id='escapeAnswer';label.htmlFor=input.id;input.inputMode='numeric';input.autocomplete='off';input.maxLength=length;input.value=typeof state.entry==='string'?state.entry:'';input.addEventListener('input',()=>{const prev=state.entry||'';state.entry=input.value;if(prev!==input.value&&!api.solved)api.feedback?.('');});const submit=el('button','Check code','primary');submit.type='submit';form.append(label,input,submit);form.addEventListener('submit',e=>{e.preventDefault();api.check(input.value);});box.append(form);}
+function codeForm(box,state,api,length=4){const form=el('form',undefined,'answer-form'),label=el('label',length===2?'Your two-digit code':length===3?'Your three-digit code':'Your four-digit code'),input=root.PuzzleControls.input();input.id='escapeAnswer';label.htmlFor=input.id;input.inputMode='numeric';input.autocomplete='off';input.maxLength=length;input.value=typeof state.entry==='string'?state.entry:'';input.addEventListener('input',()=>{const prev=state.entry||'';state.entry=input.value;if(prev!==input.value&&!api.solved)api.feedback?.('');});const submit=el('button','Check code','primary');submit.type='submit';form.append(label,input,submit);form.addEventListener('submit',e=>{e.preventDefault();api.check(input.value);});box.append(form);}
 function renderBalance(p,box,api,state,refresh){
  // Respect per-puzzle weighing bound from EscapePuzzles instead of hardcoding 3 weighings.
  const limit=X.maxWeighings(p);
@@ -17,7 +17,48 @@ function renderBalance(p,box,api,state,refresh){
  const form=el('form',undefined,'answer-form'),label=el('label','Which box is heavier?'),input=root.PuzzleControls.input();input.id='heavyBoxAnswer';label.htmlFor=input.id;input.inputMode='numeric';input.maxLength=2;input.autocomplete='off';input.value=value.guess;input.addEventListener('input',()=>{const prev=state.balance.guess||'';state.balance.guess=input.value;if(prev!==input.value&&!api.solved)api.feedback?.('');});const check=el('button','Check heavier box','primary');check.type='submit';form.append(label,input,button('Start over',()=>act({kind:'retry'})),check);form.addEventListener('submit',e=>{e.preventDefault();const trials=state.balance.trials,proven=X.candidates(p,trials).length===1;api.check({trials,guess:input.value},!proven?(trials.length>=limit?'Start over and try a different weighing strategy.':"Your weighings haven't proven which box is heavier yet."):'Look at your weighing results again.');});
  box.append(art,status,el('p','Weighings used: '+value.trials.length+' / '+limit,'scale-count'),tools,grid,pans,weigh,button('Clear plan',()=>act({kind:'clear'})),history,form);return true;
 }
-function render(p,box,api,state,refresh){if(!X.types.includes(p.type))return false;if(p.type==='escape-balance')return renderBalance(p,box,api,state,refresh);
+function renderHiddenReveal(p,box,api,state){
+ const {width,height,rx,ry,handle}=X.hiddenRevealGeometry,art=shape('svg',{viewBox:'0 0 '+width+' '+height,role:'group','aria-label':'Ballet room with a movable magic mirror',class:'hidden-reveal-room'});
+ shape('rect',{width,height,fill:'#f8e9f3'},art);
+ shape('rect',{y:176,width,height:height-176,fill:'#eed9bd'},art);
+ shape('path',{d:'M0 176H320 M0 218H320 M0 250H320 M95 176L70 265 M225 176L250 265',fill:'none',stroke:'#d5b891','stroke-width':1.5},art);
+ shape('rect',{x:254,y:53,width:49,height:123,rx:5,fill:'#c29373',stroke:'#95694f','stroke-width':2},art);
+ shape('rect',{x:260,y:60,width:37,height:108,rx:3,fill:'#e2b995',stroke:'#95694f'},art);
+ shape('circle',{cx:268,cy:116,r:3,fill:'#95694f'},art);
+ shape('rect',{x:14,y:148,width:84,height:8,rx:3,fill:'#b28770'},art);
+ for(const x of [19,87])shape('rect',{x,y:156,width:6,height:23,fill:'#b28770'},art);
+ const digits=new Map();
+ for(const o of p.objects){
+  const g=shape('g',{'aria-label':o.label,role:'img'},art);
+  if(o.icon==='🎵')shape('rect',{x:o.x-20,y:o.y-15,width:40,height:29,rx:5,fill:'#ceb8e9',stroke:'#8066aa','stroke-width':2},g);
+  shape('text',{x:o.x,y:o.y,'dominant-baseline':'central','text-anchor':'middle','font-size':o.icon==='🎵'?23:37},g).textContent=o.icon;
+ }
+ const mirror=shape('g',{tabindex:0,role:'group','aria-label':'Magic mirror. Drag or use arrow keys.',class:'hidden-reveal-mirror'},art);
+ shape('rect',{x:-6,y:ry-3,width:12,height:handle+3,rx:5,fill:'#d6a648',stroke:'#90682a','stroke-width':2},mirror);
+ shape('ellipse',{cx:0,cy:0,rx,ry,fill:'#d9f5ff','fill-opacity':.38,stroke:'#b88b39','stroke-width':5},mirror);
+ shape('path',{d:'M-18 -8Q-16 -23 -5 -26',fill:'none',stroke:'#fff','stroke-width':3,'stroke-linecap':'round'},mirror);
+ for(const o of p.objects.filter(o=>o.digit!==undefined)){
+  const n=shape('text',{x:o.x,y:o.y,'dominant-baseline':'central','text-anchor':'middle','font-size':29,'font-weight':900,fill:'#653795',stroke:'white','stroke-width':4,'paint-order':'stroke',visibility:'hidden','pointer-events':'none','aria-hidden':'true'},art);n.textContent=o.digit;digits.set(o.id,n);
+ }
+ const status=el('span',undefined,'hidden-reveal-status');status.setAttribute('role','status');let pos=state.mirror||p.mirrorStart,drag=null;
+ function move(x,y){
+  pos=state.mirror={x:Math.max(rx,Math.min(width-rx,x)),y:Math.max(ry,Math.min(height-ry-handle,y))};
+  mirror.setAttribute('transform','translate('+pos.x+' '+pos.y+')');
+  const found=X.hiddenRevealClues(p,pos),ids=new Set(found.map(o=>o.id));
+  for(const [id,n] of digits)n.setAttribute('visibility',ids.has(id)?'visible':'hidden');
+  const message=found.map(o=>o.label+': '+o.digit).join(', ');
+  if(status.textContent!==message)status.textContent=message;
+ }
+ function local(e){const pt=art.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(art.getScreenCTM().inverse());}
+ mirror.addEventListener('pointerdown',e=>{if(api.solved||drag||e.button!==0)return;e.preventDefault();const pt=local(e);drag={id:e.pointerId,x:pt.x-pos.x,y:pt.y-pos.y};mirror.setPointerCapture(e.pointerId);});
+ mirror.addEventListener('pointermove',e=>{if(drag?.id!==e.pointerId)return;const pt=local(e);move(pt.x-drag.x,pt.y-drag.y);});
+ for(const event of ['pointerup','pointercancel','lostpointercapture'])mirror.addEventListener(event,e=>{if(drag?.id===e.pointerId)drag=null;});
+ mirror.addEventListener('keydown',e=>{const delta={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[e.key];if(!delta||api.solved)return;e.preventDefault();move(pos.x+delta[0],pos.y+delta[1]);});
+ move(pos.x,pos.y);
+ const note=el('div',undefined,'hidden-reveal-note');for(const r of p.order)note.append(el('p',r.text));
+ box.append(art,status,note);codeForm(box,state,api,p.order.length);box.querySelector('#escapeAnswer').form.querySelector('button[type="submit"]').textContent='Check answer';return true;
+}
+function render(p,box,api,state,refresh){if(!X.types.includes(p.type))return false;if(p.type==='escape-hidden-reveal')return renderHiddenReveal(p,box,api,state);if(p.type==='escape-balance')return renderBalance(p,box,api,state,refresh);
  if(p.type==='escape-wheel'){
   const art=shape('svg',{viewBox:'0 0 320 320',role:'img','aria-label':'Stationary wheel. Start at the star at the top. Clockwise basket digits: '+p.digits.join(', ')});art.classList.add('escape-wheel','puzzle-facts');shape('circle',{cx:160,cy:160,r:108,fill:'#f2f7fa',stroke:'#688b9d','stroke-width':3},art);for(let i=0;i<8;i++){const angle=i*Math.PI/4,x=160+108*Math.sin(angle),y=160-108*Math.cos(angle);shape('line',{x1:160,y1:160,x2:x,y2:y,stroke:'#c3d8e0','stroke-width':2},art);shape('circle',{cx:x,cy:y,r:22,fill:i===0?'#e3dbf9':'#cce9fa',stroke:'#35596c','stroke-width':2},art);const text=shape('text',{x,y:y+7,'text-anchor':'middle','font-size':23,'font-weight':800,fill:'#233b48'},art);text.textContent=p.digits[i];}const star=shape('text',{x:160,y:20,'text-anchor':'middle','font-size':19,fill:'#5b4098'},art);star.textContent='★ Start';const cw=shape('text',{x:160,y:161,'text-anchor':'middle','font-size':34,fill:'#35596c'},art);cw.textContent='↻';const label=shape('text',{x:160,y:183,'text-anchor':'middle','font-size':12,fill:'#35596c'},art);label.textContent='Clockwise';const turns=el('ol',undefined,'wheel-turns puzzle-facts');turns.setAttribute('aria-label','Turns: '+p.turns.map(t=>t.direction+' '+t.steps+' baskets').join(', '));for(const turn of p.turns)turns.append(el('li',(turn.direction==='clockwise'?'↻ Clockwise ':'↺ Counterclockwise ')+turn.steps+' baskets'));box.append(art,turns);codeForm(box,state,api,3);return true;
  }

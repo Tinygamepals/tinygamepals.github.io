@@ -17,15 +17,80 @@ const adventure={
     {
       "id": "ballerina-note",
       "title": "The Runaway Ballet Shoes",
-      "story": "Lily and her friends arrive at ballet class, but the door is locked and nobody is inside.\n\nSuddenly, a pair of ballet shoes begins dancing by itself! A folded note slips out from underneath one of the shoes.",
-      "after": "The holes reveal a hidden pattern. On the back of the note is a message: “Ask the animals!”",
+      "story": "Lily and her friends arrive at ballet class, but the studio door is locked and nobody is inside.\n\nSuddenly, a pair of ballet shoes dances into a cupboard. CLICK! A little magic mirror lies nearby, beside a note: “Some secrets can only be seen in a reflection.”",
+      "after": "CLICK! The cupboard opens. The shoes hop out, and Lily finds a note: “Ask the animals!”",
       "puzzle": {
-        "type": "reasoning",
-        "roomID": "ballerina-note"
+        "type": "escape-hidden-reveal",
+        "prompt": "Drag the magic mirror around the room to reveal hidden numbers.",
+        "objects": [
+          {
+            "id": "clock",
+            "icon": "🕰️",
+            "label": "Clock",
+            "x": 160,
+            "y": 48,
+            "digit": "7"
+          },
+          {
+            "id": "flowers",
+            "icon": "💐",
+            "label": "Flowers",
+            "x": 55,
+            "y": 128,
+            "digit": "9"
+          },
+          {
+            "id": "bear",
+            "icon": "🧸",
+            "label": "Teddy bear",
+            "x": 132,
+            "y": 151
+          },
+          {
+            "id": "ribbon",
+            "icon": "🎀",
+            "label": "Ribbon",
+            "x": 211,
+            "y": 129
+          },
+          {
+            "id": "shoes",
+            "icon": "🩰",
+            "label": "Ballet shoes",
+            "x": 210,
+            "y": 204,
+            "digit": "3"
+          },
+          {
+            "id": "music-box",
+            "icon": "🎵",
+            "label": "Music box",
+            "x": 54,
+            "y": 202
+          }
+        ],
+        "mirrorStart": {
+          "x": 53,
+          "y": 50
+        },
+        "order": [
+          {
+            "objectId": "flowers",
+            "text": "First, something that grows."
+          },
+          {
+            "objectId": "shoes",
+            "text": "Then, something that dances."
+          },
+          {
+            "objectId": "clock",
+            "text": "Last, something that tells time."
+          }
+        ]
       },
       "hints": [
-        "The punch went through four layers of paper.",
-        "Unfold the bottom half first, then the right half. Reflect each hole across each fold."
+        "Move the mirror slowly over the objects. Some hide numbers you cannot see normally.",
+        "Which object grows, which dances, and which tells time? Use the note to put their numbers in order."
       ],
       "generator": {
         "fixed": true

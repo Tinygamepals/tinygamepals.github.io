@@ -22,11 +22,13 @@ test('next adventure uses displayed order, skips completed cards, crosses worlds
  const extra={id:999,rating:'Explorer'};assert.equal(W.next([...campaigns,extra],ids.at(-1),id=>id!==999).id,999);
 });
 
-test('personal adventures appear only for their owner and are last in the chooser',()=>{
+test('personal adventures appear for their owner or a registered admin and are last in the chooser',()=>{
  const mine={id:901,ownerUid:'test-owner'},other={id:902,ownerUid:'other-owner'};
  const definitions=[...C.visibleCampaigns,mine,other],visible=C.forOwner('test-owner',definitions);
  assert.deepEqual(C.forOwner(null,definitions),C.visibleCampaigns);
  assert.equal(visible.includes(other),false);
+ assert.deepEqual(C.forOwner('test-owner',definitions,true),definitions);
+ assert.deepEqual(C.forOwner(null,definitions,true),C.visibleCampaigns);
  assert.deepEqual(W.group(visible).at(-1).adventures,[mine]);
  assert.equal(W.next(visible,8,id=>id!==mine.id),mine);
  assert.equal(W.imaginaryStatus(visible,id=>id===mine.id).completed,0);

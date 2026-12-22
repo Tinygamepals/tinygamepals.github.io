@@ -29,12 +29,12 @@ const runtime = (id, sid, mode = 'explorer', seed = 'expanded-check') => {
   return G.puzzle(s, { seed, sceneId: `${id}:${sid}`, mode, adventure: c });
 };
 
-test('seven-adventure redesign catalog contract, 30/177 totals, 50 rooms, catalogRevision 5, and listening isolation hold', () => {
+test('seven-adventure redesign catalog contract, 30/177 totals, 50 rooms, catalogRevision 6, and listening isolation hold', () => {
   assert(C.validate());
   assert.equal(C.visibleCampaigns.length, 30);
   assert.equal(C.visibleCampaigns.reduce((n, c) => n + c.scenes.length, 0), 177);
   assert.equal(C.rooms.length, 50);
-  assert.equal(ProdConfig.catalogRevision, 5);
+  assert.equal(ProdConfig.catalogRevision, 6);
   assert.equal(new Set(C.visibleCampaigns.map(c => c.icon)).size, 30);
 
   const spec = [
@@ -348,7 +348,7 @@ test('ID 11 Penguin Sled: maxWeighings=2 balance, unique sled switches, unique 3
   assert.equal(B.solve(bridge).optimum, best);
 });
 
-test('version 2 bump & catalogRevision 5 reset only IDs 9,11,17,19,33,39,42 while preserving all other 23 adventures', () => {
+test('version 2 bump & catalogRevision 6 reset only IDs 9,11,17,19,33,39,42 while preserving all other 23 adventures', () => {
   const updated = new Set([9, 11, 17, 19, 33, 39, 42]);
   const s = Store.fresh();
   for (const c of C.visibleCampaigns) {
@@ -371,7 +371,7 @@ test('version 2 bump & catalogRevision 5 reset only IDs 9,11,17,19,33,39,42 whil
     }
   }
 
-  // Cloud catalogRevision 2 -> 5 migration test
+  // Cloud catalogRevision 2 -> 6 migration test
   const realCs = SyncRules.catalog(C.visibleCampaigns);
   const v2Cs = Object.fromEntries(
     Object.entries(realCs).map(([id, c]) => [id, { version: updated.has(Number(id)) ? 1 : c.version, scenes: c.scenes }])
@@ -381,7 +381,7 @@ test('version 2 bump & catalogRevision 5 reset only IDs 9,11,17,19,33,39,42 whil
   );
   const v2Remote = SyncRules.seed({ ...ProdConfig, catalogRevision: 2 }, 'demo-profile-a', v2Cs, credits);
   const merged = SyncRules.migrate(v2Remote, ProdConfig, 'demo-profile-a', realCs, () => 'epoch-' + Math.random());
-  assert.equal(merged.catalogRevision, 5);
+  assert.equal(merged.catalogRevision, 6);
   for (const id of [1, 10, 15, 31, 34, 40, 46]) {
     assert.deepEqual(merged.adventures[id].completedScenes, [realCs[id].scenes[0]], `unchanged #${id} must keep cloud progress`);
   }

@@ -111,7 +111,7 @@ const approvedCloseRelatives=[
 ];
 function audit(){
  const families=new Map(),rawMap=new Map(),signatures=new Map(),poolMap=new Map(),scenes=[];
- for(const c of C.visibleCampaigns)for(const s of c.scenes){
+ for(const c of C.campaigns)for(const s of c.scenes){
   const identity=c.id+':'+s.id,label=c.title+' / '+s.title,samples=[];
   if(s.generator?.fixed){samples.push(s.puzzle);for(const v of(s.generator.variants||[]))samples.push(v);}
   for(const mode of['explorer','challenge'])for(const seed of SEEDS)samples.push(G.puzzle(s,{seed,sceneId:identity,mode,adventure:c}));
@@ -134,7 +134,7 @@ function audit(){
  }
  const listDups=map=>[...map.values()].filter(v=>v.scenes.size>1);
  return{
-  adventures:C.visibleCampaigns.length,
+  adventures:C.campaigns.length,
   stars:scenes.length,
   samples:`All fixed base+variants plus Explorer and Challenge (${SEEDS.length} deterministic seeds each)`,
   families:[...families].map(([family,v])=>({family,sceneCount:v.scenes.size,mechanicalVariations:v.variations.size,scenes:[...v.scenes]})).sort((a,b)=>b.sceneCount-a.sceneCount),
@@ -142,8 +142,9 @@ function audit(){
   structuralDuplicates:listDups(signatures).map(v=>({family:v.family,scenes:[...v.scenes.values()],variation:v.variation})),
   generatorPoolDuplicates:listDups(poolMap).map(v=>({pool:v.pool,scenes:[...v.scenes.values()]})),
   approvedCloseRelatives,
-  note:'Reports raw exact duplicates, normalized structural deduction duplicates, and non-fixed generator-pool collisions across all 177 active chapters. The two Adventurer number-recall scenes intentionally share the same tier composition and independently seeded lists.'
+  note:'Reports raw exact duplicates, normalized structural deduction duplicates, and non-fixed generator-pool collisions across all published chapters (including personal adventures). The two Adventurer number-recall scenes intentionally share the same tier composition and independently seeded lists.'
  };
 }
 function unapprovedStructural(auditResult){return auditResult.structuralDuplicates.filter(d=>!approvedCloseRelatives.some(g=>d.scenes.every(s=>g.group.includes(s.id))));}
 module.exports={unapprovedStructural,audit,describe,digitPattern,rawFingerprint,generatorPool,SEEDS};if(require.main===module)console.log(JSON.stringify(audit(),null,2));
+

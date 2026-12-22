@@ -11,5 +11,5 @@ test('fragment difficulty accepts exactly the authored tier formats',()=>{
 });
 test('all published fragment scenes and variants conform',()=>{
  let count=0;for(const c of C.campaigns)for(const s of c.scenes)for(const p of [s.puzzle,s.challenge,...s.generator?.variants||[]].filter(Boolean))if(p.type==='fragment-assembly'){assert(I.definition(p));assert(I.validateFragmentDifficulty(p,c.rating));count++;}
- assert.equal(count,4);assert(C.validate());
+ assert.equal(count,5);assert(C.validate());
 });

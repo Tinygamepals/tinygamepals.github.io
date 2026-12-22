@@ -22,7 +22,7 @@ test('catalog totals, six preserved classics, unique icons, and listening isolat
  assert(C.validate());
  assert.equal(C.visibleCampaigns.length,30);
  assert.equal(C.visibleCampaigns.reduce((n,c)=>n+c.scenes.length,0),177);
- assert.equal(C.rooms.length,46);
+ assert.equal(C.rooms.length,50);
  assert.equal(new Set(C.visibleCampaigns.map(c=>c.icon)).size,30);
  for(const cid of [1,3,5,6,7,8])assert(C.visibleCampaigns.some(c=>c.id===cid));
  for(const c of C.visibleCampaigns)for(const s of c.scenes){
@@ -235,8 +235,8 @@ test('Adventure 40 chapters verify latin grid, CATP->6193 cipher, 4-piece banana
 
 test('diversity audit reports clean 30/177 catalog with zero raw or generator-pool duplicates',()=>{
  const audit=A.audit();
- assert.equal(audit.adventures,30);
- assert.equal(audit.stars,177);
+ assert.equal(audit.adventures,31);
+ assert.equal(audit.stars,184);
  assert.deepEqual(audit.rawDuplicates,[]);
  assert.deepEqual(audit.generatorPoolDuplicates.map(g=>g.scenes.map(s=>s.id).sort()),[['20:ghost-swap-followup-1','22:robot-rescue-followup-2']]);
  assert.deepEqual(A.unapprovedStructural(audit).map(g=>g.scenes.map(s=>s.id).sort()).sort(),[['20:ghost-swap-followup-1','22:robot-rescue-followup-2'],['3:silver','5:memory']]);

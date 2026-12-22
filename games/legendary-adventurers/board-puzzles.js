@@ -1392,6 +1392,127 @@ const records=[
       "direction": "front",
       "maxHeight": 4
     }
+  },
+  {
+    "id": "ballerina-note",
+    "title": "The Secret Ballet Note",
+    "icon": "📝",
+    "mechanic": "fold_unfold",
+    "instruction": "The note was folded twice, right onto left and then bottom onto top. Mark every hole on the unfolded sheet.",
+    "data": {
+      "width": 4,
+      "height": 4,
+      "holes": [
+        [
+          1,
+          0
+        ]
+      ],
+      "coordinates": "zero-based x,y from top left"
+    }
+  },
+  {
+    "id": "ballerina-formation",
+    "title": "The Floating Formation",
+    "icon": "👻",
+    "mechanic": "latin_grid",
+    "instruction": "Arrange the Sun, Moon, Leaf and Star ghost groups. Use each symbol exactly once in every row and column. The fixed symbols cannot move.",
+    "data": {
+      "symbols": [
+        "sun",
+        "moon",
+        "leaf",
+        "star"
+      ],
+      "grid": [
+        [
+          "sun",
+          null,
+          "leaf",
+          null
+        ],
+        [
+          null,
+          "star",
+          null,
+          "moon"
+        ],
+        [
+          "moon",
+          "sun",
+          null,
+          "leaf"
+        ],
+        [
+          null,
+          "leaf",
+          "moon",
+          null
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ballerina-pirouette",
+    "title": "The Endless Pirouette",
+    "icon": "🩰",
+    "mechanic": "cycle_prediction",
+    "instruction": "The music box starts at A, plays 32 moves, then rewinds 4 moves. Which position does the dance end on?",
+    "data": {
+      "cycle": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "stationNames": {
+        "A": "Ready",
+        "B": "Bend",
+        "C": "Rise",
+        "D": "Leap",
+        "E": "Spin"
+      },
+      "moves": 32,
+      "offset": -4
+    }
+  },
+  {
+    "id": "ballerina-dance",
+    "title": "The Ghost Ballet",
+    "icon": "🎵",
+    "mechanic": "domino_chain",
+    "instruction": "Create the longest possible dance from beat 1 to beat 6. Each card’s first beat must match the previous card’s last beat. Use each card at most once, without turning it.",
+    "data": {
+      "start": 1,
+      "end": 6,
+      "stones": [
+        [
+          3,
+          5
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          3,
+          6
+        ]
+      ]
+    }
   }
 ];
 if(typeof module!=='undefined')module.exports=records;else root.BoardPuzzles=records;

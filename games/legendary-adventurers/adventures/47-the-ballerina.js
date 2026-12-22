@@ -299,7 +299,7 @@ const adventure={
     {
       "id": "ballerina-password",
       "title": "The Door That Loves Ballet",
-      "story": "A message appears on the studio door.\n\n“Keys are boring. If you want to come inside, you must DANCE!” Twelve numbered ballet shoes appear on the door. One is dancing the wrong way.",
+      "story": "A message appears on the studio door.\n\n“Keys are boring. If you want to come inside, you must DANCE!” Ten numbered ballet shoes appear on the door. One is dancing the wrong way.",
       "after": "The door lights up and performs the secret dance routine. With one final twirl, it swings open!",
       "puzzle": {
         "type": "escape-shoes",
@@ -307,10 +307,6 @@ const adventure={
         "shoeRule": "prime",
         "prompt": "One ballet shoe is pointing the wrong way. Can you find it?",
         "shoes": [
-          {
-            "size": 1,
-            "direction": "down"
-          },
           {
             "size": 2,
             "direction": "up"
@@ -350,10 +346,6 @@ const adventure={
           {
             "size": 11,
             "direction": "up"
-          },
-          {
-            "size": 12,
-            "direction": "down"
           }
         ],
         "activityHints": [

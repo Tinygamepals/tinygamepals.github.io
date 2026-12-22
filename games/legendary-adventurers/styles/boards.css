@@ -511,8 +511,8 @@
   font-size: calc(.85 * var(--game-rem, 1rem));
 }
 .escape-shoe-shelf--rule {
-  grid-template-columns: repeat(4,minmax(0,1fr));
-  gap: 8px;
+  grid-template-columns: repeat(5,minmax(0,1fr));
+  gap: 4px;
   margin: 0;
 }
 .adventure-screen .adventure-challenge .escape-shoe-shelf--rule button.escape-shoe-card {
@@ -520,8 +520,8 @@
   min-width: 0;
 }
 .escape-shoe-shelf--rule .escape-shoe-card svg {
-  width: 40px;
-  height: 50px;
+  width: 34px;
+  height: 44px;
 }
 .shoe-lock {
   display: grid;

@@ -138,6 +138,13 @@
 .bonus-cell:disabled {
   opacity: 1;
 }
+/* Etched Latin clues match the read-only Magic Triangle palette, not editable cells. */
+.adventure-screen .adventure-challenge button.bonus-cell.latin-given:disabled {
+  background: #e2eee8;
+  border-color: #86a99b;
+  color: var(--ink);
+  opacity: 1;
+}
 .bonus-reference-cell.visited {
   background: #cce9db;
 }
@@ -502,6 +509,19 @@
 }
 .escape-shoe-card strong {
   font-size: calc(.85 * var(--game-rem, 1rem));
+}
+.escape-shoe-shelf--rule {
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 8px;
+  margin: 0;
+}
+.adventure-screen .adventure-challenge .escape-shoe-shelf--rule button.escape-shoe-card {
+  padding: 6px 2px;
+  min-width: 0;
+}
+.escape-shoe-shelf--rule .escape-shoe-card svg {
+  width: 40px;
+  height: 50px;
 }
 .shoe-lock {
   display: grid;

@@ -11,7 +11,7 @@ function render(p,box){
  if(p.choiceCards)return renderChoiceCards(p,box);
  if(p.type==='choice'&&p.illustration==='chests'){const choices=root.PuzzleControls.choices(p.options,{select:check,cls:'choice chest-choice',textual:false,decorate:b=>{const text=node('span',b.textContent);b.replaceChildren(chestSvg(),text);}});choices.classList.add('chest-choices');box.append(choices);return;}
  if(p.options.every(x=>/^\d+$/.test(String(x))))return api.answer(p,box);
- box.append(root.PuzzleControls.choices(p.options,{select:check}));
+ const choices=root.PuzzleControls.choices(p.options,{select:check});if(p.arrowRows)choices.classList.add('arrow-pattern-choices');box.append(choices);
 }
 
  // Canonical lever reasoning UI: The Enormous Lever. Shared choice selection and explicit check.

@@ -95,7 +95,7 @@ const adventure={
         "columns": 3,
         "rows": 2,
         "paletteColumns": 3,
-        "tileSize": 6,
+        "tileSize": 12,
         "allowedTurns": [
           0,
           1,
@@ -115,7 +115,8 @@ const adventure={
           "P": "#db729e",
           "Y": "#f9c6d9",
           "R": "#e4b34f",
-          "G": "#83b9af"
+          "G": "#83b9af",
+          "V": "#9564b6"
         },
         "backgroundColor": "#f8f2fa",
         "frameLabel": "Mirror picture frame",
@@ -145,102 +146,150 @@ const adventure={
         ],
         "answer": "shoe",
         "targetRows": [
-          "BBBBBBBBBBBBBBBBBB",
-          "BG..............RB",
-          "B................B",
-          "B.....PPPP.P...P.B",
-          "B.PPPPPYYPP.P.P..B",
-          "BPPPPPYYYPP..P...B",
-          "BPPPPPYYYPP..P...B",
-          "B.PPPPPYYPP.P.P..B",
-          "B...PPPPPP.P...P.B",
-          "B................B",
-          "BR..............GB",
-          "BBBBBBBBBBBBBBBBBB"
+          "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+          "B..................................B",
+          "B.....PPPPPPP.......R....VVV.......B",
+          "B............P.....RRRVVVVVVVVV....B",
+          "B.......VVVVVVBBB...RVVVVVVVVVVV...B",
+          "B.....VVVVVVVBPPBBB.VVVVV...VVVVV..B",
+          "B....VVVVVVBBYYYYPBBBV.....R...VVV.B",
+          "B...VVVV...BBYYYYYYPBB....RRR...VVVB",
+          "B..VVV.......PYYYYYYPBB....R...VVV.B",
+          "B..VVV.......PYYYYYYYPB.......VVVV.B",
+          "B..VVR.......BPYYYYYYPPBB..VVVVVV..B",
+          "B..VRRR......BBPYYYYPPPBBVVVVVVV...B",
+          "B..VRRR......BBPYYYYPPPBBVVVVVVV...B",
+          "B.VVV..........BBPPPYPYYYVV.....R..B",
+          "B.VVV.....R.....BBPPYPYYYBB....RRR.B",
+          "B.VVV....RRRR....BPPYYPPPPPBB...R..B",
+          "B..VVV....R.....PBBPPPPPPPPPPB.....B",
+          "B..VVV.........P..BBPPPPPYYPPPB....B",
+          "B...VPV.......P....BBPPPPPPYYPB....B",
+          "B....VPP...PPP......BBPPPPPPPYPBV..B",
+          "B.......PPP....R......BPPPPPPPBVVV.B",
+          "B.............RRR......BBPPPBBBVV..B",
+          "B..............R..........BBB......B",
+          "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
         ],
         "pieces": [
           {
             "id": "D",
             "label": "Piece D",
             "pixels": [
-              "..P..B",
-              "PP...B",
-              "PPP..B",
-              "YYP..B",
-              "YYP..B",
-              "YPP..B"
+              "B..VRRR.....",
+              "B.VVV.......",
+              "B.VVV.....R.",
+              "B.VVV....RRR",
+              "B..VVV....R.",
+              "B..VVV......",
+              "B...VPV.....",
+              "B....VPP...P",
+              "B.......PPP.",
+              "B...........",
+              "B...........",
+              "BBBBBBBBBBBB"
             ]
           },
           {
             "id": "A",
             "label": "Piece A",
             "pixels": [
-              "BBBBBB",
-              "BR....",
-              "B..P..",
-              "B...P.",
-              "B....P",
-              "B...P."
+              "BBBBBBBBBBBB",
+              "B...........",
+              "B.....PPPPPP",
+              "B...........",
+              "B.......VVVV",
+              "B.....VVVVVV",
+              "B....VVVVVVB",
+              "B...VVVV...B",
+              "B..VVV......",
+              "B..VVV......",
+              "B..VVR......",
+              "B..VRRR....."
             ]
           },
           {
             "id": "F",
             "label": "Piece F",
             "pixels": [
-              "PPP..B",
-              "PPP..B",
-              "PP...B",
-              "PP...B",
-              "P...RB",
-              "BBBBBB"
+              "BVVVVVVV...B",
+              "YVV.....R..B",
+              "YBB....RRR.B",
+              "PPPBB...R..B",
+              "PPPPPB.....B",
+              "PYYPPPB....B",
+              "PPPYYPB....B",
+              "PPPPPYPBV..B",
+              "PPPPPPBVVV.B",
+              "BPPPBBBVV..B",
+              "..BBB......B",
+              "BBBBBBBBBBBB"
             ]
           },
           {
             "id": "C",
             "label": "Piece C",
             "pixels": [
-              "B..P..",
-              "B...PP",
-              "B..PPP",
-              "B..PYY",
-              "B..PYY",
-              "B..PPY"
+              "BBBBBBBBBBBB",
+              "...........B",
+              ".VVV.......B",
+              "VVVVVVV....B",
+              "VVVVVVVV...B",
+              "V...VVVVV..B",
+              "...R...VVV.B",
+              "..RRR...VVVB",
+              "...R...VVV.B",
+              "......VVVV.B",
+              "B..VVVVVV..B",
+              "BVVVVVVV...B"
             ]
           },
           {
             "id": "B",
             "label": "Piece B",
             "pixels": [
-              "BBBBBB",
-              "....GB",
-              "..P..B",
-              ".P...B",
-              "P....B",
-              ".P...B"
+              "BBBBBBBBBBBB",
+              "............",
+              "P.......R...",
+              ".P.....RRRVV",
+              "VVBBB...RVVV",
+              "VBPPBBB.VVVV",
+              "BYYYYPBBBV..",
+              "BYYYYYYPBB..",
+              ".PYYYYYYPBB.",
+              ".PYYYYYYYPB.",
+              ".BPYYYYYYPPB",
+              ".BBPYYYYPPPB"
             ]
           },
           {
             "id": "E",
             "label": "Piece E",
             "pixels": [
-              "B...PP",
-              "B...PP",
-              "B...PP",
-              "B...PP",
-              "BG...P",
-              "BBBBBB"
+              ".BBPYYYYPPPB",
+              "...BBPPPYPYY",
+              "....BBPPYPYY",
+              "R....BPPYYPP",
+              "....PBBPPPPP",
+              "...P..BBPPPP",
+              "..P....BBPPP",
+              "PP......BBPP",
+              "...R......BP",
+              "..RRR......B",
+              "...R........",
+              "BBBBBBBBBBBB"
             ]
           }
         ],
         "activityHints": [
-          "Start by finding the pieces with two purple borders.",
-          "Match the pink ribbons and the outline of the object.",
+          "Start by finding the pieces with two purple frame edges.",
+          "Match the winding ribbon, stars and outline across the cuts.",
           "The two pieces with just one outer border go in the middle column."
         ]
       },
       "hints": [
-        "Start by finding the pieces with two purple borders.",
-        "Match the pink ribbons and the outline of the object.",
+        "Start by finding the pieces with two purple frame edges.",
+        "Match the winding ribbon, stars and outline across the cuts.",
         "The two pieces with just one outer border go in the middle column."
       ],
       "generator": {
@@ -250,98 +299,71 @@ const adventure={
     {
       "id": "ballerina-password",
       "title": "The Door That Loves Ballet",
-      "story": "A message appears on the studio door.\n\n“Keys are boring. If you want to come inside, you must DANCE!” Four numbered cards and two secret keys glow beside it.",
+      "story": "A message appears on the studio door.\n\n“Keys are boring. If you want to come inside, you must DANCE!” Twelve numbered ballet shoes appear on the door. One is dancing the wrong way.",
       "after": "The door lights up and performs the secret dance routine. With one final twirl, it swings open!",
       "puzzle": {
-        "type": "escape-cipher",
+        "type": "escape-shoes",
         "fixed": true,
-        "prompt": "Decode the numbered dance cards. For each picture, find its letter, then its digit. Enter the digits in card-number order.",
-        "pictureKey": [
+        "shoeRule": "prime",
+        "prompt": "One ballet shoe is pointing the wrong way. Can you find it?",
+        "shoes": [
           {
-            "id": "star",
-            "icon": "★",
-            "name": "Star",
-            "glyph": "R",
-            "letterName": "R"
+            "size": 1,
+            "direction": "down"
           },
           {
-            "id": "shoe",
-            "icon": "🩰",
-            "name": "Ballet shoe",
-            "glyph": "D",
-            "letterName": "D"
+            "size": 2,
+            "direction": "up"
           },
           {
-            "id": "moon",
-            "icon": "☾",
-            "name": "Moon",
-            "glyph": "P",
-            "letterName": "P"
+            "size": 3,
+            "direction": "up"
           },
           {
-            "id": "ribbon",
-            "icon": "🎀",
-            "name": "Ribbon",
-            "glyph": "S",
-            "letterName": "S"
-          }
-        ],
-        "numberKey": [
-          {
-            "glyph": "S",
-            "name": "S",
-            "digit": "0"
+            "size": 4,
+            "direction": "down"
           },
           {
-            "glyph": "P",
-            "name": "P",
-            "digit": "8"
+            "size": 5,
+            "direction": "up"
           },
           {
-            "glyph": "D",
-            "name": "D",
-            "digit": "4"
+            "size": 6,
+            "direction": "down"
           },
           {
-            "glyph": "R",
-            "name": "R",
-            "digit": "2"
-          }
-        ],
-        "cards": [
-          {
-            "id": "star",
-            "icon": "★",
-            "name": "Star",
-            "position": 4
+            "size": 7,
+            "direction": "up"
           },
           {
-            "id": "ribbon",
-            "icon": "🎀",
-            "name": "Ribbon",
-            "position": 1
+            "size": 8,
+            "direction": "down"
           },
           {
-            "id": "moon",
-            "icon": "☾",
-            "name": "Moon",
-            "position": 3
+            "size": 9,
+            "direction": "down"
           },
           {
-            "id": "shoe",
-            "icon": "🩰",
-            "name": "Ballet shoe",
-            "position": 2
+            "size": 10,
+            "direction": "up"
+          },
+          {
+            "size": 11,
+            "direction": "up"
+          },
+          {
+            "size": 12,
+            "direction": "down"
           }
         ],
         "activityHints": [
-          "Start with the picture on Card 1. Find its letter, then that letter’s digit.",
-          "Repeat for Cards 2 through 4, keeping each digit in the correct order. Remember a leading zero counts."
+          "Write down all the numbers on the shoes pointing up. Can you find a rule that fits all but one?",
+          "Which of those numbers are prime numbers?"
         ]
       },
       "hints": [
-        "Start with the picture on Card 1. Find its letter, then that letter’s digit.",
-        "Repeat for Cards 2 through 4, keeping each digit in the correct order. Remember a leading zero counts."
+        "Write down all the numbers on the shoes pointing up. Can you find a rule that fits all but one?",
+        "Which of those numbers are prime numbers?"
       ],
       "generator": {
         "fixed": true
@@ -387,22 +409,56 @@ const adventure={
     {
       "id": "ballerina-dance",
       "title": "A Dance of Their Own",
-      "story": "Lily realizes that ghosts don’t need to dance like humans.\n\nTogether with her reflection, she invents a special dance that combines floating and spinning. Can they put the movements together?",
+      "story": "Lily and her reflection invent a dance that both humans and ghosts can perform. But one dance move is missing!",
       "after": "The music begins. The ghosts twirl, float and spin in perfect unison!",
       "puzzle": {
-        "type": "reasoning",
-        "roomID": "ballerina-dance"
+        "type": "choice",
+        "fixed": true,
+        "prompt": "Each row shows three dance moves. Look for a pattern across the rows.",
+        "question": "Which move completes the last row?",
+        "arrowRows": [
+          [
+            "↑",
+            "→",
+            "↓"
+          ],
+          [
+            "→",
+            "↓",
+            "←"
+          ],
+          [
+            "↓",
+            "←",
+            "↑"
+          ],
+          [
+            "←",
+            "↑",
+            "?"
+          ]
+        ],
+        "rowIcon": "👻",
+        "options": [
+          "↑",
+          "→",
+          "↓",
+          "←"
+        ],
+        "answers": [
+          "→"
+        ],
+        "activityHints": [
+          "Compare the first dance move in each row. How does its direction change?",
+          "Look at the last dance move in each row. Does it follow the same pattern?"
+        ]
       },
       "hints": [
-        "Start with a card that begins at beat 1. Match the next card to its last beat.",
-        "There is more than one way to reach beat 6. Try the route that uses the most cards."
+        "Compare the first dance move in each row. How does its direction change?",
+        "Look at the last dance move in each row. Does it follow the same pattern?"
       ],
       "generator": {
         "fixed": true
-      },
-      "widgetCopy": {
-        "startLabel": "Start",
-        "endLabel": "Finish"
       }
     }
   ]

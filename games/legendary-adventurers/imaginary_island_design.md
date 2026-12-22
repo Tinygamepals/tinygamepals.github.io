@@ -76,7 +76,7 @@ The final adventure in the School of Forbidden Magic also counts toward the eigh
 >
 > **Create Your Adventure**
 
-The adventure cards should reuse the existing game card styles. No new adventure card design is necessary. Only the player's own published personal adventures appear in their island. Published personal cards use the same star and checkpoint system as the public adventures.
+The adventure cards should reuse the existing game card styles. No new adventure card design is necessary. Regular players see only their own published personal adventures in their island; confirmed Firebase admins see all published personal adventures once their island is unlocked. Published personal cards use the same star and checkpoint system as the public adventures.
 
 # 2. Form 1 — Initial submission (M1)
 
@@ -323,7 +323,7 @@ The new adventure simply appears in the player's Imaginary Island adventure list
 | Content | Player | Admin |
 |---|---|---|
 | Own published adventures | Visible | Visible |
-| Other players' personal adventures | Hidden | Hidden |
+| Other players' personal adventures | Hidden | Visible |
 | Own selected idea invitations | Visible | Visible |
 | Other players' invitations | Hidden | Hidden |
 | Design Your Own Adventure | Available after unlocking | Available after unlocking |

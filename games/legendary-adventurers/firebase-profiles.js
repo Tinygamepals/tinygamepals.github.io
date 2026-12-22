@@ -91,8 +91,19 @@ async function create(raw,auth,{crypto=root.crypto,onChange=()=>{},onInvalid=()=
   try{await auth.remove(p.key);const profiles=meta.profiles.filter(x=>x.id!==id),active=meta.active===id?profiles[0]?.id??null:meta.active;commit({profiles,active},profiles.length?[]:[[KEY+GUEST,null],[ISLAND+GUEST,null]]);ended=true;onChange();return{ok:true};}
   catch(e){return{ok:false,error:errorMessage(e)};}finally{busy=false;}
  }
+ // Resolve the role before loading a UID-scoped catalog or projecting saved progress.
+ // A later role change invalidates the session so no stale catalog remains mounted.
+ async function refreshAdmin(initial=false){
+  if(!bound.uid||!isCurrent()||!auth.cloud)return;
+  let next=false;
+  try{const client=await auth.cloud(bound.key,bound.uid);next=(await client.isAdmin())===true;}catch(_){}
+  if(!isCurrent()||next===admin)return;
+  admin=next;
+  if(!initial){ended=true;onInvalid();}
+ }
  for(const p of meta.profiles)await auth.observe(p.key,user=>{if(user?.uid!==p.uid&&!busy&&!ended){ended=true;onInvalid();}});
- return {bound:bound.id,storage:raw,list,current,isCurrent,isAdmin:()=>admin,cloudClient:async()=>{if(!bound.uid||!isCurrent())throw Error("Profile changed.");return auth.cloud(bound.key,bound.uid);},refreshAdmin:async()=>{if(!bound.uid||!isCurrent()||!auth.cloud)return;try{const client=await auth.cloud(bound.key,bound.uid);const next=await client.isAdmin();if(isCurrent())admin=next;}catch(_){admin=false;}},imaginaryUnlocked:eligible=>{if(!bound.uid)return false;const key=ISLAND+identity(bound);if(eligible&&isCurrent())raw.setItem(key,'1');return eligible||raw.getItem(key)==='1';},effectiveKey:()=>identity(bound),status:()=>({available:isCurrent(),error:''}),canAdd:()=>meta.profiles.length<3,register:(name,pin,confirm)=>enter('register',name,pin,confirm),login:(name,pin)=>enter('login',name,pin),select,remove};
+ if(root.navigator?.onLine!==false)await refreshAdmin(true);
+ return {bound:bound.id,storage:raw,list,current,isCurrent,isAdmin:()=>admin&&isCurrent(),cloudClient:async()=>{if(!bound.uid||!isCurrent())throw Error("Profile changed.");return auth.cloud(bound.key,bound.uid);},refreshAdmin:()=>refreshAdmin(),imaginaryUnlocked:eligible=>{if(!bound.uid)return false;const key=ISLAND+identity(bound);if(eligible&&isCurrent())raw.setItem(key,'1');return eligible||raw.getItem(key)==='1';},effectiveKey:()=>identity(bound),status:()=>({available:isCurrent(),error:''}),canAdd:()=>meta.profiles.length<3,register:(name,pin,confirm)=>enter('register',name,pin,confirm),login:(name,pin)=>enter('login',name,pin),select,remove};
 }
 const api={create,normalizeName,normalizeRegistrationName,nameKey,TAKEN,META,GUEST,KEY};if(typeof module!=='undefined')module.exports=api;else root.FirebaseProfiles=api;
 })(typeof window!=='undefined'?window:globalThis);

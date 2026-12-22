@@ -54,3 +54,18 @@ test('new registration normalizes spaces and preserves legacy logins',async()=>{
  assert.equal((await p.login('New  Player','123456')).ok,true);
  p=await f.open();assert.equal(p.current().uid,uid);
 });
+
+test('confirmed admin role is ready before catalog initialization and invalidates on change',async()=>{
+ const f=fixture();let admin=true,invalidated=false;
+ f.auth.cloud=async()=>({isAdmin:async()=>admin});
+ const guest=await f.open();
+ assert.equal(guest.isAdmin(),false);
+ await guest.register('Admin player','123456','123456');
+ const p=await create(f.storage,f.auth,{onInvalid:()=>{invalidated=true;}});
+ assert.equal(p.isAdmin(),true);
+ admin=false;
+ await p.refreshAdmin();
+ assert.equal(p.isAdmin(),false);
+ assert.equal(p.isCurrent(),false);
+ assert.equal(invalidated,true);
+});

@@ -47,7 +47,7 @@
  * Explorer: 3×3, 3 empty; Adventurer: 3×3, 5 empty; Expert: 4×4, 7 empty; Legendary: 4×4, 10 empty.
  * Exactly n distinct symbols, each once per row and column, immutable givens, one unique solution.
  * Require a complete deduction path using naked or hidden singles; no guessing.
- * Shared equal-width symbol palette above a square board; fixed clues visually distinct, row/column labels derive from n.
+ * Shared equal-width symbol palette above a square board; fixed clues use Magic Triangle read-only colors (background #e2eee8, border #86a99b, normal ink and full opacity), row/column labels derive from n.
  * Tap a symbol then a pane; tap same symbol again to erase, Undo/Reset and explicit Check. Preserve earned credit and IDs.
  *
  * Partition

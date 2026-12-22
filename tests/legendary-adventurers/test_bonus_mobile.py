@@ -109,8 +109,12 @@ class BonusMobileTests(unittest.TestCase):
             answer=data['answer'] if data['type'] in ['escape-digital','escape-wheel'] else p.evaluate('(p)=>p.type==="escape-punch"?EscapePuzzles.punchAnswer(p):EscapePuzzles.cipherAnswer(p)',data)
             p.locator('#escapeAnswer').fill(answer);p.get_by_role('button',name='Check answer',exact=True).tap()
         elif data['type']=='escape-shoes':
-            for shoe in sorted(data['shoes'],key=lambda s:s['size']):
-                p.get_by_role('button',name='↑ Up' if shoe['direction']=='up' else '↓ Down',exact=True).tap()
+            if data.get('shoeRule')=='prime':
+                answer=p.evaluate('(p)=>EscapePuzzles.shoeAnswer(p)',data)
+                p.locator(f'[data-puzzle-focus="shoe-{answer}"]').tap()
+            else:
+                for shoe in sorted(data['shoes'],key=lambda s:s['size']):
+                    p.get_by_role('button',name='↑ Up' if shoe['direction']=='up' else '↓ Down',exact=True).tap()
             p.get_by_role('button',name='Check answer',exact=True).tap()
         elif data['type']=='tile-fit':
             cells=p.evaluate('(p)=>TilingPuzzles.solve(p,{limit:1}).solutions[0]',data)

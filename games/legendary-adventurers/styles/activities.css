@@ -647,6 +647,9 @@
   padding: 8px;
   min-width: 0;
 }
+.image-piece--placed .image-art {
+  visibility: hidden;
+}
 .image-art {
   display: block;
   width: 100%;

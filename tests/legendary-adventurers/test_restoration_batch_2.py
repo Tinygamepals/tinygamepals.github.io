@@ -343,7 +343,7 @@ class RestorationBatch2UI(unittest.TestCase):
             p.locator(f'[data-image-piece="{frag}"]').tap()
             turns = p.evaluate(f'AdventureProgress.challenge().image.turns["{frag}"]')
             for _ in range((-turns) % 4):
-                p.get_by_role('button', name='Rotate selected', exact=True).tap()
+                p.get_by_role('button', name='Rotate', exact=True).tap()
             p.locator(f'[data-image-slot="{slot_idx}"]').tap()
         p.locator('[data-image-answer="A"]').tap()
         p.get_by_role('button', name='Check answer', exact=True).tap()

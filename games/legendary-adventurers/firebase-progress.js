@@ -75,17 +75,25 @@ function create({profiles,catalog,store,getLocal,commitLocal,onStatus,onProjecti
  const connection=typeof module!=='undefined'?require('./firebase-profiles.js'):root.FirebaseProfiles;
  let stopped=false,inFlight=null,dirty=false,lastSuccess=time(getLocal().firebaseLastSyncedAt)?getLocal().firebaseLastSyncedAt:null,code='local',failure=null;
  const local=()=>fromLocal(getLocal(),catalog,profiles.imaginaryUnlocked(false));
- function view(){return code==='synced'?{label:'Synced',tone:'neutral',retry:false,copy:false}:['local','pending','syncing'].includes(code)?{label:'Syncing…',tone:'neutral',retry:false,copy:false}:code==='offline'?{label:'No internet',tone:'warning',retry:true,copy:false}:{label:failure==='aborted'?'Sync conflict':['internal','unavailable','deadline-exceeded','resource-exhausted'].includes(failure)?'Server error':'Sync failed',tone:'error',retry:true,copy:true};}
- const status=()=>({enabled:enabled||code==='offline',code,lastSuccess,view:view()});
- function emit(c){code=c;if(active())onStatus(status());}
- function reportProgressError(e){if(!active())return;failure=typeof e?.code==='string'?e.code.split('/').at(-1):'unknown';emit(!online()||connection.connectionError(e)?'offline':'unavailable');}
+ function view(){return code==='synced'?{label:'Synced',tone:'neutral',retry:false,copy:false}:['local','pending','syncing'].includes(code)?{label:'Syncing…',tone:'neutral',retry:false,copy:false}:code==='offline'?{label:'No internet',tone:'warning',retry:true,copy:false}:{label:'Sync failed',tone:'error',retry:true,copy:true};}
+ const status=()=>({enabled:enabled||code==='offline'||code==='unavailable',code,lastSuccess,view:view()});
+ function emit(c){code=c;if(c==='offline'||c==='unavailable')profiles.suspendAdmin?.();if(active())onStatus(status());}
+ // Copy provider codes and known-safe messages only. Arbitrary provider text may contain credentials or player data.
+ function reportProgressError(e,service='Local progress',operation='Save progress'){
+  if(!active())return;
+  const error=connection.atStage(e,service,operation);
+  const safeCode=/^(?:(?:auth|firestore)\/)?(?:[a-z][a-z-]{0,39})$/.test(error.code)?error.code:'unknown';
+  const message=error.message, safe=/^(?:Request timed out\.|Firebase connection unavailable\.|Firebase: Error \(auth\/[a-z-]+\)\.|Failed to get document because the client is offline\.|Missing or insufficient permissions\.|NetworkError when attempting to fetch resource\.|Load failed|Failed to fetch|Importing a module script failed\.?|Failed to fetch dynamically imported module: https:\/\/www\.gstatic\.com\/firebasejs\/[\d.]+\/firebase-(?:app|auth|firestore)\.js|(?:Progress could not be saved|Invalid progress data|Unknown checkpoint)\.)$/.test(message);
+  failure={timestamp:new Date(now()).toISOString(),service:['Firebase','Firebase Auth','Firebase Firestore','Local progress'].includes(error.service)?error.service:'Firebase',operation:['Restore session','Open cloud connection','Verify admin role','Load SDK','Sync progress','Save progress','Restore profile','Connection check'].includes(error.operation)?error.operation:'Connection check',code:safeCode,message:safe?message:'Provider message withheld for privacy.',browserOnline:online()};
+  emit(online()?'unavailable':'offline');
+ }
  function apply(data,notify=true,syncedAt=lastSuccess){if(!active())return;const p=project(getLocal(),data,catalog,store);if(syncedAt!==null)p.next.firebaseLastSyncedAt=syncedAt;commitLocal(p.next);if(data.imaginaryIslandUnlocked)profiles.imaginaryUnlocked(true);if(notify)onProjection(p.next,{reset:p.reset,chapterChanged:p.chapterChanged});}
  function syncNow(){
   if(!active())return Promise.resolve(null);
-  if(inFlight)return inFlight;
   if(!online()){emit('offline');return Promise.resolve(null);}
+  if(inFlight)return inFlight;
   // Guest play remains local; check SDK reachability in the background only to show connection errors.
-  if(!enabled){inFlight=Promise.resolve().then(()=>profiles.checkConnection?.()).then(()=>emit(online()?'local':'offline')).catch(()=>emit('offline')).finally(()=>{inFlight=null;});return inFlight;}
+  if(!enabled){inFlight=Promise.resolve().then(()=>profiles.checkConnection?.()).then(()=>{failure=null;emit(online()?'local':'offline');}).catch(e=>reportProgressError(e,'Firebase Auth','Load SDK')).finally(()=>{inFlight=null;});return inFlight;}
   emit('syncing');
   inFlight=(async()=>{
    do{
@@ -94,7 +102,7 @@ function create({profiles,catalog,store,getLocal,commitLocal,onStatus,onProjecti
     await profiles.refreshAdmin();
     if(!active())return;
     // Ignore a late response after a connection timeout; the next event reconciles from local checkpoints.
-    const remote=await connection.withDeadline(client.sync(captured,(a,b)=>merge(a,b,catalog)),10000);
+    const remote=await connection.withDeadline(client.sync(captured,(a,b)=>merge(a,b,catalog)),10000,'Firebase Firestore','Sync progress');
     if(!active())return;
     // Re-read local state after the transaction: a challenge may have been solved while it ran.
     const latest=merge(local(),remote,catalog);
@@ -102,8 +110,8 @@ function create({profiles,catalog,store,getLocal,commitLocal,onStatus,onProjecti
     if(!same(latest,remote))dirty=true;
     lastSuccess=syncedAt;failure=null;
    }while(dirty&&active());
-   emit('synced');
-  })().catch(reportProgressError).finally(()=>{inFlight=null;if(dirty&&active()&&code==='synced')void syncNow();});
+   emit(online()?'synced':'offline');
+  })().catch(e=>reportProgressError(e,'Firebase','Sync progress')).finally(()=>{inFlight=null;if(dirty&&active()&&code==='synced')void syncNow();});
   return inFlight;
  }
  function changed(next,data){if(!active())throw Error('Profile changed.');next.firebaseProgress=merge(data,empty(),catalog);if(lastSuccess!==null)next.firebaseLastSyncedAt=lastSuccess;commitLocal(next);if(next.firebaseProgress.imaginaryIslandUnlocked)profiles.imaginaryUnlocked(true);dirty=true;emit(online()?'pending':'offline');void syncNow();}
@@ -124,7 +132,7 @@ function create({profiles,catalog,store,getLocal,commitLocal,onStatus,onProjecti
   changed(next,data);
  }
  function additions(next,id){const c=catalog.find(c=>String(c.id)===String(id));recordCompletion(c.scenes.at(-1).id,c.id,next);}
- return {enabled,status,start:()=>{if(enabled){try{apply(merge(local(),empty(),catalog),false);}catch(e){reportProgressError(e);return;}if(profiles.initialOffline?.())emit('offline');else void syncNow();}else void syncNow();},syncNow,stop:()=>{stopped=true;},change,additions,recordCompletion,reportProgressError,diagnostics:()=>JSON.stringify({timestamp:new Date(now()).toISOString(),code:failure,lastSuccessfulSync:lastSuccess},null,2)};
+ return {enabled,status,start:()=>{if(enabled){try{apply(merge(local(),empty(),catalog),false);}catch(e){reportProgressError(e);return;}if(profiles.initialError?.())reportProgressError(profiles.initialError(),'Firebase','Restore profile');else if(!online())emit('offline');else void syncNow();}else void syncNow();},syncNow,stop:()=>{stopped=true;},change,additions,recordCompletion,reportProgressError,diagnostics:()=>failure?JSON.stringify({...failure,lastSuccessfulSync:lastSuccess},null,2):''};
 }
 const api={empty,validate,merge,checkpoint,fromLocal,project,create,same};
 if(typeof module!=='undefined')module.exports=api;else root.FirebaseProgress=api;

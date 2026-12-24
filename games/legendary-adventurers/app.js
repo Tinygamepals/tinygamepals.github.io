@@ -136,7 +136,7 @@ function restartCampaign(){
 $('newPlaythrough').addEventListener('click',restartCampaign);$('completionReplay').addEventListener('click',restartCampaign);
 function replaceProgress(next,options={}){const finish=()=>{cancelSceneWork();stopVoice();cache=null;showHome();};if(cloud?.enabled)return cloud.change(P.normalize(next),options.adventure).then(finish);writeLocal(next);finish();}
 function resetProgress(options){return replaceProgress(P.fresh(),options);}
-$('resetAll').addEventListener('click',()=>{if(profiles.isAdmin())return;ask('Reset this profile?',`This clears ${profiles.current().name}’s adventure stars and puzzles. Other profiles and games are unaffected.`,()=>resetProgress());});
+$('resetAll').addEventListener('click',()=>{if(profiles.isAdmin()||profiles.canViewAdminCatalog?.())return;ask('Reset this profile?',`This clears ${profiles.current().name}’s adventure stars and puzzles. Other profiles and games are unaffected.`,()=>resetProgress());});
 function invalidateProfile(){cloud?.stop();creatorUI?.invalidate();followUpUI?.close();invitationRequest++;invitations=[];if(!$('creatorScreen').hidden)showHome(false);cancelSceneWork();stopVoice();pending=null;if($('confirmDialog').open)$('confirmDialog').close();}
 window.addEventListener('adventure-profile-change',invalidateProfile);
 window.addEventListener('storage',event=>{if(event.key==='legendary-adventurers-profiles-v1')invalidateProfile();});
@@ -187,8 +187,14 @@ $('copySyncError').addEventListener('click',async()=>{
 if(cloud)for(const event of ['online','offline'])window.addEventListener(event,()=>cloud.syncNow());
 
 window.addEventListener('pagehide',()=>cloud?.stop());window.addEventListener('pageshow',event=>{if(event.persisted&&cloud?.enabled)location.reload();});
+// Reverify admin actions online; the cached story catalog never authorizes progress overrides.
+async function requireAdmin(){
+ if(!firebase||!profiles.isAdmin()||!profiles.isCurrent())throw Error('Admin connection required.');
+ try{await profiles.refreshAdmin();}catch(e){reportProgressError(e);throw e;}
+ if(!profiles.isAdmin()||!profiles.isCurrent())throw Error('Admin connection required.');
+}
 async function toggleCompletion(id){
- if(!firebase||!profiles.isAdmin()||!profiles.isCurrent())return;
+ await requireAdmin();
  const c=playableCampaigns().find(c=>c.id===id),next=P.normalize(state);
  if(!c)return;
  if(P.isComplete(next,id)){
@@ -201,7 +207,7 @@ async function toggleCompletion(id){
  }
  refreshStars();renderMap();
 }
-window.AdventureProgress={toggleCompletion,snapshot:()=>P.normalize(state),challenge:()=>local(),refresh:refreshPuzzle,replace:replaceProgress,reset:resetProgress,confirm:ask,resolved:puzzle,additions:(next,id)=>cloud?.enabled?cloud.additions(next,id):replaceProgress(next),errorMessage:cloudError};
+window.AdventureProgress={toggleCompletion,resetAdminProgress:async()=>{await requireAdmin();return resetProgress();},snapshot:()=>P.normalize(state),challenge:()=>local(),refresh:refreshPuzzle,replace:replaceProgress,reset:resetProgress,confirm:ask,resolved:puzzle,additions:(next,id)=>cloud?.enabled?cloud.additions(next,id):replaceProgress(next),errorMessage:cloudError};
 const layout=window.AdventureLayout.create({playScreen:$('playScreen'),notice:$('phoneRotationNotice'),onHome:()=>showHome(),onBlock:stopVoice,onOrientation:()=>window.AdventureSpeech.stop()});
 const puzzleUI=window.PuzzleUI.create({$,local,check,current,puzzle,isSolved,key,stopVoice,seed:()=>record().seed,refresh:refreshPuzzle,render:refreshPuzzle,feedback:say,captureActive:()=>{const mine=token;return()=>mine===token&&profiles.isCurrent()&&!$('playScreen').hidden;},schedule});
 if(firebase){

@@ -62,12 +62,18 @@ test('confirmed admin role is ready before catalog initialization and invalidate
  assert.equal(guest.isAdmin(),false);
  await guest.register('Admin player','123456','123456');
  const p=await create(f.storage,f.auth,{onInvalid:()=>{invalidated=true;}});
- assert.equal(p.isAdmin(),true);
+ assert.equal(p.isAdmin(),true);assert.equal(p.canViewAdminCatalog(),true);
+ const cloud=f.auth.cloud;f.auth.cloud=async()=>({isAdmin:async()=>{throw Object.assign(Error('Unavailable'),{code:'unavailable'});}});
+ const offline=await f.open();assert.equal(offline.isAdmin(),false);assert.equal(offline.canViewAdminCatalog(),true);
+ assert.equal(offline.initialError().code,'unavailable');
+ f.auth.cloud=cloud;
  admin=false;
  await p.refreshAdmin();
  assert.equal(p.isAdmin(),false);
  assert.equal(p.isCurrent(),false);
  assert.equal(invalidated,true);
+ const revoked=await f.open();assert.equal(revoked.canViewAdminCatalog(),false);
+ f.auth.cloud=async()=>{throw Error('Connection failed');};assert.equal((await f.open()).canViewAdminCatalog(),false);
 });
 
 test('unreachable Firebase preserves the remembered profile and local progress without granting admin',async()=>{
@@ -79,7 +85,7 @@ test('unreachable Firebase preserves the remembered profile and local progress w
  f.auth.observe=()=>new Promise(()=>{});
  const local=await create(f.storage,f.auth,{timeoutMs:10});
  assert.equal(local.effectiveKey(),key);assert.equal(local.initialOffline(),true);
- assert.equal(local.isAdmin(),false);assert.equal(local.isCurrent(),true);
+ assert.equal(local.isAdmin(),false);assert.equal(local.canViewAdminCatalog(),false);assert.equal(local.isCurrent(),true);
  assert.equal(f.storage.getItem(META),meta);assert.equal(f.storage.getItem(KEY+key),'saved credit');
  f.auth.restore=restore;f.auth.cloud=async()=>({isAdmin:()=>new Promise(()=>{})});
  const slowRole=await create(f.storage,f.auth,{timeoutMs:10});

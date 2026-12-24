@@ -76,7 +76,7 @@ The final adventure in the School of Forbidden Magic also counts toward the eigh
 >
 > **Create Your Adventure**
 
-The adventure cards should reuse the existing game card styles. No new adventure card design is necessary. Regular players see only their own published personal adventures in their island; confirmed Firebase admins see all published personal adventures once their island is unlocked. Published personal cards use the same star and checkpoint system as the public adventures.
+The adventure cards should reuse the existing game card styles. No new adventure card design is necessary. Regular players see only their own published personal adventures in their island; admins with last verified catalog access see all published personal adventures once their island is unlocked, even during a Firebase outage. Published personal cards use the same star and checkpoint system as the public adventures.
 
 # 2. Form 1 — Initial submission (M1)
 

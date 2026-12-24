@@ -55,3 +55,14 @@ test('migrated completed catalog projects into the real local store; remote chap
  assert.equal(advanced.next.adventures[c.id].currentScene,c.scenes[1].id);
  assert.equal(P.project(advanced.next,partial,current,store).chapterChanged,false);
 });
+
+test('connection diagnostics distinguish browser offline from provider failure and redact private text',async()=>{
+ let online=true,error=Object.assign(Error('Firebase: Error (auth/network-request-failed).'),{code:'auth/network-request-failed'});
+ const profiles={current:()=>({uid:null}),isCurrent:()=>true,checkConnection:async()=>{throw error;}};
+ const sync=P.create({profiles,catalog:[],getLocal:()=>({}),onStatus:()=>{},online:()=>online});
+ await sync.syncNow();assert.equal(sync.status().view.label,'Sync failed');assert.equal(sync.status().view.copy,true);
+ const report=JSON.parse(sync.diagnostics());assert.equal(report.service,'Firebase Auth');assert.equal(report.operation,'Load SDK');assert.equal(report.code,'auth/network-request-failed');assert.equal(report.message,error.message);assert.equal(report.browserOnline,true);
+ error=Object.assign(Error('Private profile and secret PIN 123456'),{code:'permission-denied'});
+ await sync.syncNow();assert.equal(JSON.parse(sync.diagnostics()).code,'permission-denied');assert(!sync.diagnostics().includes('123456'));
+ online=false;await sync.syncNow();assert.equal(sync.status().view.label,'No internet');assert.equal(sync.status().view.copy,false);
+});

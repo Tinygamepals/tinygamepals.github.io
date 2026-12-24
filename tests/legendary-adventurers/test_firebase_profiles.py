@@ -97,13 +97,25 @@ class FirebaseProfilesUI(unittest.TestCase):
         p.locator('#editProgress').click()
         expect(close).to_be_visible()
         close.click()
+        # A confirmed admin keeps the published story catalog, not admin actions, when the SDK is blocked.
+        p.evaluate("AdventureProfiles.imaginaryUnlocked(true);location.hash='#map'")
+        expect(p.locator('[data-adventure-id="47"]')).to_be_visible()
+        p.unroute('**/firebase-profile-auth.js')
+        p.route('https://www.gstatic.com/**',lambda route:route.abort())
+        p.reload()
+        expect(p.locator('#syncStatus')).to_have_text('Sync failed')
+        expect(p.locator('[data-adventure-id="47"]')).to_be_visible()
+        self.assertFalse(p.evaluate('AdventureProfiles.isAdmin()'))
+        p.locator('[data-adventure-id="47"]').click()
+        expect(p.locator('#playScreen')).to_be_visible()
 
     def test_google_unreachable_keeps_local_game_playable(self):
         p=self.page
         p.route('https://www.gstatic.com/**',lambda route:route.abort())
         p.goto(self.base+'?firebaseProfiles=1#home')
         expect(p.locator('#profileButton')).to_contain_text('Guest')
-        expect(p.locator('#syncStatus')).to_have_text('No internet')
+        expect(p.locator('#syncStatus')).to_have_text('Sync failed')
+        expect(p.locator('#copySyncError')).to_be_visible()
         self.assertTrue(p.evaluate('navigator.onLine'))
         p.evaluate("""()=>{const s=AdventureStore.fresh(),c=AdventureCatalog.visibleCampaigns[0];
             AdventureStore.complete(s,c.id,c.scenes[0].id);AdventureProgress.replace(s);
@@ -113,7 +125,8 @@ class FirebaseProfilesUI(unittest.TestCase):
         }""")
         p.reload()
         expect(p.locator('#profileButton')).to_contain_text('Local player')
-        expect(p.locator('#syncStatus')).to_have_text('No internet')
+        expect(p.locator('#syncStatus')).to_have_text('Sync failed')
+        expect(p.locator('#copySyncError')).to_be_visible()
         self.assertEqual(p.evaluate('AdventureStore.stars(AdventureProgress.snapshot())'),1)
         p.locator('#continueArea .primary').click()
         expect(p.locator('#playScreen')).to_be_visible()

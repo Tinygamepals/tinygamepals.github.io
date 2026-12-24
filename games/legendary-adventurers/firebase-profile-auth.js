@@ -4,12 +4,12 @@
 // Local development may opt into the Auth emulator; production uses Firebase Auth.
 function create(config){
  let sdk,dbSDK;const sessions=new Map(),databases=new Map();
- // SDK downloads can fail while the browser is online. Translate this into the existing connection error and allow retries.
- const sdkError=()=>root.FirebaseProfiles.networkError();
+ // SDK downloads can fail while the browser is online. Preserve the actual failure and identify the affected service.
+ const sdkError=(e,service)=>root.FirebaseProfiles.atStage(e,service,'Load SDK','sdk-load-failed');
  function loadSDK(){return sdk ||= Promise.all([
   import('https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js'),
   import('https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js')
- ]).catch(()=>{sdk=undefined;throw sdkError();});}
+ ]).catch(e=>{sdk=undefined;throw sdkError(e,'Firebase Auth');});}
  async function session(key){
   if(sessions.has(key))return sessions.get(key);
   const pending=(async()=>{
@@ -21,12 +21,12 @@ function create(config){
    return {client,auth,instance};
   })();
   sessions.set(key,pending);
-  try{return await pending;}catch(e){sessions.delete(key);throw e;}
+  try{return await pending;}catch(e){sessions.delete(key);throw root.FirebaseProfiles.atStage(e,'Firebase Auth','Restore session');}
  }
  async function cloud(key,uid){
   const {client,instance}=await session(key);
   if(client.currentUser?.uid!==uid)throw Object.assign(Error('Profile changed.'),{code:'auth/session-mismatch'});
-  const f=await (dbSDK ||= import('https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js').catch(()=>{dbSDK=undefined;throw sdkError();}));
+  const f=await (dbSDK ||= import('https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js').catch(e=>{dbSDK=undefined;throw sdkError(e,'Firebase Firestore');}));
   if(!databases.has(key)){
    const db=f.getFirestore(instance);
    if(config.emulator)f.connectFirestoreEmulator(db,'127.0.0.1',8080);
@@ -85,7 +85,7 @@ function create(config){
  }
  return {
   cloud,
-  checkConnection:()=>root.FirebaseProfiles.withDeadline(loadSDK()),
+  checkConnection:()=>root.FirebaseProfiles.withDeadline(loadSDK(),4000,'Firebase Auth','Load SDK'),
   async restore(key){const {client}=await session(key);return client.currentUser;},
   async register(key,email,name,pin){const {client,auth}=await root.FirebaseProfiles.withDeadline(session(key));const {user}=await auth.createUserWithEmailAndPassword(client,email,pin);try{await auth.updateProfile(user,{displayName:name});}catch(e){try{await auth.deleteUser(user);}catch(_){await auth.signOut(client);}throw e;}return user;},
   async login(key,email,pin){const {client,auth}=await root.FirebaseProfiles.withDeadline(session(key));return (await auth.signInWithEmailAndPassword(client,email,pin)).user;},

@@ -72,17 +72,20 @@ function project(state,data,catalog,store){
 }
 function create({profiles,catalog,store,getLocal,commitLocal,onStatus,onProjection,now=Date.now,online=()=>root.navigator?.onLine!==false}){
  const enabled=!!profiles.current().uid,active=()=>!stopped&&profiles.isCurrent();
+ const connection=typeof module!=='undefined'?require('./firebase-profiles.js'):root.FirebaseProfiles;
  let stopped=false,inFlight=null,dirty=false,lastSuccess=time(getLocal().firebaseLastSyncedAt)?getLocal().firebaseLastSyncedAt:null,code='local',failure=null;
  const local=()=>fromLocal(getLocal(),catalog,profiles.imaginaryUnlocked(false));
  function view(){return code==='synced'?{label:'Synced',tone:'neutral',retry:false,copy:false}:['local','pending','syncing'].includes(code)?{label:'Syncing…',tone:'neutral',retry:false,copy:false}:code==='offline'?{label:'No internet',tone:'warning',retry:true,copy:false}:{label:failure==='aborted'?'Sync conflict':['internal','unavailable','deadline-exceeded','resource-exhausted'].includes(failure)?'Server error':'Sync failed',tone:'error',retry:true,copy:true};}
- const status=()=>({enabled,code,lastSuccess,view:view()});
+ const status=()=>({enabled:enabled||code==='offline',code,lastSuccess,view:view()});
  function emit(c){code=c;if(active())onStatus(status());}
- function reportProgressError(e){if(!active())return;failure=typeof e?.code==='string'?e.code.split('/').at(-1):'unknown';emit(!online()||failure==='network-request-failed'?'offline':'unavailable');}
+ function reportProgressError(e){if(!active())return;failure=typeof e?.code==='string'?e.code.split('/').at(-1):'unknown';emit(!online()||connection.connectionError(e)?'offline':'unavailable');}
  function apply(data,notify=true,syncedAt=lastSuccess){if(!active())return;const p=project(getLocal(),data,catalog,store);if(syncedAt!==null)p.next.firebaseLastSyncedAt=syncedAt;commitLocal(p.next);if(data.imaginaryIslandUnlocked)profiles.imaginaryUnlocked(true);if(notify)onProjection(p.next,{reset:p.reset,chapterChanged:p.chapterChanged});}
  function syncNow(){
-  if(!enabled||!active())return Promise.resolve(null);
+  if(!active())return Promise.resolve(null);
   if(inFlight)return inFlight;
   if(!online()){emit('offline');return Promise.resolve(null);}
+  // Guest play remains local; check SDK reachability in the background only to show connection errors.
+  if(!enabled){inFlight=Promise.resolve().then(()=>profiles.checkConnection?.()).then(()=>emit(online()?'local':'offline')).catch(()=>emit('offline')).finally(()=>{inFlight=null;});return inFlight;}
   emit('syncing');
   inFlight=(async()=>{
    do{
@@ -90,7 +93,8 @@ function create({profiles,catalog,store,getLocal,commitLocal,onStatus,onProjecti
     const captured=local(),client=await profiles.cloudClient();
     await profiles.refreshAdmin();
     if(!active())return;
-    const remote=await client.sync(captured,(a,b)=>merge(a,b,catalog));
+    // Ignore a late response after a connection timeout; the next event reconciles from local checkpoints.
+    const remote=await connection.withDeadline(client.sync(captured,(a,b)=>merge(a,b,catalog)),10000);
     if(!active())return;
     // Re-read local state after the transaction: a challenge may have been solved while it ran.
     const latest=merge(local(),remote,catalog);
@@ -120,7 +124,7 @@ function create({profiles,catalog,store,getLocal,commitLocal,onStatus,onProjecti
   changed(next,data);
  }
  function additions(next,id){const c=catalog.find(c=>String(c.id)===String(id));recordCompletion(c.scenes.at(-1).id,c.id,next);}
- return {enabled,status,start:()=>{if(enabled){try{apply(merge(local(),empty(),catalog),false);}catch(e){reportProgressError(e);return;}void syncNow();}},syncNow,stop:()=>{stopped=true;},change,additions,recordCompletion,reportProgressError,diagnostics:()=>JSON.stringify({timestamp:new Date(now()).toISOString(),code:failure,lastSuccessfulSync:lastSuccess},null,2)};
+ return {enabled,status,start:()=>{if(enabled){try{apply(merge(local(),empty(),catalog),false);}catch(e){reportProgressError(e);return;}if(profiles.initialOffline?.())emit('offline');else void syncNow();}else void syncNow();},syncNow,stop:()=>{stopped=true;},change,additions,recordCompletion,reportProgressError,diagnostics:()=>JSON.stringify({timestamp:new Date(now()).toISOString(),code:failure,lastSuccessfulSync:lastSuccess},null,2)};
 }
 const api={empty,validate,merge,checkpoint,fromLocal,project,create,same};
 if(typeof module!=='undefined')module.exports=api;else root.FirebaseProgress=api;

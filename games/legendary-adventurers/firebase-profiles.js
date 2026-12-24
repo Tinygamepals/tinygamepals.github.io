@@ -29,7 +29,13 @@ async function nameKey(name,crypto=root.crypto){
  return Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');
 }
 function errorMessage(e){switch(e?.code){case 'auth/email-already-in-use':return TAKEN;case 'auth/invalid-credential':case 'auth/wrong-password':case 'auth/user-not-found':return 'Check your profile name and PIN.';case 'auth/too-many-requests':return 'Too many tries. Please try again later.';case 'auth/network-request-failed':return 'No internet. Try again when connected.';default:return 'Could not save your profile. Please try again.';}}
-async function create(raw,auth,{crypto=root.crypto,onChange=()=>{},onInvalid=()=>{},legacyGuestKey=null}={}){
+// An unreachable provider must never block local play or erase remembered profiles.
+const networkError=()=>Object.assign(Error('Firebase connection unavailable.'),{code:'auth/network-request-failed'});
+const connectionError=e=>['network-request-failed','unavailable','deadline-exceeded'].includes(e?.code?.split('/').at(-1));
+function withDeadline(promise,ms=4000){
+ let timer;return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(networkError()),Math.max(0,ms));})]).finally(()=>clearTimeout(timer));
+}
+async function create(raw,auth,{crypto=root.crypto,onChange=()=>{},onInvalid=()=>{},legacyGuestKey=null,timeoutMs=4000}={}){
  let bytes=raw.getItem(META),meta=bytes===null?{profiles:[],active:null}:JSON.parse(bytes),busy=false,ended=false;
  if(!Array.isArray(meta.profiles)||meta.profiles.length>3||new Set(meta.profiles.map(p=>p.id)).size!==meta.profiles.length||new Set(meta.profiles.map(p=>p.uid)).size!==meta.profiles.length||meta.profiles.some(p=>!IDS.includes(p.id)||typeof p.uid!=='string'||!p.uid||typeof p.name!=='string'||! /^[a-f0-9]{64}$/.test(p.key))|| (meta.profiles.length?!meta.profiles.some(p=>p.id===meta.active):meta.active!==null))throw Error('Invalid saved profile list.');
  function commit(next,changes=[]){
@@ -41,10 +47,15 @@ async function create(raw,auth,{crypto=root.crypto,onChange=()=>{},onInvalid=()=
  }
  // Copy the single legacy guest once; do not erase its original backup before M1.
  if(bytes===null&&IDS.includes(legacyGuestKey)){const old=raw.getItem(KEY+legacyGuestKey),changes=[];if(old!==null&&raw.getItem(KEY+GUEST)===null)changes.push([KEY+GUEST,old]);commit(meta,changes);}
- const valid=[];for(const p of meta.profiles){const user=await auth.restore(p.key);if(user?.uid===p.uid)valid.push(p);}
+ const deadline=Date.now()+timeoutMs,offline=new Set();
+ const restored=await Promise.all(meta.profiles.map(async p=>{
+  try{if(root.navigator?.onLine===false)throw networkError();const user=await withDeadline(auth.restore(p.key),deadline-Date.now());return user?.uid===p.uid?p:null;}
+  catch(_){offline.add(p.id);return p;}
+ }));
+ const valid=restored.filter(Boolean);
  if(valid.length!==meta.profiles.length)commit({profiles:valid,active:valid.some(p=>p.id===meta.active)?meta.active:valid[0]?.id??null},valid.length?[]:[[KEY+GUEST,null],[ISLAND+GUEST,null]]);
  const bound=meta.profiles.find(p=>p.id===meta.active)||guest;
- let admin=false;
+ let admin=false,initialOffline=offline.has(bound.id)||root.navigator?.onLine===false;
  const current=()=>({...bound}),isCurrent=()=>!ended&&raw.getItem(META)===bytes;
  const list=()=>meta.profiles.length?meta.profiles.map(p=>({...p})):[{...guest}];
  // Authentication must succeed before consuming guest progress. Registered saves are UID-scoped.
@@ -95,16 +106,17 @@ async function create(raw,auth,{crypto=root.crypto,onChange=()=>{},onInvalid=()=
  // A later role change invalidates the session so no stale catalog remains mounted.
  async function refreshAdmin(initial=false){
   if(!bound.uid||!isCurrent()||!auth.cloud)return;
-  let next=false;
-  try{const client=await auth.cloud(bound.key,bound.uid);next=(await client.isAdmin())===true;}catch(_){}
-  if(!isCurrent()||next===admin)return;
-  admin=next;
-  if(!initial){ended=true;onInvalid();}
+  let next=false,error;
+  try{next=(await withDeadline((async()=>{const client=await auth.cloud(bound.key,bound.uid);return client.isAdmin();})(),initial?deadline-Date.now():timeoutMs))===true;}catch(e){error=e;}
+  if(!isCurrent())return;
+  if(next!==admin){admin=next;if(!initial){ended=true;onInvalid();}}
+  if(connectionError(error)){if(initial)initialOffline=true;else throw error;}
  }
- for(const p of meta.profiles)await auth.observe(p.key,user=>{if(user?.uid!==p.uid&&!busy&&!ended){ended=true;onInvalid();}});
- if(root.navigator?.onLine!==false)await refreshAdmin(true);
- return {bound:bound.id,storage:raw,list,current,isCurrent,isAdmin:()=>admin&&isCurrent(),cloudClient:async()=>{if(!bound.uid||!isCurrent())throw Error("Profile changed.");return auth.cloud(bound.key,bound.uid);},refreshAdmin:()=>refreshAdmin(),imaginaryUnlocked:eligible=>{if(!bound.uid)return false;const key=ISLAND+identity(bound);if(eligible&&isCurrent())raw.setItem(key,'1');return eligible||raw.getItem(key)==='1';},effectiveKey:()=>identity(bound),status:()=>({available:isCurrent(),error:''}),canAdd:()=>meta.profiles.length<3,register:(name,pin,confirm)=>enter('register',name,pin,confirm),login:(name,pin)=>enter('login',name,pin),select,remove};
+ // Observer setup is not a prerequisite for local gameplay. A late, confirmed sign-out still invalidates the session.
+ for(const p of meta.profiles)void Promise.resolve().then(()=>auth.observe(p.key,user=>{if(user?.uid!==p.uid&&!busy&&isCurrent()&&root.navigator?.onLine!==false){ended=true;onInvalid();}})).catch(()=>{});
+ if(!initialOffline)await refreshAdmin(true);
+ return {bound:bound.id,storage:raw,list,current,isCurrent,isAdmin:()=>admin&&isCurrent(),cloudClient:async()=>{if(!bound.uid||!isCurrent())throw Error("Profile changed.");try{return await withDeadline(auth.cloud(bound.key,bound.uid),timeoutMs);}catch(e){if(e?.code==='auth/session-mismatch'&&root.navigator?.onLine!==false&&isCurrent()){ended=true;onInvalid();}throw e;}},refreshAdmin:()=>refreshAdmin(),initialOffline:()=>initialOffline,checkConnection:()=>auth.checkConnection?.(),imaginaryUnlocked:eligible=>{if(!bound.uid)return false;const key=ISLAND+identity(bound);if(eligible&&isCurrent())raw.setItem(key,'1');return eligible||raw.getItem(key)==='1';},effectiveKey:()=>identity(bound),status:()=>({available:isCurrent(),error:''}),canAdd:()=>meta.profiles.length<3,register:(name,pin,confirm)=>enter('register',name,pin,confirm),login:(name,pin)=>enter('login',name,pin),select,remove};
 }
-const api={create,normalizeName,normalizeRegistrationName,nameKey,TAKEN,META,GUEST,KEY};if(typeof module!=='undefined')module.exports=api;else root.FirebaseProfiles=api;
+const api={create,normalizeName,normalizeRegistrationName,nameKey,TAKEN,META,GUEST,KEY,withDeadline,networkError,connectionError};if(typeof module!=='undefined')module.exports=api;else root.FirebaseProfiles=api;
 })(typeof window!=='undefined'?window:globalThis);
 

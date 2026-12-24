@@ -97,3 +97,25 @@ class FirebaseProfilesUI(unittest.TestCase):
         p.locator('#editProgress').click()
         expect(close).to_be_visible()
         close.click()
+
+    def test_google_unreachable_keeps_local_game_playable(self):
+        p=self.page
+        p.route('https://www.gstatic.com/**',lambda route:route.abort())
+        p.goto(self.base+'?firebaseProfiles=1#home')
+        expect(p.locator('#profileButton')).to_contain_text('Guest')
+        expect(p.locator('#syncStatus')).to_have_text('No internet')
+        self.assertTrue(p.evaluate('navigator.onLine'))
+        p.evaluate("""()=>{const s=AdventureStore.fresh(),c=AdventureCatalog.visibleCampaigns[0];
+            AdventureStore.complete(s,c.id,c.scenes[0].id);AdventureProgress.replace(s);
+            const profile={id:'p1',uid:'local-uid',key:'a'.repeat(64),name:'Local player'};
+            localStorage.setItem(FirebaseProfiles.META,JSON.stringify({profiles:[profile],active:'p1'}));
+            localStorage.setItem(FirebaseProfiles.KEY+'firebase:'+profile.uid,localStorage.getItem(FirebaseProfiles.KEY+FirebaseProfiles.GUEST));
+        }""")
+        p.reload()
+        expect(p.locator('#profileButton')).to_contain_text('Local player')
+        expect(p.locator('#syncStatus')).to_have_text('No internet')
+        self.assertEqual(p.evaluate('AdventureStore.stars(AdventureProgress.snapshot())'),1)
+        p.locator('#continueArea .primary').click()
+        expect(p.locator('#playScreen')).to_be_visible()
+        self.assertEqual(p.evaluate('AdventureProfiles.current().uid'),'local-uid')
+        self.assertFalse(p.evaluate('AdventureProfiles.isAdmin()'))

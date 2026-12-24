@@ -184,7 +184,7 @@ $('copySyncError').addEventListener('click',async()=>{
  clearCopyFeedback();$('syncCopyFeedback').textContent=message;
  copiedTimer=setTimeout(clearCopyFeedback,2000);
 });
-if(cloud)window.addEventListener('online',()=>cloud.syncNow());
+if(cloud)for(const event of ['online','offline'])window.addEventListener(event,()=>cloud.syncNow());
 
 window.addEventListener('pagehide',()=>cloud?.stop());window.addEventListener('pageshow',event=>{if(event.persisted&&cloud?.enabled)location.reload();});
 async function toggleCompletion(id){
@@ -211,7 +211,7 @@ if(firebase){
 if('scrollRestoration'in history)history.scrollRestoration='manual';
 if(cloud){cloudStatus(cloud.status());cloud.start();cloudStatus(cloud.status());}route();
 }
-// The Firebase profile path settles remembered Auth sessions before loading UID-scoped progress.
+// Resolve remembered sessions within a bounded startup window; unavailable Firebase must not block local gameplay.
 if(window.FirebaseProfileConfig?.enabled){
  const config=window.FirebaseProfileConfig,auth=window.FirebaseProfileAuth.create(config);
  window.AdventureReady=window.FirebaseProfiles.create(window.localStorage,auth,{onChange:()=>window.dispatchEvent(new Event('adventure-profile-change')),onInvalid:()=>location.reload(),legacyGuestKey:config.legacyGuestKey}).then(profiles=>{

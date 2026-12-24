@@ -69,3 +69,21 @@ test('confirmed admin role is ready before catalog initialization and invalidate
  assert.equal(p.isCurrent(),false);
  assert.equal(invalidated,true);
 });
+
+test('unreachable Firebase preserves the remembered profile and local progress without granting admin',async()=>{
+ const f=fixture();const guest=await f.open();
+ await guest.register('Local player','123456','123456');
+ const saved=await f.open(),key=saved.effectiveKey(),meta=f.storage.getItem(META);
+ f.storage.setItem(KEY+key,'saved credit');
+ const restore=f.auth.restore;f.auth.restore=()=>new Promise(()=>{});
+ f.auth.observe=()=>new Promise(()=>{});
+ const local=await create(f.storage,f.auth,{timeoutMs:10});
+ assert.equal(local.effectiveKey(),key);assert.equal(local.initialOffline(),true);
+ assert.equal(local.isAdmin(),false);assert.equal(local.isCurrent(),true);
+ assert.equal(f.storage.getItem(META),meta);assert.equal(f.storage.getItem(KEY+key),'saved credit');
+ f.auth.restore=restore;f.auth.cloud=async()=>({isAdmin:()=>new Promise(()=>{})});
+ const slowRole=await create(f.storage,f.auth,{timeoutMs:10});
+ assert.equal(slowRole.initialOffline(),true);assert.equal(slowRole.effectiveKey(),key);
+ f.auth.cloud=async()=>({isAdmin:async()=>true});
+ assert.equal((await f.open()).isAdmin(),true);
+});

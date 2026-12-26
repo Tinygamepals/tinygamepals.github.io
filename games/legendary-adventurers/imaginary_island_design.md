@@ -142,7 +142,7 @@ Once an idea is selected, we prepare its personalized Form 2 before displaying t
 
 # 5. Selected adventure invitation
 
-Display the invitation inside Imaginary Island, immediately above the existing Design Your Own Adventure section.
+Display selected invitations inside Imaginary Island using the creator card background. Hide the create card until all invitations are completed.
 
 Example using Shirley's *The Ballerina*.
 
@@ -154,17 +154,9 @@ Example using Shirley's *The Ballerina*.
 >
 > **🪄 Bring Your Story to Life**
 
----
-
-> **✨ Design Your Own Adventure**
->
-> Every legendary adventure begins with an idea.
->
-> **Create Your Adventure**
-
 The invitation is personalized, visible only to the original submitter, and remains available until the follow-up is completed. It should never interrupt an active adventure or appear as a blocking popup.
 
-Display a small indicator on the Imaginary Island card in the world list when a follow-up is available, so children know there is something waiting for them.
+Keep the Imaginary Island banner unchanged when a follow-up is available.
 
 # 6. Form 2 — Personalized follow-up
 
@@ -327,7 +319,7 @@ The new adventure simply appears in the player's Imaginary Island adventure list
 | Other players' personal adventures | Hidden | Visible |
 | Own selected idea invitations | Visible | Visible |
 | Other players' invitations | Hidden | Hidden |
-| Design Your Own Adventure | Available after unlocking | Available after unlocking |
+| Design Your Own Adventure card | After unlocking, without selected invitations | After unlocking, without selected invitations |
 
 Personal adventures should be associated with the player's persistent identity, not just their display name or current device.
 

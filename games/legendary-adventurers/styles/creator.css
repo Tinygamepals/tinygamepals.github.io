@@ -274,13 +274,7 @@
   max-width: 100%;
   overflow-wrap: anywhere;
 }
+/* Inherit the shared creator card background. */
 .creator-invitation {
-  background: #fff9ec;
   overflow-wrap: anywhere;
-}
-.creator-invitation-indicator {
-  font-weight: 700;
-  color: var(--green);
-  margin: 4px 0 0;
-  font-size: .9rem;
 }

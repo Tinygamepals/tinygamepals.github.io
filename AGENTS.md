@@ -17,6 +17,7 @@ Every playable game must follow [the game shelf metadata and UI contract](docs/g
 
 ## Owner review and delivery workflow
 
+- **Browser use:** Do not open or operate a browser without explicit owner approval. If a browser is needed, give the owner instructions to complete the step instead. Automated CI browser tests are unaffected.
 - Before proposing or previewing any UI change, inspect the existing code, applicable shared styles, components and comparable screens, even for minor changes. Preserve everything not explicitly requested to change. Identify the closest existing pattern and reuse its layout, controls, styling, and interaction behavior as much as possible. Prefer consistency over novelty; introduce a new pattern only when it significantly improves the user experience, and explain the improvement and why existing patterns are insufficient. Apply this rule to all games and shared experiences.
 
 - Preview user-facing changes before implementation and wait for approval, unless the owner explicitly requests immediate implementation.

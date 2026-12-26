@@ -15,7 +15,7 @@ function create({container,profiles,onBack,onCompleted}){
   const loading=panel('🪄 Bring Your Story to Life');
   loading.append(node('p','Loading your story choices…'),button('Back to adventures',onBack,'secondary'));
   try{client=await profiles.cloudClient();idea=await client.getFollowUp(ref);}
-  catch(_){if(active()){loading.replaceChildren(node('h1','Story choices unavailable','creator-title'),node('p','Check your connection and try again.'),button('Try again',()=>open(ref),'primary'),button('Back to adventures',onBack,'secondary'));}return;}
+  catch(_){if(active()){loading.replaceChildren(node('h1','Story choices unavailable','creator-title'),node('p',root.navigator?.onLine===false?'No internet. Try again when connected.':'Please try again.'),button('Try again',()=>open(ref),'primary'),button('Back to adventures',onBack,'secondary'));}return;}
   if(!active())return;
   if(!idea)return onBack();
   const form=idea.followUpForm,key='legendary-adventurers-follow-up:'+bound+':'+ref;
@@ -68,7 +68,8 @@ function create({container,profiles,onBack,onCompleted}){
     onCompleted(ref);
     const done=panel('✨ Let the Magic Begin!');done.classList.add('creator-state-panel');
     done.append(node('h2',idea.title,'creator-follow-up-title'),node('p','We have everything we need to bring your adventure to life!'),node('p','Check back often — your adventure will be here within a week!'),button('Back to adventures',onBack,'primary'));
-   }catch(_){if(active()){status.className='creator-status is-error';status.textContent="We couldn't confirm your answers were sent. Try again when you're connected.";busy=false;for(const control of [...controls,send,back])control.disabled=false;}}
+   // Provider and validation errors are not necessarily connectivity failures.
+   }catch(_){if(active()){status.className='creator-status is-error';status.textContent=root.navigator?.onLine===false?'No internet. Try again when connected.':"We couldn't confirm your answers were sent. Try again.";busy=false;for(const control of [...controls,send,back])control.disabled=false;}}
   },'primary');
   send.id='followUpSubmit';fields.append(status,send,node('p','Your legendary adventure awaits!','creator-footer'));section.append(fields);
  }

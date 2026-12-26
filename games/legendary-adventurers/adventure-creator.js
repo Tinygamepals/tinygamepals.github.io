@@ -117,6 +117,12 @@ function validateFollowUpAnswers(form,answers){
  return {selections,extras:normalizeLineBreaks(answers.extras).trim()};
 }
 
+// Firestore Standard rejects nested arrays; wrap each question's selected IDs in a map.
+function encodeFollowUpAnswers(form,answers){
+ const cleaned=validateFollowUpAnswers(form,answers);
+ return {selections:cleaned.selections.map(ids=>({ids})),extras:cleaned.extras};
+}
+
 // Firebase is authoritative. Notify only after a new transaction commits,
 // never from inside a retried transaction or when reconciling an existing submission.
 async function notifyAfterSave(save,payload,{notify=true,fetch:request=root.fetch,timeout=5000}={}){
@@ -217,7 +223,7 @@ const api={
  DRAFT_PREFIX,MAX_TITLE,MAX_STORY,MAX_EXTRAS,PUZZLE_TYPES,PREFERENCES,choices,togglePreference,
  isRegisteredIdentity,isValidRef,generateSubmissionRef,canonicalizePuzzles,selectedCountText,
  normalizeLineBreaks,collapseWhitespace,charLength,validateDraft,
- prepareFollowUp,followUpIdea,validateFollowUpAnswers,saveFollowUpAndNotify,saveAndNotify,emptyDraft,hasContent,loadDraft,saveDraft,clearDraft,
+ prepareFollowUp,followUpIdea,validateFollowUpAnswers,encodeFollowUpAnswers,saveFollowUpAndNotify,saveAndNotify,emptyDraft,hasContent,loadDraft,saveDraft,clearDraft,
 };
 if(typeof module!=='undefined')module.exports=api;else root.AdventureCreator=api;
 })(typeof window!=='undefined'?window:globalThis);

@@ -6,7 +6,7 @@ function failureReason(error){
  const code=error?.code?.split('/').at(-1);
  if(['permission-denied','unauthenticated','session-mismatch','user-disabled','user-token-expired','invalid-user-token'].includes(code))return 'permission error';
  if(root.FirebaseProfiles.connectionError(error)||['internal','resource-exhausted','aborted','data-loss','too-many-requests'].includes(code))return 'server error';
- return 'unexpected error';
+ return 'unknown error';
 }
 function create({container,profiles,onBack,onCompleted}){
  const C=root.AdventureCreator,bound=profiles.effectiveKey();

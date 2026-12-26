@@ -126,7 +126,7 @@ class AdventureCreatorUI(unittest.TestCase):
    p.locator('[data-follow-up-choice="'+choice+'"]').click()
   expect(p.locator('[data-follow-up-choice="dragon"]')).to_have_attribute('aria-pressed','false')
   p.locator('#followUpExtras').fill('A funny ending')
-  for code,reason in [('invalid-argument','unexpected error'),('permission-denied','permission error'),('unavailable','server error')]:
+  for code,reason in [('invalid-argument','unknown error'),('permission-denied','permission error'),('unavailable','server error')]:
    p.evaluate('(code)=>{window.failFollowUp=code}',code)
    p.locator('#followUpSubmit').click()
    expect(p.locator('.creator-status')).to_have_text('Submission failed: '+reason+'.')

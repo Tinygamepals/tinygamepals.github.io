@@ -132,3 +132,20 @@ class FirebaseProfilesUI(unittest.TestCase):
         expect(p.locator('#playScreen')).to_be_visible()
         self.assertEqual(p.evaluate('AdventureProfiles.current().uid'),'local-uid')
         self.assertFalse(p.evaluate('AdventureProfiles.isAdmin()'))
+
+        # The same remembered profile must render and play before a slow provider resolves.
+        delayed=FAKE_AUTH.replace(
+            "restore:async k=>JSON.parse(localStorage.getItem('fake-auth:'+k)),",
+            "restore:async()=>{await window.firebaseGate;return {uid:'local-uid'};}, cloud:async()=>{await window.firebaseGate;return {isAdmin:async()=>false,sync:async local=>local};},")
+        delayed="window.firebaseGate=new Promise(resolve=>{window.releaseFirebase=resolve;});"+delayed
+        p.route('**/firebase-profile-auth.js',lambda route:route.fulfill(content_type='application/javascript',body=delayed))
+        p.evaluate("location.hash='#home'")
+        p.reload()
+        expect(p.locator('#profileButton')).to_contain_text('Local player')
+        expect(p.locator('#syncStatus')).to_have_text('Syncing…')
+        self.assertEqual(p.evaluate('AdventureStore.stars(AdventureProgress.snapshot())'),1)
+        p.locator('#continueArea .primary').click()
+        expect(p.locator('#playScreen')).to_be_visible()
+        p.evaluate('window.releaseFirebase()')
+        expect(p.locator('#syncStatus')).to_have_text('Synced')
+        expect(p.locator('#playScreen')).to_be_visible()

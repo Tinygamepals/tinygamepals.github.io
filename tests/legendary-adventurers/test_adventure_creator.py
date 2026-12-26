@@ -14,7 +14,7 @@ cloud:async(key)=>({
  },
  listFollowUps:async()=>{const idea=AdventureCreator.followUpIdea(JSON.parse(localStorage.getItem('fake-follow-up:'+key)));return idea?[idea]:[];},
  getFollowUp:async ref=>{const idea=AdventureCreator.followUpIdea(JSON.parse(localStorage.getItem('fake-follow-up:'+key)));return idea?.submissionRef===ref?idea:null;},
- submitFollowUp:async(idea,answers)=>{localStorage.setItem('fake-follow-up:'+key,JSON.stringify({...idea,status:'in_creation',followUpAnswers:answers}));},
+ submitFollowUp:async(idea,answers)=>{if(window.failFollowUp)throw Object.assign(Error('Synthetic failure'),{code:window.failFollowUp});localStorage.setItem('fake-follow-up:'+key,JSON.stringify({...idea,status:'in_creation',followUpAnswers:AdventureCreator.encodeFollowUpAnswers(idea.followUpForm,answers)}));},
  findSubmission:async ref=>{
   const response=await fetch('/fake-creator/'+key+'/'+ref);
   if(!response.ok)throw Error('Check unavailable');
@@ -126,10 +126,16 @@ class AdventureCreatorUI(unittest.TestCase):
    p.locator('[data-follow-up-choice="'+choice+'"]').click()
   expect(p.locator('[data-follow-up-choice="dragon"]')).to_have_attribute('aria-pressed','false')
   p.locator('#followUpExtras').fill('A funny ending')
+  for code,reason in [('invalid-argument','unknown error'),('permission-denied','permission error'),('unavailable','server error')]:
+   p.evaluate('(code)=>{window.failFollowUp=code}',code)
+   p.locator('#followUpSubmit').click()
+   expect(p.locator('.creator-status')).to_have_text('Submission failed: '+reason+'.')
+  expect(p.locator('#followUpExtras')).to_have_value('A funny ending')
+  p.evaluate('window.failFollowUp=false')
   p.locator('#followUpSubmit').click()
   expect(p.locator('#followUpTitle')).to_have_text('✨ Let the Magic Begin!')
   saved=p.evaluate("JSON.parse(localStorage.getItem('fake-follow-up:'+AdventureProfiles.current().key))")
-  self.assertEqual(saved['followUpAnswers'],{'selections':[['b'],['cat','dog','ghost']],'extras':'A funny ending'})
+  self.assertEqual(saved['followUpAnswers'],{'selections':[{'ids':['b']},{'ids':['cat','dog','ghost']}],'extras':'A funny ending'})
   p.get_by_role('button',name='Back to adventures').click()
   expect(invitation).to_have_count(0)
   expect(p.locator('.creator-card-button')).to_be_visible()

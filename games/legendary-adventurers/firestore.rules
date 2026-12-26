@@ -14,10 +14,12 @@ service cloud.firestore {
         values.hasOnly(allowed) && values.toSet().size() == values.size() &&
         (!values.hasAny(['surprise']) || values.size() == 1);
     }
+    // Each answer is a map containing IDs, rather than an unsupported nested array.
     function answerAt(form, selections, i) {
       return i >= form.questions.size() ||
-        (choices(selections[i], form.questions[i].allowedIds) &&
-         selections[i].size() <= form.questions[i].max);
+        (selections[i] is map && selections[i].keys().hasOnly(['ids']) &&
+         choices(selections[i].ids, form.questions[i].allowedIds) &&
+         selections[i].ids.size() <= form.questions[i].max);
     }
     function validFollowUp(form, answers) {
       return answers is map && answers.keys().hasOnly(['selections', 'extras']) &&

@@ -77,7 +77,7 @@ function create(config){
      if(prior?.status==='in_creation'||prior?.status==='published')return false;
      const current=C.followUpIdea(prior);
      if(!current||JSON.stringify(current.followUpForm)!==JSON.stringify(idea.followUpForm))throw Error('Story choices changed. Reopen the invitation.');
-     tx.update(ref,{status:'in_creation',followUpAnswers:cleaned,followUpCompletedAt:f.serverTimestamp()});
+     tx.update(ref,{status:'in_creation',followUpAnswers:C.encodeFollowUpAnswers(idea.followUpForm,cleaned),followUpCompletedAt:f.serverTimestamp()});
      return true;
     }),{notify:!config.emulator,username:client.currentUser.displayName});
    }

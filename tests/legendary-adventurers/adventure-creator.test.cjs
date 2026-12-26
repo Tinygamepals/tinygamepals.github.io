@@ -153,6 +153,8 @@ test('personalized follow-up validates bounded choices and sends readable answer
  assert.ok(C.followUpIdea({...idea,status:'selected'}));
  const answers={selections:[['a'],['cat','ghost']],extras:'More magic'};
  assert.deepEqual(C.validateFollowUpAnswers(form,answers),answers);
+ assert.deepEqual(C.encodeFollowUpAnswers(form,answers),{selections:[{ids:['a']},{ids:['cat','ghost']}],extras:'More magic'});
+ assert.deepEqual(C.encodeFollowUpAnswers(form,{selections:[[],[]],extras:''}),{selections:[{ids:[]},{ids:[]}],extras:''});
  assert.throws(()=>C.validateFollowUpAnswers(form,{...answers,selections:[['a','b'],[]]}));
  assert.throws(()=>C.validateFollowUpAnswers(form,{...answers,selections:[[],['cat','surprise']]}));
  const calls=[],opts={username:'Demo',fetch:async(_,req)=>calls.push(JSON.parse(req.body))};

@@ -218,13 +218,13 @@ if(firebase){
 if('scrollRestoration'in history)history.scrollRestoration='manual';
 if(cloud){cloudStatus(cloud.status());cloud.start();cloudStatus(cloud.status());}route();
 }
-// Resolve remembered sessions within a bounded startup window; unavailable Firebase must not block local gameplay.
+// Render from cached profiles and checkpoints first; verification and sync run in the background.
 if(window.FirebaseProfileConfig?.enabled){
  const config=window.FirebaseProfileConfig,auth=window.FirebaseProfileAuth.create(config);
  window.AdventureReady=window.FirebaseProfiles.create(window.localStorage,auth,{onChange:()=>window.dispatchEvent(new Event('adventure-profile-change')),onInvalid:()=>location.reload(),legacyGuestKey:config.legacyGuestKey}).then(profiles=>{
   window.AdventureProfiles=profiles;
   window.addEventListener('storage',event=>{if(event.key===window.FirebaseProfiles.META)location.reload();});
-  start();return true;
+  start();void profiles.verifyRemembered().catch(()=>{});return true;
  }).catch(()=>{document.getElementById('storageNotice').textContent='Could not load profiles. Check your connection and reload.';document.getElementById('profileButton').disabled=true;return false;});
 }else start();
 })();

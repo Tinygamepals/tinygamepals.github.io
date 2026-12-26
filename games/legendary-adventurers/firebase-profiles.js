@@ -50,17 +50,11 @@ async function create(raw,auth,{crypto=root.crypto,onChange=()=>{},onInvalid=()=
  }
  // Copy the single legacy guest once; do not erase its original backup before M1.
  if(bytes===null&&IDS.includes(legacyGuestKey)){const old=raw.getItem(KEY+legacyGuestKey),changes=[];if(old!==null&&raw.getItem(KEY+GUEST)===null)changes.push([KEY+GUEST,old]);commit(meta,changes);}
- const deadline=Date.now()+timeoutMs,offline=new Map();
- const restored=await Promise.all(meta.profiles.map(async p=>{
-  try{if(root.navigator?.onLine===false)throw networkError();const user=await withDeadline(auth.restore(p.key),deadline-Date.now(),'Firebase Auth','Restore session');return user?.uid===p.uid?p:null;}
-  catch(e){if(['auth/user-disabled','auth/user-token-expired','auth/invalid-user-token','auth/session-mismatch'].includes(e?.code))return null;offline.set(p.id,atStage(e,'Firebase Auth','Restore session'));return p;}
- }));
- const valid=restored.filter(Boolean);
- if(valid.length!==meta.profiles.length)commit({profiles:valid,active:valid.some(p=>p.id===meta.active)?meta.active:valid[0]?.id??null},[...meta.profiles.filter(p=>!valid.includes(p)).map(p=>[ADMIN_CATALOG+p.uid,null]),...(valid.length?[]:[[KEY+GUEST,null],[ISLAND+GUEST,null]])]);
+ // Bind the cached profile immediately; no Firebase request belongs on the startup path.
  const bound=meta.profiles.find(p=>p.id===meta.active)||guest;
  // The cached flag gates only the static story catalog, never administrative write controls.
  const adminKey=ADMIN_CATALOG+bound.uid;
- let admin=false,catalogAdmin=!!bound.uid&&raw.getItem(adminKey)==='1',initialError=offline.get(bound.id)||(root.navigator?.onLine===false?networkError():null);
+ let admin=false,catalogAdmin=!!bound.uid&&raw.getItem(adminKey)==='1';
  const current=()=>({...bound}),isCurrent=()=>!ended&&raw.getItem(META)===bytes;
  const list=()=>meta.profiles.length?meta.profiles.map(p=>({...p})):[{...guest}];
  // Authentication must succeed before consuming guest progress. Registered saves are UID-scoped.
@@ -108,27 +102,42 @@ async function create(raw,auth,{crypto=root.crypto,onChange=()=>{},onInvalid=()=
   catch(e){return{ok:false,error:errorMessage(e)};}finally{busy=false;}
  }
  // Only a confirmed role result changes offline catalog access. A failed verification disables admin actions.
- async function refreshAdmin(initial=false){
+ async function refreshAdmin(){
   if(!bound.uid||!isCurrent()||!auth.cloud)return;
   try{
    if(root.navigator?.onLine===false)throw atStage(networkError(),'Firebase Firestore','Verify admin role');
-   const client=await withDeadline(auth.cloud(bound.key,bound.uid),initial?deadline-Date.now():timeoutMs,'Firebase','Open cloud connection');
-   const next=(await withDeadline(client.isAdmin(),initial?deadline-Date.now():timeoutMs,'Firebase Firestore','Verify admin role'))===true;
+   const client=await withDeadline(auth.cloud(bound.key,bound.uid),timeoutMs,'Firebase','Open cloud connection');
+   const next=(await withDeadline(client.isAdmin(),timeoutMs,'Firebase Firestore','Verify admin role'))===true;
    if(!isCurrent())return;
    admin=next;try{if(next)raw.setItem(adminKey,'1');else raw.removeItem(adminKey);}catch(_){}
-   if(next!==catalogAdmin){catalogAdmin=next;if(!initial){ended=true;onInvalid();}}
+   if(next!==catalogAdmin){catalogAdmin=next;ended=true;onInvalid();}
   }catch(e){
    if(!isCurrent())return;
    admin=false;
    // Explicit denial is not an outage; discard the cached catalog privilege.
-   if(['permission-denied','unauthenticated','auth/session-mismatch'].includes(e?.code)&&catalogAdmin){catalogAdmin=false;try{raw.removeItem(adminKey);}catch(_){}if(!initial){ended=true;onInvalid();}}
-   if(initial)initialError=e;else throw e;
+   if(['permission-denied','unauthenticated','auth/session-mismatch'].includes(e?.code)&&catalogAdmin){catalogAdmin=false;try{raw.removeItem(adminKey);}catch(_){}ended=true;onInvalid();}
+   throw e;
   }
  }
- // Observer setup is not a prerequisite for local gameplay. A late, confirmed sign-out still invalidates the session.
- for(const p of meta.profiles)void Promise.resolve().then(()=>auth.observe(p.key,user=>{if(user?.uid!==p.uid&&!busy&&isCurrent()&&root.navigator?.onLine!==false){ended=true;onInvalid();}})).catch(()=>{});
- if(!initialError)await refreshAdmin(true);
- return {bound:bound.id,storage:raw,list,current,isCurrent,isAdmin:()=>admin&&isCurrent()&&root.navigator?.onLine!==false,canViewAdminCatalog:()=>catalogAdmin&&isCurrent(),suspendAdmin:()=>{admin=false;},cloudClient:async()=>{if(!bound.uid||!isCurrent())throw Error("Profile changed.");try{return await withDeadline(auth.cloud(bound.key,bound.uid),timeoutMs,'Firebase','Open cloud connection');}catch(e){if(e?.code==='auth/session-mismatch'&&root.navigator?.onLine!==false&&isCurrent()){ended=true;onInvalid();}throw e;}},refreshAdmin:()=>refreshAdmin(),initialOffline:()=>!!initialError,initialError:()=>initialError,checkConnection:()=>auth.checkConnection?.(),imaginaryUnlocked:eligible=>{if(!bound.uid)return false;const key=ISLAND+identity(bound);if(eligible&&isCurrent())raw.setItem(key,'1');return eligible||raw.getItem(key)==='1';},effectiveKey:()=>identity(bound),status:()=>({available:isCurrent(),error:''}),canAdd:()=>meta.profiles.length<3,register:(name,pin,confirm)=>enter('register',name,pin,confirm),login:(name,pin)=>enter('login',name,pin),select,remove};
+ // A confirmed missing/mismatched session removes only its remembered slot, never UID-scoped progress.
+ function forget(p){
+  if(busy||!isCurrent()||!meta.profiles.some(q=>q.uid===p.uid))return;
+  const profiles=meta.profiles.filter(q=>q.uid!==p.uid),active=profiles.some(q=>q.id===meta.active)?meta.active:profiles[0]?.id??null;
+  commit({profiles,active},[[ADMIN_CATALOG+p.uid,null],...(profiles.length?[]:[[KEY+GUEST,null],[ISLAND+GUEST,null]])]);
+  ended=true;onInvalid();
+ }
+ let verification;
+ function verifyRemembered(){
+  return verification ||= Promise.all(meta.profiles.map(async p=>{
+   try{
+    if(root.navigator?.onLine===false)throw networkError();
+    const user=await withDeadline(auth.restore(p.key),timeoutMs,'Firebase Auth','Restore session');
+    if(user?.uid!==p.uid&&root.navigator?.onLine!==false)forget(p);
+   }catch(e){if(['auth/user-disabled','auth/user-token-expired','auth/invalid-user-token','auth/session-mismatch'].includes(e?.code))forget(p);}
+   if(isCurrent())void Promise.resolve().then(()=>auth.observe(p.key,user=>{if(user?.uid!==p.uid&&root.navigator?.onLine!==false)forget(p);})).catch(()=>{});
+  }));
+ }
+ return {bound:bound.id,storage:raw,list,current,isCurrent,isAdmin:()=>admin&&isCurrent()&&root.navigator?.onLine!==false,canViewAdminCatalog:()=>catalogAdmin&&isCurrent(),suspendAdmin:()=>{admin=false;},cloudClient:async()=>{if(!bound.uid||!isCurrent())throw Error("Profile changed.");try{return await withDeadline(auth.cloud(bound.key,bound.uid),timeoutMs,'Firebase','Open cloud connection');}catch(e){if(['auth/user-disabled','auth/user-token-expired','auth/invalid-user-token','auth/session-mismatch'].includes(e?.code)&&root.navigator?.onLine!==false)forget(bound);throw e;}},refreshAdmin:()=>refreshAdmin(),verifyRemembered,checkConnection:()=>auth.checkConnection?.(),imaginaryUnlocked:eligible=>{if(!bound.uid)return false;const key=ISLAND+identity(bound);if(eligible&&isCurrent())raw.setItem(key,'1');return eligible||raw.getItem(key)==='1';},effectiveKey:()=>identity(bound),status:()=>({available:isCurrent(),error:''}),canAdd:()=>meta.profiles.length<3,register:(name,pin,confirm)=>enter('register',name,pin,confirm),login:(name,pin)=>enter('login',name,pin),select,remove};
 }
 const api={create,normalizeName,normalizeRegistrationName,nameKey,TAKEN,META,GUEST,KEY,withDeadline,networkError,connectionError,atStage};if(typeof module!=='undefined')module.exports=api;else root.FirebaseProfiles=api;
 })(typeof window!=='undefined'?window:globalThis);

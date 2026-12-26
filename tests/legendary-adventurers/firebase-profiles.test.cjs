@@ -55,41 +55,50 @@ test('new registration normalizes spaces and preserves legacy logins',async()=>{
  p=await f.open();assert.equal(p.current().uid,uid);
 });
 
-test('confirmed admin role is ready before catalog initialization and invalidates on change',async()=>{
+test('cached admin catalog is immediate; confirmed role changes invalidate on sync',async()=>{
  const f=fixture();let admin=true,invalidated=false;
  f.auth.cloud=async()=>({isAdmin:async()=>admin});
  const guest=await f.open();
- assert.equal(guest.isAdmin(),false);
  await guest.register('Admin player','123456','123456');
  const p=await create(f.storage,f.auth,{onInvalid:()=>{invalidated=true;}});
- assert.equal(p.isAdmin(),true);assert.equal(p.canViewAdminCatalog(),true);
+ assert.equal(p.isAdmin(),false);assert.equal(p.canViewAdminCatalog(),false);
+ await p.refreshAdmin();assert.equal(invalidated,true);
+ const confirmed=await create(f.storage,f.auth,{onInvalid:()=>{invalidated=true;}});
+ assert.equal(confirmed.isAdmin(),false);assert.equal(confirmed.canViewAdminCatalog(),true);
+ await confirmed.refreshAdmin();assert.equal(confirmed.isAdmin(),true);
  const cloud=f.auth.cloud;f.auth.cloud=async()=>({isAdmin:async()=>{throw Object.assign(Error('Unavailable'),{code:'unavailable'});}});
  const offline=await f.open();assert.equal(offline.isAdmin(),false);assert.equal(offline.canViewAdminCatalog(),true);
- assert.equal(offline.initialError().code,'unavailable');
- f.auth.cloud=cloud;
- admin=false;
- await p.refreshAdmin();
- assert.equal(p.isAdmin(),false);
- assert.equal(p.isCurrent(),false);
- assert.equal(invalidated,true);
+ await assert.rejects(offline.refreshAdmin(),{code:'unavailable'});
+ f.auth.cloud=cloud;admin=false;invalidated=false;
+ await confirmed.refreshAdmin();assert.equal(confirmed.isAdmin(),false);assert.equal(confirmed.isCurrent(),false);assert.equal(invalidated,true);
  const revoked=await f.open();assert.equal(revoked.canViewAdminCatalog(),false);
- f.auth.cloud=async()=>{throw Error('Connection failed');};assert.equal((await f.open()).canViewAdminCatalog(),false);
 });
 
-test('unreachable Firebase preserves the remembered profile and local progress without granting admin',async()=>{
+test('remembered profiles load without waiting for Firebase and preserve local progress',async()=>{
  const f=fixture();const guest=await f.open();
  await guest.register('Local player','123456','123456');
  const saved=await f.open(),key=saved.effectiveKey(),meta=f.storage.getItem(META);
  f.storage.setItem(KEY+key,'saved credit');
- const restore=f.auth.restore;f.auth.restore=()=>new Promise(()=>{});
- f.auth.observe=()=>new Promise(()=>{});
- const local=await create(f.storage,f.auth,{timeoutMs:10});
- assert.equal(local.effectiveKey(),key);assert.equal(local.initialOffline(),true);
- assert.equal(local.isAdmin(),false);assert.equal(local.canViewAdminCatalog(),false);assert.equal(local.isCurrent(),true);
+ let resolveRestore;
+ f.auth.restore=()=>new Promise(resolve=>{resolveRestore=resolve;});
+ const local=await create(f.storage,f.auth,{timeoutMs:10000});
+ assert.equal(local.effectiveKey(),key);assert.equal(local.isAdmin(),false);
+ assert.equal(local.canViewAdminCatalog(),false);assert.equal(local.isCurrent(),true);
+ const verification=local.verifyRemembered();
+ assert.equal(local.effectiveKey(),key);
+ resolveRestore({uid:local.current().uid});
+ await verification;
  assert.equal(f.storage.getItem(META),meta);assert.equal(f.storage.getItem(KEY+key),'saved credit');
- f.auth.restore=restore;f.auth.cloud=async()=>({isAdmin:()=>new Promise(()=>{})});
+ f.auth.cloud=async()=>({isAdmin:()=>new Promise(()=>{})});
  const slowRole=await create(f.storage,f.auth,{timeoutMs:10});
- assert.equal(slowRole.initialOffline(),true);assert.equal(slowRole.effectiveKey(),key);
- f.auth.cloud=async()=>({isAdmin:async()=>true});
- assert.equal((await f.open()).isAdmin(),true);
+ assert.equal(slowRole.effectiveKey(),key);
+ await assert.rejects(slowRole.refreshAdmin(),{code:'deadline-exceeded'});
+ assert.equal(slowRole.isCurrent(),true);
+ f.auth.restore=async()=>null;
+ let invalidated=false;
+ const stale=await create(f.storage,f.auth,{onInvalid:()=>{invalidated=true;}});
+ await stale.verifyRemembered();
+ assert.equal(invalidated,true);assert.equal(stale.isCurrent(),false);
+ assert.equal((await f.open()).current().name,'Guest');
+ assert.equal(f.storage.getItem(KEY+key),'saved credit');
 });

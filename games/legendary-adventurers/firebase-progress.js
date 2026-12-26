@@ -132,7 +132,7 @@ function create({profiles,catalog,store,getLocal,commitLocal,onStatus,onProjecti
   changed(next,data);
  }
  function additions(next,id){const c=catalog.find(c=>String(c.id)===String(id));recordCompletion(c.scenes.at(-1).id,c.id,next);}
- return {enabled,status,start:()=>{if(enabled){try{apply(merge(local(),empty(),catalog),false);}catch(e){reportProgressError(e);return;}if(profiles.initialError?.())reportProgressError(profiles.initialError(),'Firebase','Restore profile');else if(!online())emit('offline');else void syncNow();}else void syncNow();},syncNow,stop:()=>{stopped=true;},change,additions,recordCompletion,reportProgressError,diagnostics:()=>failure?JSON.stringify({...failure,lastSuccessfulSync:lastSuccess},null,2):''};
+ return {enabled,status,start:()=>{if(enabled){try{apply(merge(local(),empty(),catalog),false);}catch(e){reportProgressError(e);return;}if(!online())emit('offline');else void syncNow();}else void syncNow();},syncNow,stop:()=>{stopped=true;},change,additions,recordCompletion,reportProgressError,diagnostics:()=>failure?JSON.stringify({...failure,lastSuccessfulSync:lastSuccess},null,2):''};
 }
 const api={empty,validate,merge,checkpoint,fromLocal,project,create,same};
 if(typeof module!=='undefined')module.exports=api;else root.FirebaseProgress=api;

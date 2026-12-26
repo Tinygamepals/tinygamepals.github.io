@@ -92,7 +92,8 @@ if(firebase&&imaginary.unlocked&&profiles.current().uid){
    island.grid.append(card);
   }
  }
- const tpl=$('creatorCardTemplate');if(tpl){const card=tpl.content.firstElementChild.cloneNode(true);card.querySelector('.creator-card-button').addEventListener('click',()=>showCreator(true));island.grid.append(card);}
+ // Show new idea creation only when there are no pending invitations.
+ const tpl=$('creatorCardTemplate');if(tpl&&!invitations.length){const card=tpl.content.firstElementChild.cloneNode(true);card.querySelector('.creator-card-button').addEventListener('click',()=>showCreator(true));island.grid.append(card);}
 }
 if(!island.grid.childElementCount)island.grid.remove();
 }

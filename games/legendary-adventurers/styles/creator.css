@@ -274,7 +274,7 @@
   max-width: 100%;
   overflow-wrap: anywhere;
 }
+/* Inherit the shared creator card background. */
 .creator-invitation {
-  background: #fff9ec;
   overflow-wrap: anywhere;
 }

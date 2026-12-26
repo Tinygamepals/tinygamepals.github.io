@@ -115,6 +115,8 @@ class AdventureCreatorUI(unittest.TestCase):
   invitation=p.locator('.creator-invitation')
   expect(invitation).to_contain_text('Cloud Castle')
   expect(p.get_by_text('🪄 Story choices waiting!', exact=True)).to_have_count(0)
+  expect(p.locator('.creator-card-button')).to_have_count(0)
+  expect(invitation).to_have_css('background-color','rgb(246, 240, 223)')
   invitation.get_by_role('button').click()
   expect(p.locator('#followUpTitle')).to_have_text('🪄 Bring Your Adventure to Life!')
   p.locator('[data-follow-up-choice="a"]').click()

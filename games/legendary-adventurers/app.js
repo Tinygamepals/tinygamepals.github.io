@@ -85,7 +85,7 @@ if(firebase&&!profiles.current().uid){const requirements=island.section.querySel
 if(firebase&&imaginary.unlocked&&profiles.current().uid){
  for(const c of playable.filter(c=>c.ownerUid!==undefined))renderCard(c,island.grid);
  if(invitations.length){
-  island.section.querySelector('.catalog-world-copy').append(node('p','🪄 Story choices waiting!','creator-invitation-indicator'));
+  // The invitation card is sufficient; keep the island banner unchanged.
   for(const idea of invitations){
    const card=node('div',undefined,'creator-catalog-card creator-invitation');
    card.append(node('h3','🎉 Your Idea Has Been Selected!','creator-card-title'),node('strong',idea.title),node('p','Your adventure is one step closer to becoming legendary!','creator-card-description'),button('🪄 Bring Your Story to Life',()=>showFollowUp(idea.submissionRef),'primary'));

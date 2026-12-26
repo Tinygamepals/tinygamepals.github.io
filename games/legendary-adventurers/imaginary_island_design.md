@@ -164,7 +164,7 @@ Example using Shirley's *The Ballerina*.
 
 The invitation is personalized, visible only to the original submitter, and remains available until the follow-up is completed. It should never interrupt an active adventure or appear as a blocking popup.
 
-Display a small indicator on the Imaginary Island card in the world list when a follow-up is available, so children know there is something waiting for them.
+Keep the Imaginary Island banner unchanged when a follow-up is available.
 
 # 6. Form 2 — Personalized follow-up
 

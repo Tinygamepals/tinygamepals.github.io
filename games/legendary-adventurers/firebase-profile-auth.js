@@ -48,6 +48,19 @@ function create(config){
      check();return next;
     });
    },
+   async getPublication(c){
+    check();const snap=await f.getDocFromServer(f.doc(db,'users',c.ownerUid,'submissions',c.submissionRef));check();
+    return root.AdventureCatalog.submissionPublication(c,snap.data());
+   },
+   async publishAdventure(c){
+    check();const ref=f.doc(db,'users',c.ownerUid,'submissions',c.submissionRef);
+    return f.runTransaction(db,async tx=>{
+     const snap=await tx.get(ref);check();const status=root.AdventureCatalog.submissionPublication(c,snap.data());
+     if(status==='in_creation')tx.update(ref,{status:'published',publishedAdventureId:c.id,publishedAt:f.serverTimestamp()});
+     else if(status!=='published')throw Error('Submission is not ready for this release.');
+     return 'published';
+    });
+   },
    async submit(draft){
     check();const ref=submission(draft.submissionRef);
     await root.AdventureCreator.saveAndNotify(draft,()=>f.runTransaction(db,async tx=>{

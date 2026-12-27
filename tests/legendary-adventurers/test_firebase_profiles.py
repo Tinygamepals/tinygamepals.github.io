@@ -68,7 +68,7 @@ class FirebaseProfilesUI(unittest.TestCase):
 
     def test_admin_progress_grid_and_help_cleanup(self):
         p=self.page
-        auth=FAKE_AUTH.replace('observe:async()=>()=>{}','observe:async()=>()=>{}, cloud:async()=>({isAdmin:async()=>true,sync:async local=>local})')
+        auth=FAKE_AUTH.replace('observe:async()=>()=>{}','observe:async()=>()=>{}, cloud:async()=>({isAdmin:async()=>true,sync:async local=>local,getPublication:async c=>c.id===47?"published":"in_creation"})')
         p.route('**/firebase-profile-auth.js',lambda route:route.fulfill(content_type='application/javascript',body=auth))
         p.goto(self.base+'?firebaseProfiles=1#home')
         expect(p.locator('#profileButton')).to_contain_text('Guest')
@@ -100,11 +100,13 @@ class FirebaseProfilesUI(unittest.TestCase):
         # A confirmed admin keeps the published story catalog, not admin actions, when the SDK is blocked.
         p.evaluate("AdventureProfiles.imaginaryUnlocked(true);location.hash='#map'")
         expect(p.locator('[data-adventure-id="47"]')).to_be_visible()
+        expect(p.locator('[data-adventure-id="47"]')).not_to_contain_text('Beta')
         p.unroute('**/firebase-profile-auth.js')
         p.route('https://www.gstatic.com/**',lambda route:route.abort())
         p.reload()
         expect(p.locator('#syncStatus')).to_have_text('Sync failed')
         expect(p.locator('[data-adventure-id="47"]')).to_be_visible()
+        expect(p.locator('[data-adventure-id="47"]')).not_to_contain_text('Beta')
         self.assertFalse(p.evaluate('AdventureProfiles.isAdmin()'))
         p.locator('[data-adventure-id="47"]').click()
         expect(p.locator('#playScreen')).to_be_visible()

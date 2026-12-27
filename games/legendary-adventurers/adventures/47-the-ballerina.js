@@ -3,6 +3,7 @@ const adventure={
   "id": 47,
   "version": 1,
   "ownerUid": "gh7vSQjO5VbbchUmReZiN1A0kO42",
+  "submissionRef": "idea-f64ff5d56754b0432d700f3a",
   "storySequence": true,
   "title": "The Ballerina",
   "subtitle": "What is hiding behind the ballet studio door?",

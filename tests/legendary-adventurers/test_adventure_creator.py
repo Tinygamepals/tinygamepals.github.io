@@ -8,6 +8,8 @@ AUTH=FAKE_AUTH.replace('observe:async()=>()=>{}', '''observe:async()=>()=>{},
 cloud:async(key)=>({
  isAdmin:async()=>JSON.parse(localStorage.getItem('fake-auth:'+key))?.displayName!=='Regular player',
  sync:async local=>local,
+ getPublication:async c=>localStorage.getItem('fake-publication:'+c.submissionRef)||(c.id===47?'published':'in_creation'),
+ publishAdventure:async c=>{localStorage.setItem('fake-publication:'+c.submissionRef,'published');return 'published';},
  submit:async draft=>{
   const response=await fetch('/fake-creator/'+key+'/'+draft.submissionRef,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(draft)});
   if(!response.ok)throw Error('Save unavailable');
@@ -155,9 +157,18 @@ class AdventureCreatorUI(unittest.TestCase):
   p.evaluate("AdventureProfiles.imaginaryUnlocked(true); location.hash='#home'")
   p.evaluate("location.hash='#map'")
   expect(p.locator('.catalog-world')).to_have_count(5)
-  expect(p.locator('.world-card')).to_have_count(31)
+  expect(p.locator('.world-card')).to_have_count(32)
   expect(p.locator('[data-adventure-id="47"]')).to_have_count(1)
-  expect(p.locator('#maxStars')).to_have_text('184')
+  expect(p.locator('[data-adventure-id="47"]')).not_to_contain_text('Beta')
+  beta=p.locator('[data-adventure-id="48"]')
+  expect(beta).to_contain_text('Beta')
+  release=p.locator('.personal-release-card')
+  release.get_by_role('button',name='Publish',exact=True).click()
+  p.locator('#confirmAction').click()
+  expect(beta).not_to_contain_text('Beta')
+  expect(release).to_have_count(0)
+  expect(beta).to_be_visible()
+  expect(p.locator('#maxStars')).to_have_text('193')
   card = p.locator('.creator-catalog-card')
   expect(card).to_have_count(1)
   expect(card.locator('.creator-card-title')).to_have_text('Create Your Own Adventure!')

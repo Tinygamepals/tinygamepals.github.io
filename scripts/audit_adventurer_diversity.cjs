@@ -101,6 +101,7 @@ function generatorPool(c,s){
  return{kind:'base-make',baseType:base.type,baseKind:g.base?.kind||null,varies:JSON.stringify(p)!==JSON.stringify(G.puzzle(s,{seed:'pool-probe-2',sceneId:c.id+':'+s.id,mode:'explorer',adventure:c}))};
 }
 const approvedCloseRelatives=[
+ {group:['42:kingdom-split-followup-2','48:locked-room-key'],distinction:'Owner-approved Legendary 5×4 tile fitting with different tetromino sets and exact-cover layouts.'},
  {group:['10:seeds','12:trail'],distinction:'Owner-approved goal-only Adventurer sliding mazes: shared 5×5 contract, distinct obstacle layouts, stopping routes and characters.'},
  {group:['3:silver','7:memory'],distinction:'Owner-approved word-recall family: distinct authored lists and story contexts; item counts follow their adventure tiers.'},
  {group:['8:jug','43:goblin-market-followup-1','38:dragon-bath-jugs','45:syrup-barrels'],distinction:'Approved multi-jug capacity/goal variants: 5/3->4, 4/3->2, 7/5/3->[4,4,0], and pour-only [5,4,2]->[2,2,2].'},

@@ -4,6 +4,9 @@ service cloud.firestore {
     function owner(uid) {
       return request.auth != null && request.auth.uid == uid;
     }
+    function admin() {
+      return request.auth != null && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'admin';
+    }
     // The unlock is the same owner-scoped, synchronized permanent flag used by the chooser.
     // Progress is client-owned; this is an eligibility gate, not an anti-cheat guarantee.
     function unlocked(uid) {
@@ -52,7 +55,16 @@ service cloud.firestore {
           request.resource.data.adventures.size() <= 500;
       }
       match /submissions/{ref} {
-        allow get: if owner(uid);
+        // Admins can read a known submission to verify its release, not list private ideas.
+        allow get: if owner(uid) || (admin() && resource.data.status in ['in_creation', 'published']);
+        // Client admins may publish only; returning to Beta requires privileged Firebase access.
+        allow update: if admin() && resource.data.submissionRef == ref &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'publishedAdventureId', 'publishedAt']) &&
+          resource.data.status == 'in_creation' &&
+          request.resource.data.status == 'published' &&
+          request.resource.data.publishedAdventureId is int &&
+          request.resource.data.publishedAdventureId > 0 &&
+          request.resource.data.publishedAt == request.time;
         // The chooser queries only selected invitations; players cannot review other ideas or select their own.
         allow list: if owner(uid) && resource.data.status == 'selected';
         allow update: if owner(uid) && unlocked(uid) && resource.data.status == 'selected' &&

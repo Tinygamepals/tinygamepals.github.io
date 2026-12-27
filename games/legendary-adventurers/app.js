@@ -1,9 +1,9 @@
 (function(){
 'use strict';
 function start(){
-const E=window.AdventureEngine,G=window.AdventureGenerator,P=window.AdventureStore,C=window.AdventureCatalog,campaigns=C.visibleCampaigns,$=id=>document.getElementById(id),profiles=window.AdventureProfiles,profileID=profiles.effectiveKey();
+const E=window.AdventureEngine,G=window.AdventureGenerator,P=window.AdventureStore,C=window.AdventureCatalog,campaigns=C.ownedCampaigns,$=id=>document.getElementById(id),profiles=window.AdventureProfiles,profileID=profiles.effectiveKey();
 const firebase=!!window.FirebaseProfileConfig?.enabled;
-const loaded=P.load(profileID,profiles.storage);let state=loaded.state,pending=null,token=0,cache=null,cloud=null,creatorUI=null,followUpUI=null,invitations=[],invitationRequest=0,viewport=null,challengeState={};
+const loaded=P.load(profileID,profiles.storage);let state=loaded.state,pending=null,token=0,cache=null,cloud=null,creatorUI=null,followUpUI=null,invitations=[],invitationRequest=0,publicationRequest=null,publicationBusy=new Set(),publicationErrors=new Map(),viewport=null,challengeState={};
 $('storageNotice').textContent=loaded.notice;
 // Editing an answer invalidates old failed-attempt feedback, without rebuilding the board.
 for(const event of ['input','change'])$('puzzleControls').addEventListener(event,e=>{if(e.target.matches('input,select,textarea')&&!isSolved())say('');});
@@ -49,7 +49,7 @@ async function checkListBuild(){
   url.searchParams.set('build',version);reloadingBuild=true;location.replace(url.href);
  }catch(_){}finally{checkingBuild=false;}
 }
-function showMap(push=true){cancelSceneWork();stopVoice();hideScreens();$('chooseScreen').hidden=false;if(push&&location.hash!=='#map')history.pushState(null,'','#map');renderMap();$('worldsTitle').focus({preventScroll:true});window.scrollTo({top:0});restoreBuildScroll();checkListBuild();refreshInvitations();}
+function showMap(push=true){cancelSceneWork();stopVoice();hideScreens();$('chooseScreen').hidden=false;if(push&&location.hash!=='#map')history.pushState(null,'','#map');renderMap();$('worldsTitle').focus({preventScroll:true});window.scrollTo({top:0});restoreBuildScroll();checkListBuild();refreshInvitations();void refreshPublications();}
 function showCreator(push=true){if(!firebase||!profiles.current().uid||!profiles.isCurrent()||!imaginaryIsland().unlocked){if(location.hash==='#creator')history.replaceState(null,'','#map');return showMap(false);}cancelSceneWork();stopVoice();hideScreens();$('creatorScreen').hidden=false;if(!creatorUI||!creatorUI.open())return showMap(false);if(push&&location.hash!=='#creator')history.pushState(null,'','#creator');window.scrollTo({top:0});}
 function showFollowUp(ref,push=true){
  if(!firebase||!profiles.isCurrent()||!profiles.current().uid||!imaginaryIsland().unlocked){history.replaceState(null,'','#map');return showMap(false);}
@@ -70,14 +70,60 @@ async function refreshInvitations(){
   if(!$('chooseScreen').hidden)renderMap();
  }catch(_){} // A failed invitation read must not change the progress sync status.
 }
+function refreshPublicationView(){
+ if(!profiles.isCurrent())return;
+ if((!$('playScreen').hidden||!$('completionScreen').hidden)&&!playableCampaigns().some(c=>c.id===state.activeAdventure)){showMap();return;}
+ if(!$('mapScreen').hidden||!$('chooseScreen').hidden)renderMap();else refreshStars();
+}
+function refreshPublications(){
+ if(!firebase||!profiles.isCurrent()||!profiles.current().uid||navigator.onLine===false)return Promise.resolve();
+ if(publicationRequest)return publicationRequest;
+ const eligible=campaigns.filter(c=>c.submissionRef);
+ if(!eligible.length)return Promise.resolve();
+ // Invoke the async read so publication failures cannot affect progress sync.
+ publicationRequest=(async()=>{
+  let changed=false;const client=await profiles.cloudClient();
+  if(!client.getPublication)return;
+  await Promise.all(eligible.map(async c=>{
+   if(publicationBusy.has(c.id))return;
+   const old=C.publicationStatus(c),uid=profiles.current().uid;
+   try{
+    const status=await window.FirebaseProfiles.withDeadline(client.getPublication(c),4000,'Firebase Firestore','Check adventure publication');
+    if(!profiles.isCurrent()||profiles.current().uid!==uid||publicationBusy.has(c.id))return;
+    C.rememberPublication(c,status);changed=changed||old!==C.publicationStatus(c);
+   }catch(e){
+    if(!profiles.isCurrent()||publicationBusy.has(c.id))return;
+    if(['permission-denied','unauthenticated','auth/session-mismatch'].includes(e?.code)){C.rememberPublication(c,'unknown');changed=changed||old!==C.publicationStatus(c);}
+   }
+  }));
+  if(changed)refreshPublicationView();
+ })().catch(()=>{}).finally(()=>{publicationRequest=null;});
+ return publicationRequest;
+}
+// Publishing is one-way in the game UI; manual Firebase changes preserve saved progress.
+function publishAdventure(c){
+ if(publicationBusy.has(c.id))return;
+ ask('Publish?','Release '+c.title+' to its creator?',async()=>{
+  if(publicationBusy.has(c.id)||!profiles.isCurrent())return;
+  publicationBusy.add(c.id);publicationErrors.delete(c.id);refreshPublicationView();
+  try{
+   await publicationRequest;
+   await requireAdmin();
+   const client=await profiles.cloudClient();
+   const status=await window.FirebaseProfiles.withDeadline(client.publishAdventure(c),10000,'Firebase Firestore','Update adventure publication');
+   if(profiles.isCurrent())C.rememberPublication(c,status);
+  }catch(e){if(profiles.isCurrent())publicationErrors.set(c.id,'Publication failed: '+(['permission-denied','unauthenticated'].includes(e?.code)?'permission error.':navigator.onLine===false?'no internet.':'server error.'));}
+  finally{publicationBusy.delete(c.id);refreshPublicationView();void refreshPublications();}
+ },{confirmText:'Publish'});
+}
 function focusChapter(){(!$('completionScreen').hidden?$('completionTitle'):$('sceneTitle')).focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});}
 function openCampaign(id,push=true){if(!profiles.isCurrent()||!playableCampaigns().some(c=>c.id===id)){history.replaceState(null,'','#map');return showMap(false);}cancelSceneWork();stopVoice();state.activeAdventure=id;P.getAdventure(state,campaign());save();if(push)history.pushState(null,'','#adventure-'+id);renderCurrent();focusChapter();}
 function imaginaryIsland(){const status=window.CatalogWorlds.imaginaryStatus(campaigns,id=>P.isComplete(state,id));return {...status,registered:firebase?!!profiles.current().uid:undefined,unlocked:profiles.imaginaryUnlocked(status.eligible)};}
-function playableCampaigns(){return imaginaryIsland().unlocked?campaigns:campaigns.filter(c=>c.ownerUid===undefined);}
-function refreshStars(){const imaginary=imaginaryIsland(),playable=imaginary.unlocked?campaigns:campaigns.filter(c=>c.ownerUid===undefined);$('totalStars').textContent=String(playable.reduce((n,c)=>n+P.stars(state,c.id),0));$('maxStars').textContent=String(playable.reduce((n,c)=>n+c.scenes.length,0));return imaginary;}
+function playableCampaigns(){const visible=C.visibleCampaigns;return imaginaryIsland().unlocked?visible:visible.filter(c=>c.ownerUid===undefined);}
+function refreshStars(){const imaginary=imaginaryIsland(),playable=playableCampaigns();$('totalStars').textContent=String(playable.reduce((n,c)=>n+P.stars(state,c.id),0));$('maxStars').textContent=String(playable.reduce((n,c)=>n+c.scenes.length,0));return imaginary;}
 function renderMap(){const imaginary=refreshStars();const playable=playableCampaigns(),active=playable.find(c=>c.id===state.activeAdventure)||playable[0],selected=P.isComplete(state,active.id)?playable.find(c=>!P.isComplete(state,c.id))||active:active,a=state.adventures[selected.id],started=!!a;
 $('featuredLabel').textContent=started?'YOUR CURRENT ADVENTURE':'YOUR NEXT ADVENTURE';$('featuredTitle').textContent=selected.icon+' '+selected.title;$('featuredDescription').textContent=selected.subtitle;$('featuredMeta').replaceChildren(difficultyBadge(selected.rating),node('span',` · ${selected.scenes.length} challenges · ${P.stars(state,selected.id)} / ${selected.scenes.length} stars`));$('continueArea').replaceChildren(button(started?'Continue your journey':'Start',()=>openCampaign(selected.id),'primary'),button('Choose a different adventure',()=>showMap()));
-function renderCard(c,grid){const earned=P.stars(state,c.id),done=P.isComplete(state,c.id),started=earned>0||!!state.adventures[c.id],card=button('',()=>openCampaign(c.id),'world-card');card.dataset.adventureId=String(c.id);card.style.setProperty('--accent',c.color);if(done)card.classList.add('is-complete');if(c.finalAdventure)card.classList.add('world-card-final');const keepsake=done&&c.personalizedWands?window.WandUI.keepsake(state.adventures[c.id]?.wand):null,teaser=!done&&c.finalAdventure&&c.personalizedWands?window.WandUI.teaser():null;card.setAttribute('aria-label',`${c.title}, ${c.rating}, ${earned} of ${c.scenes.length} stars. ${done?'Completed':started?'In progress':'Not started'}${keepsake?`. ${state.adventures[c.id].wand} Wand earned.`:teaser?'. Complete this adventure to earn your wand.':''}`);const cover=node('span',undefined,'world-cover');cover.append(node('span',c.icon,'world-emoji'));if(done){const mark=node('span',undefined,'world-status');mark.setAttribute('role','img');mark.setAttribute('aria-label','Completed');const ns='http://www.w3.org/2000/svg',icon=document.createElementNS(ns,'svg');icon.setAttribute('viewBox','0 0 26 26');icon.setAttribute('aria-hidden','true');const circle=document.createElementNS(ns,'circle');circle.setAttribute('cx','13');circle.setAttribute('cy','13');circle.setAttribute('r','13');const tick=document.createElementNS(ns,'path');tick.setAttribute('d','M7 13l4 4 8-8');icon.append(circle,tick);mark.append(icon);cover.append(mark);}const copy=node('span',undefined,'world-content'),foot=node('span',undefined,'world-footer');if(c.finalAdventure)copy.append(node('span','THE FINAL ADVENTURE','world-final-label'));copy.append(node('span',c.title,'world-title'),difficultyBadge(c.rating,'adventure-rating'),node('span',c.subtitle,'world-description'));foot.append(node('span',`${earned} / ${c.scenes.length} stars`),node('span',done?'Completed':started?'In progress':'Not started',done?'world-completion':'world-state'));if(keepsake||teaser)copy.append(keepsake||teaser);copy.append(foot);card.append(cover,copy);grid.append(card);}
+function renderCard(c,grid){const earned=P.stars(state,c.id),done=P.isComplete(state,c.id),started=earned>0||!!state.adventures[c.id],card=button('',()=>openCampaign(c.id),'world-card');card.dataset.adventureId=String(c.id);card.style.setProperty('--accent',c.color);if(done)card.classList.add('is-complete');if(c.finalAdventure)card.classList.add('world-card-final');const keepsake=done&&c.personalizedWands?window.WandUI.keepsake(state.adventures[c.id]?.wand):null,teaser=!done&&c.finalAdventure&&c.personalizedWands?window.WandUI.teaser():null;card.setAttribute('aria-label',`${c.title}, ${c.rating}, ${earned} of ${c.scenes.length} stars. ${done?'Completed':started?'In progress':'Not started'}${keepsake?`. ${state.adventures[c.id].wand} Wand earned.`:teaser?'. Complete this adventure to earn your wand.':''}`);const cover=node('span',undefined,'world-cover');cover.append(node('span',c.icon,'world-emoji'));if(done){const mark=node('span',undefined,'world-status');mark.setAttribute('role','img');mark.setAttribute('aria-label','Completed');const ns='http://www.w3.org/2000/svg',icon=document.createElementNS(ns,'svg');icon.setAttribute('viewBox','0 0 26 26');icon.setAttribute('aria-hidden','true');const circle=document.createElementNS(ns,'circle');circle.setAttribute('cx','13');circle.setAttribute('cy','13');circle.setAttribute('r','13');const tick=document.createElementNS(ns,'path');tick.setAttribute('d','M7 13l4 4 8-8');icon.append(circle,tick);mark.append(icon);cover.append(mark);}const copy=node('span',undefined,'world-content'),foot=node('span',undefined,'world-footer');if(c.finalAdventure)copy.append(node('span','THE FINAL ADVENTURE','world-final-label'));const beta=c.ownerUid!==undefined&&C.publicationStatus(c)!=='published';if(beta)copy.append(node('span','Beta','world-final-label'));copy.append(node('span',c.title,'world-title'),difficultyBadge(c.rating,'adventure-rating'),node('span',c.subtitle,'world-description'));foot.append(node('span',`${earned} / ${c.scenes.length} stars`),node('span',done?'Completed':started?'In progress':'Not started',done?'world-completion':'world-state'));if(keepsake||teaser)copy.append(keepsake||teaser);copy.append(foot);card.append(cover,copy);if(beta&&c.submissionRef&&profiles.isAdmin()&&C.publicationStatus(c)==='in_creation'){const wrap=node('div',undefined,'personal-release-card'),action=button('Publish',()=>publishAdventure(c),'secondary');action.disabled=publicationBusy.has(c.id);wrap.append(card,action);if(publicationErrors.has(c.id))wrap.append(node('p',publicationErrors.get(c.id),'world-description'));grid.append(wrap);}else grid.append(card);}
 const list=$('campaignGrid');list.replaceChildren();for(const world of window.CatalogWorlds.group(playable).filter(w=>w.id!=='imaginary')){const {section,grid}=window.CatalogWorlds.section(world,node,world.adventures.filter(c=>P.isComplete(state,c.id)).length);list.append(section);for(const c of world.adventures)renderCard(c,grid);}
 // All registered profiles use the same permanent island unlock for creator access.
 const island=window.CatalogWorlds.imaginarySection(imaginary,node);
@@ -138,7 +184,7 @@ $('newPlaythrough').addEventListener('click',restartCampaign);$('completionRepla
 function replaceProgress(next,options={}){const finish=()=>{cancelSceneWork();stopVoice();cache=null;showHome();};if(cloud?.enabled)return cloud.change(P.normalize(next),options.adventure).then(finish);writeLocal(next);finish();}
 function resetProgress(options){return replaceProgress(P.fresh(),options);}
 $('resetAll').addEventListener('click',()=>{if(profiles.isAdmin()||profiles.canViewAdminCatalog?.())return;ask('Reset this profile?',`This clears ${profiles.current().name}’s adventure stars and puzzles. Other profiles and games are unaffected.`,()=>resetProgress());});
-function invalidateProfile(){cloud?.stop();creatorUI?.invalidate();followUpUI?.close();invitationRequest++;invitations=[];if(!$('creatorScreen').hidden)showHome(false);cancelSceneWork();stopVoice();pending=null;if($('confirmDialog').open)$('confirmDialog').close();}
+function invalidateProfile(){cloud?.stop();creatorUI?.invalidate();followUpUI?.close();invitationRequest++;invitations=[];publicationBusy.clear();publicationErrors.clear();if(!$('creatorScreen').hidden)showHome(false);cancelSceneWork();stopVoice();pending=null;if($('confirmDialog').open)$('confirmDialog').close();}
 window.addEventListener('adventure-profile-change',invalidateProfile);
 window.addEventListener('storage',event=>{if(event.key==='legendary-adventurers-profiles-v1')invalidateProfile();});
 // Home is always available outside the story, including after the final chapter.
@@ -174,6 +220,7 @@ function cloudStatus(s){
  if(v.retry)retry.setAttribute('aria-label',v.label+' — Retry sync');else retry.removeAttribute('aria-label');
  $('syncRetryIcon').toggleAttribute('hidden',!v.retry);$('copySyncError').hidden=!enabled||!v.copy;
  window.dispatchEvent(new Event('adventure-sync-status'));
+ if(s.code==='synced')void refreshPublications();
 }
 // Firebase is the sole cloud transport; ordinary localhost tests save locally.
 cloud=firebase?window.FirebaseProgress.create({profiles,catalog:campaigns,store:P,getLocal:()=>state,commitLocal:writeLocal,onStatus:cloudStatus,onProjection:cloudProjection}):null;
@@ -185,7 +232,7 @@ $('copySyncError').addEventListener('click',async()=>{
  clearCopyFeedback();$('syncCopyFeedback').textContent=message;
  copiedTimer=setTimeout(clearCopyFeedback,2000);
 });
-if(cloud)for(const event of ['online','offline'])window.addEventListener(event,()=>cloud.syncNow());
+if(cloud)for(const event of ['online','offline'])window.addEventListener(event,()=>{cloud.syncNow();if(event==='online')void refreshPublications();});
 
 window.addEventListener('pagehide',()=>cloud?.stop());window.addEventListener('pageshow',event=>{if(event.persisted&&cloud?.enabled)location.reload();});
 // Reverify admin actions online; the cached story catalog never authorizes progress overrides.

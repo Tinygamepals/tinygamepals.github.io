@@ -231,10 +231,10 @@ test('Adventure 40 chapters verify latin grid, CATP->6193 cipher, 4-piece banana
  assert(B.validate(part,{cells:['A','A','B','B','A','C','B','D','C','C','D','D']}));
 });
 
-test('diversity audit reports clean 30/177 catalog with zero raw or generator-pool duplicates',()=>{
+test('diversity audit reports clean catalog with zero raw or generator-pool duplicates',()=>{
  const audit=A.audit();
- assert.equal(audit.adventures,32);
- assert.equal(audit.stars,193);
+ assert.equal(audit.adventures,33);
+ assert.equal(audit.stars,198);
  assert.deepEqual(audit.rawDuplicates,[]);
  assert.deepEqual(audit.generatorPoolDuplicates.map(g=>g.scenes.map(s=>s.id).sort()),[['20:ghost-swap-followup-1','22:robot-rescue-followup-2']]);
  assert.deepEqual(A.unapprovedStructural(audit).map(g=>g.scenes.map(s=>s.id).sort()).sort(),[['20:ghost-swap-followup-1','22:robot-rescue-followup-2'],['3:silver','5:memory']]);

@@ -1984,3 +1984,30 @@
 .integrated-balance .distribution-scroll {padding:0;}
 .integrated-balance .distribution-pans section {border:2px solid #36565c;border-radius:8px;padding:8px;}
 .integrated-balance-support {display:block;width:100%;height:auto;}
+
+
+/* Mirror activities share one aligned pair and the ordinary selected button state. */
+.mirror-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);width:100%;max-width:360px;align-items:stretch;margin-inline:auto;}
+.mirror-side{min-width:0;display:flex;flex-direction:column;gap:var(--space-2);padding-inline:3px;}
+.mirror-side.mirror-reflected{border-left:4px solid #4e8fb8;}
+.mirror-label{text-align:center;font-size:calc(.85 * var(--game-rem,1rem));line-height:1.2;}
+.mirror-grid{display:grid;grid-template-columns:repeat(var(--mirror-cols),minmax(0,1fr));gap:3px;}
+.mirror-cell{display:grid;place-items:center;box-sizing:border-box;aspect-ratio:1;min-width:0;min-height:0;padding:0;border:1px solid var(--line);border-radius:6px;font-size:calc(1.5 * var(--game-rem,1rem));line-height:1;background:#fff7e8;}
+.mirror-reflected .mirror-cell{background:#edf5fc;}
+.mirror-cell.mirror-wall{background:#e0e7e8;}
+.mirror-example-icons{display:flex;align-items:center;justify-content:center;min-height:48px;font-size:calc(1.4 * var(--game-rem,1rem));white-space:normal;text-align:center;}
+.mirror-example{display:flex;flex-direction:column;gap:var(--space-2);border-bottom:1px solid var(--line);padding-bottom:var(--space-3);}
+.mirror-example .activity-instruction{text-align:center;margin:0;}
+.mirror-count-diagram{display:flex;align-items:center;justify-content:center;gap:4px;min-height:60px;}
+.mirror-count-item{font-size:calc(1.6 * var(--game-rem,1rem));}
+.mirror-count-marker{display:grid;place-items:center;align-self:stretch;border-left:3px dashed #4e8fb8;padding-left:3px;font-size:calc(.8 * var(--game-rem,1rem));font-weight:800;color:#2d6689;}
+.mirror-target,.mirror-canvas{width:100%;max-width:220px;margin-inline:auto;}
+.mirror-canvas{max-width:280px;column-gap:3px;position:relative;}
+.mirror-canvas::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:4px;transform:translateX(-50%);background:#4e8fb8;pointer-events:none;}
+.mirror-cell.mirror-paint-cell{background:var(--paint-color);border-radius:3px;}
+.mirror-palette{display:flex;justify-content:center;flex-wrap:wrap;gap:var(--space-2);}
+.mirror-paint-tool::before{content:"";display:inline-block;vertical-align:middle;width:18px;height:18px;margin-right:5px;border:1px solid var(--line);border-radius:3px;background:var(--paint-color);}
+
+.adventure-screen .adventure-challenge button.mirror-cell{padding:0;min-height:44px;border-radius:6px;font-size:calc(1.5 * var(--game-rem,1rem));line-height:1;}
+.adventure-screen .adventure-challenge button.mirror-paint-cell{border-radius:3px;}
+.adventure-screen .adventure-challenge button.mirror-paint-cell:not(:disabled):hover{background:var(--paint-color);}

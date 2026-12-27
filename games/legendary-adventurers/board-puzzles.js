@@ -1568,28 +1568,28 @@ const records=[
     "data": {
       "copies": {
         "A": [
+          "violin",
           "crown",
-          "throne",
-          "cat",
-          "squishy"
+          "dragon",
+          "throne"
         ],
         "B": [
+          "squishy",
+          "cat",
           "crown",
-          "throne",
-          "dragon",
-          "violin"
+          "throne"
         ],
         "C": [
+          "moon",
           "crown",
-          "cat",
           "broom",
-          "moon"
+          "cat"
         ],
         "D": [
-          "throne",
-          "squishy",
           "broom",
-          "pirate"
+          "throne",
+          "pirate",
+          "squishy"
         ]
       },
       "landmarks": {

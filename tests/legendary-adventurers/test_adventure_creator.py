@@ -8,6 +8,7 @@ AUTH=FAKE_AUTH.replace('observe:async()=>()=>{}', '''observe:async()=>()=>{},
 cloud:async(key)=>({
  isAdmin:async()=>JSON.parse(localStorage.getItem('fake-auth:'+key))?.displayName!=='Regular player',
  sync:async local=>local,
+ getSubmissionQuota:async()=>window.fakeQuota??null,
  getPublication:async c=>localStorage.getItem('fake-publication:'+c.submissionRef)||(c.id===47?'published':'in_creation'),
  publishAdventure:async c=>{localStorage.setItem('fake-publication:'+c.submissionRef,'published');return 'published';},
  submit:async draft=>{
@@ -74,7 +75,16 @@ class AdventureCreatorUI(unittest.TestCase):
   self.page.evaluate("location.hash='#creator'")
   expect(self.page.locator('#creatorTitle')).to_be_visible()
 
+ def fill_missing_preferences(self):
+  self.page.evaluate("""() => {
+   for(const group of AdventureCreator.PREFERENCES){
+    const tiles=[...document.querySelectorAll('[data-preference="'+group.key+'"]')];
+    if(!tiles.some(tile=>tile.getAttribute('aria-pressed')==='true'))tiles.find(tile=>tile.dataset.choice==='surprise').click();
+   }
+  }""")
+
  def submit(self):
+  self.fill_missing_preferences()
   self.page.locator('#creatorSubmitIdea').click()
   self.page.locator('#confirmAction').click()
 
@@ -156,6 +166,24 @@ class AdventureCreatorUI(unittest.TestCase):
   p.locator('.creator-card-button').click()
   expect(p.locator('#creatorTitle')).to_be_visible()
 
+ def test_form_one_limit_cards(self):
+  p=self.page
+  self.register('Regular player')
+  p.evaluate("window.fakeQuota={lastAt:Date.now(),thirdAt:null}; location.hash='#map'")
+  card=p.locator('.creator-limit')
+  expect(card).to_have_css('background-color','rgb(246, 240, 223)')
+  expect(card).to_contain_text("You've shared an adventure idea today. Come back tomorrow!")
+  expect(p.locator('.creator-card-button')).to_have_count(0)
+  p.evaluate("location.hash='#creator'")
+  expect(p.locator('#chooseScreen')).to_be_visible()
+  expect(p.locator('#creatorScreen')).to_be_hidden()
+  p.evaluate("window.fakeQuota={lastAt:Date.now(),thirdAt:Date.now()}; location.hash='#home'")
+  p.evaluate("location.hash='#map'")
+  expect(card).to_contain_text("You've shared 3 adventure ideas this week. Come back next week!")
+  p.evaluate("window.fakeQuota=null; location.hash='#home'")
+  p.evaluate("location.hash='#map'")
+  expect(p.locator('.creator-card-button')).to_be_visible()
+
  def test_selected_follow_up_can_be_completed_once(self):
   p=self.page
   self.register('Regular player')
@@ -166,6 +194,7 @@ class AdventureCreatorUI(unittest.TestCase):
      {key:'friends',question:'Choose friends',max:3,options:['cat','dog','ghost','dragon'].map(id=>({id,label:id}))}
     ]}};
    localStorage.setItem('fake-follow-up:'+AdventureProfiles.current().key,JSON.stringify(idea));
+   window.fakeQuota={lastAt:Date.now(),thirdAt:Date.now()};
    location.hash='#map';
   }""")
   invitation=p.locator('.creator-invitation')
@@ -175,6 +204,9 @@ class AdventureCreatorUI(unittest.TestCase):
   expect(invitation).to_have_css('background-color','rgb(246, 240, 223)')
   invitation.get_by_role('button').click()
   expect(p.locator('#followUpTitle')).to_have_text('🪄 Bring Your Adventure to Life!')
+  p.locator('#followUpSubmit').click()
+  expect(p.locator('#followUpChoiceError-story')).to_have_text('Choose at least one.')
+  expect(p.locator('#followUpChoiceError-friends')).to_have_text('Choose at least one.')
   p.locator('[data-follow-up-choice="a"]').click()
   p.locator('[data-follow-up-choice="b"]').click()
   expect(p.locator('[data-follow-up-choice="a"]')).to_have_attribute('aria-pressed','false')
@@ -194,7 +226,7 @@ class AdventureCreatorUI(unittest.TestCase):
   self.assertEqual(saved['followUpAnswers'],{'selections':[{'ids':['b']},{'ids':['cat','dog','ghost']}],'extras':'A funny ending'})
   p.get_by_role('button',name='Back to adventures').click()
   expect(invitation).to_have_count(0)
-  expect(p.locator('.creator-card-button')).to_be_visible()
+  expect(p.locator('.creator-limit')).to_contain_text('3 adventure ideas this week')
   p.evaluate("location.hash='#follow-up-idea-00112233445566778899aabb'")
   expect(p.locator('#chooseScreen')).to_be_visible()
 
@@ -318,6 +350,10 @@ class AdventureCreatorUI(unittest.TestCase):
   expect(p.locator('#creatorStory')).to_have_value('Line one\nLine two')
   expect(p.locator('[data-preference="length"][data-choice="classic"]')).to_have_attribute('aria-pressed','true')
   p.locator('#creatorSubmitIdea').click()
+  expect(p.locator('#creatorChoiceError-characters')).to_have_text('Choose at least one.')
+  expect(p.locator('#confirmDialog')).not_to_be_visible()
+  self.fill_missing_preferences()
+  p.locator('#creatorSubmitIdea').click()
   expect(p.locator('#confirmTitle')).to_have_text('Ready to send your adventure?')
   expect(p.locator('#confirmText')).to_be_hidden()
   expect(p.locator('#confirmCancel')).to_have_text('Keep editing')
@@ -381,6 +417,7 @@ class AdventureCreatorUI(unittest.TestCase):
   p.locator('#creatorStory').fill('Storage failures before save must stop submission.')
   p.locator('#creatorExtras').fill('Keep every word safe.')
   p.locator('[data-puzzle-id="logic"]').click()
+  self.fill_missing_preferences()
 
   # 1) setItem failure before save aborts before save, preserves draft, and restores controls.
   p.evaluate("""()=>{
@@ -428,6 +465,7 @@ class AdventureCreatorUI(unittest.TestCase):
   p.locator('.creator-card-button').click()
   p.locator('#creatorAdventureTitle').fill('Unclearable Draft Idea')
   p.locator('#creatorStory').fill('Already delivered even if browser cannot delete draft.')
+  self.fill_missing_preferences()
   p.evaluate("""()=>{
    window.__origRemove = Storage.prototype.removeItem;
    Storage.prototype.removeItem = function(k) {

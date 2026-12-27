@@ -34,7 +34,7 @@ function create({container,profiles,onBack,onCompleted}){
   const section=panel('🪄 Bring Your Adventure to Life!');
   section.append(node('h2',idea.title,'creator-follow-up-title'));
   if(form.intro)section.append(node('p',form.intro,'creator-subtitle'));
-  const controls=[];
+  const controls=[],requiredChoices=[];
   const back=button('Back to adventures',onBack,'secondary');
   section.prepend(back);
   const fields=node('div',undefined,'creator-form');
@@ -43,6 +43,7 @@ function create({container,profiles,onBack,onCompleted}){
    heading.id='followUpQuestion-'+q.key;group.setAttribute('role','group');group.setAttribute('aria-labelledby',heading.id);
    const grid=node('div',undefined,i===0?'creator-puzzle-grid creator-story-grid':'creator-puzzle-grid');
    const count=node('p',undefined,'creator-selection-count');count.setAttribute('aria-live','polite');
+   const choiceError=node('p','','creator-error');choiceError.id='followUpChoiceError-'+q.key;choiceError.setAttribute('role','alert');group.setAttribute('aria-describedby',choiceError.id);
    const tiles=q.options.map(o=>{
     const tile=button('',()=>{
      if(busy||!active())return;
@@ -56,8 +57,10 @@ function create({container,profiles,onBack,onCompleted}){
     if(o.description)tile.append(node('span',o.description,'creator-story-description'));
     grid.append(tile);controls.push(tile);return tile;
    });
-   function refresh(){const chosen=answers.selections[i];tiles.forEach((t,j)=>{t.setAttribute('aria-pressed',String(chosen.includes(q.options[j].id)));});count.textContent=chosen.length+' of 3 selected';}
-   refresh();group.append(heading,node('p',q.max===3?'Pick up to 3 favorites!':'Choose one (optional).','creator-field-hint'),grid);if(q.max===3)group.append(count);fields.append(group);
+   function refresh(){const chosen=answers.selections[i];tiles.forEach((t,j)=>{t.setAttribute('aria-pressed',String(chosen.includes(q.options[j].id)));});count.textContent=chosen.length+' of 3 selected';if(chosen.length)choiceError.textContent='';}
+   // Validate on submission only, so partial drafts remain editable and restorable.
+   requiredChoices.push(()=>{const missing=!answers.selections[i].length;choiceError.textContent=missing?'Choose at least one.':'';return missing?tiles[0]:null;});
+   refresh();group.append(heading,node('p',q.max===3?'Pick 1–3 favorites!':'Choose one.','creator-field-hint'),grid);if(q.max===3)group.append(count);group.append(choiceError);fields.append(group);
   }
   const extra=node('div',undefined,'creator-field'),label=node('label',(form.questions.length+1)+'. Do you have any other amazing ideas?','creator-field-label'),input=node('textarea');
   label.htmlFor=input.id='followUpExtras';input.rows=3;input.maxLength=C.MAX_EXTRAS;input.placeholder='What if…';input.value=answers.extras;
@@ -67,6 +70,8 @@ function create({container,profiles,onBack,onCompleted}){
   const status=node('p','','creator-status');status.setAttribute('role','status');
   const send=button('Submit My Ideas',async()=>{
    if(busy||!active())return;
+   const firstMissingChoice=requiredChoices.map(check=>check()).find(Boolean);
+   if(firstMissingChoice){firstMissingChoice.focus();return;}
    busy=true;for(const control of [...controls,send,back])control.disabled=true;
    status.className='creator-status';status.textContent='Sending your ideas…';
    try{

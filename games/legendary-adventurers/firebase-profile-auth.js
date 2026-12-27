@@ -35,6 +35,8 @@ function create(config){
   const db=databases.get(key),progress=f.doc(db,'users',uid,'games','legendary-adventurers');
   const profile=f.doc(db,'users',uid),admin=f.doc(db,'admins',uid);
   const submission=ref=>f.doc(db,'users',uid,'submissions',ref);
+  const ideaQuota=f.doc(db,'users',uid,'creator','quota');
+  const quotaHistory=data=>data?{lastAt:data.lastAt?.toMillis(),thirdAt:data.thirdAt?.toMillis()}:null;
   const check=()=>{if(client.currentUser?.uid!==uid)throw Error('Profile changed.');};
   return {
    async isAdmin(){check();return (await f.getDocFromServer(admin)).data()?.role==='admin';},
@@ -61,11 +63,18 @@ function create(config){
      return 'published';
     });
    },
+   async getSubmissionQuota(){check();const snap=await f.getDocFromServer(ideaQuota);check();return quotaHistory(snap.data());},
    async submit(draft){
-    check();const ref=submission(draft.submissionRef);
-    await root.AdventureCreator.saveAndNotify(draft,()=>f.runTransaction(db,async tx=>{
+    check();const ref=submission(draft.submissionRef),C=root.AdventureCreator;
+    await C.saveAndNotify(draft,()=>f.runTransaction(db,async tx=>{
      const existing=await tx.get(ref);check();
+     // Idempotent retries do not consume a second quota slot, even at the limit.
      if(existing.exists())return false;
+     const quota=(await tx.get(ideaQuota)).data();check();
+     const limit=C.submissionLimit(quotaHistory(quota));
+     if(limit)throw Object.assign(Error(C.submissionLimitMessage(limit)),{creatorLimit:limit});
+     // Both writes are indivisible; security rules validate history and server time.
+     tx.set(ideaQuota,{lastRef:draft.submissionRef,lastAt:f.serverTimestamp(),previousAt:quota?.lastAt??null,thirdAt:quota?.previousAt??null});
      tx.set(ref,{...draft,createdAt:f.serverTimestamp()});
      return true;
     }),{notify:!config.emulator,username:client.currentUser.displayName});

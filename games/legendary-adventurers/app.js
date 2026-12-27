@@ -3,7 +3,7 @@
 function start(){
 const E=window.AdventureEngine,G=window.AdventureGenerator,P=window.AdventureStore,C=window.AdventureCatalog,campaigns=C.ownedCampaigns,$=id=>document.getElementById(id),profiles=window.AdventureProfiles,profileID=profiles.effectiveKey();
 const firebase=!!window.FirebaseProfileConfig?.enabled;
-const loaded=P.load(profileID,profiles.storage);let state=loaded.state,pending=null,token=0,cache=null,cloud=null,creatorUI=null,followUpUI=null,invitations=[],invitationRequest=0,publicationRequest=null,publicationBusy=new Set(),publicationErrors=new Map(),viewport=null,challengeState={};
+const loaded=P.load(profileID,profiles.storage);let state=loaded.state,pending=null,token=0,cache=null,cloud=null,creatorUI=null,followUpUI=null,invitations=[],invitationRequest=0,ideaQuota=null,renderedIdeaLimit='',publicationRequest=null,publicationBusy=new Set(),publicationErrors=new Map(),viewport=null,challengeState={};
 $('storageNotice').textContent=loaded.notice;
 // Editing an answer invalidates old failed-attempt feedback, without rebuilding the board.
 for(const event of ['input','change'])$('puzzleControls').addEventListener(event,e=>{if(e.target.matches('input,select,textarea')&&!isSolved())say('');});
@@ -50,7 +50,12 @@ async function checkListBuild(){
  }catch(_){}finally{checkingBuild=false;}
 }
 function showMap(push=true){cancelSceneWork();stopVoice();hideScreens();$('chooseScreen').hidden=false;if(push&&location.hash!=='#map')history.pushState(null,'','#map');renderMap();$('worldsTitle').focus({preventScroll:true});window.scrollTo({top:0});restoreBuildScroll();checkListBuild();refreshInvitations();void refreshPublications();}
-function showCreator(push=true){if(!firebase||!profiles.current().uid||!profiles.isCurrent()||!imaginaryIsland().unlocked){if(location.hash==='#creator')history.replaceState(null,'','#map');return showMap(false);}cancelSceneWork();stopVoice();hideScreens();$('creatorScreen').hidden=false;if(!creatorUI||!creatorUI.open())return showMap(false);if(push&&location.hash!=='#creator')history.pushState(null,'','#creator');window.scrollTo({top:0});}
+// A pending delivery must remain accessible for idempotent reconciliation, even at quota.
+function creatorLimit(){
+ const limit=window.AdventureCreator.submissionLimit(ideaQuota);
+ return limit&&!window.AdventureCreator.loadDraft(profiles.effectiveKey(),profiles.storage).draft.pendingSubmission?limit:'';
+}
+function showCreator(push=true){if(!firebase||!profiles.current().uid||!profiles.isCurrent()||!imaginaryIsland().unlocked||creatorLimit()){if(location.hash==='#creator')history.replaceState(null,'','#map');return showMap(false);}cancelSceneWork();stopVoice();hideScreens();$('creatorScreen').hidden=false;if(!creatorUI||!creatorUI.open())return showMap(false);if(push&&location.hash!=='#creator')history.pushState(null,'','#creator');window.scrollTo({top:0});}
 function showFollowUp(ref,push=true){
  if(!firebase||!profiles.isCurrent()||!profiles.current().uid||!imaginaryIsland().unlocked){history.replaceState(null,'','#map');return showMap(false);}
  cancelSceneWork();stopVoice();hideScreens();$('creatorScreen').hidden=false;
@@ -63,11 +68,18 @@ async function refreshInvitations(){
  const ticket=++invitationRequest;
  try{
   const client=await profiles.cloudClient();
-  const selected=await client.listFollowUps();
-  if(ticket!==invitationRequest||!profiles.isCurrent())return;
-  if(JSON.stringify(invitations)===JSON.stringify(selected))return;
-  invitations=selected;
-  if(!$('chooseScreen').hidden)renderMap();
+  const current=()=>ticket===invitationRequest&&profiles.isCurrent();
+  // Quota reads and follow-up invitations are independent; a slow quota read must not block Form 2.
+  await Promise.allSettled([
+   client.listFollowUps().then(selected=>{
+    if(!current()||JSON.stringify(invitations)===JSON.stringify(selected))return;
+    invitations=selected;if(!$('chooseScreen').hidden)renderMap();
+   }),
+   Promise.resolve().then(()=>client.getSubmissionQuota()).then(quota=>{
+    if(!current())return;
+    ideaQuota=quota;if(!$('chooseScreen').hidden&&renderedIdeaLimit!==creatorLimit())renderMap();
+   })
+  ]);
  }catch(_){} // A failed invitation read must not change the progress sync status.
 }
 function refreshPublicationView(){
@@ -142,7 +154,12 @@ if(firebase&&imaginary.unlocked&&profiles.current().uid){
   }
  }
  // Show new idea creation only when there are no pending invitations.
- const tpl=$('creatorCardTemplate');if(tpl&&!invitations.length){const card=tpl.content.firstElementChild.cloneNode(true);card.querySelector('.creator-card-button').addEventListener('click',()=>showCreator(true));island.grid.append(card);}
+ const tpl=$('creatorCardTemplate');renderedIdeaLimit=creatorLimit();
+  if(!invitations.length&&renderedIdeaLimit){
+   const card=node('div',undefined,'creator-catalog-card creator-limit');
+   card.append(node('h3','🌱 Give Your Idea Time to Grow!','creator-card-title'),node('p',window.AdventureCreator.submissionLimitMessage(renderedIdeaLimit),'creator-card-description'));
+   island.grid.append(card);
+  }else if(tpl&&!invitations.length){const card=tpl.content.firstElementChild.cloneNode(true);card.querySelector('.creator-card-button').addEventListener('click',()=>showCreator(true));island.grid.append(card);}
 }
 if(!island.grid.childElementCount)island.grid.remove();
 }
@@ -187,7 +204,7 @@ $('newPlaythrough').addEventListener('click',restartCampaign);$('completionRepla
 function replaceProgress(next,options={}){const finish=()=>{cancelSceneWork();stopVoice();cache=null;showHome();};if(cloud?.enabled)return cloud.change(P.normalize(next),options.adventure).then(finish);writeLocal(next);finish();}
 function resetProgress(options){return replaceProgress(P.fresh(),options);}
 $('resetAll').addEventListener('click',()=>{if(profiles.isAdmin()||profiles.canViewAdminCatalog?.())return;ask('Reset this profile?',`This clears ${profiles.current().name}’s adventure stars and puzzles. Other profiles and games are unaffected.`,()=>resetProgress());});
-function invalidateProfile(){cloud?.stop();creatorUI?.invalidate();followUpUI?.close();invitationRequest++;invitations=[];publicationBusy.clear();publicationErrors.clear();if(!$('creatorScreen').hidden)showHome(false);cancelSceneWork();stopVoice();pending=null;if($('confirmDialog').open)$('confirmDialog').close();}
+function invalidateProfile(){cloud?.stop();creatorUI?.invalidate();followUpUI?.close();invitationRequest++;invitations=[];ideaQuota=null;renderedIdeaLimit='';publicationBusy.clear();publicationErrors.clear();if(!$('creatorScreen').hidden)showHome(false);cancelSceneWork();stopVoice();pending=null;if($('confirmDialog').open)$('confirmDialog').close();}
 window.addEventListener('adventure-profile-change',invalidateProfile);
 window.addEventListener('storage',event=>{if(event.key==='legendary-adventurers-profiles-v1')invalidateProfile();});
 // Home is always available outside the story, including after the final chapter.

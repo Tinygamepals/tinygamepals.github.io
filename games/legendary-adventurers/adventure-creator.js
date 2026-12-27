@@ -219,7 +219,29 @@ function clearDraft(identity,storage){
  }
 }
 
+// Form 1 quota uses Pacific calendar days and Monday-start weeks. Firebase rules
+// independently enforce the same calendar with server timestamps.
+const quotaDateFormat=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',year:'numeric',month:'numeric',day:'numeric'});
+function quotaDay(ms){
+ const parts=Object.fromEntries(quotaDateFormat.formatToParts(ms).map(p=>[p.type,p.value]));
+ return Date.UTC(Number(parts.year),Number(parts.month)-1,Number(parts.day));
+}
+function quotaWeek(ms){
+ const day=quotaDay(ms);
+ return day-((new Date(day).getUTCDay()+6)%7)*86400000;
+}
+function submissionLimit(history,now=Date.now()){
+ if(!history)return '';
+ if(Number.isFinite(history.thirdAt)&&quotaWeek(history.thirdAt)===quotaWeek(now))return 'weekly';
+ if(Number.isFinite(history.lastAt)&&quotaDay(history.lastAt)===quotaDay(now))return 'daily';
+ return '';
+}
+function submissionLimitMessage(limit){
+ return limit==='weekly'?"You've shared 3 adventure ideas this week. Come back next week!":
+  limit==='daily'?"You've shared an adventure idea today. Come back tomorrow!":'';
+}
 const api={
+ submissionLimit,submissionLimitMessage,
  DRAFT_PREFIX,MAX_TITLE,MAX_STORY,MAX_EXTRAS,PUZZLE_TYPES,PREFERENCES,choices,togglePreference,
  isRegisteredIdentity,isValidRef,generateSubmissionRef,canonicalizePuzzles,selectedCountText,
  normalizeLineBreaks,collapseWhitespace,charLength,validateDraft,

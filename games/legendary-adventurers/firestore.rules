@@ -33,6 +33,35 @@ service cloud.firestore {
         answerAt(form, answers.selections, 2) && answerAt(form, answers.selections, 3) &&
         answerAt(form, answers.selections, 4) && answerAt(form, answers.selections, 5);
     }
+    // Pacific calendar time (US daylight saving starts the second Sunday of March
+    // at 10 UTC and ends the first Sunday of November at 9 UTC).
+    function pacificDate(t) {
+      let march = timestamp.date(t.year(), 3, 1);
+      let november = timestamp.date(t.year(), 11, 1);
+      let start = march + duration.value(14 - march.dayOfWeek(), 'd') + duration.value(10, 'h');
+      let end = november + duration.value(7 - november.dayOfWeek(), 'd') + duration.value(9, 'h');
+      return (t - duration.value(t >= start && t < end ? 7 : 8, 'h')).date();
+    }
+    function pacificWeek(t) {
+      let day = pacificDate(t);
+      return day - duration.value(day.dayOfWeek() - 1, 'd');
+    }
+    function quotaPath(uid) {
+      return /databases/$(database)/documents/users/$(uid)/creator/quota;
+    }
+    function newQuotaSubmission(uid) {
+      let next = request.resource.data;
+      let ref = next.lastRef;
+      let path = /databases/$(database)/documents/users/$(uid)/submissions/$(ref);
+      return next.keys().hasOnly(['lastRef', 'lastAt', 'previousAt', 'thirdAt']) &&
+        ref is string && ref.matches('idea-[a-f0-9]{24}') &&
+        next.lastAt == request.time &&
+        !exists(path) && getAfter(path).data.createdAt == request.time;
+    }
+    function consumesQuota(uid, ref) {
+      let next = getAfter(quotaPath(uid)).data;
+      return next.lastRef == ref && next.lastAt == request.time;
+    }
     match /admins/{uid} {
       allow get: if owner(uid);
       allow list, write: if false;
@@ -53,6 +82,18 @@ service cloud.firestore {
           request.resource.data.imaginaryIslandUnlocked is bool &&
           request.resource.data.adventures is map &&
           request.resource.data.adventures.size() <= 500;
+      }
+      // Only a new Form 1 can advance the last-three submission history.
+      // Form 2 updates do not read or write this document.
+      match /creator/quota {
+        allow get: if owner(uid);
+        allow create: if owner(uid) && newQuotaSubmission(uid) &&
+          request.resource.data.previousAt == null && request.resource.data.thirdAt == null;
+        allow update: if owner(uid) && newQuotaSubmission(uid) &&
+          pacificDate(resource.data.lastAt) != pacificDate(request.time) &&
+          (resource.data.thirdAt == null || pacificWeek(resource.data.thirdAt) != pacificWeek(request.time)) &&
+          request.resource.data.previousAt == resource.data.lastAt &&
+          request.resource.data.thirdAt == resource.data.previousAt;
       }
       match /submissions/{ref} {
         // Admins can read a known submission to verify its release, not list private ideas.
@@ -91,7 +132,8 @@ service cloud.firestore {
           request.resource.data.difficulty in ['', 'explorer','adventurer','expert','legendary','surprise'] &&
           ref.matches('idea-[a-f0-9]{24}') &&
           request.resource.data.submissionRef == ref &&
-          request.resource.data.createdAt == request.time;
+          request.resource.data.createdAt == request.time &&
+          consumesQuota(uid, ref);
       }
     }
   }

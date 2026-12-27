@@ -1,9 +1,11 @@
 (function(root){'use strict';
 // Mirror family contracts (Explorer examples; no other tier contract yet).
 // Mismatch: two aligned grids, one incorrect mirrored cell; select then Check.
+// The shared prompt owns the objective; instructionText is rendered once as guidance.
 // Twin paths: paired grids, horizontal directions reverse, vertical directions agree;
 // either blocked move stops both, with Undo/Reset and explicit Check at both goals.
-// Multiplication: a labelled real/reflection example, then candidate mirror positions;
+// Multiplication: a labelled real/reflection example, then the shared question with
+// its single separator, guidance, and candidate mirror positions;
 // count only objects before the chosen mirror and their reflections. Reveal after Check.
 // Painting: target above a mirrored canvas; paint left only, right follows immediately;
 // palette selection does not change the answer. Reset and explicit whole-picture Check.

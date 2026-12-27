@@ -22,7 +22,7 @@ function render(p,box,api){
   p.reflection.forEach((v,i)=>{const b=button(v,()=>{if(api.solved||s.selected===i)return;s.selected=i;changed();buttons.forEach((q,j)=>q.setAttribute('aria-pressed',String(j===i)));check.disabled=false;},'secondary mirror-cell','mirror-cell-'+i);b.setAttribute('aria-label',name(p,i,p.width)+': '+v);b.setAttribute('aria-pressed',String(s.selected===i));b.disabled=api.solved;buttons.push(b);right.append(b);});
   box.append(pair(left,right));check=checkButton(box,api,answer,s.selected===null);
  }else if(p.type==='mirror-path'){
-  box.append(node('p',p.instruction,'activity-instruction'));
+  box.append(node('p',p.instructionText,'activity-instruction'));
   const boards=[0,1].map(side=>{const board=grid(p.width);for(let i=0;i<p.width*p.height;i++){const wall=p.walls[side].includes(i),goal=p.goals[side]===i,actor=s.positions[side]===i,cell=node('span',actor?p.actorIcon:wall?p.wallIcon:goal?p.goalIcon:'·','mirror-cell'+(wall?' mirror-wall':''));cell.setAttribute('aria-label',name(p,i,p.width)+': '+(actor?(goal?'Unicorn at castle':'Unicorn'):wall?'Rock':goal?'Castle':'Empty'));board.append(cell);}return board;});
   box.append(pair(...boards));const directions=node('div',undefined,'directions');
   for(const [d,label,col,row] of [['up','Up',2,1],['left','Left',1,2],['down','Down',2,2],['right','Right',3,2]]){const b=button(label,()=>{if(api.solved)return;const next=M.pathMove(p,s.positions,d);if(next===s.positions)return;s.history.push([...s.positions]);s.positions=next;changed();api.render();},'secondary','mirror-move-'+d);b.style.gridColumn=col;b.style.gridRow=row;b.disabled=api.solved;directions.append(b);}box.append(directions);
@@ -32,7 +32,7 @@ function render(p,box,api){
  }else if(p.type==='mirror-count'){
   const example=node('div',undefined,'puzzle-facts mirror-example');
   const sampleLeft=node('div',p.personIcon+' '+p.items[0],'mirror-example-icons'),sampleRight=node('div',p.items[0]+' '+p.personIcon,'mirror-example-icons');example.append(pair(sampleLeft,sampleRight),node('p','One real candy + one reflection = two candies.','activity-instruction'));box.append(example);
-  box.append(node('p',p.instruction,'activity-instruction'));
+  box.append(node('p',p.instructionText,'activity-instruction'));
   const diagram=group('Real world: candidate mirror positions','mirror-count-diagram');diagram.append(node('span',p.personIcon,'mirror-count-item'));
   for(const [i,v]of p.items.entries()){diagram.append(node('span',v,'mirror-count-item'));if(p.slots.includes(i+1)){const label=String.fromCharCode(65+p.slots.indexOf(i+1));diagram.append(node('span',label,'mirror-count-marker'));}}box.append(diagram);
   const row=root.PuzzleControls.choices(p.slots,{label:slot=>String.fromCharCode(65+p.slots.indexOf(slot)),selected:slot=>s.selected===slot,disabled:()=>api.solved,select:slot=>{if(api.solved||s.selected===slot)return;s.selected=slot;s.checked=false;changed();api.render();}});box.append(row);

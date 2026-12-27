@@ -1,0 +1,21 @@
+const test=require('node:test'),assert=require('node:assert/strict');
+const M=require('../../games/legendary-adventurers/mirror-activities.js'),P=require('../../games/legendary-adventurers/planning-activities.js'),C=require('../../games/legendary-adventurers/adventures/49-the-castle-made-of-ice-cream.js');
+const [m,maze,count,paint,ray]=C.scenes.map(s=>s.puzzle);
+test('approved five mirror activities have valid, initially unsolved definitions',()=>{
+ for(const p of [m,maze,count,paint])assert(M.definition(p));
+ assert.deepEqual(m.reflection.map((_,i)=>i).filter(i=>M.validate(m,i)),[3]);
+ assert(!M.validate(m,M.initial(m).selected));
+ assert.deepEqual(M.pathSolution(maze),['right','right','up','up']);
+ let pos=M.initial(maze).positions;
+ assert(!M.validate(maze,pos));
+ assert.strictEqual(M.pathMove(maze,pos,'left'),pos);
+ for(const direction of M.pathSolution(maze))pos=M.pathMove(maze,pos,direction);
+ assert(M.validate(maze,pos));
+ assert.deepEqual(count.slots.filter(i=>M.validate(count,i)),[2]);
+ assert(!M.validate(count,M.initial(count).selected));
+ const left=paint.target.filter((_,i)=>i%paint.width<paint.width/2);
+ assert.deepEqual(M.painting(paint,left),paint.target);
+ assert(!M.validate(paint,M.initial(paint).left));assert(M.validate(paint,left));
+ assert(P.definition(ray));assert(!P.validate(ray,P.initial(ray)));
+ assert(P.validate(ray,{...P.initial(ray),orientations:['/','/']}));
+});

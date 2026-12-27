@@ -353,25 +353,9 @@
 .signal-state {
   font-size: calc(.85 * var(--game-rem, 1rem));
 }
-.pulse-preview {
-  max-width: 100%;
-  overflow: auto;
-}
-.pulse-preview:empty {
-  display: none;
-}
-.pulse-timeline {
-  border-collapse: collapse;
-  white-space: nowrap;
-}
-.pulse-timeline th,.pulse-timeline td {
-  border: 1px solid var(--line);
-  padding: 6px;
-  text-align: center;
-}
-.pulse-clock {
-  font-weight: 700;
-}
+.signal-experiment {display:grid;gap:12px;border-block:1px solid var(--line);padding-block:12px;}
+.signal-experiment h3,.signal-experiment p {margin:0;}
+.pulse-clock {font-weight:700;text-align:center;}
 @media(prefers-reduced-motion:reduce) {
   .signal-lamp {
     transition: none;
@@ -646,5 +630,5 @@
  .signal-symbol { font-size:calc(2.6 * var(--game-rem,1rem)); }
  .signal-state { font-size:calc(.95 * var(--game-rem,1rem)); }
  .pulse-clock { font-size:calc(1.1 * var(--game-rem,1rem)); }
- .pulse-timeline th,.pulse-timeline td { padding:8px 10px; }
+
 }

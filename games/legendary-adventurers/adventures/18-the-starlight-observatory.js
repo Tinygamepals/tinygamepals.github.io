@@ -347,7 +347,8 @@ const adventure={
     "puzzle": {
      "type": "periodic-sync",
      "fixed": true,
-     "prompt": "At which beat will both stars flash together for the first time? Use Next beat to observe, or enter your answer directly.",
+     "prompt": "At which beat will both stars flash together for the first time?",
+     "signalCopy": {"name":"Star","first":"First flash","every":"Flashes every","on":"Flashing!"},
      "answerLabel": "First shared beat",
      "afterBeat": 0,
      "signals": [

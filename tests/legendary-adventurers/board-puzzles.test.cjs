@@ -67,3 +67,5 @@ test('partition and tile placement paint, erase, undo, reset and solve through a
   answer.forEach((value,index)=>paint(index,value));assert.deepEqual(s.state.cells,answer);s=E.reduce(p,s,{kind:'check'});assert(s.solved,p.id);
  }
 });
+
+test('hundred locks packs are descending, with a mixed unique solution',()=>{const p=get('locked-room-locks');assert.deepEqual(p.data.values,[36,30,25,24,18,10]);assert(E.validate(p,{selected:[0,1,3,5]}));assert(!E.validate(p,{selected:[0,1,2,3]}));assert.equal(E.solve(p).examples.length,1);});

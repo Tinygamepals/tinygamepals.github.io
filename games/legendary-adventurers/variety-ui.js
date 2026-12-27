@@ -66,7 +66,7 @@ function renderNew(p,box,api,state,refresh){
  if(p.type==='tile-fit'){
   const T=root.TilingPuzzles;state.fit=T.restore(p,state.fit);const fit=state.fit,act=a=>{const prev=fit.cells;state.fit=T.act(p,fit,a);if(!['tool','turn'].includes(a.kind)&&JSON.stringify(prev)!==JSON.stringify(state.fit.cells))api.feedback?.('');refresh(false);};
   const {palette:piecePalette,tools,scroll}=renderFitGrid(box,p.pieces,p.width,fit.cells,fit.tool,fit.turns,{select:id=>act({kind:'tool',id}),paint:index=>act({kind:'paint',index}),rotate:()=>act({kind:'turn'}),erase:()=>act({kind:'tool',id:'erase'})});
-  const note=el('p',fit.note||'Choose a piece, then tap its squares. Pieces may turn, but not flip.','map-note');note.setAttribute('role','status');box.append(piecePalette,tools,note,scroll,button('Undo',()=>act({kind:'undo'})),button('Reset board',()=>act({kind:'reset'})),button('Check fit',()=>api.check(fit.cells),'primary'));return true;
+  const note=el('p',fit.note||'Choose a piece, then tap its squares. Pieces may turn, but not flip.','map-note');note.setAttribute('role','status');if(p.placementInstruction)box.append(el('p',p.placementInstruction,'placement-instruction'));box.append(piecePalette,tools,...(!p.placementInstruction||fit.note?[note]:[]),scroll,button('Undo',()=>act({kind:'undo'})),button('Reset board',()=>act({kind:'reset'})),button('Check fit',()=>api.check(fit.cells),'primary'));return true;
  }
  if(p.type==='layer-lift'){
   const order=[];for(const id of Array.isArray(state.removed)?state.removed:[])if(p.objects.some(o=>o.id===id)&&!order.includes(id))order.push(id);state.removed=order;

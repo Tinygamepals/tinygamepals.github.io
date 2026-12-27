@@ -1977,3 +1977,10 @@
 .lever-reasoning-object{transition:transform .45s ease;}
 .lever-reasoning-choices{display:grid;grid-template-columns:minmax(0,1fr);}
 @media(prefers-reduced-motion:reduce){.lever-reasoning-beam,.lever-reasoning-object{transition:none;}}
+
+/* Integrated plate presentation: the existing destination areas are the balance pans. */
+.integrated-balance {padding:8px 8px 0;}
+.integrated-balance-beam {border-bottom:4px solid #36565c;}
+.integrated-balance .distribution-scroll {padding:0;}
+.integrated-balance .distribution-pans section {border:2px solid #36565c;border-radius:8px;padding:8px;}
+.integrated-balance-support {display:block;width:100%;height:auto;}

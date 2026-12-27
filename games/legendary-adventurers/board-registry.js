@@ -3,6 +3,8 @@
  * General product and UI rules: PRODUCT_GUIDANCE.md, UI_DESIGN_SPEC.md.
  * Update these specifications, implementation and tests together.
  *
+ * Crystal pack selection: fixed-count pack puzzles show only selected / required pack count; the prompt states the target. Never display the running sum. Preserve physical crystal counts and authored pack order.
+ *
  * Graph coloring (`graph_coloring`): use colored palette pills with the same fills as painted nodes; retain symbols in the palette, keep node identifiers and remove redundant visible color text from painted nodes. Selection uses an outline without changing the fill. Preserve accessible names, graph geometry, objective, Undo, Reset and earned credit.
  *
  * Mirror reflection

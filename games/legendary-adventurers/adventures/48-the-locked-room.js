@@ -41,6 +41,7 @@ const adventure={
         "type": "equal-distribution",
         "fixed": true,
         "freestyle": true,
+        "integratedBalance": true,
         "sideLabels": [
           "Left plate",
           "Right plate"
@@ -298,7 +299,8 @@ const adventure={
             ]
           }
         ],
-        "prompt": "Fit all five pieces into the board without gaps or overlaps. You may rotate pieces, but not flip them."
+        "prompt": "Fit all five pieces into the board without gaps or overlaps. You may rotate pieces, but not flip them.",
+        "placementInstruction": "Choose a piece, then tap each of its four squares on the board."
       },
       "hints": [
         "Look at the corners and edges of the board. Which pieces can fit together there?",
@@ -372,6 +374,7 @@ const adventure={
         "fixed": true,
         "prompt": "The clock activates when both magical seals flash together. On which beat will this first happen?",
         "answerLabel": "Predicted beat",
+        "signalCopy": {"name":"Seal","first":"First flash","every":"Flashes every","on":"Flashing!"},
         "afterBeat": 0,
         "signals": [
           {

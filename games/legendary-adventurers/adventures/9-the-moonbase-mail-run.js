@@ -107,7 +107,8 @@ const adventure={
     "puzzle": {
      "type": "periodic-sync",
      "fixed": true,
-     "prompt": "At which beat will Satellite A transmit for the fifth time? Use Next beat to observe, or enter your answer directly.",
+     "prompt": "At which beat will Satellite A transmit for the fifth time?",
+     "signalCopy": {"name":"Satellite","first":"First transmission","every":"Transmits every","on":"Transmitting!"},
      "answerLabel": "Fifth transmission beat",
      "afterBeat": 0,
      "signals": [

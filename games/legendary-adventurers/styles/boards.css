@@ -1292,3 +1292,8 @@
 .hidden-reveal-note p { margin: .2rem 0; }
 .hidden-reveal-note + .answer-form { border-top: 1px solid var(--line, #ddd); padding-top: .75rem; }
 .hidden-reveal-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.clock-experiment {display:grid;gap:8px;border-bottom:1px solid var(--line);padding-bottom:12px;}
+.clock-experiment h3 {margin:0;}
+.clock-test-controls {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+.adventure-screen .adventure-challenge .clock-test-controls button {width:100%;min-width:0;min-height:44px;margin:0;padding:8px 4px;}

@@ -27,11 +27,19 @@ test('optional half-hour clock movement only for arithmetic and never changes th
   s=E.reduce(p,s,{kind:'clock-move',value:30});
   if(!minutes){assert.deepEqual(s.state,original);continue;}
   assert.equal(s.state.offset,30);assert(!E.validate(p,s.state));
-  s=E.reduce(p,s,{kind:'clock-move',value:-30});assert.equal(s.state.offset,0);
+  s=E.reduce(p,s,{kind:'clock-move',value:30});assert.equal(s.state.offset,60);
+  assert(!E.clockMoveAllowed(s.state.offset,30));assert.deepEqual(E.reduce(p,s,{kind:'clock-move',value:30}),s);
+  s=E.reduce(p,s,{kind:'clock-reset'});assert.equal(s.state.offset,0);assert.deepEqual(E.reduce(p,s,{kind:'clock-reset'}),s);
   s=E.reduce(p,s,{kind:'clock-move',value:-30});assert.equal(s.state.offset,690);
+  s=E.reduce(p,s,{kind:'clock-move',value:-30});assert.equal(s.state.offset,660);
+  assert(!E.clockMoveAllowed(s.state.offset,-30));assert.deepEqual(E.reduce(p,s,{kind:'clock-move',value:-30}),s);
   assert.deepEqual(E.restore(p,JSON.stringify(s)),s);
+  assert.equal(E.restore(p,JSON.stringify({...s,state:{...s.state,offset:90}})),null);
   s=E.reduce(p,s,{kind:'clock-answer',value:answer});assert(E.validate(p,s.state));
-  s=E.reduce(p,s,{kind:'undo'});assert.equal(s.state.answer,'');assert.equal(s.state.offset,690);
+  s=E.reduce(p,s,{kind:'clock-reset'});assert.equal(s.state.offset,0);assert.equal(s.state.answer,answer);
+  s=E.reduce(p,s,{kind:'undo'});assert.equal(s.state.offset,660);assert.equal(s.state.answer,answer);
+  s=E.reduce(p,s,{kind:'clock-answer',value:''});assert.equal(s.state.answer,'');assert.equal(s.state.offset,660);assert(!E.validate(p,s.state));
+  s=E.reduce(p,s,{kind:'undo'});assert.equal(s.state.answer,answer);assert.equal(s.state.offset,660);
   s=E.reduce(p,s,{kind:'reset'});assert.deepEqual(s.state,original);
   const legacy=E.session(p);legacy.state={answer:'7:00'};assert.equal(E.restore(p,JSON.stringify(legacy)).state.offset,0);
  }

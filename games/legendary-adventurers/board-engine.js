@@ -1,6 +1,8 @@
 (function(root){
 'use strict';
 const copy=x=>structuredClone(x),eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b),sum=a=>a.reduce((n,x)=>n+x,0),unique=a=>new Set(a).size===a.length;
+const clockOffsets=[0,30,60,660,690],clockMoveOffset=(offset,value)=>(offset+value+720)%720;
+function clockMoveAllowed(offset,value){return clockOffsets.includes(offset)&&[30,-30].includes(value)&&clockOffsets.includes(clockMoveOffset(offset,value));}
 const permutations=a=>a.length?a.flatMap((x,i)=>permutations(a.filter((_,j)=>j!==i)).map(rest=>[x,...rest])):[[]];
 const sorted=a=>[...a].sort((x,y)=>x-y),normalize=cells=>{const x=Math.min(...cells.map(c=>c[0])),y=Math.min(...cells.map(c=>c[1]));return cells.map(c=>[c[0]-x,c[1]-y]).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);};
 function shapes(cells,reflect=false){const variants=[];for(let flip=0;flip<(reflect?2:1);flip++)for(let turn=0;turn<4;turn++){let c=cells.map(([x,y])=>[flip?-x:x,y]);for(let t=0;t<turn;t++)c=c.map(([x,y])=>[-y,x]);c=normalize(c);if(!variants.some(v=>eq(v,c)))variants.push(c);}return variants;}
@@ -74,7 +76,8 @@ function apply(p,state,action){const s=copy(state),d=p.data,{kind,index,value}=a
  case'feather-answer':if(p.mechanic==='balance'&&Number.isInteger(value)&&value>=0&&value<=9999)s.count=value;break;
  case'feather':s.count=Math.max(0,Math.min(20,s.count+value));break;
  case'coordinate':{const expected=decodeTaps(p);if(expected&&s.taps.length<expected.length)s.taps.push(index);break;}
- case'clock-move':if(p.mechanic==='clock'&&d.minutes&&[30,-30].includes(value))s.offset=((s.offset+value)%720+720)%720;break;
+ case'clock-move':if(p.mechanic==='clock'&&d.minutes&&clockMoveAllowed(s.offset,value))s.offset=clockMoveOffset(s.offset,value);break;
+ case'clock-reset':if(p.mechanic==='clock'&&d.minutes)s.offset=0;break;
  case'clock-answer':if(p.mechanic==='clock'&&typeof value==='string'&&value.length<=5)s.answer=value;break;
  case'stone':{const chain=[...s.chain,index];if(domino(p,chain))s.chain=chain;break;}
  case'station':s.station=value;break;
@@ -126,7 +129,7 @@ function safeState(p,s){
  if(m==='balance')return integer(s.count,0,9999);
  if(m==='sequential_transform')return array(s.row,d.initial.length,v=>['red','green','blue','yellow'].includes(v));
  if(m==='coordinate_decode'){const expected=decodeTaps(p);return !!expected&&Array.isArray(s.taps)&&s.taps.length<=expected.length&&s.taps.every(i=>integer(i,0,d.grid.length*d.columns.length-1));}
- if(m==='clock')return typeof s.answer==='string'&&s.answer.length<=5&&(!d.minutes||(integer(s.offset,0,719)&&s.offset%30===0));
+ if(m==='clock')return typeof s.answer==='string'&&s.answer.length<=5&&(!d.minutes||clockOffsets.includes(s.offset));
  if(m==='graph_coloring')return array(s.colors,d.nodes.length,v=>v===''||d.colors.includes(v));
  if(m==='domino_chain')return Array.isArray(s.chain)&&!!domino(p,s.chain);
  if(m==='cycle_prediction')return s.station===''||d.cycle.includes(s.station);
@@ -143,5 +146,5 @@ function restore(p,raw){try{const s=JSON.parse(raw);if(!s||!s.state||!Array.isAr
  if(p.mechanic==='restricted_navigation'&&s.leftTurnEntry!==undefined&&(typeof s.leftTurnEntry!=='string'||s.leftTurnEntry.length>64))return null;
  // Saved actions are replayable UI data, never trusted as a completion claim.
  s.solved=s.solved&&validate(p,s.state);if(p.mechanic==='restricted_navigation'&&needsTurnCount(p)&&s.leftTurnEntry!==undefined)s.solved=s.solved&&turnAnswerValid(s.state.commands,s.leftTurnEntry);if(p.mechanic==='voxel_reconstruction'&&s.totalEntry!==undefined)s.solved=s.solved&&/^\d+$/.test(s.totalEntry)&&Number(s.totalEntry)===s.state.total;return s;}catch(_){return null;}}
-const api={blockPhoto,mirrorArrows,mirrorCells,voxelValid,voxelSolutions,turnAnswerValid,needsTurnCount,decodeTaps,validateCoordinateDifficulty,damagedList,voxelTargetTotal,initial,apply,solve,validate,session,reduce,restore,safeState,robot,robotShortest,pathInfo,domino,dominoCanRotate,shapes,partitionNames,partitionFull,tilingValid,latinValid,latinDeduction,reachableTrades,foldCells};if(typeof module!=='undefined')module.exports=api;root.BoardEngine=api;
+const api={clockMoveAllowed,blockPhoto,mirrorArrows,mirrorCells,voxelValid,voxelSolutions,turnAnswerValid,needsTurnCount,decodeTaps,validateCoordinateDifficulty,damagedList,voxelTargetTotal,initial,apply,solve,validate,session,reduce,restore,safeState,robot,robotShortest,pathInfo,domino,dominoCanRotate,shapes,partitionNames,partitionFull,tilingValid,latinValid,latinDeduction,reachableTrades,foldCells};if(typeof module!=='undefined')module.exports=api;root.BoardEngine=api;
 })(typeof window!=='undefined'?window:globalThis);

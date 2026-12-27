@@ -52,28 +52,22 @@ const adventure={
         "prompt": "Divide all six candies between the plates so they weigh the same.",
         "items": [
           {
-            "id": "c0",
-            "label": "Candy 1",
-            "icon": "🍬",
-            "weight": 5
-          },
-          {
-            "id": "c1",
-            "label": "Candy 2",
-            "icon": "🍭",
-            "weight": 8
-          },
-          {
             "id": "c2",
             "label": "Candy 3",
             "icon": "🍫",
             "weight": 11
           },
           {
-            "id": "c3",
-            "label": "Candy 4",
-            "icon": "🍪",
-            "weight": 14
+            "id": "c5",
+            "label": "Candy 6",
+            "icon": "🧁",
+            "weight": 21
+          },
+          {
+            "id": "c0",
+            "label": "Candy 1",
+            "icon": "🍬",
+            "weight": 5
           },
           {
             "id": "c4",
@@ -82,10 +76,16 @@ const adventure={
             "weight": 17
           },
           {
-            "id": "c5",
-            "label": "Candy 6",
-            "icon": "🧁",
-            "weight": 21
+            "id": "c3",
+            "label": "Candy 4",
+            "icon": "🍪",
+            "weight": 14
+          },
+          {
+            "id": "c1",
+            "label": "Candy 2",
+            "icon": "🍭",
+            "weight": 8
           }
         ]
       },
@@ -130,47 +130,47 @@ const adventure={
       "puzzle": {
         "type": "one-liar",
         "people": [
-          "Cat",
           "Owl",
-          "Frog",
-          "Guard"
+          "Guard",
+          "Cat",
+          "Frog"
         ],
         "prompt": "Exactly one character has the key and exactly one is lying. Who is it?",
         "statements": [
           {
-            "speaker": "Cat",
-            "predicate": [
-              "not",
-              0
-            ],
-            "text": "I don't have the key."
-          },
-          {
             "speaker": "Owl",
             "predicate": [
               "either",
-              0,
-              3
-            ],
-            "text": "The cat or the guard has it."
-          },
-          {
-            "speaker": "Frog",
-            "predicate": [
-              "either",
-              0,
+              2,
               1
             ],
-            "text": "The cat or the owl has it."
+            "text": "The cat or the guard has it."
           },
           {
             "speaker": "Guard",
             "predicate": [
               "either",
-              0,
-              2
+              2,
+              3
             ],
             "text": "The cat or the frog has it."
+          },
+          {
+            "speaker": "Cat",
+            "predicate": [
+              "not",
+              2
+            ],
+            "text": "I don't have the key."
+          },
+          {
+            "speaker": "Frog",
+            "predicate": [
+              "either",
+              2,
+              0
+            ],
+            "text": "The cat or the owl has it."
           }
         ]
       },

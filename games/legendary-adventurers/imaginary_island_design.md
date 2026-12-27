@@ -371,15 +371,16 @@ Allow zero to three selections. A fourth ordinary selection leaves the first thr
 
 ## Managing submission volume
 
-One new adventure idea per player per week is a proposed policy, not a finalized requirement. The island unlock itself already provides a useful initial barrier against casual or excessive submissions.
+Each registered profile may submit one new idea per Pacific calendar day and three per Monday–Sunday Pacific week. Firebase enforces both limits atomically with Form 1 creation; Form 2 is exempt. Existing submissions count.
 
-If we adopt the weekly limit, the following message appears when the limit is reached:
+When limited, replace the create card with the same cream invitation-card style, without artwork or a button:
 
 > **🌱 Give Your Idea Time to Grow!**
 >
-> You've already shared an adventure idea this week. Save your next amazing idea for next week!
+> You've shared an adventure idea today. Come back tomorrow!
 
-We can adjust the limit later based on actual submission volume and creation capacity.
+At the weekly limit, use “You've shared 3 adventure ideas this week. Come back next week!” instead. Weekly takes precedence. Selected invitations still take priority; allow pending delivery reconciliation without consuming another slot.
+
 
 # 12. Overall experience
 

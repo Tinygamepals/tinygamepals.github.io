@@ -8,6 +8,7 @@ AUTH=FAKE_AUTH.replace('observe:async()=>()=>{}', '''observe:async()=>()=>{},
 cloud:async(key)=>({
  isAdmin:async()=>JSON.parse(localStorage.getItem('fake-auth:'+key))?.displayName!=='Regular player',
  sync:async local=>local,
+ getSubmissionQuota:async()=>window.fakeQuota??null,
  getPublication:async c=>localStorage.getItem('fake-publication:'+c.submissionRef)||(c.id===47?'published':'in_creation'),
  publishAdventure:async c=>{localStorage.setItem('fake-publication:'+c.submissionRef,'published');return 'published';},
  submit:async draft=>{
@@ -156,6 +157,24 @@ class AdventureCreatorUI(unittest.TestCase):
   p.locator('.creator-card-button').click()
   expect(p.locator('#creatorTitle')).to_be_visible()
 
+ def test_form_one_limit_cards(self):
+  p=self.page
+  self.register('Regular player')
+  p.evaluate("window.fakeQuota={lastAt:Date.now(),thirdAt:null}; location.hash='#map'")
+  card=p.locator('.creator-limit')
+  expect(card).to_have_css('background-color','rgb(246, 240, 223)')
+  expect(card).to_contain_text("You've shared an adventure idea today. Come back tomorrow!")
+  expect(p.locator('.creator-card-button')).to_have_count(0)
+  p.evaluate("location.hash='#creator'")
+  expect(p.locator('#chooseScreen')).to_be_visible()
+  expect(p.locator('#creatorScreen')).to_be_hidden()
+  p.evaluate("window.fakeQuota={lastAt:Date.now(),thirdAt:Date.now()}; location.hash='#home'")
+  p.evaluate("location.hash='#map'")
+  expect(card).to_contain_text("You've shared 3 adventure ideas this week. Come back next week!")
+  p.evaluate("window.fakeQuota=null; location.hash='#home'")
+  p.evaluate("location.hash='#map'")
+  expect(p.locator('.creator-card-button')).to_be_visible()
+
  def test_selected_follow_up_can_be_completed_once(self):
   p=self.page
   self.register('Regular player')
@@ -166,6 +185,7 @@ class AdventureCreatorUI(unittest.TestCase):
      {key:'friends',question:'Choose friends',max:3,options:['cat','dog','ghost','dragon'].map(id=>({id,label:id}))}
     ]}};
    localStorage.setItem('fake-follow-up:'+AdventureProfiles.current().key,JSON.stringify(idea));
+   window.fakeQuota={lastAt:Date.now(),thirdAt:Date.now()};
    location.hash='#map';
   }""")
   invitation=p.locator('.creator-invitation')
@@ -194,7 +214,7 @@ class AdventureCreatorUI(unittest.TestCase):
   self.assertEqual(saved['followUpAnswers'],{'selections':[{'ids':['b']},{'ids':['cat','dog','ghost']}],'extras':'A funny ending'})
   p.get_by_role('button',name='Back to adventures').click()
   expect(invitation).to_have_count(0)
-  expect(p.locator('.creator-card-button')).to_be_visible()
+  expect(p.locator('.creator-limit')).to_contain_text('3 adventure ideas this week')
   p.evaluate("location.hash='#follow-up-idea-00112233445566778899aabb'")
   expect(p.locator('#chooseScreen')).to_be_visible()
 

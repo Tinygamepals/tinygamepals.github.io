@@ -284,7 +284,11 @@ function create({container,profiles,storage=profiles.storage,onBack,onConfirm}){
     draft.pendingSubmission=false;
     return setStatus("We couldn't save your draft before sending, so nothing was sent. Check browser storage and try again.");
    }
-   try{await client.submit(checked.cleaned);}catch(e){throw Object.assign(e,{ambiguous:true});}
+   try{await client.submit(checked.cleaned);}catch(e){
+    // A known quota refusal happens before the atomic write, not an ambiguous delivery.
+    if(e?.creatorLimit)throw e;
+    throw Object.assign(e,{ambiguous:true});
+   }
    if(!stillValid())return true;
    completeSubmission();
    return true;
@@ -296,7 +300,7 @@ function create({container,profiles,storage=profiles.storage,onBack,onConfirm}){
    }
    draft.pendingSubmission=false;
    persistDraft();
-   return setStatus("Your idea couldn't be sent. Please try again.");
+   return setStatus(C.submissionLimitMessage(err?.creatorLimit)||"Your idea couldn't be sent. Please try again.");
   });
  }
 

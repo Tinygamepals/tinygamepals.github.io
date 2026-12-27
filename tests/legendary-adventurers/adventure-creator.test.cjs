@@ -163,3 +163,17 @@ test('personalized follow-up validates bounded choices and sends readable answer
  assert.equal(calls.length,1);assert.equal(calls[0].username,'Demo');
  assert.match(calls[0].story_choices,/Story a/);assert.equal(calls[0].submission_reference,idea.submissionRef);
 });
+
+test('Form 1 quota uses Pacific midnight and Monday boundaries, including daylight time',()=>{
+ const t=Date.parse;
+ // Winter: Sunday 23:59 PST, Monday midnight PST.
+ const prior={lastAt:t('2026-12-28T07:50:00Z'),thirdAt:t('2026-12-22T18:00:00Z')};
+ assert.equal(C.submissionLimit(prior,t('2026-12-28T07:59:00Z')),'weekly');
+ assert.equal(C.submissionLimit(prior,t('2026-12-28T08:00:00Z')),'');
+ // Summer: midnight is 07:00 UTC. A weekly cap takes precedence over daily.
+ const summer={lastAt:t('2026-07-15T20:00:00Z'),thirdAt:null};
+ assert.equal(C.submissionLimit(summer,t('2026-07-16T06:59:00Z')),'daily');
+ assert.equal(C.submissionLimit(summer,t('2026-07-16T07:00:00Z')),'');
+ assert.equal(C.submissionLimit(null,t('2026-07-16T07:00:00Z')),'');
+ assert.equal(C.submissionLimit({...summer,thirdAt:t('2026-07-13T20:00:00Z')},t('2026-07-15T21:00:00Z')),'weekly');
+});

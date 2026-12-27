@@ -118,6 +118,7 @@ function create({container,profiles,storage=profiles.storage,onBack,onConfirm}){
 
   // Reuse the puzzle tile layout and pressed styling for every preference question.
   const tiles=[];
+  const requiredChoices=[];
   const preferenceSets=C.PREFERENCES.map(group=>{
    // Use a named ARIA group instead of fieldset/legend: WebKit's intrinsic legend sizing can overflow narrow grid tracks.
    const set=el('div',undefined,'creator-fieldset');
@@ -127,6 +128,10 @@ function create({container,profiles,storage=profiles.storage,onBack,onConfirm}){
    set.setAttribute('aria-labelledby',heading.id);
    const grid=el('div',undefined,'creator-puzzle-grid');
    const count=el('p','','creator-selection-count');
+   const choiceError=el('p','','creator-error');
+   choiceError.setAttribute('role','alert');
+   choiceError.id='creatorChoiceError-'+group.key;
+   set.setAttribute('aria-describedby',choiceError.id);
    if(group.key==='puzzles')count.id='creatorPuzzleCount';
    count.setAttribute('aria-live','polite');
    const groupTiles=group.options.map(item=>{
@@ -153,10 +158,18 @@ function create({container,profiles,storage=profiles.storage,onBack,onConfirm}){
     const picked=C.choices(group,draft[group.key]);
     groupTiles.forEach(tile=>tile.setAttribute('aria-pressed',String(picked.includes(tile.dataset.choice))));
     count.textContent=group.max===3?picked.length+' of 3 selected':'';
+    if(picked.length)choiceError.textContent='';
    }
+   // Required only when submitting; unfinished drafts may still contain empty groups.
+   requiredChoices.push(()=>{
+    const missing=!C.choices(group,draft[group.key]).length;
+    choiceError.textContent=missing?'Choose at least one.':'';
+    return missing?groupTiles[0]:null;
+   });
    refresh();
-   set.append(heading,el('p',group.max===3?'Pick up to 3 favorites!':'Choose one (optional).','creator-field-hint'),grid);
+   set.append(heading,el('p',group.max===3?'Pick 1–3 favorites!':'Choose one.','creator-field-hint'),grid);
    if(group.max===3)set.append(count);
+   set.append(choiceError);
    return set;
   });
 
@@ -220,7 +233,9 @@ function create({container,profiles,storage=profiles.storage,onBack,onConfirm}){
    errors={...check.errors};
    for(const f of fields)f.errorEl.textContent=errors[f.key];
    const firstError=fields.find(f=>errors[f.key]);
+   const firstMissingChoice=requiredChoices.map(check=>check()).find(Boolean);
    if(firstError){firstError.input.focus();return;}
+   if(firstMissingChoice){firstMissingChoice.focus();return;}
    draft.submissionRef=check.cleaned.submissionRef;
    statusText='';
    statusError=false;

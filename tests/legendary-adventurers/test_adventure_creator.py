@@ -75,7 +75,16 @@ class AdventureCreatorUI(unittest.TestCase):
   self.page.evaluate("location.hash='#creator'")
   expect(self.page.locator('#creatorTitle')).to_be_visible()
 
+ def fill_missing_preferences(self):
+  self.page.evaluate("""() => {
+   for(const group of AdventureCreator.PREFERENCES){
+    const tiles=[...document.querySelectorAll('[data-preference="'+group.key+'"]')];
+    if(!tiles.some(tile=>tile.getAttribute('aria-pressed')==='true'))tiles.find(tile=>tile.dataset.choice==='surprise').click();
+   }
+  }""")
+
  def submit(self):
+  self.fill_missing_preferences()
   self.page.locator('#creatorSubmitIdea').click()
   self.page.locator('#confirmAction').click()
 
@@ -195,6 +204,9 @@ class AdventureCreatorUI(unittest.TestCase):
   expect(invitation).to_have_css('background-color','rgb(246, 240, 223)')
   invitation.get_by_role('button').click()
   expect(p.locator('#followUpTitle')).to_have_text('🪄 Bring Your Adventure to Life!')
+  p.locator('#followUpSubmit').click()
+  expect(p.locator('#followUpChoiceError-story')).to_have_text('Choose at least one.')
+  expect(p.locator('#followUpChoiceError-friends')).to_have_text('Choose at least one.')
   p.locator('[data-follow-up-choice="a"]').click()
   p.locator('[data-follow-up-choice="b"]').click()
   expect(p.locator('[data-follow-up-choice="a"]')).to_have_attribute('aria-pressed','false')
@@ -338,6 +350,10 @@ class AdventureCreatorUI(unittest.TestCase):
   expect(p.locator('#creatorStory')).to_have_value('Line one\nLine two')
   expect(p.locator('[data-preference="length"][data-choice="classic"]')).to_have_attribute('aria-pressed','true')
   p.locator('#creatorSubmitIdea').click()
+  expect(p.locator('#creatorChoiceError-characters')).to_have_text('Choose at least one.')
+  expect(p.locator('#confirmDialog')).not_to_be_visible()
+  self.fill_missing_preferences()
+  p.locator('#creatorSubmitIdea').click()
   expect(p.locator('#confirmTitle')).to_have_text('Ready to send your adventure?')
   expect(p.locator('#confirmText')).to_be_hidden()
   expect(p.locator('#confirmCancel')).to_have_text('Keep editing')
@@ -401,6 +417,7 @@ class AdventureCreatorUI(unittest.TestCase):
   p.locator('#creatorStory').fill('Storage failures before save must stop submission.')
   p.locator('#creatorExtras').fill('Keep every word safe.')
   p.locator('[data-puzzle-id="logic"]').click()
+  self.fill_missing_preferences()
 
   # 1) setItem failure before save aborts before save, preserves draft, and restores controls.
   p.evaluate("""()=>{
@@ -448,6 +465,7 @@ class AdventureCreatorUI(unittest.TestCase):
   p.locator('.creator-card-button').click()
   p.locator('#creatorAdventureTitle').fill('Unclearable Draft Idea')
   p.locator('#creatorStory').fill('Already delivered even if browser cannot delete draft.')
+  self.fill_missing_preferences()
   p.evaluate("""()=>{
    window.__origRemove = Storage.prototype.removeItem;
    Storage.prototype.removeItem = function(k) {

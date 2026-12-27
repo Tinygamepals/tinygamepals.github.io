@@ -11,7 +11,7 @@
  *
  * Periodic signal observation
  * Difficulty: Explorer one signal starting at 1, Adventurer one starting after 1; ask for flash 3–5. Expert two signals both starting at 1, ask for next shared beat after 1. Legendary two signals with distinct starts after 1, ask for first shared beat. Intervals 2–5; all definitions must be solvable. The same observation UI is available at every tier, and observation is optional.
- * Show the schedule first using story-specific signal names, then an always-visible Test the first 7 beats section, then the direct prediction and Check answer. Start at beat 0; Next beat advances all signals together up to 7, with visible on/quiet state and no history table. Reset preview preserves the prediction. No general Undo/Reset controls; checking remains explicit.
+ * Show the schedule first using story-specific signal names, then an always-visible Test the first 7 beats section with thin separators and standard top spacing. Compact signal cards place the icon beside the stacked name and state. Then show the direct prediction and Check answer. Start at beat 0; Next beat advances all signals together up to 7, with visible on/quiet state and no history table. Reset preview preserves the prediction. No general Undo/Reset controls; checking remains explicit.
  */
 (function(root){'use strict';const clone=x=>structuredClone(x),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),ids=p=>p.items.map(x=>x.id);
 const PERIODIC_PREVIEW_LIMIT=7;

@@ -1996,7 +1996,7 @@
 .mirror-reflected .mirror-cell{background:#edf5fc;}
 .mirror-cell.mirror-wall{background:#e0e7e8;}
 .mirror-example-icons{display:flex;align-items:center;justify-content:center;min-height:48px;font-size:calc(1.4 * var(--game-rem,1rem));white-space:normal;text-align:center;}
-.mirror-example{display:flex;flex-direction:column;gap:var(--space-2);border-bottom:1px solid var(--line);padding-bottom:var(--space-3);}
+.mirror-example{display:flex;flex-direction:column;gap:var(--space-2);}
 .mirror-example .activity-instruction{text-align:center;margin:0;}
 .mirror-count-diagram{display:flex;align-items:center;justify-content:center;gap:4px;min-height:60px;}
 .mirror-count-item{font-size:calc(1.6 * var(--game-rem,1rem));}

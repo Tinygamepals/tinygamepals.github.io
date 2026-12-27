@@ -328,18 +328,27 @@
   grid-template-columns: repeat(auto-fit,minmax(90px,1fr));
   gap: 8px;
 }
+/* Keep the signal icon beside its name and state to minimize preview height. */
 .signal-lamp {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: auto minmax(0, max-content);
+  justify-content: center;
+  align-content: center;
   align-items: center;
-  gap: 8px;
-  padding: 12px 4px;
+  column-gap: 8px;
+  padding: 8px;
   border: 2px solid var(--line);
   border-radius: 16px;
   background: #edf0ef;
   transition: background 350ms,border-color 350ms;
 }
+.signal-lamp > strong,
+.signal-state {
+  grid-column: 2;
+}
 .signal-symbol {
+  grid-column: 1;
+  grid-row: 1 / span 2;
   font-size: calc(2 * var(--game-rem, 1rem));
   color: #89999c;
 }
@@ -353,7 +362,8 @@
 .signal-state {
   font-size: calc(.85 * var(--game-rem, 1rem));
 }
-.signal-experiment {display:grid;gap:12px;border-block:1px solid var(--line);padding-block:12px;}
+/* Keep both separators without adding top padding to the standard puzzle gap. */
+.signal-experiment {display:grid;gap:12px;border-block:1px solid var(--line);padding-block:0 12px;}
 .signal-experiment h3,.signal-experiment p {margin:0;}
 .pulse-clock {font-weight:700;text-align:center;}
 @media(prefers-reduced-motion:reduce) {
@@ -626,7 +636,6 @@
  .gear-stage { padding:16px; }
  .adventure-screen .adventure-challenge button.gear-dir-btn { font-size:calc(.95 * var(--game-rem,1rem));padding:12px 8px; }
  .signal-lamps { gap:12px; }
- .signal-lamp { padding:16px 8px;gap:10px; }
  .signal-symbol { font-size:calc(2.6 * var(--game-rem,1rem)); }
  .signal-state { font-size:calc(.95 * var(--game-rem,1rem)); }
  .pulse-clock { font-size:calc(1.1 * var(--game-rem,1rem)); }

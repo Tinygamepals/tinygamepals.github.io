@@ -52,7 +52,9 @@ Each family has one authoritative source file for its difficulty, rules, canonic
 ## Product QA
 Use [ADVENTURE_EVALUATION_RUBRIC.md](ADVENTURE_EVALUATION_RUBRIC.md) as the authoritative weighted scoring rubric for adventure evaluations.
 
-Evaluate each changed adventure for enjoyment, story logic, puzzle relevance, instruction clarity, difficulty, variety, answer leakage, visual readability, interaction stability and ending quality. Follow repository product QA; do not redesign working features merely to satisfy a historical pixel size.
+Evaluate each changed adventure for enjoyment, story logic, puzzle relevance, clarity, playability, difficulty, variety, reasoning, answer leakage (including predictable answer positions and interactions that bypass reasoning), UI simplicity, readability, interaction stability and ending quality. Follow repository product QA; do not redesign working features merely to satisfy a historical pixel size.
+
+Before implementing a new adventure, perform a second-pass review of every challenge and the adventure as a whole. Preview all challenges for owner approval.
 
 Preserve compact story paragraphs, natural clue wrapping, shared controls and consistent visual scale per [UI_DESIGN_SPEC.md](UI_DESIGN_SPEC.md). Avoid redundant text, unnecessary buttons and decorative panels. Fix usability at the shared component level, keeping unaffected puzzles intact.
 

@@ -19,11 +19,18 @@ class SignalsUI(unittest.TestCase):
     def test_step_previews_preserve_predictions_and_never_award_credit(self):
         p=self.page
         for ident,scene,answer in [(9,'launch','13'),(18,'signal','8'),(46,'homework-bells','13')]:
-            self.open_scene(ident,scene);expect(p.locator('.pulse-clock')).to_have_text('Beat 0')
-            for n in range(1,7):p.get_by_role('button',name='Next beat',exact=True).tap();expect(p.locator('.pulse-clock')).to_have_text('Beat '+str(n))
+            self.open_scene(ident,scene);expect(p.locator('.pulse-clock')).to_have_text('Beat 0 / 7')
+            experiment=p.locator('.signal-experiment')
+            expect(experiment.locator('h3')).to_have_text('Test the first 7 beats')
+            self.assertTrue(p.locator('.signal-schedule').evaluate("e=>e.nextElementSibling.matches('.signal-experiment')"))
+            self.assertTrue(experiment.evaluate("e=>e.nextElementSibling.matches('.answer-form')"))
+            next_beat=p.get_by_role('button',name='Next beat',exact=True)
+            for n in range(1,8):next_beat.tap();expect(p.locator('.pulse-clock')).to_have_text('Beat '+str(n)+' / 7')
+            expect(next_beat).to_be_disabled()
+            expect(p.locator('.pulse-timeline')).to_have_count(0)
             expect(p.locator('#next')).not_to_be_visible();expect(p.locator('#signalPrediction')).to_have_value('')
-            p.locator('#signalPrediction').fill('2');p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible();mobile.refresh_puzzle(p);expect(p.locator('#signalPrediction')).to_have_value('2');expect(p.locator('.pulse-clock')).to_have_text('Beat 6')
-            p.locator('#signalPrediction').fill(answer);p.get_by_role('button',name='Reset preview',exact=True).tap();expect(p.locator('.pulse-clock')).to_have_text('Beat 0');expect(p.locator('#signalPrediction')).to_have_value(answer)
+            p.locator('#signalPrediction').fill('2');p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).not_to_be_visible();mobile.refresh_puzzle(p);expect(p.locator('#signalPrediction')).to_have_value('2');expect(p.locator('.pulse-clock')).to_have_text('Beat 7 / 7')
+            p.locator('#signalPrediction').fill(answer);p.get_by_role('button',name='Reset preview',exact=True).tap();expect(p.locator('.pulse-clock')).to_have_text('Beat 0 / 7');expect(p.locator('#signalPrediction')).to_have_value(answer)
             p.get_by_role('button',name='Check answer',exact=True).tap();expect(p.locator('#next')).to_be_visible();self.assertFalse(p.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
     def test_timetable_whole_choice_check_and_readability(self):
         p=self.page

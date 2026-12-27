@@ -468,7 +468,8 @@ const adventure={
      "onLabel": "DING!",
      "offLabel": "Quiet",
      "answerLabel": "Next shared beat",
-     "prompt": "Both bells ring at beat 1. At which beat will they next ring together? Use Next beat to observe, or enter your answer directly.",
+     "prompt": "Both bells ring at beat 1. At which beat will they next ring together?",
+     "signalCopy": {"name":"Bell","first":"First ring","every":"Rings every","on":"Ringing!"},
      "signals": [
       {
        "id": "A",

@@ -228,11 +228,11 @@ class StableRenderingUI(unittest.TestCase):
         expect(p.locator('#feedback')).to_have_text(wrong)
         p.get_by_role('button',name='Undo',exact=True).click();expect(p.locator('#feedback')).to_be_empty()
 
-        # 46:homework-bells (periodic-sync) — retain on preview Next beat / Reset preview / no-op Reset; clear on prediction change
+        # 46:homework-bells (periodic-sync) — retain on preview Next beat / Reset preview; clear on prediction change
         self.open_scene(46,'homework-bells')
         p.get_by_role('button',name='Check answer',exact=True).click();expect(p.locator('#feedback')).not_to_be_empty()
         wrong=p.locator('#feedback').inner_text()
         p.get_by_role('button',name='Next beat',exact=True).click();expect(p.locator('#feedback')).to_have_text(wrong)
         p.get_by_role('button',name='Reset preview',exact=True).click();expect(p.locator('#feedback')).to_have_text(wrong)
-        p.get_by_role('button',name='Reset puzzle',exact=True).click();expect(p.locator('#feedback')).to_have_text(wrong)
+        expect(p.get_by_role('button',name='Reset puzzle',exact=True)).to_have_count(0)
         p.locator('#signalPrediction').fill('12');expect(p.locator('#feedback')).to_be_empty()

@@ -496,6 +496,20 @@
 /* Separate Imaginary Island from the final playable adventure with the original divider spacing. */
 .creator-catalog-separator {grid-column:1/-1;width:100%;height:0;border:0;border-top:1px solid var(--line);margin:12px 0;}
 
-/* Admin release action sits outside the playable button. */
-.personal-release-card {display:flex;flex-direction:column;gap:8px;min-width:0;}
+/* Beta uses the existing 52px cover; the disclosure and its actions never change card height. */
+.personal-release-card {position:relative;display:flex;min-width:0;}
 .personal-release-card .world-card {width:100%;flex:1;}
+.world-beta-label,.personal-release-label {display:inline-flex;align-items:center;gap:5px;background:#fff;color:var(--ink);border-radius:8px;padding:7px 8px;font-size:.8rem;font-weight:750;line-height:1.25;white-space:nowrap;}
+.world-beta-label {margin-left:auto;}
+.world-beta-label+.world-status {margin-left:4px;}
+.personal-release-menu {position:absolute;top:4px;right:12px;z-index:1;}
+.personal-release-menu.is-complete {right:40px;}
+.personal-release-menu[open] {z-index:3;}
+.personal-release-trigger {display:flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;list-style:none;}
+.personal-release-trigger::-webkit-details-marker {display:none;}
+.personal-release-label::after {content:'';width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg);}
+.personal-release-menu[open] .personal-release-label::after {transform:translateY(2px) rotate(225deg);}
+.personal-release-actions {position:absolute;top:100%;right:0;display:grid;gap:4px;width:max-content;max-width:150px;padding:4px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 3px 12px #183d4826;}
+.personal-release-actions .secondary {font-size:.85rem;min-height:44px;padding:6px 14px;}
+.personal-release-actions p {margin:4px;}
+.personal-release-menu:not([open]) .personal-release-actions {display:none;}

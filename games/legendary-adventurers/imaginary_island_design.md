@@ -311,7 +311,7 @@ After receiving both forms, we independently complete the adventure. No further 
 
 No separate published adventure notification.
 
-Every personal adventure must link to a Firebase submission. It is Beta until that submission is published with the matching adventure ID. Admins see a Beta label and can Publish online; both disappear once published. The creator sees only published adventures; no redeploy is needed. Cache the last verified publication per profile for offline play. Missing/unknown status is hidden from the creator. Manual Firebase status changes can return an adventure to Beta without deleting progress.
+Every personal adventure must link to a Firebase submission. It is Beta until that submission is published with the matching adventure ID. The Beta label sits in the existing card cover; online admins can open it to Publish. It disappears once published without changing the card height. The creator sees only published adventures; no redeploy is needed. Cache the last verified publication per profile for offline play. Missing/unknown status is hidden from the creator. Manual Firebase status changes can return an adventure to Beta without deleting progress.
 
 | Content | Player | Admin |
 |---|---|---|

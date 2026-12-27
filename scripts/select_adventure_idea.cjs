@@ -28,7 +28,7 @@ async function main(){
  }
  const id=Number(process.argv[4]);
  const campaign=require('../games/legendary-adventurers/adventure-content.js').find(c=>c.id===id);
- if(!campaign||campaign.ownerUid!==uid)throw Error('The adventure definition must match this submission owner.');
+ if(!campaign||campaign.ownerUid!==uid||campaign.submissionRef!==ref)throw Error('The adventure definition must match this submission and owner.');
  await db.runTransaction(async tx=>{
   const current=(await tx.get(doc.ref)).data();
   if(current?.status!=='in_creation')throw Error('The owner must complete Form 2 before publishing.');

@@ -76,7 +76,7 @@ The final adventure in the School of Forbidden Magic also counts toward the eigh
 >
 > **Create Your Adventure**
 
-The adventure cards should reuse the existing game card styles. No new adventure card design is necessary. Regular players see only their own published personal adventures in their island; admins with last verified catalog access see all published personal adventures once their island is unlocked, even during a Firebase outage. Published personal cards use the same star and checkpoint system as the public adventures.
+The adventure cards should reuse the existing game card styles. No new adventure card design is necessary. Regular players see only their own published adventures. Admins with last verified catalog access also see implemented Beta adventures, including offline. Published personal cards use the same star and checkpoint system as the public adventures.
 
 # 2. Form 1 — Initial submission (M1)
 
@@ -311,11 +311,12 @@ After receiving both forms, we independently complete the adventure. No further 
 
 No separate published adventure notification.
 
-The new adventure simply appears in the player's Imaginary Island adventure list, using the normal adventure card and progression system.
+Every personal adventure must link to a Firebase submission. It is Beta until that submission is published with the matching adventure ID. Admins see a Beta label and can Publish online; both disappear once published. The creator sees only published adventures; no redeploy is needed. Cache the last verified publication per profile for offline play. Missing/unknown status is hidden from the creator. Manual Firebase status changes can return an adventure to Beta without deleting progress.
 
 | Content | Player | Admin |
 |---|---|---|
 | Own published adventures | Visible | Visible |
+| Implemented, not published (Beta) | Hidden | Visible |
 | Other players' personal adventures | Hidden | Visible |
 | Own selected idea invitations | Visible | Visible |
 | Other players' invitations | Hidden | Hidden |
@@ -342,7 +343,7 @@ For now, there is no public community adventure gallery, sharing feature or brow
 |---|---|
 | Submitted | Show initial confirmation |
 | Selected | Show personalized Form 2 invitation inside Imaginary Island |
-| In creation | Remove invitation and begin delivery countdown internally |
+| In creation | Remove invitation; implemented adventure is admin-only Beta |
 | Published | Show adventure in Imaginary Island adventure list |
 | Not selected | No invitation or delivery promise |
 
@@ -399,8 +400,8 @@ Use an authenticated Cloud Shell in the repository checkout; the browser never r
 2. Review the submitted idea: `node scripts/select_adventure_idea.cjs read idea-<24hex>`. Give ChatGPT the story and preferences, not account credentials. Ask it to draft the personalized form in the JSON structure below. Save it outside the repository.
 3. When ready to commit to the one-week delivery after Form 2, run `node scripts/select_adventure_idea.cjs select /tmp/follow-up.json`. This finds exactly one original reference and updates it in a transaction. Only a submitted idea may be selected.
 4. The owner sees the invitation when returning to the list. Completed choices are saved to Firebase and notified via the same Formspree endpoint, with username/reference and readable answers; check the database with the same `read` command if an email does not arrive.
-5. After Form 2, build the adventure using usual game content modules and register it in `adventure-content.js` and `index.html`. Set the adventure's `ownerUid` to the exact UID printed by the read command. Use a new stable numeric ID, never a retired ID. Keep real profile names, personal information, private questionnaire content and credentials out of the public repository. The owner UID and published story are publicly inspectable in static assets; this feature filters normal gameplay rather than providing confidential content storage.
-6. Once the personal adventure is deployed, run `node scripts/select_adventure_idea.cjs published idea-<24hex> <adventure-id>` from the updated checkout to mark its lifecycle as published. The adventure is visible based on its definition, not on the bookkeeping status.
+5. After Form 2, build the adventure using usual game content modules and register it in `adventure-content.js` and `index.html`. Set `ownerUid` and `submissionRef` to the exact UID and submission reference from the read command. Use a new stable numeric ID, never a retired ID. Keep real profile names, personal information, private questionnaire content and credentials out of the public repository. The owner UID and published story are publicly inspectable in static assets; this feature filters normal gameplay rather than providing confidential content storage.
+6. Once deployed, test the Beta in an admin profile. Select Publish on its card to release it to the creator. The Cloud Shell `published <ref> <adventure-id>` command remains an alternative. The first rollout requires deploying the adjacent Firestore rules before merging.
 
 Example input (synthetic reference, replace it with the email reference; add relevant questions as needed):
 
@@ -439,4 +440,4 @@ Example input (synthetic reference, replace it with the email reference; add rel
 }
 ```
 
-Deploy the adjacent `firestore.rules` to the existing Firebase project before merging the M2 client. The rules allow only a signed-in owner to query selected invitations and complete their own selected form with bounded valid answers; the Admin SDK performs selection and publication. Existing Form 1 records without a status are treated as submitted, so no migration is needed.
+Deploy the adjacent `firestore.rules` to the existing Firebase project before merging the M2 client. The rules allow only a signed-in owner to query selected invitations and complete their own selected form with bounded valid answers; the Admin SDK performs selection and can also publish. Existing Form 1 records without a status are treated as submitted, so no migration is needed.

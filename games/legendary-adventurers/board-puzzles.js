@@ -1513,6 +1513,171 @@ const records=[
         ]
       ]
     }
+  },
+  {
+    "id": "locked-room-locks",
+    "title": "The Hundred Locks",
+    "icon": "🔒",
+    "mechanic": "subset_sum",
+    "instruction": "Choose exactly four packs containing a total of 100 magic crystals.",
+    "data": {
+      "values": [
+        36,
+        30,
+        24,
+        10,
+        25,
+        18
+      ],
+      "packs": [
+        [
+          6,
+          6
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          3,
+          6
+        ]
+      ],
+      "target": 100,
+      "count": 4
+    }
+  },
+  {
+    "id": "locked-room-memories",
+    "title": "The Two Kings",
+    "icon": "👑",
+    "mechanic": "set_deduction",
+    "instruction": "Only one memory is genuine. Each false memory contains exactly two objects from the genuine memory. Find the genuine one.",
+    "data": {
+      "copies": {
+        "A": [
+          "crown",
+          "throne",
+          "cat",
+          "squishy"
+        ],
+        "B": [
+          "crown",
+          "throne",
+          "dragon",
+          "violin"
+        ],
+        "C": [
+          "crown",
+          "cat",
+          "broom",
+          "moon"
+        ],
+        "D": [
+          "throne",
+          "squishy",
+          "broom",
+          "pirate"
+        ]
+      },
+      "landmarks": {
+        "crown": {
+          "icon": "👑",
+          "name": "Crown"
+        },
+        "throne": {
+          "icon": "🪑",
+          "name": "Throne"
+        },
+        "cat": {
+          "icon": "🐈",
+          "name": "Cat"
+        },
+        "squishy": {
+          "icon": "🧸",
+          "name": "Squishy"
+        },
+        "dragon": {
+          "icon": "🐉",
+          "name": "Dragon"
+        },
+        "violin": {
+          "icon": "🎻",
+          "name": "Violin"
+        },
+        "broom": {
+          "icon": "🧹",
+          "name": "Broom"
+        },
+        "moon": {
+          "icon": "🌙",
+          "name": "Moon"
+        },
+        "pirate": {
+          "icon": "🏴‍☠️",
+          "name": "Pirate"
+        }
+      }
+    }
+  },
+  {
+    "id": "locked-room-fake-door",
+    "title": "The Fake Door",
+    "icon": "🚪",
+    "mechanic": "coordinate_decode",
+    "instruction": "Follow the arrows from B1. Tap the squares you visit in reverse order. Do not tap the starting square.",
+    "data": {
+      "columns": "ABCD",
+      "rows": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "grid": [
+        "MTRP",
+        "XHSY",
+        "LBIU",
+        "FGSQ"
+      ],
+      "start": [
+        1,
+        0
+      ],
+      "steps": [
+        "down",
+        "right",
+        "down",
+        "right",
+        "down",
+        "left"
+      ],
+      "reverseOrder": true
+    }
+  },
+  {
+    "id": "locked-room-clock",
+    "title": "The Backward Clock",
+    "icon": "🕰️",
+    "mechanic": "clock",
+    "instruction": "The clock is reflected in a mirror. What was the actual time 1 hour and 45 minutes earlier?",
+    "data": {
+      "start": "04:20",
+      "minutes": -105,
+      "mirrored": true
+    }
   }
 ];
 if(typeof module!=='undefined')module.exports=records;else root.BoardPuzzles=records;

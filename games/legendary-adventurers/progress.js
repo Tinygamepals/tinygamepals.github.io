@@ -2,7 +2,7 @@
 'use strict';
 const recordFields=new Set(['version','seed','currentScene','completedScenes','puzzles','wand']);
 const VERSION=2,KEY='legendary-adventurers-progress-v2:profile:',object=x=>x&&typeof x==='object'&&!Array.isArray(x);
-const catalog=()=>typeof module!=='undefined'?require('./adventure-catalog.js').visibleCampaigns:root.AdventureCatalog.visibleCampaigns;
+const catalog=()=>typeof module!=='undefined'?require('./adventure-catalog.js').ownedCampaigns:(root.AdventureCatalog.ownedCampaigns||root.AdventureCatalog.visibleCampaigns);
 const seed=()=>typeof module!=='undefined'?require('./generator.js').newSeed():root.AdventureGenerator.newSeed();
 function fresh(){return{version:VERSION,activeAdventure:catalog()[0].id,difficulty:'explorer',adventures:{}};}
 function createAdventure(c,runSeed=seed()){return{version:c.version||1,seed:runSeed,currentScene:c.scenes[0].id,completedScenes:[],puzzles:{}};}

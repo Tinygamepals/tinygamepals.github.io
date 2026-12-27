@@ -211,7 +211,7 @@ function renderWidget(p,s,box){checkButton.disabled=false;const d=p.data,m=p.mec
   const controls=el('div',undefined,'bonus-actions');
   if(d.packs){controls.style.display='grid';controls.style.gridTemplateColumns='repeat(3,minmax(0,1fr))';}
   d.values.forEach((value,i)=>{const b=control(d.packs?'':`◇ ${value}`,{kind:'toggle',index:i},'crystal-'+i);b.setAttribute('aria-pressed',String(s.selected.includes(i)));
-   if(d.packs){const [cols,rows]=d.packs[i],art=svg(100,90,'Crystal pack '+String.fromCharCode(65+i));for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const cx=50-(cols-1)*9+x*18,cy=45-(rows-1)*12+y*24;shape(art,'path',{d:`M${cx} ${cy-9} l7 6 -2 10 -5 4 -5 -4 -2 -10 Z`,fill:'#a9dcea',stroke:'#467b9d','stroke-width':1});}b.append(art,el('span','Pack '+String.fromCharCode(65+i)));}controls.append(b);
+   if(d.packs){const [cols,rows]=d.packs[i],art=svg(100,90,'Crystal pack '+String.fromCharCode(65+i)),compact=d.packs.some(([w,h])=>w>5||h>3);for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const cx=50-(cols-1)*(compact?7:9)+x*(compact?14:18),cy=45-(rows-1)*(compact?6.5:12)+y*(compact?13:24);shape(art,'path',compact?{d:'M0 0 l7 6 -2 10 -5 4 -5 -4 -2 -10 Z',transform:`translate(${cx} ${cy-5}) scale(.65)`,fill:'#a9dcea',stroke:'#467b9d','stroke-width':1}:{d:`M${cx} ${cy-9} l7 6 -2 10 -5 4 -5 -4 -2 -10 Z`,fill:'#a9dcea',stroke:'#467b9d','stroke-width':1});}b.append(art,el('span','Pack '+String.fromCharCode(65+i)));}controls.append(b);
   });box.append(controls);summary(box,d.packs?`${s.selected.length} packs selected. Target: ${d.target} crystals.`:`${s.selected.length} of ${d.count} crystals selected. Target: ${d.target} energy.`);return;
  }
  // Canonical Latin square template: The Dancing Flowerpots. Use the same board and palette at every tier.

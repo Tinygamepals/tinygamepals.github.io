@@ -63,21 +63,45 @@ class ClockGeometry(unittest.TestCase):
     def test_shared_clock_center_at_each_time_and_viewport(self):
         p = self.page
         self.open_scene(27, 'clock-portal')
+        p.emulate_media(reduced_motion='reduce')
         for width,height in [(375,812),(820,1180)]:
             p.set_viewport_size({'width':width,'height':height})
-            p.locator('[data-ui-action="reset"]').tap()
+            p.locator('[data-action="clock-reset"]').tap()
+            p.locator('[data-ui-action="clear"]').tap()
             self.assert_clock(420)
+            expect(p.locator('.clock-experiment h3')).to_have_text('Test the clock (±1 hr)')
+            expect(p.locator('.clock-test-controls button')).to_have_text(['−30 min','+30 min','Reset'])
+            expect(p.locator('[data-action="clock-reset"]')).to_be_enabled()
             expect(p.locator('[data-action="clock-forward"]')).to_be_visible()
             expect(p.locator('[data-action="clock-backward"]')).to_be_visible()
             p.locator('[data-action="clock-forward"]').tap()
             self.assert_clock(450)
-            p.locator('[data-action="clock-backward"]').tap()
+            p.locator('[data-action="clock-forward"]').tap()
+            self.assert_clock(480)
+            expect(p.locator('[data-action="clock-forward"]')).to_be_disabled()
+            p.locator('#clockAnswer').fill('8:30')
+            p.locator('[data-action="clock-reset"]').tap()
             self.assert_clock(420)
+            expect(p.locator('#clockAnswer')).to_have_value('8:30')
+            expect(p.locator('[data-action="clock-reset"]')).to_be_enabled()
+            p.locator('[data-ui-action="clear"]').tap()
+            expect(p.locator('#clockAnswer')).to_have_value('')
             p.locator('[data-action="clock-backward"]').tap()
             self.assert_clock(390)
+            p.locator('[data-action="clock-backward"]').tap()
+            self.assert_clock(360)
+            expect(p.locator('[data-action="clock-backward"]')).to_be_disabled()
+            p.locator('#clockAnswer').fill('8:30')
+            p.locator('[data-ui-action="clear"]').tap()
+            self.assert_clock(360)
+            expect(p.locator('#clockAnswer')).to_have_value('')
             mobile.refresh_puzzle(p)
-            self.assert_clock(390)
+            self.assert_clock(360)
+            p.locator('[data-action="clock-reset"]').tap()
+            self.assert_clock(420)
             p.locator('[data-ui-action="undo"]').tap()
+            self.assert_clock(360)
+            p.locator('[data-action="clock-reset"]').tap()
             self.assert_clock(420)
             p.locator('#clockAnswer').fill('8:30')
             self.assert_clock(420)
@@ -92,3 +116,36 @@ class ClockGeometry(unittest.TestCase):
         p.locator('#clockAnswer').fill('8:30')
         p.locator('[data-ui-action="check"]').tap()
         expect(p.locator('#next')).to_be_visible()
+
+    def test_clock_hands_animate_and_reset_to_original(self):
+        p = self.page
+        self.open_scene(27, 'clock-portal')
+        p.emulate_media(reduced_motion='no-preference')
+        hand = p.locator('[data-clock-hand="minute"]')
+        original = hand.get_attribute('d')
+        # Click and sample from an animation frame, not from a hard-coded delay.
+        intermediate = p.evaluate("""async () => {
+            const get = () => document.querySelector('[data-clock-hand="minute"]').getAttribute('d');
+            const before = get();
+            document.querySelector('[data-action="clock-forward"]').click();
+            return await new Promise(resolve => {
+                const start = performance.now();
+                function sample(now) {
+                    const d = get();
+                    if (now-start >= 100 && d !== before) resolve(d);
+                    else requestAnimationFrame(sample);
+                }
+                requestAnimationFrame(sample);
+            });
+        }""")
+        self.assertNotEqual(intermediate, original)
+        p.wait_for_function("""() => {
+            const hand = document.querySelector('[data-clock-hand="minute"]');
+            const point = hand.getPointAtLength(hand.getTotalLength());
+            return Math.abs(point.x - 150) < .001 && Math.abs(point.y - 204) < .001;
+        }""")
+        self.assert_clock(450)
+        self.assertNotEqual(intermediate, hand.get_attribute('d'))
+        p.locator('[data-action="clock-reset"]').tap()
+        expect(hand).to_have_attribute('d', original)
+        self.assert_clock(420)

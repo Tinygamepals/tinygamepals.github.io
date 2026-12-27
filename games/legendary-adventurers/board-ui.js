@@ -1,5 +1,8 @@
 (function(root){'use strict';
 const E=root.BoardEngine,views=new WeakMap();
+const CLOCK_ANIMATION_MS=500,signedClockOffset=offset=>offset>=660?offset-720:(offset||0);
+function clockAnimationEnabled(){return typeof root.requestAnimationFrame==='function'&&typeof root.performance?.now==='function'&&!root.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;}
+function clockMotionOffset(motion,now){const t=Math.max(0,Math.min(1,(now-motion.start)/CLOCK_ANIMATION_MS));return motion.from+(motion.to-motion.from)*t*t*(3-2*t);}
 function render(p,box,api){const current=p,copy=api.scene.widgetCopy||{},view=views.get(api.local())||{tool:'',turn:0,support:0};views.set(api.local(),view);let tool=view.tool,notice='';const supportViews={get:()=>view.turn,set:(_,n)=>{view.turn=n;}},checkButton=document.createElement('button'),undoButton=document.createElement('button');
 function session(){return api.local().board;}
 function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
@@ -9,7 +12,8 @@ const marks={sun:'☀',moon:'☾',leaf:'♧',star:'★',red:'● R',green:'◆ G
 const animalIcons={Bat:'🦇',Cat:'🐱',Owl:'🦉',Fox:'🦊',Frog:'🐸'};
 function label(x){return marks[x]?marks[x]+(['sun','moon','leaf','star'].includes(x)?' '+x:''):String(x);}
 function focusAction(name){const b=[...box.querySelectorAll('[data-action]')].find(b=>b.getAttribute('data-action')===name);if(b)b.focus({preventScroll:true});}
-function act(action,name){if(api.solved)return;const old=session(),next=E.reduce(current,old,action);notice=JSON.stringify(next.state)===JSON.stringify(old.state)?'That move cannot change the board. Try another move or use Undo.':'';api.local().board=next;api.render();api.feedback(notice);if(name)focusAction(name);}
+function beginClockMotion(before,after){if(p.mechanic!=='clock'||!p.data.minutes||before.state.offset===after.state.offset)return;if(!clockAnimationEnabled()){view.clockMotion=null;return;}const now=root.performance.now(),from=view.clockMotion?clockMotionOffset(view.clockMotion,now):signedClockOffset(before.state.offset);view.clockMotion={from,to:signedClockOffset(after.state.offset),start:now};}
+function act(action,name){if(api.solved)return;const old=session(),next=E.reduce(current,old,action),unchanged=JSON.stringify(next.state)===JSON.stringify(old.state),clockTest=p.mechanic==='clock'&&['clock-move','clock-reset'].includes(action.kind);if(clockTest&&unchanged)return;beginClockMotion(old,next);notice=unchanged?'That move cannot change the board. Try another move or use Undo.':'';api.local().board=next;api.render();if(!clockTest)api.feedback(notice);if(name)focusAction(name);}
 function control(text,action,name,cls='secondary'){const b=btn(text,()=>act(action,name),cls);if(name)b.setAttribute('data-action',name);return b;}
 function svg(w,h,title){const n=document.createElementNS('http://www.w3.org/2000/svg','svg');n.setAttribute('viewBox',`0 0 ${w} ${h}`);n.setAttribute('role','img');n.setAttribute('aria-label',title);n.classList.add('bonus-art');return n;}
 function shape(parent,tag,attrs,text){const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v]of Object.entries(attrs))n.setAttribute(k,String(v));if(text!==undefined)n.textContent=text;parent.append(n);return n;}
@@ -131,22 +135,25 @@ function renderWidget(p,s,box){checkButton.disabled=false;const d=p.data,m=p.mec
  if(m==='sequential_transform'){box.append(el('h3','Before the spells'));rowTokens(box,d.initial,'Starting rune row');box.append(el('h3','The three spells'));list(box,['1. All red runes become blue, and all blue runes become red.','2. Green becomes yellow.','3. Swap the first and last runes.']);box.append(el('h3','Your prediction'));const editor=placement(p,box,'Choose a rune below, then tap a square to place it.');board(editor,s.row.length,s.row.length,i=>cell(label(s.row[i]),{kind:'paint',index:i,value:tool},i,`Rune ${i+1}: ${s.row[i]}`,false));return;}
  if(m==='coordinate_decode'){if(d.steps){const dirText={up:'↑ Up',down:'↓ Down',left:'← Left',right:'→ Right'};rowTokens(box,['Start: '+d.columns[d.start[0]]+d.rows[d.start[1]],...d.steps.map(step=>dirText[step])],'Start square and moves');}else rowTokens(box,d.coordinates,'Coordinates');const chart=el('div',undefined,'coordinate-chart');chart.style.setProperty('--cols',d.columns.length);chart.setAttribute('role','group');chart.setAttribute('aria-label','Letter chart');chart.append(el('span'));for(const col of d.columns)chart.append(el('span',col,'coordinate-axis'));d.grid.forEach((row,y)=>{chart.append(el('span',String(d.rows[y]),'coordinate-axis'));Array.from(row).forEach((letter,x)=>{const i=y*d.columns.length+x,coordinate=d.columns[x]+d.rows[y];chart.append(cell(letter,{kind:'coordinate',index:i},i,coordinate+', letter '+letter,s.taps.includes(i)));});});box.append(chart);summary(box,'Collected: '+(s.taps.map(i=>d.grid[Math.floor(i/d.columns.length)][i%d.columns.length]).join('')||'none'));return;}
  if(m==='clock'){
-  const [h,m]=d.start.split(':').map(Number),shown=((h*60+m+(d.minutes?s.offset:0))%720+720)%720,minute=shown%60,hour=shown/60,art=svg(300,260,d.mirrored?'Mirror reflection of an analog clock':'Analog clock');
+  const [h,m]=d.start.split(':').map(Number),target=signedClockOffset(s.offset),art=svg(300,260,d.mirrored?'Mirror reflection of an analog clock':'Analog clock');
+  if(view.clockMotion&&(!clockAnimationEnabled()||view.clockMotion.to!==target))view.clockMotion=null;
+  const motion=view.clockMotion;
   const cx=150,cy=128,r=110;art.setAttribute('data-clock','');
   const face=shape(art,'g',d.mirrored?{transform:`translate(${cx*2} 0) scale(-1 1)`}:{});
   shape(face,'circle',{cx,cy,r,fill:'#f1f8f3',stroke:'#2c6665','stroke-width':5,'data-clock-face':''});
   for(let n=0;n<60;n++){const a=n*Math.PI/30,outer=103,inner=n%5===0?97:101;shape(face,'path',{d:`M ${cx+outer*Math.sin(a)} ${cy-outer*Math.cos(a)} L ${cx+inner*Math.sin(a)} ${cy-inner*Math.cos(a)}`,stroke:'#2c6665','stroke-width':n%5===0?2:1,fill:'none'});}
   for(let n=1;n<=12;n++){const angle=n*Math.PI/6;shape(face,'text',{x:cx+82*Math.sin(angle),y:cy+6-82*Math.cos(angle),'text-anchor':'middle','font-size':17,fill:'#183d48'},n);}
   // Shared absolute paths and hub; see board-registry.js for the full contract.
-  for(const [name,angle,length,width] of [['hour',hour*Math.PI/6,53,7],['minute',minute*Math.PI/30,76,4]]){
-   shape(face,'path',{d:`M ${cx} ${cy} L ${cx+length*Math.sin(angle)} ${cy-length*Math.cos(angle)}`,fill:'none',stroke:'#244b55','stroke-width':width,'stroke-linecap':'round','data-clock-hand':name});
-  }
+  const hands=[['hour',53,7,360],['minute',76,4,30]].map(([name,length,width,denominator])=>({length,denominator,path:shape(face,'path',{fill:'none',stroke:'#244b55','stroke-width':width,'stroke-linecap':'round','data-clock-hand':name})}));
+  function drawHands(offset){const minutes=h*60+m+offset;for(const {length,denominator,path}of hands){const angle=minutes*Math.PI/denominator;path.setAttribute('d',`M ${cx} ${cy} L ${cx+length*Math.sin(angle)} ${cy-length*Math.cos(angle)}`);}}
+  drawHands(motion?clockMotionOffset(motion,root.performance.now()):target);
   shape(face,'circle',{cx,cy,r:5,fill:'#244b55','data-clock-hub':''});
+  if(motion){const frame=now=>{if(!art.isConnected||view.clockMotion!==motion)return;drawHands(clockMotionOffset(motion,now));if(now-motion.start<CLOCK_ANIMATION_MS)root.requestAnimationFrame(frame);else{view.clockMotion=null;drawHands(target);}};root.requestAnimationFrame(frame);}
   const form=el('form',undefined,'answer-form'),label=el('label','Enter the time (H:MM)'),input=root.PuzzleControls.input({id:'clockAnswer',mode:'text',value:s.answer,maxLength:5});label.htmlFor=input.id;input.placeholder='H:MM';
   input.addEventListener('input',()=>{api.local().board=E.reduce(p,session(),{kind:'clock-answer',value:input.value});undoButton.disabled=!session().undo.length;document.getElementById('feedback').textContent='';});
   form.append(label,input);form.addEventListener('submit',e=>{e.preventDefault();checkButton.click();});box.append(art);
   // Only elapsed-time questions offer optional clock manipulation; validation always uses d.start.
-  if(d.minutes){const controls=el('div',undefined,'bonus-actions');controls.style.display='grid';controls.style.gridTemplateColumns='repeat(2,minmax(0,1fr))';controls.setAttribute('role','group');controls.setAttribute('aria-label','Move the clock');const back=control('−30 min',{kind:'clock-move',value:-30},'clock-backward'),forward=control('+30 min',{kind:'clock-move',value:30},'clock-forward');back.setAttribute('aria-label','Move backward 30 minutes');forward.setAttribute('aria-label','Move forward 30 minutes');controls.append(back,forward);box.append(controls);}
+  if(d.minutes){const experiment=el('section',undefined,'clock-experiment'),heading=el('h3','Test the clock (±1 hr)'),controls=el('div',undefined,'clock-test-controls');controls.setAttribute('role','group');controls.setAttribute('aria-label','Test the clock');const back=control('−30 min',{kind:'clock-move',value:-30},'clock-backward'),forward=control('+30 min',{kind:'clock-move',value:30},'clock-forward'),resetClock=control('Reset',{kind:'clock-reset'},'clock-reset');back.setAttribute('aria-label','Move backward 30 minutes');forward.setAttribute('aria-label','Move forward 30 minutes');resetClock.setAttribute('aria-label','Reset clock');back.disabled=!E.clockMoveAllowed(s.offset,-30);forward.disabled=!E.clockMoveAllowed(s.offset,30);controls.append(back,forward,resetClock);experiment.append(heading,controls);box.append(experiment);}
   box.append(form);return;
  }
  // Canonical fold/unfold UI: Snowflakes for Breakfast. Folded 2×2 and unfolded sheet share cell scale; show only actual creases.
@@ -250,8 +257,10 @@ function pickOrder(box,names,order,{compact=false,icon=()=>''}={}){const control
 
 const group=el('div',undefined,'puzzle-action-area'),history=el('div',undefined,'puzzle-button-group');
 function action(b,text,kind,fn){b.type='button';b.textContent=text;b.className=kind==='check'?'primary ui-check':'secondary';b.dataset.uiAction=kind;b.addEventListener('click',fn);}
-action(undoButton,'Undo','undo',()=>{const before=session(),next=E.reduce(p,before,{kind:'undo'});if(p.mechanic==='voxel_reconstruction'&&next.state.total!==before.state.total)next.totalEntry=String(next.state.total);api.local().board=next;api.render();api.feedback('Undid the last board change.');});
-const reset=el('button');action(reset,'Reset puzzle','reset',()=>{const before=session(),next=E.reduce(p,before,{kind:'reset'});view.seatTool='';if(p.mechanic==='partition'){view.tool='';view.partitionTurns={};}api.local().board=next;api.render();if(JSON.stringify(before.state)!==JSON.stringify(next.state))api.feedback('');});
+action(undoButton,'Undo','undo',()=>{const before=session(),next=E.reduce(p,before,{kind:'undo'});if(p.mechanic==='voxel_reconstruction'&&next.state.total!==before.state.total)next.totalEntry=String(next.state.total);beginClockMotion(before,next);api.local().board=next;api.render();api.feedback('Undid the last board change.');});
+const reset=el('button'),clockExperiment=p.mechanic==='clock'&&p.data.minutes;
+if(clockExperiment)action(reset,'Clear','clear',()=>{const before=session();if(!before.state.answer)return;api.local().board=E.reduce(p,before,{kind:'clock-answer',value:''});api.render();api.feedback('');});
+else action(reset,'Reset puzzle','reset',()=>{const before=session(),next=E.reduce(p,before,{kind:'reset'});view.seatTool='';if(p.mechanic==='partition'){view.tool='';view.partitionTurns={};}api.local().board=next;api.render();if(JSON.stringify(before.state)!==JSON.stringify(next.state))api.feedback('');});
 action(checkButton,'Check answer','check',()=>api.check(session(),root.PuzzleFeedback.board(p,session())));
 renderWidget(p,session().state,box);undoButton.disabled=api.solved||!session().undo.length;reset.disabled=api.solved;checkButton.disabled=api.solved||checkButton.disabled;
 history.append(undoButton,reset);group.append(history,checkButton);box.append(group);

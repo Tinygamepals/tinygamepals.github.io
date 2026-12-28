@@ -1,5 +1,5 @@
 (function(root){'use strict';
-// The single catalog order serves both Node and the browser.
+// The catalog order lives here; each module owns its complete adventure.
 const modules=[
   "./adventures/1-survival-island.js",
   "./adventures/19-the-crooked-fountain.js",
@@ -36,17 +36,12 @@ const modules=[
   "./adventures/49-the-castle-made-of-ice-cream.js",
   "./adventures/50-the-funniest-day.js"
 ];
-const campaigns=()=>modules.map(path=>{
+const campaigns=modules.map(path=>{
  if(typeof module!=='undefined')return require(path);
  const id=Number(path.match(/\/(\d+)-/)[1]),adventure=root.AdventureModules?.[id];
  if(!adventure)throw Error('Adventure module not loaded: '+path);
  return adventure;
 });
-if(typeof module!=='undefined')module.exports=campaigns();
-else {
- root.AdventureModulePaths=Object.freeze(modules);
- // Catalog evaluation occurs after the ordered loader has loaded every adventure.
- let loaded;
- Object.defineProperty(root,'AdventureDefinitions',{get:()=>loaded??(loaded=campaigns())});
-}
+if(typeof module!=='undefined')module.exports=campaigns;
+else root.AdventureDefinitions=campaigns;
 })(typeof window!=='undefined'?window:globalThis);

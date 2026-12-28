@@ -169,39 +169,35 @@
   const fakeStorage = {
     get length(){ return mem.size; },
     key(i){ return [...mem.keys()][i] ?? null; },
-    getItem(k){
-      // Seed on the first progress read, after the asynchronous catalog is loaded.
-      if(k==='legendary-adventurers-progress-v2:profile:1'&&!mem.has(k)){
-        const target = window.__UI_PREVIEW_TARGET__;
-        const catalog = window.AdventureCatalog && window.AdventureCatalog.visibleCampaigns;
-        const adv = catalog && catalog.find(c => c.id === target.adventureId);
-        if (adv) {
-          const progress = {
-            version: 2,
-            difficulty: 'explorer',
-            activeAdventure: adv.id,
-            adventures: {
-              [adv.id]: {
-                version: adv.version || 1,
-                seed: 'ui-preview-seed-1',
-                currentScene: target.sceneId,
-                completedScenes: [],
-                puzzles: {}
-              }
-            }
-          };
-          mem.set('legendary-adventurers-progress-v2:profile:1', JSON.stringify(progress));
-        }
-      }
-      return mem.has(String(k)) ? mem.get(String(k)) : null;
-    },
+    getItem(k){ return mem.has(String(k)) ? mem.get(String(k)) : null; },
     setItem(k, v){ mem.set(String(k), String(v)); },
     removeItem(k){ mem.delete(String(k)); },
     clear(){ mem.clear(); }
   };
   Object.defineProperty(window, 'localStorage', { value: fakeStorage, configurable: true });
   window.__UI_PREVIEW_TARGET__ = ${JSON.stringify(example)};
-
+  window.addEventListener('DOMContentLoaded', () => {
+    const target = window.__UI_PREVIEW_TARGET__;
+    const catalog = window.AdventureCatalog && window.AdventureCatalog.visibleCampaigns;
+    const adv = catalog && catalog.find(c => c.id === target.adventureId);
+    if (adv) {
+      const progress = {
+        version: 2,
+        difficulty: 'explorer',
+        activeAdventure: adv.id,
+        adventures: {
+          [adv.id]: {
+            version: adv.version || 1,
+            seed: 'ui-preview-seed-1',
+            currentScene: target.sceneId,
+            completedScenes: [],
+            puzzles: {}
+          }
+        }
+      };
+      fakeStorage.setItem('legendary-adventurers-progress-v2:profile:1', JSON.stringify(progress));
+    }
+  }, true);
   window.addEventListener('load', () => {
     const target = window.__UI_PREVIEW_TARGET__;
     setTimeout(() => {

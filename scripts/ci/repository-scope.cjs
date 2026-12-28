@@ -1,6 +1,7 @@
 // One scope decision per PR. Unknown/shared changes and incomplete diffs fail open to all suites.
 const suites=['adventurers','detective','mafia','hanzi','shelf','guidance','doodle','pagesBuild'];
-function classify(paths){
+function classify(paths,modifiedPaths=[]){
+ const modified=new Set(modifiedPaths);
  const result=Object.fromEntries(suites.map(s=>[s,false]));
  const all=()=>suites.forEach(s=>result[s]=true);
  for(const p of paths){
@@ -16,9 +17,10 @@ function classify(paths){
    const [_,slug,file]=game;
    result.pagesBuild=true;
    if(/^(game\.json|cover\.[^/]+)$/.test(file)){result.shelf=true;continue;}
-   if(file==='index.html')result.shelf=true;
+   // Shelf only uses the existence of each game entry, not its contents.
+   if(file==='index.html'&&!modified.has(p))result.shelf=true;
    const key={'legendary-adventurers':'adventurers','number-detective':'detective','mafia':'mafia','hanzi-practice':'hanzi','doodle-chicken':'doodle'}[slug];
-   if(key)result[key]=true;else result.shelf=true;
+   if(key)result[key]=true;else if(file!=='index.html')result.shelf=true;
    continue;
   }
   if(/^tests\/legendary-adventurers\/|^scripts\/(?:provision_family_sync\.cjs|initialize_family_sync\.cjs|run_adventurers_browser\.py|build_adventurers\.mjs|audit_adventurer_diversity\.cjs)$/.test(p)){result.adventurers=true;continue;}

@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const {classify,suites}=require('../../scripts/ci/repository-scope.cjs');
-const active=paths=>{const scope=classify(paths);return Object.keys(scope).filter(k=>scope[k]);};
+const active=(paths,modifiedPaths)=>{const scope=classify(paths,modifiedPaths);return Object.keys(scope).filter(k=>scope[k]);};
 test('individual games do not trigger unrelated suites',()=>{
  assert.deepEqual(active(['games/legendary-adventurers/engine.js']),['adventurers','pagesBuild']);
  assert.deepEqual(active(['games/mafia/game.js']),['mafia','pagesBuild']);
@@ -11,7 +11,11 @@ test('individual games do not trigger unrelated suites',()=>{
 test('shelf and shared dependencies trigger their consumers',()=>{
  assert.deepEqual(active(['home.js']),['detective','shelf','pagesBuild']);
  assert.deepEqual(active(['games/mafia/game.json']),['shelf','pagesBuild']);
- assert.deepEqual(active(['games/mafia/index.html']),['mafia','shelf','pagesBuild']);
+ const entry='games/legendary-adventurers/index.html';
+ assert.deepEqual(active([entry,'games/legendary-adventurers/adventures/51-new-adventure.js'],[entry]),['adventurers','pagesBuild']);
+ assert.deepEqual(active([entry]),['adventurers','shelf','pagesBuild']); // Added, removed, renamed or unknown status.
+ assert.deepEqual(active([entry,'games/legendary-adventurers/game.json'],[entry]),['adventurers','shelf','pagesBuild']);
+ assert.deepEqual(active(['games/dot-battle/index.html'],['games/dot-battle/index.html']),['pagesBuild']);
  assert.deepEqual(active(['tests/mafia/requirements.txt']),['detective','mafia','hanzi']);
  assert.deepEqual(active(['games/mafia/game.js','games/legendary-adventurers/engine.js']),['adventurers','mafia','pagesBuild']);
 });

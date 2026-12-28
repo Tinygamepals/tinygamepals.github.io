@@ -89,7 +89,8 @@ function render(p,box){
    };
    api.schedule(()=>{if(!board.isConnected)return;cards[p.shellGame.startIndex].querySelector('.shell-hat').hidden=true;step(0);},1050);
   };
-  box.append(board,order,help,node('p','Where is the talking Santa hat now?','shell-game-question'),choices);layout();
+  // Use the shared evidence question separator and regular question typography.
+  box.append(board,order,help,node('p','Where is the talking Santa hat now?','shell-game-question evidence-question'),choices);layout();
  }
  // Cross-net faces are hinged to the center (tail to bottom); a correct choice folds before earning success.
  function renderCubeNet(p,box){

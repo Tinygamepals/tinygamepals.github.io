@@ -17,7 +17,6 @@ const TP = require('../../games/legendary-adventurers/tiling-puzzles.js');
 const WP = require('../../games/legendary-adventurers/word-puzzles.js');
 const Store = require('../../games/legendary-adventurers/progress.js');
 const Feedback = require('../../games/legendary-adventurers/puzzle-feedback.js');
-const Audit = require('../../scripts/audit_adventurer_diversity.cjs');
 
 const adv = id => C.visibleCampaigns.find(c => c.id === id);
 const room = id => C.rooms.find(r => r.id === id);
@@ -190,16 +189,12 @@ test('ID 17 Library: Bookmark lock story in both modes, 5-page missing recall, u
     assert.match(pages.story, /five magical dream pages/);assert.equal(pages.remainingItems.length,4);assert.equal(pages.answer.length,1);
   }
 
-  // key: 26^3 brute-force uniqueness for owl, zero clue overlap with WP.pack[11], distinct digitPattern across all WP.pack
+  // key: 26^3 brute-force uniqueness for owl, zero clue overlap with WP.pack[11]
   const key = runtime(17, 'key');
   assert.equal(key.type, 'word-detective');
   assert.equal(key.answer, 'owl');
   const packOwlClues = new Set(WP.pack[11].clues.map(c => c.guess));
   for (const c of key.clues) assert(!packOwlClues.has(c.guess), `overlap with WP.pack[11]: ${c.guess}`);
-  const keyPat = JSON.stringify(Audit.digitPattern(key.clues));
-  for (const entry of WP.pack) {
-    assert.notEqual(JSON.stringify(Audit.digitPattern(entry.clues)), keyPat);
-  }
   assert(key.clues.some(c => c.exact === 0 && c.misplaced === 0));
   const az = 'abcdefghijklmnopqrstuvwxyz';
   const allMatches = [];

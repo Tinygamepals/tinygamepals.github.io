@@ -83,9 +83,11 @@ function cubeNetAnswer(p){
  if(!Array.isArray(faces)||faces.length!==6||new Set(faces.map(f=>f.label)).size!==6||faces.some(f=>!f.label||!f.icon||!/^#[0-9a-f]{6}$/i.test(f.color)))throw Error('Invalid cube net');
  const target=faces.findIndex(f=>f.label===p.cubeNet.oppositeOf);if(target<0)throw Error('Unknown cube face');return faces[pairs[target]].label;
 }
-// A shell game tracks its hidden object through position swaps, not through visible markings. Show the initial hat position and ordered swaps with fixed A/B/C labels; optional animation reuses the clue board, separate from always-available answers.
+// A shell game tracks its hidden object through position swaps, not through visible markings. Show the initial hat position and ordered swaps with fixed A/B/C labels; optional animation reuses the clue board, then restores the starting clue after a brief pause. Answers stay separate and always available.
 function shellGameAnswer(p){let slot=p.shellGame.startIndex;for(const [a,b] of p.shellGame.swaps)if(slot===a)slot=b;else if(slot===b)slot=a;return p.options[slot];}
 function validateShellGame(p){if(!p.shellGame)return true;const {startIndex,swaps}=p.shellGame;if(p.type!=='choice'||p.options?.length!==3||new Set(p.options).size!==3||!Number.isInteger(startIndex)||startIndex<0||startIndex>2||!Array.isArray(swaps)||swaps.length!==3||swaps.some(pair=>!Array.isArray(pair)||pair.length!==2||pair[0]===pair[1]||pair.some(x=>!Number.isInteger(x)||x<0||x>2))||p.answers?.length!==1||p.answers[0]!==shellGameAnswer(p))throw Error('Invalid shell game definition');return true;}
+// Swipe mirrors expose only the active finger path; separate unmarked gifts are the answer choices.
+function validateSwipeGiftMirrors(p){if(!p.swipeGiftMirrors)return true;const gifts=p.giftChoices;if(p.type!=='choice'||!Array.isArray(gifts)||gifts.length!==3||!gifts.every(c=>c.mirror===true&&/^#[0-9a-f]{6}$/i.test(c.color)&&typeof c.value==='string')||new Set(gifts.map(c=>c.value)).size!==3||p.options?.length!==3||!gifts.every(c=>p.options.includes(c.value))||gifts.filter(c=>c.feet).length!==1||p.answers?.length!==1||p.answers[0]!==gifts.find(c=>c.feet).value)throw Error('Invalid swipe gift mirrors');return true;}
 function validateCubeNet(p){if(!p.cubeNet)return true;const answer=cubeNetAnswer(p);if(p.type!=='choice'||p.answers?.length!==1||p.answers[0]!==answer||p.options?.length!==3||new Set(p.options).size!==3||!p.options.includes(answer)||p.options.some(o=>o===p.cubeNet.oppositeOf||!p.cubeNet.faces.some(f=>f.label===o)))throw Error('Invalid cube net choices');return true;}
 function validateMagicPathDifficulty(p,rating){
  if(p.collectionTheme!=='pearls')return true;
@@ -176,6 +178,6 @@ function budgetRoute(p){
  };
  visit(0,[0]);return found;
 }
-const api={generate,validate,validateNumberPathDifficulty,shellGameAnswer,validateShellGame,cubeNetAnswer,validateCubeNet,makeMagicPath,validateMagicPathDifficulty,magicPathStats,makeBooks,makeDates,dateKey,makeLiar,liarSolutions,predicateTrue,makePath,pathOptimum,scorePath,budgetRoute,exactBudgetRoutes,validateBudgetDifficulty};
+const api={generate,validate,validateNumberPathDifficulty,shellGameAnswer,validateShellGame,validateSwipeGiftMirrors,cubeNetAnswer,validateCubeNet,makeMagicPath,validateMagicPathDifficulty,magicPathStats,makeBooks,makeDates,dateKey,makeLiar,liarSolutions,predicateTrue,makePath,pathOptimum,scorePath,budgetRoute,exactBudgetRoutes,validateBudgetDifficulty};
 if(typeof module!=='undefined')module.exports=api;else root.VarietyPuzzles=api;
 })(typeof window!=='undefined'?window:globalThis);

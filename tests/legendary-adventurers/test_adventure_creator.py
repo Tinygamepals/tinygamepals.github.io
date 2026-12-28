@@ -204,6 +204,40 @@ class AdventureCreatorUI(unittest.TestCase):
   expect(p.locator('#completionScreen')).to_be_visible()
   expect(p.locator('#completionAttribution')).to_have_text('Inspired by an original adventure idea by Shirley 🦒🦒🦒🦒🦒🦒🦒🦒.')
 
+ def test_unusual_day_approved_challenges(self):
+  p=self.page
+  self.register('Demo family')
+  p.evaluate("location.hash='#adventure-52'")
+  expect(p.locator('#sceneTitle')).to_have_text('The Mischievous Santa Hat')
+  def advance():
+   expect(p.locator('#next')).to_be_visible()
+   p.locator('#next').tap()
+  expect(p.locator('.shell-game-board button')).to_have_count(3)
+  expect(p.locator('.shell-game-status')).to_have_text('Where is the talking Santa hat now?',timeout=10000)
+  p.get_by_role('button',name='Watch again').tap()
+  expect(p.locator('.shell-game-status')).to_have_text('Where is the talking Santa hat now?',timeout=10000)
+  p.locator('[data-shell-slot="2"]').tap()
+  advance()
+  expect(p.locator('#sceneTitle')).to_have_text('The Mysterious Present')
+  p.locator('[data-gift-choice="Star"]').tap()
+  advance()
+  expect(p.locator('#sceneTitle')).to_have_text('The Unfinished Christmas Tree')
+  expect(p.locator('[data-corner]')).to_have_count(15)
+  for n in [18,19,25,27,32]:p.locator('[data-corner="'+str(n)+'"]').tap()
+  p.get_by_role('button',name='Check answer',exact=True).tap()
+  advance()
+  expect(p.locator('#sceneTitle')).to_have_text("The Ghost's Magical Hats")
+  for i,color in enumerate(['red','blue','green']):
+   p.locator('[data-assignment-piece="'+color+'"]').tap()
+   p.locator('[data-space="'+str(i)+'"]').tap()
+  p.get_by_role('button',name='Check answer',exact=True).tap()
+  advance()
+  expect(p.locator('#sceneTitle')).to_have_text('A Present That Moves!')
+  p.locator('[data-gift-choice="yellow"]').tap()
+  advance()
+  expect(p.locator('#completionScreen')).to_be_visible()
+  expect(p.locator('#completionAttribution')).to_have_text('Inspired by an original adventure idea by Bella 🤗🤗🤗.')
+
  def test_locked_room_approved_puzzle_layouts(self):
   p=self.page
   self.register('Demo family')

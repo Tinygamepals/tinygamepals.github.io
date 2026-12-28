@@ -2041,3 +2041,18 @@
 
 .adventure-screen .adventure-challenge .choices.trail-choices{display:grid;grid-template-columns:1fr;gap:8px}
 .illustrated-choices.illustrated-choices--two{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* Gift choices and the shell game use the ordinary green choice feedback. */
+.gift-choices{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.adventure-screen .adventure-challenge .gift-choices button{min-width:0;padding:6px}
+.gift-art{display:block;width:100%;max-width:100px;height:auto;margin:auto}
+.gift-tag-mirror{max-width:280px;margin:8px auto;text-align:center;padding:14px;border:2px solid #a0b8c8;border-radius:12px;background:#e6eff5;color:#244358;font-size:calc(1.5 * var(--game-rem,1rem));font-weight:800;letter-spacing:.12em}
+.shell-game-board{position:relative;max-width:360px;margin:auto;width:100%;height:146px;overflow:visible}
+.adventure-screen .adventure-challenge .shell-game-board .shell-present{position:absolute;bottom:25px;left:0;width:33.333%;min-width:0;padding:5px;box-sizing:border-box}
+.shell-hat{position:absolute;left:50%;top:-28px;transform:translateX(-50%);font-size:28px}
+.shell-hat[hidden]{display:none}
+.shell-moving{outline:3px solid var(--green)}
+.shell-game-status{text-align:center}
+.mirror-corners-board{display:block;width:100%;max-width:310px;margin:auto;touch-action:manipulation}
+.mirror-corners-board [role=button]{cursor:pointer}
+.small-assignment .assignment-placement--row .assignment-space-icon{font-size:calc(1.6 * var(--game-rem,1rem))}

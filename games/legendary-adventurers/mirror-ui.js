@@ -1,6 +1,6 @@
 (function(root){'use strict';
 const M=root.MirrorActivities;
-const {node}=root.PuzzleDOM;
+const {node,svgEl}=root.PuzzleDOM;
 const button=(text,fn,cls='secondary',key)=>root.PuzzleControls.button(text,fn,cls,key);
 const name=(p,i,width)=>'Row '+(Math.floor(i/width)+1)+', column '+(i%width+1);
 function group(label,cls){const n=node('div',undefined,cls);n.setAttribute('role','group');n.setAttribute('aria-label',label);return n;}
@@ -38,6 +38,22 @@ function render(p,box,api){
   const row=root.PuzzleControls.choices(p.slots,{label:slot=>String.fromCharCode(65+p.slots.indexOf(slot)),selected:slot=>s.selected===slot,disabled:()=>api.solved,select:slot=>{if(api.solved||s.selected===slot)return;s.selected=slot;s.checked=false;changed();api.render();}});box.append(row);
   if(s.checked&&s.selected!==null){const objects=p.items.slice(0,s.selected),l=node('div',[p.personIcon,...objects].join(' '),'mirror-example-icons'),r=node('div',[...objects].reverse().concat(p.personIcon).join(' '),'mirror-example-icons');box.append(pair(l,r));}
   const check=button('Check answer',()=>{if(api.solved||s.selected===null)return;s.checked=true;api.render();api.check(answer());},'primary','mirror-check');check.disabled=api.solved||s.selected===null;box.append(check);
+ }else if(p.type==='mirror-corners'){
+  const w=p.halfWidth,h=p.height,cols=2*w+1,gap=44,pad=23,W=cols*gap+2,H=(h-1)*gap+48,point=([x,y])=>[pad+x*gap,24+y*gap],points=o=>o.map(pt=>point(pt).join(',')).join(' ');
+  const diagram=svgEl('svg',{viewBox:'0 0 '+W+' '+H,class:'mirror-corners-board',role:'group','aria-label':'Complete the reflected outline'});
+  svgEl('rect',{x:4,y:4,width:W-8,height:H-8,rx:12,fill:'#f5f8fa',stroke:'#c6d4db'},diagram);
+  for(let x=0;x<cols;x++)svgEl('line',{x1:pad+x*gap,y1:24,x2:pad+x*gap,y2:24+(h-1)*gap,stroke:'#dce4e8'},diagram);
+  for(let y=0;y<h;y++)svgEl('line',{x1:pad,y1:24+y*gap,x2:pad+(cols-1)*gap,y2:24+y*gap,stroke:'#dce4e8'},diagram);
+  const outline=api.solved?[...p.outline,...p.outline.slice(1,-1).reverse().map(([x,y])=>[2*w-x,y])]:p.outline;
+  svgEl('polygon',{points:points(outline),fill:'#b6dfbf',stroke:'#32834f','stroke-width':2.5,'stroke-linejoin':'round'},diagram);
+  svgEl('line',{x1:pad+w*gap,y1:12,x2:pad+w*gap,y2:H-12,stroke:'#7e9db9','stroke-width':2,'stroke-dasharray':'5 4'},diagram);
+  for(const pt of p.outline){const [cx,cy]=point(pt);svgEl('circle',{cx,cy,r:5,fill:'#32834f',stroke:'#fff','stroke-width':1},diagram);}
+  for(let y=0;y<h;y++)for(let x=w+1;x<cols;x++){const id=y*cols+x,on=s.selected.includes(id),[cx,cy]=point([x,y]),g=svgEl('g',{role:'button',tabindex:api.solved?-1:0,'aria-pressed':String(on),'aria-label':'Column '+(x-w)+', row '+(y+1),'data-corner':String(id),'data-puzzle-focus':'mirror-corner-'+id},diagram);svgEl('circle',{cx,cy,r:20,fill:'transparent'},g);svgEl('circle',{cx,cy,r:on?7:4.5,fill:on?'#32834f':'#9aaab7',stroke:on?'#fff':'none'},g);
+   const toggle=()=>{if(api.solved)return;s.history.push([...s.selected]);s.selected=on?s.selected.filter(n=>n!==id):[...s.selected,id];changed();api.render();};g.addEventListener('click',toggle);g.addEventListener('keydown',e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();toggle();}});}
+  box.append(diagram);
+  const undo=button('Undo',()=>{if(!api.solved&&s.history.length){s.selected=s.history.pop();changed();api.render();}},'secondary','mirror-undo');undo.disabled=api.solved||!s.history.length;
+  const reset=button('Reset puzzle',()=>{if(!api.solved){local.mirror=M.initial(p);changed();api.render();}},'secondary','mirror-reset');reset.disabled=api.solved;
+  box.append(undo,reset);checkButton(box,api,answer,s.selected.length!==M.cornerAnswer(p).length);
  }else if(p.type==='mirror-paint'){
   function tile(v,i,interactive){const color=p.palette[v],n=interactive?button('',()=>{if(api.solved||s.left[i]===s.tool)return;s.left[i]=s.tool;changed();api.render();},'secondary mirror-cell mirror-paint-cell','mirror-paint-'+i):node('span',undefined,'mirror-cell mirror-paint-cell');n.style.setProperty('--paint-color',color.color);n.setAttribute('aria-label',name(p,i,interactive?p.width/2:p.width)+': '+color.label);if(interactive)n.disabled=api.solved;return n;}
   const target=grid(p.width);target.classList.add('mirror-target');target.setAttribute('aria-label','Rainbow to copy');target.setAttribute('role','group');p.target.forEach((v,i)=>target.append(tile(v,i,false)));box.append(target);

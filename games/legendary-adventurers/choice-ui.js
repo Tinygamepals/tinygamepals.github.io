@@ -6,6 +6,8 @@ const {local,setLocal,check,seededShuffle}=api;
 const renderPlay=api.render;
 const starGridSvg=root.PuzzleFactsUI.starGridSvg;
 function render(p,box){
+ if(p.shellGame)return renderShellGame(p,box);
+ if(p.giftChoices)return renderGiftChoices(p,box);
  if(p.cubeNet)return renderCubeNet(p,box);
  if(p.mirrorScene)return renderMirrorScene(p,box);
  if(p.sharingTowers)return renderSharingTowers(p,box);
@@ -20,6 +22,40 @@ function render(p,box){
  // Retain the chosen answer on retry and completion for opted-in illustrated choice layouts.
  function choiceSelected(p,value){return api.isSolved()?p.answers.includes(value):local().visualChoice===value;}
  function selectChoice(p,value){if(api.isSolved())return;if(p.selectionFeedback)setLocal('visualChoice',value);check(value);if(p.selectionFeedback&&!api.isSolved())renderPlay();}
+ // Gift art is shared by the hidden-hat game and illustrated gift choices.
+ function giftArt(card={}){
+  const s=svgEl('svg',{viewBox:card.mirror?'0 0 100 150':'0 0 100 90','aria-hidden':'true',class:'gift-art'}),color=card.color||'#d95b5b';
+  const draw=(y,small=false)=>{const g=svgEl('g',{transform:small?'translate(18 '+y+') scale(.64)':'translate(0 '+y+')'},s);svgEl('rect',{x:13,y:30,width:74,height:55,rx:4,fill:color},g);svgEl('rect',{x:8,y:24,width:84,height:14,rx:3,fill:color,stroke:'#ffffff','stroke-opacity':.18,'stroke-width':2},g);svgEl('rect',{x:44,y:24,width:12,height:61,fill:'#f4d16a'},g);svgEl('path',{d:'M50 24 Q17 -5 28 17 Q34 25 50 24 Q83 -5 72 17 Q66 25 50 24',fill:'none',stroke:'#f4d16a','stroke-width':6},g);return g;};
+  if(card.mirror){svgEl('rect',{x:10,y:4,width:80,height:76,rx:7,fill:'#dcebf4',stroke:'#8eafc3','stroke-width':2},s);draw(8,true);if(card.feet)for(const cx of [39,61])svgEl('ellipse',{cx,cy:66,rx:7,ry:4,fill:'#795438'},s);draw(62);}
+  else{const g=draw(0);if(card.symbol){svgEl('rect',{x:59,y:43,width:23,height:25,rx:4,fill:'#fff9e7'},g);svgEl('text',{x:70,y:61,'font-size':16,'text-anchor':'middle'},g).textContent=card.symbol;}}
+  return s;
+ }
+ function renderGiftChoices(p,box){
+  if(p.giftTag){const ref=node('div',p.giftTag,'gift-tag-mirror puzzle-facts');ref.setAttribute('aria-label','Mirrored gift tag: '+p.giftTag);box.append(ref);}
+  const choices=root.PuzzleControls.choices(p.giftChoices,{label:c=>c.value,textual:false,selected:c=>choiceSelected(p,c.value),disabled:()=>api.isSolved(),select:c=>selectChoice(p,c.value),decorate:(b,c)=>{b.replaceChildren(giftArt(c));b.dataset.giftChoice=c.value;b.setAttribute('aria-label',c.mirror?c.value+' present'+(c.feet?', reflection shows shoes':''):c.value+' present');}});choices.classList.add('gift-choices');box.append(choices);
+ }
+ // Keep the whole swap sequence on one stable board; scene cancellation stops pending steps.
+ // At reduced motion, the swapping pair is highlighted before their positions change.
+ function renderShellGame(p,box){
+  const st=local(),solved=api.isSolved(),board=node('div',undefined,'shell-game-board'),status=node('p',undefined,'shell-game-status');status.setAttribute('role','status');
+  const slots=[0,1,2],names=['left','middle','right'],cards=[];let playing=false;
+  const swap=([a,b])=>{const i=slots.indexOf(a),j=slots.indexOf(b);slots[i]=b;slots[j]=a;};
+  const layout=()=>cards.forEach((card,i)=>{card.style.transform='translateX('+slots[i]*100+'%)';card.dataset.shellSlot=String(slots[i]);card.setAttribute('aria-label',names[slots[i]]+' present');card.setAttribute('aria-pressed',String(choiceSelected(p,p.options[slots[i]])));});
+  const ready=()=>{playing=false;status.hidden=false;status.textContent='Where is the talking Santa hat now?';cards.forEach(card=>{card.disabled=solved;card.querySelector('.shell-hat').hidden=true;});replay.disabled=solved;layout();st.shellDone=true;};
+  const replay=button('Watch again',()=>{if(!playing&&!solved)start();},'secondary','shell-replay');
+  for(let i=0;i<3;i++){const b=button('',()=>{if(!playing&&st.shellDone&&!solved)selectChoice(p,p.options[slots[i]]);},'choice shell-present','shell-'+i);const mark=node('span','🎅','shell-hat');mark.hidden=true;mark.setAttribute('aria-hidden','true');b.append(mark,giftArt());cards.push(b);board.append(b);}
+  const start=()=>{if(!board.isConnected||solved)return;playing=true;st.shellDone=false;st.visualChoice=undefined;slots.splice(0,3,0,1,2);layout();cards.forEach((card,i)=>{card.disabled=true;card.querySelector('.shell-hat').hidden=i!==p.shellGame.startIndex;});replay.disabled=true;status.hidden=true;status.textContent='';api.feedback('');const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+   const step=n=>{if(!board.isConnected)return;if(n===p.shellGame.swaps.length){ready();return;}const pair=p.shellGame.swaps[n],a=cards[slots.indexOf(pair[0])],b=cards[slots.indexOf(pair[1])];const fromA=pair[0]*100,fromB=pair[1]*100;
+    if(reduce){a.classList.add('shell-moving');b.classList.add('shell-moving');}
+    else{const move=(card,from,to,lift)=>card.animate([{transform:'translateX('+from+'%)'},{transform:'translate('+((from+to)/2)+'%,'+lift+'px)'},{transform:'translateX('+to+'%)'}],{duration:650,easing:'ease-in-out'});move(a,fromA,fromB,-22);move(b,fromB,fromA,22);}
+    api.schedule(()=>{if(!board.isConnected)return;swap(pair);layout();a.classList.remove('shell-moving');b.classList.remove('shell-moving');api.schedule(()=>step(n+1),160);},650);
+   };
+   api.schedule(()=>{if(!board.isConnected)return;cards[p.shellGame.startIndex].querySelector('.shell-hat').hidden=true;step(0);},1050);
+  };
+  box.append(status,board,replay);
+  if(st.shellDone||solved){for(const pair of p.shellGame.swaps)swap(pair);ready();}
+  else{cards.forEach(card=>card.disabled=true);replay.disabled=true;layout();api.schedule(start,30);}
+ }
  // Cross-net faces are hinged to the center (tail to bottom); a correct choice folds before earning success.
  function renderCubeNet(p,box){
   const solved=api.isSolved(),st=local(),net=node('div',undefined,'cube-net puzzle-facts'),stage=node('div',undefined,'cube-net-stage');

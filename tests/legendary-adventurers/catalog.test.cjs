@@ -2,3 +2,29 @@ const test=require('node:test'),assert=require('node:assert/strict'),C=require('
 const ordinary=new Set(['mirror-mismatch','mirror-path','mirror-count','mirror-paint','gear-train','subset-sum','grid-select','reflector-relay','periodic-sync','timetable','crossing','equal-distribution','transparent-overlay','fragment-assembly','fragment-rotate','water-sync','linked-switches','railway-switches','reasoning','inspection','small-assignment','grouped-choice','number','expression','memory','code','sequence','choice','logic','birthday','poses','reflection','physical','performance','equal-sector','grid','jug','rotation','maze','number-memory','escape-hidden-reveal','escape-wheel','escape-punch','escape-balance','escape-digital','escape-cipher','escape-shoes','tile-fit','layer-lift','tower-view','word-detective','date-sort','one-liar','score-path','letter-charades','balance-pose']);
 test('all active scenes resolve in both modes, preserve stable identities and have strategy hints',()=>{assert(C.validate());for(const c of C.campaigns)for(const s of c.scenes)for(const mode of ['explorer','challenge']){const p=G.puzzle(s,{seed:'catalog',sceneId:s.id,mode,adventure:c});assert(ordinary.has(p.type),c.id+':'+s.id+':'+p.type);if(p.type==='reasoning')assert(C.rooms.some(r=>r.id===p.roomID));else assert(Array.isArray(H.hints(p)));assert.deepEqual(p,G.puzzle(s,{seed:'catalog',sceneId:s.id,mode,adventure:c}));}});
 test('scene IDs and room references are validated without catalog-count assertions',()=>{const c=structuredClone(C.campaigns[0]);assert.throws(()=>C.validate([c,c]));c.scenes.push(structuredClone(c.scenes[0]));assert.throws(()=>C.validate([c]));const d=structuredClone(C.campaigns[0]);d.scenes[0].puzzle={type:'reasoning',roomID:'missing'};assert.throws(()=>C.validate([d]));});
+
+test('Sweet Kingdom preserves its seven approved solutions and new family contracts',()=>{
+ const a=C.campaigns.find(c=>c.id===51),E=require('../../games/legendary-adventurers/engine.js'),V=require('../../games/legendary-adventurers/variety-puzzles.js'),X=require('../../games/legendary-adventurers/escape-puzzles.js'),M=require('../../games/legendary-adventurers/mechanical-activities.js');
+ assert.equal(a.rating,'Explorer');assert.equal(a.scenes.length,7);assert.equal(a.attribution,'Inspired by an original adventure idea by Shirley 🦒🦒🦒🦒🦒🦒🦒🦒.');
+ for(const mode of ['explorer','challenge']){
+  const p=a.scenes.map(s=>G.puzzle(s,{seed:'sweet-kingdom',sceneId:s.id,mode,adventure:a}));
+  const answers=[p[0].options[1],'CLOUDS',[0,3,6,7,8],'Cherries','Chicken','C',[false,false,false]];
+  p.forEach((q,i)=>assert(E.validate(q,answers[i]),q.type));
+  assert.equal(X.cipherAnswer(p[1]),'CLOUDS');assert(E.validate(p[1],'clouds'));assert(!E.validate(p[1],'CLOUD'));
+  assert(V.validateNumberPathDifficulty(p[2],a.rating));assert.equal(V.pathOptimum(p[2]).score,18);assert.equal(V.magicPathStats(p[2]).optimalCount,1);assert(!E.validate(p[2],[0,1,2,5,8]));
+  assert.equal(V.cubeNetAnswer(p[3]),'Cherries');assert(!E.validate(p[3],'Grapes'));assert.throws(()=>V.validateCubeNet({...p[3],answers:['Grapes']}));
+  assert(M.validateLinkedSwitchDifficulty(p[6],a.rating));assert.deepEqual(M.toggle(p[6],M.toggle(p[6],p[6].initial,'A'),'B'),p[6].target);
+ }
+});
+
+// Preserve approved puzzle classifications independently of the duplicate audit.
+test('restored chapters retain their approved puzzle types and configurations',()=>{
+ const runtime=(id,sid,mode='explorer')=>{const c=C.campaigns.find(c=>c.id===id),s=c.scenes.find(s=>s.id===sid);return G.puzzle(s,{seed:'audit',sceneId:id+':'+sid,mode,adventure:c});};
+ const replacements=[[3,'escape-bridge','crossing'],[7,'pedestal','fragment-assembly'],[9,'friend','reflector-relay'],[9,'launch','periodic-sync'],[10,'path','crossing'],[11,'sign','equal-distribution'],[11,'cocoa','railway-switches'],[16,'welcome','timetable'],[18,'signal','periodic-sync'],[16,'luggage','railway-switches'],[33,'airship-docking-schedule','timetable']];
+ for(const [id,sid,type]of replacements)for(const mode of['explorer','challenge'])assert.equal(runtime(id,sid,mode).type,type);
+ assert.equal(runtime(39,'crystal-reactor-followup-2').type,'transparent-overlay');
+ assert.equal(runtime(38,'dragon-bedrooms').spaceLayout,'row');assert.equal(runtime(27,'carnival-parade').spaceLayout,'circle');
+ assert.equal(runtime(20,'ghost-mirror-followup-2').type,'sequence');assert.equal(runtime(17,'pages').recallMode,'missing-object');
+ for(const [id,sid]of[[22,'robot-rescue-followup-2'],[20,'ghost-swap-followup-1']]){const p=runtime(id,sid);assert.equal(p.recallMode,'forward');assert.equal(p.items.length,4);}
+ assert.deepEqual(runtime(6,'key').answers,['Owl']);assert.equal(runtime(8,'owls').type,'logic');
+});

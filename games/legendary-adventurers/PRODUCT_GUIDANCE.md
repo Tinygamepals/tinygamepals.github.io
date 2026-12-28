@@ -11,7 +11,7 @@ Follow [repository product guidance](../../docs/PRODUCT_GUIDANCE.md). Keep linea
 - Story first: develop the story before selecting puzzles.
 - Include a distinct challenge for each puzzle type selected by the child. Remaining challenges may use other types.
 - Each challenge must serve the story, have clear rules and a meaningful reasoning objective. No answer leakage, automatic deductions or partial correctness hints. Requested hints are progressive, non-spoiler strategies. Accept all equivalent valid solutions. Keep natural experimental feedback and raw code entry including leading zeros.
-- Use shared declarative mechanics. When puzzle types are overused across games or too many challenges feel similar, especially consecutive ones, introduce meaningful variations (e.g., the draggable magic mirror), not merely different digits or names. Consult [reference/CHALLENGE_BANK.md](reference/CHALLENGE_BANK.md) and the runtime diversity audit in [ARCHITECTURE.md](ARCHITECTURE.md). Prefer families used in fewer than four distinct adventures; listening-dependent challenges remain exclusive to adventure 44. Structural similarity is a review prompt; document approved close relatives.
+- Use shared declarative mechanics. When puzzle types are overused across games or too many challenges feel similar, especially consecutive ones, introduce meaningful variations (e.g., the draggable magic mirror), not merely different digits or names. During challenge design, consult [reference/CHALLENGE_BANK.md](reference/CHALLENGE_BANK.md) and current adventures to avoid repeated reasoning or interactions; prefer families used in fewer than four distinct adventures. Listening-dependent challenges remain exclusive to adventure 44. Automated checks only detect exact authored duplicates; variety is a design judgment.
 - Preserve actual approved authored content and validate all fixed variants and representative deterministic seeds in both modes. Certify solvability and uniqueness where required with pure validators.
 
 ## Puzzle-family directory
@@ -30,6 +30,8 @@ Each family has one authoritative source file for its difficulty, rules, canonic
 | Other reasoning boards | Ordering, routes, layering, allocation, coloring, reconstruction and deduction; logic and spatial planning. | [`board-registry.js`](board-registry.js) |
 | Tile fitting | Fit shapes into an exact cover; rotation and spatial reasoning. | [`tiling-puzzles.js`](tiling-puzzles.js) |
 | Magic Collection Path | Collect the most magic by choosing right/down routes with differently sized pearls; exactly one optimal route at every difficulty. Canonical: The Enchanted Track Map. | [`variety-puzzles.js`](variety-puzzles.js) |
+| Numerical maximum path | Collect the most points on a fully numbered right/down grid. | [`variety-puzzles.js`](variety-puzzles.js) |
+| Cube net | Infer opposite faces of a folded cross net; animate the fold after solving. | [`variety-puzzles.js`](variety-puzzles.js) |
 | Exact-budget path | Plan a right/down route spending exactly the target; numerical reasoning. | [`variety-puzzles.js`](variety-puzzles.js) |
 | Exact-total selection | Choose a combination under numerical or visual constraints; number sense and constraint reasoning. | [`variety-puzzles.js`](variety-puzzles.js) |
 | Gear rotation | Predict meshed motion and turn ratios; proportional reasoning. | [`gear-activities.js`](gear-activities.js) |

@@ -10,7 +10,6 @@ const Img=require('../../games/legendary-adventurers/image-activities.js');
 const Mech=require('../../games/legendary-adventurers/mechanical-activities.js');
 const Esc=require('../../games/legendary-adventurers/escape-puzzles.js');
 const Var=require('../../games/legendary-adventurers/variety-puzzles.js');
-const A=require('../../scripts/audit_adventurer_diversity.cjs');
 
 const adv=id=>C.visibleCampaigns.find(c=>c.id===id);
 const room=id=>C.rooms.find(r=>r.id===id);
@@ -229,15 +228,6 @@ test('Adventure 40 chapters verify latin grid, CATP->6193 cipher, 4-piece banana
  const part=room('garden-partition');
  assert.equal(B.solve(part).examples.length,24);
  assert(B.validate(part,{cells:['A','A','B','B','A','C','B','D','C','C','D','D']}));
-});
-
-test('diversity audit reports clean catalog with zero raw or generator-pool duplicates',()=>{
- const audit=A.audit();
- assert(audit.adventures>=30);
- assert(audit.stars>=177);
- assert.deepEqual(audit.rawDuplicates,[]);
- assert.deepEqual(audit.generatorPoolDuplicates.map(g=>g.scenes.map(s=>s.id).sort()),[['20:ghost-swap-followup-1','22:robot-rescue-followup-2']]);
- assert.deepEqual(A.unapprovedStructural(audit).map(g=>g.scenes.map(s=>s.id).sort()).sort(),[['20:ghost-swap-followup-1','22:robot-rescue-followup-2'],['3:silver','5:memory']]);
 });
 
  test('all authored linked-light puzzles obey tier counts and have a unique solution',()=>{for(const campaign of C.campaigns)for(const scene of campaign.scenes){for(const p of [scene.puzzle,...(scene.generator?.variants||[])].filter(p=>p?.type==='linked-switches'))assert(Mech.validateLinkedSwitchDifficulty(p,campaign.rating),campaign.id+':'+scene.id);}});

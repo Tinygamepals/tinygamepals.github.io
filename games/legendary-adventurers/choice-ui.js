@@ -23,27 +23,55 @@ function render(p,box){
  function choiceSelected(p,value){return api.isSolved()?p.answers.includes(value):local().visualChoice===value;}
  function selectChoice(p,value){if(api.isSolved())return;if(p.selectionFeedback)setLocal('visualChoice',value);check(value);if(p.selectionFeedback&&!api.isSolved())renderPlay();}
  // Gift art is shared by the hidden-hat game and illustrated gift choices.
- function giftArt(card={}){
+ function giftArt(card={},swipeId){
   const s=svgEl('svg',{viewBox:card.mirror?'0 0 100 150':'0 0 100 90','aria-hidden':'true',class:'gift-art'}),color=card.color||'#d95b5b';
-  const draw=(y,small=false)=>{const g=svgEl('g',{transform:small?'translate(18 '+y+') scale(.64)':'translate(0 '+y+')'},s);svgEl('rect',{x:13,y:30,width:74,height:55,rx:4,fill:color},g);svgEl('rect',{x:8,y:24,width:84,height:14,rx:3,fill:color,stroke:'#ffffff','stroke-opacity':.18,'stroke-width':2},g);svgEl('rect',{x:44,y:24,width:12,height:61,fill:'#f4d16a'},g);svgEl('path',{d:'M50 24 Q17 -5 28 17 Q34 25 50 24 Q83 -5 72 17 Q66 25 50 24',fill:'none',stroke:'#f4d16a','stroke-width':6},g);return g;};
-  if(card.mirror){svgEl('rect',{x:10,y:4,width:80,height:76,rx:7,fill:'#dcebf4',stroke:'#8eafc3','stroke-width':2},s);draw(8,true);if(card.feet)for(const cx of [39,61])svgEl('ellipse',{cx,cy:66,rx:7,ry:4,fill:'#795438'},s);draw(62);}
+  const draw=(y,small=false,parent=s)=>{const g=svgEl('g',{transform:small?'translate(18 '+y+') scale(.64)':'translate(0 '+y+')'},parent);svgEl('rect',{x:13,y:30,width:74,height:55,rx:4,fill:color},g);svgEl('rect',{x:8,y:24,width:84,height:14,rx:3,fill:color,stroke:'#ffffff','stroke-opacity':.18,'stroke-width':2},g);svgEl('rect',{x:44,y:24,width:12,height:61,fill:'#f4d16a'},g);svgEl('path',{d:'M50 24 Q17 -5 28 17 Q34 25 50 24 Q83 -5 72 17 Q66 25 50 24',fill:'none',stroke:'#f4d16a','stroke-width':6},g);return g;};
+  if(card.mirror){
+   svgEl('rect',{x:10,y:4,width:80,height:76,rx:7,fill:swipeId?'#dce7ed':'#dcebf4',stroke:'#8eafc3','stroke-width':2},s);
+   if(swipeId)svgEl('path',{d:'M20 61 L43 22 M42 64 L66 24',stroke:'#f3f7f8','stroke-width':5,'stroke-linecap':'round',opacity:.65},s);
+   const reflection=svgEl('g',{'pointer-events':'none'},s);
+   if(swipeId)svgEl('rect',{x:11,y:5,width:78,height:74,rx:6,fill:'#dcebf4'},reflection);
+   draw(8,true,reflection);if(card.feet)for(const cx of [39,61])svgEl('ellipse',{cx,cy:66,rx:7,ry:4,fill:'#795438'},reflection);draw(62);
+   if(swipeId)bindGiftSwipe(s,reflection,card,swipeId);
+  }
   else{const g=draw(0);if(card.symbol){svgEl('rect',{x:59,y:43,width:23,height:25,rx:4,fill:'#fff9e7'},g);svgEl('text',{x:70,y:61,'font-size':16,'text-anchor':'middle'},g).textContent=card.symbol;}}
   return s;
  }
+ // A press reveals only the continuous swipe trail; release, cancellation or loss of capture hides it immediately.
+ function bindGiftSwipe(art,reflection,card,id){
+  const mask=svgEl('mask',{id,maskUnits:'userSpaceOnUse',x:0,y:0,width:100,height:150},svgEl('defs',{},art));
+  const trail=svgEl('path',{d:'',fill:'none',stroke:'white','stroke-width':24,'stroke-linecap':'round','stroke-linejoin':'round'},mask);
+  const keyboard=svgEl('rect',{x:10,y:4,width:80,height:76,fill:'white',visibility:'hidden'},mask);
+  reflection.setAttribute('mask','url(#'+id+')');
+  const hit=svgEl('rect',{x:10,y:4,width:80,height:76,rx:7,fill:'transparent',tabindex:api.isSolved()?-1:0,role:'button','aria-label':card.value+' foggy mirror. Swipe, or hold Space to reveal.',class:'gift-swipe-target','data-gift-swipe':card.value},art);
+  art.removeAttribute('aria-hidden');art.setAttribute('role','group');art.setAttribute('aria-label',card.value+' present and mirror');
+  let pointer=null,trace='',held=false;
+  const point=e=>{const pt=art.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(art.getScreenCTM().inverse());};
+  const clear=()=>{pointer=null;trace='';held=false;trail.setAttribute('d','');keyboard.setAttribute('visibility','hidden');hit.setAttribute('aria-label',card.value+' foggy mirror. Swipe, or hold Space to reveal.');};
+  hit.addEventListener('pointerdown',e=>{if(api.isSolved()||pointer!==null||held||e.button!==0)return;e.preventDefault();pointer=e.pointerId;hit.setPointerCapture(pointer);const pt=point(e);trace='M'+pt.x+' '+pt.y+' l.01 0';trail.setAttribute('d',trace);});
+  hit.addEventListener('pointermove',e=>{if(pointer!==e.pointerId)return;e.preventDefault();const pt=point(e);trace+=' L'+pt.x+' '+pt.y;trail.setAttribute('d',trace);});
+  for(const event of ['pointerup','pointercancel','lostpointercapture'])hit.addEventListener(event,e=>{if(pointer===e.pointerId)clear();});
+  hit.addEventListener('keydown',e=>{if(![' ','Enter'].includes(e.key)||api.isSolved()||pointer!==null)return;e.preventDefault();if(held)return;held=true;keyboard.setAttribute('visibility','visible');hit.setAttribute('aria-label',card.value+' reflection: '+(card.feet?'shoes sticking out':'ordinary present'));});
+  hit.addEventListener('keyup',e=>{if(![' ','Enter'].includes(e.key))return;e.preventDefault();if(held)clear();});
+  hit.addEventListener('blur',()=>{if(held)clear();});
+ }
  function renderGiftChoices(p,box){
   if(p.giftTag){const ref=node('div',p.giftTag,'gift-tag-mirror puzzle-facts');ref.setAttribute('aria-label','Mirrored gift tag: '+p.giftTag);box.append(ref);}
-  const choices=root.PuzzleControls.choices(p.giftChoices,{label:c=>c.value,textual:false,selected:c=>choiceSelected(p,c.value),disabled:()=>api.isSolved(),select:c=>selectChoice(p,c.value),decorate:(b,c)=>{b.replaceChildren(giftArt(c));b.dataset.giftChoice=c.value;b.setAttribute('aria-label',c.mirror?c.value+' present'+(c.feet?', reflection shows shoes':''):c.value+' present');}});choices.classList.add('gift-choices');box.append(choices);
+  if(p.swipeGiftMirrors){const row=node('div',undefined,'gift-choices gift-swipe-mirrors');p.giftChoices.forEach((c,i)=>row.append(giftArt(c,'gift-swipe-mask-'+i)));box.append(row,node('p','Which present has someone hiding inside?','gift-swipe-question'));}
+  const choices=root.PuzzleControls.choices(p.giftChoices,{label:c=>c.value,textual:false,selected:c=>choiceSelected(p,c.value),disabled:()=>api.isSolved(),select:c=>selectChoice(p,c.value),decorate:(b,c)=>{b.replaceChildren(giftArt(p.swipeGiftMirrors?{...c,mirror:false}:c));b.dataset.giftChoice=c.value;b.setAttribute('aria-label',!p.swipeGiftMirrors&&c.mirror?c.value+' present'+(c.feet?', reflection shows shoes':''):c.value+' present');}});choices.classList.add('gift-choices');box.append(choices);
  }
- // The starting clue and swap order are always available; animation is optional help on the same board.
+ // The starting clue and swap order are always available; restore the original hat position after optional animation, never reveal the answer.
  // Position labels stay fixed while identical presents move; answers use separate shared choice controls.
  function renderShellGame(p,box){
-  const st=local(),solved=api.isSolved(),board=node('div',undefined,'shell-game-board'),letters=['A','B','C'],slots=[0,1,2],cards=[];
+  const solved=api.isSolved(),board=node('div',undefined,'shell-game-board'),letters=['A','B','C'],slots=[0,1,2],cards=[];
   let playing=false;
   board.setAttribute('role','img');board.setAttribute('aria-label','The Santa hat starts in present '+letters[p.shellGame.startIndex]);
   const swap=([a,b])=>{const i=slots.indexOf(a),j=slots.indexOf(b);slots[i]=b;slots[j]=a;};
-  const layout=()=>cards.forEach((card,i)=>{card.style.transform='translateX('+slots[i]*100+'%)';card.dataset.shellSlot=String(slots[i]);});
-  const ready=()=>{playing=false;replay.disabled=solved;replay.textContent='Watch again';st.shellWatched=true;};
-  const replay=button(st.shellWatched?'Watch again':'Start animation',()=>{if(!playing&&!solved)start();},'secondary','shell-replay');
+  const offset=slot=>'calc('+slot*100+'% + '+slot+' * var(--shell-gap))';
+  const layout=()=>cards.forEach((card,i)=>{card.style.transform='translateX('+offset(slots[i])+')';card.dataset.shellSlot=String(slots[i]);});
+  const reset=()=>{slots.splice(0,3,0,1,2);layout();cards.forEach((card,i)=>{card.querySelector('.shell-hat').hidden=i!==p.shellGame.startIndex;});};
+  const ready=()=>{api.schedule(()=>{if(!board.isConnected)return;reset();playing=false;replay.disabled=solved;},2500);};
+  const replay=button('Start animation',()=>{if(!playing&&!solved)start();},'secondary','shell-replay');
   replay.disabled=solved;
   for(let i=0;i<3;i++){
    const card=node('div',undefined,'shell-present'),mark=node('span','🎅','shell-hat');mark.hidden=i!==p.shellGame.startIndex;mark.setAttribute('aria-hidden','true');card.append(mark,giftArt());cards.push(card);board.append(card);
@@ -53,10 +81,10 @@ function render(p,box){
   p.shellGame.swaps.forEach(([a,b],i)=>{if(i)steps.append(node('span','→','shell-swap-arrow'));steps.append(node('span',letters[a]+' ↔ '+letters[b],'shell-swap-step'));});order.append(steps);
   const help=node('div',undefined,'shell-help');help.append(node('span','Need help?'),replay);
   const choices=root.PuzzleControls.choices(p.options,{label:o=>letters[p.options.indexOf(o)],textual:false,selected:o=>choiceSelected(p,o),disabled:()=>solved,select:o=>selectChoice(p,o),decorate:(b,o)=>{const letter=letters[p.options.indexOf(o)];b.replaceChildren(giftArt(),node('span',letter));b.dataset.shellChoice=letter;b.setAttribute('aria-label',letter+' present');}});choices.classList.add('gift-choices','shell-answers');
-  const start=()=>{if(!board.isConnected||solved)return;playing=true;st.shellWatched=true;slots.splice(0,3,0,1,2);layout();cards.forEach((card,i)=>{card.querySelector('.shell-hat').hidden=i!==p.shellGame.startIndex;});replay.disabled=true;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-   const step=n=>{if(!board.isConnected)return;if(n===p.shellGame.swaps.length){ready();return;}const pair=p.shellGame.swaps[n],a=cards[slots.indexOf(pair[0])],b=cards[slots.indexOf(pair[1])];const fromA=pair[0]*100,fromB=pair[1]*100;
+  const start=()=>{if(!board.isConnected||solved)return;playing=true;reset();replay.disabled=true;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+   const step=n=>{if(!board.isConnected)return;if(n===p.shellGame.swaps.length){ready();return;}const pair=p.shellGame.swaps[n],a=cards[slots.indexOf(pair[0])],b=cards[slots.indexOf(pair[1])];const fromA=pair[0],fromB=pair[1];
     if(reduce){a.classList.add('shell-moving');b.classList.add('shell-moving');}
-    else{const move=(card,from,to,lift)=>card.animate([{transform:'translateX('+from+'%)'},{transform:'translate('+((from+to)/2)+'%,'+lift+'px)'},{transform:'translateX('+to+'%)'}],{duration:650,easing:'ease-in-out'});move(a,fromA,fromB,-22);move(b,fromB,fromA,22);}
+    else{const move=(card,from,to,lift)=>card.animate([{transform:'translateX('+offset(from)+')'},{transform:'translate('+offset((from+to)/2)+','+lift+'px)'},{transform:'translateX('+offset(to)+')'}],{duration:650,easing:'ease-in-out'});move(a,fromA,fromB,-22);move(b,fromB,fromA,22);}
     api.schedule(()=>{if(!board.isConnected)return;swap(pair);layout();a.classList.remove('shell-moving');b.classList.remove('shell-moving');api.schedule(()=>step(n+1),160);},650);
    };
    api.schedule(()=>{if(!board.isConnected)return;cards[p.shellGame.startIndex].querySelector('.shell-hat').hidden=true;step(0);},1050);

@@ -1297,3 +1297,20 @@
 .clock-experiment h3 {margin:0;}
 .clock-test-controls {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
 .adventure-screen .adventure-challenge .clock-test-controls button {width:100%;min-width:0;min-height:44px;margin:0;padding:8px 4px;}
+
+/* Compact scene reflection, symbol search and visible vertical code mirror. */
+.scene-mirror-pair,.digital-mirror-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;position:relative}
+.scene-mirror-pair::after,.digital-mirror-pair::after{content:"";position:absolute;left:50%;top:4px;bottom:4px;width:4px;transform:translateX(-50%);background:#86AFC7;border-radius:4px;pointer-events:none}
+.scene-mirror-world,.scene-mirror-reflection,.digital-mirror-side{min-width:0;padding:10px 4px;text-align:center;border-radius:10px;display:grid;gap:10px;align-content:start}
+.scene-mirror-world{background:#FFF4D9}.scene-mirror-reflection,.digital-mirror-side:last-child{background:#E2F0FF}
+.scene-mirror-icons{font-size:clamp(1.2rem,6cqw,2rem);white-space:nowrap}
+.scene-mirror-choices.choices{grid-template-columns:1fr}.scene-mirror-choices .choice{font-size:1.5rem}
+.hidden-symbol-choices.choices{grid-template-columns:repeat(3,minmax(0,1fr))}
+.hidden-symbol-choices .choice{font-size:1.8rem;min-height:56px}
+.digital-mirror-side .escape-display{width:100%;margin:0;max-width:none}
+.backward-maze .maze-cell{background:#FFF4DC;border:1px solid #D6C8AC}.backward-maze .maze-cell.wall{background:#CBD5E1}.backward-maze .maze-cell.is-here{background:var(--adventure-selected)}
+/* Equal sharing uses the same countable items and plate scale in the preview and solution. */
+.sharing-tray{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;background:#FFF3DD;border-radius:10px;padding:10px;font-size:clamp(1.1rem,6cqw,1.7rem);text-align:center}
+.sharing-plates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.sharing-plate{text-align:center;min-width:0}.sharing-guest{font-size:1.75rem}.sharing-plate svg{display:block;max-width:95px;width:100%;margin:auto}
+.sharing-choices.choices{grid-template-columns:repeat(4,minmax(0,1fr))}

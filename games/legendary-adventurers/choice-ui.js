@@ -6,6 +6,8 @@ const {local,setLocal,check,seededShuffle}=api;
 const renderPlay=api.render;
 const starGridSvg=root.PuzzleFactsUI.starGridSvg;
 function render(p,box){
+ if(p.mirrorScene)return renderMirrorScene(p,box);
+ if(p.sharingTowers)return renderSharingTowers(p,box);
  if(p.leverReasoning)return renderLeverReasoning(p,box);
  if(Array.isArray(p.toggleOptions))return renderToggleLogic(p,box);
  if(p.choiceCards)return renderChoiceCards(p,box);
@@ -13,6 +15,26 @@ function render(p,box){
  if(p.options.every(x=>/^\d+$/.test(String(x))))return api.answer(p,box);
  const choices=root.PuzzleControls.choices(p.options,{select:check});if(p.arrowRows)choices.classList.add('arrow-pattern-choices');box.append(choices);
 }
+
+ // Visual mirror choices use a vertical reflection line and full-width answer rows.
+ function renderMirrorScene(p,box){
+  const pair=node('div',undefined,'scene-mirror-pair puzzle-facts'),left=node('div',undefined,'scene-mirror-world'),right=node('div',undefined,'scene-mirror-reflection');
+  left.append(node('strong','Real world'),node('span',p.mirrorScene.join(' '),'scene-mirror-icons'));right.append(node('strong','Mirror'),node('span','❔','scene-mirror-icons'));pair.append(left,right);
+  const options=root.PuzzleControls.choices(p.options,{select:check,textual:false});options.classList.add('scene-mirror-choices');box.append(pair,options);
+ }
+ // Equal sharing remains a reasoning choice; show the equal towers only after a correct answer.
+ function renderSharingTowers(p,box){
+  const {total,item,guests}=p.sharingTowers,solved=api.isSolved(),height=total/guests.length;
+  const facts=node('div',undefined,'sharing-towers puzzle-facts'),tray=node('div',undefined,'sharing-tray'),plates=node('div',undefined,'sharing-plates');tray.setAttribute('aria-label',total+' sandwiches');
+  for(let i=0;i<total;i++){const piece=node('span',item);if(solved)piece.style.visibility='hidden';tray.append(piece);}if(solved)tray.setAttribute('aria-label','All sandwiches shared');
+  for(const guest of guests){
+   const plate=node('div',undefined,'sharing-plate'),art=svgEl('svg',{viewBox:'0 0 80 100',role:'img','aria-label':solved?height+' sandwiches on a plate':'Empty plate'});
+   svgEl('ellipse',{cx:40,cy:87,rx:34,ry:10,fill:'#B9DDF0',stroke:'#84AFCA'},art);svgEl('ellipse',{cx:40,cy:85,rx:24,ry:5,fill:'#E8F6FF'},art);
+   if(solved)for(let j=0;j<height;j++)svgEl('text',{x:40,y:87-j*16,'text-anchor':'middle','font-size':34},art).textContent=item;
+   plate.append(node('span',guest,'sharing-guest'),art);plates.append(plate);
+  }
+  facts.append(tray,plates);box.append(facts);const choices=root.PuzzleControls.choices(p.options,{select:check,selected:o=>solved&&String(o)===String(height),disabled:()=>solved});choices.classList.add('sharing-choices');box.append(choices);
+ }
 
  // Canonical lever reasoning UI: The Enormous Lever. Shared choice selection and explicit check.
  function renderLeverReasoning(p,box){

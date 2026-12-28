@@ -1,0 +1,25 @@
+const test=require('node:test'),assert=require('node:assert/strict');
+const adventure=require('../../games/legendary-adventurers/adventures/50-the-funniest-day.js');
+const E=require('../../games/legendary-adventurers/engine.js'),X=require('../../games/legendary-adventurers/escape-puzzles.js');
+test('The Funniest Day: all five approved puzzles are solvable',()=>{
+ const [scene,hidden,maze,digital,sharing]=adventure.scenes.map(s=>s.puzzle);
+ assert.equal(adventure.scenes.length,5);
+ assert(E.validate(scene,'🥪 🧍 🐕'));
+ assert(!E.validate(scene,'🥪 🐕 🧍'));
+ X.hiddenRevealDefinition(hidden);
+ assert.equal(X.hiddenRevealClues(hidden,hidden.mirrorStart).length,0);
+ for(const o of hidden.objects.filter(o=>o.symbol))assert(X.hiddenRevealClues(hidden,o).some(v=>v.symbol===o.symbol));
+ assert(E.validate(hidden,['diamond','heart','star']));
+ assert(!E.validate(hidden,['heart','heart','star']));
+ assert(!E.validate(hidden,['heart','moon','star']));
+ assert.deepEqual(E.mazeMove(maze.start,'left',maze),[1,2]);
+ const moves=E.shortestMaze(maze);
+ assert.deepEqual(moves,['left','left','left','down','down']);
+ assert(E.validate(maze,{position:maze.end,moves}));
+ assert(!E.validate(maze,{position:maze.end,moves:['right']}));
+ assert(E.validate(digital,'825'));
+ assert(!E.validate(digital,'258'));
+ assert.equal(sharing.sharingTowers.total/sharing.sharingTowers.guests.length,4);
+ assert(E.validate(sharing,'4'));
+ assert(!E.validate(sharing,'6'));
+});

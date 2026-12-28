@@ -18,7 +18,10 @@ function renderBalance(p,box,api,state,refresh){
  box.append(art,status,el('p','Weighings used: '+value.trials.length+' / '+limit,'scale-count'),tools,grid,pans,weigh,button('Clear plan',()=>act({kind:'clear'})),history,form);return true;
 }
 function renderHiddenReveal(p,box,api,state){
- const {width,height,rx,ry,handle}=X.hiddenRevealGeometry,art=shape('svg',{viewBox:'0 0 '+width+' '+height,role:'group','aria-label':'Ballet room with a movable magic mirror',class:'hidden-reveal-room'});
+ const symbols=p.symbolChoices, {width,height,rx,ry,handle}=X.hiddenRevealLayout(p),art=shape('svg',{viewBox:'0 0 '+width+' '+height,role:'group','aria-label':symbols?'Sock shop room':'Ballet room with a movable magic mirror',class:'hidden-reveal-room'+(symbols?' puzzle-facts':'')});
+ if(symbols){
+  shape('rect',{width,height,fill:'#FFF1DC'},art);shape('rect',{y:155,width,height:55,fill:'#E8CAA2'},art);shape('rect',{x:18,y:25,width:85,height:75,rx:4,fill:'#C4E6FB',stroke:'#AA8159','stroke-width':5},art);shape('path',{d:'M60 25V100 M18 62H103',stroke:'#AA8159','stroke-width':4},art);shape('rect',{x:230,y:30,width:67,height:126,rx:5,fill:'#BC8A60'},art);shape('circle',{cx:283,cy:95,r:5,fill:'#F9DB82'},art);
+ }else{
  shape('rect',{width,height,fill:'#f8e9f3'},art);
  shape('rect',{y:176,width,height:height-176,fill:'#eed9bd'},art);
  shape('path',{d:'M0 176H320 M0 218H320 M0 250H320 M95 176L70 265 M225 176L250 265',fill:'none',stroke:'#d5b891','stroke-width':1.5},art);
@@ -27,18 +30,21 @@ function renderHiddenReveal(p,box,api,state){
  shape('circle',{cx:268,cy:116,r:3,fill:'#95694f'},art);
  shape('rect',{x:14,y:148,width:84,height:8,rx:3,fill:'#b28770'},art);
  for(const x of [19,87])shape('rect',{x,y:156,width:6,height:23,fill:'#b28770'},art);
+ }
  const digits=new Map();
  for(const o of p.objects){
   const g=shape('g',{'aria-label':o.label,role:'img'},art);
   if(o.icon==='🎵')shape('rect',{x:o.x-20,y:o.y-15,width:40,height:29,rx:5,fill:'#ceb8e9',stroke:'#8066aa','stroke-width':2},g);
-  shape('text',{x:o.x,y:o.y,'dominant-baseline':'central','text-anchor':'middle','font-size':o.icon==='🎵'?23:37},g).textContent=o.icon;
+  shape('text',{x:o.x,y:o.y,'dominant-baseline':'central','text-anchor':'middle','font-size':symbols?42:o.icon==='🎵'?23:37},g).textContent=o.icon;
  }
  const mirror=shape('g',{tabindex:0,role:'group','aria-label':'Magic mirror. Drag or use arrow keys.',class:'hidden-reveal-mirror'},art);
+ if(symbols){shape('rect',{x:-rx,y:-ry,width:2*rx,height:2*ry,rx:10,fill:'#D7A74C'},mirror);shape('rect',{x:-rx+6,y:-ry+6,width:2*rx-12,height:2*ry-12,rx:6,fill:'#D9F0FF'},mirror);shape('path',{d:'M-28 8L-2 -22 M-8 24L28 -17',stroke:'white','stroke-width':3},mirror);}else{
  shape('rect',{x:-6,y:ry-3,width:12,height:handle+3,rx:5,fill:'#d6a648',stroke:'#90682a','stroke-width':2},mirror);
  shape('ellipse',{cx:0,cy:0,rx,ry,fill:'#d9f5ff','fill-opacity':.38,stroke:'#b88b39','stroke-width':5},mirror);
  shape('path',{d:'M-18 -8Q-16 -23 -5 -26',fill:'none',stroke:'#fff','stroke-width':3,'stroke-linecap':'round'},mirror);
- for(const o of p.objects.filter(o=>o.digit!==undefined)){
-  const n=shape('text',{x:o.x,y:o.y,'dominant-baseline':'central','text-anchor':'middle','font-size':29,'font-weight':900,fill:'#653795',stroke:'white','stroke-width':4,'paint-order':'stroke',visibility:'hidden','pointer-events':'none','aria-hidden':'true'},art);n.textContent=o.digit;digits.set(o.id,n);
+ }
+ for(const o of p.objects.filter(o=>o.digit!==undefined||o.symbol!==undefined)){
+  const symbol=symbols?.find(v=>v.id===o.symbol);const n=shape('text',{x:o.x,y:o.y,'dominant-baseline':'central','text-anchor':'middle','font-size':symbol?38:29,'font-weight':900,fill:symbol?.color||'#653795',stroke:symbol?'none':'white','stroke-width':4,'paint-order':'stroke',visibility:'hidden','pointer-events':'none','aria-hidden':'true'},art);n.textContent=symbol?.icon??o.digit;digits.set(o.id,n);
  }
  const status=el('span',undefined,'hidden-reveal-status');status.setAttribute('role','status');let pos=state.mirror||p.mirrorStart,drag=null;
  function move(x,y){
@@ -46,7 +52,7 @@ function renderHiddenReveal(p,box,api,state){
   mirror.setAttribute('transform','translate('+pos.x+' '+pos.y+')');
   const found=X.hiddenRevealClues(p,pos),ids=new Set(found.map(o=>o.id));
   for(const [id,n] of digits)n.setAttribute('visibility',ids.has(id)?'visible':'hidden');
-  const message=found.map(o=>o.label+': '+o.digit).join(', ');
+  const message=found.map(o=>o.label+': '+(symbols?.find(v=>v.id===o.symbol)?.label??o.digit)).join(', ');
   if(status.textContent!==message)status.textContent=message;
  }
  function local(e){const pt=art.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(art.getScreenCTM().inverse());}
@@ -55,6 +61,13 @@ function renderHiddenReveal(p,box,api,state){
  for(const event of ['pointerup','pointercancel','lostpointercapture'])mirror.addEventListener(event,e=>{if(drag?.id===e.pointerId)drag=null;});
  mirror.addEventListener('keydown',e=>{const delta={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[e.key];if(!delta||api.solved)return;e.preventDefault();move(pos.x+delta[0],pos.y+delta[1]);});
  move(pos.x,pos.y);
+ if(symbols){
+  const selected=api.solved?X.hiddenRevealAnswer(p):(state.symbolSelection||[]).filter(id=>symbols.some(o=>o.id===id));
+  const count=el('p',undefined,'card-answer'),submit=button('Check answer',()=>api.check(selected),'primary');
+  const row=root.PuzzleControls.choices(symbols,{label:o=>o.icon,textual:false,selected:o=>selected.includes(o.id),disabled:()=>api.solved,select:o=>{if(api.solved)return;const i=selected.indexOf(o.id);if(i>=0)selected.splice(i,1);else if(selected.length<3)selected.push(o.id);else return;state.symbolSelection=[...selected];api.feedback('');paint();},decorate:(b,o)=>{b.dataset.symbolChoice=o.id;b.setAttribute('aria-label',o.label);b.style.color=o.color;}});row.classList.add('hidden-symbol-choices');
+  function paint(){for(const b of row.querySelectorAll('button'))b.setAttribute('aria-pressed',String(selected.includes(b.dataset.symbolChoice)));count.textContent=selected.length+' / 3 selected';submit.disabled=api.solved||selected.length!==3;}
+  paint();box.append(art,status,el('p',p.instructionText),row,count,submit);return true;
+ }
  const note=el('div',undefined,'hidden-reveal-note');for(const r of p.order)note.append(el('p',r.text));
  box.append(art,status,note);codeForm(box,state,api,p.order.length);box.querySelector('#escapeAnswer').form.querySelector('button[type="submit"]').textContent='Check answer';return true;
 }
@@ -66,7 +79,7 @@ function render(p,box,api,state,refresh){if(!X.types.includes(p.type))return fal
   const key=el('section',undefined,'punch-key');key.append(el('h3','The punch key'),el('p','Add the values of the dark punched holes. A tag with no holes means 0.'));const values=el('div',undefined,'punch-values');p.weights.forEach((weight,i)=>{const part=el('div');part.append(el('small','Position '+(i+1)),el('strong',String(weight)));values.append(part);});key.append(values);
   const tags=el('div',undefined,'punch-tags');for(const tag of p.tags){const card=el('article',undefined,'punch-tag'),art=shape('svg',{viewBox:'0 0 120 84',role:'img','aria-label':'Tag '+tag.number+', punched positions: '+(tag.holes.flatMap((hole,i)=>hole?[i+1]:[]).join(', ')||'none')});shape('rect',{x:2,y:2,width:116,height:80,rx:10,fill:'#fbefcf',stroke:'#a58d5c','stroke-width':2},art);tag.holes.forEach((hole,i)=>{const label=shape('text',{x:24+i*36,y:24,'text-anchor':'middle','font-size':12,fill:'#5d512f'},art);label.textContent=String(i+1);shape('circle',{cx:24+i*36,cy:51,r:11,fill:hole?'#153542':'#fbefcf',stroke:hole?'#153542':'#b6a47e','stroke-width':2},art);});card.append(el('strong','Tag '+tag.number),art);tags.append(card);}box.append(key,tags);codeForm(box,state,api);return true;
  }
- if(p.type==='escape-digital'){if(p.panels){for(const panel of p.panels){box.append(el('h3',panel.icon+' '+panel.name),digital({...panel,orientation:p.orientation}));}}else box.append(digital(p));codeForm(box,state,api);return true;}
+ if(p.type==='escape-digital'){if(p.showMirrorSide){const pair=el('div',undefined,'digital-mirror-pair puzzle-facts'),left=el('div',undefined,'digital-mirror-side'),right=el('div',undefined,'digital-mirror-side');const w=40+p.answer.length*65,blank=shape('svg',{viewBox:'0 0 '+w+' 110',role:'img','aria-label':'Unknown real code',class:'escape-display'});shape('rect',{x:1,y:1,width:w-2,height:108,rx:14,fill:'#153542'},blank);for(let i=0;i<p.answer.length;i++)shape('text',{x:40+i*65,y:73,'text-anchor':'middle','font-size':40,fill:'#aaf3d2'},blank).textContent='?';left.append(el('span','Real world'),blank);right.append(el('span','Reflection'),digital(p));pair.append(left,right);box.append(pair);}else if(p.panels){for(const panel of p.panels){box.append(el('h3',panel.icon+' '+panel.name),digital({...panel,orientation:p.orientation}));}}else box.append(digital(p));codeForm(box,state,api,p.answer.length);return true;}
  if(p.type==='escape-cipher'){
   const board=el('div',undefined,'cipher-clue-board'),cards=el('div',undefined,'cipher-posters');for(const card of p.cards){const item=el('article',undefined,'cipher-poster');item.append(el('small','Card '+card.position),el('span',card.icon,'escape-symbol'));item.setAttribute('aria-label','Card '+card.position+', '+card.name);cards.append(item);}const keys=el('div',undefined,'cipher-notes'),pictures=el('section'),numbers=el('section');function mapping(left,right,label){const row=el('div',undefined,'cipher-mapping');row.setAttribute('aria-label',label);row.append(el('span',left),el('span','='),el('span',right));return row;}for(const k of p.pictureKey)pictures.append(mapping(k.icon,k.glyph,k.name+' equals '+k.glyph));for(const k of p.numberKey)numbers.append(mapping(k.glyph,String(k.digit),k.glyph+' equals '+k.digit));keys.append(pictures,numbers);board.append(cards,keys);box.append(board);codeForm(box,state,api);box.querySelector('#escapeAnswer').form.querySelector('button[type="submit"]').textContent='Check answer';return true;
  }

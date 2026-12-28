@@ -222,7 +222,8 @@ const adventure={
       "after": "You find someone who accidentally wrapped themselves instead of a present!",
       "puzzle": {
         "type": "choice",
-        "prompt": "Look at the mirrors behind the presents. Which present has someone hiding inside?",
+        "prompt": "Swipe the foggy mirrors to reveal their reflections.",
+        "swipeGiftMirrors": true,
         "giftChoices": [
           {
             "value": "red",
@@ -252,8 +253,8 @@ const adventure={
         "selectionFeedback": true
       },
       "hints": [
-        "Look carefully at the reflections, not just the presents.",
-        "Do you see anything that a normal present would not have?"
+        "Keep your finger on the mirror as you swipe to look at the reflection.",
+        "Look for something a normal present would not have."
       ],
       "generator": {
         "fixed": true

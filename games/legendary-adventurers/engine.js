@@ -154,7 +154,8 @@ function validateRotationDifficulty(p,rating){
  return true;
 }
 function mazeCurrent(p,position){return p.currents?p.currents[position[0]+','+position[1]]||null:null;}
-function mazeMove(position,direction,p){if(p.movement==='slide')return slideMove(position,direction,p);const forced=mazeCurrent(p,position);if(forced&&forced!==direction)return position;const [x,y]=position;const delta={up:[0,-1],right:[1,0],down:[0,1],left:[-1,0]}[direction];if(!delta)return position;const n=[x+delta[0],y+delta[1]];return n[0]>=0&&n[1]>=0&&n[0]<p.width&&n[1]<p.height&&!p.walls.some(w=>eq(w,n))?n:position;}
+function mazeMove(position,direction,p){if(p.movement==='slide')return slideMove(position,direction,p);const forced=mazeCurrent(p,position);if(forced&&forced!==direction)return position;const [x,y]=position;const delta={up:[0,-1],right:[1,0],down:[0,1],left:[-1,0]}[direction];if(!delta)return position;// A backward-movement maze steps opposite the selected facing direction.
+const sign=p.movement==='backward'?-1:1,n=[x+sign*delta[0],y+sign*delta[1]];return n[0]>=0&&n[1]>=0&&n[0]<p.width&&n[1]<p.height&&!p.walls.some(w=>eq(w,n))?n:position;}
 const mazeDelta={up:[0,-1],right:[1,0],down:[0,1],left:[-1,0]};
 function mazeOpen(p,[x,y]){return Number.isInteger(x)&&Number.isInteger(y)&&x>=0&&y>=0&&x<p.width&&y<p.height&&!p.walls.some(w=>eq(w,[x,y]));}
 // Sliding maze contract: Explorer 4×4 simple stops; Adventurer 5×5 indirect routes; Expert 6×6 trickier stops and dead ends; Legendary 6×6 with an additional mechanic or constraint. The goal is to reach the destination, never minimize moves. Use the shared highlighted actor, direction controls, Undo, Reset and Check answer. Shortest-path search certifies solvability only.

@@ -7,3 +7,14 @@ test('renamed Mastermind digits have matching structural fingerprints',()=>{asse
 test('shoe direction code and hidden-rule exception have distinct structural fingerprints',()=>{const code=runtime(27,'carnival-parade-followup-2','explorer'),rule=runtime(47,'ballerina-password','explorer');assert.equal(code.type,rule.type);assert.notDeepEqual(A.describe(code),A.describe(rule));});
 
 test('hidden symbol selection and ordered numeric clues have distinct audit signatures',()=>{const digits=runtime(47,'ballerina-note'),symbols=runtime(50,'fastest-snail');assert.equal(digits.type,symbols.type);assert.notDeepEqual(A.describe(digits),A.describe(symbols));assert.equal(A.describe(symbols).variation.hiddenSymbols,3);assert.equal(A.describe(symbols).variation.options,6);});
+
+test('Sweet Kingdom word cipher, numeric route and cube net retain distinct audit signatures',()=>{
+ const word=runtime(51,'mysterious-letter'),digits=runtime(40,'rune-security-followup-1'),numbers=runtime(51,'fastest-messenger'),pearls=runtime(16,'route'),budget=runtime(34,'stone-bridge-followup-1'),cube=runtime(51,'secret-candy-door');
+ assert.equal(A.describe(word).variation.mode,'picture-to-word');
+ assert.equal(A.describe(word).variation.cards.length,6);
+ assert.notDeepEqual(A.describe(word),A.describe(digits));
+ assert.equal(A.describe(digits).variation.numberKey.length,4);
+ assert.equal(new Set([numbers,pearls,budget].map(p=>A.describe(p).variation.mode)).size,3);
+ assert.equal(A.describe(cube).variation.deduction,'cube-net-opposite');
+ assert.equal(A.describe(cube).variation.reference,0);
+});

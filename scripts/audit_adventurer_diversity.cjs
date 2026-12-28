@@ -18,7 +18,7 @@ function orderGraph(p){
 function rawFingerprint(orig){
  const p=resolveRuntime(orig),family=p.mechanic==='reflection'?'mirror-reflection':p.type==='reflection'?'creative-choice':p.mechanic||p.type;
  if(p.mechanic)return{family,room:p.id,data:p.data};
- return{family,raw:pick(p,['width','height','movement','objective','start','end','walls','currents','orderedPath','ports','blocked','networks','capacities','initial','operations','goal','grid','budget','operands','target','solution','answer','answers','options','items','recallMode','clues','matchMode','lever','toggleOptions','answerSet','startColors','rules','allowRepeat','starGrid','switches','trains','letter','pose','factClues','factClueLabels','spaces','pieces','constraint','fixedPlacements','illustration','portals','visualGroups','visualCards','scoopRecipe','illustratedBooks','mirrorRow','question','tasks','audioClues','codeOrder','clueTable','direction','heights','signals','afterBeat','rowCounts','columnCounts','bellCount','availableDirections','objects','mirrorStart','order','kind','people','statements','fields','groups','displayMode','twoStepMath','dynamicMath','exchange','review','gears','driverIndex','targetIndex','driverTurns','driverDirection','targetTurns','targetDirection','questionMode','legs','minTransfer','deadlineInclusive','slotsBySide','pictureKey','numberKey','cards','shoes','shoeRule','arrowRows','targetRows','pictureArt','prompt','boxes','heavy','maxWeighings','pipes','releaseRange','real','reflection','starts','goals','slots','palette','reflectors','source','receiver','symbolChoices','mirrorScene','sharingTowers','orientation'])};
+ return{family,raw:pick(p,['width','height','movement','objective','start','end','walls','currents','orderedPath','ports','blocked','networks','capacities','initial','operations','goal','grid','budget','operands','target','solution','answer','answers','options','items','recallMode','clues','matchMode','lever','toggleOptions','answerSet','startColors','rules','allowRepeat','starGrid','switches','trains','letter','pose','factClues','factClueLabels','spaces','pieces','constraint','fixedPlacements','illustration','portals','visualGroups','visualCards','scoopRecipe','illustratedBooks','mirrorRow','question','tasks','audioClues','codeOrder','clueTable','direction','heights','signals','afterBeat','rowCounts','columnCounts','bellCount','availableDirections','objects','mirrorStart','order','kind','people','statements','fields','groups','displayMode','twoStepMath','dynamicMath','exchange','review','gears','driverIndex','targetIndex','driverTurns','driverDirection','targetTurns','targetDirection','questionMode','legs','minTransfer','deadlineInclusive','slotsBySide','pictureKey','numberKey','cards','shoes','shoeRule','arrowRows','targetRows','pictureArt','prompt','boxes','heavy','maxWeighings','pipes','releaseRange','real','reflection','starts','goals','slots','palette','reflectors','source','receiver','symbolChoices','mirrorScene','sharingTowers','orientation','wordCipher','cubeNet','collectionTheme'])};
 }
 function describe(orig){
  const p=resolveRuntime(orig),family=p.mechanic==='reflection'?'mirror-reflection':p.type==='reflection'?'creative-choice':p.mechanic||p.type;let variation;
@@ -30,7 +30,8 @@ function describe(orig){
   else variation={deduction:'speaker-quotes',facts:p.factClues,statements:p.statements,choiceCount:(p.choiceCards||p.options||[]).length,choiceIcons:(p.choiceCards||[]).map(c=>c.icon)};
  }
  else if(family==='choice'){
-  if(p.lever)variation={deduction:'lever-balance',lever:p.lever,options:p.options};
+  if(p.cubeNet)variation={deduction:'cube-net-opposite',net:'cross',reference:p.cubeNet.faces.findIndex(f=>f.label===p.cubeNet.oppositeOf),options:p.options.length};
+  else if(p.lever)variation={deduction:'lever-balance',lever:p.lever,options:p.options};
   else if(p.starGrid)variation={deduction:'star-rotation',grid:p.starGrid.stars,options:p.options.length};
   else if(p.arrowRows)variation={deduction:'arrow-row-pattern',rows:p.arrowRows,options:p.options.length};
   else if(p.mirrorRow)variation={deduction:'mirror-reflection',row:p.mirrorRow,options:p.options.length};
@@ -52,7 +53,7 @@ function describe(orig){
   variation={mode,w:p.width||3,h:p.height||3,blocked:(p.blocked||[]).length,source:p.generated?'generated':'fixed',style:p.trackStyle||'circuit',portsHash:p.generated?'pool':JSON.stringify(p.ports)};
  }
  else if(family==='maze')variation={w:p.width,h:p.height,movement:p.movement||'step',objective:p.objective||null,orderedPath:!!p.orderedPath,currents:!!p.currents,source:p.generated?'generated':'fixed'};
- else if(family==='score-path')variation={mode:p.collectionTheme==='pearls'?'magic-collection':Number.isInteger(p.budget)?'exact-budget':'max-score',w:p.width,h:p.height,budget:p.budget??null,pool:p.generated?'generated':'fixed'};
+ else if(family==='score-path')variation={mode:p.collectionTheme==='pearls'?'magic-collection':p.collectionTheme==='numbers'?'numeric-max-score':Number.isInteger(p.budget)?'exact-budget':'max-score',w:p.width,h:p.height,budget:p.budget??null,pool:p.generated?'generated':'fixed'};
  else if(family==='tower-view')variation=pick(p,['width','height','direction','heights']);
  else if(family==='layer-lift')variation={kind:p.kind,geometry:p.objects.map(q=>pick(q,['points','line']))};
  else if(family==='balance-pose')variation={pose:p.pose};
@@ -79,7 +80,8 @@ function describe(orig){
  else if(family==='one-liar')variation={answerMode:p.answerMode||'liar',statements:p.statements.map(q=>q.predicate)};
  else if(family==='grid-select')variation={w:p.width,h:p.height,codeInput:!!p.codeInput,answer:p.answer,steps:p.steps?.length||p.trail?.length||p.prompt.replace(/\d+/g,'#')};
  else if(family==='gear-train')variation={questionMode:p.questionMode||'forward',gears:p.gears.map(g=>g.teeth),driverIndex:p.driverIndex,targetIndex:p.targetIndex,driverTurns:p.driverTurns??null,driverDirection:p.driverDirection??null,targetTurns:p.targetTurns??null,targetDirection:p.targetDirection??null};
- else if(family==='escape-cipher')variation={cards:p.cards.map(c=>[c.position,c.id]),pictureKey:p.pictureKey.map(k=>[k.id,k.glyph]),numberKey:p.numberKey.map(k=>[k.glyph,k.digit])};
+ // Word ciphers use one picture-to-letter lookup; numeric ciphers require a second key. Preserve both structural signatures.
+ else if(family==='escape-cipher')variation=p.wordCipher?{mode:'picture-to-word',cards:p.cards.map(c=>[c.position,c.id]),pictureKey:p.pictureKey.map(k=>[k.id,k.glyph])}:{cards:p.cards.map(c=>[c.position,c.id]),pictureKey:p.pictureKey.map(k=>[k.id,k.glyph]),numberKey:p.numberKey.map(k=>[k.glyph,k.digit])};
  // Unordered symbol discovery and ordered numeric code discovery are distinct mechanics; only the latter has an order list.
  else if(family==='escape-hidden-reveal')variation=p.symbolChoices?{mode:'symbol-selection',objects:p.objects.length,hiddenSymbols:p.objects.filter(o=>o.symbol!==undefined).length,options:p.symbolChoices.length}:{objects:p.objects.length,hiddenDigits:p.order.length,order:p.order.map(r=>r.objectId)};
  // Reading numbered directions into a code and finding the exception to a hidden rule have different reasoning objectives.

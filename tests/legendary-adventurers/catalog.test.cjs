@@ -16,3 +16,15 @@ test('Sweet Kingdom preserves its seven approved solutions and new family contra
   assert(M.validateLinkedSwitchDifficulty(p[6],a.rating));assert.deepEqual(M.toggle(p[6],M.toggle(p[6],p[6].initial,'A'),'B'),p[6].target);
  }
 });
+
+// Preserve approved puzzle classifications independently of the duplicate audit.
+test('restored chapters retain their approved puzzle types and configurations',()=>{
+ const runtime=(id,sid,mode='explorer')=>{const c=C.campaigns.find(c=>c.id===id),s=c.scenes.find(s=>s.id===sid);return G.puzzle(s,{seed:'audit',sceneId:id+':'+sid,mode,adventure:c});};
+ const replacements=[[3,'escape-bridge','crossing'],[7,'pedestal','fragment-assembly'],[9,'friend','reflector-relay'],[9,'launch','periodic-sync'],[10,'path','crossing'],[11,'sign','equal-distribution'],[11,'cocoa','railway-switches'],[16,'welcome','timetable'],[18,'signal','periodic-sync'],[16,'luggage','railway-switches'],[33,'airship-docking-schedule','timetable']];
+ for(const [id,sid,type]of replacements)for(const mode of['explorer','challenge'])assert.equal(runtime(id,sid,mode).type,type);
+ assert.equal(runtime(39,'crystal-reactor-followup-2').type,'transparent-overlay');
+ assert.equal(runtime(38,'dragon-bedrooms').spaceLayout,'row');assert.equal(runtime(27,'carnival-parade').spaceLayout,'circle');
+ assert.equal(runtime(20,'ghost-mirror-followup-2').type,'sequence');assert.equal(runtime(17,'pages').recallMode,'missing-object');
+ for(const [id,sid]of[[22,'robot-rescue-followup-2'],[20,'ghost-swap-followup-1']]){const p=runtime(id,sid);assert.equal(p.recallMode,'forward');assert.equal(p.items.length,4);}
+ assert.deepEqual(runtime(6,'key').answers,['Owl']);assert.equal(runtime(8,'owls').type,'logic');
+});

@@ -1,6 +1,6 @@
 # Legendary Adventurers — Challenge Bank & Mechanic Reuse Reference
 
-This inventory is derived from the live effective runtime catalog via `AdventureCatalog.visibleCampaigns`, `AdventureGenerator.puzzle`, `AdventureCatalog.rooms`, and `scripts/audit_adventurer_diversity.cjs`.
+This reference records the public catalog's mechanic inventory at the 30-adventure baseline. Consult current adventure definitions during design to account for newer adventures. The exact-duplicate check is separate.
 
 ## Effective catalog summary
 

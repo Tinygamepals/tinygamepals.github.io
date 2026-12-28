@@ -34,17 +34,26 @@ function render(p,box){
   if(p.giftTag){const ref=node('div',p.giftTag,'gift-tag-mirror puzzle-facts');ref.setAttribute('aria-label','Mirrored gift tag: '+p.giftTag);box.append(ref);}
   const choices=root.PuzzleControls.choices(p.giftChoices,{label:c=>c.value,textual:false,selected:c=>choiceSelected(p,c.value),disabled:()=>api.isSolved(),select:c=>selectChoice(p,c.value),decorate:(b,c)=>{b.replaceChildren(giftArt(c));b.dataset.giftChoice=c.value;b.setAttribute('aria-label',c.mirror?c.value+' present'+(c.feet?', reflection shows shoes':''):c.value+' present');}});choices.classList.add('gift-choices');box.append(choices);
  }
- // Keep the whole swap sequence on one stable board; scene cancellation stops pending steps.
- // At reduced motion, the swapping pair is highlighted before their positions change.
+ // The starting clue and swap order are always available; animation is optional help on the same board.
+ // Position labels stay fixed while identical presents move; answers use separate shared choice controls.
  function renderShellGame(p,box){
-  const st=local(),solved=api.isSolved(),board=node('div',undefined,'shell-game-board'),status=node('p',undefined,'shell-game-status');status.setAttribute('role','status');
-  const slots=[0,1,2],names=['left','middle','right'],cards=[];let playing=false;
+  const st=local(),solved=api.isSolved(),board=node('div',undefined,'shell-game-board'),letters=['A','B','C'],slots=[0,1,2],cards=[];
+  let playing=false;
+  board.setAttribute('role','img');board.setAttribute('aria-label','The Santa hat starts in present '+letters[p.shellGame.startIndex]);
   const swap=([a,b])=>{const i=slots.indexOf(a),j=slots.indexOf(b);slots[i]=b;slots[j]=a;};
-  const layout=()=>cards.forEach((card,i)=>{card.style.transform='translateX('+slots[i]*100+'%)';card.dataset.shellSlot=String(slots[i]);card.setAttribute('aria-label',names[slots[i]]+' present');card.setAttribute('aria-pressed',String(choiceSelected(p,p.options[slots[i]])));});
-  const ready=()=>{playing=false;status.hidden=false;status.textContent='Where is the talking Santa hat now?';cards.forEach(card=>{card.disabled=solved;card.querySelector('.shell-hat').hidden=true;});replay.disabled=solved;layout();st.shellDone=true;};
-  const replay=button('Watch again',()=>{if(!playing&&!solved)start();},'secondary','shell-replay');
-  for(let i=0;i<3;i++){const b=button('',()=>{if(!playing&&st.shellDone&&!solved)selectChoice(p,p.options[slots[i]]);},'choice shell-present','shell-'+i);const mark=node('span','🎅','shell-hat');mark.hidden=true;mark.setAttribute('aria-hidden','true');b.append(mark,giftArt());cards.push(b);board.append(b);}
-  const start=()=>{if(!board.isConnected||solved)return;playing=true;st.shellDone=false;st.visualChoice=undefined;slots.splice(0,3,0,1,2);layout();cards.forEach((card,i)=>{card.disabled=true;card.querySelector('.shell-hat').hidden=i!==p.shellGame.startIndex;});replay.disabled=true;status.hidden=true;status.textContent='';api.feedback('');const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const layout=()=>cards.forEach((card,i)=>{card.style.transform='translateX('+slots[i]*100+'%)';card.dataset.shellSlot=String(slots[i]);});
+  const ready=()=>{playing=false;replay.disabled=solved;replay.textContent='Watch again';st.shellWatched=true;};
+  const replay=button(st.shellWatched?'Watch again':'Start animation',()=>{if(!playing&&!solved)start();},'secondary','shell-replay');
+  replay.disabled=solved;
+  for(let i=0;i<3;i++){
+   const card=node('div',undefined,'shell-present'),mark=node('span','🎅','shell-hat');mark.hidden=i!==p.shellGame.startIndex;mark.setAttribute('aria-hidden','true');card.append(mark,giftArt());cards.push(card);board.append(card);
+  }
+  const labels=node('div',undefined,'shell-position-labels');letters.forEach(letter=>labels.append(node('span',letter)));board.append(labels);
+  const order=node('div',undefined,'shell-swap-order');order.append(node('strong','Swap order'));const steps=node('div',undefined,'shell-swap-steps');
+  p.shellGame.swaps.forEach(([a,b],i)=>{if(i)steps.append(node('span','→','shell-swap-arrow'));steps.append(node('span',letters[a]+' ↔ '+letters[b],'shell-swap-step'));});order.append(steps);
+  const help=node('div',undefined,'shell-help');help.append(node('span','Need help?'),replay);
+  const choices=root.PuzzleControls.choices(p.options,{label:o=>letters[p.options.indexOf(o)],textual:false,selected:o=>choiceSelected(p,o),disabled:()=>solved,select:o=>selectChoice(p,o),decorate:(b,o)=>{const letter=letters[p.options.indexOf(o)];b.replaceChildren(giftArt(),node('span',letter));b.dataset.shellChoice=letter;b.setAttribute('aria-label',letter+' present');}});choices.classList.add('gift-choices','shell-answers');
+  const start=()=>{if(!board.isConnected||solved)return;playing=true;st.shellWatched=true;slots.splice(0,3,0,1,2);layout();cards.forEach((card,i)=>{card.querySelector('.shell-hat').hidden=i!==p.shellGame.startIndex;});replay.disabled=true;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
    const step=n=>{if(!board.isConnected)return;if(n===p.shellGame.swaps.length){ready();return;}const pair=p.shellGame.swaps[n],a=cards[slots.indexOf(pair[0])],b=cards[slots.indexOf(pair[1])];const fromA=pair[0]*100,fromB=pair[1]*100;
     if(reduce){a.classList.add('shell-moving');b.classList.add('shell-moving');}
     else{const move=(card,from,to,lift)=>card.animate([{transform:'translateX('+from+'%)'},{transform:'translate('+((from+to)/2)+'%,'+lift+'px)'},{transform:'translateX('+to+'%)'}],{duration:650,easing:'ease-in-out'});move(a,fromA,fromB,-22);move(b,fromB,fromA,22);}
@@ -52,9 +61,7 @@ function render(p,box){
    };
    api.schedule(()=>{if(!board.isConnected)return;cards[p.shellGame.startIndex].querySelector('.shell-hat').hidden=true;step(0);},1050);
   };
-  box.append(status,board,replay);
-  if(st.shellDone||solved){for(const pair of p.shellGame.swaps)swap(pair);ready();}
-  else{cards.forEach(card=>card.disabled=true);replay.disabled=true;layout();api.schedule(start,30);}
+  box.append(board,order,help,node('p','Where is the talking Santa hat now?','shell-game-question'),choices);layout();
  }
  // Cross-net faces are hinged to the center (tail to bottom); a correct choice folds before earning success.
  function renderCubeNet(p,box){

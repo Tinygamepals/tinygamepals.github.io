@@ -83,7 +83,7 @@ function cubeNetAnswer(p){
  if(!Array.isArray(faces)||faces.length!==6||new Set(faces.map(f=>f.label)).size!==6||faces.some(f=>!f.label||!f.icon||!/^#[0-9a-f]{6}$/i.test(f.color)))throw Error('Invalid cube net');
  const target=faces.findIndex(f=>f.label===p.cubeNet.oppositeOf);if(target<0)throw Error('Unknown cube face');return faces[pairs[target]].label;
 }
-// A shell game tracks its hidden object through position swaps, not through visible markings.
+// A shell game tracks its hidden object through position swaps, not through visible markings. Show the initial hat position and ordered swaps with fixed A/B/C labels; optional animation reuses the clue board, separate from always-available answers.
 function shellGameAnswer(p){let slot=p.shellGame.startIndex;for(const [a,b] of p.shellGame.swaps)if(slot===a)slot=b;else if(slot===b)slot=a;return p.options[slot];}
 function validateShellGame(p){if(!p.shellGame)return true;const {startIndex,swaps}=p.shellGame;if(p.type!=='choice'||p.options?.length!==3||new Set(p.options).size!==3||!Number.isInteger(startIndex)||startIndex<0||startIndex>2||!Array.isArray(swaps)||swaps.length!==3||swaps.some(pair=>!Array.isArray(pair)||pair.length!==2||pair[0]===pair[1]||pair.some(x=>!Number.isInteger(x)||x<0||x>2))||p.answers?.length!==1||p.answers[0]!==shellGameAnswer(p))throw Error('Invalid shell game definition');return true;}
 function validateCubeNet(p){if(!p.cubeNet)return true;const answer=cubeNetAnswer(p);if(p.type!=='choice'||p.answers?.length!==1||p.answers[0]!==answer||p.options?.length!==3||new Set(p.options).size!==3||!p.options.includes(answer)||p.options.some(o=>o===p.cubeNet.oppositeOf||!p.cubeNet.faces.some(f=>f.label===o)))throw Error('Invalid cube net choices');return true;}

@@ -24,7 +24,6 @@ jobs:
       guidance: ${{ fromJSON(steps.scope.outputs.result).guidance }}
       doodle: ${{ fromJSON(steps.scope.outputs.result).doodle }}
       pagesBuild: ${{ fromJSON(steps.scope.outputs.result).pagesBuild }}
-      pagesTests: ${{ fromJSON(steps.scope.outputs.result).pagesTests }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -40,16 +39,13 @@ jobs:
                 const pr=context.payload.pull_request;
                 const files=await github.paginate(github.rest.pulls.listFiles,{...context.repo,pull_number:pr.number,per_page:100});
                 if(!Number.isInteger(pr.changed_files)||files.length!==pr.changed_files||files.length>=3000)return full();
-                return classify(files.flatMap(f=>f.status==='renamed'&&f.previous_filename?[{filename:f.previous_filename,status:'removed'},{filename:f.filename,status:'added'}]:f.status==='copied'?[{filename:f.filename,status:'added'}]:[{filename:f.filename,status:f.status}]));
+                return classify(files.flatMap(f=>[f.filename,f.previous_filename].filter(Boolean)));
               }
               if(context.eventName==='push'){
                 const before=context.payload.before;
                 if(!/^[0-9a-f]{40}$/.test(before)||/^0+$/.test(before))return full();
-                const fields=require('node:child_process').execFileSync('git',['diff','--name-status','--no-renames','-z',before,context.sha],{encoding:'utf8'}).split('\0');
-                if(fields.pop()!==''||fields.length%2)return full();
-                const changes=[];
-                for(let i=0;i<fields.length;i+=2)changes.push({filename:fields[i+1],status:{A:'added',D:'removed',M:'modified',T:'changed'}[fields[i]]});
-                return classify(changes);
+                const paths=require('node:child_process').execFileSync('git',['diff','--name-only','--no-renames','-z',before,context.sha],{encoding:'utf8'}).split('\0').filter(Boolean);
+                return classify(paths);
               }
               return full();
             } catch(error){core.warning('Scope unavailable: '+error.message);return full();}
@@ -256,7 +252,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 -m unittest discover -s tests/pages -v
-        if: needs.plan.outputs.pagesTests == 'true'
       - run: python3 scripts/build_pages.py "${{ runner.temp }}/site"
 
   repository-ci:
@@ -274,8 +269,6 @@ jobs:
           jobs=json.loads(os.environ['RESULTS'])
           assert jobs['plan']['result']=='success',jobs['plan']
           scope=jobs['plan']['outputs']
-          assert scope['pagesTests'] in ('true','false'),scope
-          assert scope['pagesTests']!='true' or scope['pagesBuild']=='true',scope
           groups={'adventurers':['validate','bonus-mobile-chromium','bonus-mobile-webkit'],'detective':['detective-rules','detective-browser'],'mafia':['mafia-browser'],'hanzi':['hanzi'],'shelf':['game-shelf'],'guidance':['guidance'],'doodle':['doodle'],'pagesBuild':['pages-build']}
           for group, names in groups.items():
               assert scope[group] in ('true','false'),(group,scope)

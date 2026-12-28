@@ -288,10 +288,10 @@ const adventure={
         "type": "choice",
         "prompt": "Only one thing frightens the monster, and exactly one animal is lying.",
         "question": "What frightens the monster?",
-        "factClues": [
-          "🐱 The monster is afraid of chickens.",
-          "🐸 The monster is afraid of mice.",
-          "🦉 The monster is not afraid of mice."
+        "speakerClues": [
+          {"icon": "🐱", "label": "Cat", "quote": "The monster is afraid of chickens."},
+          {"icon": "🐸", "label": "Frog", "quote": "The monster is afraid of mice."},
+          {"icon": "🦉", "label": "Owl", "quote": "The monster is not afraid of mice."}
         ],
         "options": [
           "Mouse",

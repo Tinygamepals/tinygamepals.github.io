@@ -88,13 +88,7 @@ function hidingBoxSvg(card){const s=svgEl('svg',{viewBox:'0 0 120 84','aria-hidd
 function renderChoiceCards(p,box){
  const cards=p.shuffleChoices?seededShuffle(p.choiceCards,'choice-cards-v1'):p.choiceCards;
  if(p.type==='logic'&&cards.some(c=>c.quote)){
-  const clues=node('ul',undefined,'clues logic-clue-list');
-  for(const card of cards){
-   const item=node('li',undefined,'logic-clue-card');
-   if(card.icon){const ic=node('span',card.icon+' ','inline-clue-icon');ic.setAttribute('aria-hidden','true');item.append(ic);}
-   item.append(node('strong',(card.label||String(card.value))+':','logic-clue-speaker'),document.createTextNode(' '+card.quote));
-   clues.append(item);
-  }
+  const clues=root.PuzzleFactsUI.speakerClueList(cards);
   const choices=window.PuzzleControls.choices(cards,{label:c=>c.label||String(c.value),select:c=>check(c.value),decorate:(b,c)=>{b.dataset.choiceValue=String(c.value);}});
   box.append(clues,choices);
   return;

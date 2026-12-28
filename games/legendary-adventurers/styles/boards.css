@@ -1262,7 +1262,8 @@
 .magic-path-legend{display:flex;justify-content:center;align-items:center;gap:18px;margin:4px 0;color:var(--ink)}
 .magic-legend-item{display:flex;align-items:center;gap:2px;font-weight:700;white-space:nowrap}
 .magic-legend-item .magic-art{width:42px;height:42px;flex:none}
-.variety-controls:has(.magic-path-board) .path-points{text-align:center;color:var(--green)}
+/* Both maximum-score routes use the same centered green running total. */
+.variety-controls:has(.magic-path-board,.numeric-path-board) .path-points{text-align:center;color:var(--green)}
 .variety-controls:has(.magic-path-board) .score-path-scroll{border:0;padding:0;margin:8px auto;max-width:340px;width:100%;overflow:visible}
 
 /* Graph coloring: selection is an outline, not a replacement for the paint color. */

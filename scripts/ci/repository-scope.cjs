@@ -1,21 +1,26 @@
 // One scope decision per PR. Unknown/shared changes and incomplete diffs fail open to all suites.
-const suites=['adventurers','detective','mafia','hanzi','shelf','guidance','doodle'];
-function classify(paths){
+const suites=['adventurers','detective','mafia','hanzi','shelf','guidance','doodle','pagesBuild'];
+function classify(paths,modifiedPaths=[]){
+ const modified=new Set(modifiedPaths);
  const result=Object.fromEntries(suites.map(s=>[s,false]));
  const all=()=>suites.forEach(s=>result[s]=true);
  for(const p of paths){
-  if(/\.md$/i.test(p)){result.guidance=true;continue;}
+  if(/\.md$/i.test(p)){result.guidance=true;if(p.startsWith('games/'))result.pagesBuild=true;continue;}
   if(/^\.github\/workflows\/|^scripts\/ci\/|^tests\/ci\//.test(p)){all();continue;}
   if(p==='scripts/check_guidance.py'){result.guidance=true;continue;}
-  if(/^(index\.html|home\.js|home\.css|games\.json|scripts\/update_game_index\.py)$/.test(p)||p.startsWith('tests/game-shelf/')){result.shelf=result.detective=true;continue;}
+  if(p==='scripts/build_pages.py'||p.startsWith('tests/pages/')){result.pagesBuild=true;continue;}
+  if(/^(index\.html|home\.js|home\.css|games\.json|scripts\/update_game_index\.py)$/.test(p)){result.shelf=result.detective=result.pagesBuild=true;continue;}
+  if(p.startsWith('tests/game-shelf/')){result.shelf=result.detective=true;continue;}
   if(p.startsWith('tests/mafia/')&&p.endsWith('requirements.txt')){result.mafia=result.detective=result.hanzi=true;continue;}
   const game=p.match(/^games\/([^/]+)\/(.*)$/);
   if(game){
    const [_,slug,file]=game;
+   result.pagesBuild=true;
    if(/^(game\.json|cover\.[^/]+)$/.test(file)){result.shelf=true;continue;}
-   if(file==='index.html')result.shelf=true;
+   // Shelf only uses the existence of each game entry, not its contents.
+   if(file==='index.html'&&!modified.has(p))result.shelf=true;
    const key={'legendary-adventurers':'adventurers','number-detective':'detective','mafia':'mafia','hanzi-practice':'hanzi','doodle-chicken':'doodle'}[slug];
-   if(key)result[key]=true;else result.shelf=true;
+   if(key)result[key]=true;else if(file!=='index.html')result.shelf=true;
    continue;
   }
   if(/^tests\/legendary-adventurers\/|^scripts\/(?:provision_family_sync\.cjs|initialize_family_sync\.cjs|run_adventurers_browser\.py|build_adventurers\.mjs|audit_adventurer_diversity\.cjs)$/.test(p)){result.adventurers=true;continue;}

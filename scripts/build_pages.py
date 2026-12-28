@@ -25,9 +25,9 @@ ANALYTICS_SNIPPET = (
 STATIC_LINKS = {"stylesheet", "icon", "apple-touch-icon", "preload", "modulepreload", "manifest"}
 ATTR = re.compile(r"""(?P<key>[\w:-]+)(?P<eq>\s*=\s*)(?P<q>["'])(?P<value>.*?)(?P=q)""", re.S)
 CSS = re.compile(r"""(?P<comment>/\*[\s\S]*?\*/)|(?P<url>url\(\s*(?P<q>['"]?)(?P<value>[^'")\s]+)(?P=q)\s*\))|(?P<imp>@import\s+(?P<iq>['"])(?P<iv>[^'"]+)(?P=iq))""", re.I)
-# Current unbundled games use literal relative dynamic imports; computed paths require
-# an explicit cache policy. Vite bundles are intentionally not rewritten.
-IMPORT = re.compile(r"""(\bimport\s*\(\s*)(['"])(\.\.?/[^'"]+)\2(\s*\))""")
+# Literal dynamic imports and localAsset() loader paths are transitive dependencies.
+# Computed paths require an explicit cache policy; Vite bundles are not rewritten.
+IMPORT = re.compile(r"""(\b(?:import|localAsset)\s*\(\s*)(['"])(\.\.?/[^'"]+)\2(\s*\))""")
 
 
 def digest(data):

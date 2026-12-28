@@ -31,7 +31,14 @@ for(const path of sources.filter(path=>path.endsWith('.css'))){
   if(/^(?:[a-z]+:|\/\/|\/)/i.test(ref)||!asset.startsWith(source+'/')||!existsSync(asset))throw Error('Invalid stylesheet asset in '+path+': '+ref);
  }
 }
-for(const path of sources.filter(path=>path.endsWith('.js')))new vm.Script(readFileSync(path,'utf8'),{filename:path});
+// Loader assets are validated just like HTML script references.
+for(const path of sources.filter(path=>path.endsWith('.js'))){
+ const js=readFileSync(path,'utf8');new vm.Script(js,{filename:path});
+ for(const match of js.matchAll(/\blocalAsset\(\s*['"]([^'"]+)['"]\s*\)/g)){
+  const ref=match[1].split(/[?#]/)[0],asset=resolve(dirname(path),ref);
+  if(!ref.startsWith('./')||!asset.startsWith(source+'/')||!existsSync(asset))throw Error('Invalid loader asset in '+path+': '+ref);
+ }
+}
 JSON.parse(readFileSync(join(source,'game.json'),'utf8'));
 function copy(dir,target){mkdirSync(target,{recursive:true});for(const ent of readdirSync(dir,{withFileTypes:true})){if(isDevOnly(dir,ent))continue;const src=join(dir,ent.name),dst=join(target,ent.name);if(ent.isDirectory())copy(src,dst);else copyFileSync(src,dst);}}
 copy(source,out);console.log('Static production build verified: '+out);

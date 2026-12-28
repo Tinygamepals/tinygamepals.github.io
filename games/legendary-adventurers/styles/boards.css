@@ -1314,3 +1314,11 @@
 .sharing-plates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
 .sharing-plate{text-align:center;min-width:0}.sharing-guest{font-size:1.75rem}.sharing-plate svg{display:block;max-width:95px;width:100%;margin:auto}
 .sharing-choices.choices{grid-template-columns:repeat(4,minmax(0,1fr))}
+
+
+/* Numeric maximum-score paths retain the shared board and visited state. */
+.score-path-board.numeric-path-board{grid-template-columns:repeat(var(--path-columns),minmax(0,1fr));max-width:290px;margin:auto;gap:6px}
+.numeric-path-board .path-cell{aspect-ratio:1;min-width:0;min-height:0;background:#f4e9ff;border-color:#cfb9dd}
+.numeric-path-board .path-cell.path-traversed{background:var(--adventure-selected);border-color:var(--green)}
+.numeric-path-board .path-cell .path-icon{font-size:calc(1.5 * var(--game-rem,1rem));font-weight:800}
+.variety-controls:has(.numeric-path-board) .score-path-scroll{border:0;padding:0;margin:8px auto;max-width:290px;width:100%}

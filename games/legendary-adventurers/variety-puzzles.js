@@ -10,6 +10,8 @@
  *
  * Magic Collection Path (score-path with collectionTheme:'pearls'): canonical The Enchanted Track Map. Explorer/Adventurer/Expert/Legendary use 4×4/4×4/5×5/5×5 with exact small/large/dark counts 4/2/0, 5/3/0, 5/2/3, 6/3/3 (6/8/10/12 total). Values +1/+3/−1 never change. Start and finish are empty. All tiles walkable, right/down only; collect once on entry, signed running total, require exactly one maximum-scoring route and accept only that route. No target or partial correctness hints. Same muted pearl shape, large light pearl bigger, dark pearl same size as small. Show legend only for present types, blank empty/collected cells, green visited cells and moving story character; tap neighbors or use directions, Undo, Reset puzzle, Check answer. Harder boards require a meaningful sacrifice: every optimal route collects a dark pearl and some lower-scoring route collects more positive objects. Keep earned stars; version transient path state when rules change.
  *
+ * Numerical maximum path (score-path with collectionTheme:'numbers'): approved Explorer board is 3×3, all intermediate cells positive integers, zero start/finish, no obstacles, one maximum-scoring route. Show moving actor, flag and numbers, running score, shared history and explicit Check. No target or hints that reveal the best route.
+ *
  * Exact-budget paths (score-path with integer budget): The Hungry Pumpkin is the canonical UI (`variety-ui.js`, `styles/boards.css`). Explorer 3 columns × 3 rows, Adventurer 4×3, Expert 4×4, Legendary 4×4. Exactly 3/3/3/0 empty intermediate cells respectively; Start and Finish excluded, both zero. Other intermediate cells have positive integer costs. Empty cells cost zero and are walkable, with the same appearance as numbered cells. Only numbers inside cells, no unit captions. Always show running total and target. Visited cells use background highlight only, current cell retains its dot; no lines or checkmarks. Move right/down, Undo, Reset, explicit Check. Require exactly one exact-budget route by exhaustive enumeration; no automatic route deductions. Preserve earned credit. Non-budget score-path maximization remains unchanged.
  */
 (function(root){
@@ -70,6 +72,18 @@ function magicPathStats(p){
  const best=Math.max(...outcomes.map(q=>q.score)),minimum=Math.min(...outcomes.map(q=>q.score)),optimal=outcomes.filter(q=>q.score===best);
  return{best,minimum,optimalCount:optimal.length,forcedDark:optimal.every(q=>q.dark>0),tradeoff:outcomes.some(q=>q.score<best&&q.positive>Math.max(...optimal.map(x=>x.positive)))};
 }
+function validateNumberPathDifficulty(p,rating){
+ if(p.collectionTheme!=='numbers')return true;
+ if(String(rating).split(' ')[0]!=='Explorer'||p.type!=='score-path'||p.budget!==undefined||p.width!==3||p.height!==3||p.grid?.length!==9||!p.grid.every((c,i)=>c.kind==='stone'&&Number.isSafeInteger(c.value)&&(i===0||i===8?c.value===0:c.value>0)))throw Error('Invalid numerical maximum path');
+ const stats=magicPathStats(p);if(stats.optimalCount!==1)throw Error('Numerical maximum path must have one best route');return true;
+}
+// The approved cross net has top, left, center, right, bottom and tail faces. The three opposite pairs follow the 90-degree folds.
+function cubeNetAnswer(p){
+ const faces=p.cubeNet?.faces,pairs=[4,3,5,1,0,2];
+ if(!Array.isArray(faces)||faces.length!==6||new Set(faces.map(f=>f.label)).size!==6||faces.some(f=>!f.label||!f.icon||!/^#[0-9a-f]{6}$/i.test(f.color)))throw Error('Invalid cube net');
+ const target=faces.findIndex(f=>f.label===p.cubeNet.oppositeOf);if(target<0)throw Error('Unknown cube face');return faces[pairs[target]].label;
+}
+function validateCubeNet(p){if(!p.cubeNet)return true;const answer=cubeNetAnswer(p);if(p.type!=='choice'||p.answers?.length!==1||p.answers[0]!==answer||p.options?.length!==3||new Set(p.options).size!==3||!p.options.includes(answer)||p.options.some(o=>o===p.cubeNet.oppositeOf||!p.cubeNet.faces.some(f=>f.label===o)))throw Error('Invalid cube net choices');return true;}
 function validateMagicPathDifficulty(p,rating){
  if(p.collectionTheme!=='pearls')return true;
  const rule=magicRules[String(rating).split(' ')[0]];
@@ -159,6 +173,6 @@ function budgetRoute(p){
  };
  visit(0,[0]);return found;
 }
-const api={generate,validate,makeMagicPath,validateMagicPathDifficulty,magicPathStats,makeBooks,makeDates,dateKey,makeLiar,liarSolutions,predicateTrue,makePath,pathOptimum,scorePath,budgetRoute,exactBudgetRoutes,validateBudgetDifficulty};
+const api={generate,validate,validateNumberPathDifficulty,cubeNetAnswer,validateCubeNet,makeMagicPath,validateMagicPathDifficulty,magicPathStats,makeBooks,makeDates,dateKey,makeLiar,liarSolutions,predicateTrue,makePath,pathOptimum,scorePath,budgetRoute,exactBudgetRoutes,validateBudgetDifficulty};
 if(typeof module!=='undefined')module.exports=api;else root.VarietyPuzzles=api;
 })(typeof window!=='undefined'?window:globalThis);

@@ -6,6 +6,7 @@ const {local,setLocal,check,seededShuffle}=api;
 const renderPlay=api.render;
 const starGridSvg=root.PuzzleFactsUI.starGridSvg;
 function render(p,box){
+ if(p.cubeNet)return renderCubeNet(p,box);
  if(p.mirrorScene)return renderMirrorScene(p,box);
  if(p.sharingTowers)return renderSharingTowers(p,box);
  if(p.leverReasoning)return renderLeverReasoning(p,box);
@@ -13,9 +14,24 @@ function render(p,box){
  if(p.choiceCards)return renderChoiceCards(p,box);
  if(p.type==='choice'&&p.illustration==='chests'){const choices=root.PuzzleControls.choices(p.options,{select:check,cls:'choice chest-choice',textual:false,decorate:b=>{const text=node('span',b.textContent);b.replaceChildren(chestSvg(),text);}});choices.classList.add('chest-choices');box.append(choices);return;}
  if(p.options.every(x=>/^\d+$/.test(String(x))))return api.answer(p,box);
- const choices=root.PuzzleControls.choices(p.options,{select:check});if(p.arrowRows)choices.classList.add('arrow-pattern-choices');box.append(choices);
+ const choices=root.PuzzleControls.choices(p.options,{select:o=>selectChoice(p,o),selected:o=>p.selectionFeedback&&choiceSelected(p,o)});if(p.trailChoices)choices.classList.add('trail-choices');else if(p.arrowRows)choices.classList.add('arrow-pattern-choices');box.append(choices);
 }
 
+ // Retain the chosen answer on retry and completion for opted-in illustrated choice layouts.
+ function choiceSelected(p,value){return api.isSolved()?p.answers.includes(value):local().visualChoice===value;}
+ function selectChoice(p,value){if(api.isSolved())return;if(p.selectionFeedback)setLocal('visualChoice',value);check(value);if(p.selectionFeedback&&!api.isSolved())renderPlay();}
+ // Cross-net faces are hinged to the center (tail to bottom); a correct choice folds before earning success.
+ function renderCubeNet(p,box){
+  const solved=api.isSolved(),st=local(),net=node('div',undefined,'cube-net puzzle-facts'),stage=node('div',undefined,'cube-net-stage');
+  net.setAttribute('role','img');net.setAttribute('aria-label','Cube net: '+p.cubeNet.faces.map(f=>f.label).join(', '));
+  const face=(i,cls)=>{const f=p.cubeNet.faces[i],n=node('div',undefined,'cube-net-face '+cls);const tile=node('span',f.icon,'cube-net-tile');tile.style.backgroundColor=f.color;n.append(tile);return n;};
+  const center=face(2,'cube-net-center'),top=face(0,'cube-net-top'),left=face(1,'cube-net-left'),right=face(3,'cube-net-right'),bottom=face(4,'cube-net-bottom'),tail=face(5,'cube-net-tail');bottom.append(tail);center.append(top,left,right,bottom);stage.append(center);net.append(stage);box.append(net);
+  if(solved)net.classList.add('is-folded');
+  const selected=solved?p.answers[0]:st.cubeSelection;
+  const choices=root.PuzzleControls.choices(p.options,{compact:true,icon:o=>p.cubeNet.faces.find(f=>f.label===o).icon,selected:o=>o===selected,disabled:()=>solved,select:o=>{if(st.cubeFolding||solved)return;setLocal('cubeSelection',o);for(const b of choices.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.cubeChoice===o));submit.disabled=false;},decorate:(b,o)=>{b.dataset.cubeChoice=o;}});
+  const submit=button('Check answer',()=>{const value=st.cubeSelection;if(st.cubeFolding||solved||!p.options.includes(value))return;if(value!==root.VarietyPuzzles.cubeNetAnswer(p)){check(value);return;}st.cubeFolding=true;submit.disabled=true;net.classList.add('is-folded');api.schedule(()=>{st.cubeFolding=false;check(value);},matchMedia('(prefers-reduced-motion: reduce)').matches?0:750);},'primary');submit.disabled=solved||!selected||!!st.cubeFolding;
+  if(st.cubeFolding)net.classList.add('is-folded');box.append(choices,submit);
+ }
  // Visual mirror choices use full-width answer rows, retaining shared selection feedback on retry and completion.
  function renderMirrorScene(p,box){
   const pair=node('div',undefined,'scene-mirror-pair puzzle-facts'),left=node('div',undefined,'scene-mirror-world'),right=node('div',undefined,'scene-mirror-reflection');
@@ -84,15 +100,16 @@ function renderChoiceCards(p,box){
   return;
  }
  if(p.compactChoices){
-  const choices=window.PuzzleControls.choices(cards,{compact:true,icon:c=>c.icon||'',label:c=>c.label||String(c.value),select:c=>check(c.value),decorate:(b,c)=>{b.dataset.choiceValue=String(c.value);if(c.ariaLabel)b.setAttribute('aria-label',c.ariaLabel);}});
+  const choices=window.PuzzleControls.choices(cards,{compact:true,icon:c=>c.icon||'',label:c=>c.label||String(c.value),select:c=>selectChoice(p,c.value),selected:c=>p.selectionFeedback&&choiceSelected(p,c.value),decorate:(b,c)=>{b.dataset.choiceValue=String(c.value);if(c.ariaLabel)b.setAttribute('aria-label',c.ariaLabel);}});
   box.append(choices);
   return;
  }
  // Arrow sequences need one full-width option per row, regardless of option count.
  // Canonical row template: Oliver’s Mirror Mail.
  const grid=node('div',undefined,'choices illustrated-choices'+(cards.some(c=>Array.isArray(c.arrows))?' illustrated-choices--arrows':cards.length===3?' illustrated-choices--3':cards.length===4?' illustrated-choices--4':''));
+ if(p.choiceColumns===2)grid.classList.add('illustrated-choices--two');
  for(const card of cards){
-  const b=button('',()=>check(card.value),'choice illustrated-choice'+(card.arrows?' arrow-choice':'')+(card.stars?' star-grid-choice':''));b.dataset.choiceValue=String(card.value);
+  const b=button('',()=>selectChoice(p,card.value),'choice illustrated-choice'+(card.arrows?' arrow-choice':'')+(card.stars?' star-grid-choice':''));b.dataset.choiceValue=String(card.value);if(p.selectionFeedback)b.setAttribute('aria-pressed',String(choiceSelected(p,card.value)));
   if(card.illustration==='hiding-box')b.append(hidingBoxSvg(card));
   else if(card.stars){b.append(starGridSvg(p.starGrid?.size||3,card.stars));if(card.ariaLabel)b.setAttribute('aria-label',card.ariaLabel);}
   else if(card.icon)b.append(node('span',card.icon,'choice-card-icon'));

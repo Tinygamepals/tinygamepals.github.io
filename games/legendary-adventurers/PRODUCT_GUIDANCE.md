@@ -30,6 +30,8 @@ Each family has one authoritative source file for its difficulty, rules, canonic
 | Other reasoning boards | Ordering, routes, layering, allocation, coloring, reconstruction and deduction; logic and spatial planning. | [`board-registry.js`](board-registry.js) |
 | Tile fitting | Fit shapes into an exact cover; rotation and spatial reasoning. | [`tiling-puzzles.js`](tiling-puzzles.js) |
 | Magic Collection Path | Collect the most magic by choosing right/down routes with differently sized pearls; exactly one optimal route at every difficulty. Canonical: The Enchanted Track Map. | [`variety-puzzles.js`](variety-puzzles.js) |
+| Numerical maximum path | Collect the most points on a fully numbered right/down grid. | [`variety-puzzles.js`](variety-puzzles.js) |
+| Cube net | Infer opposite faces of a folded cross net; animate the fold after solving. | [`variety-puzzles.js`](variety-puzzles.js) |
 | Exact-budget path | Plan a right/down route spending exactly the target; numerical reasoning. | [`variety-puzzles.js`](variety-puzzles.js) |
 | Exact-total selection | Choose a combination under numerical or visual constraints; number sense and constraint reasoning. | [`variety-puzzles.js`](variety-puzzles.js) |
 | Gear rotation | Predict meshed motion and turn ratios; proportional reasoning. | [`gear-activities.js`](gear-activities.js) |

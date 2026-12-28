@@ -2011,3 +2011,30 @@
 .adventure-screen .adventure-challenge button.mirror-cell{padding:0;min-height:44px;border-radius:6px;font-size:calc(1.5 * var(--game-rem,1rem));line-height:1;}
 .adventure-screen .adventure-challenge button.mirror-paint-cell{border-radius:3px;}
 .adventure-screen .adventure-challenge button.mirror-paint-cell:not(:disabled):hover{background:var(--paint-color);}
+
+
+/* One-key letter cipher and the reusable hinged cross cube net. */
+.word-cipher-letter{background:#fff2da;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.word-cipher-letter p{margin:0 0 8px}
+.word-cipher-letter strong{font-size:clamp(1.2rem,5vw,1.7rem);white-space:nowrap}
+.word-cipher-key{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.word-cipher-key .cipher-mapping{display:flex;flex-direction:column;align-items:center;gap:4px;border:1px solid var(--line);border-radius:8px;padding:5px}
+.cube-net{position:relative;--face:clamp(42px,17vw,60px);width:calc(3 * var(--face));height:calc(4 * var(--face));margin:8px auto;perspective:800px}
+.cube-net-stage,.cube-net-face{position:absolute;transform-style:preserve-3d;transition:transform .65s ease}
+.cube-net-stage{inset:0;transform-origin:50% 37.5%}
+.cube-net-face{left:0;top:0;width:var(--face);height:var(--face)}
+.cube-net-tile{position:absolute;inset:0;display:grid;place-items:center;border:1px solid #9676aa;font-size:calc(var(--face) * .48);color:#222}
+.cube-net-center{left:var(--face);top:var(--face)}
+.cube-net-top{top:calc(-1 * var(--face));transform-origin:bottom center}
+.cube-net-left{left:calc(-1 * var(--face));transform-origin:right center}
+.cube-net-right{left:var(--face);transform-origin:left center}
+.cube-net-bottom,.cube-net-tail{top:var(--face);transform-origin:top center}
+.cube-net.is-folded .cube-net-stage{transform:rotateX(-24deg) rotateY(33deg)}
+.cube-net.is-folded .cube-net-top{transform:rotateX(-90deg)}
+.cube-net.is-folded .cube-net-left{transform:rotateY(90deg)}
+.cube-net.is-folded .cube-net-right{transform:rotateY(-90deg)}
+.cube-net.is-folded .cube-net-bottom,.cube-net.is-folded .cube-net-tail{transform:rotateX(90deg)}
+@media(prefers-reduced-motion:reduce){.cube-net-stage,.cube-net-face{transition:none}}
+
+.adventure-screen .adventure-challenge .choices.trail-choices{display:grid;grid-template-columns:1fr;gap:8px}
+.illustrated-choices.illustrated-choices--two{grid-template-columns:repeat(2,minmax(0,1fr))}

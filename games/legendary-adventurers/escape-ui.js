@@ -66,7 +66,8 @@ function renderHiddenReveal(p,box,api,state){
   const count=el('p',undefined,'card-answer'),submit=button('Check answer',()=>api.check(selected),'primary');
   const row=root.PuzzleControls.choices(symbols,{label:o=>o.icon,textual:false,selected:o=>selected.includes(o.id),disabled:()=>api.solved,select:o=>{if(api.solved)return;const i=selected.indexOf(o.id);if(i>=0)selected.splice(i,1);else if(selected.length<3)selected.push(o.id);else return;state.symbolSelection=[...selected];api.feedback('');paint();},decorate:(b,o)=>{b.dataset.symbolChoice=o.id;b.setAttribute('aria-label',o.label);b.style.color=o.color;}});row.classList.add('hidden-symbol-choices');
   function paint(){for(const b of row.querySelectorAll('button'))b.setAttribute('aria-pressed',String(selected.includes(b.dataset.symbolChoice)));count.textContent=selected.length+' / 3 selected';submit.disabled=api.solved||selected.length!==3;}
-  paint();box.append(art,status,el('p',p.instructionText),row,count,submit);return true;
+  // The movement hint must be visible before the child starts searching the room.
+  paint();box.append(el('p',p.instructionText),art,status,row,count,submit);return true;
  }
  const note=el('div',undefined,'hidden-reveal-note');for(const r of p.order)note.append(el('p',r.text));
  box.append(art,status,note);codeForm(box,state,api,p.order.length);box.querySelector('#escapeAnswer').form.querySelector('button[type="submit"]').textContent='Check answer';return true;

@@ -133,6 +133,28 @@ class AdventureCreatorUI(unittest.TestCase):
   expect(p.locator('#next')).to_be_visible()
   p.locator('#next').tap()
   expect(p.locator('#completionScreen')).to_be_visible()
+  expect(p.locator('#completionAttribution')).to_have_text('Inspired by an original adventure idea by Bella 🤗🤗🤗.')
+
+ def test_funniest_day_selection_and_search_guidance(self):
+  p=self.page
+  self.register('Demo family')
+  p.evaluate("location.hash='#adventure-50'")
+  expect(p.locator('#sceneTitle')).to_have_text('A Very Silly Morning')
+  choices=p.locator('.scene-mirror-choices')
+  wrong=choices.get_by_role('button',name='🥪 🐕 🧍',exact=True)
+  wrong.tap()
+  expect(wrong).to_have_attribute('aria-pressed','true')
+  expect(wrong).to_have_css('background-color','rgb(213, 235, 223)')
+  correct=choices.get_by_role('button',name='🥪 🧍 🐕',exact=True)
+  correct.tap()
+  expect(correct).to_have_attribute('aria-pressed','true')
+  expect(wrong).to_have_attribute('aria-pressed','false')
+  expect(p.locator('#next')).to_be_visible()
+  p.locator('#next').tap()
+  expect(p.locator('#sceneTitle')).to_have_text("The World's Fastest Snail")
+  instruction=p.get_by_text('Some objects can be moved. Try looking around!',exact=True)
+  expect(instruction).to_be_visible()
+  self.assertTrue(instruction.evaluate("e=>e.nextElementSibling.matches('.hidden-reveal-room')"))
 
  def test_locked_room_approved_puzzle_layouts(self):
   p=self.page

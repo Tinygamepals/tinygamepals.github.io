@@ -11,7 +11,7 @@ const adventure={
   "color": "#9361a6",
   "rating": "Legendary 🔥🔥",
   "guide": "Professor Pickles",
-  "attribution": "Inspired by a player’s original adventure idea.",
+  "attribution": "Inspired by an original adventure idea by Shirley 🦒🦒🦒🦒🦒🦒🦒🦒.",
   "ending": "The clock turns backward! The frog becomes the real king, and the impostor shrinks into a squishy toy. The king happily adds it to his secret collection.\n\nProfessor Pickles squeezes it. “YOU ARE UNDER ARREST!” squeaks the toy. He squeezes it again. “YOUR PROFESSOR IS UNDER ARREST!”\n\nSqueak. Squeak. Squeak.",
   "endingEmphasis": "Squeak. Squeak. Squeak.",
   "scenes": [

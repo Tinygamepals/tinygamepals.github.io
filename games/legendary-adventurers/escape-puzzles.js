@@ -34,7 +34,7 @@ function generate(config,seed){const id=config.namespace,target=config.target;co
 // Hidden reveal: stationary objects use 320×265 scene coordinates. Digits appear
 // only within the mirror ellipse; ordered riddles determine the code, not search order.
 const hiddenRevealGeometry={width:320,height:265,rx:29,ry:34,handle:22};
-// Symbol-search uses a compact rectangular mirror; numeric clues keep the original oval mirror.
+// Symbol-search shows movement guidance above the room and uses a compact rectangular mirror; numeric clues keep the original oval mirror.
 function hiddenRevealLayout(p){return p.symbolChoices?{width:320,height:210,rx:39,ry:32.5,handle:0}:hiddenRevealGeometry;}
 const hiddenValue=o=>o.symbol??o.digit;
 function hiddenRevealClues(p,pos){const {rx,ry}=hiddenRevealLayout(p);return p.objects.filter(o=>hiddenValue(o)!==undefined&&(p.symbolChoices?Math.abs(o.x-pos.x)<=rx&&Math.abs(o.y-pos.y)<=ry:((o.x-pos.x)/rx)**2+((o.y-pos.y)/ry)**2<=1));}

@@ -11,7 +11,7 @@ const adventure={
   "color": "#e4ae58",
   "rating": "Explorer",
   "guide": "The World's Fastest Snail",
-  "attribution": "Inspired by a player’s original adventure idea.",
+  "attribution": "Inspired by an original adventure idea by Bella 🤗🤗🤗.",
   "ending": "Everything was normal again. Except the snail, who still believed he was the fastest animal in the world. He challenged a rock to a race.\n\nThree hours later… “NEW WORLD RECORD!” shouted the snail, inching past the rock.",
   "endingEmphasis": "NEW WORLD RECORD!",
   "scenes": [

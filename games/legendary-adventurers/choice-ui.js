@@ -16,11 +16,17 @@ function render(p,box){
  const choices=root.PuzzleControls.choices(p.options,{select:check});if(p.arrowRows)choices.classList.add('arrow-pattern-choices');box.append(choices);
 }
 
- // Visual mirror choices use a vertical reflection line and full-width answer rows.
+ // Visual mirror choices use full-width answer rows, retaining shared selection feedback on retry and completion.
  function renderMirrorScene(p,box){
   const pair=node('div',undefined,'scene-mirror-pair puzzle-facts'),left=node('div',undefined,'scene-mirror-world'),right=node('div',undefined,'scene-mirror-reflection');
   left.append(node('strong','Real world'),node('span',p.mirrorScene.join(' '),'scene-mirror-icons'));right.append(node('strong','Mirror'),node('span','❔','scene-mirror-icons'));pair.append(left,right);
-  const options=root.PuzzleControls.choices(p.options,{select:check,textual:false});options.classList.add('scene-mirror-choices');box.append(pair,options);
+  const selected=api.isSolved()?p.answers[0]:local().mirrorSelection;
+  const options=root.PuzzleControls.choices(p.options,{textual:false,selected:o=>o===selected,select:o=>{
+   if(api.isSolved())return;
+   setLocal('mirrorSelection',o);
+   [...options.querySelectorAll('button')].forEach((b,i)=>b.setAttribute('aria-pressed',String(p.options[i]===o)));
+   check(o);
+  }});options.classList.add('scene-mirror-choices');box.append(pair,options);
  }
  // Equal sharing remains a reasoning choice; show the equal towers only after a correct answer.
  function renderSharingTowers(p,box){

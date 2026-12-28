@@ -1,7 +1,7 @@
 (function(root){'use strict';
 const adventure={
  id:49,version:1,ownerUid:"fw7wz7YnItTaK7m2myncuoMX3tm2",submissionRef:"idea-322b25a143069504e87a52c5",
- storySequence:true,title:"The Castle Made of Ice Cream",subtitle:"Where did the rainbow go?",icon:"🍦",color:"#d18bb5",rating:"Explorer",guide:"Rainbow Ice Cream Unicorn",attribution:"Inspired by a player’s original adventure idea.",
+ storySequence:true,title:"The Castle Made of Ice Cream",subtitle:"Where did the rainbow go?",icon:"🍦",color:"#d18bb5",rating:"Explorer",guide:"Rainbow Ice Cream Unicorn",attribution:"Inspired by an original adventure idea by Bella 🤗🤗🤗.",
  ending:"The unicorn offered its favorite ice cream to the little rainbow. “You gave everyone something sweet. Now it's your turn!”\n\nWith one tiny bite, the rainbow's colors returned! The unicorn's mane sparkled again, and rainbow ice cream scoops began falling from the sky.\n\n“Now there's enough for everyone!” giggled the unicorn.\n\nBella's reflection smiled. “The sweetest magic of all is kindness.”",
  endingEmphasis:"The sweetest magic of all is kindness.",
  scenes:[

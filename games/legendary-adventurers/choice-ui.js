@@ -57,7 +57,7 @@ function render(p,box){
  }
  function renderGiftChoices(p,box){
   if(p.giftTag){const ref=node('div',p.giftTag,'gift-tag-mirror puzzle-facts');ref.setAttribute('aria-label','Mirrored gift tag: '+p.giftTag);box.append(ref);}
-  if(p.swipeGiftMirrors){const row=node('div',undefined,'gift-choices gift-swipe-mirrors');p.giftChoices.forEach((c,i)=>row.append(giftArt(c,'gift-swipe-mask-'+i)));box.append(row,node('p','Which present has someone hiding inside?','gift-swipe-question'));}
+  if(p.swipeGiftMirrors){const row=node('div',undefined,'gift-choices gift-swipe-mirrors');p.giftChoices.forEach((c,i)=>row.append(giftArt(c,'gift-swipe-mask-'+i)));box.append(row,node('p','Which present has someone hiding inside?','gift-swipe-question evidence-question'));}
   const choices=root.PuzzleControls.choices(p.giftChoices,{label:c=>c.value,textual:false,selected:c=>choiceSelected(p,c.value),disabled:()=>api.isSolved(),select:c=>selectChoice(p,c.value),decorate:(b,c)=>{b.replaceChildren(giftArt(p.swipeGiftMirrors?{...c,mirror:false}:c));b.dataset.giftChoice=c.value;b.setAttribute('aria-label',!p.swipeGiftMirrors&&c.mirror?c.value+' present'+(c.feet?', reflection shows shoes':''):c.value+' present');}});choices.classList.add('gift-choices');box.append(choices);
  }
  // The starting clue and swap order are always available; restore the original hat position after optional animation, never reveal the answer.

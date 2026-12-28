@@ -305,7 +305,7 @@ After receiving both forms, we independently complete the adventure. No further 
 - Keep the central conflict clear and connect puzzles naturally to the story.
 - Preserve the surprise by not revealing the final twist or punchline in Form 2.
 - Reuse existing puzzle contracts and game UI styles wherever possible.
-- Credit the child as the inspiration for the adventure.
+- Credit the actual child creator after the final ending story using their exact submitted username, including spaces and emojis; never shorten it or use a generic player credit.
 
 # 9. Published adventure and visibility
 

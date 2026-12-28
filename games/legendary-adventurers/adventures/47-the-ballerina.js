@@ -11,7 +11,7 @@ const adventure={
   "color": "#b45c91",
   "rating": "Expert 🔥",
   "guide": "Lily",
-  "attribution": "Inspired by an original adventure idea by Shirley.",
+  "attribution": "Inspired by an original adventure idea by Shirley 🦒🦒🦒🦒🦒🦒🦒🦒.",
   "ending": "The ghosts perform their very first ballet, floating and spinning beautifully across the classroom. Lily’s reflection couldn’t be prouder.\n\nAt the end, a little ghost asks Lily to demonstrate the most difficult human trick of all.\n\nStanding still without floating away.\n\nThe entire class fails.",
   "endingEmphasis": "Standing still without floating away.",
   "scenes": [

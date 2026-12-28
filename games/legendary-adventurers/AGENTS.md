@@ -23,4 +23,6 @@ Inspect current `main` and relevant code. Latest explicit owner decisions supers
 
 - Before changing a puzzle, read its authoritative source file linked in PRODUCT_GUIDANCE.md. Keep all puzzle-specific difficulty, canonical UI template, layout, interaction, validation and exceptions together in comments beside the shared definition/validator. Do not split specifications between activity and UI files, duplicate them in Markdown, or put shared contracts into adventure content files. Update the authoritative comments, executable rules and regression tests in the same PR. UI_DESIGN_SPEC.md contains universal standards; PRODUCT_GUIDANCE.md is a brief family directory. If no approved tier contract exists, do not invent one.
 
+- Before delivering a player-created adventure, verify that the ending credit uses the child's exact submitted username, including emojis; follow [Imaginary Island adventure creation](imaginary_island_design.md#8-adventure-creation).
+
 - Adventure rating is the only authored difficulty. Board registry derives the effective tier from active room ownership; unreferenced bank entries carry no tier. Do not add puzzle difficulty overrides. Validate published configurations against their adventure's approved family contract; do not invent contracts for unaudited families.

@@ -42,6 +42,7 @@
  * Every 3D model shows only the original Front and Right edge labels when visible; labels move or disappear as the model turns. Never label Back, Left or flat 2D photos.
  * Expert repairs exactly one purple ★ stack against a rotatable 3D reference and counts all cubes; canonical UI: pre-183 Coral Cubes.
  * Legendary repairs exactly two purple A/B stacks against one fixed front, left or right photo; the editable 3D model can turn left/right while the reference photo stays fixed; count all cubes. Each damaged stack must uniquely determine a different silhouette column, above every intact stack on that sightline. Canonical UI: original two-point bridge repair.
+ * Legendary dual-view reconstruction: four empty lettered stacks, fixed Front and Right silhouettes, no count question. Prove exactly one reconstruction from both views. Use the same model edits and board controls.
  * Use the shared board renderer, Undo/Reset/Check and stable chapter IDs. Preserve earned credit.
  *
  * Latin square (latin_grid)
@@ -122,6 +123,12 @@ function bounded(p,tier){
  if(m==='voxel_reconstruction'){
   if(d.footprint||!['Expert','Legendary'].includes(tier)||!Array.isArray(d.heights)||d.heights.length!==3||!d.heights.every(r=>Array.isArray(r)&&r.length===3&&r.every(n=>Number.isInteger(n)&&n>=0&&n<=4))||d.maxHeight!==4||d.countMode==='added')return false;
   const cols=E.damagedList(d),legendary=tier==='Legendary';
+  if(d.directions){
+   if(!legendary||d.direction||JSON.stringify(d.directions)!=='["front","right"]'||cols.length!==4||new Set(cols.map(c=>c.pos.join())).size!==4||cols.some(c=>!Array.isArray(c.pos)||c.pos.length!==2||!c.pos.every(n=>Number.isInteger(n)&&n>=0&&n<3)||c.remaining!==0||!d.heights[c.pos[1]][c.pos[0]]))return false;
+   const target=d.directions.map(direction=>JSON.stringify(E.blockPhoto({...d,direction}))),h=d.heights.map(row=>[...row]);let matches=0;
+   function visit(i){if(i===cols.length){if(d.directions.every((direction,j)=>JSON.stringify(E.blockPhoto({...d,heights:h,direction}))===target[j]))matches++;return;}const [x,y]=cols[i].pos;for(let n=0;n<=d.maxHeight;n++){h[y][x]=n;visit(i+1);}}
+   visit(0);return matches===1;
+  }
   if(cols.length!==(legendary?2:1)||legendary!==Array.isArray(d.damagedColumns)||cols.some(c=>!Array.isArray(c.pos)||c.pos.length!==2||!c.pos.every(n=>Number.isInteger(n)&&n>=0&&n<3)||!Number.isInteger(c.remaining)||c.remaining<0||c.remaining>=d.heights[c.pos[1]][c.pos[0]]))return false;
   if(legendary){
    if(!['front','left','right'].includes(d.direction))return false;

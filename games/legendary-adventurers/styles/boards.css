@@ -1323,3 +1323,8 @@
 .numeric-path-board .path-cell.path-traversed{background:var(--adventure-selected);border-color:var(--green)}
 .numeric-path-board .path-cell .path-icon{font-size:calc(1.5 * var(--game-rem,1rem));font-weight:800}
 .variety-controls:has(.numeric-path-board) .score-path-scroll{border:0;padding:0;margin:8px auto;max-width:290px;width:100%}
+.snow-globe-references{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:300px;width:100%;margin:auto;text-align:center}
+.snow-globe-references h4{margin:0 0 6px}
+.snow-globe-references svg{display:block;width:100%;max-height:145px}
+.snow-globe-model{width:100%;max-width:360px;margin:auto}
+.snow-globe-picker{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}

@@ -53,3 +53,18 @@ test('The Grey and Sad Rainbow retains its six approved playground solutions and
   assert.deepEqual(L.solve(p[4]),answers[4]);assert(!L.validate(p[4],['drop','clover','star','moon']));
  }
 });
+
+test('The Snow Queen preserves seven approved puzzles and exact player attribution',()=>{
+ const a=C.campaigns.find(c=>c.id===54),E=require('../../games/legendary-adventurers/engine.js'),R=require('../../games/legendary-adventurers/playground-puzzles.js'),B=require('../../games/legendary-adventurers/board-engine.js');
+ assert.equal(a.rating,'Legendary 🔥🔥');assert.equal(a.scenes.length,7);assert.equal(a.submissionRef,'idea-13f64d191feeb98bcdc058e0');assert.equal(a.ownerUid,'gh7vSQjO5VbbchUmReZiN1A0kO42');assert.equal(a.attribution,'Inspired by an original adventure idea by Shirley 🦒🦒🦒🦒🦒🦒🦒🦒.');
+ for(const mode of ['explorer','challenge']){
+  const p=a.scenes.map(s=>G.puzzle(s,{seed:'snow-queen',sceneId:s.id,mode,adventure:a}));assert(E.validate(p[0],'gate'));assert(E.validate(p[1],['potato','banana','carrot','cucumber']));assert(E.validate(p[3],'16,15'));assert(!E.validate(p[3],'16,4'));assert(E.validate(p[5],'blue purple blue purple'));assert(E.validate(p[6],'C'));assert(!E.validate(p[6],'B'));
+  for(const q of [p[0],p[3],p[5],p[6]])assert(R.definition(q));assert.deepEqual(R.gloveTrace(p[5].gloveTransforms,p[5].answer),['⚪','🐉','🐧','🐇','⛄']);
+  const domino=C.rooms.find(r=>r.id==='snow-queen-crystals');assert.equal(B.solve(domino).optimum,5);assert.equal(B.solve(domino).examples.length,1);
+ }
+});
+test('snowflake playground fills row-major, merges matching stages and reuses slots',()=>{
+ const R=require('../../games/legendary-adventurers/playground-puzzles.js');let slots=Array(12).fill(null);const act=a=>slots=R.snowMergeAct(slots,a);
+ act({kind:'add'});act({kind:'add'});assert.deepEqual(slots.slice(0,3),[0,0,null]);act({kind:'drop',from:0,to:1});assert.deepEqual(slots.slice(0,3),[null,1,null]);act({kind:'add'});assert.deepEqual(slots.slice(0,3),[0,1,null]);act({kind:'drop',from:0,to:1});assert.deepEqual(slots.slice(0,3),[0,1,null]);act({kind:'drop',from:0,to:2});assert.deepEqual(slots.slice(0,3),[null,1,0]);
+ slots=Array(12).fill(null);for(let i=0;i<16;i++){act({kind:'add'});let k;while((k=slots.findIndex((n,j)=>n!==null&&n<4&&slots.slice(j+1).includes(n)))>=0){const target=slots.findIndex((n,j)=>j>k&&n===slots[k]);act({kind:'drop',from:k,to:target});}}assert.equal(slots.filter(n=>n!==null).length,1);assert(slots.includes(4));
+});

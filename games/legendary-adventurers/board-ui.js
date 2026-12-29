@@ -37,9 +37,9 @@ function drawCubeFaces(art,model){
 }
 function supportModel(box,heights,damaged,turn,title,fixed=false){
  const marks=damaged==null?[]:Array.isArray(damaged?.[0])?damaged:[damaged];
- const model=window.IsometricCubes.geometry(heights,damaged,turn),art=svg(360,320,title+'. Turn to inspect hidden cubes. Front and Right labels follow the original edges when visible.'+(marks.length>1?' A and B mark the adjustable stacks.':marks.length?' The star marks the adjustable stack.':''));art.classList.add('support-model');art.setAttribute('data-turn',String(model.turn));
+ const model=window.IsometricCubes.geometry(heights,damaged,turn),art=svg(360,320,title+'. Turn to inspect hidden cubes. Front and Right labels follow the original edges when visible.'+(marks.length>2?' A through D mark the adjustable stacks.':marks.length>1?' A and B mark the adjustable stacks.':marks.length?' The star marks the adjustable stack.':''));art.classList.add('support-model');art.setAttribute('data-turn',String(model.turn));
  drawCubeFaces(art,model);
- const labels=model.markers.length>1?['A','B']:['★'];
+ const labels=model.markers.length>1?['A','B','C','D']:['★'];
  model.markers.forEach((m,i)=>{const [x,y]=m.flag,[ax,ay]=m.anchor;shape(art,'line',{x1:x,y1:y+12,x2:ax,y2:ay-3,stroke:'#67438f','stroke-width':1.5,'stroke-dasharray':'3 4',opacity:.7});const badge=shape(art,'circle',{cx:x,cy:y,r:15,fill:'#f4edfc',stroke:'#67438f','stroke-width':1.5});badge.classList.add('support-marker');shape(art,'text',{x,y:y+6,'text-anchor':'middle','font-size':labels[i]==='★'?21:16,'font-weight':'800',fill:'#58377d'},labels[i]);});
  orientationLabels(art,[132,288],[228,288],28,model.turn);
  box.append(art);
@@ -169,7 +169,7 @@ function renderWidget(p,s,box){checkButton.disabled=false;const d=p.data,m=p.mec
   if(s.chain.includes(view.stoneTool))view.stoneTool=null;
   const controls=el('div',undefined,'bonus-actions domino-palette');d.stones.forEach((stone,i)=>{const flipped=rotatable&&view.stoneFlips?.[i],ends=flipped?[...stone].reverse():stone,b=btn(ends.join(' | '),()=>{if(!rotatable){if(stone[0]!==info.end){api.feedback('That end does not match the chain. Choose another link.');return;}act({kind:'stone',index:i},'');return;}view.stoneTool=i;api.render();},'secondary');b.dataset.action='stone-'+i;b.disabled=s.chain.includes(i);b.setAttribute('aria-pressed',String(view.stoneTool===i));controls.append(b);});box.append(controls);
   if(!rotatable)return;
-  const index=view.stoneTool,selected=Number.isInteger(index)&&!s.chain.includes(index),actions=el('div',undefined,'bonus-actions'),turn=btn('Turn selected link',()=>{if(!selected)return;view.stoneFlips={...view.stoneFlips,[index]:!view.stoneFlips?.[index]};api.render();}),connect=btn('Connect link',()=>{if(!selected)return;const stone=rotatable&&view.stoneFlips?.[index]?[...d.stones[index]].reverse():d.stones[index];if(stone[0]!==info.end){api.feedback(rotatable?'That end does not match the chain. Turn the link or choose another one.':'That end does not match the chain. Choose another link.');return;}view.stoneTool=null;act({kind:'stone',index},'');});turn.dataset.action='turn-link';connect.dataset.action='connect-link';turn.disabled=connect.disabled=!selected;if(rotatable)actions.append(turn);actions.append(connect);box.append(actions);return;
+  const index=view.stoneTool,selected=Number.isInteger(index)&&!s.chain.includes(index),actions=el('div',undefined,'bonus-actions'),turn=btn(copy.rotateLabel||'Turn selected link',()=>{if(!selected)return;view.stoneFlips={...view.stoneFlips,[index]:!view.stoneFlips?.[index]};api.render();}),connect=btn(copy.connectLabel||'Connect link',()=>{if(!selected)return;const stone=rotatable&&view.stoneFlips?.[index]?[...d.stones[index]].reverse():d.stones[index];if(stone[0]!==info.end){api.feedback(rotatable?'That end does not match the chain. Turn the link or choose another one.':'That end does not match the chain. Choose another link.');return;}view.stoneTool=null;act({kind:'stone',index},'');});turn.dataset.action='turn-link';connect.dataset.action='connect-link';turn.disabled=connect.disabled=!selected;if(rotatable)actions.append(turn);actions.append(connect);box.append(actions);return;
  }
  if(m==='cycle_prediction'){
   // Canonical UI template: Beta and the Delivery Disaster / Catch That Robot! (patrol-clock).
@@ -184,8 +184,19 @@ function renderWidget(p,s,box){checkButton.disabled=false;const d=p.data,m=p.mec
   const controls=el('div',undefined,'bonus-actions station-choices');for(const station of [...new Set(d.cycle)]){const b=control(station,{kind:'station',value:station},'station-'+station);b.setAttribute('aria-pressed',String(s.station===station));controls.append(b);}box.append(controls);return;
  }
  if(m==='voxel_reconstruction'){
-  const fixedPhoto=!!d.direction,turn=supportViews.get(p.id)||0,cols=E.damagedList(d),multi=Array.isArray(d.damagedColumns),marks=multi?cols.map(c=>c.pos):d.damaged;
+  const dual=Array.isArray(d.directions),fixedPhoto=!!d.direction||dual,turn=supportViews.get(p.id)||0,cols=E.damagedList(d),multi=Array.isArray(d.damagedColumns),marks=multi?cols.map(c=>c.pos):d.damaged;
   const selIdx=multi?Math.max(0,Math.min(cols.length-1,view.support||0)):0,selCol=cols[selIdx];
+  if(dual){
+   const refs=el('div',undefined,'snow-globe-references');
+   for(const direction of d.directions){const panel=el('section'),photo=E.blockPhoto({...d,direction}),art=svg(156,208,'Original '+direction+' view. Bottom row is ground.');art.classList.add('support-photo');art.dataset.direction=direction;
+    for(let i=0;i<photo.width*4;i++){const row=Math.floor(i/photo.width),col=i%photo.width,on=row>=4-photo.height&&photo.selected.includes((row-(4-photo.height))*photo.width+col);shape(art,'rect',{x:col*52,y:row*52,width:52,height:52,fill:on?'#a4d1c8':'#f2f5f3',stroke:on?'#2d5960':'#c3d5cf','stroke-width':1.6});}panel.append(el('h4',direction==='front'?'Front view':'Right view'),art);refs.append(panel);}
+   box.append(refs,el('hr',undefined,'inspection-divider'),el('p',p.instruction,'evidence-question'));
+   const panel=el('section',undefined,'snow-globe-model');supportModel(panel,s.heights,marks,turn,'Your sculpture',true);box.append(panel);
+   box.append(modelTurnControls(p));
+   const picker=el('div',undefined,'bonus-actions snow-globe-picker');cols.forEach((col,i)=>{const name='ABCD'[i],b=btn(name+' ('+s.heights[col.pos[1]][col.pos[0]]+')',()=>{view.support=i;api.render();focusAction('support-'+i);},'secondary');b.dataset.action='support-'+i;b.setAttribute('aria-pressed',String(selIdx===i));picker.append(b);});box.append(picker);
+   const edit=el('div',undefined,'bonus-actions'),minus=control('Remove block',{kind:'cube',index:selIdx,value:-1},'cube-minus'),plus=control('Add block',{kind:'cube',index:selIdx,value:1},'cube-plus'),height=s.heights[selCol.pos[1]][selCol.pos[0]];
+   minus.disabled=height<=selCol.remaining;plus.disabled=height>=d.maxHeight;edit.append(minus,plus);box.append(edit);return;
+  }
   box.append(el('h3',copy.repairHeading||(multi?'1. Rebuild both supports':'1. Repair the ★ stack')));
   box.append(el('p',copy.repairInstruction||(multi?'Choose Support A or Support B, then add or remove blocks to match the '+d.direction+' view.':'Turn the models to look at them from different sides. Add or remove cubes from the ★ stack to match the builder’s plan.'),'support-instructions'));
   const models=el('div',undefined,'bonus-support-models');

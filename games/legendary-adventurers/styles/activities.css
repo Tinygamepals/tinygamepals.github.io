@@ -2094,3 +2094,35 @@
 .playground-stack{display:flex;flex-direction:column;align-items:center;gap:4px}
 .playground-stack-slot{width:46px;height:46px;border:1px solid var(--line);border-radius:6px;display:grid;place-items:center;font-size:1.6rem;background:#f4f7f5}
 .playground-stack-base{width:100px;height:5px;border-radius:4px;background:#ad927c}
+/* Compact winter playgrounds: shared buttons, evidence ordering, stable touch targets. */
+.snow-cipher{display:grid;gap:6px;max-width:310px;width:100%;margin:auto}
+.snow-cipher-row{display:grid;grid-template-columns:70px 1fr;align-items:center;padding:8px;border:1px solid var(--line);border-radius:8px;text-align:center}
+.snow-cipher-row span,.snow-cipher-message{font-size:1.5rem;text-align:center;letter-spacing:2px;margin:0}
+.snowman-assignment .assignment-placement--row{grid-template-columns:repeat(4,minmax(0,1fr));min-width:0;gap:6px}
+.snowman-assignment .assignment-space{min-width:0;padding:4px;gap:2px}
+.snowman-assignment .assignment-content{display:grid;place-items:center;gap:2px;width:100%}
+.snowman-assignment .assignment-customer{font-size:.7rem;white-space:normal}
+.assignment-snowman{width:100%;max-width:82px;display:block}
+.assignment-nose-slot{height:16px;line-height:16px;color:var(--muted)}
+.snowman-assignment .assignment-palette button{min-width:0;white-space:normal;font-size:.72rem;padding:4px}
+.snow-stages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;align-items:start}
+.snow-stage{min-width:0;display:grid;text-align:center;position:relative;font-size:.75rem}
+.snow-stage:not(:last-child)::after{content:'→';position:absolute;right:-7px;top:30%;color:var(--muted);font-size:1rem}
+.snow-stage-art{display:block;width:100%;height:auto;pointer-events:none}
+.snow-playground{display:grid;gap:8px;max-width:340px;width:100%;margin:auto}
+.snow-slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.adventure-screen .adventure-challenge .snow-slot{aspect-ratio:1;min-height:0;padding:3px;touch-action:none;position:relative;overflow:visible;border:1px dashed #a7c6d8;background:#f4f9fc}
+.snow-slot[aria-pressed=true]{outline:2px solid #467da9}
+.snow-slot .snow-stage-art{position:relative;z-index:1}
+.snow-glove-icon{width:30px;height:30px;vertical-align:middle;display:inline-block}
+.snow-glove-table{width:100%;text-align:center}
+.snow-glove-table th span{display:block}
+.snow-glove-table td{font-size:1.45rem}
+.snow-glove-path{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:center;gap:4px;max-width:350px;width:100%;margin:auto}
+.snow-glove-slot{aspect-ratio:1;display:grid;place-items:center;border:1px dashed var(--line);border-radius:8px}
+.snow-transform-creature,.snow-transform-goal{text-align:center;font-size:1.7rem}
+.snow-glove-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.snow-cloak-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.snow-cloak-card{border:1px solid var(--line);border-radius:10px;text-align:center;padding:8px;display:grid;gap:2px}
+.snow-cloak-art{width:100%;max-width:112px;margin:auto}
+.snow-cloak-card p{margin:0;font-size:.9rem}

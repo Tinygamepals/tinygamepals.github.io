@@ -1678,6 +1678,104 @@ const records=[
       "minutes": -105,
       "mirrored": true
     }
+  },
+  {
+    "id": "snow-queen-globe",
+    "title": "The Watching Snow Globe",
+    "icon": "🔮",
+    "mechanic": "voxel_reconstruction",
+    "instruction": "Rebuild the four missing stacks so they match both shadows.",
+    "data": {
+      "heights": [
+        [
+          0,
+          2,
+          4
+        ],
+        [
+          1,
+          1,
+          3
+        ],
+        [
+          0,
+          1,
+          3
+        ]
+      ],
+      "directions": [
+        "front",
+        "right"
+      ],
+      "maxHeight": 4,
+      "damagedColumns": [
+        {
+          "pos": [
+            1,
+            0
+          ],
+          "remaining": 0
+        },
+        {
+          "pos": [
+            2,
+            0
+          ],
+          "remaining": 0
+        },
+        {
+          "pos": [
+            0,
+            1
+          ],
+          "remaining": 0
+        },
+        {
+          "pos": [
+            2,
+            2
+          ],
+          "remaining": 0
+        }
+      ]
+    }
+  },
+  {
+    "id": "snow-queen-crystals",
+    "title": "The Shattered Ice Message",
+    "icon": "💎",
+    "mechanic": "domino_chain",
+    "instruction": "Matching crystal ends must touch. You can turn the crystals around. Make the longest chain from 4 to 5.",
+    "data": {
+      "start": 4,
+      "end": 5,
+      "stones": [
+        [
+          3,
+          6
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          1,
+          6
+        ]
+      ]
+    }
   }
 ];
 if(typeof module!=='undefined')module.exports=records;else root.BoardPuzzles=records;

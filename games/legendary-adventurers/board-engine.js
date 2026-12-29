@@ -32,7 +32,7 @@ function blockPhoto(d){
  return {width,height,selected};
 }
 const damagedList=d=>Array.isArray(d.damagedColumns)?d.damagedColumns:(d.damaged?[{pos:d.damaged,remaining:d.remaining??0}]:[]);
-const voxelTargetTotal=d=>d.countMode==='added'?sum(damagedList(d).map(c=>d.heights[c.pos[1]][c.pos[0]]-c.remaining)):sum(d.heights.flat());
+const voxelTargetTotal=d=>d.directions?0:d.countMode==='added'?sum(damagedList(d).map(c=>d.heights[c.pos[1]][c.pos[0]]-c.remaining)):sum(d.heights.flat());
 function robot(p,commands){let [x,y]=p.data.start,dir=['N','E','S','W'].indexOf(p.data.facing),collected=!p.data.waypoint||eq([x,y],p.data.waypoint);for(const c of commands){if(c==='L')dir=(dir+3)%4;else if(c==='F'){const [dx,dy]=[[0,-1],[1,0],[0,1],[-1,0]][dir],nx=x+dx,ny=y+dy;if(ny<0||nx<0||ny>=p.data.grid.length||nx>=p.data.grid[0].length||p.data.grid[ny][nx]==='#')return null;x=nx;y=ny;if(p.data.waypoint&&eq([x,y],p.data.waypoint))collected=true;}else return null;}return{x,y,dir,collected};}
 function robotShortest(p){const queue=[''],seen=new Set();while(queue.length){const commands=queue.shift(),r=robot(p,commands);if(!r)continue;const key=[r.x,r.y,r.dir,r.collected?1:0].join(',');if(seen.has(key))continue;seen.add(key);if(eq([r.x,r.y],p.data.goal)&&r.collected)return commands;queue.push(commands+'F',commands+'L');}return null;}
 const overlaps=(a,b)=>a[0]<b[0]+b[2]&&b[0]<a[0]+a[2]&&a[1]<b[1]+b[3]&&b[1]<a[1]+a[3];

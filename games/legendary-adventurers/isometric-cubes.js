@@ -17,7 +17,8 @@ function geometry(heights,adjustable,turn=0){
   if(z===height-1)face(s,z,'top',[[u,v,z+1],[u+1,v,z+1],[u+1,v+1,z+1],[u,v+1,z+1]]);
  }}
  const markers=marks.map((m,index)=>{const st=stacks.find(s=>s.x===m[0]&&s.y===m[1]),anchor=project([st.u+.5,st.v+.5,st.height]);return{index,anchor,flag:[anchor[0],34]};});
- if(markers.length>1&&Math.abs(markers[0].flag[0]-markers[1].flag[0])<36)markers[1].flag[1]=62;
+ if(markers.length>2){[...markers].sort((a,b)=>a.anchor[0]-b.anchor[0]).forEach((m,i)=>{m.flag=[45+i*90,34];});}
+ else if(markers.length>1&&Math.abs(markers[0].flag[0]-markers[1].flag[0])<36)markers[1].flag[1]=62;
  // A floating flag stays identifiable even when the editable stack is empty or occluded.
  return{floors,faces,marker:markers[0],markers,turn:((turn%4)+4)%4};
 }

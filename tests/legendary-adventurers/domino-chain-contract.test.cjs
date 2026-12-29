@@ -16,10 +16,12 @@ test('domino contract derives count and rotation from the adventure, and leaves 
   assert.equal(E.restore(q,JSON.stringify({...E.session(q),state:{chain:[0]}}))!==null,tier==='Legendary');
  }
 });
-test('all current chain challenges have fixed orientations and an unused piece',()=>{
+test('published chain challenges follow their adventure tier and leave an unused piece',()=>{
  const expected={'ice-bridge-chain':4,'stone-bridge':5,'clock-chain':5,'ballerina-dance':6};
- const rooms=C.rooms.filter(p=>p.mechanic==='domino_chain');assert.equal(rooms.length,4);
- for(const p of rooms){assert(p.enabled);assert.equal(p.data.stones.length,expected[p.id]);assert(!E.dominoCanRotate(p));assert(E.solve(p).optimum<p.data.stones.length);for(const s of E.solve(p).examples)assert(E.validate(p,s));}
+ const sizes={Explorer:4,Adventurer:5,Expert:6,Legendary:6};
+ const rooms=C.rooms.filter(p=>p.mechanic==='domino_chain');
+ for(const [id,count] of Object.entries(expected)){const p=rooms.find(r=>r.id===id);assert(p,id);assert.equal(p.data.stones.length,count);assert(!E.dominoCanRotate(p),id);}
+ for(const p of rooms){assert(p.enabled,p.id);if(p.tier)assert.equal(p.data.stones.length,sizes[p.tier],p.id);assert.equal(E.dominoCanRotate(p),p.tier==='Legendary',p.id);assert(E.solve(p).optimum<p.data.stones.length,p.id);for(const s of E.solve(p).examples)assert(E.validate(p,s),p.id);}
 });
 test('all equivalent fixed-direction optimal chains are accepted',()=>{
  const p=R.create([room([[1,2],[2,4],[1,3],[3,4],[5,6]])],'Adventurer')[0];assert(p.enabled);assert.deepEqual(E.solve(p).examples,[{chain:[0,1]},{chain:[2,3]}]);assert(E.validate(p,{chain:[0,1]}));assert(E.validate(p,{chain:[2,3]}));

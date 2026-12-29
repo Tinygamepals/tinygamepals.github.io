@@ -15,6 +15,8 @@ function cannonPath(spec,pads){
 // Up brings the front face to the top; down brings the top face forward. Animation uses the same directions.
 function turnCube(q,d){const [t,f,r,b,a,l]=q;switch(d){case'up':return[f,b,r,a,t,l];case'down':return[a,t,r,f,b,l];case'left':return[t,r,a,b,l,f];case'right':return[t,l,f,b,r,a];default:return [...q];}}
 function cubeOrientations(initial){const out=[[...initial]],seen=new Set([initial.join(',')]);for(let i=0;i<out.length;i++)for(const d of ['up','down','left','right']){const next=turnCube(out[i],d),key=next.join(',');if(!seen.has(key)){seen.add(key);out.push(next);}}return out;}
+function snowMergeAct(slots,action){const next=[...slots];if(action.kind==='add'){const i=next.indexOf(null);if(i>=0)next[i]=0;}else if(action.kind==='drop'){const {from,to}=action;if(!Number.isInteger(from)||!Number.isInteger(to)||from<0||to<0||from>=next.length||to>=next.length||from===to||next[from]===null)return next;if(next[to]===null){next[to]=next[from];next[from]=null;}else if(next[to]===next[from]&&next[to]<4){next[to]++;next[from]=null;}}return next;}
+function gloveTrace(spec,tokens){const out=[spec.start];for(const t of tokens){const row=spec.rows.find(r=>r[0]===out.at(-1));if(!row||!['blue','purple'].includes(t))return [];out.push(row[t==='blue'?1:2]);}return out;}
 function definition(p){
  const fail=()=>{throw Error('Invalid playground puzzle: '+p.prompt);};let correct;
  if(p.blockMatch){const m=p.blockMatch,valid=h=>Array.isArray(h)&&h.length>0&&h.length<=3&&h.every(row=>Array.isArray(row)&&row.length>0&&row.length<=3&&row.every(n=>Number.isInteger(n)&&n>=0&&n<=3))&&h.flat().some(Boolean);if(!valid(m.target)||!Array.isArray(m.models)||m.models.length!==3||!m.models.every(valid)||p.options.length!==3)fail();correct=m.models.flatMap((h,i)=>shapeKey(h)===shapeKey(m.target)?[p.options[i]]:[]);}
@@ -23,7 +25,11 @@ function definition(p){
  if(p.turnCube){const {initial,target,colors}=p.turnCube;if(initial.length!==6||new Set(initial).size!==6||!initial.every(c=>/^#[0-9a-f]{6}$/i.test(colors[c]))||target.length!==6)fail();const keys=cubeOrientations(initial).map(q=>q.join(','));if(keys.length!==24||keys.some(k=>!p.options.includes(k))||!keys.includes(target.join(','))||target.join(',')===initial.join(','))fail();correct=[target.join(',')];}
  if(correct&&(correct.length!==1||p.answers?.length!==1||p.answers[0]!==correct[0]||!p.options.includes(correct[0])))fail();
  if(p.stackBlocks){const {pieces,clues}=p.stackBlocks;if(p.type!=='sequence'||pieces.length!==4||new Set(pieces.map(c=>c.id)).size!==4||!pieces.every(c=>c.icon&&c.label&&/^#[0-9a-f]{6}$/i.test(c.color))||!Array.isArray(clues)||!clues.length||p.answer.length!==4||new Set(p.answer).size!==4||!p.answer.every(id=>pieces.some(c=>c.id===id)))fail();}
+ if(p.symbolCipher){const {words,message}=p.symbolCipher,map=new Map();for(const [word,codes]of words){if(word.length!==codes.length)fail();codes.forEach((c,i)=>{if(map.has(c)&&map.get(c)!==word[i])fail();map.set(c,word[i]);});}if(message.map(c=>map.get(c)).join('')!==p.answer)fail();}
+ if(p.snowMerge){const {columns,rows,stages,questions}=p.snowMerge;if(columns!==4||rows!==3||stages!==5||questions.length!==2||p.answer!==[2**(stages-1),2**(stages-1)-1].join(','))fail();}
+ if(p.gloveTransforms){const g=p.gloveTransforms;if(g.rows.length!==5||g.steps!==4||new Set(g.rows.map(r=>r[0])).size!==5||g.rows.some(r=>r.length!==3||r.some(v=>!g.rows.some(t=>t[0]===v))))fail();const paths=Array.from({length:2**g.steps},(_,i)=>Array.from({length:g.steps},(_,j)=>(i>>(g.steps-j-1))&1?'purple':'blue')).filter(t=>gloveTrace(g,t).at(-1)===g.end);if(paths.length!==1||paths[0].join()!==p.answer.join())fail();}
+ if(p.cloakMystery){const cards=p.cloakMystery.cards;if(cards.length!==4||p.options.length!==4)fail();const matches=cards.flatMap((card,i)=>card.crumbs&&cards.filter(c=>c.not!==undefined?i!==c.not:i===c.is).length===1?[p.options[i]]:[]);if(matches.length!==1||matches[0]!==p.answers[0])fail();}
  return true;
 }
-const api={shapeKey,cannonPath,turnCube,cubeOrientations,definition};if(typeof module!=='undefined')module.exports=api;root.PlaygroundPuzzles=api;
+const api={shapeKey,cannonPath,turnCube,cubeOrientations,snowMergeAct,gloveTrace,definition};if(typeof module!=='undefined')module.exports=api;root.PlaygroundPuzzles=api;
 })(typeof window!=='undefined'?window:globalThis);

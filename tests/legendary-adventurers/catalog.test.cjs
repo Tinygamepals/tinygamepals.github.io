@@ -68,3 +68,11 @@ test('snowflake playground fills row-major, merges matching stages and reuses sl
  act({kind:'add'});act({kind:'add'});assert.deepEqual(slots.slice(0,3),[0,0,null]);act({kind:'drop',from:0,to:1});assert.deepEqual(slots.slice(0,3),[null,1,null]);act({kind:'add'});assert.deepEqual(slots.slice(0,3),[0,1,null]);act({kind:'drop',from:0,to:1});assert.deepEqual(slots.slice(0,3),[0,1,null]);act({kind:'drop',from:0,to:2});assert.deepEqual(slots.slice(0,3),[null,1,0]);
  slots=Array(12).fill(null);for(let i=0;i<16;i++){act({kind:'add'});let k;while((k=slots.findIndex((n,j)=>n!==null&&n<4&&slots.slice(j+1).includes(n)))>=0){const target=slots.findIndex((n,j)=>j>k&&n===slots[k]);act({kind:'drop',from:k,to:target});}}assert.equal(slots.filter(n=>n!==null).length,1);assert(slots.includes(4));
 });
+
+test('Snow Queen word-bank cipher is uniquely solvable without labeled rows and accepts capitals only in the input',()=>{
+ const a=C.campaigns.find(c=>c.id===54),R=require('../../games/legendary-adventurers/playground-puzzles.js'),spec=a.scenes[0].puzzle.symbolCipher;
+ assert.deepEqual(R.cipherSolutions(spec),['GATE']);
+ assert.deepEqual(R.cipherSolutions({...spec,words:[...spec.words].reverse()}),['GATE']);
+ assert.equal(R.cipherEntry('g1aTE!',4),'GATE');assert.equal(R.cipherEntry('abcde',4),'ABCD');
+ assert.deepEqual(a.scenes[1].puzzle.spaces,['Red','Blue','Green','Purple']);
+});

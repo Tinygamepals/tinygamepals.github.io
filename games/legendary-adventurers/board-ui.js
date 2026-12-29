@@ -190,7 +190,7 @@ function renderWidget(p,s,box){checkButton.disabled=false;const d=p.data,m=p.mec
    const refs=el('div',undefined,'snow-globe-references');
    for(const direction of d.directions){const panel=el('section'),photo=E.blockPhoto({...d,direction}),art=svg(156,208,'Original '+direction+' view. Bottom row is ground.');art.classList.add('support-photo');art.dataset.direction=direction;
     for(let i=0;i<photo.width*4;i++){const row=Math.floor(i/photo.width),col=i%photo.width,on=row>=4-photo.height&&photo.selected.includes((row-(4-photo.height))*photo.width+col);shape(art,'rect',{x:col*52,y:row*52,width:52,height:52,fill:on?'#a4d1c8':'#f2f5f3',stroke:on?'#2d5960':'#c3d5cf','stroke-width':1.6});}panel.append(el('h4',direction==='front'?'Front view':'Right view'),art);refs.append(panel);}
-   box.append(refs,el('hr',undefined,'inspection-divider'),el('p',p.instruction,'evidence-question'));
+   box.append(refs,el('p',p.instruction,'evidence-question'));
    const panel=el('section',undefined,'snow-globe-model');supportModel(panel,s.heights,marks,turn,'Your sculpture',true);box.append(panel);
    box.append(modelTurnControls(p));
    const picker=el('div',undefined,'bonus-actions snow-globe-picker');cols.forEach((col,i)=>{const name='ABCD'[i],b=btn(name+' ('+s.heights[col.pos[1]][col.pos[0]]+')',()=>{view.support=i;api.render();focusAction('support-'+i);},'secondary');b.dataset.action='support-'+i;b.setAttribute('aria-pressed',String(selIdx===i));picker.append(b);});box.append(picker);

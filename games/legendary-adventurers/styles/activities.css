@@ -2096,14 +2096,13 @@
 .playground-stack-base{width:100px;height:5px;border-radius:4px;background:#ad927c}
 /* Compact winter playgrounds: shared buttons, evidence ordering, stable touch targets. */
 .snow-cipher{display:grid;gap:6px;max-width:310px;width:100%;margin:auto}
-.snow-cipher-row{display:grid;grid-template-columns:70px 1fr;align-items:center;padding:8px;border:1px solid var(--line);border-radius:8px;text-align:center}
+.snow-cipher-row{display:grid;grid-template-columns:1fr;align-items:center;padding:8px;border:1px solid var(--line);border-radius:8px;text-align:center}
 .snow-cipher-row span,.snow-cipher-message{font-size:1.5rem;text-align:center;letter-spacing:2px;margin:0}
 .snowman-assignment .assignment-placement--row{grid-template-columns:repeat(4,minmax(0,1fr));min-width:0;gap:6px}
 .snowman-assignment .assignment-space{min-width:0;padding:4px;gap:2px}
 .snowman-assignment .assignment-content{display:grid;place-items:center;gap:2px;width:100%}
 .snowman-assignment .assignment-customer{font-size:.7rem;white-space:normal}
 .assignment-snowman{width:100%;max-width:82px;display:block}
-.assignment-nose-slot{height:16px;line-height:16px;color:var(--muted)}
 .snowman-assignment .assignment-palette button{min-width:0;white-space:normal;font-size:.72rem;padding:4px}
 .snow-stages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;align-items:start}
 .snow-stage{min-width:0;display:grid;text-align:center;position:relative;font-size:.75rem}

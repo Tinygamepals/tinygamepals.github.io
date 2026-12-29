@@ -62,7 +62,7 @@ function snowAnswer(box,api,key,mode='text',label='Your answer',solvedValue=''){
  const input=C.input({mode,value:api.solved?solvedValue:api.local()[key]||''});input.setAttribute('aria-label',label);input.disabled=api.solved;input.addEventListener('input',()=>api.setLocal(key,input.value));box.append(input);return input;
 }
 function symbolCipher(p,box,api){
- const refs=node('div',undefined,'snow-cipher'),words=p.symbolCipher.words.map(([word])=>word).sort();box.append(node('p','These codes spell '+words.slice(0,-1).join(', ')+' and '+words.at(-1)+', but not in that order.'));
+ const refs=node('div',undefined,'snow-cipher'),words=p.symbolCipher.words.map(([word])=>word).sort();box.append(node('p','These codes spell '+words.slice(0,-1).join(', ')+' and '+words.at(-1)+', but we do not know the order.'));
  for(const [,symbols]of p.symbolCipher.words){const row=node('div',undefined,'snow-cipher-row');row.append(node('span',symbols.join('  ')));refs.append(row);}box.append(refs);question(box,p.prompt);box.append(node('p',p.symbolCipher.message.join('  '),'snow-cipher-message'));
  const input=C.input({mode:'text',value:api.solved?p.answer:R.cipherEntry(api.local().cipherEntry||'',p.symbolCipher.message.length),maxLength:p.symbolCipher.message.length});input.setAttribute('aria-label','Decoded word');input.autocapitalize='characters';input.spellcheck=false;input.disabled=api.solved;input.addEventListener('input',()=>{input.value=R.cipherEntry(input.value,p.symbolCipher.message.length);api.setLocal('cipherEntry',input.value);});const check=C.button('Check answer',()=>api.check(input.value),'primary');check.disabled=api.solved;input.addEventListener('keydown',e=>{if(e.key==='Enter')check.click();});box.append(input,check);
 }

@@ -15,7 +15,9 @@ function cannonPath(spec,pads){
 // Up brings the front face to the top; down brings the top face forward. Animation uses the same directions.
 function turnCube(q,d){const [t,f,r,b,a,l]=q;switch(d){case'up':return[f,b,r,a,t,l];case'down':return[a,t,r,f,b,l];case'left':return[t,r,a,b,l,f];case'right':return[t,l,f,b,r,a];default:return [...q];}}
 function cubeOrientations(initial){const out=[[...initial]],seen=new Set([initial.join(',')]);for(let i=0;i<out.length;i++)for(const d of ['up','down','left','right']){const next=turnCube(out[i],d),key=next.join(',');if(!seen.has(key)){seen.add(key);out.push(next);}}return out;}
-function snowMergeAct(slots,action){const next=[...slots];if(action.kind==='add'){const i=next.indexOf(null);if(i>=0)next[i]=0;}else if(action.kind==='drop'){const {from,to}=action;if(!Number.isInteger(from)||!Number.isInteger(to)||from<0||to<0||from>=next.length||to>=next.length||from===to||next[from]===null)return next;if(next[to]===null){next[to]=next[from];next[from]=null;}else if(next[to]===next[from]&&next[to]<4){next[to]++;next[from]=null;}}return next;}
+// A merge conserves the number of original snowflakes; freed slots do not restore the allowance.
+const snowMergeCanAdd=(slots,limit=slots.length)=>slots.includes(null)&&slots.reduce((sum,stage)=>sum+(stage===null?0:2**stage),0)<limit;
+function snowMergeAct(slots,action,limit=slots.length){const next=[...slots];if(action.kind==='add'){if(snowMergeCanAdd(next,limit))next[next.indexOf(null)]=0;}else if(action.kind==='drop'){const {from,to}=action;if(!Number.isInteger(from)||!Number.isInteger(to)||from<0||to<0||from>=next.length||to>=next.length||from===to||next[from]===null)return next;if(next[to]===null){next[to]=next[from];next[from]=null;}else if(next[to]===next[from]&&next[to]<4){next[to]++;next[from]=null;}}return next;}
 function gloveTrace(spec,tokens){const out=[spec.start];for(const t of tokens){const row=spec.rows.find(r=>r[0]===out.at(-1));if(!row||!['blue','purple'].includes(t))return [];out.push(row[t==='blue'?1:2]);}return out;}
 // Word-bank ciphers expose unlabeled symbol rows. Check every possible word order, not just the authored pairing.
 function cipherSolutions(spec){
@@ -36,10 +38,10 @@ function definition(p){
  if(correct&&(correct.length!==1||p.answers?.length!==1||p.answers[0]!==correct[0]||!p.options.includes(correct[0])))fail();
  if(p.stackBlocks){const {pieces,clues}=p.stackBlocks;if(p.type!=='sequence'||pieces.length!==4||new Set(pieces.map(c=>c.id)).size!==4||!pieces.every(c=>c.icon&&c.label&&/^#[0-9a-f]{6}$/i.test(c.color))||!Array.isArray(clues)||!clues.length||p.answer.length!==4||new Set(p.answer).size!==4||!p.answer.every(id=>pieces.some(c=>c.id===id)))fail();}
  if(p.symbolCipher){const spec=p.symbolCipher;if(!Array.isArray(spec.words)||spec.words.length!==3||new Set(spec.words.map(([w])=>w)).size!==3||spec.words.some(([word,codes])=>!/^[A-Z]+$/.test(word)||word.length!==codes.length)||!Array.isArray(spec.message)||!spec.message.length)fail();const answers=cipherSolutions(spec);if(answers.length!==1||answers[0]!==p.answer)fail();}
- if(p.snowMerge){const {columns,rows,stages,questions}=p.snowMerge;if(columns!==4||rows!==3||stages!==5||questions.length!==2||p.answer!==[2**(stages-1),2**(stages-1)-1].join(','))fail();}
+ if(p.snowMerge){const {columns,rows,stages,maxSnowflakes,questions}=p.snowMerge;if(columns!==4||rows!==2||stages!==5||maxSnowflakes!==8||questions.length!==1||p.answer!==String(2**(stages-1)))fail();}
  if(p.gloveTransforms){const g=p.gloveTransforms;if(g.rows.length!==5||g.steps!==4||new Set(g.rows.map(r=>r[0])).size!==5||g.rows.some(r=>r.length!==3||r.some(v=>!g.rows.some(t=>t[0]===v))))fail();const paths=Array.from({length:2**g.steps},(_,i)=>Array.from({length:g.steps},(_,j)=>(i>>(g.steps-j-1))&1?'purple':'blue')).filter(t=>gloveTrace(g,t).at(-1)===g.end);if(paths.length!==1||paths[0].join()!==p.answer.join())fail();}
  if(p.cloakMystery){const cards=p.cloakMystery.cards;if(cards.length!==4||p.options.length!==4)fail();const matches=cards.flatMap((card,i)=>card.crumbs&&cards.filter(c=>c.not!==undefined?i!==c.not:i===c.is).length===1?[p.options[i]]:[]);if(matches.length!==1||matches[0]!==p.answers[0])fail();}
  return true;
 }
-const api={shapeKey,cannonPath,turnCube,cubeOrientations,snowMergeAct,gloveTrace,cipherSolutions,cipherEntry,definition};if(typeof module!=='undefined')module.exports=api;root.PlaygroundPuzzles=api;
+const api={shapeKey,cannonPath,turnCube,cubeOrientations,snowMergeAct,snowMergeCanAdd,gloveTrace,cipherSolutions,cipherEntry,definition};if(typeof module!=='undefined')module.exports=api;root.PlaygroundPuzzles=api;
 })(typeof window!=='undefined'?window:globalThis);

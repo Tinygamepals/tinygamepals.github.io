@@ -303,6 +303,7 @@
 .adventure-screen .adventure-challenge .inspection-answers :is(.choice-label,.compact-card-label,.inspection-card-head strong,.inspection-visual-label) {
   font-weight: 700;
 }
+/* The evidence question itself is the divider; do not insert an adjacent inspection-divider. */
 .evidence-question {
   border-top: 1px solid var(--line);
   padding-top: 12px;

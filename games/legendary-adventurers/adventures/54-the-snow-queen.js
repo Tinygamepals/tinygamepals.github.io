@@ -65,7 +65,7 @@ const adventure={
       },
       "hints": [
         "Each symbol stands for a letter.",
-        "Find the four matching symbols in the three words."
+        "Match the words to the codes first. Then decode the secret word."
       ],
       "generator": {
         "fixed": true
@@ -80,10 +80,10 @@ const adventure={
         "type": "small-assignment",
         "prompt": "Give each snowman his original nose.",
         "spaces": [
-          "Red Hat",
-          "Blue Hat",
-          "Green Hat",
-          "Purple Hat"
+          "Red",
+          "Blue",
+          "Green",
+          "Purple"
         ],
         "pieces": [
           {
@@ -128,7 +128,7 @@ const adventure={
         "factClues": [
           "🥔 Potato is immediately to the left of 🍌 Banana.",
           "🥕 Carrot is somewhere to the left of 🥒 Cucumber.",
-          "🔵 Blue Hat has either 🥕 Carrot or 🍌 Banana."
+          "🔵 Blue has either 🥕 Carrot or 🍌 Banana."
         ],
         "interaction": {
           "family": "placement",
@@ -137,7 +137,7 @@ const adventure={
         "fixed": true
       },
       "hints": [
-        "Try the two possible noses for the blue hat.",
+        "Try the two possible noses for the blue snowman.",
         "The potato and banana must be next to each other."
       ],
       "generator": {

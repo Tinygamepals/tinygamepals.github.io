@@ -5,6 +5,7 @@ function shapeKey(h){
  const cells=[];h.forEach((row,y)=>row.forEach((n,x)=>{for(let z=0;z<n;z++)cells.push([x,y,z]);}));
  const keys=[];let c=cells;for(let i=0;i<4;i++){const x0=Math.min(...c.map(v=>v[0])),y0=Math.min(...c.map(v=>v[1]));keys.push(c.map(([x,y,z])=>[x-x0,y-y0,z].join(',')).sort().join(';'));c=c.map(([x,y,z])=>[-y,x,z]);}return keys.sort()[0];
 }
+// Bouncing-path family: failed launches return to the start after showing the route; successful launches keep the object at the goal. Pad settings survive either result.
 function cannonPath(spec,pads){
  let [x,y]=spec.start,dx=1,dy=0;const path=[[x,y]],seen=new Set();
  while(true){if(x===spec.goal[0]&&y===spec.goal[1])return {path,won:true};const k=[x,y,dx,dy].join(',');if(seen.has(k)||path.length>spec.width*spec.height*4)return {path,won:false};seen.add(k);

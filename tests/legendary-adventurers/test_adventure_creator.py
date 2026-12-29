@@ -265,6 +265,42 @@ class AdventureCreatorUI(unittest.TestCase):
   expect(p.locator('#completionScreen')).to_be_visible()
   expect(p.locator('#completionAttribution')).to_have_text('Inspired by an original adventure idea by Bella 🤗🤗🤗.')
 
+ def test_grey_rainbow_approved_challenges(self):
+  p=self.page
+  self.register('Demo family')
+  p.evaluate("location.hash='#adventure-53'")
+  expect(p.locator('#sceneTitle')).to_have_text('The Laughing Cloud')
+  def advance():
+   expect(p.locator('#next')).to_be_visible(timeout=10000)
+   p.locator('#next').tap()
+  p.locator('[data-block-choice="B"]').tap()
+  advance()
+  expect(p.locator('#sceneTitle')).to_have_text("The Sheep's Wool Cannon")
+  for i in [0,1]:p.locator('[data-cannon-pad="'+str(i)+'"]').tap()
+  p.get_by_role('button',name='🤧 ACHOO!').tap()
+  advance()
+  expect(p.locator('#sceneTitle')).to_have_text("The Giraffe's X-Ray Glasses")
+  p.get_by_role('button',name='Put glasses on').tap()
+  expect(p.get_by_text('X-ray view',exact=True)).to_be_visible()
+  p.locator('[data-xray-choice="E"]').tap()
+  advance()
+  expect(p.locator('#sceneTitle')).to_have_text('The Frog Who Painted Everything Wrong')
+  p.locator('[data-cube-turn="up"]').tap()
+  p.get_by_role('button',name='Check answer',exact=True).tap()
+  advance()
+  expect(p.locator('#sceneTitle')).to_have_text('The Great Cloud Pillow Fight')
+  original=p.locator('.reasoning-picture').inner_html()
+  for id in ['clover','drop','star','moon']:p.locator('[data-layer-id="'+id+'"]').tap()
+  self.assertEqual(p.locator('.reasoning-picture').inner_html(),original)
+  p.get_by_role('button',name='Check answer',exact=True).tap()
+  advance()
+  expect(p.locator('#sceneTitle')).to_have_text("That Doesn't Look Like a Rainbow!")
+  for id in ['gear','raindrop','star','feather']:p.locator('[data-stack-piece="'+id+'"]').tap()
+  p.get_by_role('button',name='Check answer',exact=True).tap()
+  advance()
+  expect(p.locator('#completionScreen')).to_be_visible()
+  expect(p.locator('#completionAttribution')).to_have_text('Inspired by an original adventure idea by Shirley 🦒🦒🦒🦒🦒🦒🦒🦒.')
+
  def test_locked_room_approved_puzzle_layouts(self):
   p=self.page
   self.register('Demo family')

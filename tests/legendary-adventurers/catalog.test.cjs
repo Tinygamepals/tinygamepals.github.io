@@ -38,3 +38,17 @@ test('The Unusual Day has five approved, solvable challenges and exact creator c
   p.forEach((q,i)=>assert(E.validate(q,answers[i]),q.type));assert(V.validateShellGame(p[0]));assert.equal(V.shellGameAnswer(p[0]),'right');assert(!E.validate(p[0],'middle'));assert(M.definition(p[2]));assert.deepEqual(M.cornerAnswer(p[2]),[18,19,25,27,32]);assert(!E.validate(p[2],[18,19,25,27]));
  }
 });
+
+test('The Grey and Sad Rainbow retains its six approved playground solutions and exact credit',()=>{
+ const a=C.campaigns.find(c=>c.id===53),E=require('../../games/legendary-adventurers/engine.js'),R=require('../../games/legendary-adventurers/playground-puzzles.js'),L=require('../../games/legendary-adventurers/layer-puzzles.js');
+ assert.equal(a.rating,'Explorer');assert.equal(a.scenes.length,6);assert.equal(a.submissionRef,'idea-161056dc467eb0e6c067b34b');assert.equal(a.attribution,'Inspired by an original adventure idea by Shirley 🦒🦒🦒🦒🦒🦒🦒🦒.');
+ for(const mode of ['explorer','challenge']){
+  const p=a.scenes.map(s=>G.puzzle(s,{seed:'grey-rainbow',sceneId:s.id,mode,adventure:a}));
+  const answers=['B','11','E',p[3].turnCube.target.join(','),['clover','drop','star','moon'],'gear raindrop star feather'];
+  p.forEach((q,i)=>assert(E.validate(q,answers[i]),q.type));
+  assert.equal(R.shapeKey(p[0].blockMatch.target),R.shapeKey(p[0].blockMatch.models[1]));
+  assert.equal(R.cannonPath(p[1].woolCannon,[1,1]).won,true);assert.equal(R.cannonPath(p[1].woolCannon,[0,1]).won,false);
+  assert.deepEqual(R.turnCube(p[3].turnCube.initial,'up'),p[3].turnCube.target);
+  assert.deepEqual(L.solve(p[4]),answers[4]);assert(!L.validate(p[4],['drop','clover','star','moon']));
+ }
+});

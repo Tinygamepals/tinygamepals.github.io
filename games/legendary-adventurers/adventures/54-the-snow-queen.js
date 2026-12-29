@@ -193,7 +193,7 @@ const adventure={
     {
       "id": "snow-queen-crystals",
       "title": "The Shattered Ice Message",
-      "story": "Behind the portrait lie six magical ice crystals. “Each crystal carries a little magic,” says the queen. “Connect as many as possible to open the door!”",
+      "story": "Behind the portrait lie eight magical ice crystals. “Each crystal carries a little magic,” says the queen. “Connect as many as possible to open the door!”",
       "after": "The crystals glow, and a hidden door opens into the magician’s workshop.",
       "puzzle": {
         "type": "reasoning",

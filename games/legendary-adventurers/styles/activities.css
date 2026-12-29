@@ -2072,6 +2072,7 @@
 /* Compact playground references retain equal scales, ordinary choice selection and stable answer slots. */
 .playground-block-model{width:100%;display:block;max-width:150px;margin:auto}
 .playground-block-reference{max-width:170px}
+.playground-block-choices{border-top:1px solid var(--line);padding-top:var(--space-3)}
 .playground-choices{display:grid!important;gap:8px}
 .playground-three{grid-template-columns:repeat(3,minmax(0,1fr))}
 .playground-four{grid-template-columns:repeat(4,minmax(0,1fr))}

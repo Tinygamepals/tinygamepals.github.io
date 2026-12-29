@@ -11,7 +11,8 @@ function cannonPath(spec,pads){
   const i=spec.pads.findIndex(([a,b])=>a===x&&b===y);if(i>=0)[dx,dy]=pads[i]?[dy,dx]:[-dy,-dx];
   x+=dx;y+=dy;if(x<0||y<0||x>=spec.width||y>=spec.height)return {path,won:false};path.push([x,y]);}
 }
-function turnCube(q,d){const [t,f,r,b,a,l]=q;switch(d){case'up':return[a,t,r,f,b,l];case'down':return[f,b,r,a,t,l];case'left':return[t,r,a,b,l,f];case'right':return[t,l,f,b,r,a];default:return [...q];}}
+// Up brings the front face to the top; down brings the top face forward. Animation uses the same directions.
+function turnCube(q,d){const [t,f,r,b,a,l]=q;switch(d){case'up':return[f,b,r,a,t,l];case'down':return[a,t,r,f,b,l];case'left':return[t,r,a,b,l,f];case'right':return[t,l,f,b,r,a];default:return [...q];}}
 function cubeOrientations(initial){const out=[[...initial]],seen=new Set([initial.join(',')]);for(let i=0;i<out.length;i++)for(const d of ['up','down','left','right']){const next=turnCube(out[i],d),key=next.join(',');if(!seen.has(key)){seen.add(key);out.push(next);}}return out;}
 function definition(p){
  const fail=()=>{throw Error('Invalid playground puzzle: '+p.prompt);};let correct;

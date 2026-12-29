@@ -48,7 +48,8 @@ test('The Grey and Sad Rainbow retains its six approved playground solutions and
   p.forEach((q,i)=>assert(E.validate(q,answers[i]),q.type));
   assert.equal(R.shapeKey(p[0].blockMatch.target),R.shapeKey(p[0].blockMatch.models[1]));
   assert.equal(R.cannonPath(p[1].woolCannon,[1,1]).won,true);assert.equal(R.cannonPath(p[1].woolCannon,[0,1]).won,false);
-  assert.deepEqual(R.turnCube(p[3].turnCube.initial,'up'),p[3].turnCube.target);
+  assert.deepEqual(R.turnCube(p[3].turnCube.initial,'down'),p[3].turnCube.target);
+  const up=R.turnCube(p[3].turnCube.initial,'up');assert.equal(up[0],p[3].turnCube.initial[1]);assert.deepEqual(R.turnCube(up,'down'),p[3].turnCube.initial);
   assert.deepEqual(L.solve(p[4]),answers[4]);assert(!L.validate(p[4],['drop','clover','star','moon']));
  }
 });

@@ -172,19 +172,19 @@ const adventure={
         "prompt": "Merge two matching shapes to make the next shape.",
         "snowMerge": {
           "columns": 4,
-          "rows": 3,
+          "rows": 2,
           "stages": 5,
+          "maxSnowflakes": 8,
           "questions": [
-            "How many size-1 snowflakes are needed to make one snowman?",
-            "How many merges are needed to turn all those snowflakes into one snowman?"
+            "How many size-1 snowflakes are needed to make one snowman?"
           ]
         },
-        "answer": "16,15",
+        "answer": "16",
         "fixed": true
       },
       "hints": [
         "Two matching shapes make the next shape. Work backward from the snowman.",
-        "Every merge decreases the number of separate shapes by one."
+        "Each new stage needs twice as many size-1 snowflakes as the previous stage."
       ],
       "generator": {
         "fixed": true

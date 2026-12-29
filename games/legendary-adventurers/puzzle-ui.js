@@ -23,6 +23,7 @@ function render(p,box){
  for(const ui of [root.GearUI,root.ImageUI,root.JugUI,root.MechanicalUI,root.InspectionUI])if(ui.render(p,box,ctx))return;
  for(const [version,fields] of [['codeVersion',['text']],['sequenceVersion',['cardTokens','text']],['mathVersion',['text']]])if(p[version]&&local()[version]!==p[version]){local()[version]=p[version];if(!isSolved())for(const field of fields)local()[field]=field==='cardTokens'?[]:'';}
  root.PuzzleFactsUI.render(p,box);
+ if(root.PlaygroundUI.render(p,box,ctx))return;
  if(root.MirrorUI.render(p,box,ctx)||root.PlanningUI.render(p,box,ctx)||root.ActivityUI.render(p,box,ctx))return;
  if(root.VarietyUI.supports(p.type)){root.VarietyUI.render(p,box,ctx);return;}
  const renderer=byType[p.type];if(!renderer)throw Error('No puzzle renderer: '+p.type);renderer(p,box,ctx);

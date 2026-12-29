@@ -2068,3 +2068,28 @@
 .mirror-corners-board{display:block;width:100%;max-width:310px;margin:auto;touch-action:manipulation}
 .mirror-corners-board [role=button]{cursor:pointer}
 .small-assignment .assignment-placement--row .assignment-space-icon{font-size:calc(1.6 * var(--game-rem,1rem))}
+
+/* Compact playground references retain equal scales, ordinary choice selection and stable answer slots. */
+.playground-block-model{width:100%;display:block;max-width:150px;margin:auto}
+.playground-block-reference{max-width:170px}
+.playground-choices{display:grid!important;gap:8px}
+.playground-three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.playground-four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.adventure-screen .adventure-challenge .playground-choices button{min-width:0;text-align:center;padding:6px;overflow-wrap:normal}
+.playground-choices button span{display:block}
+.playground-cannon{width:100%;max-width:360px;margin:auto;display:block}
+.playground-pad{cursor:pointer}
+.playground-pad[aria-disabled=true]{cursor:default}
+.playground-glasses{display:flex;align-items:center;justify-content:center;gap:12px}
+.playground-giraffe{font-size:2.1rem}
+.playground-view-caption{text-align:center;margin:0;color:var(--ink)}
+.playground-xray-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.playground-xray-card{display:grid;gap:4px;border:1px solid var(--line);border-radius:12px;padding:6px;text-align:center}
+.playground-xray-art{width:100%;max-width:100px;margin:auto;display:block}
+.playground-cube-panel{border:1px solid var(--line);border-radius:12px;padding:8px;display:grid;gap:8px}
+.playground-cube-art{width:120px;max-width:100%;display:block;margin:auto}
+.playground-cube-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:240px;margin:auto;width:100%}
+.adventure-screen .adventure-challenge .playground-cube-controls button{padding:8px;min-width:0}
+.playground-stack{display:flex;flex-direction:column;align-items:center;gap:4px}
+.playground-stack-slot{width:46px;height:46px;border:1px solid var(--line);border-radius:6px;display:grid;place-items:center;font-size:1.6rem;background:#f4f7f5}
+.playground-stack-base{width:100px;height:5px;border-radius:4px;background:#ad927c}

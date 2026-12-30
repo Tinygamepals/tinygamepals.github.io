@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 const E=window.BlockEngine,R=window.BlockRenderer,$=id=>document.getElementById(id);
-let state,selected=null;
+let state,selected=null,countdown;
 const title=s=>s[0].toUpperCase()+s.slice(1);
 const isBuildMode=()=>Boolean(state&&(state.mode==='m2'||state.mode==='m3'));
 const isLocked=pos=>Boolean(pos&&state.locks[pos.y][pos.x]!==null);
@@ -104,9 +104,9 @@ function update(animateFeedback=false){
   $('check').disabled=state.status!=='playing'||!state.answer.some(Boolean);
  }
  $('check').hidden=solved;
- $('next').hidden=!solved;
+ $('reset').hidden=solved;
  const fb=$('feedback');
- fb.textContent=solved?'Correct! +1':wrong?'Try again!':'';
+ fb.textContent=wrong?'Try again!':'';
  fb.classList.toggle('success',solved);
  if(animateFeedback){
   if(solved)pulseClass($('score'),'pop');
@@ -180,6 +180,7 @@ $('settings').addEventListener('submit',event=>{
  showPuzzle();
 });
 $('back').addEventListener('click',()=>{
+ clearInterval(countdown);
  state=null;selected=null;
  $('app').classList.remove('playing');
  $('setup').hidden=false;$('allGames').hidden=false;$('play').hidden=true;$('back').hidden=true;$('modeBadge').hidden=true;$('score').hidden=true;
@@ -204,12 +205,17 @@ $('check').addEventListener('click',()=>{
  if(isBuildMode()?!hasEdits():!state.answer.some(Boolean))return;
  state=E.submit(state);
  update(true);
- if(state.status==='solved')$('next').focus({preventScroll:true});
-});
-$('next').addEventListener('click',()=>{
  if(state.status!=='solved')return;
- state=isBuildMode()?E.nextBuildPuzzle(state.mode,state.size,state.preference,state.score,state):E.nextPuzzle(state.size,state.preference,state.score,state);
- showPuzzle();
+ let seconds=3;
+ const showCountdown=()=>{ $('feedback').textContent='Correct! +1 · Next puzzle in '+seconds; };
+ showCountdown();
+ countdown=setInterval(()=>{
+  seconds--;
+  if(seconds>0)return showCountdown();
+  clearInterval(countdown);
+  state=isBuildMode()?E.nextBuildPuzzle(state.mode,state.size,state.preference,state.score,state):E.nextPuzzle(state.size,state.preference,state.score,state);
+  showPuzzle();
+ },1000);
 });
 document.addEventListener('keydown',event=>{
  if(!state||$('play').hidden||event.metaKey||event.ctrlKey||event.altKey)return;

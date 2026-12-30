@@ -13,18 +13,18 @@ Random stacks may be empty or disconnected. Cube totals are generation constrain
 ## Modes
 
 - **M1 — Find the View:** Choose Random (default), Top, Front, Left or Right. Random picks a new target for each question, excluding the previous view. Turn the 3D building left/right 90° and tap squares to draw the requested view.
-- **M2 — Finish the Tower:** Choose Random (default), Front + Top, Front + Right or Top + Right. Complete a partially built model; locked positions (including locked empty cells) cannot be edited. Generation unlocks an inclusion-maximal set of positions while preserving uniqueness.
+- **M2 — Finish the Tower:** Choose Random (default), Front + Top, Front + Right or Top + Right. Add at least 2 blocks on 2×2, 3 on 3×3 or 4 on 4×4 to finish the model; locked positions (including locked empty cells) cannot be edited. Generation unlocks an inclusion-maximal set of positions while preserving uniqueness.
 - **M3 — Build a Tower:** Build from an empty board to match Front, Top and Right views with all positions editable.
 
 ## Shared construction editor (M2/M3)
 
-Displays labeled, read-only N×N reference views, the live 3D model with 90° rotation, a fixed-orientation top-down position selector (world coordinates with Front label, lock icon on fixed cells, no numeric heights), Remove block / Add block (0..N), Reset, Check answer, feedback and Next puzzle. Selection stays anchored in world coordinates when the camera rotates. Reference views never rotate.
+Displays labeled, read-only N×N reference views, the live 3D model with 90° rotation, a fixed-orientation top-down position selector (world coordinates with Front label, lock icon on fixed cells, no numeric heights), Remove block / Add block (0..N), Reset, Check answer, and feedback. Selection stays anchored in world coordinates when the camera rotates. Reference views never rotate.
 
 ## Uniqueness and scoring
 
 `checkUniqueness` enforces the exact projection convention (`top`: row-major occupancy; `front`: column maxima; `right`: reversed row maxima) using lower/upper height bounds `[L, U]` and sole-witness checks on each side-view maximum. A puzzle is unique iff `L === U` at every position. Both M2 and M3 verify uniqueness before serving and use bounded retries with verified fallback fixtures (`m2FallbackBuilding`, `m3ConstructiveBuilding`, `m3FallbackBuilding`) to avoid repeats and unbounded loops.
 
-Submission validates dimensions, integer heights `0..N`, unchanged locked cells, and exact matches against all supplied views (never hidden target totals). Scoring reuses M1: correct `+1`, incorrect `-1` (floor `0`), `"Try again!"` on failure, editable afterward, disabled repeated checks until a real edit (selection/rotation do not count), free Reset, and manual Next puzzle preserving mode, size, view preference and score. Returning to setup starts a new session.
+Submission validates dimensions, integer heights `0..N`, unchanged locked cells, and exact matches against all supplied views (never hidden target totals). Scoring reuses M1: correct `+1`, incorrect `-1` (floor `0`), `"Try again!"` on failure, editable afterward, disabled repeated checks until a real edit (selection/rotation do not count), free Reset, and automatic advance after a three-second countdown preserving mode, size, view preference and score. Returning to setup cancels the countdown and starts a new session.
 
 ## Files and tests
 

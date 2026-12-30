@@ -120,13 +120,13 @@ function projectViews(building,viewNames){
 function visibleSignature(viewNames,viewsMap,locks){
  return JSON.stringify({viewNames,views:viewsMap,locks});
 }
-function hasNontrivialLocks(building,locks){
- let locked=0,editablePositive=0;
+function hasEnoughBlocksToAdd(building,locks){
+ // Every unlocked stack starts empty, so its full height counts toward the minimum.
+ let blocksToAdd=0;
  for(let y=0;y<building.length;y++)for(let x=0;x<building.length;x++){
-  if(locks[y][x]!==null)locked++;
-  else if(building[y][x]>0)editablePositive++;
+  if(locks[y][x]===null)blocksToAdd+=building[y][x];
  }
- return locked>=1&&editablePositive>=1;
+ return blocksToAdd>=building.length;
 }
 function unlockMaximal(building,viewsMap,random){
  const size=building.length;
@@ -143,7 +143,7 @@ function unlockMaximal(building,viewsMap,random){
    else locks[y][x]=building[y][x];
   }
   const unlocked=size*size-lockedCount;
-  if(unlocked>bestUnlocked&&hasNontrivialLocks(building,locks)){
+  if(unlocked>bestUnlocked&&hasEnoughBlocksToAdd(building,locks)){
    best=locks;
    bestUnlocked=unlocked;
   }

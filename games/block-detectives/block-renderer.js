@@ -40,8 +40,10 @@ function shape(art,tag,attrs,text){
 function draw(art,heights,turn,options=null){
  const n=heights.length,{floors,faces}=geometry(heights,turn,options?.selected||null,options?.locks||null);
  art.replaceChildren();
- // Keep the original camera angle and cube scale; derive viewport and label locations from the footprint.
- art.setAttribute('viewBox',n===2?'40 90 280 200':n===3?'0 72 360 248':'0 56 360 296');
+ // Only builders pass options. Crop from the top so the floor and cube scale stay fixed.
+ const [x,y,width,height]=n===2?[40,90,280,200]:n===3?[0,72,360,248]:[0,56,360,296];
+ const trim=options?height/10:0;
+ art.setAttribute('viewBox',[x,y+trim,width,height-trim].join(' '));
  const points=ps=>ps.map(p=>p.join(',')).join(' ');
  // Subtle soft ground shadow beneath the board footprint for grounded 3D depth.
  const shadowCorners=[[0,0,0],[n,0,0],[n,n,0],[0,n,0]].map(project).map(([px,py])=>[px,py+8]);

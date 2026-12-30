@@ -285,6 +285,9 @@ const streakNames = [
   "Amazing!",
   "Legendary!",
 ];
+function missFeedback(count) {
+  return `<div class="miss"><span aria-hidden="true">💣</span>It was ${count}</div>`;
+}
 function resolve() {
   const r = run;
   r.phase = "feedback";
@@ -321,7 +324,8 @@ function resolve() {
   } else if (points > 1 && correct) {
     $("field").innerHTML =
       `<div class="celebrate">⚡ ${streakNames[r.multiplier]} <strong>+${points}</strong></div>`;
-  } else $("field").textContent = correct ? "Correct! +1" : "It was " + r.n;
+  } else if (correct) $("field").textContent = "Correct! +1";
+  else $("field").innerHTML = missFeedback(r.n);
   r.next =
     performance.now() +
     (r.reward || r.multiplier > 1 ? 900 : correct ? 380 : 750);
@@ -367,7 +371,7 @@ function finish() {
   screenNode.innerHTML = `<article>${modes[mode]} · Up to ${max}<h2>${r.score > old ? "★ New best!" : mode ? "Out of lives" : "Time’s up!"}</h2>
  <b>Score ${r.score}</b><p>Personal best · ${best()}</p>
  <p>${r.right} correct · ${r.wrong} wrong</p>
- ${mode ? "Last count · " + r.n + "<br>" : ""}
+ ${mode ? missFeedback(r.n) : ""}
  <button id="again" class="primary">Play Again</button><button id="back">Main Menu</button></article>`;
   $("again").onclick = start;
   $("back").onclick = menu;

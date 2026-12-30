@@ -558,8 +558,19 @@ main:has(.stats) > :not(.arena) {
 #answer .banana { width: 46px; height: 46px; }
 .banana { filter: drop-shadow(0 2px 1px #33145555); }
 .won { height: min(85%, 132px); width: 100%; }
+.miss {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #a01b41;
+  font-weight: 900;
+}
+.miss span { font-size: 1.65em; line-height: 1; }
+article .miss { margin-bottom: 14px; }
 @media (prefers-reduced-motion: no-preference) {
   .won { animation: pickup .85s ease-out both; }
+  .miss span { animation: pickup .72s ease-out both; }
 }
 @keyframes pickup {
   0% { transform: translateY(25%) rotate(-20deg) scale(.4); opacity: 0; }
@@ -620,3 +631,13 @@ main:has(.stats) > :not(.arena) {
 }
 @keyframes frost { from { height: 0; } }
 @keyframes burst { from { box-shadow: 0 0 0 7px #ffbe41, 0 0 24px #ff355d; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .field:has(.miss) { animation: miss-shake .26s .12s ease-out; }
+}
+@keyframes miss-shake {
+  20% { transform: translateX(-5px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
+}

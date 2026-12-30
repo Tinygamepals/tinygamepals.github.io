@@ -1,7 +1,7 @@
 const $ = (id) => document.getElementById(id);
 const screenNode = $("screen");
 const modal = document.querySelector("dialog");
-const timedSeconds = 45;
+const timedSeconds = 60;
 const modes = ["Timed", "Unlimited", "Group"];
 const art = [
   `<g transform="rotate(14 100 80)">
@@ -229,7 +229,8 @@ function puzzle() {
 function showClock(ms) {
   $("timeLeft").style.transform = `scaleX(${ms / run.duration})`;
   if (mode) return;
-  const text = "0:" + String(Math.ceil(ms / 1000)).padStart(2, "0");
+  const left = Math.ceil(ms / 1000);
+  const text = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
   if ($("clock").textContent !== text) $("clock").textContent = text;
   $("clock").classList.toggle("urgent", ms < 5000);
 }
@@ -308,10 +309,18 @@ function resolve() {
     r.score += points;
   } else {
     r.wrong++;
-    if (mode) r.lives--;
-    const penalty = r.double ? 2 : mode ? 0 : 1;
-    r.score = Math.max(0, r.score - penalty);
-    if (r.double) r.reward = "Double Score · −2";
+    if (mode) {
+      r.lives--;
+      if (r.double) {
+        r.score = Math.max(0, r.score - 2);
+        r.reward = "Double Score · −2";
+      }
+    } else {
+      const penalty = r.double ? 6 : 3;
+      r.remaining = Math.max(0, r.remaining - penalty * 1000);
+      r.reward = "−" + penalty + "s";
+      showClock(r.remaining);
+    }
   }
   // Resolve this puzzle before awarding or refreshing the next puzzle's powers.
   if (r.frenzy) r.frenzy--;
@@ -327,7 +336,8 @@ function resolve() {
   r.offer = null;
   showPowers();
   // Save on the last miss, but let the normal bomb feedback finish first.
-  if (!r.lives) {
+  if (mode ? !r.lives : !r.remaining) {
+    r.previousBest = best();
     saveBest(r.score);
     $("pause").disabled = true;
   }
@@ -348,7 +358,7 @@ function advance(now = performance.now()) {
   if (!run || run.paused != null) return false;
   if (run.phase === "feedback") {
     if (now >= run.next) {
-      if (!run.lives) {
+      if (run.previousBest !== undefined) {
         finish();
         return false;
       }
@@ -414,10 +424,10 @@ function saveBest(score) {
   } catch {}
 }
 function finish() {
-  const r = run, old = best();
+  const r = run, old = r.previousBest ?? best();
   run = null;
   $("menuHeader").hidden = false;
-  if (!mode) saveBest(r.score);
+  if (r.previousBest === undefined) saveBest(r.score);
   const summary = mode ? unlimitedResult(r.score) :
     `Timed · Up to ${max}<h2>${r.score > old ? "★ New best!" : "Time’s up!"}</h2>
     <b>Score ${r.score}</b><p>Personal best · ${best()}</p>
@@ -428,7 +438,7 @@ function finish() {
   $("back").onclick = menu;
 }
 function pause() {
-  if (!advance() || !run.lives) return;
+  if (!advance() || run.previousBest !== undefined) return;
   run.paused = performance.now();
   modal.showModal();
 }

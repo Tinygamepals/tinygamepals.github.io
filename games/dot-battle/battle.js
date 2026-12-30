@@ -172,6 +172,7 @@ function start() {
     right: 0,
     wrong: 0,
     multiplier: 1,
+    duration: timedSeconds * 1000,
     remaining: timedSeconds * 1000,
     untilBonus: bonusGap(),
     freeze: 0,
@@ -214,13 +215,17 @@ function puzzle() {
     ["#7849d5", "#ff595d", "#1685db", "#05ac87", "#ee911e"],
   );
   controls();
-  if (mode) r.remaining = 5000;
+  if (mode) {
+    // Count completed puzzles, including mistakes, independently of bonus points.
+    const stage = Math.floor((r.right + r.wrong) / 20);
+    r.duration = Math.max(2500, 5000 - stage * 500);
+    r.remaining = r.duration;
+  }
   r.last = performance.now();
   showClock(r.remaining);
 }
 function showClock(ms) {
-  $("timeLeft").style.transform =
-    `scaleX(${ms / (mode ? 5000 : timedSeconds * 1000)})`;
+  $("timeLeft").style.transform = `scaleX(${ms / run.duration})`;
   if (mode) return;
   const text = "0:" + String(Math.ceil(ms / 1000)).padStart(2, "0");
   if ($("clock").textContent !== text) $("clock").textContent = text;

@@ -7,6 +7,8 @@ test('individual games do not trigger unrelated suites',()=>{
  assert.deepEqual(active(['tests/letter-detective/test_browser.py']),['detective']);
  assert.deepEqual(active(['games/hanzi-practice/app.js']),['hanzi','pagesBuild']);
  assert.deepEqual(active(['games/doodle-chicken/assets/main.js']),['doodle','pagesBuild']);
+ assert.deepEqual(active(['games/block-detectives/game.js']),['pagesBuild','blockDetectives']);
+ assert.deepEqual(active(['tests/block-detectives/engine.test.cjs']),['blockDetectives']);
 });
 test('shelf and shared dependencies trigger their consumers',()=>{
  assert.deepEqual(active(['home.js']),['detective','shelf','pagesBuild']);

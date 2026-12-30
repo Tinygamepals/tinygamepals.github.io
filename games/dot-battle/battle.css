@@ -224,11 +224,9 @@ dialog::backdrop {
 }
 .field {
   margin: 12px auto;
-  height: clamp(
-    130px,
-    calc(100dvh - 461px - env(safe-area-inset-top, 0px)),
-    380px
-  );
+  /* Let the puzzle give up space before shrinking the keypad. */
+  height: calc(0.88 * clamp(130px, 100dvh - 461px - env(safe-area-inset-top, 0px), 380px));
+  min-height: 110px;
   display: grid;
   place-items: center;
   font-size: 30px;
@@ -393,8 +391,12 @@ button:disabled {
 /* Pin the solo scoreboard above the board, clear of the app's top blur. */
 main:has(.stats) {
   padding-top: calc(26px + env(safe-area-inset-top, 0px));
-  min-height: 100svh;
+  height: 100dvh;
+  padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px));
   justify-content: flex-start;
+}
+main:has(.stats) > :not(.field) {
+  flex-shrink: 0;
 }
 .stats {
   gap: clamp(10px, 4vw, 22px);

@@ -34,7 +34,7 @@ const art = [
 function menu() {
   run = null;
   $("allGames").hidden = false;
-  $("pause").hidden = true;
+  $("menuHeader").hidden = false;
   screenNode.innerHTML = `<h1><span>DOT</span> BATTLE</h1><section class="limits" aria-label="Solo settings">
   <div id="rangeLabel">Count up to</div>
   <div class="range" role="group" aria-labelledby="rangeLabel">${[10, 20, 50, 99].map((n) => `<button value="${n}">${n === 99 ? "&lt;100" : n}</button>`).join("")}</div>
@@ -44,7 +44,7 @@ function menu() {
       return `<${tag} ${i === 2 ? 'href="group.html"' : ""} style="--light:${["#fff188", "#96fff1", "#ffcfdd"][i]};--base:${["#ffbf38", "#39dfc9", "#ff87ab"][i]}">
  <svg viewBox="0 0 200 160" aria-hidden="true" stroke="#25164f" stroke-width="6" stroke-linecap="round">
  ${art[i]}<path fill="white" stroke-width="3" d="M28 15q2 15 14 16-12 2-14 16-2-14-14-16 12-1 14-16M168 7q1 10 10 11-9 1-10 11-1-10-10-11 9-1 10-11"/></svg>
- <b>${name}</b><span>${["30s to count", "3 lives · Buzz for up to 5×", "2–4 players"][i]}${i === 2 ? "" : `<small></small>`}</span><em>Play ›</em></${tag}>`;
+ <b>${name}</b><span>${["30s to count", "3 lives · Buzz for up to 5×", "2–4 players"][i]}</span><em>Play ›</em></${tag}>`;
     })
     .join("")}</nav>`;
   const ranges = screenNode.querySelectorAll(".range button");
@@ -53,13 +53,8 @@ function menu() {
     ranges.forEach((btn) =>
       btn.setAttribute("aria-pressed", String(Number(btn.value) === max)),
     );
-    screenNode.querySelectorAll("nav small").forEach((label, i) => {
-      label.textContent = "Best · " + (best(i) || "—");
-    });
   }
-  ranges.forEach(
-    (btn) => (btn.onclick = () => selectRange(Number(btn.value))),
-  );
+  ranges.forEach((btn) => (btn.onclick = () => selectRange(Number(btn.value))));
   selectRange(max);
   screenNode.querySelectorAll("nav button").forEach((btn, i) => {
     btn.onclick = () => {
@@ -73,7 +68,8 @@ let mode,
   max = 20,
   run;
 // Keep existing personal bests for the highest range.
-const key = (selected = mode) => `dot-battle:${selected}:${max === 99 ? 100 : max}`;
+const key = (selected = mode) =>
+  `dot-battle:${selected}:${max === 99 ? 100 : max}`;
 const records = {};
 function best(selected = mode) {
   try {
@@ -87,12 +83,19 @@ function best(selected = mode) {
 }
 function start() {
   $("allGames").hidden = true;
-  $("pause").hidden = false;
+  $("menuHeader").hidden = true;
   window.scrollTo(0, 0);
-  screenNode.innerHTML = `<div class="stats"><span>${modes[mode]}</span><span id="score"></span><span id="clock"></span></div>
+  screenNode.innerHTML = `<div class="stats">
+ <div class="points"><div><span class="coin" aria-hidden="true"></span><span id="score" aria-live="polite">0</span></div>
+ <div class="record">BEST ${best()}</div></div>
+ ${mode ? '<div id="lives" role="img"><span>♥</span><span>♥</span><span>♥</span></div>' : '<span id="clock" role="timer"></span>'}
+ <button id="pause" aria-label="Pause">Ⅱ</button>
+ </div>
+ <div class="track"><div id="timeLeft"></div></div>
  <div class="field" id="field" aria-live="polite"></div>
  <button class="primary" id="answer">Buzz!</button>
  <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, "⌫", 0, "Submit"].map((k) => `<button ${k === "Submit" ? 'id="submit"' : k === "⌫" ? 'aria-label="Backspace"' : ""}>${k}</button>`).join("")}</div>`;
+  $("pause").onclick = pause;
   run = {
     score: 0,
     lives: 3,
@@ -133,8 +136,11 @@ function puzzle() {
   showClock(r.remaining);
 }
 function showClock(ms) {
-  const text = (Math.ceil(ms / 100) / 10).toFixed(1) + "s";
+  $("timeLeft").style.transform = `scaleX(${ms / (mode ? 5000 : 30000)})`;
+  if (mode) return;
+  const text = "0:" + String(Math.ceil(ms / 1000)).padStart(2, "0");
   if ($("clock").textContent !== text) $("clock").textContent = text;
+  $("clock").classList.toggle("urgent", ms < 5000);
 }
 function promptAnswer(now, buzzed) {
   // Only observation uses the clock. Input and feedback consume no time.
@@ -142,11 +148,7 @@ function promptAnswer(now, buzzed) {
   run.phase = "input";
   run.buzzed = buzzed;
   if (!buzzed) run.multiplier = 1;
-  if (mode)
-    $("clock").textContent = buzzed
-      ? Math.min(5, run.multiplier + 1) + "×"
-      : "1×";
-  else showClock(run.remaining);
+  showClock(run.remaining);
   controls();
 }
 function controls() {
@@ -156,11 +158,20 @@ function controls() {
     ? "Take your time"
     : run.phase === "feedback"
       ? "Next up…"
-      : mode
-        ? "Buzz!  " + Math.min(5, run.multiplier + 1) + "×"
-        : "Buzz!";
-  $("score").textContent =
-    "Score " + run.score + (mode ? "  " + "♥".repeat(run.lives) : "");
+      : "Buzz!";
+  const score = $("score");
+  if (Number(score.textContent) !== run.score) {
+    score.textContent = run.score;
+    score.classList.remove("pop");
+    void score.offsetWidth;
+    score.classList.add("pop");
+  }
+  if (mode) {
+    $("lives").setAttribute("aria-label", run.lives + " lives left");
+    document
+      .querySelectorAll("#lives span")
+      .forEach((heart, i) => heart.classList.toggle("lost", i >= run.lives));
+  }
   document
     .querySelectorAll(".pad button")
     .forEach((btn) => (btn.disabled = !entering));
@@ -175,8 +186,7 @@ function input(k) {
   }
   if (k === "⌫") run.value = run.value.slice(0, -1);
   // Difficulty limits the puzzle, never the player’s two-digit guess.
-  else if (run.value.length < 2 && (run.value || k !== "0"))
-    run.value += k;
+  else if (run.value.length < 2 && (run.value || k !== "0")) run.value += k;
   controls();
 }
 const streakNames = [
@@ -202,9 +212,10 @@ function resolve() {
     else r.score = Math.max(0, r.score - 1);
   }
   if (!r.lives) return finish();
-  $("field").textContent = correct
-    ? streakNames[r.multiplier] + " +" + r.multiplier
-    : "It was " + r.n;
+  if (r.multiplier > 1) {
+    $("field").innerHTML =
+      `<div class="celebrate">⚡ ${streakNames[r.multiplier]} <strong>+${r.multiplier}</strong></div>`;
+  } else $("field").textContent = correct ? "Correct! +1" : "It was " + r.n;
   r.next = performance.now() + (r.multiplier > 1 ? 900 : correct ? 380 : 750);
   controls();
 }
@@ -228,7 +239,7 @@ function finish() {
   const r = run,
     old = best();
   run = null;
-  $("pause").hidden = true;
+  $("menuHeader").hidden = false;
   records[key()] = Math.max(old, r.score);
   try {
     localStorage.setItem(key(), records[key()]);
@@ -246,7 +257,6 @@ function pause() {
   run.paused = performance.now();
   modal.showModal();
 }
-$("pause").onclick = pause;
 modal.oncancel = (e) => e.preventDefault();
 $("resume").onclick = () => {
   const delta = performance.now() - run.paused;

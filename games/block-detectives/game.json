@@ -1,6 +1,6 @@
 {
   "title": "Block Detectives",
-  "description": "Turn 3D cube buildings and draw their mystery views.",
+  "description": "Turn 3D cube buildings to draw their views, or build them from view clues.",
   "emoji": "🧊",
   "tags": ["solo", "learning"],
   "version": "2026.12",

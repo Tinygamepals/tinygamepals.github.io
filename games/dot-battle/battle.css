@@ -514,7 +514,7 @@ main:has(.stats) > :not(.arena) {
   }
 }
 
-/* Bonus badges stay outside the count and share the existing board height. */
+/* Only active effects sit above the count. */
 #powers:not([hidden]) {
   min-height: calc(1.2em + 8px);
   line-height: 1.2;
@@ -531,11 +531,6 @@ main:has(.stats) > :not(.arena) {
   color: white;
   box-shadow: inset 0 0 0 1px #ffffff70;
 }
-#powers .prize {
-  box-shadow:
-    inset 0 0 0 2px #ffe76d,
-    0 0 10px #ffce4955;
-}
 #powers .freeze {
   background: #a4f4ff;
   color: #173c70;
@@ -546,18 +541,65 @@ main:has(.stats) > :not(.arena) {
 #powers .frenzy {
   background: #bf183b;
 }
-#powers .life {
-  background: #ffe3ee;
-  color: #951442;
-}
 #clock.frozen {
   color: #a4f4ff;
 }
 .stats:has(.frozen) + .track #timeLeft {
   background: #a4f4ff;
 }
+
+#answer:has(.prize) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  outline: 2px solid #ffe875;
+}
+#answer:has(.prize)::before {
+  display: none;
+}
+.prize {
+  padding: 6px 9px;
+  border-radius: 20px;
+  background: #ffe569;
+  color: #341762;
+  font-size: clamp(13px, 3.7vw, 17px);
+  text-transform: none;
+  text-shadow: none;
+  letter-spacing: normal;
+}
+.field:has(.won) {
+  background: radial-gradient(ellipse, #fffdeb 25%, #ffe780 90%);
+  box-shadow:
+    0 6px #20134e,
+    0 0 18px #ffdc5280;
+}
+.won {
+  color: #541592;
+  font-weight: 1000;
+  font-size: clamp(20px, 6vw, 32px);
+}
+.won strong {
+  display: block;
+  color: #992854;
+  font-size: 0.85em;
+  margin-bottom: 4px;
+}
 @media (prefers-reduced-motion: no-preference) {
   .prize {
-    animation: reward 0.32s ease-out;
+    animation: reward 0.35s ease-out;
+  }
+  .won {
+    animation: reward 0.45s ease-out;
+  }
+  .field:has(.won) {
+    animation: glow 0.65s ease-out;
+  }
+}
+@keyframes glow {
+  40% {
+    box-shadow:
+      0 6px #20134e,
+      0 0 28px 5px #ffdb57;
   }
 }

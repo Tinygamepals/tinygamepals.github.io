@@ -79,22 +79,75 @@ filters.addEventListener('click', event => {
   for (const card of grid.children) card.hidden = category !== 'all' && !gameTags.get(card.dataset.game).includes(category);
 });
 
+// Keep one snapshot per tab. A persistent copy survives offline launches.
+const catalogKey = 'tinygamepals.catalog.v1';
+const viewKey = 'tinygamepals.shelfView';
+
+function save(store, key, value) {
+  try { window[store].setItem(key, JSON.stringify(value)); }
+  catch { /* Browsing still works when storage is blocked or full. */ }
+}
+
+function read(store, key) {
+  try { return JSON.parse(window[store].getItem(key)); }
+  catch { return null; }
+}
+
+function catalog(data) {
+  if (!Array.isArray(data)) return null;
+  const games = data.filter(game => typeof game?.slug === 'string' &&
+    /^[a-z0-9][a-z0-9-]*$/.test(game.slug) && typeof game.title === 'string' &&
+    Array.isArray(game.tags) && game.tags.every(tag => typeof tag === 'string'));
+  if (!games.length) return null;
+  const rank = slug => featuredOrder.includes(slug) ? featuredOrder.indexOf(slug) : featuredOrder.length;
+  return games.sort((a,b) => rank(a.slug) - rank(b.slug) || a.slug.localeCompare(b.slug));
+}
+
+function currentCategory() {
+  return filters.querySelector('[aria-pressed="true"]')?.dataset.category;
+}
+
+window.addEventListener('pagehide', () => {
+  if (!filters.hidden) save('sessionStorage', viewKey, {category: currentCategory(), y: window.scrollY});
+});
+
+function renderGames(games) {
+  const view = read('sessionStorage', viewKey);
+  const category = currentCategory() || view?.category;
+  grid.replaceChildren(...games.map(buildCard));
+  buildFilters(games);
+  filters.hidden = false;
+  showStatus('');
+  if (category && category !== 'all') {
+    [...filters.children].find(button => button.dataset.category === category)?.click();
+  }
+  if (view?.y > 0) window.scrollTo(0, view.y);
+}
+
 async function loadGames() {
-  showStatus('Loading games…');
+  const session = catalog(read('sessionStorage', catalogKey));
+  if (session) {
+    renderGames(session);
+    return;
+  }
+
+  const saved = catalog(read('localStorage', catalogKey));
+  if (saved) {
+    // Returning before the first check completes must not trigger another check.
+    save('sessionStorage', catalogKey, saved);
+    renderGames(saved);
+  } else showStatus('Loading games…');
+
   try {
     const response = await fetch('./games.json', {cache: 'no-cache'});
     if (!response.ok) throw new Error('Game catalog unavailable');
-    const games = await response.json();
-    const validGames = games.filter(game => typeof game?.slug === 'string' && /^[a-z0-9][a-z0-9-]*$/.test(game.slug));
-    const rank = slug => featuredOrder.includes(slug) ? featuredOrder.indexOf(slug) : featuredOrder.length;
-    validGames.sort((a,b) => rank(a.slug) - rank(b.slug) || a.slug.localeCompare(b.slug));
-    if (!validGames.length) { showStatus('No games are available right now.'); return; }
-    grid.replaceChildren(...validGames.map(buildCard));
-    buildFilters(validGames);
-    filters.hidden = false;
-    showStatus('');
+    const games = catalog(await response.json());
+    if (!games) throw new Error('Invalid catalog');
+    save('sessionStorage', catalogKey, games);
+    save('localStorage', catalogKey, games);
+    if (JSON.stringify(games) !== JSON.stringify(saved)) renderGames(games);
   } catch {
-    showStatus('The games could not load. Refresh the page to try again.');
+    if (!saved) showStatus('The games could not load. Refresh the page to try again.');
   }
 }
 loadGames();

@@ -184,7 +184,7 @@ function start() {
   };
   $("answer").onclick = () => {
     const now = performance.now();
-    if (advance(now) && run.phase === "count") promptAnswer(true);
+    if (advance(now) && run.phase === "count") promptAnswer(mode === 1 || run.speedLeft > 0);
   };
   document
     .querySelectorAll(".pad button")
@@ -195,6 +195,7 @@ function start() {
 function puzzle() {
   const r = run;
   r.phase = "count";
+  r.speedLeft = mode ? 0 : 5000;
   r.value = "";
   r.reward = "";
   $("lives")?.querySelector(".restored")?.classList.remove("restored");
@@ -243,18 +244,22 @@ function promptAnswer(buzzed) {
   showClock(run.remaining);
   controls();
 }
+function nextMultiplier() {
+  return Math.min(5, run.multiplier + 1);
+}
 function controls() {
   const entering = run.phase === "input";
   const buzzer = $("answer");
   buzzer.disabled = run.phase !== "count";
-  if (run.offer && !entering) {
-    buzzer.innerHTML = `Buzz! ${banana(run.offer)}`;
+  if (run.phase === "count") {
+    const speed = run.speedLeft
+      ? `<span class="speed">⚡${nextMultiplier()}×</span>`
+      : "";
+    buzzer.innerHTML = `Buzz! ${speed}${run.offer ? banana(run.offer) : ""}`;
   } else {
     buzzer.textContent = entering
       ? "Take your time"
-      : run.phase === "feedback"
-        ? run.reward || (run.lives ? "Next up…" : "")
-        : "Buzz!";
+      : run.reward || (run.lives ? "Next up…" : "");
   }
   const score = $("score");
   if (Number(score.textContent) !== run.score) {
@@ -301,8 +306,7 @@ function resolve() {
   const r = run;
   r.phase = "feedback";
   const correct = Number(r.value) === r.n;
-  r.multiplier =
-    mode && correct && r.buzzed ? Math.min(5, r.multiplier + 1) : 1;
+  r.multiplier = correct && r.buzzed ? nextMultiplier() : 1;
   const points = r.multiplier * (r.double ? 2 : 1);
   if (correct) {
     r.right++;
@@ -368,6 +372,10 @@ function advance(now = performance.now()) {
     // Count only visible puzzle time, even if a frame crosses Freeze expiry.
     const elapsed = Math.min(now - run.last, run.remaining + run.freeze);
     run.last = now;
+    if (run.speedLeft) {
+      run.speedLeft = Math.max(0, run.speedLeft - elapsed);
+      if (!run.speedLeft) controls();
+    }
     run.remaining -= Math.max(0, elapsed - run.freeze);
     if (run.freeze || run.double) {
       const freeze = seconds(run.freeze),

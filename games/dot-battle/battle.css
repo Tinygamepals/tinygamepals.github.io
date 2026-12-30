@@ -558,8 +558,28 @@ main:has(.stats) > :not(.arena) {
 #answer .banana { width: 46px; height: 46px; }
 .banana { filter: drop-shadow(0 2px 1px #33145555); }
 .won { height: min(85%, 132px); width: 100%; }
+.miss {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #a01b41;
+  font-weight: 900;
+}
+.miss span {
+  display: grid;
+  place-items: center;
+  width: 1.65em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: white;
+  background: linear-gradient(#ff566b, #cb1644);
+  box-shadow: inset 0 3px #ff9aa5, 0 4px #841736;
+}
+article .miss { margin-bottom: 14px; }
 @media (prefers-reduced-motion: no-preference) {
   .won { animation: pickup .85s ease-out both; }
+  .miss span { animation: pickup .72s ease-out both; }
 }
 @keyframes pickup {
   0% { transform: translateY(25%) rotate(-20deg) scale(.4); opacity: 0; }

@@ -21,9 +21,9 @@ function gapLayout(n, limit) {
   return { full: rows, span: cols, rem: 0, vertical: false, gaps };
 }
 
-function createLayout(n, max, unlimitedQuestion = 0) {
+function createLayout(n, max, soloQuestion = 0) {
   const limit = max <= 20 ? 6 : max <= 50 ? 8 : 10;
-  const pattern = unlimitedQuestion >= 10 ? pick(3) : -1;
+  const pattern = soloQuestion >= 10 ? pick(3) : -1;
   if (pattern === 0 && n >= 8) {
     const layout = gapLayout(n, limit);
     if (layout) return layout;
@@ -35,7 +35,7 @@ function createLayout(n, max, unlimitedQuestion = 0) {
     // The partial row also takes a slot after rotation.
     if (rows >= 2 && Math.ceil(n / cols) <= limit) opts.push({ rows, cols, rem });
   }
-  if (pattern === 1 && unlimitedQuestion >= 15) {
+  if (pattern === 1 && soloQuestion >= 15) {
     // Reserve one extra row so alternate columns can start one spot lower.
     const fits = opts.filter(({ rows, cols, rem }) =>
       !rem && rows >= 3 && cols < limit

@@ -37,7 +37,7 @@ function menu() {
   $("pause").hidden = true;
   screenNode.innerHTML = `<h1><span>DOT</span> BATTLE</h1><section class="limits" aria-label="Solo settings">
   <div id="rangeLabel">Count up to</div>
-  <div class="range" role="group" aria-labelledby="rangeLabel">${[10, 20, 50, 100].map((n) => `<button aria-pressed="${max === n}">${n}</button>`).join("")}</div>
+  <div class="range" role="group" aria-labelledby="rangeLabel">${[10, 20, 50, 99].map((n) => `<button value="${n}">${n === 99 ? "&lt;100" : n}</button>`).join("")}</div>
   </section><nav>${modes
     .map((name, i) => {
       const tag = i === 2 ? "a" : "button";
@@ -51,14 +51,14 @@ function menu() {
   function selectRange(limit) {
     max = limit;
     ranges.forEach((btn) =>
-      btn.setAttribute("aria-pressed", String(Number(btn.textContent) === max)),
+      btn.setAttribute("aria-pressed", String(Number(btn.value) === max)),
     );
     screenNode.querySelectorAll("nav small").forEach((label, i) => {
       label.textContent = "Best · " + (best(i) || "—");
     });
   }
   ranges.forEach(
-    (btn) => (btn.onclick = () => selectRange(Number(btn.textContent))),
+    (btn) => (btn.onclick = () => selectRange(Number(btn.value))),
   );
   selectRange(max);
   screenNode.querySelectorAll("nav button").forEach((btn, i) => {
@@ -72,7 +72,8 @@ function menu() {
 let mode,
   max = 20,
   run;
-const key = (selected = mode) => `dot-battle:${selected}:${max}`;
+// Keep existing personal bests for the highest range.
+const key = (selected = mode) => `dot-battle:${selected}:${max === 99 ? 100 : max}`;
 const records = {};
 function best(selected = mode) {
   try {
@@ -173,7 +174,8 @@ function input(k) {
     return;
   }
   if (k === "⌫") run.value = run.value.slice(0, -1);
-  else if (Number(run.value + k) > 0 && Number(run.value + k) <= max)
+  // Difficulty limits the puzzle, never the player’s two-digit guess.
+  else if (run.value.length < 2 && (run.value || k !== "0"))
     run.value += k;
   controls();
 }

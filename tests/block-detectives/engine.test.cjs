@@ -17,7 +17,28 @@ function viewsFor(h,names){
 }
 const countFilled=grid=>grid.filter(Boolean).length;
 
-// Existing M1 tests
+test('Random changes target after each solved question while fixed views stay selected',()=>{
+ const rng=seeded(339);
+ for(const size of [2,3,4]){
+  const seen=new Set();
+  let previous=null;
+  for(let i=0;i<32;i++){
+   const p=E.nextPuzzle(size,previous?.preference??'random',i,previous,rng);
+   assert.notEqual(p.targetView,previous?.targetView);
+   seen.add(p.targetView);
+   p.answer=E.projection(p.building,p.targetView);
+   assert(countFilled(p.answer)<=E.maxFilled[size]);
+   previous=E.submit(p);
+   assert.equal(previous.status,'solved');
+  }
+  assert.deepEqual(seen,new Set(['top','front','left','right']));
+  for(const view of seen){
+   const p=E.nextPuzzle(size,view,0,null,rng);
+   assert.equal(E.nextPuzzle(size,p.preference,0,p,rng).targetView,view);
+  }
+ }
+});
+
 test('random buildings obey the chosen dimensions, cube range and exact tallest stack',()=>{
  for(const [size,min,max] of [[2,4,6],[3,9,18],[4,16,40]]){
   for(let i=0;i<20;i++){

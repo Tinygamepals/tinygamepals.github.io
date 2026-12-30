@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+ <meta name="theme-color" content="#f5faf8">
+ <meta name="description" content="Explore 3D cube buildings and draw their mystery views.">
+ <title>Block Detectives</title>
+ <link rel="stylesheet" href="styles.css">
+ <script defer src="block-engine.js"></script>
+ <script defer src="block-renderer.js"></script>
+ <script defer src="game.js"></script>
+</head>
+<body>
+ <main>
+  <header>
+   <a id="allGames" href="../../">← All games</a>
+   <button id="back" class="secondary" type="button" hidden>← Setup</button>
+   <p id="score" class="score" hidden>Score: <strong>0</strong></p>
+  </header>
+  <section id="setup" class="panel">
+   <img class="cover" src="cover.webp" alt="">
+   <h1>Block Detectives</h1>
+   <h2>Find the View</h2>
+   <form id="settings">
+    <fieldset>
+     <legend>Building size</legend>
+     <div class="options sizes">
+      <label><input type="radio" name="size" value="2"><span>2×2</span></label>
+      <label><input type="radio" name="size" value="3" checked><span>3×3</span></label>
+      <label><input type="radio" name="size" value="4"><span>4×4</span></label>
+     </div>
+    </fieldset>
+    <fieldset>
+     <legend>View</legend>
+     <div class="options views">
+      <label><input type="radio" name="view" value="random" checked><span>Random</span></label>
+      <label><input type="radio" name="view" value="top"><span>Top</span></label>
+      <label><input type="radio" name="view" value="front"><span>Front</span></label>
+      <label><input type="radio" name="view" value="left"><span>Left</span></label>
+      <label><input type="radio" name="view" value="right"><span>Right</span></label>
+     </div>
+    </fieldset>
+    <button class="primary" type="submit">Start game</button>
+   </form>
+  </section>
+  <section id="play" class="panel" hidden>
+   <h1 id="question" tabindex="-1"></h1>
+   <svg id="model" class="support-model" role="img" aria-label="3D block building. Turn left or right to inspect it."></svg>
+   <div class="actions turns">
+    <button id="left" class="secondary" type="button">Turn left</button>
+    <button id="right" class="secondary" type="button">Turn right</button>
+   </div>
+   <div class="answer">
+    <h2>Tap the squares that show blocks.</h2>
+    <p id="direction" class="view-label"></p>
+    <div id="grid" class="bonus-board" role="group" aria-label="Draw the view"></div>
+    <p id="orientation" class="map-note"></p>
+   </div>
+   <div class="actions history">
+    <button id="reset" class="secondary" type="button">Reset puzzle</button>
+   </div>
+   <button id="check" class="primary" type="button">Check answer</button>
+   <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
+   <button id="next" class="primary" type="button" hidden>Next puzzle</button>
+  </section>
+ </main>
+</body>
+</html>

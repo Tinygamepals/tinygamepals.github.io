@@ -24,6 +24,7 @@ jobs:
       guidance: ${{ fromJSON(steps.scope.outputs.result).guidance }}
       doodle: ${{ fromJSON(steps.scope.outputs.result).doodle }}
       pagesBuild: ${{ fromJSON(steps.scope.outputs.result).pagesBuild }}
+      blockDetectives: ${{ fromJSON(steps.scope.outputs.result).blockDetectives }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -125,6 +126,18 @@ jobs:
         run: python3 scripts/run_adventurers_browser.py
         env:
           GAME_BROWSER: webkit
+
+  block-detectives:
+    name: Block Detectives / rules
+    needs: plan
+    if: needs.plan.outputs.blockDetectives == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/block-detectives/engine.test.cjs
 
   detective-rules:
     name: Detective rules
@@ -257,7 +270,7 @@ jobs:
   repository-ci:
     name: Repository CI
     if: ${{ always() }}
-    needs: [plan, validate, bonus-mobile-chromium, bonus-mobile-webkit, detective-rules, detective-browser, mafia-browser, hanzi, game-shelf, guidance, doodle, pages-build]
+    needs: [plan, validate, bonus-mobile-chromium, bonus-mobile-webkit, detective-rules, detective-browser, mafia-browser, hanzi, game-shelf, guidance, doodle, pages-build, block-detectives]
     runs-on: ubuntu-24.04
     steps:
       - name: Require every applicable suite to succeed
@@ -269,7 +282,7 @@ jobs:
           jobs=json.loads(os.environ['RESULTS'])
           assert jobs['plan']['result']=='success',jobs['plan']
           scope=jobs['plan']['outputs']
-          groups={'adventurers':['validate','bonus-mobile-chromium','bonus-mobile-webkit'],'detective':['detective-rules','detective-browser'],'mafia':['mafia-browser'],'hanzi':['hanzi'],'shelf':['game-shelf'],'guidance':['guidance'],'doodle':['doodle'],'pagesBuild':['pages-build']}
+          groups={'adventurers':['validate','bonus-mobile-chromium','bonus-mobile-webkit'],'detective':['detective-rules','detective-browser'],'mafia':['mafia-browser'],'hanzi':['hanzi'],'shelf':['game-shelf'],'guidance':['guidance'],'doodle':['doodle'],'pagesBuild':['pages-build'],'blockDetectives':['block-detectives']}
           for group, names in groups.items():
               assert scope[group] in ('true','false'),(group,scope)
               active=scope[group]=='true' and not (group=='adventurers' and scope['reuse']=='true')

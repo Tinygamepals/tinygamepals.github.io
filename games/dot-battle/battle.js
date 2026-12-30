@@ -125,7 +125,7 @@ function banana(power) {
   </svg>`;
 }
 const bonusGap = () => 3 + pick(3);
-const unlimitedStage = () => Math.floor((run.right + run.wrong) / 20);
+const unlimitedStage = () => Math.floor((run.right + run.wrong) / 15);
 function choosePower() {
   if (!mode) return ["freeze", "double", "frenzy"][pick(3)];
   // Keep each other power at 40%. Unused life odds give a normal puzzle.

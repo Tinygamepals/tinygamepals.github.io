@@ -631,3 +631,13 @@ article .miss { margin-bottom: 14px; }
 }
 @keyframes frost { from { height: 0; } }
 @keyframes burst { from { box-shadow: 0 0 0 7px #ffbe41, 0 0 24px #ff355d; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .field:has(.miss) { animation: miss-shake .26s .12s ease-out; }
+}
+@keyframes miss-shake {
+  20% { transform: translateX(-5px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
+}

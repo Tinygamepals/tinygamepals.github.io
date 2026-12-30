@@ -548,7 +548,15 @@ main:has(.stats) > :not(.arena) {
   background: #a4f4ff;
 }
 
-#answer:has(.banana) {
+#answer .speed {
+  padding: 4px 9px;
+  border-radius: 20px;
+  background: #ffea84;
+  color: #672909;
+  font-size: 18px;
+  text-shadow: none;
+}
+#answer:has(.banana, .speed) {
   display: flex;
   align-items: center;
   justify-content: center;

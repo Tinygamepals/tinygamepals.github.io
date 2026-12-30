@@ -1,43 +1,13 @@
 (function(){
 'use strict';
 const E=window.BlockEngine,R=window.BlockRenderer,$=id=>document.getElementById(id);
-let state,selected=null,soundOn=true,audioCtx=null;
+let state,selected=null;
 const title=s=>s[0].toUpperCase()+s.slice(1);
 const isBuildMode=()=>Boolean(state&&(state.mode==='m2'||state.mode==='m3'));
 const isLocked=pos=>Boolean(pos&&state.locks[pos.y][pos.x]!==null);
 const hasEdits=()=>state.answer.some((row,y)=>row.some((h,x)=>h!==state.initial[y][x]));
 const modeLabels={m1:'Find the View',m2:'Two Views',m3:'Three Views'};
 
-// Tiny self-contained Web Audio feedback helper; safely no-ops if unavailable.
-function ensureAudio(){
- if(!soundOn)return null;
- const Ctx=window.AudioContext||window.webkitAudioContext;
- if(!Ctx)return null;
- if(!audioCtx){try{audioCtx=new Ctx();}catch(_){return null;}}
- if(audioCtx.state==='suspended'){audioCtx.resume().catch(()=>{});}
- return audioCtx;
-}
-function playTone(kind){
- const ctx=ensureAudio();
- if(!ctx)return;
- const now=ctx.currentTime;
- const tone=(freq,start,dur,gainVal,type='sine')=>{
-  const osc=ctx.createOscillator(),gain=ctx.createGain();
-  osc.type=type;
-  osc.frequency.setValueAtTime(freq,now+start);
-  gain.gain.setValueAtTime(0.0001,now+start);
-  gain.gain.exponentialRampToValueAtTime(gainVal,now+start+0.015);
-  gain.gain.exponentialRampToValueAtTime(0.0001,now+start+dur);
-  osc.connect(gain);gain.connect(ctx.destination);
-  osc.start(now+start);osc.stop(now+start+dur+0.02);
- };
- if(kind==='add')tone(520,0,0.08,0.08,'triangle');
- else if(kind==='remove')tone(360,0,0.08,0.07,'triangle');
- else if(kind==='tap')tone(440,0,0.055,0.05,'sine');
- else if(kind==='rotate')tone(310,0,0.06,0.04,'sine');
- else if(kind==='win'){tone(523.25,0,0.14,0.09,'triangle');tone(659.25,0.09,0.14,0.09,'triangle');tone(783.99,0.18,0.24,0.1,'triangle');}
- else if(kind==='wrong'){tone(220,0,0.12,0.06,'sawtooth');tone(185,0.09,0.15,0.05,'sawtooth');}
-}
 function pulseClass(el,name){
  el.classList.remove(name);
  void el.offsetWidth;
@@ -160,7 +130,7 @@ function showPuzzle(){
    b.type='button';b.className='bonus-cell selector-cell';
    b.addEventListener('click',()=>{
     if(state.status==='solved')return;
-    selected={x,y};playTone('tap');drawModel();update();
+    selected={x,y};drawModel();update();
    });
    $('selector').append(b);
   }
@@ -177,7 +147,7 @@ function showPuzzle(){
    b.setAttribute('aria-label','Row '+(Math.floor(i/state.size)+1)+', column '+(i%state.size+1));
    b.addEventListener('click',()=>{
     if(state.status==='solved')return;
-    state.answer[i]=!state.answer[i];state.status='playing';playTone('tap');update();
+    state.answer[i]=!state.answer[i];state.status='playing';update();
    });
    $('grid').append(b);
   });
@@ -191,23 +161,13 @@ function adjustSelected(delta){
  if(next<0||next>state.size)return;
  state.answer[selected.y][selected.x]=next;
  state.status='playing';
- playTone(delta>0?'add':'remove');
  drawModel();update();
 }
 function rotateBy(delta){
  if(!state)return;
  state.turn=(state.turn+delta+4)%4;
- playTone('rotate');
  drawModel();
 }
-$('soundToggle').addEventListener('click',()=>{
- soundOn=!soundOn;
- const b=$('soundToggle');
- b.textContent=soundOn?'🔊':'🔇';
- b.setAttribute('aria-pressed',String(soundOn));
- b.setAttribute('aria-label',soundOn?'Sound effects on':'Sound effects off');
- if(soundOn)playTone('tap');
-});
 for(const radio of $('settings').querySelectorAll('input[name="mode"]'))radio.addEventListener('change',syncModeOptions);
 syncModeOptions();
 $('settings').addEventListener('submit',event=>{
@@ -217,7 +177,6 @@ $('settings').addEventListener('submit',event=>{
  state=mode==='m1'?E.nextPuzzle(size,data.get('view')):E.nextBuildPuzzle(mode,size,mode==='m2'?data.get('pair'):'all');
  $('app').classList.add('playing');
  $('setup').hidden=true;$('allGames').hidden=true;$('play').hidden=false;$('back').hidden=false;$('modeBadge').hidden=false;$('score').hidden=false;
- playTone('tap');
  showPuzzle();
 });
 $('back').addEventListener('click',()=>{
@@ -235,23 +194,21 @@ $('reset').addEventListener('click',()=>{
  if(isBuildMode()){
   if(!hasEdits())return;
   state.answer=state.initial.map(row=>row.slice());
-  state.status='playing';playTone('remove');drawModel();update();
+  state.status='playing';drawModel();update();
  }else{
   if(!state.answer.some(Boolean))return;
-  state.answer.fill(false);state.status='playing';playTone('remove');update();
+  state.answer.fill(false);state.status='playing';update();
  }
 });
 $('check').addEventListener('click',()=>{
  if(isBuildMode()?!hasEdits():!state.answer.some(Boolean))return;
  state=E.submit(state);
- playTone(state.status==='solved'?'win':'wrong');
  update(true);
  if(state.status==='solved')$('next').focus({preventScroll:true});
 });
 $('next').addEventListener('click',()=>{
  if(state.status!=='solved')return;
  state=isBuildMode()?E.nextBuildPuzzle(state.mode,state.size,state.preference,state.score,state):E.nextPuzzle(state.size,state.preference,state.score,state);
- playTone('tap');
  showPuzzle();
 });
 document.addEventListener('keydown',event=>{

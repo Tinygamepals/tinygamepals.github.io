@@ -15,6 +15,7 @@ function viewsFor(h,names){
  for(const name of names)map[name]=E.projection(h,name);
  return map;
 }
+const countFilled=grid=>grid.filter(Boolean).length;
 
 // Existing M1 tests
 test('random buildings obey the chosen dimensions, cube range and exact tallest stack',()=>{
@@ -36,6 +37,18 @@ test('submission is exact, scores once, and floors at zero; camera turns do not 
  const won=E.submit(s);assert.equal(won.status,'solved');assert.equal(won.score,1);assert.equal(E.submit(won),won);
  const wrong=E.submit({...s,score:1,answer:[true,true,true,true]});assert.equal(wrong.status,'wrong');assert.equal(wrong.score,0);assert.equal(E.submit(wrong),wrong);
  assert.equal(E.submit({...s,answer:[false,false,false,false]}).score,0);
+});
+
+test('M1 nextPuzzle respects the max filled squares cap for every size and view',()=>{
+ const rng=seeded(101);
+ for(const size of [2,3,4]){
+  for(const view of ['top','front','left','right']){
+   for(let i=0;i<5;i++){
+    const p=E.nextPuzzle(size,view,0,null,rng);
+    assert(countFilled(E.projection(p.building,p.targetView))<=E.maxFilled[size],`M1 ${size}x${size} ${view} exceeded cap`);
+   }
+  }
+ }
 });
 
 // M2/M3 uniqueness checker
@@ -86,6 +99,7 @@ test('M2 generates unique, nontrivial partially built puzzles for every view pai
     assert.equal(p.score,i);
     assert.equal(p.status,'playing');
     checkBounds(p.building,size,min,max);
+    for(const v of Object.values(p.views))assert(countFilled(v)<=E.maxFilled[size],`M2 ${size}x${size} ${pair} exceeded cap`);
     assert.equal(E.checkUniqueness(size,p.views,p.locks).status,'unique');
     let locked=0,editablePositive=0;
     for(let y=0;y<size;y++)for(let x=0;x<size;x++){
@@ -121,6 +135,7 @@ test('M3 generates unique empty-board puzzles within target bounds for all sizes
    assert.deepEqual(p.viewNames,['front','top','right']);
    assert.equal(p.status,'playing');
    checkBounds(p.building,size,min,max);
+   for(const v of Object.values(p.views))assert(countFilled(v)<=E.maxFilled[size],`M3 ${size}x${size} exceeded cap`);
    assert.equal(E.checkUniqueness(size,p.views).status,'unique');
    assert(p.locks.flat().every(v=>v===null));
    assert(p.initial.flat().every(v=>v===0));
@@ -138,12 +153,15 @@ test('fallback fixtures satisfy bounds and uniqueness across all sizes',()=>{
  for(const [size,min,max] of limits){
   const m2=E.fallbacks.m2(size,rng);
   checkBounds(m2,size,min,max);
+  for(const v of ['top','front','left','right'])assert(countFilled(E.projection(m2,v))<=E.maxFilled[size],`m2 fallback ${size} ${v}`);
   for(const pair of [['front','top'],['front','right'],['top','right']]){
    assert.equal(E.checkUniqueness(size,viewsFor(m2,pair),m2).status,'unique');
   }
   const m3=E.fallbacks.m3(size,rng);
   checkBounds(m3,size,min,max);
-  assert.equal(E.checkUniqueness(size,viewsFor(m3,['front','top','right'])).status,'unique');
+  const m3Views=viewsFor(m3,['front','top','right']);
+  for(const v of Object.values(m3Views))assert(countFilled(v)<=E.maxFilled[size],`m3 fallback ${size}`);
+  assert.equal(E.checkUniqueness(size,m3Views).status,'unique');
   let sawConstructive=false;
   for(let i=0;i<10;i++){
    const c=E.fallbacks.m3Constructive(size,rng);

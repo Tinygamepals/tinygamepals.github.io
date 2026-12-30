@@ -4,6 +4,9 @@ const sizes={2:[4,6],3:[9,18],4:[16,40]};
 const views=['top','front','left','right'];
 const m2Pairs={'front+top':['front','top'],'front+right':['front','right'],'top+right':['top','right']};
 const m3Views=['front','top','right'];
+const maxFilled={2:3,3:6,4:12};
+const countFilled=grid=>grid.reduce((sum,on)=>sum+(on?1:0),0);
+const fitsMaxFilled=(size,viewsMap)=>Object.values(viewsMap).every(grid=>countFilled(grid)<=maxFilled[size]);
 const pick=(items,random)=>items[Math.floor(random()*items.length)];
 const cloneGrid=grid=>grid.map(row=>row.slice());
 function shuffle(items,random){
@@ -182,13 +185,13 @@ function m3ConstructiveBuilding(size,random){
  return grid;
 }
 function m3FallbackBuilding(size,random){
- const isRow=random()<0.5;
- const index=Math.floor(random()*size);
- const grid=Array.from({length:size},()=>Array(size).fill(0));
- for(let i=0;i<size;i++){
-  if(isRow)grid[index][i]=size;
-  else grid[i][index]=size;
- }
+ const bases={
+  2:[[2,1],[1,0]],
+  3:[[3,2,1],[1,1,1],[0,0,0]],
+  4:[[4,3,2,1],[1,1,1,1],[1,1,0,0],[0,0,0,0]]
+ };
+ let grid=permuteMatrix(bases[size],random);
+ if(random()<0.5)grid=grid[0].map((_,x)=>grid.map(row=>row[x]));
  return grid;
 }
 function buildState(mode,size,preference,building,viewNames,viewsMap,locks,score){
@@ -198,12 +201,13 @@ function buildState(mode,size,preference,building,viewNames,viewsMap,locks,score
 }
 function generateM2(size,preference,previous,random){
  const pairKeys=Object.keys(m2Pairs);
- for(let attempt=0;attempt<24;attempt++){
+ for(let attempt=0;attempt<48;attempt++){
   const pairKey=preference==='random'?pick(pairKeys,random):preference;
   const viewNames=m2Pairs[pairKey];
   if(!viewNames)throw Error('Unknown view pair: '+preference);
   const building=generate(size,random);
   const viewsMap=projectViews(building,viewNames);
+  if(!fitsMaxFilled(size,viewsMap))continue;
   const locks=unlockMaximal(building,viewsMap,random);
   if(!locks||checkUniqueness(size,viewsMap,locks).status!=='unique')continue;
   const sig=visibleSignature(viewNames,viewsMap,locks);
@@ -215,6 +219,7 @@ function generateM2(size,preference,previous,random){
   const viewNames=m2Pairs[pairKey];
   const building=m2FallbackBuilding(size,random);
   const viewsMap=projectViews(building,viewNames);
+  if(!fitsMaxFilled(size,viewsMap))continue;
   const locks=unlockMaximal(building,viewsMap,random);
   if(!locks||checkUniqueness(size,viewsMap,locks).status!=='unique')continue;
   const sig=visibleSignature(viewNames,viewsMap,locks);
@@ -225,28 +230,32 @@ function generateM2(size,preference,previous,random){
 }
 function generateM3(size,previous,random){
  const viewNames=m3Views.slice();
+ const emptyLocks=Array.from({length:size},()=>Array(size).fill(null));
  for(let attempt=0;attempt<60;attempt++){
   const building=generate(size,random);
   const viewsMap=projectViews(building,viewNames);
+  if(!fitsMaxFilled(size,viewsMap))continue;
   if(checkUniqueness(size,viewsMap).status!=='unique')continue;
-  const sig=visibleSignature(viewNames,viewsMap,Array.from({length:size},()=>Array(size).fill(null)));
+  const sig=visibleSignature(viewNames,viewsMap,emptyLocks);
   if(previous&&sig===previous.signature)continue;
   return {building,viewNames,viewsMap,locks:null};
  }
- for(let attempt=0;attempt<20;attempt++){
+ for(let attempt=0;attempt<32;attempt++){
   const building=m3ConstructiveBuilding(size,random);
   if(!building)continue;
   const viewsMap=projectViews(building,viewNames);
+  if(!fitsMaxFilled(size,viewsMap))continue;
   if(checkUniqueness(size,viewsMap).status!=='unique')continue;
-  const sig=visibleSignature(viewNames,viewsMap,Array.from({length:size},()=>Array(size).fill(null)));
+  const sig=visibleSignature(viewNames,viewsMap,emptyLocks);
   if(previous&&sig===previous.signature)continue;
   return {building,viewNames,viewsMap,locks:null};
  }
  for(let attempt=0;attempt<12;attempt++){
   const building=m3FallbackBuilding(size,random);
   const viewsMap=projectViews(building,viewNames);
+  if(!fitsMaxFilled(size,viewsMap))continue;
   if(checkUniqueness(size,viewsMap).status!=='unique')continue;
-  const sig=visibleSignature(viewNames,viewsMap,Array.from({length:size},()=>Array(size).fill(null)));
+  const sig=visibleSignature(viewNames,viewsMap,emptyLocks);
   if(previous&&sig===previous.signature&&attempt<11)continue;
   return {building,viewNames,viewsMap,locks:null};
  }
@@ -254,10 +263,16 @@ function generateM3(size,previous,random){
 }
 function nextPuzzle(size,preference,score=0,previous=null,random=Math.random){
  let building,targetView;
- for(let attempt=0;attempt<8;attempt++){
-  building=generate(size,random);
+ for(let attempt=0;attempt<64;attempt++){
+  const candidate=generate(size,random);
+  const view=preference==='random'?pick(views,random):preference;
+  if(countFilled(projection(candidate,view))>maxFilled[size])continue;
+  if(previous&&view===previous.targetView&&JSON.stringify(candidate)===JSON.stringify(previous.building))continue;
+  building=candidate;targetView=view;break;
+ }
+ if(!building){
   targetView=preference==='random'?pick(views,random):preference;
-  if(!previous||targetView!==previous.targetView||JSON.stringify(building)!==JSON.stringify(previous.building))break;
+  building=m2FallbackBuilding(size,random);
  }
  return {size,preference,building,targetView,answer:Array(size*size).fill(false),turn:0,score,status:'playing'};
 }
@@ -284,6 +299,6 @@ function submit(state){
  return {...state,score:Math.max(0,state.score+(correct?1:-1)),status:correct?'solved':'wrong'};
 }
 const fallbacks={m2:m2FallbackBuilding,m3:m3FallbackBuilding,m3Constructive:m3ConstructiveBuilding};
-const api={generate,projection,checkUniqueness,nextPuzzle,nextBuildPuzzle,submit,fallbacks};
+const api={maxFilled,generate,projection,checkUniqueness,nextPuzzle,nextBuildPuzzle,submit,fallbacks};
 if(typeof module!=='undefined')module.exports=api;else root.BlockEngine=api;
 })(typeof window!=='undefined'?window:globalThis);

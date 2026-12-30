@@ -8,7 +8,7 @@ Three independent spatial puzzle modes. Setup chooses mode (Find the View by def
 | 3×3 | 9–18 | 3 |
 | 4×4 | 16–40 | 4 |
 
-Random stacks may be empty or disconnected. Cube totals are generation constraints only, not answer constraints.
+Random stacks may be empty or disconnected. Cube totals are generation constraints only, not answer constraints. Each supplied or target view is capped at `3` filled squares for `2×2`, `6` for `3×3`, and `12` for `4×4` so grids are never completely full.
 
 ## Modes
 

@@ -77,22 +77,6 @@ main.playing {width:min(100%,440px)}
  text-overflow:ellipsis;
  max-width:140px;
 }
-.icon-btn {
- display:inline-flex;
- align-items:center;
- justify-content:center;
- width:44px;
- height:44px;
- min-width:44px;
- min-height:44px;
- padding:0;
- font-size:1.05rem;
- background:var(--card);
- border:1px solid var(--line);
- border-radius:12px;
- box-shadow:0 2px 0 #dce7e2;
-}
-.icon-btn[aria-pressed=false] {opacity:.68}
 .score-pill {
  display:inline-flex;
  align-items:center;
@@ -171,7 +155,7 @@ legend {
 .pairs {grid-template-columns:repeat(2,minmax(0,1fr))}
 .options label {position:relative;cursor:pointer;min-width:0}
 .options input {position:absolute;opacity:0;width:1px;height:1px}
-.options span:not(.mode-card):not(.mode-icon):not(.mode-copy) {
+.pill {
  display:grid;
  place-items:center;
  text-align:center;
@@ -209,7 +193,7 @@ legend {
 .mode-copy {display:grid;gap:2px;min-width:0}
 .mode-title {font-size:.96rem;font-weight:800;color:var(--ink);line-height:1.2}
 .mode-desc {font-size:.78rem;color:var(--muted);line-height:1.3;font-weight:500}
-.options input:checked + span:not(.mode-card),
+.options input:checked + .pill,
 .options input:checked + .mode-card {
  background:#e2f3ea;
  border-color:#2e7d64;
@@ -217,7 +201,7 @@ legend {
  box-shadow:inset 0 0 0 1px #2e7d64,0 2px 0 #b8dcc9;
 }
 .options input:checked + .mode-card .mode-icon {background:#ffffff}
-.options input:focus-visible + span,
+.options input:focus-visible + .pill,
 .options input:focus-visible + .mode-card,
 button:focus-visible,
 a:focus-visible {
@@ -511,9 +495,9 @@ button:disabled {opacity:.5;cursor:default;box-shadow:none}
 
 /* Hover only for fine pointers */
 @media(hover:hover) and (pointer:fine) {
- .secondary:not(:disabled):hover,.icon-btn:hover {border-color:var(--green);background:#eaf4ef}
+ .secondary:not(:disabled):hover {border-color:var(--green);background:#eaf4ef}
  .primary:not(:disabled):hover {background:#125c50}
- .options label:hover span:not(.mode-card),.options label:hover .mode-card {border-color:#6ea692}
+ .options label:hover .pill,.options label:hover .mode-card {border-color:#6ea692}
 }
 
 /* Narrow phone polish (down to 320px) */

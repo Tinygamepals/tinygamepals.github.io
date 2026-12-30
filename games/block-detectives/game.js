@@ -6,7 +6,7 @@ const title=s=>s[0].toUpperCase()+s.slice(1);
 const isBuildMode=()=>Boolean(state&&(state.mode==='m2'||state.mode==='m3'));
 const isLocked=pos=>Boolean(pos&&state.locks[pos.y][pos.x]!==null);
 const hasEdits=()=>state.answer.some((row,y)=>row.some((h,x)=>h!==state.initial[y][x]));
-const modeLabels={m1:'Find the View',m2:'Two Views',m3:'Three Views'};
+const modeLabels={m1:'Find the View',m2:'Finish the Tower',m3:'Build a Tower'};
 
 function pulseClass(el,name){
  el.classList.remove(name);
@@ -15,6 +15,7 @@ function pulseClass(el,name){
 }
 function syncModeOptions(){
  const mode=$('settings').querySelector('input[name="mode"]:checked')?.value||'m1';
+ $('views').hidden=mode==='m3';
  $('m1Views').hidden=mode!=='m1';
  $('m2Views').hidden=mode!=='m2';
 }
@@ -119,7 +120,7 @@ function showPuzzle(){
  $('m1Answer').hidden=build;
  $('modeBadge').textContent=(modeLabels[state.mode||'m1']||'Find the View')+' · '+state.size+'×'+state.size;
  if(build){
-  $('question').textContent=state.mode==='m2'?'Complete the building to match both views.':'Build a building that matches all three views.';
+  $('question').textContent=state.mode==='m2'?'Match both views':'Match all three views';
   renderReferences();
   selected=firstEditable();
   $('selector').style.setProperty('--cols',state.size);
@@ -136,8 +137,7 @@ function showPuzzle(){
   }
  }else{
   selected=null;
-  $('question').textContent=state.targetView==='top'?'What does the building look like from above?':'What does the building look like from the '+state.targetView+'?';
-  $('direction').textContent=title(state.targetView)+' view';
+  $('question').textContent='Draw the '+state.targetView+' view';
   $('orientation').textContent=state.targetView==='top'?'Front':'Bottom row = ground';
   $('grid').style.setProperty('--cols',state.size);
   $('grid').replaceChildren();

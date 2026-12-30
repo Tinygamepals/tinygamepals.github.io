@@ -28,7 +28,7 @@ function geometry(heights,turn,selected,locks){
  }
  return {floors,faces};
 }
-const colors={right:'#5e9f98',left:'#9fd0c6',top:'#e2f4ee'};
+const colors={right:'#1851af',left:'#3186ed',top:'#83e4ff'};
 const lockedColors={right:'#849ba8',left:'#b0c3ce',top:'#dde7ed'};
 const selectedColors={right:'#d99b26',left:'#f0bc4d',top:'#fde28a'};
 function shape(art,tag,attrs,text){
@@ -45,7 +45,7 @@ function draw(art,heights,turn,options=null){
  const points=ps=>ps.map(p=>p.join(',')).join(' ');
  // Subtle soft ground shadow beneath the board footprint for grounded 3D depth.
  const shadowCorners=[[0,0,0],[n,0,0],[n,n,0],[0,n,0]].map(project).map(([px,py])=>[px,py+8]);
- shape(art,'polygon',{points:points(shadowCorners),fill:'#234d55','fill-opacity':0.08});
+ shape(art,'polygon',{points:points(shadowCorners),fill:'#162650','fill-opacity':0.08});
  for(const floor of floors){
   const fill=floor.selected?'#fde9a8':floor.locked?'#e3ebef':'#f2f5f3';
   const stroke=floor.selected?'#c77700':floor.locked?'#9fb2bc':'#c3d5cf';
@@ -54,7 +54,7 @@ function draw(art,heights,turn,options=null){
  }
  for(const face of faces){
   const palette=face.selected?selectedColors:face.locked?lockedColors:colors;
-  const stroke=face.selected?'#7c4a00':face.locked?'#35505c':'#234d55';
+  const stroke=face.selected?'#7c4a00':face.locked?'#35505c':'#162650';
   shape(art,'polygon',{points:points(face.points),fill:palette[face.side],stroke,'stroke-width':1.6,'stroke-linejoin':'round'});
  }
  // The original Front and Right edges move (or disappear) exactly as in the adventure renderer.
@@ -62,7 +62,7 @@ function draw(art,heights,turn,options=null){
  sides.forEach((name,i)=>{
   if(!name)return;
   const x=180+(i?1:-1)*(15*n+3),y=200+24*n+16,angle=i?-28:28;
-  shape(art,'text',{x,y,transform:'rotate('+angle+' '+x+' '+y+')','text-anchor':'middle','font-size':18,'font-weight':700,fill:'#234d55'},name);
+  shape(art,'text',{x,y,transform:'rotate('+angle+' '+x+' '+y+')','text-anchor':'middle','font-size':18,'font-weight':700,fill:'#162650'},name);
  });
 }
 root.BlockRenderer={draw};

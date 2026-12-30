@@ -12,13 +12,13 @@ Random stacks may be empty or disconnected. Cube totals are generation constrain
 
 ## Modes
 
-- **M1 — Find the View:** Choose Random (default), Top, Front, Left or Right. Turn the 3D building left/right 90° and tap the matching square photo grid.
-- **M2 — Build from Two Views:** Choose Random (default), Front + Top, Front + Right or Top + Right. Complete a partially built model; locked positions (including locked empty cells) cannot be edited. Generation unlocks an inclusion-maximal set of positions while preserving uniqueness.
-- **M3 — Build from Three Views:** Build from an empty board to match Front, Top and Right views with all positions editable.
+- **M1 — Find the View:** Choose Random (default), Top, Front, Left or Right. Turn the 3D building left/right 90° and tap squares to draw the requested view.
+- **M2 — Finish the Tower:** Choose Random (default), Front + Top, Front + Right or Top + Right. Complete a partially built model; locked positions (including locked empty cells) cannot be edited. Generation unlocks an inclusion-maximal set of positions while preserving uniqueness.
+- **M3 — Build a Tower:** Build from an empty board to match Front, Top and Right views with all positions editable.
 
 ## Shared construction editor (M2/M3)
 
-Displays labeled, read-only N×N reference views, the live 3D model with 90° rotation, a fixed-orientation top-down position selector (world coordinates with Front label, lock icon on fixed cells, no numeric heights), Remove block / Add block (0..N), Reset puzzle, Check answer, feedback and Next puzzle. Selection stays anchored in world coordinates when the camera rotates. Reference views never rotate.
+Displays labeled, read-only N×N reference views, the live 3D model with 90° rotation, a fixed-orientation top-down position selector (world coordinates with Front label, lock icon on fixed cells, no numeric heights), Remove block / Add block (0..N), Reset, Check answer, feedback and Next puzzle. Selection stays anchored in world coordinates when the camera rotates. Reference views never rotate.
 
 ## Uniqueness and scoring
 

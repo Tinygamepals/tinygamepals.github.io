@@ -1,6 +1,32 @@
 const pick = (n) => Math.floor(Math.random() * n);
-function createLayout(n, max) {
+// Keep the perimeter complete so players can subtract missing spots from a rectangle.
+function gapLayout(n, limit) {
+  const options = [];
+  for (let rows = 3; rows <= limit; rows++) {
+    for (let cols = 3; cols <= limit; cols++) {
+      const missing = rows * cols - n;
+      if (missing >= 1 && missing <= Math.min(3, (rows - 2) * (cols - 2))) {
+        options.push({ rows, cols, missing });
+      }
+    }
+  }
+  if (!options.length) return null;
+  const { rows, cols, missing } = options[pick(options.length)];
+  const interior = [];
+  for (let row = 1; row < rows - 1; row++) {
+    for (let col = 1; col < cols - 1; col++) interior.push(row * cols + col);
+  }
+  const gaps = new Set();
+  while (gaps.size < missing) gaps.add(interior.splice(pick(interior.length), 1)[0]);
+  return { full: rows, span: cols, rem: 0, vertical: false, gaps };
+}
+
+function createLayout(n, max, allowGaps = false) {
   const limit = max <= 20 ? 6 : max <= 50 ? 8 : 10;
+  if (allowGaps && n >= 8 && pick(3) === 0) {
+    const layout = gapLayout(n, limit);
+    if (layout) return layout;
+  }
   let opts = [];
   for (let cols = 2; cols <= Math.min(limit, n); cols++) {
     let rows = Math.floor(n / cols),
@@ -53,8 +79,7 @@ function drawShapes(
     h = rows * 24 + 24,
     shape = cardShape,
     color = cardColor,
-    s = "",
-    index = 0;
+    s = "";
   for (let line = 0; line < major; line++) {
     let short = rem && line === shortAt,
       len = short ? rem : span,
@@ -66,12 +91,12 @@ function drawShapes(
             : span - rem
         : 0;
     for (let j = 0; j < len; j++) {
+      if (layout.gaps?.has(line * span + j)) continue;
       let col = vertical ? line : j + offset,
         row = vertical ? j + offset : line,
         fill =
           color === "rainbow" ? palette[(col + row) % palette.length] : color;
       s += symbol(24 + col * 24, 22 + row * 24, 9, shape, fill, cardEmoji);
-      index++;
     }
   }
   target.innerHTML = `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${number} organized shapes to count">${s}</svg>`;

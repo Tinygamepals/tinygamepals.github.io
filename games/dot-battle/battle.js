@@ -1,6 +1,7 @@
 const $ = (id) => document.getElementById(id);
 const screenNode = $("screen");
 const modal = document.querySelector("dialog");
+const timedSeconds = 45;
 const modes = ["Timed", "Unlimited", "Group"];
 const art = [
   `<g transform="rotate(14 100 80)">
@@ -44,7 +45,7 @@ function menu() {
       return `<${tag} ${i === 2 ? 'href="group.html"' : ""} style="--light:${["#fff188", "#96fff1", "#ffcfdd"][i]};--base:${["#ffbf38", "#39dfc9", "#ff87ab"][i]}">
  <svg viewBox="0 0 200 160" aria-hidden="true" stroke="#25164f" stroke-width="6" stroke-linecap="round">
  ${art[i]}<path fill="white" stroke-width="3" d="M28 15q2 15 14 16-12 2-14 16-2-14-14-16 12-1 14-16M168 7q1 10 10 11-9 1-10 11-1-10-10-11 9-1 10-11"/></svg>
- <b>${name}</b><span>${["30s to count", "3 lives · Buzz for up to 5×", "2–4 players"][i]}</span><em>Play ›</em></${tag}>`;
+ <b>${name}</b><span>${[`${timedSeconds}s to count`, "3 lives · Buzz for up to 5×", "2–4 players"][i]}</span><em>Play ›</em></${tag}>`;
     })
     .join("")}</nav>`;
   const build = new URLSearchParams(location.search).get("build");
@@ -85,12 +86,43 @@ function best(selected = mode) {
     return records[key(selected)] || 0;
   }
 }
+// One banana silhouette with distinct markings, outside the countable shapes.
 const powers = {
-  freeze: ["❄️", "Freeze · 5s"],
-  double: ["🔵", "Double Score · 5s"],
-  frenzy: ["🎉", "Frenzy · 3 puzzles"],
-  life: ["❤️", "+1 life"],
+  freeze: [
+    "Freeze · 5s",
+    "#81eaff",
+    "#1687cb",
+    '<path fill="white" d="M10 24 14 13 21 18 31 16 35 22 46 23 43 31 39 28 34 35 30 27 24 30 19 24Z"/><path stroke="#137abb" stroke-width="3" stroke-linecap="round" d="M30 32v20m-9-15 18 10m-18 0 18-10"/>',
+  ],
+  double: [
+    "Double Score · 5s",
+    "#ffe053",
+    "#f79714",
+    '<path stroke="#1762e7" stroke-width="7" d="M19 27l-5 14m17-9-4 18m16-19-2 18"/>',
+  ],
+  frenzy: [
+    "Frenzy · 3 puzzles",
+    "#ff5358",
+    "#b91850",
+    '<path fill="#fff079" d="M36 26 22 41h8l-4 12 17-17h-9Z"/>',
+  ],
+  life: [
+    "Extra life",
+    "#ffd856",
+    "#fc9528",
+    '<path fill="#ef215e" stroke="white" stroke-width="2" d="M32 52C6 34 25 23 32 33 39 23 58 34 32 52Z"/>',
+  ],
 };
+function banana(power) {
+  const [label, fill, shade, mark] = powers[power];
+  return `<svg class="banana" viewBox="0 0 64 64" role="img" aria-label="${label}">
+    <path fill="${fill}" stroke="#342058" stroke-width="3" stroke-linejoin="round" d="M6 14 13 10 18 20Q37 38 56 19L61 22C55 60 12 67 7 29L9 22Z"/>
+    <path fill="${shade}" d="M10 29Q29 65 58 25C50 56 13 62 10 29"/>
+    <path fill="#45306b" d="M6 14 13 10 15 15 8 19ZM56 19 61 22 59 27 54 23Z"/>
+    ${mark}
+    <path fill="white" d="M45 2 48 10 56 13 48 16 45 24 42 16 34 13 42 10Z"/>
+  </svg>`;
+}
 const bonusGap = () => 3 + pick(3);
 function choosePower() {
   if (!mode) return ["freeze", "double", "frenzy"][pick(3)];
@@ -139,7 +171,7 @@ function start() {
     right: 0,
     wrong: 0,
     multiplier: 1,
-    remaining: 30000,
+    remaining: timedSeconds * 1000,
     untilBonus: bonusGap(),
     freeze: 0,
     double: 0,
@@ -186,7 +218,8 @@ function puzzle() {
   showClock(r.remaining);
 }
 function showClock(ms) {
-  $("timeLeft").style.transform = `scaleX(${ms / (mode ? 5000 : 30000)})`;
+  $("timeLeft").style.transform =
+    `scaleX(${ms / (mode ? 5000 : timedSeconds * 1000)})`;
   if (mode) return;
   const text = "0:" + String(Math.ceil(ms / 1000)).padStart(2, "0");
   if ($("clock").textContent !== text) $("clock").textContent = text;
@@ -205,11 +238,8 @@ function controls() {
   const entering = run.phase === "input";
   const buzzer = $("answer");
   buzzer.disabled = run.phase !== "count";
-  if (run.offer) {
-    const [icon, label] = powers[run.offer];
-    buzzer.innerHTML = entering
-      ? `Correct answer wins ${icon} ${label}`
-      : `Buzz! <span class="prize">🍌 Win ${icon} ${label}</span>`;
+  if (run.offer && !entering) {
+    buzzer.innerHTML = `Buzz! ${banana(run.offer)}`;
   } else {
     buzzer.textContent = entering
       ? "Take your time"
@@ -287,16 +317,14 @@ function resolve() {
   showPowers();
   if (!r.lives) return finish();
   if (won) {
-    const [icon, label] = powers[won];
-    $("field").innerHTML =
-      `<div class="won ${won}"><strong>✦ ${icon} You won! ✦</strong>${label}</div>`;
+    $("field").innerHTML = `<div class="won ${won}">${banana(won)}</div>`;
   } else if (points > 1 && correct) {
     $("field").innerHTML =
       `<div class="celebrate">⚡ ${streakNames[r.multiplier]} <strong>+${points}</strong></div>`;
   } else $("field").textContent = correct ? "Correct! +1" : "It was " + r.n;
   r.next =
     performance.now() +
-    (won ? 1200 : r.reward || r.multiplier > 1 ? 900 : correct ? 380 : 750);
+    (r.reward || r.multiplier > 1 ? 900 : correct ? 380 : 750);
   controls();
 }
 // Check deadlines on clicks too, so a late buzz cannot earn a bonus between frames.

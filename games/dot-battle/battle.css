@@ -548,60 +548,24 @@ main:has(.stats) > :not(.arena) {
   background: #a4f4ff;
 }
 
-#answer:has(.prize) {
+#answer:has(.banana) {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  outline: 2px solid #ffe875;
 }
-#answer:has(.prize)::before {
-  display: none;
-}
-.prize {
-  padding: 6px 9px;
-  border-radius: 20px;
-  background: #ffe569;
-  color: #341762;
-  font-size: clamp(13px, 3.7vw, 17px);
-  text-transform: none;
-  text-shadow: none;
-  letter-spacing: normal;
-}
-.field:has(.won) {
-  background: radial-gradient(ellipse, #fffdeb 25%, #ffe780 90%);
-  box-shadow:
-    0 6px #20134e,
-    0 0 18px #ffdc5280;
-}
-.won {
-  color: #541592;
-  font-weight: 1000;
-  font-size: clamp(20px, 6vw, 32px);
-}
-.won strong {
-  display: block;
-  color: #992854;
-  font-size: 0.85em;
-  margin-bottom: 4px;
-}
+#answer:has(.banana)::before { display: none; }
+#answer .banana { width: 46px; height: 46px; }
+.banana { filter: drop-shadow(0 2px 1px #33145555); }
+.won { height: min(85%, 132px); width: 100%; }
 @media (prefers-reduced-motion: no-preference) {
-  .prize {
-    animation: reward 0.35s ease-out;
-  }
-  .won {
-    animation: reward 0.45s ease-out;
-  }
-  .field:has(.won) {
-    animation: glow 0.65s ease-out;
-  }
+  .won { animation: pickup .85s ease-out both; }
 }
-@keyframes glow {
-  40% {
-    box-shadow:
-      0 6px #20134e,
-      0 0 28px 5px #ffdb57;
-  }
+@keyframes pickup {
+  0% { transform: translateY(25%) rotate(-20deg) scale(.4); opacity: 0; }
+  35% { transform: rotate(8deg) scale(1.1); opacity: 1; }
+  70% { transform: scale(1); opacity: 1; }
+  100% { transform: translateY(-20%) scale(.75); opacity: 0; }
 }
 
 /* Separate layers keep overlapping powers visible without covering the puzzle. */

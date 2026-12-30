@@ -21,9 +21,10 @@ function gapLayout(n, limit) {
   return { full: rows, span: cols, rem: 0, vertical: false, gaps };
 }
 
-function createLayout(n, max, allowGaps = false) {
+function createLayout(n, max, solo = false) {
   const limit = max <= 20 ? 6 : max <= 50 ? 8 : 10;
-  if (allowGaps && n >= 8 && pick(3) === 0) {
+  const pattern = solo ? pick(3) : -1;
+  if (pattern === 0 && n >= 8) {
     const layout = gapLayout(n, limit);
     if (layout) return layout;
   }
@@ -33,6 +34,16 @@ function createLayout(n, max, allowGaps = false) {
       rem = n % cols;
     // The partial row also takes a slot after rotation.
     if (rows >= 2 && Math.ceil(n / cols) <= limit) opts.push({ rows, cols, rem });
+  }
+  if (pattern === 1) {
+    // Reserve one extra row so alternate columns can start one spot lower.
+    const fits = opts.filter(({ rows, cols, rem }) =>
+      !rem && rows >= 3 && cols < limit
+    );
+    if (fits.length) {
+      const {rows, cols} = fits[pick(fits.length)];
+      return {full: rows, span: cols, rem: 0, vertical: true, stagger: true};
+    }
   }
   let base = opts.length
     ? opts[pick(opts.length)]
@@ -72,7 +83,7 @@ function drawShapes(
 ) {
   let { vertical, full, span, rem, shortAt, align } = layout;
   let major = full + (rem ? 1 : 0),
-    minor = span;
+    minor = span + (layout.stagger ? 1 : 0);
   let columns = vertical ? major : minor,
     rows = vertical ? minor : major,
     w = columns * 24 + 24,
@@ -90,6 +101,7 @@ function drawShapes(
             ? Math.floor((span - rem) / 2)
             : span - rem
         : 0;
+    if (layout.stagger) offset = line % 2;
     for (let j = 0; j < len; j++) {
       if (layout.gaps?.has(line * span + j)) continue;
       let col = vertical ? line : j + offset,

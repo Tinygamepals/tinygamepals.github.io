@@ -567,7 +567,39 @@ main:has(.stats) > :not(.arena) {
   font-weight: 900;
 }
 .miss span { font-size: 1.65em; line-height: 1; }
-article .miss { margin-bottom: 14px; }
+/* Unlimited results */
+.final-score {
+  font: 1000 clamp(60px, 12vw, 88px)/1 Arial, sans-serif;
+  color: #ffce38;
+  -webkit-text-stroke: 3px #291855;
+  text-shadow: 0 5px #291855;
+}
+.final-score span {
+  display: block;
+  color: #624a96;
+  font: 900 14px Arial, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+.math-fact {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 22px 0 14px;
+  padding: 14px;
+  border-radius: 18px;
+  background: #eee7ff;
+  text-align: left;
+}
+.math-fact span { font-size: clamp(32px, 9vw, 48px); }
+.math-fact h3 { font-size: 17px; margin: 0 0 4px; color: #6435ad; }
+.math-fact p { margin: 0; font: 600 16px/1.35 "Trebuchet MS", sans-serif; }
+@media (max-width: 375px), (max-height: 650px) {
+  article:has(.math-fact) { padding: 12px; }
+  .math-fact { padding: 10px; gap: 8px; }
+}
 @media (prefers-reduced-motion: no-preference) {
   .won { animation: pickup .85s ease-out both; }
   .miss span { animation: pickup .72s ease-out both; }

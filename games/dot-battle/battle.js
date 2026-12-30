@@ -210,7 +210,7 @@ function puzzle() {
   r.n = n;
   drawShapes(
     $("field"),
-    createLayout(n, max, true),
+    createLayout(n, max, mode === 1 ? r.right + r.wrong + 1 : 0),
     n,
     r.frenzy ? "emoji" : ["circle", "star", "heart"][pick(3)],
     "rainbow",

@@ -13,6 +13,9 @@ Simplicity is a product requirement.
 - Evaluate visual length using paragraph count, content density, and scrolling, not word count alone.
 
 ## Responsive and interaction contracts
+
+- Keep the first text and controls on every game screen clear of the app’s blurred top edge. Allow at least 26 CSS px below the device safe area, using `calc(26px + env(safe-area-inset-top, 0px))` on the outer header or screen. Preserve larger spacing. Apply this once, including on narrow and landscape layouts, sticky headers and full-screen views. Account for the extra space in viewport-height layouts.
+- The game shelf displays Beta from game metadata. An in-game Beta label is optional.
 - Primary targets: iPhone portrait (390×844; also check 320px narrow layouts), iPad portrait (820×1180), iPad landscape (1180×820), compact landscape (1024×768), and desktop when applicable. Use intrinsic/container geometry rather than separate device-specific game logic. Never disable zoom.
 - Keep actionable touch targets at least 44 CSS px where practical. Use stable selected, focus-visible, disabled and feedback states without resizing elements. Selection belongs to the object, including after placement; disabled source slots must not duplicate selected state. Use the game's shared color tokens and non-shifting outlines; do not rely on color alone.
 - Keep comparable cards equal-sized, artwork centered, and palettes wrapped rather than horizontally scrolling where feasible. Preserve physical scale for comparable diagrams unless an explicit compact miniature contract applies. Do not impose Legendary Adventurers-specific dimensions on other games.

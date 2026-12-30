@@ -2,4 +2,4 @@
 
 h1{margin:0 0 34px;text-align:center;font-family:Georgia,"Times New Roman",serif;font-size:clamp(30px,7vw,40px);font-weight:400;line-height:1.1;letter-spacing:-.04em}h1 span{display:block;margin-top:4px;color:#cf6135;font-size:clamp(44px,10vw,58px);font-style:italic}
 
-body{padding:80px 24px 32px}.all-games{position:absolute;top:20px;left:24px;display:inline-flex;align-items:center;min-height:44px;padding:10px 15px;border:1px solid #cdd8c8;border-radius:99px;color:#183c3a;background:#fffef8;text-decoration:none;font-size:14px;font-weight:650}.all-games:hover{background:#e2edde}.all-games:focus-visible{outline:3px solid #cf6135;outline-offset:4px}
+body{padding:calc(86px + env(safe-area-inset-top, 0px)) 24px 32px}.all-games{position:absolute;top:calc(26px + env(safe-area-inset-top, 0px));left:24px;display:inline-flex;align-items:center;min-height:44px;padding:10px 15px;border:1px solid #cdd8c8;border-radius:99px;color:#183c3a;background:#fffef8;text-decoration:none;font-size:14px;font-weight:650}.all-games:hover{background:#e2edde}.all-games:focus-visible{outline:3px solid #cf6135;outline-offset:4px}

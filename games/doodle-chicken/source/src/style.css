@@ -253,3 +253,6 @@ th,td{padding:3px;border:1px solid var(--edge);text-align:center}
 .paradise-animal[data-effect]:not([data-effect=""])::after {
   content:attr(data-effect); position:absolute; left:72%; top:-8%; font-size:.9rem; pointer-events:none;
 }
+
+/* Keep controls below the app blur even in compact layouts. */
+.site-header,.race-header { padding-top: calc(26px + env(safe-area-inset-top, 0px)); }

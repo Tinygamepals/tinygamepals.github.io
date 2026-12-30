@@ -513,3 +513,6 @@
 .personal-release-actions .secondary {font-size:.85rem;min-height:44px;padding:6px 14px;}
 .personal-release-actions p {margin:4px;}
 .personal-release-menu:not([open]) .personal-release-actions {display:none;}
+
+/* Keep controls below the app blur even in compact layouts. */
+.topbar { padding-top: calc(26px + env(safe-area-inset-top, 0px)); }

@@ -149,20 +149,32 @@ def game_build(game):
     return digest(json.dumps(manifest, separators=(",", ":")).encode("utf-8"))
 
 
-def write_adventurers_version(out, assets, version):
-    """Version only this game's emitted assets; keep source and other games unchanged."""
-    game = out / "games" / "legendary-adventurers"
+def publish_game_build(game, assets):
     entry = game / "index.html"
-    if not entry.exists():
-        return
-    marker = '<meta name="adventure-build" content="">'
     html = entry.read_text(encoding="utf-8")
-    if html.count(marker) != 1:
-        raise ValueError("Missing or duplicate adventure build marker")
-    entry.write_text(html.replace(marker, f'<meta name="adventure-build" content="{version}">'), encoding="utf-8")
+    if game.name == "legendary-adventurers":
+        # Adventurers has its own chooser and cloud-save safety checks.
+        marker = '<meta name="adventure-build" content="">'
+        if html.count(marker) != 1:
+            raise ValueError("Missing or duplicate adventure build marker")
+        version = game_build(game)
+        html = html.replace(marker, f'<meta name="adventure-build" content="{version}">')
+    else:
+        # Include the shared check in the fingerprint before filling its own version.
+        script = Path(__file__).with_name("game_refresh.js").read_text(encoding="utf-8")
+        tag = f'<script data-build="">{script}</script>'
+        if "</head>" in html:
+            html = html.replace("</head>", tag + "</head>", 1)
+        else:
+            html += tag
+        entry.write_text(html, encoding="utf-8")
+        version = game_build(game)
+        html = html.replace('<script data-build="">', f'<script data-build="{version}">', 1)
+    entry.write_text(html, encoding="utf-8")
     assets.done[entry] = digest(entry.read_bytes())
     (game / "version.json").write_text(json.dumps({"version": version}) + "\n", encoding="utf-8")
 
+    return version
 
 def build(source, out):
     source, out = source.resolve(), out.resolve()
@@ -188,9 +200,7 @@ def build(source, out):
             assets.process(path)
     for game in catalog:
         folder = out / "games" / game["slug"]
-        game["build"] = game_build(folder)
-        if game["slug"] == "legendary-adventurers":
-            write_adventurers_version(out, assets, game["build"])
+        game["build"] = publish_game_build(folder, assets)
         cover = folder / game["coverImage"]
         game["coverVersion"] = assets.process(cover)
     (out / "games.json").write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

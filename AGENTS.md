@@ -14,7 +14,7 @@ Every new playable game must include a local AGENTS.md linking back here. Keep o
 
 ## Game shelf
 
-Use the [shared cache rules](docs/ENGINEERING_GUIDELINES.md#static-asset-caching) for all games. Avoid custom cache logic and manual version bumps.
+Every game must check for updates independently of the cached shelf. Follow the [shared cache rules](docs/ENGINEERING_GUIDELINES.md#static-asset-caching). Avoid custom cache logic and manual version bumps.
 Every playable game must follow [the game shelf metadata and UI contract](docs/game-shelf.md). Update local metadata and regenerate the catalog when changing listings.
 
 ## Owner review and delivery workflow

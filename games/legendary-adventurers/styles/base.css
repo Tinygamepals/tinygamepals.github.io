@@ -25,6 +25,8 @@
 }
 * {
   box-sizing: border-box;
+  /* Nested scrollers need their own double-tap protection. Drag boards can still override it. */
+  touch-action: manipulation;
 }
 body {
   margin: 0;
@@ -111,7 +113,4 @@ footer span {
 }
 .difficulty-badge[data-tier="expert"],.difficulty-badge[data-tier="legendary"] {
   color: #93612c;
-}
-html,body {
-  touch-action: manipulation;
 }

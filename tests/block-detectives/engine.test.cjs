@@ -122,7 +122,7 @@ test('M2 generates unique, nontrivial partially built puzzles for every view pai
     checkBounds(p.building,size,min,max);
     for(const v of Object.values(p.views))assert(countFilled(v)<=E.maxFilled[size],`M2 ${size}x${size} ${pair} exceeded cap`);
     assert.equal(E.checkUniqueness(size,p.views,p.locks).status,'unique');
-    let locked=0,editablePositive=0;
+    let locked=0,blocksToAdd=0;
     for(let y=0;y<size;y++)for(let x=0;x<size;x++){
      if(p.locks[y][x]!==null){
       locked++;
@@ -132,11 +132,11 @@ test('M2 generates unique, nontrivial partially built puzzles for every view pai
      }else{
       assert.equal(p.initial[y][x],0);
       assert.equal(p.answer[y][x],0);
-      if(p.building[y][x]>0)editablePositive++;
+      blocksToAdd+=p.building[y][x];
      }
     }
     assert(locked>=1,'expected at least one locked position');
-    assert(editablePositive>=1,'expected at least one editable positive stack');
+    assert(blocksToAdd>=size,'too few missing blocks for this board size');
     if(prev)assert.notEqual(p.signature,prev.signature);
     prev=p;
    }

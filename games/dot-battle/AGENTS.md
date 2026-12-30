@@ -3,3 +3,5 @@
 Before any work, read [root AGENTS.md](../../AGENTS.md) and its repository-wide guidance. Those rules apply to this game, including engineering, UI, product, testing, release and handoff.
 
 Preserve the existing competitive rules, timing, player interactions and scoring. Inspect current implementation and tests before changing behavior.
+
+Keep [power-up effects and odds](POWER_UPS.md) current when changing power-ups or their rewards.

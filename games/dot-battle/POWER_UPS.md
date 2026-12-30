@@ -1,0 +1,51 @@
+# Dot Battle power-ups
+
+In Timed and Unlimited, the game picks a gap of **3, 4 or 5 questions** with equal odds. It rolls for one power-up on that question, then picks a fresh gap even if nothing appears. For example, gaps of 3 and 5 mean rolls on Q3 and Q8. Difficulty does not change the odds.
+
+A banana on **Buzz** shows the offer. Answer correctly to collect it. The game scores that answer before activating the new power. A wrong answer loses the offer. Different powers can overlap, and collecting the same power again refreshes its duration.
+
+## Odds per scheduled roll
+
+| Power | Timed | Unlimited | Group |
+| --- | ---: | ---: | ---: |
+| ❄️ Freeze | ⅓ | 0% | 0% |
+| ✨ Double Score | ⅓ | 40% | 0% |
+| 🌈 Frenzy | ⅓ | 40% | 0% |
+| ❤️ Extra Life | 0% | 0–20% | 0% |
+| No offer | 0% | 0–20% | No rolls |
+
+Timed always offers a power on a roll. Group has no power-ups.
+
+### Unlimited by question number
+
+Double Score and Frenzy stay at 40% each. The remaining 20% splits as follows when the player has **one or two lives**. At three lives, Extra Life is always 0% and no offer is always 20%.
+
+| Question | Extra Life | No offer |
+| --- | ---: | ---: |
+| 1–15 | 10% | 10% |
+| 16–30 | 13% | 7% |
+| 31–45 | 16% | 4% |
+| 46–60 | 19% | 1% |
+| 61 onward | 20% | 0% |
+
+Both correct and wrong answers count toward the next 15-question stage.
+
+## What each power does
+
+- **❄️ Freeze** pauses the Timed round clock for 5 seconds. The early-buzz window and Double Score timer keep running.
+- **✨ Double Score** doubles correct-answer points for 5 seconds, including streak multipliers. A 5× streak earns 10 points. A mistake in Timed costs 6 seconds instead of 3. In Unlimited, it costs one life plus 2 points, with a minimum score of zero.
+- **🌈 Frenzy** replaces shapes with emoji for the next 3 puzzles. Each puzzle independently picks 🐥 chick, 🐸 frog, 👻 ghost or 🧁 cupcake at 25% each. Repeats are possible.
+- **❤️ Extra Life** immediately restores one life, up to three.
+
+The 5-second powers use puzzle viewing time. Pausing, typing an answer and watching feedback use none of it.
+
+## Timed bonuses tied to powers
+
+At the end of a round, the three highest qualifying rewards across all categories count toward the score. Each row below contributes at most one candidate.
+
+| Category | Highest qualifying reward |
+| --- | --- |
+| Powers collected | Banana Bonanza (+20) for 8 or more, otherwise Got Them All (+15) for all three types, otherwise Banana Collector (+10) for 3 or more |
+| Frenzy animals seen | Frenzy Friends (+10) for both, otherwise Chick Finder (+5) or Frog Finder (+5). Repeats add nothing. |
+
+See [battle.js](battle.js) for scheduling and odds (`bonusGap`, `unlimitedStage`, `choosePower`), effects (`puzzle`, `resolve`, `advance`) and bonuses (`timedRewards`).

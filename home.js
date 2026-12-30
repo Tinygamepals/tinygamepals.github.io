@@ -11,13 +11,15 @@ function buildCard(game) {
   const card = template.content.firstElementChild.cloneNode(true);
   card.dataset.game = game.slug;
   const link = card.querySelector('a');
-  link.href = './games/' + game.slug + '/';
+  const base = './games/' + game.slug + '/';
+  // A changed game needs fresh entry HTML before its fingerprinted assets can load.
+  link.href = base + (game.build ? '?build=' + encodeURIComponent(game.build) : '');
   const image = card.querySelector('img');
   const fallback = card.querySelector('.card-icon');
   fallback.textContent = game.emoji || '🎮';
   image.addEventListener('error', () => { image.hidden = true; fallback.hidden = false; });
   // The deployment artifact provides a content fingerprint for each cover.
-  image.src = link.getAttribute('href') + game.coverImage + (game.coverVersion ? '?v=' + encodeURIComponent(game.coverVersion) : '');
+  image.src = base + game.coverImage + (game.coverVersion ? '?v=' + encodeURIComponent(game.coverVersion) : '');
   const title = card.querySelector('.card-title');
   title.textContent = game.title;
   title.id = 'game-' + game.slug;

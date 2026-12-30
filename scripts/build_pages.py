@@ -142,7 +142,14 @@ class Fingerprints:
         return self.done[path]
 
 
-def write_adventurers_version(out, assets):
+def game_build(game):
+    """Use the same per-game fingerprint for shelf links and Adventurers refresh."""
+    manifest = [(p.relative_to(game).as_posix(), hashlib.sha256(p.read_bytes()).hexdigest())
+                for p in sorted(game.rglob("*")) if p.is_file() and p.name != "version.json"]
+    return digest(json.dumps(manifest, separators=(",", ":")).encode("utf-8"))
+
+
+def write_adventurers_version(out, assets, version):
     """Version only this game's emitted assets; keep source and other games unchanged."""
     game = out / "games" / "legendary-adventurers"
     entry = game / "index.html"
@@ -152,9 +159,6 @@ def write_adventurers_version(out, assets):
     html = entry.read_text(encoding="utf-8")
     if html.count(marker) != 1:
         raise ValueError("Missing or duplicate adventure build marker")
-    manifest = [(p.relative_to(game).as_posix(), hashlib.sha256(p.read_bytes()).hexdigest())
-                for p in sorted(game.rglob("*")) if p.is_file() and p.name != "version.json"]
-    version = digest(json.dumps(manifest, separators=(",", ":")).encode("utf-8"))
     entry.write_text(html.replace(marker, f'<meta name="adventure-build" content="{version}">'), encoding="utf-8")
     assets.done[entry] = digest(entry.read_bytes())
     (game / "version.json").write_text(json.dumps({"version": version}) + "\n", encoding="utf-8")
@@ -183,10 +187,13 @@ def build(source, out):
         if path.is_file() and path.suffix.lower() in {".html", ".css", ".js"}:
             assets.process(path)
     for game in catalog:
-        cover = out / "games" / game["slug"] / game["coverImage"]
+        folder = out / "games" / game["slug"]
+        game["build"] = game_build(folder)
+        if game["slug"] == "legendary-adventurers":
+            write_adventurers_version(out, assets, game["build"])
+        cover = folder / game["coverImage"]
         game["coverVersion"] = assets.process(cover)
     (out / "games.json").write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    write_adventurers_version(out, assets)
     (out / ".nojekyll").touch()
     return assets.done
 

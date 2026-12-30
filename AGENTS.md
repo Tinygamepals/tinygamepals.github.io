@@ -13,6 +13,8 @@ For each affected game, also read its local `games/<slug>/AGENTS.md` and applica
 Every new playable game must include a local AGENTS.md linking back here. Keep one authoritative source per contract.
 
 ## Game shelf
+
+Use the [shared cache rules](docs/ENGINEERING_GUIDELINES.md#static-asset-caching) for all games. Avoid custom cache logic and manual version bumps.
 Every playable game must follow [the game shelf metadata and UI contract](docs/game-shelf.md). Update local metadata and regenerate the catalog when changing listings.
 
 ## Owner review and delivery workflow

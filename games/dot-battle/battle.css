@@ -575,7 +575,7 @@ main:has(.stats) > :not(.arena) {
   font-weight: 900;
 }
 .miss span { font-size: 1.65em; line-height: 1; }
-/* Unlimited results */
+/* Solo results */
 .final-score {
   font: 1000 clamp(60px, 12vw, 88px)/1 Arial, sans-serif;
   color: #ffce38;
@@ -680,4 +680,25 @@ main:has(.stats) > :not(.arena) {
   40% { transform: translateX(5px); }
   60% { transform: translateX(-3px); }
   80% { transform: translateX(2px); }
+}
+.bonus .award {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 8px 0;
+  padding: 12px;
+  background: #eee7ff;
+  border-radius: 16px;
+  text-align: left;
+  font-weight: 900;
+}
+.bonus b { color: #6435ad; font-size: 1.2em; }
+.bonus .final-score { margin-bottom: 18px; }
+@media (prefers-reduced-motion: no-preference) {
+  .award { animation: award-in 380ms backwards; }
+}
+@keyframes award-in {
+  from { opacity: 0; transform: scale(.75); }
+  65% { transform: scale(1.04); }
 }

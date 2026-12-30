@@ -12,24 +12,65 @@
  <script defer src="game.js"></script>
 </head>
 <body>
- <main>
-  <header>
-   <a id="allGames" href="../../">← All games</a>
-   <button id="back" class="secondary" type="button" hidden>← Setup</button>
-   <p id="score" class="score" hidden>Score: <strong>0</strong></p>
+ <main id="app">
+  <header class="topbar">
+   <a id="allGames" class="nav-link" href="../../">← All games</a>
+   <button id="back" class="secondary nav-btn" type="button" hidden>← Setup</button>
+   <div class="header-meta">
+    <span id="modeBadge" class="mode-badge" hidden></span>
+    <button id="soundToggle" class="icon-btn" type="button" aria-pressed="true" aria-label="Sound effects on">🔊</button>
+    <p id="score" class="score-pill" hidden aria-live="polite"><span class="star" aria-hidden="true">★</span> <strong>0</strong></p>
+   </div>
   </header>
-  <section id="setup" class="panel">
-   <img class="cover" src="cover.webp" alt="">
-   <h1>Block Detectives</h1>
+
+  <section id="setup" class="panel setup-panel">
+   <div class="hero">
+    <div class="cover-frame">
+     <img class="cover" src="cover.webp" alt="">
+    </div>
+    <div class="hero-text">
+     <h1>Block Detectives</h1>
+     <p class="tagline">Inspect 3D cube towers or build them from view clues.</p>
+    </div>
+   </div>
+
    <form id="settings">
     <fieldset>
-     <legend>Mode</legend>
+     <legend>Choose a mode</legend>
      <div class="options modes">
-      <label><input type="radio" name="mode" value="m1" checked><span>Find the View</span></label>
-      <label><input type="radio" name="mode" value="m2"><span>Build from Two Views</span></label>
-      <label><input type="radio" name="mode" value="m3"><span>Build from Three Views</span></label>
+      <label class="mode-option">
+       <input type="radio" name="mode" value="m1" checked>
+       <span class="mode-card">
+        <span class="mode-icon" aria-hidden="true">🔍</span>
+        <span class="mode-copy">
+         <strong class="mode-title">Find the View</strong>
+         <small class="mode-desc">Turn the tower and draw its mystery photo.</small>
+        </span>
+       </span>
+      </label>
+      <label class="mode-option">
+       <input type="radio" name="mode" value="m2">
+       <span class="mode-card">
+        <span class="mode-icon" aria-hidden="true">🧩</span>
+        <span class="mode-copy">
+         <strong class="mode-title">Build from Two Views</strong>
+         <small class="mode-desc">Finish a partial tower using two clue views.</small>
+        </span>
+       </span>
+      </label>
+      <label class="mode-option">
+       <input type="radio" name="mode" value="m3">
+       <span class="mode-card">
+        <span class="mode-icon" aria-hidden="true">🏗️</span>
+        <span class="mode-copy">
+         <strong class="mode-title">Build from Three Views</strong>
+         <small class="mode-desc">Build from scratch to match all three views.</small>
+        </span>
+       </span>
+      </label>
      </div>
     </fieldset>
+
     <fieldset>
      <legend>Building size</legend>
      <div class="options sizes">
@@ -38,6 +79,7 @@
       <label><input type="radio" name="size" value="4"><span>4×4</span></label>
      </div>
     </fieldset>
+
     <fieldset id="m1Views">
      <legend>View</legend>
      <div class="options views">
@@ -48,6 +90,7 @@
       <label><input type="radio" name="view" value="right"><span>Right</span></label>
      </div>
     </fieldset>
+
     <fieldset id="m2Views" hidden>
      <legend>Views</legend>
      <div class="options pairs">
@@ -57,38 +100,52 @@
       <label><input type="radio" name="pair" value="top+right"><span>Top + Right</span></label>
      </div>
     </fieldset>
-    <button class="primary" type="submit">Start game</button>
+
+    <button class="primary start-btn" type="submit">Start game</button>
    </form>
   </section>
-  <section id="play" class="panel" hidden>
-   <h1 id="question" tabindex="-1"></h1>
-   <div id="references" class="references" hidden aria-label="Target views"></div>
-   <svg id="model" class="support-model" role="img" aria-label="3D block building. Turn left or right to inspect it."></svg>
-   <div class="actions turns">
-    <button id="left" class="secondary" type="button">Turn left</button>
-    <button id="right" class="secondary" type="button">Turn right</button>
-   </div>
-   <div id="m1Answer" class="answer">
-    <h2>Tap the squares that show blocks.</h2>
-    <p id="direction" class="view-label"></p>
-    <div id="grid" class="bonus-board" role="group" aria-label="Draw the view"></div>
-    <p id="orientation" class="map-note"></p>
-   </div>
-   <div id="builder" class="answer builder" hidden>
-    <h2>Select a spot to build.</h2>
-    <div id="selector" class="bonus-board" role="group" aria-label="Select a building spot"></div>
-    <p class="map-note">Front</p>
-    <div class="actions build-actions">
-     <button id="removeBlock" class="secondary" type="button">Remove block</button>
-     <button id="addBlock" class="secondary" type="button">Add block</button>
+
+  <section id="play" class="panel play-panel" hidden>
+   <div class="play-layout">
+    <h1 id="question" class="play-question" tabindex="-1"></h1>
+
+    <div id="references" class="references play-refs" hidden aria-label="Target views"></div>
+
+    <div class="stage-card play-stage">
+     <svg id="model" class="support-model" role="img" aria-label="3D block building. Turn left or right to inspect it."></svg>
+     <div class="actions turns">
+      <button id="left" class="secondary turn-btn" type="button">↺ Turn left</button>
+      <button id="right" class="secondary turn-btn" type="button">Turn right ↻</button>
+     </div>
+    </div>
+
+    <div class="play-work">
+     <div id="m1Answer" class="answer">
+      <h2>Tap the squares that show blocks.</h2>
+      <p id="direction" class="view-label"></p>
+      <div id="grid" class="bonus-board" role="group" aria-label="Draw the view"></div>
+      <p id="orientation" class="map-note"></p>
+     </div>
+
+     <div id="builder" class="answer builder" hidden>
+      <h2>Select a spot to build.</h2>
+      <div id="selector" class="bonus-board" role="group" aria-label="Select a building spot"></div>
+      <div class="front-bar" aria-hidden="true"><span>Front</span></div>
+      <p id="lockNote" class="lock-note" hidden>Locked spot — pick another square to build</p>
+      <div class="actions build-actions">
+       <button id="removeBlock" class="secondary" type="button">− Remove block</button>
+       <button id="addBlock" class="secondary" type="button">+ Add block</button>
+      </div>
+     </div>
+
+     <div class="play-controls">
+      <button id="reset" class="secondary reset-btn" type="button">Reset puzzle</button>
+      <button id="check" class="primary" type="button">Check answer</button>
+      <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
+      <button id="next" class="primary" type="button" hidden>Next puzzle</button>
+     </div>
     </div>
    </div>
-   <div class="actions history">
-    <button id="reset" class="secondary" type="button">Reset puzzle</button>
-   </div>
-   <button id="check" class="primary" type="button">Check answer</button>
-   <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
-   <button id="next" class="primary" type="button" hidden>Next puzzle</button>
   </section>
  </main>
 </body>

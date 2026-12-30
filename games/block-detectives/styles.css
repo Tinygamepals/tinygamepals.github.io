@@ -18,13 +18,16 @@ body {
   radial-gradient(circle,#ffffff16 1px,transparent 1.5px) center/24px 24px,
   radial-gradient(ellipse at top,#293f79,#101b40 78%);
 }
-main {width:min(100%,744px);padding:12px 20px 32px;margin:auto}
+/* Keep every screen below the app blur. The shelf centers a 24px title in 76px. */
+main {width:min(100%,744px);padding:calc(26px + env(safe-area-inset-top, 0px)) 20px 32px;margin:auto}
 h1,h2,p {margin:0}
 h1 {font-size:1.45rem;font-weight:900}
 h2 {font-size:1rem}
 .topbar,.header-meta,.score-pill {display:flex;align-items:center;gap:10px}
 .topbar {justify-content:space-between;margin-bottom:10px;color:white;font-weight:800}
 .nav-link {display:flex;align-items:center;min-height:44px;color:white;text-decoration:none}
+.beta-badge {padding:3px 10px;border:2px solid white;border-radius:999px;background:#e3385e;font-size:.85rem;font-weight:900}
+.playing .beta-badge {display:none}
 .mode-badge {font-size:.85rem;text-align:center}
 .score-pill {background:#0b1535;padding:7px 14px;border-radius:24px}
 .star {color:var(--gold);font-size:1.3rem}
@@ -268,7 +271,7 @@ input:focus-visible + span,button:focus-visible,a:focus-visible,summary:focus-vi
  .views {grid-template-columns:repeat(3,1fr)}
 }
 @media(max-width:620px) {
- main {padding:6px 12px 24px}
+ main {padding-inline:12px;padding-bottom:24px}
  form,.play-panel {padding:14px}
  form {gap:12px}
  .hero {margin-bottom:24px}

@@ -12,6 +12,8 @@ try:
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
         page = browser.new_page()
+        requests = []
+        page.on("request", lambda request: requests.append(request.url) if request.url.endswith("/games.json") else None)
         for width in (320, 390, 820, 1180):
             page.set_viewport_size({"width": width, "height": 844})
             page.goto(f"http://127.0.0.1:{server.server_port}/")
@@ -31,6 +33,12 @@ try:
                 if tag in ("solo", "social"):
                     expect(page.locator('[data-game="dot-battle"]')).to_be_visible()
             assert page.locator(".game-card a").evaluate_all("es=>es.every(e=>e.getAttribute('aria-labelledby') && e.getAttribute('href')==='./games/'+e.closest('article').dataset.game+'/')")
+        # A return via All games should reuse the tab's catalog and category.
+        page.locator('[data-category="solo"]').click()
+        page.locator('[data-game="dot-battle"] a').click()
+        page.locator("#allGames").click()
+        expect(page.locator('[data-category="solo"]')).to_have_attribute("aria-pressed", "true")
+        assert len(requests) == 1, requests
         browser.close()
 finally:
     server.shutdown()

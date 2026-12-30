@@ -33,54 +33,61 @@ const art = [
 ];
 function menu() {
   run = null;
+  $("allGames").hidden = false;
   $("pause").hidden = true;
-  screenNode.innerHTML = `<h1><span>DOT</span> BATTLE</h1><p>Choose your mode</p><nav>${modes
+  screenNode.innerHTML = `<h1><span>DOT</span> BATTLE</h1><section class="limits" aria-label="Solo settings">
+  <div id="rangeLabel">Count up to</div>
+  <div class="range" role="group" aria-labelledby="rangeLabel">${[10, 20, 50, 100].map((n) => `<button aria-pressed="${max === n}">${n}</button>`).join("")}</div>
+  </section><nav>${modes
     .map((name, i) => {
       const tag = i === 2 ? "a" : "button";
       return `<${tag} ${i === 2 ? 'href="group.html"' : ""} style="--light:${["#fff188", "#96fff1", "#ffcfdd"][i]};--base:${["#ffbf38", "#39dfc9", "#ff87ab"][i]}">
  <svg viewBox="0 0 200 160" aria-hidden="true" stroke="#25164f" stroke-width="6" stroke-linecap="round">
  ${art[i]}<path fill="white" stroke-width="3" d="M28 15q2 15 14 16-12 2-14 16-2-14-14-16 12-1 14-16M168 7q1 10 10 11-9 1-10 11-1-10-10-11 9-1 10-11"/></svg>
- <b>${name}</b><span>${["30-second sprint", "3 lives · 5s per puzzle", "2–4 players"][i]}</span><em>Play ›</em></${tag}>`;
+ <b>${name}</b><span>${["30-second sprint", "3 lives · 5s per puzzle", "2–4 players"][i]}${i === 2 ? "" : `<small></small>`}</span><em>Play ›</em></${tag}>`;
     })
     .join("")}</nav>`;
-  screenNode
-    .querySelectorAll("button")
-    .forEach((btn, i) => (btn.onclick = () => setup(i)));
+  const ranges = screenNode.querySelectorAll(".range button");
+  function selectRange(limit) {
+    max = limit;
+    ranges.forEach((btn) =>
+      btn.setAttribute("aria-pressed", String(Number(btn.textContent) === max)),
+    );
+    screenNode.querySelectorAll("nav small").forEach((label, i) => {
+      label.textContent = "Best · " + (best(i) || "—");
+    });
+  }
+  ranges.forEach(
+    (btn) => (btn.onclick = () => selectRange(Number(btn.textContent))),
+  );
+  selectRange(max);
+  screenNode.querySelectorAll("nav button").forEach((btn, i) => {
+    btn.onclick = () => {
+      mode = i;
+      start();
+    };
+  });
+  window.scrollTo(0, 0);
 }
 let mode,
   max = 20,
   run;
-const key = () => `dot-battle:${mode}:${max}`;
+const key = (selected = mode) => `dot-battle:${selected}:${max}`;
 const records = {};
-function best() {
+function best(selected = mode) {
   try {
     return Math.max(
-      records[key()] || 0,
-      Number(localStorage.getItem(key())) || 0,
+      records[key(selected)] || 0,
+      Number(localStorage.getItem(key(selected))) || 0,
     );
   } catch {
-    return records[key()] || 0;
+    return records[key(selected)] || 0;
   }
 }
-function setup(i) {
-  mode = i;
-  screenNode.innerHTML = `<article><h2>${modes[i]}</h2>
- <p>${i ? "You have 3 lives. Answer in 5 seconds or lose a life. Wrong answers cost a life too." : "Score as much as you can in 30 seconds. Gain 1 for each correct answer and lose 1 for each mistake."}</p>
- <p>Count every shape. Tap Answer to hide them, then enter your number.</p>
- Count up to<div class="range">${[10, 20, 50, 100].map((n) => `<button aria-pressed="${max === n}">${n}</button>`).join("")}</div>
- <p>Personal best · ${best() || "—"}</p><button class="primary" id="start">Start</button><button id="back">Main Menu</button></article>`;
-  document.querySelectorAll(".range button").forEach(
-    (btn) =>
-      (btn.onclick = () => {
-        max = Number(btn.textContent);
-        setup(i);
-      }),
-  );
-  $("start").onclick = start;
-  $("back").onclick = menu;
-}
 function start() {
+  $("allGames").hidden = true;
   $("pause").hidden = false;
+  window.scrollTo(0, 0);
   screenNode.innerHTML = `<div class="stats"><span>${modes[mode]}</span><span id="score"></span><span id="clock"></span></div>
  <div class="field" id="field" aria-live="polite"></div>
  <button class="primary" id="answer">Answer</button>

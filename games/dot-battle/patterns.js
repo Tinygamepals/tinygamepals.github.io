@@ -1,10 +1,12 @@
 const pick = (n) => Math.floor(Math.random() * n);
-function createLayout(n) {
+function createLayout(n, max) {
+  const limit = max <= 20 ? 6 : max <= 50 ? 8 : 10;
   let opts = [];
-  for (let cols = 2; cols <= Math.min(12, n); cols++) {
+  for (let cols = 2; cols <= Math.min(limit, n); cols++) {
     let rows = Math.floor(n / cols),
       rem = n % cols;
-    if (rows >= 2 && rows <= 12) opts.push({ rows, cols, rem });
+    // The partial row also takes a slot after rotation.
+    if (rows >= 2 && Math.ceil(n / cols) <= limit) opts.push({ rows, cols, rem });
   }
   let base = opts.length
     ? opts[pick(opts.length)]

@@ -16,15 +16,19 @@ try:
             page.set_viewport_size({"width": width, "height": 844})
             page.goto(f"http://127.0.0.1:{server.server_port}/")
             expect(page.locator(".game-card")).to_have_count(7)
-            expect(page.locator(".beta-badge:visible")).to_have_count(1)
+            # Dot Battle is now a second beta and appears in both Solo and Social.
+            expect(page.locator(".beta-badge:visible")).to_have_count(2)
+            expect(page.locator('[data-game="dot-battle"] .beta-badge')).to_be_visible()
             expect(page.locator('[data-game="doodle-chicken"] .beta-badge')).to_be_visible()
             page.wait_for_function("Array.from(document.querySelectorAll('.card-art img')).every(i=>i.complete && i.naturalWidth>0)")
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
             assert page.locator(".game-grid").evaluate("e=>getComputedStyle(e).gridTemplateColumns.split(' ').length") == (2 if width < 700 else 3)
             assert "2026.12" not in page.locator("body").inner_text()
-            for tag, count in [("social",3),("solo",4),("learning",2),("all",7)]:
+            for tag, count in [("social",3),("solo",5),("learning",2),("all",7)]:
                 page.locator(f'[data-category="{tag}"]').click()
                 expect(page.locator(".game-card:visible")).to_have_count(count)
+                if tag in ("solo", "social"):
+                    expect(page.locator('[data-game="dot-battle"]')).to_be_visible()
             assert page.locator(".game-card a").evaluate_all("es=>es.every(e=>e.getAttribute('aria-labelledby') && e.getAttribute('href')==='./games/'+e.closest('article').dataset.game+'/')")
         browser.close()
 finally:

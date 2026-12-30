@@ -5,6 +5,8 @@
     pinyin: window.PinyinDetectiveConfig,
     english: window.WordDetectiveConfig
   };
+  const build = new URLSearchParams(location.search).get('build');
+  if (build) document.getElementById('toVariants').search = '?build=' + encodeURIComponent(build);
   const selected = new URL(location.href).searchParams.get('variant');
   if (!Object.hasOwn(modes, selected)) { location.replace('./'); return; }
   const config = modes[selected];

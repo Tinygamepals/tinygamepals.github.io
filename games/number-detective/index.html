@@ -16,8 +16,11 @@
       <button type="submit" name="variant" value="number">Numbers</button>
       <button type="submit" name="variant" value="pinyin">Chinese pinyin</button>
       <button type="submit" name="variant" value="english">English words</button>
-      <input type="hidden" name="v" value="15">
+      <input type="hidden" name="build">
     </form>
   </main>
+  <script>
+    document.querySelector('[name="build"]').value = new URLSearchParams(location.search).get('build') || '';
+  </script>
 </body>
 </html>

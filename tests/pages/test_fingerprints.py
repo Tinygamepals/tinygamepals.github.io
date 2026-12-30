@@ -67,9 +67,13 @@ class FingerprintTests(unittest.TestCase):
             self.assertEqual((game / "play.html").read_text(), "<body>Play</body>")
             self.assertFalse((outputs[0] / "games/sample/source").exists())
             self.assertEqual((game / "index.html").read_text(), '<script src="app.js?v=old"></script><link rel="stylesheet" href="style.css">')
-            self.assertIn("coverVersion", json.loads((outputs[0] / "games.json").read_text())[0])
+            def card(n):
+                return json.loads((outputs[n] / "games.json").read_text())[0]
+            self.assertIn("coverVersion", card(0))
+            self.assertEqual(card(0)["build"], card(1)["build"])
             (game / "child.css").write_text("body{color:red}")
             build(root, outputs[2])
+            self.assertNotEqual(card(0)["build"], card(2)["build"])
             self.assertNotEqual(html(0), html(2))
             self.assertEqual(html(0).split("</script>")[0], html(2).split("</script>")[0])
 
@@ -89,6 +93,7 @@ class FingerprintTests(unittest.TestCase):
                 build(root, out)
                 deployed = out / "games" / "legendary-adventurers"
                 version = json.loads((deployed / "version.json").read_text())["version"]
+                self.assertEqual(json.loads((out / "games.json").read_text())[0]["build"], version)
                 self.assertRegex(version, r"^[a-f0-9]{16}$")
                 self.assertIn(f'<meta name="adventure-build" content="{version}">', (deployed / "index.html").read_text())
                 self.assertEqual((game / "index.html").read_text(), entry)

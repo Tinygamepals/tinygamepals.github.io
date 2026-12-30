@@ -47,6 +47,8 @@ function menu() {
  <b>${name}</b><span>${["30s to count", "3 lives · Buzz for up to 5×", "2–4 players"][i]}</span><em>Play ›</em></${tag}>`;
     })
     .join("")}</nav>`;
+  const build = new URLSearchParams(location.search).get("build");
+  if (build) screenNode.querySelector("nav a").search = "?build=" + encodeURIComponent(build);
   const ranges = screenNode.querySelectorAll(".range button");
   function selectRange(limit) {
     max = limit;

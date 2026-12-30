@@ -252,7 +252,7 @@ function controls() {
     buzzer.textContent = entering
       ? "Take your time"
       : run.phase === "feedback"
-        ? run.reward || "Next up…"
+        ? run.reward || (run.lives ? "Next up…" : "")
         : "Buzz!";
   }
   const score = $("score");
@@ -326,7 +326,11 @@ function resolve() {
   }
   r.offer = null;
   showPowers();
-  if (!r.lives) return finish();
+  // Save on the last miss, but let the normal bomb feedback finish first.
+  if (!r.lives) {
+    saveBest(r.score);
+    $("pause").disabled = true;
+  }
   if (won) {
     $("field").innerHTML = `<div class="won ${won}">${banana(won)}</div>`;
   } else if (points > 1 && correct) {
@@ -343,7 +347,13 @@ function resolve() {
 function advance(now = performance.now()) {
   if (!run || run.paused != null) return false;
   if (run.phase === "feedback") {
-    if (now >= run.next) puzzle();
+    if (now >= run.next) {
+      if (!run.lives) {
+        finish();
+        return false;
+      }
+      puzzle();
+    }
   } else if (run.phase === "count") {
     // Count only visible puzzle time, even if a frame crosses Freeze expiry.
     const elapsed = Math.min(now - run.last, run.remaining + run.freeze);
@@ -367,25 +377,58 @@ function advance(now = performance.now()) {
   }
   return true;
 }
-function finish() {
-  const r = run,
-    old = best();
-  run = null;
-  $("menuHeader").hidden = false;
-  records[key()] = Math.max(old, r.score);
+const mathFacts = [
+  ["🐙", "An octopus has 8 arms. That’s 4 pairs of mittens. Good luck getting them all on!"],
+  ["🧦", "A spider needs 8 socks. If the dryer eats one, it has 7 warm feet and 1 chilly foot."],
+  ["🐔", "3 chickens have 6 legs. That’s 6 tiny roller skates. Watch out for the eggs!"],
+  ["🍕", "Cut a pizza in half, then cut each half in half. Now you have 4 slices and still just 1 pizza."],
+  ["🦄", "A unicorn has 1 horn. Line up 10 unicorns and you get 10 horns. That’s a very pointy parade!"],
+  ["🐶", "5 dogs have 20 paws. That’s 20 muddy paws to wash before they jump on the couch!"],
+  ["🧀", "A square cracker has 4 corners. Nibble one corner off in a straight line and now it has 5!"],
+  ["🍪", "Double 3 cookies and you get 6. Double 0 cookies and you still need a snack."],
+  ["🐰", "4 rabbits have 8 ears. That’s a lot of ears for pretending they didn’t hear bedtime."],
+  ["🦖", "A T. rex has 2 fingers on each hand. Its high five is really a high two!"],
+  ["👽", "3 aliens with 3 eyes each have 9 eyes. Imagine playing hide-and-seek with them!"],
+  ["🍌", "Share 7 bananas equally between 2 monkeys. Each gets 3 whole bananas. The last one is a banana split!"],
+  ["🐷", "Count 5 toes on each foot. Wiggle both feet and you’re counting by fives. 5, 10!"],
+  ["🦆", "6 ducks have 12 feet. If you see only 11 feet, who’s standing on one leg?"],
+  ["🤖", "A robot that hiccups twice a minute makes 10 hiccups in 5 minutes. Hic, hic!"],
+  ["🐛", "A caterpillar doubles its snack every day. 1 leaf, 2, 4, 8, 16… Hide the lettuce!"],
+];
+let lastFact;
+function unlimitedResult(score) {
+  let index = pick(mathFacts.length);
+  if (index === lastFact) index = (index + 1) % mathFacts.length;
+  lastFact = index;
+  const [icon, fact] = mathFacts[index];
+  return `<h2>Well done!</h2>
+    <div class="final-score"><span>Score</span>${score}</div>
+    <section class="math-fact"><span aria-hidden="true">${icon}</span>
+      <div><h3>Fun math fact</h3><p>${fact}</p></div>
+    </section>`;
+}
+function saveBest(score) {
+  records[key()] = Math.max(best(), score);
   try {
     localStorage.setItem(key(), records[key()]);
   } catch {}
-  screenNode.innerHTML = `<article>${modes[mode]} · Up to ${max}<h2>${r.score > old ? "★ New best!" : mode ? "Out of lives" : "Time’s up!"}</h2>
- <b>Score ${r.score}</b><p>Personal best · ${best()}</p>
- <p>${r.right} correct · ${r.wrong} wrong</p>
- ${mode ? missFeedback(r.n) : ""}
- <button id="again" class="primary">Play Again</button><button id="back">Main Menu</button></article>`;
+}
+function finish() {
+  const r = run, old = best();
+  run = null;
+  $("menuHeader").hidden = false;
+  if (!mode) saveBest(r.score);
+  const summary = mode ? unlimitedResult(r.score) :
+    `Timed · Up to ${max}<h2>${r.score > old ? "★ New best!" : "Time’s up!"}</h2>
+    <b>Score ${r.score}</b><p>Personal best · ${best()}</p>
+    <p>${r.right} correct · ${r.wrong} wrong</p>`;
+  screenNode.innerHTML = `<article>${summary}
+    <button id="again" class="primary">Play Again</button><button id="back">Main Menu</button></article>`;
   $("again").onclick = start;
   $("back").onclick = menu;
 }
 function pause() {
-  if (!advance()) return;
+  if (!advance() || !run.lives) return;
   run.paused = performance.now();
   modal.showModal();
 }

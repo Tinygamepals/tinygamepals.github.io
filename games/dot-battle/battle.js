@@ -125,11 +125,14 @@ function banana(power) {
   </svg>`;
 }
 const bonusGap = () => 3 + pick(3);
+const unlimitedStage = () => Math.floor((run.right + run.wrong) / 20);
 function choosePower() {
   if (!mode) return ["freeze", "double", "frenzy"][pick(3)];
-  const lifeChance = run.right + run.wrong < 20 ? 0.1 : 0.2;
-  if (run.lives < 3 && Math.random() < lifeChance) return "life";
-  return pick(2) ? "double" : "frenzy";
+  if (run.lives === 3) return pick(2) ? "double" : "frenzy";
+  // Keep each other power at 40%. Unused life odds give a normal puzzle.
+  const roll = pick(100);
+  if (roll < 20) return roll < 10 + 3 * unlimitedStage() ? "life" : null;
+  return roll < 60 ? "double" : "frenzy";
 }
 
 const seconds = (ms) => Math.ceil(ms / 1000);
@@ -218,8 +221,7 @@ function puzzle() {
   controls();
   if (mode) {
     // Count completed puzzles, including mistakes, independently of bonus points.
-    const stage = Math.floor((r.right + r.wrong) / 20);
-    r.duration = Math.max(2500, 5000 - stage * 500);
+    r.duration = Math.max(2500, 5000 - unlimitedStage() * 500);
     r.remaining = r.duration;
   }
   r.last = performance.now();

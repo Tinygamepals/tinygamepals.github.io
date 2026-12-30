@@ -103,9 +103,9 @@ const powers = {
   ],
   frenzy: [
     "Frenzy · 3 puzzles",
-    "#ff5358",
-    "#b91850",
-    '<path fill="#fff079" d="M36 26 22 41h8l-4 12 17-17h-9Z"/>',
+    "#ff7191",
+    "#834acc",
+    '<path fill="#ffa32c" d="M15 23Q19 27 24 28L28 51Q22 51 18 47Z"/><path fill="#ffe857" d="M24 28L33 30 36 50 28 51Z"/><path fill="#47efbc" d="M33 30L42 29 44 47 36 50Z"/><path fill="#59bcff" d="M42 29L50 26 51 40 44 47Z"/><path fill="white" d="M23 28l3 7 7 2-7 3-3 7-2-7-7-3 7-2Z"/>',
   ],
   life: [
     "Extra life",
@@ -175,6 +175,12 @@ function start() {
     right: 0,
     wrong: 0,
     multiplier: 1,
+    peak: 1,
+    collected: 0,
+    types: new Set(),
+    animals: new Set(),
+    slow: 0,
+    lastSecond: false,
     duration: timedSeconds * 1000,
     remaining: timedSeconds * 1000,
     untilBonus: bonusGap(),
@@ -209,13 +215,15 @@ function puzzle() {
   let n = 1 + pick(max);
   if (n === r.n) n = (n % max) + 1;
   r.n = n;
+  const emoji = r.frenzy ? ["🐥", "🐸", "👻", "🧁"][pick(4)] : null;
+  if (!mode && (emoji === "🐥" || emoji === "🐸")) r.animals.add(emoji);
   drawShapes(
     $("field"),
     createLayout(n, max, r.right + r.wrong + 1),
     n,
     r.frenzy ? "emoji" : ["circle", "star", "heart"][pick(3)],
     "rainbow",
-    r.frenzy ? ["🐥", "🐸", "👻", "🧁"][pick(4)] : null,
+    emoji,
     ["#7849d5", "#ff595d", "#1685db", "#05ac87", "#ee911e"],
   );
   controls();
@@ -311,6 +319,15 @@ function resolve() {
   if (correct) {
     r.right++;
     r.score += points;
+    if (!mode) {
+      r.peak = Math.max(r.peak, r.multiplier);
+      if (!r.buzzed) r.slow++;
+      if (r.remaining < 1000) r.lastSecond = true;
+      if (r.offer) {
+        r.collected++;
+        r.types.add(r.offer);
+      }
+    }
   } else {
     r.wrong++;
     if (mode) {
@@ -341,8 +358,7 @@ function resolve() {
   showPowers();
   // Save on the last miss, but let the normal bomb feedback finish first.
   if (mode ? !r.lives : !r.remaining) {
-    r.previousBest = best();
-    saveBest(r.score);
+    r.result = recordResult(r);
     $("pause").disabled = true;
   }
   if (won) {
@@ -362,7 +378,7 @@ function advance(now = performance.now()) {
   if (!run || run.paused != null) return false;
   if (run.phase === "feedback") {
     if (now >= run.next) {
-      if (run.previousBest !== undefined) {
+      if (run.result) {
         finish();
         return false;
       }
@@ -414,7 +430,7 @@ const mathFacts = [
   ["🐛", "A caterpillar doubles its snack every day. 1 leaf, 2, 4, 8, 16… Hide the lettuce!"],
 ];
 let lastFact;
-function unlimitedResult(score) {
+function soloResult(score) {
   let index = pick(mathFacts.length);
   if (index === lastFact) index = (index + 1) % mathFacts.length;
   lastFact = index;
@@ -431,22 +447,87 @@ function saveBest(score) {
     localStorage.setItem(key(), records[key()]);
   } catch {}
 }
+function timedRewards(r) {
+  const awards = [];
+  function tier(value, levels) {
+    const match = levels.find(([minimum]) => value >= minimum);
+    if (match) awards.push(match.slice(1));
+  }
+  tier(r.peak, [
+    [5, "👑 Streak God", 25], [4, "🚀 Streak Master", 15],
+    [3, "🔥 On Fire", 10], [2, "⚡ Quick Starter", 5],
+  ]);
+  if (r.right >= 5 && r.wrong <= 2) {
+    awards.push([["🎯 Perfect Round", 20], ["😎 Almost Perfect", 10], ["🛡️ Nice Save", 5]][r.wrong]);
+  }
+  tier(r.right, [
+    [40, "👽 Alien Brain", 30], [30, "🤯 Human Calculator", 20],
+    [20, "🧠 Math Whiz", 10], [10, "🌟 Dot Detective", 5],
+  ]);
+  if (r.animals.size === 2) awards.push(["🐥🐸 Frenzy Friends", 10]);
+  else if (r.animals.has("🐥")) awards.push(["🐥 Chick Finder", 5]);
+  else if (r.animals.has("🐸")) awards.push(["🐸 Frog Finder", 5]);
+  if (r.collected >= 8) awards.push(["🍌 Banana Bonanza", 20]);
+  else if (r.types.size === 3) awards.push(["🌈 Got Them All", 15]);
+  else if (r.collected >= 3) awards.push(["🍌 Banana Collector", 10]);
+  if (r.lastSecond) awards.push(["😮 Just in Time!", 10]);
+  else if (r.slow >= 5) awards.push(["🐢 Slow and Steady", 10]);
+  else if (r.right === 7) awards.push(["🦄 Lucky Seven", 7]);
+  else if (r.wrong >= 5) awards.push(["💣 Boom Boom!", 5]);
+  return awards.sort((a, b) => b[1] - a[1]).slice(0, 3);
+}
+
+function showBonus(base, awards, done) {
+  const total = awards.reduce((sum, [, points]) => sum + points, 0);
+  screenNode.innerHTML = `<article class="bonus">
+    <strong>Time’s up!</strong><h2>⭐ Bonus ⭐</h2>
+    ${awards.map(([name, points], i) =>
+      `<div class="award" style="animation-delay:${i * 400}ms"><span>${name}</span><b>+${points}</b></div>`
+    ).join("")}
+    <p>Total bonus <b>+${total}</b></p>
+    <div class="final-score"><span>Score</span><output>${base}</output></div>
+    <button class="primary" id="continue">See Score</button></article>`;
+  const button = $("continue");
+  button.onclick = done;
+  const output = screenNode.querySelector("output");
+  if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+    output.textContent = base + total;
+    return;
+  }
+  const start = performance.now() + awards.length * 400;
+  function count(now) {
+    if (!button.isConnected) return;
+    const elapsed = now - start;
+    output.textContent = base + Math.round(total * Math.min(1, Math.max(0, elapsed / 650)));
+    if (elapsed >= 2000) done();
+    else requestAnimationFrame(count);
+  }
+  requestAnimationFrame(count);
+}
+
+function recordResult(r) {
+  const awards = mode ? [] : timedRewards(r);
+  const score = awards.reduce((sum, [, points]) => sum + points, r.score);
+  saveBest(score);
+  return { awards, score };
+}
 function finish() {
-  const r = run, old = r.previousBest ?? best();
+  const r = run;
   run = null;
+  const { awards, score } = r.result || recordResult(r);
+  if (awards.length) showBonus(r.score, awards, () => showResult(score));
+  else showResult(score);
+}
+function showResult(score) {
   $("menuHeader").hidden = false;
-  if (r.previousBest === undefined) saveBest(r.score);
-  const summary = mode ? unlimitedResult(r.score) :
-    `Timed · Up to ${max}<h2>${r.score > old ? "★ New best!" : "Time’s up!"}</h2>
-    <b>Score ${r.score}</b><p>Personal best · ${best()}</p>
-    <p>${r.right} correct · ${r.wrong} wrong</p>`;
+  const summary = soloResult(score);
   screenNode.innerHTML = `<article>${summary}
     <button id="again" class="primary">Play Again</button><button id="back">Main Menu</button></article>`;
   $("again").onclick = start;
   $("back").onclick = menu;
 }
 function pause() {
-  if (!advance() || run.previousBest !== undefined) return;
+  if (!advance() || run.result) return;
   run.paused = performance.now();
   modal.showModal();
 }

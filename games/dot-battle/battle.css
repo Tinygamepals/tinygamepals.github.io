@@ -217,16 +217,24 @@ dialog::backdrop {
   background: #231653;
 }
 .stats,
-.field,
+.arena,
 .pad,
 #answer {
   width: min(100%, 530px);
 }
-.field {
+.arena {
+  display: flex;
+  flex-direction: column;
   margin: 12px auto;
   /* Let the puzzle give up space before shrinking the keypad. */
-  height: calc(0.88 * clamp(130px, 100dvh - 461px - env(safe-area-inset-top, 0px), 380px));
+  height: calc(
+    0.88 * clamp(130px, 100dvh - 461px - env(safe-area-inset-top, 0px), 380px)
+  );
   min-height: 110px;
+}
+.field {
+  flex: 1;
+  min-height: 0;
   display: grid;
   place-items: center;
   font-size: 30px;
@@ -395,7 +403,7 @@ main:has(.stats) {
   padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px));
   justify-content: flex-start;
 }
-main:has(.stats) > :not(.field) {
+main:has(.stats) > :not(.arena) {
   flex-shrink: 0;
 }
 .stats {
@@ -503,5 +511,53 @@ main:has(.stats) > :not(.field) {
 @media (prefers-reduced-motion: reduce) {
   #lives span {
     transition: none;
+  }
+}
+
+/* Bonus badges stay outside the count and share the existing board height. */
+#powers:not([hidden]) {
+  min-height: calc(1.2em + 8px);
+  line-height: 1.2;
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin-bottom: 6px;
+  font-size: clamp(12px, 3.6vw, 16px);
+  white-space: nowrap;
+}
+#powers span {
+  border-radius: 20px;
+  padding: 4px clamp(3px, 1.3vw, 7px);
+  color: white;
+  box-shadow: inset 0 0 0 1px #ffffff70;
+}
+#powers .prize {
+  box-shadow:
+    inset 0 0 0 2px #ffe76d,
+    0 0 10px #ffce4955;
+}
+#powers .freeze {
+  background: #a4f4ff;
+  color: #173c70;
+}
+#powers .double {
+  background: #1748c9;
+}
+#powers .frenzy {
+  background: #bf183b;
+}
+#powers .life {
+  background: #ffe3ee;
+  color: #951442;
+}
+#clock.frozen {
+  color: #a4f4ff;
+}
+.stats:has(.frozen) + .track #timeLeft {
+  background: #a4f4ff;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .prize {
+    animation: reward 0.32s ease-out;
   }
 }

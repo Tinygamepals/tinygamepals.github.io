@@ -48,7 +48,9 @@ function menu() {
     })
     .join("")}</nav>`;
   const build = new URLSearchParams(location.search).get("build");
-  if (build) screenNode.querySelector("nav a").search = "?build=" + encodeURIComponent(build);
+  if (build)
+    screenNode.querySelector("nav a").search =
+      "?build=" + encodeURIComponent(build);
   const ranges = screenNode.querySelectorAll(".range button");
   function selectRange(limit) {
     max = limit;
@@ -83,6 +85,38 @@ function best(selected = mode) {
     return records[key(selected)] || 0;
   }
 }
+const powers = {
+  freeze: ["❄️", "Freeze", "Frozen for 5s!"],
+  double: ["2×", "Double Score", "Double Score · 5s"],
+  frenzy: ["🎉", "Frenzy", "Frenzy · 3 puzzles"],
+  life: ["❤️", "Extra Life", "+1 life!"],
+};
+const bonusGap = () => 3 + pick(3);
+function choosePower() {
+  if (!mode) return ["freeze", "double", "frenzy"][pick(3)];
+  if (run.lives < 3 && pick(5) === 0) return "life";
+  return pick(2) ? "double" : "frenzy";
+}
+
+const seconds = (ms) => Math.ceil(ms / 1000);
+function showPowers() {
+  const { offer, freeze, double, frenzy } = run;
+
+  const badges = [];
+  if (offer)
+    badges.push(
+      `<span class="prize ${offer}">🍌 ${powers[offer][0]} ${powers[offer][1]}</span>`,
+    );
+  if (freeze) badges.push(`<span class="freeze">❄️ ${seconds(freeze)}s</span>`);
+  if (double) badges.push(`<span class="double">2× ${seconds(double)}s</span>`);
+  if (frenzy)
+    badges.push(
+      `<span class="frenzy" aria-label="Frenzy: ${frenzy} puzzles">🎉 ${frenzy}</span>`,
+    );
+  $("powers").innerHTML = badges.join("");
+  $("clock")?.classList.toggle("frozen", freeze > 0);
+}
+
 function start() {
   $("allGames").hidden = true;
   $("menuHeader").hidden = true;
@@ -94,7 +128,8 @@ function start() {
  <button id="pause" aria-label="Pause">Ⅱ</button>
  </div>
  <div class="track"><div id="timeLeft"></div></div>
- <div class="field" id="field" aria-live="polite"></div>
+ <div class="arena"><div id="powers"></div>
+ <div class="field" id="field" aria-live="polite"></div></div>
  <button class="primary" id="answer">Buzz!</button>
  <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, "⌫", 0, "Submit"].map((k) => `<button ${k === "Submit" ? 'id="submit"' : k === "⌫" ? 'aria-label="Backspace"' : ""}>${k}</button>`).join("")}</div>`;
   $("pause").onclick = pause;
@@ -105,10 +140,14 @@ function start() {
     wrong: 0,
     multiplier: 1,
     remaining: 30000,
+    untilBonus: bonusGap(),
+    freeze: 0,
+    double: 0,
+    frenzy: 0,
   };
   $("answer").onclick = () => {
     const now = performance.now();
-    if (advance(now) && run.phase === "count") promptAnswer(now, true);
+    if (advance(now) && run.phase === "count") promptAnswer(true);
   };
   document
     .querySelectorAll(".pad button")
@@ -120,6 +159,14 @@ function puzzle() {
   const r = run;
   r.phase = "count";
   r.value = "";
+  r.reward = "";
+  if (--r.untilBonus === 0) {
+    r.offer = choosePower();
+    r.untilBonus = bonusGap();
+  }
+  // Keep the board still when the last timed badge expires mid-count.
+  $("powers").hidden = !(r.offer || r.freeze || r.double || r.frenzy);
+  showPowers();
   let n = 1 + pick(max);
   if (n === r.n) n = (n % max) + 1;
   r.n = n;
@@ -127,14 +174,14 @@ function puzzle() {
     $("field"),
     createLayout(n),
     n,
-    ["circle", "star", "heart"][pick(3)],
+    r.frenzy ? "emoji" : ["circle", "star", "heart"][pick(3)],
     "rainbow",
-    null,
+    r.frenzy ? ["🐥", "🐸", "👻", "🧁"][pick(4)] : null,
     ["#7849d5", "#ff595d", "#1685db", "#05ac87", "#ee911e"],
   );
   controls();
   if (mode) r.remaining = 5000;
-  r.end = performance.now() + r.remaining;
+  r.last = performance.now();
   showClock(r.remaining);
 }
 function showClock(ms) {
@@ -144,9 +191,9 @@ function showClock(ms) {
   if ($("clock").textContent !== text) $("clock").textContent = text;
   $("clock").classList.toggle("urgent", ms < 5000);
 }
-function promptAnswer(now, buzzed) {
+function promptAnswer(buzzed) {
   // Only observation uses the clock. Input and feedback consume no time.
-  run.remaining = Math.max(0, run.end - now);
+
   run.phase = "input";
   run.buzzed = buzzed;
   if (!buzzed) run.multiplier = 1;
@@ -159,7 +206,7 @@ function controls() {
   $("answer").textContent = entering
     ? "Take your time"
     : run.phase === "feedback"
-      ? "Next up…"
+      ? run.reward || "Next up…"
       : "Buzz!";
   const score = $("score");
   if (Number(score.textContent) !== run.score) {
@@ -205,20 +252,36 @@ function resolve() {
   const correct = Number(r.value) === r.n;
   r.multiplier =
     mode && correct && r.buzzed ? Math.min(5, r.multiplier + 1) : 1;
+  const points = r.multiplier * (r.double ? 2 : 1);
   if (correct) {
     r.right++;
-    r.score += r.multiplier;
+    r.score += points;
   } else {
     r.wrong++;
     if (mode) r.lives--;
-    else r.score = Math.max(0, r.score - 1);
+    const penalty = r.double ? 2 : mode ? 0 : 1;
+    r.score = Math.max(0, r.score - penalty);
+    if (r.double) r.reward = "Double Score · −2";
   }
+  // Resolve this puzzle before awarding or refreshing the next puzzle's powers.
+  if (r.frenzy) r.frenzy--;
+  if (r.offer && correct) {
+    const [icon, , message] = powers[r.offer];
+    r.reward = icon + " " + message;
+    if (r.offer === "life") r.lives = Math.min(3, r.lives + 1);
+    else if (r.offer === "frenzy") r.frenzy = 3;
+    else r[r.offer] = 5000;
+  }
+  r.offer = null;
+  showPowers();
   if (!r.lives) return finish();
-  if (r.multiplier > 1) {
+  if (points > 1 && correct) {
     $("field").innerHTML =
-      `<div class="celebrate">⚡ ${streakNames[r.multiplier]} <strong>+${r.multiplier}</strong></div>`;
+      `<div class="celebrate">⚡ ${streakNames[r.multiplier]} <strong>+${points}</strong></div>`;
   } else $("field").textContent = correct ? "Correct! +1" : "It was " + r.n;
-  r.next = performance.now() + (r.multiplier > 1 ? 900 : correct ? 380 : 750);
+  r.next =
+    performance.now() +
+    (r.reward || r.multiplier > 1 ? 900 : correct ? 380 : 750);
   controls();
 }
 // Check deadlines on clicks too, so a late buzz cannot earn a bonus between frames.
@@ -227,13 +290,25 @@ function advance(now = performance.now()) {
   if (run.phase === "feedback") {
     if (now >= run.next) puzzle();
   } else if (run.phase === "count") {
-    if (now >= run.end) {
+    // Count only visible puzzle time, even if a frame crosses Freeze expiry.
+    const elapsed = Math.min(now - run.last, run.remaining + run.freeze);
+    run.last = now;
+    run.remaining -= Math.max(0, elapsed - run.freeze);
+    if (run.freeze || run.double) {
+      const freeze = seconds(run.freeze),
+        double = seconds(run.double);
+      run.freeze = Math.max(0, run.freeze - elapsed);
+      run.double = Math.max(0, run.double - elapsed);
+      if (freeze !== seconds(run.freeze) || double !== seconds(run.double))
+        showPowers();
+    }
+    if (run.remaining <= 0) {
       if (!mode) {
         finish();
         return false;
       }
-      promptAnswer(now, false);
-    } else showClock(run.end - now);
+      promptAnswer(false);
+    } else showClock(run.remaining);
   }
   return true;
 }
@@ -262,7 +337,7 @@ function pause() {
 modal.oncancel = (e) => e.preventDefault();
 $("resume").onclick = () => {
   const delta = performance.now() - run.paused;
-  if (run.phase === "count") run.end += delta;
+  if (run.phase === "count") run.last = performance.now();
   if (run.phase === "feedback") run.next += delta;
   run.paused = null;
   modal.close();

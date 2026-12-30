@@ -17,7 +17,7 @@ function createLayout(n) {
   let align = pick(3);
   return { vertical, full, span, rem, shortAt, align };
 }
-function symbol(x, y, r, shape, fill) {
+function symbol(x, y, r, shape, fill, cardEmoji) {
   if (shape === "emoji")
     return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="19">${cardEmoji}</text>`;
   if (shape === "circle")
@@ -68,7 +68,7 @@ function drawShapes(
         row = vertical ? j + offset : line,
         fill =
           color === "rainbow" ? palette[(col + row) % palette.length] : color;
-      s += symbol(24 + col * 24, 22 + row * 24, 9, shape, fill);
+      s += symbol(24 + col * 24, 22 + row * 24, 9, shape, fill, cardEmoji);
       index++;
     }
   }

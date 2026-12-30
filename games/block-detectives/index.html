@@ -3,8 +3,8 @@
 <head>
  <meta charset="utf-8">
  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
- <meta name="theme-color" content="#f5faf8">
- <meta name="description" content="Turn 3D cube buildings to draw their views, or build them from view clues.">
+ <meta name="theme-color" content="#101b40">
+ <meta name="description" content="Turn block towers to draw their views, or build them from view clues.">
  <title>Block Detectives</title>
  <link rel="stylesheet" href="styles.css">
  <script defer src="block-engine.js"></script>
@@ -24,47 +24,59 @@
 
   <section id="setup" class="panel setup-panel">
    <div class="hero">
-    <div class="cover-frame">
-     <img class="cover" src="cover.webp" alt="">
-    </div>
-    <div class="hero-text">
-     <h1>Block Detectives</h1>
-     <p class="tagline">Inspect 3D cube towers or build them from view clues.</p>
-    </div>
+    <img class="cover" src="cover.webp" alt="">
+    <h1>Block <span>Detectives</span></h1>
    </div>
 
+   <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <g id="cube" stroke="#162650" stroke-width="2" stroke-linejoin="round">
+     <path fill="#3186ed" d="M0 0v18l16 9V9Z"/>
+     <path fill="#1851af" d="M32 0v18l-16 9V9Z"/>
+     <path fill="#83e4ff" d="M0 0l16-9 16 9-16 9Z"/>
+    </g>
+   </svg>
    <form id="settings">
     <fieldset>
-     <legend>Choose a mode</legend>
+     <legend>Choose a mission</legend>
      <div class="options modes">
-      <label class="mode-option">
+      <label>
        <input type="radio" name="mode" value="m1" checked>
        <span class="mode-card">
-        <span class="mode-icon" aria-hidden="true">🔍</span>
-        <span class="mode-copy">
-         <strong class="mode-title">Find the View</strong>
-         <small class="mode-desc">Turn the tower and draw its mystery photo.</small>
-        </span>
+        <svg viewBox="0 0 90 76" aria-hidden="true">
+         <use href="#cube" x="11" y="26"/>
+         <g stroke="#162650" stroke-width="3">
+          <rect x="60" y="38" width="11" height="33" rx="5" fill="#ed7840" transform="rotate(-42 65 54)"/>
+          <circle cx="45" cy="30" r="22" fill="#ffc33d"/>
+          <circle cx="45" cy="30" r="15" fill="#b4efff"/>
+          <path d="M37 31q0-7 8-9" fill="none" stroke="white" stroke-width="5" stroke-linecap="round"/>
+         </g>
+        </svg>
+        <strong>Find the View</strong>
+        <small>Turn the tower and draw what you see.</small>
        </span>
       </label>
-      <label class="mode-option">
+      <label>
        <input type="radio" name="mode" value="m2">
        <span class="mode-card">
-        <span class="mode-icon" aria-hidden="true">🧩</span>
-        <span class="mode-copy">
-         <strong class="mode-title">Build from Two Views</strong>
-         <small class="mode-desc">Finish a partial tower using two clue views.</small>
-        </span>
+        <svg viewBox="0 0 90 76" aria-hidden="true">
+         <use href="#cube" x="13" y="33"/><use href="#cube" x="45" y="33"/>
+         <use href="#cube" x="29" y="42"/>
+         <path d="M29 24l16-9 16 9v18l-16 9-16-9Zm0 0 16 9 16-9M45 33v18" fill="#fff3be" stroke="#9c5400" stroke-width="2.5" stroke-dasharray="4 3"/>
+        </svg>
+        <strong>Finish the Tower</strong>
+        <small>Use two clues to finish the tower.</small>
        </span>
       </label>
-      <label class="mode-option">
+      <label>
        <input type="radio" name="mode" value="m3">
        <span class="mode-card">
-        <span class="mode-icon" aria-hidden="true">🏗️</span>
-        <span class="mode-copy">
-         <strong class="mode-title">Build from Three Views</strong>
-         <small class="mode-desc">Build from scratch to match all three views.</small>
-        </span>
+        <svg viewBox="0 0 90 76" aria-hidden="true">
+         <use href="#cube" x="13" y="33"/><use href="#cube" x="45" y="33"/>
+         <use href="#cube" x="29" y="42"/><use href="#cube" x="29" y="24"/>
+         <path fill="#ffc531" stroke="#162650" stroke-width="2" stroke-linejoin="round" d="M65 5h8v8h8v8h-8v8h-8v-8h-8v-8h8Z"/>
+        </svg>
+        <strong>Build a Tower</strong>
+        <small>Use three clues to build from scratch.</small>
        </span>
       </label>
      </div>
@@ -79,28 +91,30 @@
      </div>
     </fieldset>
 
-    <fieldset id="m1Views">
-     <legend>View</legend>
-     <div class="options views">
-      <label><input type="radio" name="view" value="random" checked><span class="pill">Random</span></label>
-      <label><input type="radio" name="view" value="top"><span class="pill">Top</span></label>
-      <label><input type="radio" name="view" value="front"><span class="pill">Front</span></label>
-      <label><input type="radio" name="view" value="left"><span class="pill">Left</span></label>
-      <label><input type="radio" name="view" value="right"><span class="pill">Right</span></label>
-     </div>
-    </fieldset>
+    <details id="views">
+     <summary>Choose views</summary>
+     <fieldset id="m1Views">
+      <legend>View</legend>
+      <div class="options views">
+       <label><input type="radio" name="view" value="random" checked><span class="pill">Random</span></label>
+       <label><input type="radio" name="view" value="top"><span class="pill">Top</span></label>
+       <label><input type="radio" name="view" value="front"><span class="pill">Front</span></label>
+       <label><input type="radio" name="view" value="left"><span class="pill">Left</span></label>
+       <label><input type="radio" name="view" value="right"><span class="pill">Right</span></label>
+      </div>
+     </fieldset>
+     <fieldset id="m2Views" hidden>
+      <legend>Views</legend>
+      <div class="options pairs">
+       <label><input type="radio" name="pair" value="random" checked><span class="pill">Random</span></label>
+       <label><input type="radio" name="pair" value="front+top"><span class="pill">Front + Top</span></label>
+       <label><input type="radio" name="pair" value="front+right"><span class="pill">Front + Right</span></label>
+       <label><input type="radio" name="pair" value="top+right"><span class="pill">Top + Right</span></label>
+      </div>
+     </fieldset>
+    </details>
 
-    <fieldset id="m2Views" hidden>
-     <legend>Views</legend>
-     <div class="options pairs">
-      <label><input type="radio" name="pair" value="random" checked><span class="pill">Random</span></label>
-      <label><input type="radio" name="pair" value="front+top"><span class="pill">Front + Top</span></label>
-      <label><input type="radio" name="pair" value="front+right"><span class="pill">Front + Right</span></label>
-      <label><input type="radio" name="pair" value="top+right"><span class="pill">Top + Right</span></label>
-     </div>
-    </fieldset>
-
-    <button class="primary start-btn" type="submit">Start game</button>
+    <button class="primary start-btn" type="submit">Play</button>
    </form>
   </section>
 
@@ -121,7 +135,6 @@
     <div class="play-work">
      <div id="m1Answer" class="answer">
       <h2>Tap the squares that show blocks.</h2>
-      <p id="direction" class="view-label"></p>
       <div id="grid" class="bonus-board" role="group" aria-label="Draw the view"></div>
       <p id="orientation" class="map-note"></p>
      </div>
@@ -138,7 +151,7 @@
      </div>
 
      <div class="play-controls">
-      <button id="reset" class="secondary reset-btn" type="button">Reset puzzle</button>
+      <button id="reset" class="secondary reset-btn" type="button">Reset</button>
       <button id="check" class="primary" type="button">Check answer</button>
       <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
       <button id="next" class="primary" type="button" hidden>Next puzzle</button>

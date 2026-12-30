@@ -128,10 +128,9 @@ const bonusGap = () => 3 + pick(3);
 const unlimitedStage = () => Math.floor((run.right + run.wrong) / 20);
 function choosePower() {
   if (!mode) return ["freeze", "double", "frenzy"][pick(3)];
-  if (run.lives === 3) return pick(2) ? "double" : "frenzy";
   // Keep each other power at 40%. Unused life odds give a normal puzzle.
   const roll = pick(100);
-  if (roll < 20) return roll < 10 + 3 * unlimitedStage() ? "life" : null;
+  if (roll < 20) return run.lives < 3 && roll < 10 + 3 * unlimitedStage() ? "life" : null;
   return roll < 60 ? "double" : "frenzy";
 }
 

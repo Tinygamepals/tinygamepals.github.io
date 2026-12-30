@@ -71,6 +71,9 @@ class FingerprintTests(unittest.TestCase):
                 return json.loads((outputs[n] / "games.json").read_text())[0]
             self.assertIn("coverVersion", card(0))
             self.assertEqual(card(0)["build"], card(1)["build"])
+            manifest = json.loads((outputs[0] / "games/sample/version.json").read_text())
+            self.assertEqual(manifest["version"], card(0)["build"])
+            self.assertIn(f'data-build="{manifest["version"]}"', html(0))
             (game / "child.css").write_text("body{color:red}")
             build(root, outputs[2])
             self.assertNotEqual(card(0)["build"], card(2)["build"])

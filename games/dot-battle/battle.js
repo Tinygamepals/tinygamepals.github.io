@@ -33,6 +33,7 @@ const art = [
     .join(""),
 ];
 function menu() {
+  if (screenNode.children.length) document.dispatchEvent(new Event("game-menu-ready"));
   run = null;
   $("allGames").hidden = false;
   $("menuHeader").hidden = false;
@@ -48,7 +49,7 @@ function menu() {
  <b>${name}</b><span>${[`${timedSeconds}s to count`, "3 lives · Buzz for up to 5×", "2–4 players"][i]}</span><em>Play ›</em></${tag}>`;
     })
     .join("")}</nav>`;
-  const build = new URLSearchParams(location.search).get("build");
+  const build = document.querySelector("script[data-build]")?.dataset.build || new URLSearchParams(location.search).get("build");
   if (build)
     screenNode.querySelector("nav a").search =
       "?build=" + encodeURIComponent(build);

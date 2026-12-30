@@ -127,7 +127,8 @@ function banana(power) {
 const bonusGap = () => 3 + pick(3);
 function choosePower() {
   if (!mode) return ["freeze", "double", "frenzy"][pick(3)];
-  if (run.lives < 3 && pick(5) === 0) return "life";
+  const lifeChance = run.right + run.wrong < 20 ? 0.1 : 0.2;
+  if (run.lives < 3 && Math.random() < lifeChance) return "life";
   return pick(2) ? "double" : "frenzy";
 }
 

@@ -41,11 +41,6 @@ header {
   letter-spacing: 0.5px;
   min-height: calc(82px + env(safe-area-inset-top, 0px));
 }
-nav small {
-  display: block;
-  font-size: 0.85em;
-  margin-top: 4px;
-}
 .limits {
   width: min(100%, 360px);
   margin: 10px auto 16px;
@@ -303,9 +298,6 @@ button:disabled {
   header {
     font-size: 12px;
   }
-  .stats {
-    font-size: 16px;
-  }
 }
 .field {
   grid-template-rows: 100%;
@@ -336,9 +328,12 @@ button:disabled {
   background: #ffda42;
   color: #211452;
   box-shadow: 0 4px #ed9230;
-  font-size: 16px;
   font-weight: 900;
-  padding-inline: 20px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  padding: 0;
+  font-size: 24px;
 }
 #answer {
   font-size: 21px;
@@ -394,4 +389,117 @@ button:disabled {
 #answer {
   height: 52px;
   padding: 6px;
+}
+/* Pin the solo scoreboard above the board, clear of the app's top blur. */
+main:has(.stats) {
+  padding-top: calc(26px + env(safe-area-inset-top, 0px));
+  min-height: 100svh;
+  justify-content: flex-start;
+}
+.stats {
+  gap: clamp(10px, 4vw, 22px);
+  font:
+    1000 clamp(31px, 8vw, 42px)/1 Arial,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 3px #22134d;
+}
+.points {
+  text-align: left;
+  margin-right: auto;
+  color: #ffdb48;
+}
+.points > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.coin {
+  width: 0.72em;
+  height: 0.72em;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 32% 26%,
+    white 6%,
+    #fff28a 15%,
+    #ffc727 55%,
+    #ef7819
+  );
+  box-shadow: 0 3px #aa5012;
+}
+.record {
+  font:
+    bold 14px/1.5 Arial,
+    sans-serif;
+  letter-spacing: 1px;
+}
+#clock {
+  color: #69ffd0;
+}
+#clock.urgent {
+  color: #ff787d;
+}
+#lives {
+  display: flex;
+  gap: 4px;
+  color: #ff5267;
+  -webkit-text-stroke: 1px #ff9b99;
+}
+#lives span {
+  transition:
+    transform 0.3s,
+    opacity 0.3s;
+}
+#lives .lost {
+  opacity: 0.24;
+  transform: scale(0.72);
+}
+.track {
+  width: min(100%, 530px);
+  height: 7px;
+  border-radius: 8px;
+  background: #21134d;
+  margin: 12px 0 4px;
+  overflow: hidden;
+}
+#timeLeft {
+  height: 100%;
+  background: #66fbd6;
+  transform-origin: left;
+}
+.stats:has(.urgent) + .track #timeLeft {
+  background: #ff787d;
+}
+.celebrate {
+  color: #6326bc;
+  text-transform: uppercase;
+  font-weight: 1000;
+  font-size: clamp(20px, 6vw, 32px);
+}
+.celebrate strong {
+  display: block;
+  color: #eb7112;
+  font-size: 1.7em;
+}
+@keyframes reward {
+  from {
+    transform: scale(0.85);
+  }
+  55% {
+    transform: scale(1.12);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pop,
+  .celebrate {
+    animation: reward 0.32s ease-out;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #lives span {
+    transition: none;
+  }
 }

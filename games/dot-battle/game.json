@@ -1,11 +1,12 @@
 {
   "title": "Dot Battle",
-  "description": "Count the dots and buzz in before your friends!",
+  "description": "Race the clock, beat your best or buzz in with friends!",
   "emoji": "🔴",
   "tags": [
-    "social"
+    "social",
+    "solo"
   ],
   "version": "2026.12",
-  "status": "released",
+  "status": "beta",
   "coverImage": "cover.webp"
 }

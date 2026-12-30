@@ -603,3 +603,56 @@ main:has(.stats) > :not(.arena) {
       0 0 28px 5px #ffdb57;
   }
 }
+
+/* Separate layers keep overlapping powers visible without covering the puzzle. */
+.field:is(.icy, .doubled, .wild) {
+  position: relative;
+  isolation: isolate;
+}
+.field.icy {
+  --inner-glow: #52cfffaa;
+  border-color: #a0f5ff;
+  box-shadow: inset 0 0 20px #52cfffaa, 0 0 14px #79ebff, 0 6px #243676;
+}
+.field.icy::before,
+.field.icy::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  width: 34%;
+  height: min(16px, 12%);
+  background: linear-gradient(#a0f5ff, #53bcff 65%, white);
+  clip-path: polygon(0 0, 100% 0, 86% 30%, 81% 18%, 73% 82%, 68% 20%, 48% 43%, 42% 20%, 34% 100%, 25% 23%, 16% 54%);
+}
+.field.icy::before { top: -4px; left: 8%; }
+.field.icy::after { bottom: -4px; right: 8%; transform: rotate(180deg); }
+.field.doubled {
+  border-color: transparent;
+  background: linear-gradient(#fff9ef 0 0) padding-box,
+    repeating-linear-gradient(120deg, #368bff 0 10px, #b2eaff 10px 16px) border-box;
+  outline: 2px solid #134eca;
+}
+.field.wild {
+  box-shadow: 0 0 0 4px #ff355d, 0 0 18px 5px #ff734999,
+    inset 0 0 16px var(--inner-glow, #ff806544);
+}
+.field.wild:not(.doubled, .icy) { border-color: #ffda58; }
+.field:has(.won.life) {
+  background: radial-gradient(ellipse, #fff9f8 25%, #ffa4c1 95%);
+  border-color: #ff4774;
+}
+#lives .restored {
+  color: #ff7094;
+  filter: drop-shadow(0 0 6px #ffabdd);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #lives .restored { animation: heart-pop .7s ease-out; }
+  .field.icy::before, .field.icy::after { animation: frost .36s ease-out; }
+  .field.wild:not(:has(.won)) { animation: burst .45s ease-out; }
+}
+@keyframes heart-pop {
+  40% { transform: translateY(-5px) scale(1.45); color: white; }
+}
+@keyframes frost { from { height: 0; } }
+@keyframes burst { from { box-shadow: 0 0 0 7px #ffbe41, 0 0 24px #ff355d; } }

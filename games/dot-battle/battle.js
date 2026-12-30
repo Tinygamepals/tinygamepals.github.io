@@ -111,6 +111,10 @@ function showPowers() {
     );
   $("powers").innerHTML = badges.join("");
   $("clock")?.classList.toggle("frozen", freeze > 0);
+  const board = $("field").classList;
+  board.toggle("icy", freeze > 0);
+  board.toggle("doubled", double > 0);
+  board.toggle("wild", frenzy > 0);
 }
 
 function start() {
@@ -156,6 +160,7 @@ function puzzle() {
   r.phase = "count";
   r.value = "";
   r.reward = "";
+  $("lives")?.querySelector(".restored")?.classList.remove("restored");
   if (--r.untilBonus === 0) {
     r.offer = choosePower();
     r.untilBonus = bonusGap();
@@ -272,8 +277,10 @@ function resolve() {
   const won = correct && r.offer;
   if (won) {
     r.reward = streakNames[r.multiplier] + " +" + points;
-    if (r.offer === "life") r.lives = Math.min(3, r.lives + 1);
-    else if (r.offer === "frenzy") r.frenzy = 3;
+    if (won === "life") {
+      r.lives = Math.min(3, r.lives + 1);
+      $("lives").children[r.lives - 1].classList.add("restored");
+    } else if (r.offer === "frenzy") r.frenzy = 3;
     else r[r.offer] = 5000;
   }
   r.offer = null;
@@ -282,7 +289,7 @@ function resolve() {
   if (won) {
     const [icon, label] = powers[won];
     $("field").innerHTML =
-      `<div class="won"><strong>✦ ${icon} You won! ✦</strong>${label}</div>`;
+      `<div class="won ${won}"><strong>✦ ${icon} You won! ✦</strong>${label}</div>`;
   } else if (points > 1 && correct) {
     $("field").innerHTML =
       `<div class="celebrate">⚡ ${streakNames[r.multiplier]} <strong>+${points}</strong></div>`;

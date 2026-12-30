@@ -110,6 +110,13 @@ input:focus-visible + span,button:focus-visible,a:focus-visible,summary:focus-vi
 .support-model {display:block;width:100%;max-width:360px;margin:auto}
 .actions {display:flex;gap:8px}
 .actions button {flex:1;padding:8px 3px;font-size:.88rem}
+.turn-btn {gap:4px}
+.play-refs:not([hidden]) + .play-stage {position:relative}
+/* The widest tower fills two thirds of the SVG. Leave room for both side buttons. */
+.play-refs:not([hidden]) + .play-stage .support-model {width:min(100%,calc((100% - 100px) * 1.5))}
+.play-refs:not([hidden]) + .play-stage .turns {position:absolute;inset:0 6px;align-items:center;justify-content:space-between}
+.play-refs:not([hidden]) + .play-stage .turn-btn {flex:none;width:46px;height:46px;padding:0;border-radius:50%;font-size:1.6rem}
+.play-refs:not([hidden]) + .play-stage .turn-btn span {display:none}
 .answer {display:grid;gap:8px;justify-items:center;text-align:center}
 .bonus-board {display:grid;grid-template-columns:repeat(var(--cols),52px);gap:6px}
 .bonus-cell {position:relative;padding:0;aspect-ratio:1;border-radius:10px}

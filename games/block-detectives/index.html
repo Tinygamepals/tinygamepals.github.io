@@ -127,8 +127,8 @@
     <div class="stage-card play-stage">
      <svg id="model" class="support-model" role="img" aria-label="3D block building. Turn left or right to inspect it."></svg>
      <div class="actions turns">
-      <button id="left" class="secondary turn-btn" type="button">↺ Turn left</button>
-      <button id="right" class="secondary turn-btn" type="button">Turn right ↻</button>
+      <button id="left" class="secondary turn-btn" type="button" aria-label="Turn left">↺<span>Turn left</span></button>
+      <button id="right" class="secondary turn-btn" type="button" aria-label="Turn right"><span>Turn right</span>↻</button>
      </div>
     </div>
 
@@ -140,7 +140,6 @@
      </div>
 
      <div id="builder" class="answer builder" hidden>
-      <h2>Select a spot to build.</h2>
       <div id="selector" class="bonus-board" role="group" aria-label="Select a building spot"></div>
       <div class="front-bar" aria-hidden="true"><span>Front</span></div>
       <p id="lockNote" class="lock-note" hidden>Locked spot — pick another square to build</p>

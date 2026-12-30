@@ -19,10 +19,11 @@ function syncModeOptions(){
  $('m1Views').hidden=mode!=='m1';
  $('m2Views').hidden=mode!=='m2';
 }
+let camera=0,turnFrame;
 function drawModel(){
  if(!state)return;
  const build=isBuildMode();
- R.draw($('model'),build?state.answer:state.building,state.turn,build?{selected,locks:state.mode==='m2'?state.locks:null}:null);
+ R.draw($('model'),build?state.answer:state.building,camera,build?{selected,locks:state.mode==='m2'?state.locks:null}:null);
 }
 function renderReferences(){
  const container=$('references');
@@ -114,6 +115,8 @@ function update(animateFeedback=false){
  }
 }
 function showPuzzle(){
+ cancelAnimationFrame(turnFrame);
+ camera=state.turn;
  const build=isBuildMode();
  $('references').hidden=!build;
  $('builder').hidden=!build;
@@ -165,8 +168,18 @@ function adjustSelected(delta){
 }
 function rotateBy(delta){
  if(!state)return;
- state.turn=(state.turn+delta+4)%4;
- drawModel();
+ // Retarget from the displayed angle so rapid taps never snap to the previous destination.
+ cancelAnimationFrame(turnFrame);
+ state.turn+=delta;
+ const from=camera,start=performance.now();
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function step(now){
+  const t=reduced?1:Math.min(1,Math.max(0,now-start)/350);
+  camera=state.turn+(from-state.turn)*(1-t)**2;
+  drawModel();
+  if(t<1)turnFrame=requestAnimationFrame(step);
+ }
+ step(start);
 }
 for(const radio of $('settings').querySelectorAll('input[name="mode"]'))radio.addEventListener('change',syncModeOptions);
 syncModeOptions();
@@ -181,6 +194,7 @@ $('settings').addEventListener('submit',event=>{
 });
 $('back').addEventListener('click',()=>{
  clearInterval(countdown);
+ cancelAnimationFrame(turnFrame);
  state=null;selected=null;
  $('app').classList.remove('playing');
  $('setup').hidden=false;$('allGames').hidden=false;$('play').hidden=true;$('back').hidden=true;$('modeBadge').hidden=true;$('score').hidden=true;

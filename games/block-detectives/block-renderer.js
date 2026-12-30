@@ -1,9 +1,8 @@
 (function(root){
 'use strict';
 // Adapted from the adventure isometric cube renderer. Camera turns never mutate heights.
-const project=([x,y,z])=>[180+(x-y)*30,200+(x+y)*16-z*28];
 function rotate(x,y,size,turn){switch(turn){case 1:return[size-1-y,x];case 2:return[size-1-x,size-1-y];case 3:return[y,size-1-x];default:return[x,y];}}
-function geometry(heights,turn,selected,locks){
+function geometry(heights,turn,selected,locks,project){
  const n=heights.length,stacks=[],grid=Array.from({length:n},()=>Array(n).fill(0));
  const selectedPos=selected?rotate(selected.x,selected.y,n,turn):null;
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
@@ -38,7 +37,15 @@ function shape(art,tag,attrs,text){
  art.append(node);
 }
 function draw(art,heights,turn,options=null){
- const n=heights.length,{floors,faces}=geometry(heights,turn,options?.selected||null,options?.locks||null);
+ // Use the nearest quarter-turn for face visibility, then rotate around the board center.
+ const n=heights.length,quarter=Math.round(turn);
+ const angle=(turn-quarter)*Math.PI/2,c=Math.cos(angle),s=Math.sin(angle);
+ turn=(quarter%4+4)%4;
+ function project([x,y,z]){
+  const across=x-y,depth=x+y-n;
+  return [180+30*(across*c-depth*s),200+16*(n+depth*c+across*s)-28*z];
+ }
+ const {floors,faces}=geometry(heights,turn,options?.selected,options?.locks,project);
  art.replaceChildren();
  // Only builders pass options. Crop from the top so the floor and cube scale stay fixed.
  const [x,y,width,height]=n===2?[40,90,280,200]:n===3?[0,72,360,248]:[0,56,360,296];
@@ -54,17 +61,29 @@ function draw(art,heights,turn,options=null){
   const width=floor.selected?2.2:1;
   shape(art,'polygon',{points:points(floor.points),fill,stroke,'stroke-width':width,'stroke-linejoin':'round'});
  }
+ // The same face changes sides at the midpoint. Blend its shading across that boundary.
+ const blend=Math.abs(s)*Math.SQRT1_2*100;
  for(const face of faces){
   const palette=face.selected?selectedColors:face.locked?lockedColors:colors;
   const stroke=face.selected?'#7c4a00':face.locked?'#35505c':'#162650';
-  shape(art,'polygon',{points:points(face.points),fill:palette[face.side],stroke,'stroke-width':1.6,'stroke-linejoin':'round'});
+  let fill=palette[face.side];
+  if((s>0&&face.side==='right')||(s<0&&face.side==='left')){
+   const other=s>0?palette.left:palette.right;
+   fill='color-mix(in srgb, '+fill+', '+other+' '+blend+'%)';
+  }
+  shape(art,'polygon',{points:points(face.points),fill,stroke,'stroke-width':1.6,'stroke-linejoin':'round'});
  }
  // The original Front and Right edges move (or disappear) exactly as in the adventure renderer.
  const sides=[['Front','Right'],['Right',null],[null,null],[null,'Front']][turn];
  sides.forEach((name,i)=>{
   if(!name)return;
-  const x=180+(i?1:-1)*(15*n+3),y=200+24*n+16,angle=i?-28:28;
-  shape(art,'text',{x,y,transform:'rotate('+angle+' '+x+' '+y+')','text-anchor':'middle','font-size':18,'font-weight':700,fill:'#162650'},name);
+  const side=i?1:-1;
+  const [midX,midY]=project(i?[n,n/2,0]:[n/2,n,0]);
+  const x=midX+side*3,y=midY+16;
+  const facing=c+side*s;
+  const angle=-side*Math.atan2(16*(c-side*s),30*facing)*180/Math.PI;
+  const opacity=Math.min(1,facing*3);
+  shape(art,'text',{x,y,opacity,transform:'rotate('+angle+' '+x+' '+y+')','text-anchor':'middle','font-size':18,'font-weight':700,fill:'#162650'},name);
  });
 }
 root.BlockRenderer={draw};

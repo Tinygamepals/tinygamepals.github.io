@@ -36,10 +36,10 @@ nav,
   gap: 6px;
 }
 header {
-  padding: 10px 3vw;
+  padding: calc(26px + env(safe-area-inset-top, 0px)) 3vw 10px;
   font: 900 15px Arial;
   letter-spacing: 0.5px;
-  height: 66px;
+  min-height: calc(82px + env(safe-area-inset-top, 0px));
 }
 small {
   background: #ffe35a;
@@ -68,7 +68,7 @@ header button {
 main {
   width: min(94%, 960px);
   margin: auto;
-  min-height: calc(100svh - 80px);
+  min-height: calc(100svh - 96px - env(safe-area-inset-top, 0px));
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -219,7 +219,7 @@ dialog::backdrop {
 }
 .field {
   margin: 12px auto;
-  height: clamp(130px, calc(100dvh - 445px), 380px);
+  height: clamp(130px, calc(100dvh - 461px - env(safe-area-inset-top, 0px)), 380px);
   display: grid;
   place-items: center;
   font-size: 30px;

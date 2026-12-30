@@ -28,14 +28,14 @@ body:has(#ourStoryDialog[open]) {
 .our-story-page {
   max-width: 680px;
   margin: auto;
-  padding: var(--space-5) var(--space-5) var(--space-6);
+  padding: 0 var(--space-5) var(--space-6);
 }
 .our-story-navigation {
   position: sticky;
   top: 0;
   z-index: 1;
   background: var(--paper);
-  padding: var(--space-2) 0;
+  padding: calc(26px + env(safe-area-inset-top, 0px)) 0 var(--space-2);
 }
 .our-story-header {
   margin: var(--space-5) 0;
@@ -97,6 +97,6 @@ body:has(#ourStoryDialog[open]) {
 }
 @media(max-width:650px) {
   .our-story-page {
-    padding: var(--space-4) var(--space-4) var(--space-5);
+    padding: 0 var(--space-4) var(--space-5);
   }
 }

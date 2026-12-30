@@ -12,3 +12,6 @@
 .volume-control select{width:62px;min-height:36px;padding:6px 9px;font-size:12px}
 
 .mode-choice{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--text);margin-top:18px}.mode-choice input{width:18px;height:18px;accent-color:var(--gold);flex:none}
+
+/* Keep controls below the app blur even in compact layouts. */
+.topbar { padding-top: calc(26px + env(safe-area-inset-top, 0px)); }

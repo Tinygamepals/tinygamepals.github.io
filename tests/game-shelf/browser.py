@@ -16,10 +16,11 @@ try:
             page.set_viewport_size({"width": width, "height": 844})
             page.goto(f"http://127.0.0.1:{server.server_port}/")
             expect(page.locator(".game-card")).to_have_count(7)
-            # Dot Battle is now a second beta and appears in both Solo and Social.
-            expect(page.locator(".beta-badge:visible")).to_have_count(2)
-            expect(page.locator('[data-game="dot-battle"] .beta-badge')).to_be_visible()
-            expect(page.locator('[data-game="doodle-chicken"] .beta-badge')).to_be_visible()
+            # Verify the badge on each beta game as the shelf changes.
+            beta_games = ("block-detectives", "dot-battle", "doodle-chicken")
+            expect(page.locator(".beta-badge:visible")).to_have_count(len(beta_games))
+            for slug in beta_games:
+                expect(page.locator(f'[data-game="{slug}"] .beta-badge')).to_be_visible()
             page.wait_for_function("Array.from(document.querySelectorAll('.card-art img')).every(i=>i.complete && i.naturalWidth>0)")
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
             assert page.locator(".game-grid").evaluate("e=>getComputedStyle(e).gridTemplateColumns.split(' ').length") == (2 if width < 700 else 3)

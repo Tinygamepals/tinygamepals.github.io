@@ -266,6 +266,8 @@ input:focus-visible + span,button:focus-visible,a:focus-visible,summary:focus-vi
 @media(max-width:759px) {
  .playing {max-width:480px}
  .support-model {max-height:24svh}
+ /* Match the builder viewport crop when height limits the cube scale. */
+ .play-refs:not([hidden]) + .play-stage .support-model {max-height:21.6svh}
  .views {grid-template-columns:repeat(3,1fr)}
 }
 @media(max-width:620px) {

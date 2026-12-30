@@ -355,3 +355,43 @@ button:disabled {
     gap: 12px;
   }
 }
+#answer:enabled {
+  background: linear-gradient(#ff535e, #cf102e);
+  color: white;
+  border-radius: 40px;
+  box-shadow:
+    inset 0 3px #ff9398,
+    0 5px #860d31;
+  text-shadow: 0 2px #951023;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+#answer:enabled::before {
+  content: "";
+  display: inline-block;
+  width: 28px;
+  height: 16px;
+  margin-right: 12px;
+  border-radius: 18px 18px 6px 6px;
+  background:
+    radial-gradient(ellipse at 32% 25%, white 8%, transparent 18%), #ff3348;
+  border: 2px solid #55102c;
+  box-shadow:
+    0 3px white,
+    0 6px #391536;
+}
+#answer:enabled:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px #860d31;
+}
+#answer:disabled {
+  background: transparent;
+  color: white;
+  opacity: 1;
+  box-shadow: none;
+  font-size: 17px;
+}
+#answer {
+  height: 52px;
+  padding: 6px;
+}

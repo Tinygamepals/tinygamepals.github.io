@@ -44,7 +44,7 @@ function menu() {
       return `<${tag} ${i === 2 ? 'href="group.html"' : ""} style="--light:${["#fff188", "#96fff1", "#ffcfdd"][i]};--base:${["#ffbf38", "#39dfc9", "#ff87ab"][i]}">
  <svg viewBox="0 0 200 160" aria-hidden="true" stroke="#25164f" stroke-width="6" stroke-linecap="round">
  ${art[i]}<path fill="white" stroke-width="3" d="M28 15q2 15 14 16-12 2-14 16-2-14-14-16 12-1 14-16M168 7q1 10 10 11-9 1-10 11-1-10-10-11 9-1 10-11"/></svg>
- <b>${name}</b><span>${["30-second sprint", "3 lives · 5s per puzzle", "2–4 players"][i]}${i === 2 ? "" : `<small></small>`}</span><em>Play ›</em></${tag}>`;
+ <b>${name}</b><span>${["30s to count", "3 lives · Buzz for up to 5×", "2–4 players"][i]}${i === 2 ? "" : `<small></small>`}</span><em>Play ›</em></${tag}>`;
     })
     .join("")}</nav>`;
   const ranges = screenNode.querySelectorAll(".range button");
@@ -90,13 +90,19 @@ function start() {
   window.scrollTo(0, 0);
   screenNode.innerHTML = `<div class="stats"><span>${modes[mode]}</span><span id="score"></span><span id="clock"></span></div>
  <div class="field" id="field" aria-live="polite"></div>
- <button class="primary" id="answer">Answer</button>
+ <button class="primary" id="answer">Buzz!</button>
  <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, "⌫", 0, "Submit"].map((k) => `<button ${k === "Submit" ? 'id="submit"' : k === "⌫" ? 'aria-label="Backspace"' : ""}>${k}</button>`).join("")}</div>`;
-  run = { score: 0, lives: 3, right: 0, wrong: 0, timeouts: 0 };
+  run = {
+    score: 0,
+    lives: 3,
+    right: 0,
+    wrong: 0,
+    multiplier: 1,
+    remaining: 30000,
+  };
   $("answer").onclick = () => {
-    if (!advance() || run.phase !== "count") return;
-    run.phase = "input";
-    controls();
+    const now = performance.now();
+    if (advance(now) && run.phase === "count") promptAnswer(now, true);
   };
   document
     .querySelectorAll(".pad button")
@@ -121,11 +127,37 @@ function puzzle() {
     ["#7849d5", "#ff595d", "#1685db", "#05ac87", "#ee911e"],
   );
   controls();
-  if (mode || !r.end) r.end = performance.now() + (mode ? 5000 : 30000);
+  if (mode) r.remaining = 5000;
+  r.end = performance.now() + r.remaining;
+  showClock(r.remaining);
+}
+function showClock(ms) {
+  const text = (Math.ceil(ms / 100) / 10).toFixed(1) + "s";
+  if ($("clock").textContent !== text) $("clock").textContent = text;
+}
+function promptAnswer(now, buzzed) {
+  // Only observation uses the clock. Input and feedback consume no time.
+  run.remaining = Math.max(0, run.end - now);
+  run.phase = "input";
+  run.buzzed = buzzed;
+  if (!buzzed) run.multiplier = 1;
+  if (mode)
+    $("clock").textContent = buzzed
+      ? Math.min(5, run.multiplier + 1) + "×"
+      : "1×";
+  else showClock(run.remaining);
+  controls();
 }
 function controls() {
   const entering = run.phase === "input";
   $("answer").disabled = run.phase !== "count";
+  $("answer").textContent = entering
+    ? "Take your time"
+    : run.phase === "feedback"
+      ? "Next up…"
+      : mode
+        ? "Buzz!  " + Math.min(5, run.multiplier + 1) + "×"
+        : "Buzz!";
   $("score").textContent =
     "Score " + run.score + (mode ? "  " + "♥".repeat(run.lives) : "");
   document
@@ -137,7 +169,7 @@ function controls() {
 function input(k) {
   if (!advance() || run.phase !== "input") return;
   if (k === "Submit") {
-    if (run.value) resolve(false);
+    if (run.value) resolve();
     return;
   }
   if (k === "⌫") run.value = run.value.slice(0, -1);
@@ -145,45 +177,49 @@ function input(k) {
     run.value += k;
   controls();
 }
-function resolve(timeout) {
+const streakNames = [
+  "",
+  "Correct!",
+  "Double Kill!",
+  "Triple Kill!",
+  "Quadruple Kill!",
+  "Quintuple Kill!",
+];
+function resolve() {
   const r = run;
   r.phase = "feedback";
-  const correct = !timeout && Number(r.value) === r.n;
+  const correct = Number(r.value) === r.n;
+  r.multiplier =
+    mode && correct && r.buzzed ? Math.min(5, r.multiplier + 1) : 1;
   if (correct) {
     r.right++;
-    r.score++;
+    r.score += r.multiplier;
   } else {
-    if (timeout) r.timeouts++;
-    else r.wrong++;
+    r.wrong++;
     if (mode) r.lives--;
     else r.score = Math.max(0, r.score - 1);
   }
   if (!r.lives) return finish();
   $("field").textContent = correct
-    ? "Correct! +1"
-    : (timeout ? "Time’s up! " : "") + "It was " + r.n;
-  r.next = performance.now() + (correct ? 380 : 750);
+    ? streakNames[r.multiplier] + " +" + r.multiplier
+    : "It was " + r.n;
+  r.next = performance.now() + (r.multiplier > 1 ? 900 : correct ? 380 : 750);
   controls();
 }
-// Check the deadline on input as well as frames, even after a slow render.
-function advance() {
+// Check deadlines on clicks too, so a late buzz cannot earn a bonus between frames.
+function advance(now = performance.now()) {
   if (!run || run.paused != null) return false;
-  const now = performance.now();
-  if (!mode && now >= run.end) {
-    finish();
-    return false;
-  }
   if (run.phase === "feedback") {
     if (now >= run.next) puzzle();
-  } else if (mode && now >= run.end) {
-    resolve(true);
-    return false;
+  } else if (run.phase === "count") {
+    if (now >= run.end) {
+      if (!mode) {
+        finish();
+        return false;
+      }
+      promptAnswer(now, false);
+    } else showClock(run.end - now);
   }
-  const clockText =
-    mode && run.phase === "feedback"
-      ? "—"
-      : (Math.ceil((run.end - performance.now()) / 100) / 10).toFixed(1) + "s";
-  if ($("clock").textContent !== clockText) $("clock").textContent = clockText;
   return true;
 }
 function finish() {
@@ -197,7 +233,7 @@ function finish() {
   } catch {}
   screenNode.innerHTML = `<article>${modes[mode]} · Up to ${max}<h2>${r.score > old ? "★ New best!" : mode ? "Out of lives" : "Time’s up!"}</h2>
  <b>Score ${r.score}</b><p>Personal best · ${best()}</p>
- <p>${r.right} correct · ${r.wrong} wrong${mode ? " · " + r.timeouts + " timed out" : ""}</p>
+ <p>${r.right} correct · ${r.wrong} wrong</p>
  ${mode ? "Last count · " + r.n + "<br>" : ""}
  <button id="again" class="primary">Play Again</button><button id="back">Main Menu</button></article>`;
   $("again").onclick = start;
@@ -212,8 +248,8 @@ $("pause").onclick = pause;
 modal.oncancel = (e) => e.preventDefault();
 $("resume").onclick = () => {
   const delta = performance.now() - run.paused;
-  run.end += delta;
-  if (run.next) run.next += delta;
+  if (run.phase === "count") run.end += delta;
+  if (run.phase === "feedback") run.next += delta;
   run.paused = null;
   modal.close();
 };

@@ -220,7 +220,7 @@ const adventure={
       "after": "The snowball becomes a snowman, who points to four mysterious cloaks.",
       "puzzle": {
         "type": "sequence",
-        "prompt": "Turn the snowball into a snowman using exactly four transformations.",
+        "prompt": "Turn the snowball into a snowman ⛄ using exactly four transformations.",
         "options": [
           "blue",
           "purple"

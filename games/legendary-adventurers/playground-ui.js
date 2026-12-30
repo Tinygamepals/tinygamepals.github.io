@@ -90,8 +90,16 @@ function snowMerge(p,box,api){
 function gloveIcon(color){const s=svg('0 0 50 50','snow-glove-icon',color+' glove');svgEl('path',{d:'M15 43 L10 27 Q8 19 13 19 Q17 19 20 27 L20 8 Q20 4 24 4 Q28 4 28 9 L28 17 L31 12 Q35 10 37 14 L40 24 Q45 36 35 43 Z',fill:color==='blue'?'#63a8df':'#9b6acb',stroke:color==='blue'?'#3778ab':'#70469c','stroke-width':2},s);svgEl('rect',{x:15,y:40,width:21,height:7,rx:2,fill:'#e5f2fb',stroke:'#7795b4'},s);return s;}
 function gloveTransforms(p,box,api){
  const spec=p.gloveTransforms,tokens=api.solved?[...p.answer]:[...(api.local().gloveTokens||[])],table=node('table',undefined,'reasoning-table snow-glove-table'),head=node('thead'),hr=node('tr');['Before','Blue glove','Purple glove'].forEach((title,i)=>{const th=node('th');if(i)th.append(gloveIcon(i===1?'blue':'purple'));th.append(node('span',title));hr.append(th);});head.append(hr);table.append(head);const body=node('tbody');for(const row of spec.rows){const tr=node('tr');row.forEach(v=>tr.append(node('td',v)));body.append(tr);}table.append(body);box.append(table);question(box,p.prompt);
- const path=node('div',undefined,'snow-glove-path'),creature=node('span',api.solved?spec.end:spec.start,'snow-transform-creature');path.append(creature);for(let i=0;i<spec.steps;i++){const slot=node('span',undefined,'snow-glove-slot');slot.append(tokens[i]?gloveIcon(tokens[i]):node('span','·'));slot.setAttribute('aria-label','Transformation '+(i+1)+': '+(tokens[i]||'empty'));path.append(slot);}path.append(node('span',spec.end,'snow-transform-goal'));box.append(path);
- const choose=C.choices(p.options,{label:c=>c==='blue'?'Blue Glove':'Purple Glove',selected:()=>false,disabled:()=>api.solved||tokens.length===spec.steps,select:c=>{api.setLocal('gloveTokens',[...tokens,c]);api.render();},decorate:(b,c)=>b.prepend(gloveIcon(c))}),undo=C.button('Undo',()=>{api.setLocal('gloveTokens',tokens.slice(0,-1));api.render();}),reset=C.button('Reset puzzle',()=>{api.setLocal('gloveTokens',[]);api.render();}),check=C.button('Check answer',()=>api.check(tokens.join(' ')),'primary');choose.classList.add('snow-glove-choices');undo.disabled=reset.disabled=api.solved||!tokens.length;check.disabled=api.solved||tokens.length!==spec.steps;box.append(choose,undo,reset,check);
+ const path=node('div',undefined,'snow-glove-path'),trace=R.gloveTrace(spec,tokens),label=c=>c==='blue'?'Blue':'Purple';
+ for(let i=0;i<=spec.steps;i++){
+  if(i)path.append(node('span','→','snow-glove-arrow'));
+  const choice=tokens[i-1],caption=i?(choice?label(choice):'Step '+i):'Start',step=node('div',undefined,'snow-glove-step'),slot=node('span',trace[i]||'','snow-glove-slot');
+  slot.setAttribute('aria-label',caption+': '+(trace[i]||'empty'));step.append(slot,node('span',caption,'snow-glove-caption'+(choice?' is-'+choice:'')));path.append(step);
+ }
+ box.append(path);
+ // Show every transformation immediately, but submit only at the exact move limit, even if the goal appears earlier.
+ const choose=C.choices(p.options,{label,textual:false,selected:()=>false,disabled:()=>api.solved||tokens.length>=spec.steps,select:c=>{const next=[...tokens,c];api.setLocal('gloveTokens',next);api.render();if(next.length===spec.steps)api.check(next.join(' '));},decorate:(b,c)=>{b.replaceChildren(gloveIcon(c),node('span',label(c)));}}),undo=C.button('Undo',()=>{api.setLocal('gloveTokens',tokens.slice(0,-1));api.render();}),reset=C.button('Reset puzzle',()=>{api.setLocal('gloveTokens',[]);api.render();});
+ choose.classList.add('snow-glove-choices');undo.disabled=reset.disabled=api.solved||!tokens.length;box.append(choose,undo,reset);
 }
 function cloakMystery(p,box,api){
  const grid=node('div',undefined,'snow-cloak-grid'),spec=p.cloakMystery;

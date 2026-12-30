@@ -2117,10 +2117,16 @@
 .snow-glove-table{width:100%;text-align:center}
 .snow-glove-table th span{display:block}
 .snow-glove-table td{font-size:1.45rem}
-.snow-glove-path{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:center;gap:4px;max-width:350px;width:100%;margin:auto}
-.snow-glove-slot{aspect-ratio:1;display:grid;place-items:center;border:1px dashed var(--line);border-radius:8px}
-.snow-transform-creature,.snow-transform-goal{text-align:center;font-size:1.7rem}
+.snow-glove-path{display:grid;grid-template-columns:repeat(4,minmax(0,1fr) auto) minmax(0,1fr);align-items:start;gap:3px;max-width:350px;width:100%;margin:auto}
+.snow-glove-step{display:grid;gap:4px;min-width:0;text-align:center}
+.snow-glove-slot{aspect-ratio:1;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;font-size:1.4rem}
+.snow-glove-caption{font-size:.65rem;white-space:nowrap}
+.snow-glove-caption.is-blue{color:#3778ab}
+.snow-glove-caption.is-purple{color:#70469c}
+.snow-glove-arrow{align-self:stretch;display:grid;place-items:center;padding-bottom:calc(.65rem * 1.4 + 4px);line-height:1;color:var(--muted);font-size:.8rem}
 .snow-glove-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.snow-glove-choices .choice{display:grid;justify-items:center;gap:4px}
+.snow-glove-choices .snow-glove-icon{width:48px;height:48px}
 .snow-cloak-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .snow-cloak-card{border:1px solid var(--line);border-radius:10px;text-align:center;padding:8px;display:grid;gap:2px}
 .snow-cloak-art{width:100%;max-width:112px;margin:auto}

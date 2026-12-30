@@ -18,6 +18,7 @@ function cubeOrientations(initial){const out=[[...initial]],seen=new Set([initia
 // A merge conserves the number of original snowflakes; freed slots do not restore the allowance.
 const snowMergeCanAdd=(slots,limit=slots.length)=>slots.includes(null)&&slots.reduce((sum,stage)=>sum+(stage===null?0:2**stage),0)<limit;
 function snowMergeAct(slots,action,limit=slots.length){const next=[...slots];if(action.kind==='add'){if(snowMergeCanAdd(next,limit))next[next.indexOf(null)]=0;}else if(action.kind==='drop'){const {from,to}=action;if(!Number.isInteger(from)||!Number.isInteger(to)||from<0||to<0||from>=next.length||to>=next.length||from===to||next[from]===null)return next;if(next[to]===null){next[to]=next[from];next[from]=null;}else if(next[to]===next[from]&&next[to]<4){next[to]++;next[from]=null;}}return next;}
+// Glove choices reveal the actual intermediate creatures immediately; the unique completed path must reach the goal after exactly four transformations.
 function gloveTrace(spec,tokens){const out=[spec.start];for(const t of tokens){const row=spec.rows.find(r=>r[0]===out.at(-1));if(!row||!['blue','purple'].includes(t))return [];out.push(row[t==='blue'?1:2]);}return out;}
 // Word-bank ciphers expose unlabeled symbol rows. Check every possible word order, not just the authored pairing.
 function cipherSolutions(spec){

@@ -59,7 +59,7 @@ test('The Snow Queen preserves seven approved puzzles and exact player attributi
  assert.equal(a.rating,'Legendary 🔥🔥');assert.equal(a.scenes.length,7);assert.equal(a.submissionRef,'idea-13f64d191feeb98bcdc058e0');assert.equal(a.ownerUid,'gh7vSQjO5VbbchUmReZiN1A0kO42');assert.equal(a.attribution,'Inspired by an original adventure idea by Shirley 🦒🦒🦒🦒🦒🦒🦒🦒.');
  for(const mode of ['explorer','challenge']){
   const p=a.scenes.map(s=>G.puzzle(s,{seed:'snow-queen',sceneId:s.id,mode,adventure:a}));assert(E.validate(p[0],'gate'));assert(E.validate(p[1],['potato','banana','carrot','cucumber']));assert(E.validate(p[3],'16'));assert(!E.validate(p[3],'16,15'));assert(!E.validate(p[3],'8'));assert.equal(p[3].snowMerge.questions.length,1);assert(E.validate(p[5],'blue purple blue purple'));assert(E.validate(p[6],'C'));assert(!E.validate(p[6],'B'));
-  for(const q of [p[0],p[3],p[5],p[6]])assert(R.definition(q));assert.deepEqual(R.gloveTrace(p[5].gloveTransforms,p[5].answer),['⚪','🐉','🐧','🐇','⛄']);
+  for(const q of [p[0],p[3],p[5],p[6]])assert(R.definition(q));assert.deepEqual(R.gloveTrace(p[5].gloveTransforms,p[5].answer),['⚪','🐉','🐧','🐇','⛄']);assert.deepEqual(R.gloveTrace(p[5].gloveTransforms,['purple','blue','purple']),['⚪','🐧','🐇','⛄']);assert(!E.validate(p[5],'purple blue purple'));assert(!E.validate(p[5],'blue blue blue blue'));
   const domino=C.rooms.find(r=>r.id==='snow-queen-crystals');assert.deepEqual(domino.data.stones,[[2,4],[1,5],[1,3],[5,6],[2,1],[3,4],[6,1],[1,4]]);assert.equal(B.solve(domino).optimum,7);assert.equal(B.solve(domino).examples.length,6);for(const solution of B.solve(domino).examples)assert(B.validate(domino,solution));assert(!B.validate(domino,{chain:[7,1]}));assert(!B.validate(domino,{chain:[0,4,1]}));
  }
 });

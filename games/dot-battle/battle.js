@@ -194,10 +194,10 @@ function input(k) {
 const streakNames = [
   "",
   "Correct!",
-  "Double Kill!",
-  "Triple Kill!",
-  "Quadruple Kill!",
-  "Quintuple Kill!",
+  "Nice!",
+  "Awesome!",
+  "Amazing!",
+  "Legendary!",
 ];
 function resolve() {
   const r = run;

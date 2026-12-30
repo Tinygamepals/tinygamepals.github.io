@@ -16,14 +16,15 @@ header a {padding:12px 0}
 h1,h2,p {margin:0}
 h1 {font-size:1.3rem;line-height:1.35}
 h2 {font-size:1rem;line-height:1.4}
-#setup h1,#setup h2 {text-align:center}
-#setup h1 {font-size:1.65rem}
+#setup h1 {text-align:center;font-size:1.65rem}
 .cover {width:136px;aspect-ratio:1;object-fit:contain;border-radius:14px;margin:auto}
 form {display:grid;gap:16px}
 fieldset {min-width:0;border:0;margin:0;padding:0}
 legend {font-weight:750;margin-bottom:8px}
 .options {display:grid;gap:8px}
+.modes {grid-template-columns:1fr}
 .sizes,.views {grid-template-columns:repeat(3,minmax(0,1fr))}
+.pairs {grid-template-columns:repeat(2,minmax(0,1fr))}
 .options label {position:relative;cursor:pointer}
 .options input {position:absolute;opacity:0;width:1px;height:1px}
 .options span {display:grid;place-items:center;text-align:center;min-height:48px;border:1px solid var(--line);border-radius:12px;font-weight:750;background:white;padding:8px}
@@ -35,16 +36,35 @@ button:disabled {opacity:.55;cursor:default}
 .secondary {background:white;border-color:var(--line)}
 .support-model {display:block;width:100%;height:auto;margin:0 auto;max-width:360px}
 .actions {display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-.turns button {flex:1;min-width:0}
+.turns button,.build-actions button {flex:1;min-width:0}
+.references {display:grid;grid-template-columns:repeat(var(--ref-cols,2),minmax(0,1fr));gap:8px;align-items:start}
+.ref-card {display:grid;gap:6px;justify-items:center;text-align:center;padding:8px 6px;border:1px solid var(--line);border-radius:12px;background:#f8fcfa;min-width:0}
+.ref-title {font-size:.82rem;font-weight:750;line-height:1.2}
+.ref-grid {display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:2px;width:100%;max-width:88px}
+.ref-cell {aspect-ratio:1;border-radius:3px;background:#e9f1ed;border:1px solid #cbded4}
+.ref-cell.on {background:#438363;border-color:#2d5960}
 .answer {border-top:1px solid var(--line);padding-top:16px;text-align:center;display:grid;gap:8px}
+.builder .build-actions {margin-top:4px}
 .view-label {font-weight:700}
 .bonus-board {display:grid;grid-template-columns:repeat(var(--cols),44px);gap:4px;margin:0 auto}
 .bonus-cell {display:flex;align-items:center;justify-content:center;aspect-ratio:1;width:44px;min-width:44px;min-height:44px;padding:2px;font-size:.88rem;font-weight:750;line-height:1.4;background:#eff6f2;border:2px solid #cbded4;border-radius:7px}
 .bonus-cell[aria-pressed=true] {background:#cde8dc;border-color:#307d67}
 .bonus-cell:disabled {opacity:1}
+.selector-cell {background:#eff6f2;border:2px solid #cbded4;color:var(--ink)}
+.selector-cell.occupied {background:#cde8dc;border-color:#307d67}
+.selector-cell.locked {border-style:dashed;border-color:#6b848b;background:#e6eeeb;color:#395860}
+.selector-cell.locked.occupied {background:#b9d4c9;border-color:#4b6e62}
+.selector-cell.selected {border-color:#c77700;box-shadow:0 0 0 2px #fde28a inset,0 0 0 2px #c77700}
+.selector-cell:disabled {opacity:.9}
 .map-note {color:var(--muted);font-size:.75rem;line-height:1.4}
 .feedback {font-size:1rem;font-weight:750;text-align:center;color:#9a302c}
 .feedback:empty {display:none}
 .feedback.success {color:var(--green)}
 #question:focus {outline:none}
 @media(hover:hover) and (pointer:fine) {.secondary:not(:disabled):hover {border-color:var(--green);background:#eaf4ef}}
+@media(max-width:360px) {
+ main {padding:12px}
+ .panel {padding:12px;gap:12px}
+ .references {gap:6px}
+ .ref-card {padding:6px 4px}
+}

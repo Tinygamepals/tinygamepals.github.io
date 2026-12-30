@@ -4,7 +4,7 @@
  <meta charset="utf-8">
  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
  <meta name="theme-color" content="#f5faf8">
- <meta name="description" content="Explore 3D cube buildings and draw their mystery views.">
+ <meta name="description" content="Turn 3D cube buildings to draw their views, or build them from view clues.">
  <title>Block Detectives</title>
  <link rel="stylesheet" href="styles.css">
  <script defer src="block-engine.js"></script>
@@ -21,8 +21,15 @@
   <section id="setup" class="panel">
    <img class="cover" src="cover.webp" alt="">
    <h1>Block Detectives</h1>
-   <h2>Find the View</h2>
    <form id="settings">
+    <fieldset>
+     <legend>Mode</legend>
+     <div class="options modes">
+      <label><input type="radio" name="mode" value="m1" checked><span>Find the View</span></label>
+      <label><input type="radio" name="mode" value="m2"><span>Build from Two Views</span></label>
+      <label><input type="radio" name="mode" value="m3"><span>Build from Three Views</span></label>
+     </div>
+    </fieldset>
     <fieldset>
      <legend>Building size</legend>
      <div class="options sizes">
@@ -31,7 +38,7 @@
       <label><input type="radio" name="size" value="4"><span>4×4</span></label>
      </div>
     </fieldset>
-    <fieldset>
+    <fieldset id="m1Views">
      <legend>View</legend>
      <div class="options views">
       <label><input type="radio" name="view" value="random" checked><span>Random</span></label>
@@ -41,21 +48,40 @@
       <label><input type="radio" name="view" value="right"><span>Right</span></label>
      </div>
     </fieldset>
+    <fieldset id="m2Views" hidden>
+     <legend>Views</legend>
+     <div class="options pairs">
+      <label><input type="radio" name="pair" value="random" checked><span>Random</span></label>
+      <label><input type="radio" name="pair" value="front+top"><span>Front + Top</span></label>
+      <label><input type="radio" name="pair" value="front+right"><span>Front + Right</span></label>
+      <label><input type="radio" name="pair" value="top+right"><span>Top + Right</span></label>
+     </div>
+    </fieldset>
     <button class="primary" type="submit">Start game</button>
    </form>
   </section>
   <section id="play" class="panel" hidden>
    <h1 id="question" tabindex="-1"></h1>
+   <div id="references" class="references" hidden aria-label="Target views"></div>
    <svg id="model" class="support-model" role="img" aria-label="3D block building. Turn left or right to inspect it."></svg>
    <div class="actions turns">
     <button id="left" class="secondary" type="button">Turn left</button>
     <button id="right" class="secondary" type="button">Turn right</button>
    </div>
-   <div class="answer">
+   <div id="m1Answer" class="answer">
     <h2>Tap the squares that show blocks.</h2>
     <p id="direction" class="view-label"></p>
     <div id="grid" class="bonus-board" role="group" aria-label="Draw the view"></div>
     <p id="orientation" class="map-note"></p>
+   </div>
+   <div id="builder" class="answer builder" hidden>
+    <h2>Select a spot to build.</h2>
+    <div id="selector" class="bonus-board" role="group" aria-label="Select a building spot"></div>
+    <p class="map-note">Front</p>
+    <div class="actions build-actions">
+     <button id="removeBlock" class="secondary" type="button">Remove block</button>
+     <button id="addBlock" class="secondary" type="button">Add block</button>
+    </div>
    </div>
    <div class="actions history">
     <button id="reset" class="secondary" type="button">Reset puzzle</button>

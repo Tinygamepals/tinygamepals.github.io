@@ -12,7 +12,7 @@ Random stacks may be empty or disconnected. Cube totals are generation constrain
 
 ## Modes
 
-- **M1 — Find the View:** Choose Random (default), Top, Front, Left or Right. Turn the 3D building left/right 90° and tap squares to draw the requested view.
+- **M1 — Find the View:** Choose Random (default), Top, Front, Left or Right. Random picks a new target for each question, excluding the previous view. Turn the 3D building left/right 90° and tap squares to draw the requested view.
 - **M2 — Finish the Tower:** Choose Random (default), Front + Top, Front + Right or Top + Right. Complete a partially built model; locked positions (including locked empty cells) cannot be edited. Generation unlocks an inclusion-maximal set of positions while preserving uniqueness.
 - **M3 — Build a Tower:** Build from an empty board to match Front, Top and Right views with all positions editable.
 

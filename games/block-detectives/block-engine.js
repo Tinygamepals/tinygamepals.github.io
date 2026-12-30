@@ -262,16 +262,18 @@ function generateM3(size,previous,random){
  throw Error('Failed to generate unique M3 puzzle');
 }
 function nextPuzzle(size,preference,score=0,previous=null,random=Math.random){
- let building,targetView;
+ // Choose once per question so building retries cannot bias the requested view.
+ const targetView=preference==='random'
+  ?pick(views.filter(view=>view!==previous?.targetView),random)
+  :preference;
+ let building;
  for(let attempt=0;attempt<64;attempt++){
   const candidate=generate(size,random);
-  const view=preference==='random'?pick(views,random):preference;
-  if(countFilled(projection(candidate,view))>maxFilled[size])continue;
-  if(previous&&view===previous.targetView&&JSON.stringify(candidate)===JSON.stringify(previous.building))continue;
-  building=candidate;targetView=view;break;
+  if(countFilled(projection(candidate,targetView))>maxFilled[size])continue;
+  if(previous&&targetView===previous.targetView&&JSON.stringify(candidate)===JSON.stringify(previous.building))continue;
+  building=candidate;break;
  }
  if(!building){
-  targetView=preference==='random'?pick(views,random):preference;
   building=m2FallbackBuilding(size,random);
  }
  return {size,preference,building,targetView,answer:Array(size*size).fill(false),turn:0,score,status:'playing'};

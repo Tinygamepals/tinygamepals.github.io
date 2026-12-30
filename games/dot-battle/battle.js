@@ -286,7 +286,7 @@ const streakNames = [
   "Legendary!",
 ];
 function missFeedback(count) {
-  return `<div class="miss"><span aria-hidden="true">✕</span>It was ${count}</div>`;
+  return `<div class="miss"><span aria-hidden="true">💣</span>It was ${count}</div>`;
 }
 function resolve() {
   const r = run;

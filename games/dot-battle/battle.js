@@ -315,10 +315,11 @@ function resolve() {
   r.phase = "feedback";
   const correct = Number(r.value) === r.n;
   r.multiplier = correct && r.buzzed ? nextMultiplier() : 1;
+  const lucky = !mode && correct && pick(100) < 5;
   const points = r.multiplier * (r.double ? 2 : 1);
   if (correct) {
     r.right++;
-    r.score += points;
+    r.score += points + (lucky ? 10 : 0);
     if (!mode) {
       r.peak = Math.max(r.peak, r.multiplier);
       if (!r.buzzed) r.slow++;
@@ -363,6 +364,10 @@ function resolve() {
   }
   if (won) {
     $("field").innerHTML = `<div class="won ${won}">${banana(won)}</div>`;
+    if (lucky) r.reward = `🍀 Lucky Buzz! +10 · +${points}`;
+  } else if (lucky) {
+    r.reward = streakNames[r.multiplier] + " +" + points;
+    $("field").innerHTML = '<div class="celebrate lucky">🍀 Lucky Buzz!<strong>+10</strong></div>';
   } else if (points > 1 && correct) {
     $("field").innerHTML =
       `<div class="celebrate">⚡ ${streakNames[r.multiplier]} <strong>+${points}</strong></div>`;
@@ -490,16 +495,16 @@ function showBonus(base, awards, done) {
   const button = $("continue");
   button.onclick = done;
   const output = screenNode.querySelector("output");
-  if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
-    output.textContent = base + total;
-    return;
-  }
-  const start = performance.now() + awards.length * 400;
+  const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const start = performance.now();
+  if (reduced) output.textContent = base + total;
   function count(now) {
     if (!button.isConnected) return;
     const elapsed = now - start;
-    output.textContent = base + Math.round(total * Math.min(1, Math.max(0, elapsed / 650)));
-    if (elapsed >= 2000) done();
+    const progress = (elapsed - awards.length * 400) / 650;
+    if (!reduced && progress >= 0 && Number(output.value) < base + total)
+      output.value = base + Math.round(total * Math.min(1, progress));
+    if (elapsed >= 10000) done();
     else requestAnimationFrame(count);
   }
   requestAnimationFrame(count);

@@ -486,6 +486,7 @@ main:has(.stats) > :not(.arena) {
   font-weight: 1000;
   font-size: clamp(20px, 6vw, 32px);
 }
+.celebrate.lucky { color: #087445; }
 .celebrate strong {
   display: block;
   color: #eb7112;

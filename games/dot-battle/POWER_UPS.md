@@ -39,6 +39,10 @@ Both correct and wrong answers count toward the next 15-question stage.
 
 The 5-second powers use puzzle viewing time. Pausing, typing an answer and watching feedback use none of it.
 
+## Lucky Buzz (Timed only)
+
+Each correct Timed answer has an independent 5% chance to earn **+10 extra points**. This includes late buzzes. The bonus stays at +10 even with a streak or Double Score. It can coincide with a banana and adds points immediately without taking a slot on the end-of-round bonus screen.
+
 ## Timed bonuses tied to powers
 
 At the end of a round, the three highest qualifying rewards across all categories count toward the score. Each row below contributes at most one candidate.

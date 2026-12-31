@@ -81,6 +81,7 @@ window.GroupBattle = (() => {
     table.classList.remove("responding");
     pad.hidden = true;
     middle.style.translate = "";
+    middle.style.height = "";
     const puzzle = field.getBoundingClientRect();
     table.classList.add("responding");
     pad.hidden = false;
@@ -88,15 +89,33 @@ window.GroupBattle = (() => {
     const angle = parseFloat(getComputedStyle(middle).getPropertyValue("--angle")) * Math.PI / 180;
     if (!Number.isFinite(angle)) return;
     const x = -Math.sin(angle), y = Math.cos(angle);
-    const answer = field.getBoundingClientRect();
-    const dx = puzzle.left + puzzle.width / 2 - answer.left - answer.width / 2;
-    const dy = puzzle.top + puzzle.height / 2 - answer.top - answer.height / 2;
     const depth = Math.abs(x) * puzzle.width + Math.abs(y) * puzzle.height;
-    const height = parseFloat(getComputedStyle(field).height) || field.offsetHeight;
-    const shift = x * dx + y * dy + (height - depth) / 2;
+    const puzzleTop = x * (puzzle.left + puzzle.width / 2) +
+      y * (puzzle.top + puzzle.height / 2) - depth / 2;
+    const requiredShift = () => {
+      const answer = field.getBoundingClientRect();
+      const height = parseFloat(getComputedStyle(field).height) || field.offsetHeight;
+      return puzzleTop - (x * (answer.left + answer.width / 2) +
+        y * (answer.top + answer.height / 2) - height / 2);
+    };
+    const bounds = table.getBoundingClientRect();
+    let panel = middle.getBoundingClientRect();
+    let shift = requiredShift();
+
+    // Shorten only the answer panel if aligning its top would clip the keypad.
+    // Keep room for four 44px key rows, the turn prompt and the answer.
+    const maxShift = x * (x >= 0 ? bounds.right - panel.right : bounds.left - panel.left) +
+      y * (y >= 0 ? bounds.bottom - panel.bottom : bounds.top - panel.top);
+    if (shift > maxShift) {
+      const preferred = parseFloat(getComputedStyle(middle).height);
+      const minimum = Math.min(preferred, 270);
+      const height = Math.max(minimum, preferred - (shift - maxShift));
+      middle.style.height = `${height}px`;
+      panel = middle.getBoundingClientRect();
+      shift = requiredShift();
+    }
 
     // A diagonal panel can reach the screen edge on a compact tablet.
-    const bounds = table.getBoundingClientRect(), panel = middle.getBoundingClientRect();
     const clampX = value => Math.max(bounds.left - panel.left, Math.min(value, bounds.right - panel.right));
     const clampY = value => Math.max(bounds.top - panel.top, Math.min(value, bounds.bottom - panel.bottom));
     // For corners, slide along the border if one axis has less room.
@@ -117,6 +136,7 @@ window.GroupBattle = (() => {
     if (!entering) {
       $("table").classList.remove("responding");
       $("middle").style.translate = "";
+      $("middle").style.height = "";
     }
     $("middle").classList.toggle("feedback", r.phase === "feedback");
     $("turn").textContent = entering ? "Your turn!" : "";

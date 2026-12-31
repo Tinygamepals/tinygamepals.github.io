@@ -1,5 +1,6 @@
-"""Check shared puzzle/feedback geometry without changing the answer layout."""
+"""Check puzzle, answer and feedback geometry in both modes."""
 from pathlib import Path
+import math
 import re
 
 from playwright.sync_api import sync_playwright
@@ -53,9 +54,27 @@ def check_round(page, expected):
     page.evaluate("() => { run.freeze = run.double = run.frenzy = 0; showPowers(); }")
     assert board_height(page) == expected
     assert page.locator("#field").bounding_box() == puzzle_box
-    page.evaluate("() => promptAnswer(true, run.players?.[0])")
-    # The answer board must use its original flexible sizing, not the counting height.
-    assert page.locator("#field").evaluate("(el) => getComputedStyle(el).flexGrow") == "1"
+    # Enter with an active power and expire it while answering.
+    page.evaluate("() => { run.double = 8000; showPowers(); promptAnswer(true, run.players?.[0]); }")
+    answer_box = page.locator("#field").bounding_box()
+    if page.locator("#table").count():
+        assert page.locator("#field").evaluate("(el) => getComputedStyle(el).flexGrow") == "1"
+        angle = page.locator("#middle").evaluate(
+            "(el) => parseFloat(getComputedStyle(el).getPropertyValue('--angle'))")
+        x, y = -math.sin(math.radians(angle)), math.cos(math.radians(angle))
+
+        def center_projection(box):
+            return x * (box["x"] + box["width"] / 2) + y * (box["y"] + box["height"] / 2)
+
+        depth = abs(x) * puzzle_box["width"] + abs(y) * puzzle_box["height"]
+        height = page.locator("#field").evaluate("(el) => parseFloat(getComputedStyle(el).height)")
+        assert abs(center_projection(puzzle_box) - depth / 2 -
+                   center_projection(answer_box) + height / 2) < 1.5
+    else:
+        assert answer_box == puzzle_box
+        assert board_height(page) == expected
+    page.evaluate("() => { run.double = 0; showPowers(); }")
+    assert page.locator("#field").bounding_box() == answer_box
     assert page.locator(".pad button").first.evaluate("(el) => el.offsetHeight") >= 44
     page.evaluate("() => { run.offer = 'double'; run.value = String(run.n); resolve(); }")
     feedback_box = page.locator("#field").bounding_box()

@@ -231,7 +231,6 @@ dialog::backdrop {
   display: flex;
   flex-direction: column;
   margin: 12px auto;
-  /* Let the answer box give up space before shrinking the keypad. */
   height: var(--field-height);
   min-height: 110px;
 }
@@ -242,25 +241,18 @@ dialog::backdrop {
   place-items: center;
   font-size: 30px;
 }
-/* Counting and feedback use the exact same fixed board and location.
-   Answer entry alone retains its flexible layout to fit the keypad. */
-main:has(> #answer:is(:enabled, [data-phase="feedback"])) > .arena,
+/* All Solo phases share a fixed board. Group answer entry remains flexible. */
+main:has(> #answer) > .arena,
 #table:not(.responding) .arena {
   position: relative;
   flex: none;
   height: var(--field-height);
 }
-main:has(> #answer:is(:enabled, [data-phase="feedback"])) .field,
+main:has(> #answer) .field,
 #table:not(.responding) .field {
   flex: none;
   width: 100%;
   height: var(--field-height);
-}
-/* Solo answer entry keeps its old active-power spacing, even with HUD badges. */
-main:has(> #answer[data-phase="input"]):has(> .track > #powers:not([hidden])) > .arena::before {
-  content: "";
-  flex: none;
-  height: calc(1.2 * clamp(12px, 3.6vw, 16px) + 14px);
 }
 .field svg {
   width: 100%;

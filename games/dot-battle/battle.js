@@ -320,7 +320,8 @@ function soloBuzzer(entering) {
   if (run.phase === "count") {
     buzzer.innerHTML = buzzLabel(run.offer);
   } else {
-    buzzer.textContent = entering ? "Take your time" : "";
+    // Keep the same transition hint for every Solo feedback result.
+    buzzer.textContent = entering ? "Take your time" : "Next up…";
   }
 }
 function updateScore() {

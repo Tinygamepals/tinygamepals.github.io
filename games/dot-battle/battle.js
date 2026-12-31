@@ -165,8 +165,8 @@ function start() {
   $("menuHeader").hidden = true;
   window.scrollTo(0, 0);
   screenNode.innerHTML = `<div class="stats">
- ${group && mode ? "<span>Battle</span>" : `<div class="points"><div><span class="coin" aria-hidden="true"></span><span id="score" aria-live="polite">0</span></div>
- <div class="record">${group ? "TEAM" : "BEST " + best()}</div></div>
+ ${group ? "" : `<div class="points"><div><span class="coin" aria-hidden="true"></span><span id="score" aria-live="polite">0</span></div>
+ <div class="record">BEST ${best()}</div></div>
  ${mode ? '<div id="lives" role="img"><span>♥</span><span>♥</span><span>♥</span></div>' : '<span id="clock" role="timer"></span>'}`}
  <button id="pause" aria-label="Pause">Ⅱ</button>
  </div>
@@ -248,9 +248,10 @@ function puzzle() {
 }
 function showClock(ms) {
   $("timeLeft").style.transform = `scaleX(${ms / run.duration})`;
-  if (mode) return;
+  if (mode && !group) return;
   const left = Math.ceil(ms / 1000);
   const text = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
+  if (group) return group.clock(mode ? left + "s" : text, ms);
   if ($("clock").textContent !== text) $("clock").textContent = text;
   $("clock").classList.toggle("urgent", ms < 5000);
 }
@@ -277,21 +278,22 @@ function controls() {
   const entering = run.phase === "input";
   if (group) group.controls(run);
   else soloBuzzer(entering);
-  if (!group || !mode) updateScore();
+  if (!group) updateScore();
   document
     .querySelectorAll(".pad button")
     .forEach((btn) => (btn.disabled = !entering));
   $("submit").disabled = !entering || !run.value;
   if (entering) $("field").textContent = run.value || "How many?";
 }
+function buzzLabel(offer) {
+  const speed = run.speedLeft ? `<span class="speed">⚡${nextMultiplier()}×</span>` : "";
+  return `Buzz! ${speed}${offer ? banana(offer) : ""}`;
+}
 function soloBuzzer(entering) {
   const buzzer = $("answer");
   buzzer.disabled = run.phase !== "count";
   if (run.phase === "count") {
-    const speed = run.speedLeft
-      ? `<span class="speed">⚡${nextMultiplier()}×</span>`
-      : "";
-    buzzer.innerHTML = `Buzz! ${speed}${run.offer ? banana(run.offer) : ""}`;
+    buzzer.innerHTML = buzzLabel(run.offer);
   } else {
     buzzer.textContent = entering
       ? "Take your time"

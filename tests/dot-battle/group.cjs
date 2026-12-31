@@ -33,6 +33,8 @@ function answer(correct = true) {
     click(".pad button:nth-child(" + (+d || 11) + ")");
   click("#submit");
   assert.equal(r.phase, "feedback");
+  assert(q("#seat" + r.active.id + ".active ~ #middle.feedback"));
+  assert(q(".pad").hidden);
   wait(1500);
 }
 function press(i) {
@@ -43,6 +45,10 @@ for (const count of [2, 3, 4, 2, 3, 4]) {
   click("nav button");
   const team = w.state();
   assert.equal(team.players.length, count);
+  for (const p of team.players) {
+    assert.equal(q("#seat" + p.id + " .timer").textContent, "1:00");
+    assert.equal(q("#p" + p.id).textContent.includes("Buzz!"), count === 2);
+  }
   for (const [n, points] of [
     [1, 5],
     [3, 5],
@@ -67,6 +73,7 @@ for (const count of [2, 3, 4, 2, 3, 4]) {
   click("#p1");
   answer();
   assert.equal(team.score, 5);
+  for (const p of team.players) assert.equal(q("#seat" + p.id + " .tally").textContent, "★ 5");
   assert.equal(team.double, 8000);
   click("#p2");
   answer(false);
@@ -87,6 +94,8 @@ for (const count of [2, 3, 4, 2, 3, 4]) {
   answer();
   assert.equal(a.score, 2);
   assert.equal(b.score, 4);
+  assert.match(q("#seat1 .tally").textContent, /★ 2/);
+  assert.match(q("#seat2 .tally").textContent, /★ 4/);
   assert.equal(battle.frenzy, 3);
   press(1);
   answer(false);

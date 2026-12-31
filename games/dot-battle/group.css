@@ -23,335 +23,169 @@
 main:has(.bonus) {
   padding-top: calc(26px + env(safe-area-inset-top, 0px));
 }
-.stats,
-.track,
-#table {
-  width: min(100%, 710px);
+/* Keep the shared puzzle upright and turn each station toward its player. */
+main:has(#table) {
+  width: 96%;
+  padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
 }
+.stats, .track, #table { width: 100%; }
+.stats { justify-content: center; }
+.track { margin: 6px 0; }
 #table {
+  container-type: size;
   display: grid;
   flex: 1;
   min-height: 0;
-  grid-template: "one two" auto "center center" minmax(0, 1fr) "three four" auto / 1fr 1fr;
-  gap: 12px;
-  margin-top: 10px;
+  grid-template: "one two" 1fr "three four" 1fr / 1fr 1fr;
+  overflow: clip;
+  --first: 90deg;
+  --second: -90deg;
+  --third: 90deg;
+  --fourth: -90deg;
 }
-#p1 {
-  grid-area: one;
-  --seat: #82ddff;
-}
-#p2 {
-  grid-area: two;
-  --seat: #ffce56;
-}
-#p3 {
-  grid-area: three;
-  --seat: #ffaed8;
-}
-#p4 {
-  grid-area: four;
-  --seat: #5bf2c9;
-}
+#table[data-count="2"] { grid-template-areas: "one two" "one two"; }
+#table[data-count="3"] { grid-template-areas: "one two" "three two"; }
+#seat1 { grid-area: one; }
+#seat2 { grid-area: two; }
+#seat3 { grid-area: three; }
+#seat4 { grid-area: four; }
+#seat1, #seat1.active ~ #middle { --angle: var(--first); --x: -1; --y: -1; }
+#seat2, #seat2.active ~ #middle { --angle: var(--second); --x: 1; --y: -1; }
+#seat3, #seat3.active ~ #middle { --angle: var(--third); --x: -1; --y: 1; }
+#seat4, #seat4.active ~ #middle { --angle: var(--fourth); --x: 1; --y: 1; }
+[data-count="2"] .seat, #table[data-count="2"].entering #middle,
+[data-count="3"] #seat2, [data-count="3"] #seat2.active ~ #middle { --y: 0; }
 .seat {
-  background: linear-gradient(#fffc, transparent 62%), var(--seat);
-  color: #211452;
-  border: 3px solid #20134e;
-  box-shadow: 0 4px #20134e;
-  padding: 5px;
-  font-size: clamp(13px, 3.6vw, 18px);
-  font-weight: 900;
-  touch-action: none;
-  user-select: none;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
 }
-.seat:disabled {
-  opacity: 0.65;
+.station {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  height: max-content;
+  width: min(46cqh, 260px);
+  transform: translateX(calc(var(--x) * 11cqw)) rotate(var(--angle));
 }
-.seat.active {
-  opacity: 1;
-  outline: 4px solid white;
-}
-.hearts {
-  display: block;
-  color: #bb1540;
-  letter-spacing: 2px;
-}
-.seat strong {
+[data-count="2"] .station { width: min(92cqh, 360px); }
+.readout {
   display: flex;
   align-items: center;
-  justify-content: center;
-  background: linear-gradient(#fb4959, #ce1239);
-  border-radius: 30px;
-  box-shadow: inset 0 -4px #96102b;
-  color: white;
-  height: clamp(36px, 6dvh, 60px);
-  margin-top: 3px;
-  font-size: clamp(16px, 4vw, 24px);
+  justify-content: space-evenly;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-bottom: 8px;
+  font-size: clamp(15px, 2.6cqmin, 25px);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px #211452;
 }
-.seat .banana {
-  width: 1.55em;
+.tally { color: #ffdf61; }
+.hearts, .timer.urgent { color: #ff98ac; }
+.timer.frozen { color: #88faff; }
+.seat .buzzer { touch-action: none; user-select: none; }
+#table:not([data-count="2"]) .buzzer {
+  width: min(94%, 116px);
+  height: clamp(54px, 10cqmin, 84px);
 }
-.seat:disabled strong {
-  background: #231354;
-  box-shadow: none;
-}
+#table:not([data-count="2"]) .buzzer::before { margin: 0 0 6px; transform: scale(1.3); }
+#table .buzzer:disabled { visibility: hidden; }
+.entering .seat.active .station { visibility: hidden; }
 #middle {
-  grid-area: center;
-  min-width: 0;
+  grid-area: 1 / 1 / -1 / -1;
+  place-self: center;
+  width: 44cqw;
+  height: min(98cqh, 530px);
   display: flex;
   flex-direction: column;
-  align-items: center;
   justify-content: center;
-  gap: 6px;
+  align-items: center;
+  gap: 5px;
+  z-index: 1;
 }
-#turn {
-  color: #fff19c;
-  font-size: clamp(14px, 3vw, 19px);
+#turn { color: #fff19c; font-size: clamp(14px, 2.5cqmin, 20px); }
+.arena { flex: 1; height: auto; min-height: 0; margin: 0 auto 8px; }
+.entering #middle {
+  width: min(94cqh, 410px);
+  height: min(65cqw, 420px);
+  transform: translate(calc(var(--x) * 15cqw), calc(var(--y) * 18cqh)) rotate(var(--angle));
 }
-.arena {
-  flex: 1;
-  height: auto;
-  min-height: 0;
-  margin: 0 auto 6px;
-  max-height: 530px;
+#middle.feedback {
+  width: min(94cqh, 410px);
+  height: min(44cqw, 250px);
+  transform: rotate(var(--angle));
 }
+.entering #middle #powers { display: none; }
 .pad {
+  flex: none;
+  height: clamp(188px, 69%, 280px);
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: 4px;
   margin: 0;
-  gap: 6px;
 }
-.pad button {
-  font-size: clamp(16px, 4vw, 22px);
-}
-@media (orientation: landscape) {
-  #table {
-    grid-template: "one center two" 1fr "three center four" 1fr / 23% minmax(0, 1fr) 23%;
-  }
-  .seat {
-    font-size: clamp(13px, 1.8vw, 18px);
-    max-height: 165px;
-  }
-  .seat strong {
-    font-size: clamp(16px, 2.4vw, 24px);
-  }
-  #p3,
-  #p4 {
-    align-self: end;
-    height: 100%;
-  }
-}
-@media (max-height: 700px) {
-  main:has(.stats) {
-    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-  }
-  .stats {
-    font-size: 26px;
-  }
-  .track {
-    margin: 4px auto;
-  }
-  #table {
-    gap: 8px;
-    margin-top: 4px;
-  }
-  .pad button {
-    height: 44px;
-    font-size: 16px;
-  }
-  .pad {
-    gap: 3px;
-  }
-  .seat {
-    padding: 2px;
-  }
-  .field {
-    font-size: 22px;
-  }
-  #middle:has(.pad:not([hidden])) #powers {
-    display: none;
-  }
-}
-@media (orientation: landscape) and (max-height: 460px) {
-  #middle:has(.pad:not([hidden])) {
-    display: grid;
-    grid-template-columns: 30% 1fr;
-    grid-template-rows: auto 1fr;
-  }
-  #turn {
-    grid-column: 1/-1;
-  }
-  .arena {
-    width: 100%;
-    height: 100%;
-  }
-  .pad button {
-    padding: 0;
-    font-size: 14px;
-  }
-  .field {
-    font-size: 16px;
-  }
-}
-
-/* On tablets each seat fills its half or corner, behind one shared puzzle. */
+.pad button { height: 100%; padding: 0; font-size: clamp(15px, 4cqmin, 21px); }
 @media (min-width: 680px) and (min-height: 610px) {
-  main:has(#table) {
-    width: 97%;
-    padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  [data-count="3"].entering #seat1.active ~ #middle,
+  [data-count="3"].entering #seat3.active ~ #middle {
+    width: min(46cqh, 410px);
   }
-  .stats, .track, #table { width: 100%; }
-  #table {
-    grid-template-areas: "one two" "three four";
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    min-height: 0;
-    grid-template-rows: repeat(2, minmax(0, 1fr));
-    container-type: size;
+  #table[data-count="4"] {
+    --first: 135deg;
+    --second: -135deg;
+    --third: 45deg;
+    --fourth: -45deg;
   }
-  #table:not(:has(#p4)) {
-    grid-template-areas: "one two" "three two";
-  }
-  #table:not(:has(#p3)) {
-    grid-template-areas: "one two" "one two";
-  }
-  #table .seat {
-    height: 100%;
-    max-height: none;
-    min-width: 0;
-    padding: 10px 46% 10px 2%;
-    font-size: clamp(16px, 2.2vw, 26px);
-    border-radius: 26px;
-  }
-  #table .seat:nth-child(even) {
-    padding-inline: 46% 2%;
-  }
-  .hearts { font-size: 1.4em; }
-  .seat strong {
-    height: clamp(76px, 14dvh, 150px);
-    font-size: clamp(18px, 2.55vw, 34px);
-    margin-top: 10px;
-    border-radius: 100px;
-    box-shadow: inset 0 -7px #96102b, 0 4px 0 #21145240;
-  }
-  .seat:disabled strong { box-shadow: none; }
-  #middle {
-    grid-area: 1 / 1 / -1 / -1;
-    place-self: center;
-    z-index: 1;
-    width: 43%;
-    height: min(78%, 560px, 56vw);
-    background: #322078;
-    border-radius: 32px;
-    padding: 10px;
-    box-shadow: 0 6px 16px #21145255;
-    touch-action: manipulation;
-  }
-  /* Only the input panel turns. Its bottom edge points toward the active seat. */
-  #p1.active ~ #middle { --side: one; --x: -1; --y: -1; --corner: 135deg; }
-  #p2.active ~ #middle { --side: two; --x: 1; --y: -1; --corner: -135deg; }
-  #p3.active ~ #middle { --side: three; --x: -1; --y: 1; --corner: 45deg; }
-  #p4.active ~ #middle { --x: 1; --y: 1; --corner: -45deg; }
-  #table:has(.pad:not([hidden])) .seat.active > * { visibility: hidden; }
-  #middle:has(.pad:not([hidden])) {
-    grid-area: var(--side);
-    transform: rotate(calc(-90deg * var(--x)));
-    width: min(94cqh, 440px);
-    height: min(46cqw, 460px);
-    padding: 6px 10px 10px;
-    gap: 4px;
-    border-radius: 20px;
-  }
-  /* In a three-player game the two left seats share the available height. */
-  #table:has(#p3):not(:has(#p4, #p2.active)) #middle:has(.pad:not([hidden])) {
-    width: min(46cqh, 440px);
-  }
-  #table:has(#p4) #middle:has(.pad:not([hidden])) {
-    grid-area: 1 / 1 / -1 / -1;
-    /* Allow for the diagonal of the rotated square on shorter iPads. */
+  [data-count="4"] .station { width: min(25cqw, 205px); }
+  [data-count="4"] #middle.feedback { width: min(38cqw, 310px); height: min(35cqh, 215px); }
+  [data-count="4"].entering #middle {
     --size: clamp(290px, 33cqmin, 380px);
-    --radius: calc(var(--size) * 0.708 + 8px);
-    --dx: min(25cqw, 50cqw - var(--radius));
-    --dy: min(25cqh, 50cqh - var(--radius));
+    --radius: calc(var(--size) * .708 + 8px);
     width: var(--size);
     height: var(--size);
-    transform: translate(calc(var(--x) * var(--dx)), calc(var(--y) * var(--dy))) rotate(var(--corner));
+    transform: translate(calc(var(--x) * min(25cqw, 50cqw - var(--radius))),
+                         calc(var(--y) * min(25cqh, 50cqh - var(--radius)))) rotate(var(--angle));
   }
-  #middle:has(.pad:not([hidden])) #powers { display: none; }
-  #middle:has(.pad:not([hidden])) .arena {
-    flex: 1;
-    max-height: 88px;
-  }
-  #middle:has(.pad:not([hidden])) .field { font-size: 22px; }
-  .pad {
-    height: min(70%, 308px);
-    min-height: 191px;
-    grid-template-rows: repeat(4, minmax(0, 1fr));
-    gap: 5px;
-  }
-  .pad button { height: 100%; min-height: 44px; padding: 0; font-size: clamp(16px, 3cqh, 21px); }
 }
-
-/* Two players on a phone share the long axis. During entry, the answering
-   player can use the puzzle space too, keeping all four keypad rows large. */
 @media (width < 680px), (height < 610px) {
-  #table:not(:has(#p3)) {
-    container-type: size;
-    width: 100%;
-    grid-template: "one" 25% "center" minmax(0, 1fr) "two" 25% / 100%;
-    overflow: clip;
-    overflow-clip-margin: 5px;
-    --first-area: 1 / 1 / 3 / 2;
-    --second-area: 2 / 1 / 4 / 2;
-    --first: 180deg;
-    --second: 0deg;
-  }
-  #table:not(:has(#p3)) #p1 { transform: rotate(var(--first)); }
-  #table:not(:has(#p3)) #p2 { transform: rotate(var(--second)); }
-  #table:not(:has(#p3)):has(.pad:not([hidden])) .seat.active {
-    visibility: hidden;
-  }
-  #table:not(:has(#p3)) #middle:has(.pad:not([hidden])) {
-    display: flex;
-    place-self: center;
-    width: min(96cqw, 400px);
-    height: min(70cqh, 430px);
-    gap: 4px;
-  }
-  #table:not(:has(#p3)) #p1.active ~ #middle:has(.pad:not([hidden])) {
-    grid-area: var(--first-area);
-    transform: rotate(var(--first));
-  }
-  #table:not(:has(#p3)) #p2.active ~ #middle:has(.pad:not([hidden])) {
-    grid-area: var(--second-area);
-    transform: rotate(var(--second));
-  }
-  #table:not(:has(#p3)) #middle:has(.pad:not([hidden])) #powers { display: none; }
-  #table:not(:has(#p3)) .pad {
-    flex: none;
-    height: clamp(188px, 69%, 280px);
-    gap: 4px;
-    grid-template-rows: repeat(4, minmax(0, 1fr));
-  }
-  #table:not(:has(#p3)) .pad button {
-    height: 100%;
-    padding: 0;
-    font-size: clamp(15px, 4cqmin, 21px);
-  }
+  #table:not([data-count="2"]) .readout { font-size: 13px; }
+  #table:not([data-count="2"]) .buzzer { height: 48px; }
+  #table:not([data-count="2"]) .station { width: min(46cqh, 220px); }
+  .field { font-size: 21px; }
+  #table .buzzer { font-size: 18px; }
+  #table .buzzer .speed { font-size: 15px; padding: 3px; }
   @media (orientation: landscape) {
-    #table:not(:has(#p3)) {
-      grid-template: "one center two" 100% / 25% minmax(0, 1fr) 25%;
-      --first-area: 1 / 1 / 2 / 3;
-      --second-area: 1 / 2 / 2 / 4;
-      --first: 90deg;
-      --second: -90deg;
+    #table.entering:has(:is(#seat1, #seat3).active) :is(#seat1, #seat3) .station,
+    #table.entering:has(:is(#seat2, #seat4).active) :is(#seat2, #seat4) .station { visibility: hidden; }
+    #table:not([data-count="2"]).entering #middle {
+      transform: translateX(calc(var(--x) * 15cqw)) rotate(var(--angle));
     }
-    /* Swap the dimensions before turning the controls toward the side edges. */
-    #table:not(:has(#p3)) .seat {
-      place-self: center;
-      width: 100cqh;
-      height: 25cqw;
-      max-height: none;
+  }
+  @media (orientation: portrait) {
+    #table {
+      --first: 180deg;
+      --second: 180deg;
+      --third: 0deg;
+      --fourth: 0deg;
     }
-    #table:not(:has(#p3)) #middle:has(.pad:not([hidden])) {
-      width: min(96cqh, 400px);
-      height: min(70cqw, 430px);
+    #table[data-count="2"] { grid-template-areas: "one one" "two two"; --second: 0deg; }
+    #table[data-count="3"] { grid-template-areas: "one two" "three three"; }
+    #table.entering:not([data-count="2"]):has(:is(#seat1, #seat2).active) :is(#seat1, #seat2) .station,
+    #table.entering:has(:is(#seat3, #seat4).active) :is(#seat3, #seat4) .station { visibility: hidden; }
+    #table:not([data-count="2"]) .station { width: 46cqw; }
+    .station {
+      transform: translateY(calc(var(--end) * 11cqh)) rotate(var(--angle));
+    }
+    #seat1, #seat1.active ~ #middle,
+    #seat2, #seat2.active ~ #middle { --end: -1; }
+    #seat3, #seat3.active ~ #middle,
+    #seat4, #seat4.active ~ #middle,
+    [data-count="2"] #seat2, [data-count="2"] #seat2.active ~ #middle { --end: 1; }
+    [data-count="2"] .station { width: min(92cqw, 390px); }
+    #middle, #middle.feedback { width: 96cqw; height: 45cqh; }
+    .entering #middle {
+      width: min(96cqw, 400px);
+      height: min(70cqh, 430px);
+      transform: translateY(calc(var(--end) * 13cqh)) rotate(var(--angle));
     }
   }
 }

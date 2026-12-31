@@ -349,6 +349,8 @@ function resolve() {
       r.reward = "−" + penalty + "s";
       showClock(r.remaining);
     }
+    // Apply the active Double Score penalty before clearing every ongoing effect.
+    r.freeze = r.double = r.frenzy = 0;
   }
   // Resolve this puzzle before awarding or refreshing the next puzzle's powers.
   if (r.frenzy) r.frenzy--;

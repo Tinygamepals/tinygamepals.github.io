@@ -318,7 +318,7 @@ const champions = (() => {
       const box = document.createElement("span");
       box.className = "player-name";
       box.textContent = name(player);
-      profile.replaceChildren("Me:", avatar(player.icon), box, "✏️");
+      profile.replaceChildren(avatar(player.icon), box);
       profile.setAttribute("aria-label", "Edit profile for " + name(player));
     };
     profile.onclick = () => edit(refresh);

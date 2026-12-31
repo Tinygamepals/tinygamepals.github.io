@@ -219,7 +219,7 @@ dialog::backdrop {
 .stats,
 .arena,
 .pad,
-#answer {
+:is(#answer, .buzzer) {
   width: min(100%, 530px);
 }
 .arena {
@@ -341,7 +341,7 @@ button:disabled {
   padding: 0;
   font-size: 24px;
 }
-#answer {
+:is(#answer, .buzzer) {
   font-size: 21px;
   min-height: 48px;
 }
@@ -356,7 +356,7 @@ button:disabled {
     gap: 12px;
   }
 }
-#answer:enabled {
+:is(#answer, .buzzer):enabled {
   background: linear-gradient(#ff535e, #cf102e);
   color: white;
   border-radius: 40px;
@@ -367,7 +367,7 @@ button:disabled {
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
-#answer:enabled::before {
+:is(#answer, .buzzer):enabled::before {
   content: "";
   display: inline-block;
   width: 28px;
@@ -381,18 +381,18 @@ button:disabled {
     0 3px white,
     0 6px #391536;
 }
-#answer:enabled:active {
+:is(#answer, .buzzer):enabled:active {
   transform: translateY(4px);
   box-shadow: 0 1px #860d31;
 }
-#answer:disabled {
+:is(#answer, .buzzer):disabled {
   background: transparent;
   color: white;
   opacity: 1;
   box-shadow: none;
   font-size: 17px;
 }
-#answer {
+:is(#answer, .buzzer) {
   height: 52px;
   padding: 6px;
 }
@@ -585,7 +585,7 @@ main:has(.stats) > :not(.arena) {
   background: #a4f4ff;
 }
 
-#answer .speed {
+:is(#answer, .buzzer) .speed {
   padding: 4px 9px;
   border-radius: 20px;
   background: #ffea84;
@@ -593,14 +593,14 @@ main:has(.stats) > :not(.arena) {
   font-size: 18px;
   text-shadow: none;
 }
-#answer:has(.banana, .speed) {
+:is(#answer, .buzzer):has(.banana, .speed) {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
 }
-#answer:has(.banana)::before { display: none; }
-#answer .banana { width: 46px; height: 46px; }
+:is(#answer, .buzzer):has(.banana)::before { display: none; }
+:is(#answer, .buzzer) .banana { width: 46px; height: 46px; }
 .banana { filter: drop-shadow(0 2px 1px #33145555); }
 .won { height: min(85%, 132px); width: 100%; }
 .miss {

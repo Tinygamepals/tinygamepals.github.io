@@ -25,8 +25,14 @@ window.GroupBattle = (() => {
   }
 
   function table() {
-    return `<section id="table">
-      ${Array.from({ length: count }, (_, i) => `<button class="seat" id="p${i + 1}"></button>`).join("")}
+    return `<section id="table" data-count="${count}">
+      ${Array.from({ length: count }, (_, i) => `
+        <div class="seat" id="seat${i + 1}">
+          <div class="station">
+            <div class="readout"><span class="tally"></span><span class="timer"></span></div>
+            <button class="primary buzzer" id="p${i + 1}" aria-label="Player ${i+1} buzz"></button>
+          </div>
+        </div>`).join("")}
       <div id="middle"><div id="turn" role="status"></div></div>
     </section>`;
   }
@@ -36,6 +42,7 @@ window.GroupBattle = (() => {
     r.players = Array.from({ length: count }, (_, i) => {
       const p = { id: i + 1, lives: 3, score: 0, multiplier: 1 };
       const button = $("p" + p.id);
+      p.timer = $("seat" + p.id).querySelector(".timer");
       button.onpointerdown = (e) => {
         if (e.button === 0 && p.lives) buzz(p);
       };
@@ -52,31 +59,32 @@ window.GroupBattle = (() => {
     return alive[pick(alive.length)];
   }
 
+  function clock(text, ms) {
+    for (const {timer} of run.players) {
+      if (timer.textContent !== text) timer.textContent = text;
+      timer.classList.toggle("urgent", !mode && ms < 5000);
+      timer.classList.toggle("frozen", run.freeze > 0);
+    }
+  }
+
   function controls(r) {
     const entering = r.phase === "input";
     document.querySelector(".pad").hidden = !entering;
+    $("table").classList.toggle("entering", entering);
+    $("middle").classList.toggle("feedback", r.phase === "feedback");
     $("turn").textContent = entering
       ? `Player ${r.active.id} · Your turn!`
-      : r.active
-        ? `Player ${r.active.id} ${r.reward}`
-        : "First to buzz answers!";
+      : r.active ? `Player ${r.active.id} ${r.reward}` : "First to buzz answers!";
     for (const p of r.players) {
       const button = $("p" + p.id);
+      const seat = $("seat" + p.id);
+      seat.classList.toggle("active", p === r.active);
       button.disabled = !p.lives || r.phase !== "count";
-      button.classList.toggle("active", p === r.active);
-      const stats = mode ? ` · ★ ${p.score} · ${p.multiplier}×` : "";
-      const hearts = mode
-        ? `<span class="hearts">${"♥".repeat(p.lives)}${"♡".repeat(3 - p.lives)}</span>`
-        : "";
-      const offer = r.offer && (r.offer !== "life" || p.lives < 3) ? banana(r.offer) : "";
-      const action = !p.lives
-        ? "Out"
-        : button.disabled
-          ? p === r.active
-            ? "★"
-            : "…"
-          : `Buzz! ${r.speedLeft ? "⚡" + nextMultiplier() + "×" : ""}${offer}`;
-      button.innerHTML = `<span>P${p.id}${stats}</span>${hearts}<strong>${action}</strong>`;
+      const score = mode ? p.score : r.score;
+      const stats = mode ? ` · ${p.multiplier}× <span class="hearts">${"♥".repeat(p.lives)}</span>` : "";
+      seat.querySelector(".tally").innerHTML = p.lives ? `★ ${score}${stats}` : "Out";
+      const offer = r.offer === "life" && p.lives === 3 ? null : r.offer;
+      button.innerHTML = count === 2 ? buzzLabel(offer) : offer ? banana(offer) : "";
     }
   }
 
@@ -136,5 +144,5 @@ window.GroupBattle = (() => {
     }
     if (!$("games").children.length) $("games").textContent = "No games yet";
   }
-  return { settings, menu, table, setup, controls, survivors, randomSurvivor, record, summary };
+  return { settings, menu, table, setup, controls, clock, survivors, randomSurvivor, record, summary };
 })();

@@ -44,7 +44,7 @@ window.GroupBattle = (() => {
       '<div class="status"><span id="turn" role="status"></span></div>');
     arena.firstElementChild.append($("powers"));
     arena.insertAdjacentHTML("beforeend",
-      '<div class="status opposite" aria-hidden="true"><span id="turnOpposite"></span><div id="powersOpposite"></div></div>');
+      '<div class="status opposite" aria-hidden="true"><div id="powersOpposite"></div></div>');
     r.players = Array.from({ length: count }, (_, i) => {
       const p = { id: i + 1, lives: 3, score: 0, multiplier: 1 };
       const button = $("p" + p.id);
@@ -115,9 +115,7 @@ window.GroupBattle = (() => {
       $("middle").style.translate = "";
     }
     $("middle").classList.toggle("feedback", r.phase === "feedback");
-    const result = r.phase === "feedback" ? `P${r.active.id} · ${r.change}` : "";
-    $("turn").textContent = entering ? "Your turn!" : result;
-    $("turnOpposite").textContent = result;
+    $("turn").textContent = entering ? "Your turn!" : "";
     for (const p of r.players) {
       const button = $("p" + p.id);
       const seat = $("seat" + p.id);

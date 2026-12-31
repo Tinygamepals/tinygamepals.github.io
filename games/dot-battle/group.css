@@ -26,7 +26,8 @@ main:has(.bonus) {
 /* Keep the shared puzzle upright and turn each station toward its player. */
 main:has(#table) {
   width: 96%;
-  padding-bottom: calc(26px + env(safe-area-inset-bottom, 0px));
+  --edge: 26px;
+  padding-bottom: calc(var(--edge) + env(safe-area-inset-bottom, 0px));
 }
 .stats, .track, #table { width: 100%; }
 .stats { justify-content: center; }
@@ -108,6 +109,25 @@ main:has(#table) {
   align-items: center;
   gap: 5px;
   z-index: 1;
+}
+/* Center the counting field in the viewport. Unlimited's controls occupy
+   space only above the table, while Timed has matching displays. */
+#table {
+  --offset: calc(env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+}
+main:has(> .stats) #table {
+  --offset: calc(100dvh - 100cqh - 2 * (var(--edge) + env(safe-area-inset-bottom, 0px)));
+}
+#table:not(.entering) #middle:not(.feedback) {
+  margin-bottom: var(--offset);
+  max-height: calc(100cqh - max(var(--offset), -1 * var(--offset)));
+}
+#table:not(.entering) #middle:not(.feedback) .arena {
+  margin-block: 4px;
+}
+#table:not(.entering) #middle:not(.feedback) .arena:has(#powers:not([hidden]))::after {
+  content: "";
+  flex: none;
 }
 #table:not(.entering) #middle:not(.feedback) #turn { display: none; }
 #turn { color: #fff19c; font-size: clamp(14px, 2.5cqmin, 20px); }
@@ -196,6 +216,10 @@ main:has(#table) {
     [data-count="2"] #seat2, [data-count="2"] #seat2.active ~ #middle { --end: 1; }
     [data-count="2"] .station { width: min(92cqw, 390px); }
     #middle, #middle.feedback { width: 96cqw; height: 45cqh; }
+    /* Leave room for the upper buzzer on short phones. */
+    main:has(> .stats) #table:not(.entering) #middle:not(.feedback) {
+      height: min(45cqh, 100cqh - var(--offset) - 216px);
+    }
     .entering #middle {
       width: min(96cqw, 530px);
       height: min(70cqh, 430px);

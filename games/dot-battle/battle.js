@@ -493,19 +493,28 @@ function showBonus(base, awards, done) {
     <div class="final-score"><span>Score</span><output>${base}</output></div>
     <button class="primary" id="continue">See Score</button></article>`;
   const button = $("continue");
-  button.onclick = done;
   const output = screenNode.querySelector("output");
-  const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  const start = performance.now();
-  if (reduced) output.textContent = base + total;
+  // Give players ten full seconds to read the completed score, even after a delayed frame.
+  function holdScore() {
+    output.value = base + total;
+    const timer = setTimeout(done, 10000);
+    button.onclick = () => {
+      clearTimeout(timer);
+      done();
+    };
+  }
+  if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+    holdScore();
+    return;
+  }
+  button.onclick = done;
+  const start = performance.now() + awards.length * 400;
   function count(now) {
     if (!button.isConnected) return;
-    const elapsed = now - start;
-    const progress = (elapsed - awards.length * 400) / 650;
-    if (!reduced && progress >= 0 && Number(output.value) < base + total)
-      output.value = base + Math.round(total * Math.min(1, progress));
-    if (elapsed >= 10000) done();
-    else requestAnimationFrame(count);
+    const progress = (now - start) / 650;
+    if (progress >= 1) return holdScore();
+    if (progress >= 0) output.value = base + Math.floor(total * progress);
+    requestAnimationFrame(count);
   }
   requestAnimationFrame(count);
 }

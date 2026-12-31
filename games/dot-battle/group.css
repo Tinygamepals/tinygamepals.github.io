@@ -54,7 +54,7 @@ main:has(#table) {
 #seat2, #seat2.active ~ #middle { --angle: var(--second); --x: 1; --y: -1; }
 #seat3, #seat3.active ~ #middle { --angle: var(--third); --x: -1; --y: 1; }
 #seat4, #seat4.active ~ #middle { --angle: var(--fourth); --x: 1; --y: 1; }
-[data-count="2"] .seat, #table[data-count="2"].entering #middle,
+[data-count="2"] .seat, #table[data-count="2"].responding #middle,
 [data-count="3"] #seat2, [data-count="3"] #seat2.active ~ #middle { --y: 0; }
 .seat {
   position: relative;
@@ -97,7 +97,7 @@ main:has(#table) {
 }
 #table:not([data-count="2"]) .buzzer::before { margin: 0 0 6px; transform: scale(1.3); }
 #table .buzzer:disabled { visibility: hidden; }
-.entering .seat.active .station { visibility: hidden; }
+.responding .seat.active .station { visibility: hidden; }
 #middle {
   grid-area: 1 / 1 / -1 / -1;
   place-self: center;
@@ -118,32 +118,32 @@ main:has(#table) {
 main:has(> .stats) #table {
   --offset: calc(100dvh - 100cqh - 2 * (var(--edge) + env(safe-area-inset-bottom, 0px)));
 }
-#table:not(.entering) #middle:not(.feedback) {
+#table:not(.responding) #middle {
   margin-bottom: var(--offset);
   max-height: calc(100cqh - max(var(--offset), -1 * var(--offset)));
 }
-#table:not(.entering) #middle:not(.feedback) .arena {
+#table:not(.responding) #middle .arena {
   margin-block: 4px;
 }
-#table:not(.entering) #middle:not(.feedback) .arena:has(#powers:not([hidden]))::after {
+#table:not(.responding) #middle .arena:has(#powers:not([hidden]))::after {
   content: "";
   flex: none;
 }
-#table:not(.entering) #middle:not(.feedback) #turn { display: none; }
+#table:not(.responding) #middle #turn { display: none; }
 #turn { color: #fff19c; font-size: clamp(14px, 2.5cqmin, 20px); }
 .arena { flex: 1; height: auto; min-height: 0; margin: 0 auto 8px; }
-.entering #middle {
+.responding #middle {
   container: answer-panel / size;
+  justify-content: flex-start;
   width: min(94cqh, 530px);
   height: min(65cqw, 420px);
   transform: translate(calc(var(--x) * 15cqw), calc(var(--y) * 18cqh)) rotate(var(--angle));
 }
-#middle.feedback {
-  width: min(94cqh, 410px);
-  height: min(44cqw, 250px);
-  transform: rotate(var(--angle));
-}
-.entering #middle #powers { display: none; }
+/* Keep the measured answer edge when the keypad gives way to feedback. */
+.responding #turn { white-space: nowrap; line-height: 1.2; }
+.responding #middle:not(.feedback) #powers { display: none; }
+.responding #middle.feedback .arena { max-height: 220px; }
+.responding #middle.feedback #powers { order: 1; margin: 12px 0 0; }
 /* Use Solo's keypad. Only constrain dimensions that cannot fit after rotation. */
 .pad { flex: none; }
 @container answer-panel (height < 380px) {
@@ -161,8 +161,8 @@ main:has(> .stats) #table {
   #table .buzzer .speed { font-size: 15px; padding: 3px; }
 }
 @media (min-width: 680px) and (min-height: 610px) {
-  [data-count="3"].entering #seat1.active ~ #middle,
-  [data-count="3"].entering #seat3.active ~ #middle {
+  [data-count="3"].responding #seat1.active ~ #middle,
+  [data-count="3"].responding #seat3.active ~ #middle {
     width: min(46cqh, 530px);
   }
   #table[data-count="4"] {
@@ -172,8 +172,7 @@ main:has(> .stats) #table {
     --fourth: -45deg;
   }
   [data-count="4"] .station { width: min(25cqw, 205px); }
-  [data-count="4"] #middle.feedback { width: min(38cqw, 310px); height: min(35cqh, 215px); }
-  [data-count="4"].entering #middle {
+  [data-count="4"].responding #middle {
     --size: clamp(290px, 33cqmin, 380px);
     --radius: calc(var(--size) * .708 + 8px);
     width: var(--size);
@@ -188,9 +187,9 @@ main:has(> .stats) #table {
   #table:not([data-count="2"]) .station { width: min(46cqh, 220px); }
   #middle.feedback .field { font-size: 21px; }
   @media (orientation: landscape) {
-    #table.entering:has(:is(#seat1, #seat3).active) :is(#seat1, #seat3) .station,
-    #table.entering:has(:is(#seat2, #seat4).active) :is(#seat2, #seat4) .station { visibility: hidden; }
-    #table:not([data-count="2"]).entering #middle {
+    #table.responding:has(:is(#seat1, #seat3).active) :is(#seat1, #seat3) .station,
+    #table.responding:has(:is(#seat2, #seat4).active) :is(#seat2, #seat4) .station { visibility: hidden; }
+    #table:not([data-count="2"]).responding #middle {
       transform: translateX(calc(var(--x) * 15cqw)) rotate(var(--angle));
     }
   }
@@ -203,8 +202,8 @@ main:has(> .stats) #table {
     }
     #table[data-count="2"] { grid-template-areas: "one one" "two two"; --second: 0deg; }
     #table[data-count="3"] { grid-template-areas: "one two" "three three"; }
-    #table.entering:not([data-count="2"]):has(:is(#seat1, #seat2).active) :is(#seat1, #seat2) .station,
-    #table.entering:has(:is(#seat3, #seat4).active) :is(#seat3, #seat4) .station { visibility: hidden; }
+    #table.responding:not([data-count="2"]):has(:is(#seat1, #seat2).active) :is(#seat1, #seat2) .station,
+    #table.responding:has(:is(#seat3, #seat4).active) :is(#seat3, #seat4) .station { visibility: hidden; }
     #table:not([data-count="2"]) .station { width: 46cqw; }
     .station {
       transform: translateY(calc(var(--end) * 11cqh)) rotate(var(--angle));
@@ -215,12 +214,12 @@ main:has(> .stats) #table {
     #seat4, #seat4.active ~ #middle,
     [data-count="2"] #seat2, [data-count="2"] #seat2.active ~ #middle { --end: 1; }
     [data-count="2"] .station { width: min(92cqw, 390px); }
-    #middle, #middle.feedback { width: 96cqw; height: 45cqh; }
+    #middle { width: 96cqw; height: 45cqh; }
     /* Leave room for the upper buzzer on short phones. */
-    main:has(> .stats) #table:not(.entering) #middle:not(.feedback) {
+    main:has(> .stats) #table:not(.responding) #middle {
       height: min(45cqh, 100cqh - var(--offset) - 216px);
     }
-    .entering #middle {
+    .responding #middle {
       width: min(96cqw, 530px);
       height: min(70cqh, 430px);
       transform: translateY(calc(var(--end) * 13cqh)) rotate(var(--angle));

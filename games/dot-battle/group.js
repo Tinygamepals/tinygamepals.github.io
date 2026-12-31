@@ -69,12 +69,12 @@ window.GroupBattle = (() => {
   function alignAnswer() {
     const table = $("table"), middle = $("middle"), field = $("field");
     const pad = middle.querySelector(".pad");
-    table.classList.remove("entering");
+    table.classList.remove("responding");
     pad.hidden = true;
     middle.style.translate = "";
     const puzzle = field.getBoundingClientRect();
-    table.classList.add("entering");
-    pad.hidden = false;
+    table.classList.add("responding");
+    pad.hidden = middle.classList.contains("feedback");
 
     const angle = parseFloat(getComputedStyle(middle).getPropertyValue("--angle")) * Math.PI / 180;
     if (!Number.isFinite(angle)) return;
@@ -98,15 +98,15 @@ window.GroupBattle = (() => {
   }
 
   window.addEventListener("resize", () => {
-    if ($("table")?.classList.contains("entering")) alignAnswer();
+    if ($("table")?.classList.contains("responding")) alignAnswer();
   });
 
   function controls(r) {
     const entering = r.phase === "input";
-    if (!entering) {
-      $("table").classList.remove("entering");
+    document.querySelector(".pad").hidden = !entering;
+    if (!r.active) {
+      $("table").classList.remove("responding");
       $("middle").style.translate = "";
-      document.querySelector(".pad").hidden = true;
     }
     $("middle").classList.toggle("feedback", r.phase === "feedback");
     $("turn").textContent = entering
@@ -124,7 +124,7 @@ window.GroupBattle = (() => {
       const offer = r.offer === "life" && p.lives === 3 ? null : r.offer;
       button.innerHTML = count === 2 ? buzzLabel(offer) : offer ? banana(offer) : "";
     }
-    if (entering && !$("table").classList.contains("entering")) alignAnswer();
+    if (entering && !$("table").classList.contains("responding")) alignAnswer();
   }
 
   function history(i) {

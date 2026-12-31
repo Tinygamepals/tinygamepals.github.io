@@ -46,13 +46,19 @@ w.Math.random = () => 0.4;
 function answer(correct = true) {
   const r = w.state();
   assert.equal(r.phase, "input");
+  assert(q("#table.responding"));
+  // jsdom has no layout engine. Stand in for a measured player offset.
+  const position = "12px -8px";
+  q("#middle").style.translate = position;
   for (const d of String(correct ? r.n : r.n === 1 ? 2 : 1))
     click(".pad button:nth-child(" + (+d || 11) + ")");
   click("#submit");
   assert.equal(r.phase, "feedback");
-  assert(q("#seat" + r.active.id + ".active ~ #middle.feedback"));
+  assert(q("#table.responding #seat" + r.active.id + ".active ~ #middle.feedback"));
+  assert.equal(q("#middle").style.translate, position);
   assert(q(".pad").hidden);
   wait(1500);
+  assert(!q("#table.responding"));
 }
 function press(i) {
   q("#p" + i).dispatchEvent(new w.MouseEvent("pointerdown", { button: 0 }));

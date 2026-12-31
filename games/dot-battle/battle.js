@@ -38,7 +38,7 @@ function menu() {
   run = null;
   $("allGames").hidden = false;
   $("menuHeader").hidden = false;
-  screenNode.innerHTML = `<h1><span>DOT</span> BATTLE</h1><section class="limits" aria-label="Settings">
+  screenNode.innerHTML = `<h1><span>DOT</span> BATTLE${group ? '<span class="group-title">GROUP</span>' : ""}</h1><section class="limits" aria-label="Settings">
   ${group ? group.settings() : ""}
   <div id="rangeLabel">Count up to</div>
   <div class="range" role="group" aria-labelledby="rangeLabel">${[10, 20, 50, 99].map((n) => `<button value="${n}">${n === 99 ? "&lt;100" : n}</button>`).join("")}</div>

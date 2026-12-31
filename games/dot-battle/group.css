@@ -318,7 +318,37 @@ main:has(> .stats) #table {
   .team-hud ~ #table { min-width: 0; height: 100%; }
 }
 @media (orientation: portrait) and (width < 680px) {
-  .team-hud { width: min(100%, 530px); }
+  .team-hud { width: var(--play-width); }
   .team-hud > div { width: 100%; }
   .team-hud:nth-child(2) { transform: rotate(180deg); }
+
+  /* Two-player phones share Solo's component boundaries. Only placement
+     and player rotation differ; the mirrored HUD uses the same geometry. */
+  main:has(#table[data-count="2"]) {
+    width: var(--game-width);
+    --edge: 32px;
+  }
+  /* The opposite Timed HUD mirrors Solo's top inset at the bottom edge. */
+  main:has(.team-hud):has(#table[data-count="2"]) { --edge: 26px; }
+  main:has(#table[data-count="2"]) .stats {
+    /* Reserve Solo's score + BEST row height without adding a hidden label. */
+    min-height: max(48px, calc(var(--score-size) + var(--record-height)));
+    justify-content: flex-end;
+    gap: var(--stats-gap);
+    width: var(--play-width);
+  }
+  main:has(#table[data-count="2"]) .track {
+    width: var(--play-width);
+    margin: var(--track-margin);
+  }
+  main:has(#table[data-count="2"]) .team-hud .track > :is(#powers, #powersOpposite) {
+    font-size: var(--power-size);
+  }
+  main:has(#table[data-count="2"]) .team-hud .track > :is(#powers, #powersOpposite) span {
+    padding-block: var(--power-padding);
+  }
+  #table[data-count="2"] #middle,
+  #table[data-count="2"] .station {
+    width: var(--play-width);
+  }
 }

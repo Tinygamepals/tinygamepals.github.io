@@ -441,12 +441,12 @@ const mathFacts = [
   ["🐛", "A caterpillar doubles its snack every day. 1 leaf, 2, 4, 8, 16… Hide the lettuce!"],
 ];
 let lastFact;
-function soloResult(score) {
+function soloResult({ score, newBest }) {
   let index = pick(mathFacts.length);
   if (index === lastFact) index = (index + 1) % mathFacts.length;
   lastFact = index;
   const [icon, fact] = mathFacts[index];
-  return `<h2>Well done!</h2>
+  return `<h2>${newBest ? "★ New best!" : "Well done!"}</h2>
     <div class="final-score"><span>Score</span>${score}</div>
     <section class="math-fact"><span aria-hidden="true">${icon}</span>
       <div><h3>Fun math fact</h3><p>${fact}</p></div>
@@ -517,19 +517,20 @@ function showBonus(base, awards, done) {
 function recordResult(r) {
   const awards = mode ? [] : timedRewards(r);
   const score = awards.reduce((sum, [, points]) => sum + points, r.score);
-  saveBest(score);
-  return { awards, score };
+  const newBest = score > best();
+  if (newBest) saveBest(score);
+  return { awards, score, newBest };
 }
 function finish() {
   const r = run;
   run = null;
-  const { awards, score } = r.result || recordResult(r);
-  if (!mode) showBonus(r.score, awards, () => showResult(score));
-  else showResult(score);
+  const result = r.result || recordResult(r);
+  if (!mode) showBonus(r.score, result.awards, () => showResult(result));
+  else showResult(result);
 }
-function showResult(score) {
+function showResult(result) {
   $("menuHeader").hidden = false;
-  const summary = soloResult(score);
+  const summary = soloResult(result);
   screenNode.innerHTML = `<article>${summary}
     <button id="again" class="primary">Play Again</button><button id="back">Main Menu</button></article>`;
   $("again").onclick = start;

@@ -11,7 +11,8 @@ const isDevOnly=(dir,ent)=>dir===source&&((ent.isDirectory()&&['reference','sour
 function files(dir){return readdirSync(dir,{withFileTypes:true}).flatMap(ent=>isDevOnly(dir,ent)?[]:ent.isDirectory()?files(join(dir,ent.name)):[join(dir,ent.name)]);}
 const sources=files(source);
 const client=join(repo,'firebase/client.js');
-let usesClient=false;
+let usesClient=false,usesTouch=false;
+const touch=join(repo,'game-touch.css');
 for(const path of sources.filter(path=>path.endsWith('.html'))){
  const html=readFileSync(path,'utf8');
  for(const tag of html.matchAll(/<(?:script|link|img|audio|video|source)\b[^>]*>/gi)){
@@ -21,6 +22,11 @@ for(const path of sources.filter(path=>path.endsWith('.html'))){
    if(path===join(source,'index.html')&&ref==='../../firebase/client.js'){
     usesClient=true;
     new vm.Script(readFileSync(client,'utf8'),{filename:client});
+    continue;
+   }
+   // The shared touch policy is a repository asset; keep it in the standalone build too.
+   if(path===join(source,'index.html')&&ref==='../../game-touch.css'&&existsSync(touch)){
+    usesTouch=true;
     continue;
    }
    if(/^(?:[a-z]+:|\/\/|\/)/i.test(ref)||!asset.startsWith(source+'/')||!existsSync(asset))throw Error('Invalid asset in '+path+': '+ref);
@@ -47,5 +53,10 @@ if(usesClient){
  copyFileSync(client,join(out,'firebase-client.js'));
  const entry=join(out,'index.html');
  writeFileSync(entry,readFileSync(entry,'utf8').replace('../../firebase/client.js','firebase-client.js'));
+}
+if(usesTouch){
+ copyFileSync(touch,join(out,'game-touch.css'));
+ const entry=join(out,'index.html');
+ writeFileSync(entry,readFileSync(entry,'utf8').replace('../../game-touch.css','game-touch.css'));
 }
 console.log('Static production build verified: '+out);

@@ -138,6 +138,9 @@ test('assets match requirements and build excludes reference mailbox artwork',()
  try{
   const run=spawnSync(process.execPath,[path.join(root,'scripts/build_adventurers.mjs'),tmpOut],{encoding:'utf8'});
   assert.equal(run.status,0,run.stderr);
+  // The standalone entry must load the exact same shared touch policy.
+  assert.equal(fs.readFileSync(path.join(tmpOut,'game-touch.css'),'utf8'),fs.readFileSync(path.join(root,'game-touch.css'),'utf8'));
+  assert.match(fs.readFileSync(path.join(tmpOut,'index.html'),'utf8'),/href="game-touch\.css"/);
   assert.equal(fs.existsSync(path.join(tmpOut,'assets/creator-map.svg')),true);
   assert.equal(fs.existsSync(path.join(tmpOut,'reference/mailbox-full.svg')),false);
  }finally{fs.rmSync(tmpOut,{recursive:true,force:true});}

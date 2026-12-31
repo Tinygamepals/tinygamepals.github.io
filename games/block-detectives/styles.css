@@ -11,8 +11,6 @@
 }
 * {
  box-sizing:border-box;
- /* Allow rapid taps on every game surface while keeping pinch zoom and scrolling. */
- touch-action:manipulation;
 }
 [hidden] {display:none!important}
 body {

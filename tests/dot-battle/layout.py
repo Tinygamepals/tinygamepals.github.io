@@ -1,4 +1,4 @@
-"""Check the shared board height with the real Solo and Group renderers."""
+"""Check shared puzzle/feedback geometry without changing the answer layout."""
 from pathlib import Path
 import re
 
@@ -42,11 +42,15 @@ def check_round(page, expected):
     assert board_height(page) == expected
     page.evaluate("() => { run.freeze = run.double = run.frenzy = 0; showPowers(); }")
     assert board_height(page) == expected
+    puzzle_box = page.locator("#field").bounding_box()
     page.evaluate("() => promptAnswer(true, run.players?.[0])")
-    assert board_height(page) == expected
+    # The answer board must use its original flexible sizing, not the counting height.
+    assert page.locator("#field").evaluate("(el) => getComputedStyle(el).flexGrow") == "1"
     assert page.locator(".pad button").first.evaluate("(el) => el.offsetHeight") >= 44
     page.evaluate("() => { run.offer = 'double'; run.value = String(run.n); resolve(); }")
-    assert board_height(page) == expected
+    feedback_box = page.locator("#field").bounding_box()
+    for key in ("x", "y", "width", "height"):
+        assert abs(feedback_box[key] - puzzle_box[key]) < 1, (key, puzzle_box, feedback_box)
     page.evaluate("puzzle()")
     assert board_height(page) == expected
 

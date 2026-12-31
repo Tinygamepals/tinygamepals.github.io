@@ -80,7 +80,7 @@ window.GroupBattle = (() => {
     middle.style.translate = "";
     const puzzle = field.getBoundingClientRect();
     table.classList.add("responding");
-    pad.hidden = middle.classList.contains("feedback");
+    pad.hidden = false;
 
     const angle = parseFloat(getComputedStyle(middle).getPropertyValue("--angle")) * Math.PI / 180;
     if (!Number.isFinite(angle)) return;
@@ -110,7 +110,8 @@ window.GroupBattle = (() => {
   function controls(r) {
     const entering = r.phase === "input";
     document.querySelector(".pad").hidden = !entering;
-    if (!r.active) {
+    // Feedback returns to the shared puzzle position; only answer entry rotates.
+    if (!entering) {
       $("table").classList.remove("responding");
       $("middle").style.translate = "";
     }

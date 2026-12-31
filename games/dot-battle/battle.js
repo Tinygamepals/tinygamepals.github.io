@@ -317,6 +317,7 @@ function buzzLabel(offer) {
 }
 function soloBuzzer(entering) {
   const buzzer = $("answer");
+  buzzer.dataset.phase = run.phase;
   buzzer.disabled = run.phase !== "count";
   if (run.phase === "count") {
     buzzer.innerHTML = buzzLabel(run.offer);

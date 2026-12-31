@@ -1,9 +1,3 @@
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    function owner(uid) {
-      return request.auth != null && request.auth.uid == uid;
-    }
     function admin() {
       return request.auth != null && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'admin';
     }
@@ -33,19 +27,6 @@ service cloud.firestore {
         answerAt(form, answers.selections, 2) && answerAt(form, answers.selections, 3) &&
         answerAt(form, answers.selections, 4) && answerAt(form, answers.selections, 5);
     }
-    // Pacific calendar time (US daylight saving starts the second Sunday of March
-    // at 10 UTC and ends the first Sunday of November at 9 UTC).
-    function pacificDate(t) {
-      let march = timestamp.date(t.year(), 3, 1);
-      let november = timestamp.date(t.year(), 11, 1);
-      let start = march + duration.value(14 - march.dayOfWeek(), 'd') + duration.value(10, 'h');
-      let end = november + duration.value(7 - november.dayOfWeek(), 'd') + duration.value(9, 'h');
-      return (t - duration.value(t >= start && t < end ? 7 : 8, 'h')).date();
-    }
-    function pacificWeek(t) {
-      let day = pacificDate(t);
-      return day - duration.value(day.dayOfWeek() - 1, 'd');
-    }
     function quotaPath(uid) {
       return /databases/$(database)/documents/users/$(uid)/creator/quota;
     }
@@ -61,26 +42,6 @@ service cloud.firestore {
     function consumesQuota(uid, ref) {
       let next = getAfter(quotaPath(uid)).data;
       return next.lastRef == ref && next.lastAt == request.time;
-    }
-    // Dot Battle stores only approved nickname/avatar indexes and a weekly best.
-    match /dotWeeks/{week}/boards/{board}/scores/{uid} {
-      function currentBoard() {
-        return request.auth != null && request.auth.token.firebase.sign_in_provider == 'anonymous' &&
-          board.matches('(timed|unlimited)-(10|20|50|99)') &&
-          int(week) == pacificWeek(request.time).toMillis();
-      }
-      function validScore() {
-        let d = request.resource.data;
-        return owner(uid) && currentBoard() &&
-          d.keys().hasOnly(['score', 'first', 'last', 'icon']) &&
-          d.score is int && d.score > 0 && d.score <= 1000000 &&
-          d.first is int && d.first >= 0 && d.first < 24 &&
-          d.last is int && d.last >= 0 && d.last < 24 &&
-          d.icon is int && d.icon >= 0 && d.icon < 12;
-      }
-      allow read: if currentBoard();
-      allow create: if validScore();
-      allow update: if validScore() && request.resource.data.score > resource.data.score;
     }
     match /admins/{uid} {
       allow get: if owner(uid);
@@ -156,5 +117,3 @@ service cloud.firestore {
           consumesQuota(uid, ref);
       }
     }
-  }
-}

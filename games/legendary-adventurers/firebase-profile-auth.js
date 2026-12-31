@@ -6,10 +6,7 @@ function create(config){
  let sdk,dbSDK;const sessions=new Map(),databases=new Map();
  // SDK downloads can fail while the browser is online. Preserve the actual failure and identify the affected service.
  const sdkError=(e,service)=>root.FirebaseProfiles.atStage(e,service,'Load SDK','sdk-load-failed');
- function loadSDK(){return sdk ||= Promise.all([
-  import('https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js'),
-  import('https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js')
- ]).catch(e=>{sdk=undefined;throw sdkError(e,'Firebase Auth');});}
+ function loadSDK(){return sdk ||= root.GameFirebase.loadAuth().catch(e=>{sdk=undefined;throw sdkError(e,'Firebase Auth');});}
  async function session(key){
   if(sessions.has(key))return sessions.get(key);
   const pending=(async()=>{
@@ -26,7 +23,7 @@ function create(config){
  async function cloud(key,uid){
   const {client,instance}=await session(key);
   if(client.currentUser?.uid!==uid)throw Object.assign(Error('Profile changed.'),{code:'auth/session-mismatch'});
-  const f=await (dbSDK ||= import('https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js').catch(e=>{dbSDK=undefined;throw sdkError(e,'Firebase Firestore');}));
+  const f=await (dbSDK ||= root.GameFirebase.loadStore().catch(e=>{dbSDK=undefined;throw sdkError(e,'Firebase Firestore');}));
   if(!databases.has(key)){
    const db=f.getFirestore(instance);
    if(config.emulator)f.connectFirestoreEmulator(db,'127.0.0.1',8080);

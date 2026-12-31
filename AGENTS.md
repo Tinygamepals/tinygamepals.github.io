@@ -12,6 +12,8 @@ For each affected game, also read its local `games/<slug>/AGENTS.md` and applica
 
 Every new playable game must include a local AGENTS.md linking back here. Keep one authoritative source per contract.
 
+For Firebase changes, read [shared setup and release](firebase/README.md). Keep game permissions in each game’s `source/firestore.rules`. Register each new game and test folder in [CI scope](scripts/ci/repository-scope.cjs) and verify its suite actually runs in the required gate.
+
 ## Game shelf
 
 Every game must check for updates independently of the cached shelf. Follow the [shared cache rules](docs/ENGINEERING_GUIDELINES.md#static-asset-caching). Avoid custom cache logic and manual version bumps.

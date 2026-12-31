@@ -85,23 +85,15 @@ const champions = (() => {
   }
 
   async function connect() {
-    const local = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
-    if (local && new URLSearchParams(location.search).get("firebaseProfiles") !== "1")
-      throw new Error("Local leaderboard requires emulators");
-    const [app, auth, f] = await Promise.all([
-      import("https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js"),
-      import("https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js"),
-      import("https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js"),
-    ]);
-    const instance = app.initializeApp({
-      projectId: local ? "demo-weekly" : "tiny-game-pals",
-      apiKey: "AIzaSyAB5S2yd9TpSvMfRgu6TmhoKwCcfuoMjzM",
-      appId: "1:816164035449:web:e0ee479bc23e25afd06da8",
-    }, "dot-battle");
+    const { config, loadAuth, loadStore } = window.GameFirebase;
+    if (!config.enabled) throw new Error("Local leaderboard requires emulators");
+    const [[app, auth], f] = await Promise.all([loadAuth(), loadStore()]);
+    const options = config.emulator ? { ...config.firebase, projectId: "demo-weekly" } : config.firebase;
+    const instance = app.initializeApp(options, "dot-battle");
     const client = auth.getAuth(instance);
     const db = f.getFirestore(instance);
-    if (local) {
-      auth.connectAuthEmulator(client, "http://127.0.0.1:9099", { disableWarnings: true });
+    if (config.emulator) {
+      auth.connectAuthEmulator(client, config.emulator, { disableWarnings: true });
       f.connectFirestoreEmulator(db, "127.0.0.1", 8080);
     }
     await client.authStateReady();

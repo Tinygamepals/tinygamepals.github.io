@@ -1,0 +1,20 @@
+    // Dot Battle stores only approved nickname/avatar indexes and a weekly best.
+    match /dotWeeks/{week}/boards/{board}/scores/{uid} {
+      function currentBoard() {
+        return request.auth != null && request.auth.token.firebase.sign_in_provider == 'anonymous' &&
+          board.matches('(timed|unlimited)-(10|20|50|99)') &&
+          int(week) == pacificWeek(request.time).toMillis();
+      }
+      function validScore() {
+        let d = request.resource.data;
+        return owner(uid) && currentBoard() &&
+          d.keys().hasOnly(['score', 'first', 'last', 'icon']) &&
+          d.score is int && d.score > 0 && d.score <= 1000000 &&
+          d.first is int && d.first >= 0 && d.first < 24 &&
+          d.last is int && d.last >= 0 && d.last < 24 &&
+          d.icon is int && d.icon >= 0 && d.icon < 12;
+      }
+      allow read: if currentBoard();
+      allow create: if validScore();
+      allow update: if validScore() && request.resource.data.score > resource.data.score;
+    }

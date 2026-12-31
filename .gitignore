@@ -1,3 +1,6 @@
 artifacts/
 __pycache__/
 *.pyc
+/firebase/firestore.rules
+/firebase-debug.log
+/firestore-debug.log

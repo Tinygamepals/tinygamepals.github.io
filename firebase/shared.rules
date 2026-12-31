@@ -1,0 +1,16 @@
+    function owner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    // Pacific calendar time (US daylight saving starts the second Sunday of March
+    // at 10 UTC and ends the first Sunday of November at 9 UTC).
+    function pacificDate(t) {
+      let march = timestamp.date(t.year(), 3, 1);
+      let november = timestamp.date(t.year(), 11, 1);
+      let start = march + duration.value(14 - march.dayOfWeek(), 'd') + duration.value(10, 'h');
+      let end = november + duration.value(7 - november.dayOfWeek(), 'd') + duration.value(9, 'h');
+      return (t - duration.value(t >= start && t < end ? 7 : 8, 'h')).date();
+    }
+    function pacificWeek(t) {
+      let day = pacificDate(t);
+      return day - duration.value(day.dayOfWeek() - 1, 'd');
+    }

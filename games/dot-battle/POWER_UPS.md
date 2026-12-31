@@ -52,4 +52,4 @@ At the end of a round, the three highest qualifying rewards across all categorie
 | Powers collected | Banana Bonanza (+20) for 8 or more, otherwise Got Them All (+15) for all three types, otherwise Banana Collector (+10) for 3 or more |
 | Frenzy animals seen | Frenzy Friends (+10) for both, otherwise Chick Finder (+5) or Frog Finder (+5). Repeats add nothing. |
 
-See [battle.js](battle.js) for scheduling and odds (`bonusGap`, `unlimitedStage`, `choosePower`), effects (`puzzle`, `resolve`, `advance`) and bonuses (`timedRewards`).
+See [battle.js](battle.js) for scheduling and odds (`bonusGap`, `questionStage`, `choosePower`), effects (`puzzle`, `resolve`, `advance`) and bonuses (`timedRewards`).

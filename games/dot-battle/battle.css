@@ -695,7 +695,6 @@ main:has(.stats) > :not(.arena) {
   font-weight: 900;
 }
 .bonus b { color: #6435ad; font-size: 1.2em; }
-.bonus .final-score { margin-bottom: 18px; }
 @media (prefers-reduced-motion: no-preference) {
   .award { animation: award-in 380ms backwards; }
 }

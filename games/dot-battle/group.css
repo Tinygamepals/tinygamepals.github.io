@@ -287,3 +287,71 @@ main:has(.bonus) {
   }
   .pad button { height: 100%; min-height: 44px; padding: 0; font-size: clamp(16px, 3cqh, 21px); }
 }
+
+/* Two players on a phone share the long axis. During entry, the answering
+   player can use the puzzle space too, keeping all four keypad rows large. */
+@media (width < 680px), (height < 610px) {
+  #table:not(:has(#p3)) {
+    container-type: size;
+    width: 100%;
+    grid-template: "one" 25% "center" minmax(0, 1fr) "two" 25% / 100%;
+    overflow: clip;
+    overflow-clip-margin: 5px;
+    --first-area: 1 / 1 / 3 / 2;
+    --second-area: 2 / 1 / 4 / 2;
+    --first: 180deg;
+    --second: 0deg;
+  }
+  #table:not(:has(#p3)) #p1 { transform: rotate(var(--first)); }
+  #table:not(:has(#p3)) #p2 { transform: rotate(var(--second)); }
+  #table:not(:has(#p3)):has(.pad:not([hidden])) .seat.active {
+    visibility: hidden;
+  }
+  #table:not(:has(#p3)) #middle:has(.pad:not([hidden])) {
+    display: flex;
+    place-self: center;
+    width: min(96cqw, 400px);
+    height: min(70cqh, 430px);
+    gap: 4px;
+  }
+  #table:not(:has(#p3)) #p1.active ~ #middle:has(.pad:not([hidden])) {
+    grid-area: var(--first-area);
+    transform: rotate(var(--first));
+  }
+  #table:not(:has(#p3)) #p2.active ~ #middle:has(.pad:not([hidden])) {
+    grid-area: var(--second-area);
+    transform: rotate(var(--second));
+  }
+  #table:not(:has(#p3)) #middle:has(.pad:not([hidden])) #powers { display: none; }
+  #table:not(:has(#p3)) .pad {
+    flex: none;
+    height: clamp(188px, 69%, 280px);
+    gap: 4px;
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+  }
+  #table:not(:has(#p3)) .pad button {
+    height: 100%;
+    padding: 0;
+    font-size: clamp(15px, 4cqmin, 21px);
+  }
+  @media (orientation: landscape) {
+    #table:not(:has(#p3)) {
+      grid-template: "one center two" 100% / 25% minmax(0, 1fr) 25%;
+      --first-area: 1 / 1 / 2 / 3;
+      --second-area: 1 / 2 / 2 / 4;
+      --first: 90deg;
+      --second: -90deg;
+    }
+    /* Swap the dimensions before turning the controls toward the side edges. */
+    #table:not(:has(#p3)) .seat {
+      place-self: center;
+      width: 100cqh;
+      height: 25cqw;
+      max-height: none;
+    }
+    #table:not(:has(#p3)) #middle:has(.pad:not([hidden])) {
+      width: min(96cqh, 400px);
+      height: min(70cqw, 430px);
+    }
+  }
+}

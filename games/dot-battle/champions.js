@@ -113,25 +113,38 @@ const champions = (() => {
       modes[mode].toLowerCase() + "-" + max, "scores");
     return { db, f, ref, mine: f.doc(ref, uid) };
   }
+  // Share one top-ten request between the full board and the results preview.
+  const boards = new Map();
+  function cachedBoard(start, mode, max) {
+    const key = [start, mode, max].join(":");
+    if (!boards.has(key)) boards.set(key, { best: 0 });
+    return boards.get(key);
+  }
   async function submit(mode, max, score) {
     const { start } = week();
     const profile = player;
-    if (!score) return true;
+    const cache = cachedBoard(start, mode, max);
+    if (score <= cache.best) return true;
     try {
       const { db, f, mine } = await scores(start, mode, max);
-      await f.runTransaction(db, async tx => {
+      const best = await f.runTransaction(db, async tx => {
         const previous = await tx.get(mine);
-        if (!previous.exists() || score > previous.data().score)
-          tx.set(mine, { score, ...profile });
+        if (previous.exists() && score <= previous.data().score) return previous.data().score;
+        tx.set(mine, { score, ...profile });
+        return score;
       });
+      if (best > cache.best) {
+        cache.best = best;
+        cache.rows = cache.pending = null;
+      }
       return true;
     } catch { return false; }
   }
 
-  async function rankings(start, mode, max, limit) {
+  async function rankings(start, mode, max) {
     const { f, ref, mine } = await scores(start, mode, max);
     const [top, own] = await Promise.all([
-      f.getDocsFromServer(f.query(ref, f.orderBy("score", "desc"), f.limit(limit))),
+      f.getDocsFromServer(f.query(ref, f.orderBy("score", "desc"), f.limit(10))),
       f.getDocFromServer(mine),
     ]);
     const rows = [];
@@ -147,6 +160,23 @@ const champions = (() => {
       rows.push({ ...own.data(), rank: count.data().count + 1, you: true, outside: true });
     }
     return rows;
+  }
+
+  function loadRows(cache, start, mode, max) {
+    if (cache.rows) return cache.rows;
+    if (!cache.pending) {
+      const request = rankings(start, mode, max).then(rows => {
+        // A better score may have invalidated this read while it was in flight.
+        if (cache.pending !== request) return loadRows(cache, start, mode, max);
+        cache.best = rows.find(row => row.you)?.score ?? 0;
+        cache.rows = rows;
+        return rows;
+      }).finally(() => {
+        if (cache.pending === request) cache.pending = null;
+      });
+      cache.pending = request;
+    }
+    return cache.pending;
   }
 
   function rowView(row) {
@@ -170,21 +200,39 @@ const champions = (() => {
       const hours = Math.ceil((reset - Date.now()) / 3600000);
       const remaining = hours > 48 ? Math.ceil(hours / 24) + " days" :
         hours > 1 ? hours + " hours" : "under an hour";
-      host.innerHTML = `<div class="rankings" aria-live="polite">Loading scores…</div>
-        <small>Resets Monday · Pacific time · ${remaining} left</small>`;
+      const cache = cachedBoard(start, mode, max);
+      host.innerHTML = `<div class="rankings" aria-live="polite"></div>
+        <small>🕒 Resets in ${remaining}</small>`;
       const target = host.firstElementChild;
+      function render(rows) {
+        const visible = compact ? rows.slice(0, 5) : rows;
+        if (compact) {
+          const mine = rows.slice(5).find(row => row.you);
+          if (mine) visible.push({ ...mine, outside: true });
+        }
+        const list = document.createElement("ol");
+        list.append(...visible.map(rowView));
+        const slots = compact ? 5 : 10;
+        for (let i = visible.length; i < slots; i++) {
+          const blank = document.createElement("li");
+          blank.setAttribute("aria-hidden", "true");
+          list.append(blank);
+        }
+        target.replaceChildren(list);
+      }
+      const initial = cache.rows;
+      if (initial) render(initial);
+      else target.textContent = "Loading scores…";
       async function display() {
         const posted = await submission;
         if (!target.isConnected) return;
-        const rows = await rankings(start, mode, max, compact ? 5 : 10);
+        const rows = await loadRows(cache, start, mode, max);
         if (!target.isConnected) return;
-        const list = document.createElement("ol");
-        list.append(...rows.map(rowView));
-        target.replaceChildren(rows.length ? list : "No scores yet. Be the first!");
+        if (rows !== initial) render(rows);
         if (posted === false) target.append(" Your score couldn’t be posted.");
       }
       const deadline = setTimeout(() => {
-        if (target.isConnected) target.textContent = "Scores are taking a while…";
+        if (target.isConnected && !initial) target.textContent = "Scores are taking a while…";
       }, 6000);
       display().catch(() => {
         target.textContent = "Weekly scores unavailable. ";
@@ -231,12 +279,13 @@ const champions = (() => {
   }
 
   function menu(screen, selection) {
-    const profile = document.createElement("button");
-    profile.className = "player";
-    const refresh = () => { profile.textContent = icons[player.icon] + " " + name(player) + " ✏️"; };
+    const profile = document.getElementById("profile");
+    const refresh = () => {
+      profile.textContent = "Me: " + icons[player.icon] + " " + name(player) + " ✏️";
+      profile.setAttribute("aria-label", "Edit profile for " + name(player));
+    };
     profile.onclick = () => edit(refresh);
     refresh();
-    screen.prepend(profile);
     const button = document.createElement("button");
     button.className = "champions";
     button.textContent = "🏆 Weekly Champions ›";

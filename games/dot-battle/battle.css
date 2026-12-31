@@ -751,7 +751,14 @@ main:has(.stats) > :not(.arena) {
   background: #291769a6;
   padding: 10px 18px;
 }
-.player { margin-bottom: 18px; font-size: 16px; }
+#menuHeader:has(+ main .champions) > span,
+#menuHeader:not(:has(+ main .champions)) > .player { display: none; }
+#menuHeader .player {
+  font-size: clamp(13px, 3.7vw, 16px);
+  padding: 8px 10px;
+  line-height: 1.25;
+}
+#menuHeader #allGames { white-space: nowrap; }
 .champions { color: #ffe68c; margin-top: 12px; }
 main:has(> .weekly) { gap: 22px; }
 .weekly {
@@ -780,6 +787,7 @@ dialog.weekly h2 { padding-inline: 36px; }
 .rankings { margin-top: 14px; }
 .rankings ol { margin: 0; padding: 0; }
 .rankings li {
+  min-height: 44px;
   display: grid;
   grid-template-columns: minmax(32px, auto) 26px 1fr auto;
   align-items: center;
@@ -819,5 +827,4 @@ dialog.weekly h2 { padding-inline: 36px; }
 }
 @media (max-width: 700px) {
   main:has(.champions) nav svg { height: clamp(72px, 12svh, 110px); }
-  .player { margin-bottom: 12px; }
 }

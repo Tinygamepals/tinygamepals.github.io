@@ -97,7 +97,7 @@ const powers = {
     '<path fill="white" d="M10 24 14 13 21 18 31 16 35 22 46 23 43 31 39 28 34 35 30 27 24 30 19 24Z"/><path stroke="#137abb" stroke-width="3" stroke-linecap="round" d="M30 32v20m-9-15 18 10m-18 0 18-10"/>',
   ],
   double: [
-    "Double Score · 5s",
+    "Double Score · 8s",
     "#ffe053",
     "#f79714",
     '<path stroke="#1762e7" stroke-width="7" d="M19 27l-5 14m17-9-4 18m16-19-2 18"/>',
@@ -359,7 +359,7 @@ function resolve() {
       r.lives = Math.min(3, r.lives + 1);
       $("lives").children[r.lives - 1].classList.add("restored");
     } else if (r.offer === "frenzy") r.frenzy = 3;
-    else r[r.offer] = 5000;
+    else r[won] = won === "double" ? 8000 : 5000;
   }
   r.offer = null;
   showPowers();

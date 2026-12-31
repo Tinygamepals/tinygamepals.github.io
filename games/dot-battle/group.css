@@ -77,7 +77,7 @@ main:has(#table) {
   justify-content: space-evenly;
   flex-wrap: wrap;
   gap: 3px;
-  margin-bottom: 8px;
+  margin-bottom: 3px;
   font-size: clamp(15px, 2.6cqmin, 25px);
   font-variant-numeric: tabular-nums;
   text-shadow: 0 2px #211452;
@@ -90,6 +90,12 @@ main:has(#table) {
   gap: 5px;
 }
 .tally.points { margin-right: 0; }
+.seat-number {
+  display: block;
+  margin-bottom: 3px;
+  font: 1000 clamp(18px, 3cqmin, 26px)/1 Arial, sans-serif;
+  text-shadow: 0 2px #211452;
+}
 .seat .buzzer { touch-action: none; user-select: none; }
 #table:not([data-count="2"]) .buzzer {
   width: min(94%, 116px);

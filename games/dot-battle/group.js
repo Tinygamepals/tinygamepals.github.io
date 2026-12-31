@@ -1,6 +1,6 @@
 // Group uses the same puzzle clock, keypad and reward engine as solo.
 window.GroupBattle = (() => {
-  let count = 4;
+  let count = 2;
   const memory = [];
 
   function settings() {
@@ -30,6 +30,7 @@ window.GroupBattle = (() => {
         <div class="seat" id="seat${i + 1}">
           <div class="station">
             ${mode ? '<div class="readout"><span class="tally points"></span><span class="timer"></span></div>' : ""}
+            <span class="seat-number" aria-hidden="true">${i + 1}</span>
             <button class="primary buzzer" id="p${i + 1}" aria-label="Player ${i+1} buzz"></button>
           </div>
         </div>`).join("")}

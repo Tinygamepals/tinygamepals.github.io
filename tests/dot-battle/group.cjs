@@ -63,9 +63,16 @@ function answer(correct = true) {
 function press(i) {
   q("#p" + i).dispatchEvent(new w.MouseEvent("pointerdown", { button: 0 }));
 }
+assert.equal(q('#count [aria-pressed="true"]').value, "2");
+function checkNumbers(count) {
+  for (let id = 1; id <= count; id++) {
+    assert.equal(q("#p" + id).previousElementSibling.textContent, String(id));
+  }
+}
 for (const count of [2, 3, 4, 2, 3, 4]) {
   click('#count button[value="' + count + '"]');
   click("nav button");
+  checkNumbers(count);
   const team = w.state();
   assert.equal(team.players.length, count);
   assert.equal(w.document.querySelectorAll(".team-hud .coin").length, 2);
@@ -129,6 +136,7 @@ for (const count of [2, 3, 4, 2, 3, 4]) {
   assert.equal(history(0)[0].score, 5);
   click("#back");
   click("nav button:nth-child(2)");
+  checkNumbers(count);
   const battle = w.state();
   assert.equal(q(".team-hud"), null);
   assert.equal(q("#seat1 .timer").textContent, "5s");

@@ -888,7 +888,6 @@
   height: auto;
   display: block;
   margin-inline: auto;
-  touch-action: manipulation;
 }
 .grid-code-svg {
   max-width: none;

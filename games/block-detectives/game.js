@@ -13,8 +13,31 @@ function pulseClass(el,name){
  void el.offsetWidth;
  el.classList.add(name);
 }
-function syncModeOptions(){
- const mode=$('settings').querySelector('input[name="mode"]:checked')?.value||'m1';
+const missionLabel=(mode,size)=>modeLabels[mode]+' · '+size+'×'+size;
+const bestKey=(mode,size)=>'block-detectives-best-v1-'+mode+'-'+size;
+const sessionBests=new Map();
+function readBest(key){
+ const current=sessionBests.get(key)||0;
+ try{
+  const saved=Number(localStorage.getItem(key));
+  if(Number.isSafeInteger(saved)&&saved>current)return saved;
+ }catch{} // Storage may be blocked. Keep playing with in-memory records.
+ return current;
+}
+function updateBest(){
+ // Find the View puzzles have no explicit mode in the engine.
+ const key=bestKey(state.mode||'m1',state.size);
+ if(state.score<=readBest(key))return false;
+ sessionBests.set(key,state.score);
+ try{localStorage.setItem(key,String(state.score));}catch{}
+ return true;
+}
+function syncSetup(){
+ const fields=$('settings').elements;
+ const mode=fields.mode.value,size=fields.size.value;
+ const best=readBest(bestKey(mode,size));
+ $('bestScore').textContent=best?'★ '+best:'No record yet';
+ $('bestMission').textContent=missionLabel(mode,size);
  $('views').hidden=mode==='m3';
  $('m1Views').hidden=mode!=='m1';
  $('m2Views').hidden=mode!=='m2';
@@ -121,7 +144,7 @@ function showPuzzle(){
  $('references').hidden=!build;
  $('builder').hidden=!build;
  $('m1Answer').hidden=build;
- $('modeBadge').textContent=(modeLabels[state.mode||'m1']||'Find the View')+' · '+state.size+'×'+state.size;
+ $('modeBadge').textContent=missionLabel(state.mode||'m1',state.size);
  if(build){
   $('question').textContent=state.mode==='m2'?'Match both views':'Match all three views';
   renderReferences();
@@ -181,8 +204,8 @@ function rotateBy(delta){
  }
  step(start);
 }
-for(const radio of $('settings').querySelectorAll('input[name="mode"]'))radio.addEventListener('change',syncModeOptions);
-syncModeOptions();
+$('settings').addEventListener('change',syncSetup);
+syncSetup();
 $('settings').addEventListener('submit',event=>{
  event.preventDefault();
  const data=new FormData(event.currentTarget);
@@ -198,6 +221,7 @@ $('back').addEventListener('click',()=>{
  state=null;selected=null;
  $('app').classList.remove('playing');
  $('setup').hidden=false;$('allGames').hidden=false;$('play').hidden=true;$('back').hidden=true;$('modeBadge').hidden=true;$('score').hidden=true;
+ syncSetup();
  $('settings').querySelector('button').focus({preventScroll:true});
  window.scrollTo(0,0);
 });
@@ -220,8 +244,9 @@ $('check').addEventListener('click',()=>{
  state=E.submit(state);
  update(true);
  if(state.status!=='solved')return;
+ const message=updateBest()?'🏆 New best! ★ '+state.score:'Correct! +1';
  let seconds=3;
- const showCountdown=()=>{ $('feedback').textContent='Correct! +1 · Next puzzle in '+seconds; };
+ const showCountdown=()=>{ $('feedback').textContent=message+' · Next puzzle in '+seconds; };
  showCountdown();
  countdown=setInterval(()=>{
   seconds--;

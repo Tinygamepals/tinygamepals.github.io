@@ -483,40 +483,33 @@ function timedRewards(r) {
   else if (r.collected >= 3) awards.push(["🍌 Banana Collector", 10]);
   if (r.lastSecond) awards.push(["😮 Just in Time!", 10]);
   else if (r.slow >= 5) awards.push(["🐢 Slow and Steady", 10]);
-  else if (r.right === 7) awards.push(["🦄 Lucky Seven", 7]);
-  else if (r.wrong >= 5) awards.push(["💣 Boom Boom!", 5]);
+  else if (String(r.right).includes("7")) awards.push(["🦄 Lucky Seven", 7]);
+  else if (r.wrong >= 3) awards.push(["💣 Boom Boom!", 5]);
   return awards.sort((a, b) => b[1] - a[1]).slice(0, 3);
 }
 
 function showBonus(base, awards, done) {
   const total = awards.reduce((sum, [, points]) => sum + points, 0);
   screenNode.innerHTML = `<article class="bonus">
-    <strong>Time’s up!</strong><h2>⭐ Bonus ⭐</h2>
+    ${total ? "<strong>Time’s up!</strong><h2>⭐ Bonus ⭐</h2>" : "<h2>Time’s up!</h2>"}
     ${awards.map(([name, points], i) =>
       `<div class="award" style="animation-delay:${i * 400}ms"><span>${name}</span><b>+${points}</b></div>`
     ).join("")}
-    <p>Total bonus <b>+${total}</b></p>
+    ${total ? `<p>Total bonus <b>+${total}</b></p>` : ""}
     <div class="final-score"><span>Score</span><output>${base}</output></div>
-    </article>`;
+    <button class="primary" id="continue">See Score</button></article>`;
+  $("continue").onclick = done;
   const output = screenNode.querySelector("output");
-  // Give players ten full seconds to read the completed score, even after a delayed frame.
-  function holdScore() {
+  if (!total || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
     output.value = base + total;
-    setTimeout(() => {
-      if (output.isConnected) done();
-    }, 10000);
-  }
-  if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
-    holdScore();
     return;
   }
   const start = performance.now() + awards.length * 400;
   function count(now) {
     if (!output.isConnected) return;
     const progress = (now - start) / 650;
-    if (progress >= 1) return holdScore();
-    if (progress >= 0) output.value = base + Math.floor(total * progress);
-    requestAnimationFrame(count);
+    if (progress >= 0) output.value = base + Math.floor(total * Math.min(1, progress));
+    if (progress < 1) requestAnimationFrame(count);
   }
   requestAnimationFrame(count);
 }
@@ -531,7 +524,7 @@ function finish() {
   const r = run;
   run = null;
   const { awards, score } = r.result || recordResult(r);
-  if (awards.length) showBonus(r.score, awards, () => showResult(score));
+  if (!mode) showBonus(r.score, awards, () => showResult(score));
   else showResult(score);
 }
 function showResult(score) {

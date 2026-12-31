@@ -62,8 +62,8 @@ function answer(correct = true, penalty) {
   for (const id of ["#powers", "#powersOpposite"]) {
     assert.equal(q(id).hidden, !(r.freeze || r.double || r.frenzy));
   }
-  assert(q("#field").textContent.includes(correct ? "+" : "−"));
-  if (penalty) assert.equal(q("#field .miss strong").textContent, penalty);
+  if (correct) assert(q("#field").textContent.includes("+"));
+  else assert.equal(q("#field").textContent, `💣 It was ${r.n}${penalty ? " · " + penalty : ""}`);
   assert(q("#table.responding #seat" + r.active.id + ".active ~ #middle.feedback"));
   assert.equal(q("#middle").style.translate, position);
   assert(q(".pad").hidden);
@@ -171,7 +171,7 @@ for (const count of [2, 3, 4, 2, 3, 4]) {
   assert.match(q("#seat2 .tally").textContent, /^4 ·/);
   assert.equal(battle.frenzy, 3);
   press(1);
-  answer(false, "−1♥ · −2");
+  answer(false, "−2");
   assert.equal(a.lives, 2);
   assert(q("#seat1 .coin"));
   assert.equal(w.document.querySelectorAll("#seat1 .hearts .lost").length, 1);
@@ -188,7 +188,7 @@ for (const count of [2, 3, 4, 2, 3, 4]) {
   for (let i = 1; i < count; i++) {
     while (battle.players[i - 1].lives) {
       press(i);
-      answer(false);
+      answer(false, battle.double ? "−2" : "");
     }
     if (i < count - 1) {
       assert(q("#p" + i).disabled);

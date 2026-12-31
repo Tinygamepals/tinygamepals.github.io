@@ -611,7 +611,7 @@ main:has(.stats) > :not(.arena) {
   color: #6326bc;
 }
 .field .won .banana { width: min(55%, 132px); }
-.miss strong { display: block; font-size: .8em; }
+.miss strong { white-space: nowrap; }
 .miss {
   display: flex;
   align-items: center;

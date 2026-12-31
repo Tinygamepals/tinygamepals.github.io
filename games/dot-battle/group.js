@@ -65,10 +65,49 @@ window.GroupBattle = (() => {
     }
   }
 
+  // Measure "top" along the answering player's viewing direction.
+  function alignAnswer() {
+    const table = $("table"), middle = $("middle"), field = $("field");
+    const pad = middle.querySelector(".pad");
+    table.classList.remove("entering");
+    pad.hidden = true;
+    middle.style.translate = "";
+    const puzzle = field.getBoundingClientRect();
+    table.classList.add("entering");
+    pad.hidden = false;
+
+    const angle = parseFloat(getComputedStyle(middle).getPropertyValue("--angle")) * Math.PI / 180;
+    if (!Number.isFinite(angle)) return;
+    const x = -Math.sin(angle), y = Math.cos(angle);
+    const answer = field.getBoundingClientRect();
+    const dx = puzzle.left + puzzle.width / 2 - answer.left - answer.width / 2;
+    const dy = puzzle.top + puzzle.height / 2 - answer.top - answer.height / 2;
+    const depth = Math.abs(x) * puzzle.width + Math.abs(y) * puzzle.height;
+    const height = parseFloat(getComputedStyle(field).height) || field.offsetHeight;
+    const shift = x * dx + y * dy + (height - depth) / 2;
+
+    // A diagonal panel can reach the screen edge on a compact tablet.
+    const bounds = table.getBoundingClientRect(), panel = middle.getBoundingClientRect();
+    const clampX = value => Math.max(bounds.left - panel.left, Math.min(value, bounds.right - panel.right));
+    const clampY = value => Math.max(bounds.top - panel.top, Math.min(value, bounds.bottom - panel.bottom));
+    // For corners, slide along the border if one axis has less room.
+    const top = clampY(y * shift);
+    const left = clampX(Math.abs(x) > 0.5 ? (shift - y * top) / x : 0);
+    const vertical = Math.abs(y) > 0.5 ? clampY((shift - x * left) / y) : 0;
+    middle.style.translate = `${left}px ${vertical}px`;
+  }
+
+  window.addEventListener("resize", () => {
+    if ($("table")?.classList.contains("entering")) alignAnswer();
+  });
+
   function controls(r) {
     const entering = r.phase === "input";
-    document.querySelector(".pad").hidden = !entering;
-    $("table").classList.toggle("entering", entering);
+    if (!entering) {
+      $("table").classList.remove("entering");
+      $("middle").style.translate = "";
+      document.querySelector(".pad").hidden = true;
+    }
     $("middle").classList.toggle("feedback", r.phase === "feedback");
     $("turn").textContent = entering
       ? `Player ${r.active.id} · Your turn!`
@@ -85,6 +124,7 @@ window.GroupBattle = (() => {
       const offer = r.offer === "life" && p.lives === 3 ? null : r.offer;
       button.innerHTML = count === 2 ? buzzLabel(offer) : offer ? banana(offer) : "";
     }
+    if (entering && !$("table").classList.contains("entering")) alignAnswer();
   }
 
   function history(i) {

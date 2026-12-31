@@ -31,13 +31,9 @@ const field = w.document.createElement("div");
 const layout = { full: 3, span: 3, gaps: new Set([4]) };
 function facing(shape, group = true) {
   w.drawShapes(field, layout, 8, shape, "red", "🐸", [], group);
-  return Array.from(field.firstChild.children, node => {
-    if (!node.hasAttribute("transform")) return "↑";
-    assert.equal(node.getAttribute("transform"), "rotate(180)");
-    assert.equal(node.style.transformBox, "fill-box");
-    assert.equal(node.style.transformOrigin, "center center");
-    return "↓";
-  }).join("");
+  return Array.from(field.firstChild.children, node =>
+    node.hasAttribute("transform") ? "↓" : "↑",
+  ).join("");
 }
 assert.equal(facing("heart"), "↑↓↑↑↑↑↓↑");
 w.Math.random = () => 0.6;
@@ -47,6 +43,31 @@ assert.equal(facing("circle"), "↑↑↑↑↑↑↑↑");
 layout.vertical = true;
 assert.equal(facing("heart"), "↑↑↑↓↓↑↑↑");
 assert.equal(facing("heart", false), "↑↑↑↑↑↑↑↑");
+// Approved optical alignment on an ordinary complete 3×3 grid.
+for (const [shape, emoji, grid, dy] of [
+  ["star", null, true, 0],
+  ["heart", null, true, -1],
+  ["emoji", "🧁", true, 2],
+  ["emoji", "🐸", false, -0.5],
+  ["emoji", "👻", false, 0],
+]) {
+  w.drawShapes(field, { full: 3, span: 3 }, 9, shape, "red", emoji, [], true);
+  for (let i = 0; i < 9; i++) {
+    const node = field.firstChild.children[i];
+    if (i % 3 !== 1) {
+      assert(!node.hasAttribute("transform"));
+      continue;
+    }
+    if (dy) assert.equal(node.getAttribute("transform"), `translate(0 ${dy})`);
+    const rotated = dy ? node.firstElementChild : node;
+    assert.equal(rotated.getAttribute("transform"),
+      grid ? `rotate(180 48 ${22 + Math.floor(i / 3) * 24})` : "rotate(180)");
+    if (!grid) {
+      assert.equal(rotated.style.transformBox, "fill-box");
+      assert.equal(rotated.style.transformOrigin, "center center");
+    }
+  }
+}
 w.Math.random = () => 0.4;
 
 function answer(correct = true, penalty) {

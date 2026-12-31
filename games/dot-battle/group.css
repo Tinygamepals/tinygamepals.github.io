@@ -26,7 +26,7 @@ main:has(.bonus) {
 /* Keep the shared puzzle upright and turn each station toward its player. */
 main:has(#table) {
   width: 96%;
-  padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(26px + env(safe-area-inset-bottom, 0px));
 }
 .stats, .track, #table { width: 100%; }
 .stats { justify-content: center; }
@@ -109,6 +109,7 @@ main:has(#table) {
   gap: 5px;
   z-index: 1;
 }
+#table:not(.entering) #middle:not(.feedback) #turn { display: none; }
 #turn { color: #fff19c; font-size: clamp(14px, 2.5cqmin, 20px); }
 .arena { flex: 1; height: auto; min-height: 0; margin: 0 auto 8px; }
 .entering #middle {

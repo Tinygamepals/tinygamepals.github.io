@@ -111,7 +111,7 @@ window.GroupBattle = (() => {
     $("middle").classList.toggle("feedback", r.phase === "feedback");
     $("turn").textContent = entering
       ? `Player ${r.active.id} · Your turn!`
-      : r.active ? `Player ${r.active.id} ${r.reward}` : "First to buzz answers!";
+      : r.active ? `Player ${r.active.id} ${r.reward}` : "";
     for (const p of r.players) {
       const button = $("p" + p.id);
       const seat = $("seat" + p.id);

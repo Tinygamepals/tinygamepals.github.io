@@ -121,9 +121,8 @@ function drawShapes(
       // Optical centers calibrated against the approved iPhone preview; shift
       // only inverted shapes in board coordinates, not along their rotated axes.
       const cupcake = shape === "emoji" && cardEmoji === "🧁";
-      const frog = shape === "emoji" && cardEmoji === "🐸";
       const gridPivot = shape === "star" || shape === "heart" || cupcake;
-      const dy = shape === "heart" ? -1 : cupcake ? 2 : frog ? -0.5 : 0;
+      const dy = shape === "heart" ? -1 : cupcake ? 2 : 0;
       const rotation = gridPivot
         ? `transform="rotate(180 ${x} ${y})"`
         : 'transform="rotate(180)" style="transform-box: fill-box; transform-origin: center center"';

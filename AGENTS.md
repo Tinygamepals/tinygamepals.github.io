@@ -14,6 +14,10 @@ Every new playable game must include a local AGENTS.md linking back here. Keep o
 
 For Firebase changes, read [shared setup and release](firebase/README.md). Keep game permissions in each game’s `source/firestore.rules`. Register each new game and test folder in [CI scope](scripts/ci/repository-scope.cjs) and verify its suite actually runs in the required gate.
 
+## Weekly rotations
+
+All games start a new week on **Sunday at 00:00 US Pacific time** (`America/Los_Angeles`, PST or PDT). Use the local calendar for rankings, quotas, challenges and countdowns. Match server enforcement in [shared Firestore rules](firebase/shared.rules) and test both daylight-saving transitions. Keep existing records when changing week identifiers.
+
 ## Game shelf
 
 Every game must check for updates independently of the cached shelf. Follow the [shared cache rules](docs/ENGINEERING_GUIDELINES.md#static-asset-caching). Avoid custom cache logic and manual version bumps.

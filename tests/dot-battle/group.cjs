@@ -1,0 +1,149 @@
+// npm install --prefix /tmp/dot-tests jsdom@31.3.0
+// NODE_PATH=/tmp/dot-tests/node_modules node tests/dot-battle/group.cjs
+const assert = require("node:assert/strict");
+const { JSDOM } = require("jsdom");
+const read = (file) =>
+  require("fs").readFileSync(__dirname + "/../../games/dot-battle/" + file, "utf8");
+const w = new JSDOM(read("group.html"), { runScripts: "outside-only", url: "https://example.org/" })
+  .window;
+let time = 0,
+  frame;
+w.performance.now = () => time;
+w.requestAnimationFrame = (fn) => {
+  if (fn.name === "frame") frame = fn;
+};
+w.scrollTo = () => {};
+w.HTMLDialogElement.prototype.showModal = w.HTMLDialogElement.prototype.close = () => {};
+w.Math.random = () => 0.4;
+const q = (s) => w.document.querySelector(s);
+const click = (s) => q(s).click();
+const wait = (ms) => {
+  time += ms;
+  frame();
+};
+const history = (i) => JSON.parse(w.localStorage.getItem("dot-battle:group:" + i));
+w.eval(
+  ["patterns.js", "group.js", "battle.js"].map(read).join("\n") +
+    "\nwindow.state = () => run; window.awards = timedRewards;",
+);
+function answer(correct = true) {
+  const r = w.state();
+  assert.equal(r.phase, "input");
+  for (const d of String(correct ? r.n : r.n === 1 ? 2 : 1))
+    click(".pad button:nth-child(" + (+d || 11) + ")");
+  click("#submit");
+  assert.equal(r.phase, "feedback");
+  wait(1500);
+}
+function press(i) {
+  q("#p" + i).dispatchEvent(new w.MouseEvent("pointerdown", { button: 0 }));
+}
+for (const count of [2, 3, 4, 2, 3, 4]) {
+  click('#count button[value="' + count + '"]');
+  click("nav button");
+  const team = w.state();
+  assert.equal(team.players.length, count);
+  for (const [n, points] of [
+    [1, 5],
+    [3, 5],
+    [4, 15],
+    [6, 15],
+    [7, 25],
+    [9, 25],
+    [10, 35],
+  ]) {
+    assert.equal(w.awards({ ...team, bestFiveStreak: n })[0][1], points);
+  }
+  team.offer = "freeze";
+  press(count);
+  press(1);
+  assert.equal(team.active.id, count);
+  wait(90000);
+  assert.equal(team.remaining, 60000);
+  answer();
+  wait(4000);
+  assert.equal(team.remaining, 60000);
+  team.offer = "double";
+  click("#p1");
+  answer();
+  assert.equal(team.score, 5);
+  assert.equal(team.double, 8000);
+  click("#p2");
+  answer(false);
+  assert.equal(team.remaining, 54000);
+  assert.equal(team.double, 0);
+  wait(54000);
+  click("#continue");
+  assert.equal(history(0)[0].score, 5);
+  click("#back");
+  click("nav button:nth-child(2)");
+  const battle = w.state();
+  const [a, b] = battle.players;
+  battle.offer = "double";
+  press(1);
+  answer();
+  battle.offer = "frenzy";
+  press(2);
+  answer();
+  assert.equal(a.score, 2);
+  assert.equal(b.score, 4);
+  assert.equal(battle.frenzy, 3);
+  press(1);
+  answer(false);
+  assert.equal(a.lives, 2);
+  assert.equal(a.score, 0);
+  assert.equal(b.multiplier, 2);
+  assert.equal(battle.frenzy, 0);
+  battle.offer = "life";
+  press(1);
+  answer();
+  assert.equal(a.lives, 3);
+  assert.equal(b.lives, 3);
+  // Even the highest scorer loses when out of hearts.
+  a.score = 100;
+  for (let i = 1; i < count; i++) {
+    while (battle.players[i - 1].lives) {
+      press(i);
+      answer(false);
+    }
+    if (i < count - 1) {
+      assert(q("#p" + i).disabled);
+      press(i);
+      assert.equal(battle.phase, "count");
+      time += battle.remaining;
+      press(count);
+      const chosen = battle.active;
+      assert(chosen.id > i);
+      assert.equal(battle.buzzed, false);
+      assert.equal(chosen.multiplier, 1);
+      answer();
+    }
+  }
+  const result = history(1)[0];
+  assert.equal(result.winner, count);
+  assert.equal(result.count, count);
+  assert.equal(result.max, 20);
+  assert(result.timestamp);
+  assert.deepEqual(
+    result.scores,
+    Array.from(battle.players, (p) => p.score),
+  );
+  click("#history");
+  assert(q("#games").textContent.includes("🏆 P" + count));
+  click("#close");
+  click("#back");
+}
+for (const i of [0, 1])
+  assert.deepEqual(
+    history(i).map((g) => g.count),
+    [4, 3, 2, 4, 3],
+  );
+click("nav button");
+click("#pause");
+click("#leave");
+assert.deepEqual(
+  history(0).map((g) => g.count),
+  [4, 3, 2, 4, 3],
+);
+assert.equal(w.localStorage.length, 2);
+w.close();

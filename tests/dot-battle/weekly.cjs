@@ -14,7 +14,7 @@ async function test() {
   const player = await signup(), other = await signup();
   const date = new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
   const monday = new Date(date + "T00:00:00Z");
-  monday.setUTCDate(monday.getUTCDate() - (monday.getUTCDay() + 6) % 7);
+  monday.setUTCDate(monday.getUTCDate() - monday.getUTCDay() + 1);
   const path = week => db + "/dotWeeks/" + week + "/boards/timed-20/scores/" + player.localId;
   async function write(who, score, expected, icon = 0, week = +monday) {
     const fields = {

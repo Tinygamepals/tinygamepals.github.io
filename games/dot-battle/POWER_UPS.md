@@ -6,15 +6,15 @@ A banana on **Buzz** shows the offer. Answer correctly to collect it. The game s
 
 ## Odds per scheduled roll
 
-| Power | Timed | Unlimited | Group |
-| --- | ---: | ---: | ---: |
-| ❄️ Freeze | ⅓ | 0% | 0% |
-| ✨ Double Score | ⅓ | 40% | 0% |
-| 🌈 Frenzy | ⅓ | 40% | 0% |
-| ❤️ Extra Life | 0% | 0–20% | 0% |
-| No offer | 0% | 0–20% | No rolls |
+| Power | Timed | Unlimited |
+| --- | ---: | ---: |
+| ❄️ Freeze | ⅓ | 0% |
+| ✨ Double Score | ⅓ | 40% |
+| 🌈 Frenzy | ⅓ | 40% |
+| ❤️ Extra Life | 0% | 0–20% |
+| No offer | 0% | 0–20% |
 
-Timed always offers a power on a roll. Group has no power-ups.
+Timed always offers a power on a roll. Group uses the same odds as the matching solo mode.
 
 ### Unlimited by question number
 
@@ -53,3 +53,9 @@ At the end of a round, the five highest qualifying rewards across all categories
 | Frenzy animals seen | Frenzy Friends (+10) for both, otherwise Chick Finder (+5) or Frog Finder (+5). Repeats add nothing. |
 
 See [battle.js](battle.js) for scheduling and odds (`bonusGap`, `questionStage`, `choosePower`), effects (`puzzle`, `resolve`, `advance`) and bonuses (`timedRewards`).
+
+## Streak and Group rules
+
+Timed awards the longest uninterrupted run of 5× answers. Quick Starter earns +5 for 1–3, On Fire +15 for 4–6, Streak Master +25 for 7–9 and Streak God +35 for 10 or more.
+
+Group Timed shares every reward and penalty across the team. Group Unlimited shares Double Score and Frenzy. An error clears both for everyone. Extra Life uses the same odds when a survivor is missing a heart. Only players missing hearts see that banana and only the responder can earn it. A timeout selects a random survivor and resets only their multiplier.

@@ -7,3 +7,5 @@ Preserve the existing competitive rules, timing, player interactions and scoring
 Keep [power-up effects and odds](POWER_UPS.md) current when changing power-ups or their rewards.
 
 See [Weekly Champions](WEEKLY.md) for leaderboard storage, privacy, emulator checks and release prerequisites.
+
+Group shares the solo engine in battle.js. Keep Group account-free and local. Never load Firebase or Weekly Champions on group.html. Store only the last five completed games per mode.

@@ -1,0 +1,192 @@
+#count {
+  margin: 4px 0 14px;
+}
+#recent {
+  width: min(94%, 490px);
+}
+#recent .range button {
+  color: white;
+}
+#recent .range [aria-pressed="true"] {
+  color: #201351;
+}
+#games {
+  margin: 18px auto;
+  font-size: 15px;
+  white-space: pre-line;
+}
+#games p {
+  border-bottom: 2px solid #22145220;
+  padding-bottom: 9px;
+  line-height: 1.5;
+}
+main:has(.bonus) {
+  padding-top: calc(26px + env(safe-area-inset-top, 0px));
+}
+.stats,
+.track,
+#table {
+  width: min(100%, 710px);
+}
+#table {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  grid-template: "one two" auto "center center" minmax(0, 1fr) "three four" auto / 1fr 1fr;
+  gap: 12px;
+  margin-top: 10px;
+}
+#p1 {
+  grid-area: one;
+  --seat: #82ddff;
+}
+#p2 {
+  grid-area: two;
+  --seat: #ffce56;
+}
+#p3 {
+  grid-area: three;
+  --seat: #ffaed8;
+}
+#p4 {
+  grid-area: four;
+  --seat: #5bf2c9;
+}
+.seat {
+  background: linear-gradient(#fffc, transparent 62%), var(--seat);
+  color: #211452;
+  border: 3px solid #20134e;
+  box-shadow: 0 4px #20134e;
+  padding: 5px;
+  font-size: clamp(13px, 3.6vw, 18px);
+  font-weight: 900;
+  touch-action: none;
+  user-select: none;
+}
+.seat:disabled {
+  opacity: 0.65;
+}
+.seat.active {
+  opacity: 1;
+  outline: 4px solid white;
+}
+.hearts {
+  display: block;
+  color: #bb1540;
+  letter-spacing: 2px;
+}
+.seat strong {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(#fb4959, #ce1239);
+  border-radius: 30px;
+  box-shadow: inset 0 -4px #96102b;
+  color: white;
+  height: clamp(36px, 6dvh, 60px);
+  margin-top: 3px;
+  font-size: clamp(16px, 4vw, 24px);
+}
+.seat .banana {
+  width: 1.55em;
+}
+.seat:disabled strong {
+  background: #231354;
+  box-shadow: none;
+}
+#middle {
+  grid-area: center;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+#turn {
+  color: #fff19c;
+  font-size: clamp(14px, 3vw, 19px);
+}
+.arena {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+  margin: 0 auto 6px;
+  max-height: 530px;
+}
+.pad {
+  margin: 0;
+  gap: 6px;
+}
+.pad button {
+  font-size: clamp(16px, 4vw, 22px);
+}
+@media (orientation: landscape) {
+  #table {
+    grid-template: "one center two" 1fr "three center four" 1fr / 23% minmax(0, 1fr) 23%;
+  }
+  .seat {
+    font-size: clamp(13px, 1.8vw, 18px);
+    max-height: 165px;
+  }
+  .seat strong {
+    font-size: clamp(16px, 2.4vw, 24px);
+  }
+  #p3,
+  #p4 {
+    align-self: end;
+    height: 100%;
+  }
+}
+@media (max-height: 700px) {
+  main:has(.stats) {
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+  .stats {
+    font-size: 26px;
+  }
+  .track {
+    margin: 4px auto;
+  }
+  #table {
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .pad button {
+    height: 44px;
+    font-size: 16px;
+  }
+  .pad {
+    gap: 3px;
+  }
+  .seat {
+    padding: 2px;
+  }
+  .field {
+    font-size: 22px;
+  }
+  #middle:has(.pad:not([hidden])) #powers {
+    display: none;
+  }
+}
+@media (orientation: landscape) and (max-height: 460px) {
+  #middle:has(.pad:not([hidden])) {
+    display: grid;
+    grid-template-columns: 30% 1fr;
+    grid-template-rows: auto 1fr;
+  }
+  #turn {
+    grid-column: 1/-1;
+  }
+  .arena {
+    width: 100%;
+    height: 100%;
+  }
+  .pad button {
+    padding: 0;
+    font-size: 14px;
+  }
+  .field {
+    font-size: 16px;
+  }
+}

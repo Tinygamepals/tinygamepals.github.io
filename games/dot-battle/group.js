@@ -29,7 +29,7 @@ window.GroupBattle = (() => {
       ${Array.from({ length: count }, (_, i) => `
         <div class="seat" id="seat${i + 1}">
           <div class="station">
-            <div class="readout"><span class="tally"></span><span class="timer"></span></div>
+            ${mode ? '<div class="readout"><span class="tally"></span><span class="timer"></span></div>' : ""}
             <button class="primary buzzer" id="p${i + 1}" aria-label="Player ${i+1} buzz"></button>
           </div>
         </div>`).join("")}
@@ -59,11 +59,9 @@ window.GroupBattle = (() => {
     return alive[pick(alive.length)];
   }
 
-  function clock(text, ms) {
+  function clock(text) {
     for (const {timer} of run.players) {
       if (timer.textContent !== text) timer.textContent = text;
-      timer.classList.toggle("urgent", !mode && ms < 5000);
-      timer.classList.toggle("frozen", run.freeze > 0);
     }
   }
 
@@ -80,9 +78,10 @@ window.GroupBattle = (() => {
       const seat = $("seat" + p.id);
       seat.classList.toggle("active", p === r.active);
       button.disabled = !p.lives || r.phase !== "count";
-      const score = mode ? p.score : r.score;
-      const stats = mode ? ` · ${p.multiplier}× <span class="hearts">${"♥".repeat(p.lives)}</span>` : "";
-      seat.querySelector(".tally").innerHTML = p.lives ? `★ ${score}${stats}` : "Out";
+      if (mode) {
+        const hearts = `<span class="hearts">${"♥".repeat(p.lives)}</span>`;
+        seat.querySelector(".tally").innerHTML = p.lives ? `★ ${p.score} · ${p.multiplier}× ${hearts}` : "Out";
+      }
       const offer = r.offer === "life" && p.lives === 3 ? null : r.offer;
       button.innerHTML = count === 2 ? buzzLabel(offer) : offer ? banana(offer) : "";
     }

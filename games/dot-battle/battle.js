@@ -153,7 +153,7 @@ function showPowers() {
       `<span class="frenzy" aria-label="Frenzy: ${frenzy} puzzles">🎉 ${frenzy}</span>`,
     );
   $("powers").innerHTML = badges.join("");
-  $("clock")?.classList.toggle("frozen", freeze > 0);
+  for (const {clock} of run.displays) clock?.classList.toggle("frozen", freeze > 0);
   const board = $("field").classList;
   board.toggle("icy", freeze > 0);
   board.toggle("doubled", double > 0);
@@ -164,19 +164,32 @@ function start() {
   $("allGames").hidden = true;
   $("menuHeader").hidden = true;
   window.scrollTo(0, 0);
-  screenNode.innerHTML = `<div class="stats">
- ${group ? "" : `<div class="points"><div><span class="coin" aria-hidden="true"></span><span id="score" aria-live="polite">0</span></div>
- <div class="record">BEST ${best()}</div></div>
- ${mode ? '<div id="lives" role="img"><span>♥</span><span>♥</span><span>♥</span></div>' : '<span id="clock" role="timer"></span>'}`}
- <button id="pause" aria-label="Pause">Ⅱ</button>
- </div>
- <div class="track"><div id="timeLeft"></div></div>
+  const team = group && !mode;
+  function scoreboard(suffix = "") {
+    return `<div class="stats">
+      ${group && mode ? "" : `<div class="points">
+        <div><span class="coin" aria-hidden="true"></span><span id="score${suffix}" aria-live="polite">0</span></div>
+        ${team ? "" : `<div class="record">BEST ${best()}</div>`}</div>
+        ${mode ? '<div id="lives" role="img"><span>♥</span><span>♥</span><span>♥</span></div>'
+          : `<span id="clock${suffix}" role="timer"></span>`}`}
+      <button id="pause${suffix}" aria-label="Pause">Ⅱ</button>
+    </div>
+    <div class="track"><div id="timeLeft${suffix}"></div></div>`;
+  }
+  const header = team ? ["", "Opposite"].map(suffix =>
+    `<div class="team-hud"><div>${scoreboard(suffix)}</div></div>`).join("") : scoreboard();
+  screenNode.innerHTML = `${header}
  <div class="arena"><div id="powers"></div>
  <div class="field" id="field" aria-live="polite"></div></div>
  ${group ? group.table() : '<button class="primary" id="answer">Buzz!</button>'}
  <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, "⌫", 0, "Submit"].map((k) => `<button ${k === "Submit" ? 'id="submit"' : k === "⌫" ? 'aria-label="Backspace"' : ""}>${k}</button>`).join("")}</div>`;
-  $("pause").onclick = pause;
   run = {
+    displays: (team ? ["", "Opposite"] : [""]).map(suffix => ({
+      score: $("score" + suffix),
+      clock: $("clock" + suffix),
+      bar: $("timeLeft" + suffix),
+      pause: $("pause" + suffix),
+    })),
     score: 0,
     lives: 3,
     right: 0,
@@ -196,6 +209,7 @@ function start() {
     double: 0,
     frenzy: 0,
   };
+  for (const display of run.displays) display.pause.onclick = pause;
   if (group) group.setup(run);
   else $("answer").onclick = () => buzz();
   document
@@ -247,13 +261,15 @@ function puzzle() {
   showClock(r.remaining);
 }
 function showClock(ms) {
-  $("timeLeft").style.transform = `scaleX(${ms / run.duration})`;
-  if (mode && !group) return;
+  const progress = `scaleX(${ms / run.duration})`;
+  for (const {bar} of run.displays) bar.style.transform = progress;
+  if (mode) return group?.clock(Math.ceil(ms / 1000) + "s");
   const left = Math.ceil(ms / 1000);
   const text = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
-  if (group) return group.clock(mode ? left + "s" : text, ms);
-  if ($("clock").textContent !== text) $("clock").textContent = text;
-  $("clock").classList.toggle("urgent", ms < 5000);
+  for (const {clock} of run.displays) {
+    if (clock.textContent !== text) clock.textContent = text;
+    clock.classList.toggle("urgent", ms < 5000);
+  }
 }
 function scorer() {
   return group && mode ? run.active : run;
@@ -278,7 +294,7 @@ function controls() {
   const entering = run.phase === "input";
   if (group) group.controls(run);
   else soloBuzzer(entering);
-  if (!group) updateScore();
+  if (!group || !mode) updateScore();
   document
     .querySelectorAll(".pad button")
     .forEach((btn) => (btn.disabled = !entering));
@@ -301,8 +317,8 @@ function soloBuzzer(entering) {
   }
 }
 function updateScore() {
-  const score = $("score");
-  if (Number(score.textContent) !== run.score) {
+  for (const {score} of run.displays) {
+    if (Number(score.textContent) === run.score) continue;
     score.textContent = run.score;
     score.classList.remove("pop");
     void score.offsetWidth;
@@ -394,7 +410,7 @@ function resolve() {
   // Save on the last miss, but let the normal bomb feedback finish first.
   if (mode ? (group ? group.survivors(r).length === 1 : !player.lives) : !r.remaining) {
     r.result = recordResult(r);
-    $("pause").disabled = true;
+    for (const {pause} of r.displays) pause.disabled = true;
   }
   if (lucky) {
     // Show both rewards on the board so a banana never hides the lucky hit.

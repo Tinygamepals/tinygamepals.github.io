@@ -330,7 +330,7 @@ button:disabled {
   border-color: transparent;
   color: #e6dfff;
 }
-#pause {
+:is(#pause, #pauseOpposite) {
   background: #ffda42;
   color: #211452;
   box-shadow: 0 4px #ed9230;
@@ -443,10 +443,10 @@ main:has(.stats) > :not(.arena) {
     sans-serif;
   letter-spacing: 1px;
 }
-#clock {
+:is(#clock, #clockOpposite) {
   color: #69ffd0;
 }
-#clock.urgent {
+:is(#clock, #clockOpposite).urgent {
   color: #ff787d;
 }
 #lives {
@@ -472,12 +472,12 @@ main:has(.stats) > :not(.arena) {
   margin: 12px 0 4px;
   overflow: hidden;
 }
-#timeLeft {
+:is(#timeLeft, #timeLeftOpposite) {
   height: 100%;
   background: #66fbd6;
   transform-origin: left;
 }
-.stats:has(.urgent) + .track #timeLeft {
+.stats:has(.urgent) + .track :is(#timeLeft, #timeLeftOpposite) {
   background: #ff787d;
 }
 .celebrate {
@@ -578,10 +578,10 @@ main:has(.stats) > :not(.arena) {
 #powers .frenzy {
   background: #bf183b;
 }
-#clock.frozen {
+:is(#clock, #clockOpposite).frozen {
   color: #a4f4ff;
 }
-.stats:has(.frozen) + .track #timeLeft {
+.stats:has(.frozen) + .track :is(#timeLeft, #timeLeftOpposite) {
   background: #a4f4ff;
 }
 

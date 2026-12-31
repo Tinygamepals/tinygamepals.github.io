@@ -202,7 +202,7 @@ const champions = (() => {
         hours > 1 ? hours + " hours" : "under an hour";
       const cache = cachedBoard(start, mode, max);
       host.innerHTML = `<div class="rankings" aria-live="polite"></div>
-        <small>Resets Monday · Pacific time · ${remaining} left</small>`;
+        <small>🕒 Resets in ${remaining}</small>`;
       const target = host.firstElementChild;
       function render(rows) {
         const visible = compact ? rows.slice(0, 5) : rows;
@@ -212,7 +212,13 @@ const champions = (() => {
         }
         const list = document.createElement("ol");
         list.append(...visible.map(rowView));
-        target.replaceChildren(rows.length ? list : "No scores yet. Be the first!");
+        const slots = compact ? 5 : 10;
+        for (let i = visible.length; i < slots; i++) {
+          const blank = document.createElement("li");
+          blank.setAttribute("aria-hidden", "true");
+          list.append(blank);
+        }
+        target.replaceChildren(list);
       }
       const initial = cache.rows;
       if (initial) render(initial);

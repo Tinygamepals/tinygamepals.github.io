@@ -787,6 +787,7 @@ dialog.weekly h2 { padding-inline: 36px; }
 .rankings { margin-top: 14px; }
 .rankings ol { margin: 0; padding: 0; }
 .rankings li {
+  min-height: 44px;
   display: grid;
   grid-template-columns: minmax(32px, auto) 26px 1fr auto;
   align-items: center;

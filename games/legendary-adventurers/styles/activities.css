@@ -666,7 +666,6 @@
   margin: 16px auto;
   border: 2px solid var(--line);
   background: #eef4f1;
-  touch-action: manipulation;
 }
 .fragment-frame [role=button] {
   cursor: pointer;
@@ -2065,7 +2064,7 @@
 #puzzlePrompt:has(+ #puzzleControls .shell-game-board){margin-block-end:calc(-1 * var(--space-2))}
 .shell-answers button{text-align:center}
 .shell-answers button span{display:block}
-.mirror-corners-board{display:block;width:100%;max-width:310px;margin:auto;touch-action:manipulation}
+.mirror-corners-board{display:block;width:100%;max-width:310px;margin:auto}
 .mirror-corners-board [role=button]{cursor:pointer}
 .small-assignment .assignment-placement--row .assignment-space-icon{font-size:calc(1.6 * var(--game-rem,1rem))}
 

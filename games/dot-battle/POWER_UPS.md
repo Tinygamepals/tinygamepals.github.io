@@ -2,7 +2,7 @@
 
 In Timed and Unlimited, the game picks a gap of **3, 4 or 5 questions** with equal odds. It rolls for one power-up on that question, then picks a fresh gap even if nothing appears. For example, gaps of 3 and 5 mean rolls on Q3 and Q8. Difficulty does not change the odds.
 
-A banana on **Buzz** shows the offer. Answer correctly to collect it. The game scores that answer before activating the new power. A wrong answer loses the offer. Different powers can overlap, and collecting the same power again refreshes its duration.
+A banana on **Buzz** shows the offer. Answer correctly to collect it. The game scores that answer before activating the new power. A wrong answer loses the offer and immediately ends Freeze, Double Score and Frenzy after applying any Double Score penalty. Different powers can overlap, and collecting the same power again refreshes its duration.
 
 ## Odds per scheduled roll
 

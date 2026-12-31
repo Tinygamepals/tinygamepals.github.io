@@ -538,8 +538,8 @@ function timedRewards(r) {
   if (r.animals.size === 2) awards.push(["🐥🐸 Frenzy Friends", 10]);
   else if (r.animals.has("🐥")) awards.push(["🐥 Chick Finder", 5]);
   else if (r.animals.has("🐸")) awards.push(["🐸 Frog Finder", 5]);
-  if (r.collected >= 8) awards.push(["🍌 Banana Bonanza", 20]);
-  else if (r.types.size === 3) awards.push(["🥗 Banana Salad", 15]);
+  if (r.collected >= 8) awards.push(["😋 Delicious Banana", 20]);
+  else if (r.types.size === 3) awards.push(["🌈 Banana Mix", 15]);
   else if (r.collected >= 3) awards.push(["🍌 Tasty Banana", 10]);
   if (r.lastSecond) awards.push(["😮 Just in Time!", 10]);
   else if (r.slow >= 5) awards.push(["🐢 Slow and Steady", 10]);

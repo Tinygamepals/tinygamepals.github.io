@@ -2,7 +2,23 @@ const champions = (() => {
   // Published scores store indexes, so keep these lists in order.
   const first = "Wobbly Dancing Sneaky Fluffy Sleepy Giggly Bouncy Jolly Dizzy Zippy Cheeky Captain Professor Tiny Mighty Squeaky Wiggle Sticky Fuzzy Silly Speedy Squishy Cosmic Disco".split(" ");
   const last = "Waffles Dumpling Pickle Pancake Noodles Potato Biscuit Taco Muffin McWiggle Pudding Jellybean Sprinkles Flippers Peanut Tater Totter Bubbles Socks Nugget Nibbles Giggles Paws Pants".split(" ");
-  const icons = Array.from("🐸🐼🐵🦊🐥🐙🍉🍌🍓🥝🍍🍎");
+  // Same order as the portraits.svg strip and the stored avatar indexes.
+  const icons = [
+    ["Frog", "#36bffc"], ["Panda", "#ffad32"], ["Monkey", "#4dded2"],
+    ["Fox", "#97a5ff"], ["Chick", "#ff85b1"], ["Octopus", "#36c5f8"],
+    ["Watermelon", "#ffbc45"], ["Banana", "#ae86ff"], ["Strawberry", "#66e2b4"],
+    ["Kiwi", "#ff9571"], ["Pineapple", "#fb87d8"], ["Apple", "#5dd8ff"],
+  ];
+  function avatar(index) {
+    const tile = document.createElement("span");
+    const [label, color] = icons[index];
+    tile.className = "avatar";
+    tile.setAttribute("role", "img");
+    tile.setAttribute("aria-label", label);
+    tile.style.setProperty("--tile", color);
+    tile.style.setProperty("--offset", (100 * index / (icons.length - 1)) + "%");
+    return tile;
+  }
   const modes = ["Timed", "Unlimited"];
   const ranges = [10, 20, 50, 99];
   const label = n => n === 99 ? "<100" : String(n);
@@ -46,7 +62,8 @@ const champions = (() => {
     const selects = dialog.querySelectorAll("select");
     const buttons = icons.map((icon, i) => {
       const button = document.createElement("button");
-      button.textContent = icon;
+      button.setAttribute("aria-label", icon[0]);
+      button.append(avatar(i));
       button.onclick = () => { draft.icon = i; paint(); };
       dialog.querySelector(".avatars").append(button);
       return button;
@@ -56,7 +73,7 @@ const champions = (() => {
       select.onchange = () => { draft[i ? "last" : "first"] = select.selectedIndex; paint(); };
     });
     function paint() {
-      dialog.querySelector(".portrait").textContent = icons[draft.icon] + " " + name(draft);
+      dialog.querySelector(".portrait").replaceChildren(avatar(draft.icon), name(draft));
       buttons.forEach((b, i) => b.setAttribute("aria-pressed", i === draft.icon));
       selects[0].selectedIndex = draft.first;
       selects[1].selectedIndex = draft.last;
@@ -143,10 +160,7 @@ const champions = (() => {
 
   async function rankings(start, mode, max) {
     const { f, ref, mine } = await scores(start, mode, max);
-    const [top, own] = await Promise.all([
-      f.getDocsFromServer(f.query(ref, f.orderBy("score", "desc"), f.limit(10))),
-      f.getDocFromServer(mine),
-    ]);
+    const top = await f.getDocsFromServer(f.query(ref, f.orderBy("score", "desc"), f.limit(10)));
     const rows = [];
     for (const doc of top.docs) {
       const data = doc.data();
@@ -154,7 +168,10 @@ const champions = (() => {
       const rank = lastRow?.score === data.score ? lastRow.rank : rows.length + 1;
       rows.push({ ...data, rank, you: doc.id === mine.id });
     }
-    if (own.exists() && !rows.some(row => row.you)) {
+    // Only a full top ten can leave a player's score outside the list.
+    if (rows.length === 10 && !rows.some(row => row.you)) {
+      const own = await f.getDocFromServer(mine);
+      if (!own.exists()) return rows;
       const higher = f.query(ref, f.where("score", ">", own.data().score));
       const count = await f.getCountFromServer(higher);
       rows.push({ ...own.data(), rank: count.data().count + 1, you: true, outside: true });
@@ -162,7 +179,7 @@ const champions = (() => {
     return rows;
   }
 
-  function loadRows(cache, start, mode, max) {
+  async function loadRows(cache, start, mode, max) {
     if (cache.rows) return cache.rows;
     if (!cache.pending) {
       const request = rankings(start, mode, max).then(rows => {
@@ -184,11 +201,12 @@ const champions = (() => {
     if (row.you) item.className = "you";
     if (row.outside) item.classList.add("outside");
     const place = ["", "🥇", "🥈", "🥉"][row.rank] || "#" + row.rank;
-    for (const text of [place, icons[row.icon], name(row) + (row.you ? " · You" : ""), row.score]) {
+    function cell(text) {
       const span = document.createElement("span");
       span.textContent = text;
-      item.append(span);
+      return span;
     }
+    item.append(cell(place), avatar(row.icon), cell(name(row) + (row.you ? " · You" : "")), cell(row.score));
     return item;
   }
 
@@ -222,9 +240,10 @@ const champions = (() => {
       }
       const initial = cache.rows;
       if (initial) render(initial);
+      else if (cache.pending) render([]);
       else target.textContent = "Loading scores…";
       async function display() {
-        const posted = await submission;
+        const posted = submission ? await submission : undefined;
         if (!target.isConnected) return;
         const rows = await loadRows(cache, start, mode, max);
         if (!target.isConnected) return;
@@ -276,12 +295,24 @@ const champions = (() => {
     dialog.addEventListener("close", () => stop?.());
     dialog.showModal();
     refresh();
+    // Start the selected board first. Other tabs share these requests and retry on demand.
+    const { start } = week();
+    modes.forEach((_, i) => {
+      for (const n of ranges) {
+        if (i === mode && n === max) continue;
+        const cache = cachedBoard(start, i, n);
+        if (!cache.rows && !cache.pending) loadRows(cache, start, i, n).catch(() => {});
+      }
+    });
   }
 
   function menu(screen, selection) {
     const profile = document.getElementById("profile");
     const refresh = () => {
-      profile.textContent = "Me: " + icons[player.icon] + " " + name(player) + " ✏️";
+      const box = document.createElement("span");
+      box.className = "player-name";
+      box.textContent = name(player);
+      profile.replaceChildren("Me:", avatar(player.icon), box, "✏️");
       profile.setAttribute("aria-label", "Edit profile for " + name(player));
     };
     profile.onclick = () => edit(refresh);

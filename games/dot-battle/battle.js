@@ -175,7 +175,8 @@ function start() {
     right: 0,
     wrong: 0,
     multiplier: 1,
-    peak: 1,
+    fiveStreak: 0,
+    bestFiveStreak: 0,
     collected: 0,
     types: new Set(),
     animals: new Set(),
@@ -315,13 +316,17 @@ function resolve() {
   r.phase = "feedback";
   const correct = Number(r.value) === r.n;
   r.multiplier = correct && r.buzzed ? nextMultiplier() : 1;
+  if (!mode) {
+    // Count consecutive 5× answers before applying Double Score or Lucky Buzz.
+    r.fiveStreak = r.multiplier === 5 ? r.fiveStreak + 1 : 0;
+    r.bestFiveStreak = Math.max(r.bestFiveStreak, r.fiveStreak);
+  }
   const lucky = !mode && correct && pick(100) < 10;
   const points = r.multiplier * (r.double ? 2 : 1);
   if (correct) {
     r.right++;
     r.score += points + (lucky ? 10 : 0);
     if (!mode) {
-      r.peak = Math.max(r.peak, r.multiplier);
       if (!r.buzzed) r.slow++;
       if (r.remaining < 1000) r.lastSecond = true;
       if (r.offer) {
@@ -459,9 +464,9 @@ function timedRewards(r) {
     const match = levels.find(([minimum]) => value >= minimum);
     if (match) awards.push(match.slice(1));
   }
-  tier(r.peak, [
-    [5, "👑 Streak God", 25], [4, "🚀 Streak Master", 15],
-    [3, "🔥 On Fire", 10], [2, "⚡ Quick Starter", 5],
+  tier(r.bestFiveStreak, [
+    [8, "👑 Streak God", 25], [4, "🚀 Streak Master", 15],
+    [2, "🔥 On Fire", 10], [1, "⚡ Quick Starter", 5],
   ]);
   if (r.right >= 5 && r.wrong <= 2) {
     awards.push([["🎯 Perfect Round", 20], ["😎 Almost Perfect", 10], ["🛡️ Nice Save", 5]][r.wrong]);

@@ -242,21 +242,21 @@ dialog::backdrop {
   place-items: center;
   font-size: 30px;
 }
-/* Only counting shares a fixed board height; answering and feedback keep
-   their original flexible layout to fit the keypad and rotated panels. */
-main:has(> #answer:enabled) > .arena,
+/* Counting and feedback use the exact same fixed board and location.
+   Answer entry alone retains its flexible layout to fit the keypad. */
+main:has(> #answer:is(:enabled, [data-phase="feedback"])) > .arena,
 #table:not(.responding) .arena {
   position: relative;
   flex: none;
   height: var(--field-height);
 }
-main:has(> #answer:enabled) > .arena { margin: 32px auto 4px; }
-main:has(> #answer:enabled) > .arena > #powers {
+main:has(> #answer:is(:enabled, [data-phase="feedback"])) > .arena { margin: 32px auto 4px; }
+main:has(> #answer:is(:enabled, [data-phase="feedback"])) > .arena > #powers {
   position: absolute;
   inset: auto 0 100%;
   margin-bottom: 6px;
 }
-main:has(> #answer:enabled) .field,
+main:has(> #answer:is(:enabled, [data-phase="feedback"])) .field,
 #table:not(.responding) .field {
   flex: none;
   width: 100%;

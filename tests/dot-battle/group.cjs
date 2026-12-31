@@ -78,9 +78,8 @@ function answer(correct = true, penalty) {
   assert.equal(q(".opposite").children.length, 1);
   assert.equal(q(".opposite").firstElementChild, q("#powersOpposite"));
   assert(q("#table.responding"));
-  // jsdom has no layout engine. Stand in for a measured player offset.
-  const position = "12px -8px";
-  q("#middle").style.translate = position;
+  // Stand in for the measured answer offset; feedback must clear it.
+  q("#middle").style.translate = "12px -8px";
   for (const d of String(correct ? r.n : r.n === 1 ? 2 : 1))
     click(".pad button:nth-child(" + (+d || 11) + ")");
   click("#submit");
@@ -92,8 +91,8 @@ function answer(correct = true, penalty) {
   }
   if (correct) assert(q("#field").textContent.includes("+"));
   else assert.equal(q("#field").textContent, `💣 It was ${r.n}${penalty ? " · " + penalty : ""}`);
-  assert(q("#table.responding #seat" + r.active.id + ".active ~ #middle.feedback"));
-  assert.equal(q("#middle").style.translate, position);
+  assert(q("#table:not(.responding) #seat" + r.active.id + ".active ~ #middle.feedback"));
+  assert.equal(q("#middle").style.translate, "");
   assert(q(".pad").hidden);
   wait(1500);
   assert(!q("#table.responding"));

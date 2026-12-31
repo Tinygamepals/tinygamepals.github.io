@@ -170,7 +170,7 @@ main:has(> .stats) #table {
 .status.opposite { transform: rotate(180deg); }
 .status :is(#powers, #powersOpposite):not([hidden]) { margin: 0; }
 #table:not(.responding) .status:has([hidden]) { display: none; }
-/* Counting badges are outside the board; answering statuses keep their layout. */
+/* Puzzle and feedback badges stay outside the shared board. */
 #table:not(.responding) .status {
   position: absolute;
   inset: auto 0 100%;
@@ -201,13 +201,9 @@ main:has(> .stats) #table {
   height: min(65cqw, 420px);
   transform: translate(calc(var(--x) * 15cqw), calc(var(--y) * 18cqh)) rotate(var(--angle));
 }
-/* Keep the measured answer edge when the keypad gives way to feedback. */
+/* Only the answering player sees the turn prompt, not the mirrored powers. */
 .responding .status { flex: none; height: 30px; }
-.responding #middle:not(.feedback) :is(#powers, .opposite) { display: none; }
-.responding #middle.feedback .arena { max-height: 250px; }
-.responding .feedback .status { font-size: clamp(13px, 5cqw, 18px); }
-.responding .feedback .status :is(#powers, #powersOpposite) { font-size: 12px; }
-.responding .feedback .status :is(#powers, #powersOpposite) span { padding: 3px; }
+.responding #middle :is(#powers, .opposite) { display: none; }
 /* Use Solo's keypad. Only constrain dimensions that cannot fit after rotation. */
 .pad { flex: none; }
 @container answer-panel (height < 380px) {

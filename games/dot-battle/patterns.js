@@ -80,11 +80,10 @@ function drawShapes(
   cardColor,
   cardEmoji,
   palette,
-  alternateFacing = false,
+  alternateColumns = false,
 ) {
-  // Pick once per puzzle. Use the final grid coordinates so gaps never shift the pattern.
-  const alternate = alternateFacing && cardShape !== "circle";
-  const byRow = alternate && pick(2) === 0;
+  // Use the final column so gaps never shift the pattern.
+  const alternate = alternateColumns && cardShape !== "circle";
   let { vertical, full, span, rem, shortAt, align } = layout;
   let major = full + (rem ? 1 : 0),
     minor = span + (layout.stagger ? 1 : 0);
@@ -114,7 +113,7 @@ function drawShapes(
           color === "rainbow" ? palette[(col + row) % palette.length] : color;
       const x = 24 + col * 24, y = 22 + row * 24;
       const icon = symbol(x, y, 9, shape, fill, cardEmoji);
-      const flip = alternate && (byRow ? row : col) % 2 === 1;
+      const flip = alternate && col % 2 === 1;
       s += flip ? `<g transform="rotate(180 ${x} ${y})">${icon}</g>` : icon;
     }
   }

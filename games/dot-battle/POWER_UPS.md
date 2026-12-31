@@ -41,7 +41,7 @@ The 5-second powers use puzzle viewing time. Pausing, typing an answer and watch
 
 ## Lucky Buzz (Timed only)
 
-Each correct Timed answer has an independent 5% chance to earn **+10 extra points**. This includes late buzzes. The bonus stays at +10 even with a streak or Double Score. It can coincide with a banana and adds points immediately without taking a slot on the end-of-round bonus screen.
+Each correct Timed answer has an independent 10% chance to earn **+10 extra points**. This includes late buzzes. The bonus stays at +10 even with a streak or Double Score. When a banana is earned too, it appears alongside the clover and +10 on the board. Lucky Buzz adds points immediately without taking a slot on the end-of-round bonus screen.
 
 ## Timed bonuses tied to powers
 

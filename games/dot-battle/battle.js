@@ -315,7 +315,7 @@ function resolve() {
   r.phase = "feedback";
   const correct = Number(r.value) === r.n;
   r.multiplier = correct && r.buzzed ? nextMultiplier() : 1;
-  const lucky = !mode && correct && pick(100) < 5;
+  const lucky = !mode && correct && pick(100) < 10;
   const points = r.multiplier * (r.double ? 2 : 1);
   if (correct) {
     r.right++;
@@ -347,8 +347,8 @@ function resolve() {
   // Resolve this puzzle before awarding or refreshing the next puzzle's powers.
   if (r.frenzy) r.frenzy--;
   const won = correct && r.offer;
+  if (won || lucky) r.reward = streakNames[r.multiplier] + " +" + points;
   if (won) {
-    r.reward = streakNames[r.multiplier] + " +" + points;
     if (won === "life") {
       r.lives = Math.min(3, r.lives + 1);
       $("lives").children[r.lives - 1].classList.add("restored");
@@ -362,12 +362,13 @@ function resolve() {
     r.result = recordResult(r);
     $("pause").disabled = true;
   }
-  if (won) {
+  if (lucky) {
+    // Show both rewards on the board so a banana never hides the lucky hit.
+    $("field").innerHTML = `<div class="lucky">
+      <div class="charms"><span aria-hidden="true">🍀</span>${won ? banana(won) : ""}</div>
+      <div>Lucky Buzz! <strong>+10</strong></div></div>`;
+  } else if (won) {
     $("field").innerHTML = `<div class="won ${won}">${banana(won)}</div>`;
-    if (lucky) r.reward = `🍀 Lucky Buzz! +10 · +${points}`;
-  } else if (lucky) {
-    r.reward = streakNames[r.multiplier] + " +" + points;
-    $("field").innerHTML = '<div class="celebrate lucky">🍀 Lucky Buzz!<strong>+10</strong></div>';
   } else if (points > 1 && correct) {
     $("field").innerHTML =
       `<div class="celebrate">⚡ ${streakNames[r.multiplier]} <strong>+${points}</strong></div>`;
@@ -375,7 +376,7 @@ function resolve() {
   else $("field").innerHTML = missFeedback(r.n);
   r.next =
     performance.now() +
-    (r.reward || r.multiplier > 1 ? 900 : correct ? 380 : 750);
+    (lucky ? 1300 : r.reward || r.multiplier > 1 ? 900 : correct ? 380 : 750);
   controls();
 }
 // Check deadlines on clicks too, so a late buzz cannot earn a bonus between frames.

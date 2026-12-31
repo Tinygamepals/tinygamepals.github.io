@@ -255,6 +255,7 @@ function puzzle() {
     "rainbow",
     emoji,
     ["#7849d5", "#ff595d", "#1685db", "#05ac87", "#ee911e"],
+    Boolean(group),
   );
   controls();
   if (mode) {

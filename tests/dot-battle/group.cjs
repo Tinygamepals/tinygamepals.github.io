@@ -46,6 +46,8 @@ w.Math.random = () => 0.4;
 function answer(correct = true) {
   const r = w.state();
   assert.equal(r.phase, "input");
+  assert.equal(q("#turn").textContent, "Your turn!");
+  assert.equal(q("#turnOpposite").textContent, "");
   assert(q("#table.responding"));
   // jsdom has no layout engine. Stand in for a measured player offset.
   const position = "12px -8px";
@@ -54,11 +56,21 @@ function answer(correct = true) {
     click(".pad button:nth-child(" + (+d || 11) + ")");
   click("#submit");
   assert.equal(r.phase, "feedback");
+  assert.equal(q("#turn").textContent, q("#turnOpposite").textContent);
+  for (const id of ["#powers", "#powersOpposite"]) {
+    assert.equal(q(id).hidden, !(r.freeze || r.double || r.frenzy));
+  }
+  assert(q("#turn").textContent.includes(correct ? "+" : "−"));
   assert(q("#table.responding #seat" + r.active.id + ".active ~ #middle.feedback"));
   assert.equal(q("#middle").style.translate, position);
   assert(q(".pad").hidden);
   wait(1500);
   assert(!q("#table.responding"));
+  if (w.state()) {
+    assert.equal(q("#turnOpposite").textContent, "");
+    assert.equal(q("#powersOpposite").innerHTML, q("#powers").innerHTML);
+    assert.equal(q("#powersOpposite").hidden, q("#powers").hidden);
+  }
 }
 function press(i) {
   q("#p" + i).dispatchEvent(new w.MouseEvent("pointerdown", { button: 0 }));
@@ -116,6 +128,9 @@ for (const count of [2, 3, 4, 2, 3, 4]) {
   answer();
   assert.equal(w.document.querySelectorAll(".team-hud .frozen").length, 2);
   wait(4000);
+  for (const id of ["#powers", "#powersOpposite"]) {
+    assert.equal(q(id + " .freeze").textContent, "❄️ 1s");
+  }
   assert.equal(team.remaining, 60000);
   team.offer = "double";
   click("#p1");

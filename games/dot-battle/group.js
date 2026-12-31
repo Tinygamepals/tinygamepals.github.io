@@ -33,12 +33,18 @@ window.GroupBattle = (() => {
             <button class="primary buzzer" id="p${i + 1}" data-player="${i + 1}" aria-label="Player ${i + 1} buzz"></button>
           </div>
         </div>`).join("")}
-      <div id="middle"><div id="turn" role="status"></div></div>
+      <div id="middle"></div>
     </section>`;
   }
 
   function setup(r) {
-    $("middle").append(document.querySelector(".arena"), document.querySelector(".pad"));
+    const arena = document.querySelector(".arena");
+    $("middle").append(arena, document.querySelector(".pad"));
+    arena.insertAdjacentHTML("afterbegin",
+      '<div class="status"><span id="turn" role="status"></span></div>');
+    arena.firstElementChild.append($("powers"));
+    arena.insertAdjacentHTML("beforeend",
+      '<div class="status opposite" aria-hidden="true"><span id="turnOpposite"></span><div id="powersOpposite"></div></div>');
     r.players = Array.from({ length: count }, (_, i) => {
       const p = { id: i + 1, lives: 3, score: 0, multiplier: 1 };
       const button = $("p" + p.id);
@@ -109,9 +115,9 @@ window.GroupBattle = (() => {
       $("middle").style.translate = "";
     }
     $("middle").classList.toggle("feedback", r.phase === "feedback");
-    $("turn").textContent = entering
-      ? `Player ${r.active.id} · Your turn!`
-      : r.active ? `Player ${r.active.id} ${r.reward}` : "";
+    const result = r.phase === "feedback" ? `P${r.active.id} · ${r.change}` : "";
+    $("turn").textContent = entering ? "Your turn!" : result;
+    $("turnOpposite").textContent = result;
     for (const p of r.players) {
       const button = $("p" + p.id);
       const seat = $("seat" + p.id);

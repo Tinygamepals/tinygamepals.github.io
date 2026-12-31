@@ -152,7 +152,13 @@ function showPowers() {
     badges.push(
       `<span class="frenzy" aria-label="Frenzy: ${frenzy} puzzles">🎉 ${frenzy}</span>`,
     );
-  $("powers").innerHTML = badges.join("");
+  const html = badges.join("");
+  $("powers").innerHTML = html;
+  if (group) {
+    if (run.phase === "feedback") $("powers").hidden = !badges.length;
+    $("powersOpposite").innerHTML = html;
+    $("powersOpposite").hidden = $("powers").hidden;
+  }
   for (const {clock} of run.displays) clock?.classList.toggle("frozen", freeze > 0);
   const board = $("field").classList;
   board.toggle("icy", freeze > 0);
@@ -361,6 +367,7 @@ function missFeedback(count) {
 function resolve() {
   const r = run;
   const player = scorer();
+  const previousScore = player.score;
   r.phase = "feedback";
   const correct = Number(r.value) === r.n;
   player.multiplier = correct && r.buzzed ? nextMultiplier(player) : 1;
@@ -409,6 +416,11 @@ function resolve() {
       $("lives")?.children[player.lives - 1].classList.add("restored");
     } else if (r.offer === "frenzy") r.frenzy = 3;
     else r[won] = won === "double" ? 8000 : 5000;
+  }
+  if (group) {
+    const delta = player.score - previousScore;
+    if (correct) r.change = `+${delta}${won === "life" ? " +1♥" : ""}`;
+    else r.change = mode ? "−1♥" + (delta ? ` −${-delta}` : "") : r.reward;
   }
   r.offer = null;
   showPowers();

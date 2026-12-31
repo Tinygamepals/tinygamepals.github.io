@@ -156,12 +156,35 @@ main:has(> .stats) #table {
 #table:not(.responding) #middle .arena {
   margin-block: 4px;
 }
-#table:not(.responding) #middle .arena:has(#powers:not([hidden]))::after {
-  content: "";
-  flex: none;
+/* Each player reads the status on the far edge of the shared puzzle. */
+.status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #fff19c;
+  font: bold clamp(14px, 2.5cqmin, 20px)/1.2 Arial, sans-serif;
+  white-space: nowrap;
 }
-#table:not(.responding) #middle #turn { display: none; }
-#turn { color: #fff19c; font-size: clamp(14px, 2.5cqmin, 20px); }
+.status > span:empty, #table:not(.responding) .status > span { display: none; }
+.status.opposite { transform: rotate(180deg); }
+.status :is(#powers, #powersOpposite):not([hidden]) { margin: 0; }
+#table:not(.responding) .status:has([hidden]) { display: none; }
+#table:not(.responding) .status { padding-bottom: 8px; }
+@media (orientation: landscape), (min-width: 680px) and (min-height: 610px) {
+  #table:not(.responding) .arena { flex-direction: row-reverse; }
+  #table:not(.responding) .field { min-width: 0; }
+  #table:not(.responding) .status {
+    writing-mode: vertical-rl;
+    text-orientation: sideways;
+    padding: 0 0 0 8px;
+  }
+  #table:not(.responding) .status :is(#powers, #powersOpposite) {
+    min-height: 0;
+    min-width: calc(1.2em + 8px);
+  }
+  .status :is(#powers, #powersOpposite) span { padding: 5px 4px; }
+}
 .arena { flex: 1; height: auto; min-height: 0; margin: 0 auto 8px; }
 .responding #middle {
   container: answer-panel / size;
@@ -171,10 +194,12 @@ main:has(> .stats) #table {
   transform: translate(calc(var(--x) * 15cqw), calc(var(--y) * 18cqh)) rotate(var(--angle));
 }
 /* Keep the measured answer edge when the keypad gives way to feedback. */
-.responding #turn { white-space: nowrap; line-height: 1.2; }
-.responding #middle:not(.feedback) #powers { display: none; }
-.responding #middle.feedback .arena { max-height: 220px; }
-.responding #middle.feedback #powers { order: 1; margin: 12px 0 0; }
+.responding .status { flex: none; height: 30px; }
+.responding #middle:not(.feedback) :is(#powers, .opposite) { display: none; }
+.responding #middle.feedback .arena { max-height: 250px; }
+.responding .feedback .status { font-size: clamp(13px, 5cqw, 18px); }
+.responding .feedback .status :is(#powers, #powersOpposite) { font-size: 12px; }
+.responding .feedback .status :is(#powers, #powersOpposite) span { padding: 3px; }
 /* Use Solo's keypad. Only constrain dimensions that cannot fit after rotation. */
 .pad { flex: none; }
 @container answer-panel (height < 380px) {

@@ -41,6 +41,13 @@ def check_two_player_geometry(solo, group, mode):
     equal(box(group, "#field"), box(solo, "#field"), ("x", "width", "height"))
     for selector in ("#p1", "#p2"):
         equal(box(group, selector), box(solo, "#answer"), ("x", "width", "height"))
+    table, field = box(group, "#table"), box(group, "#field")
+    upper, lower = box(group, "#p1"), box(group, "#p2")
+    top_gap = upper["y"] - table["y"]
+    bottom_gap = table["y"] + table["height"] - lower["y"] - lower["height"]
+    assert abs(top_gap - bottom_gap) < 1
+    assert 0 < top_gap < field["y"] - upper["y"] - upper["height"]
+    assert 0 < bottom_gap < lower["y"] - field["y"] - field["height"]
     for selector in (".track", "#pause"):
         equal(box(group, selector), box(solo, selector), ("x", "y", "width", "height"))
     if not mode:

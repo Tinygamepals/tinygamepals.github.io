@@ -1,6 +1,8 @@
 # Block Detectives
 
-Three independent spatial puzzle modes. Setup chooses mode (Find the View by default) and building size (2×2, 3×3 by default, 4×4). No difficulty selector, numeric height clues, total cube counts, hints, accounts or persistence.
+Three independent spatial puzzle modes. Setup chooses mode (Find the View by default) and building size (2×2, 3×3 by default, 4×4). No difficulty selector, numeric height clues, total cube counts, hints, accounts or saved rounds.
+
+Personal bests are the highest star scores reached on this browser, tracked separately for each mode and size. View choices share a record. Only a higher score after a correct answer replaces it. If local storage is unavailable, records last for the current page session.
 
 | Size | Total cubes | Tallest stack |
 |---|---|---|

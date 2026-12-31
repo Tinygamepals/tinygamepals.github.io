@@ -85,6 +85,15 @@ button {cursor:pointer;padding:8px 14px}
  background:var(--gold);border-color:#a4510d;box-shadow:0 4px #a4510d;
  font-weight:900;
 }
+.personal-best {
+ display:grid;grid-template-columns:1fr auto;gap:3px 8px;
+ border-top:1px solid #dfcfa7;padding-top:12px;
+}
+#bestScore {color:var(--blue);align-self:center}
+#bestMission {grid-column:1/-1;color:var(--muted)}
+@media(max-width:380px) {
+ .personal-best,.feedback.success {font-size:.85rem}
+}
 .start-btn {min-height:56px;font-size:1.4rem}
 button:disabled {opacity:.55;cursor:default;box-shadow:none}
 button:enabled:active {transform:translateY(2px);box-shadow:none}

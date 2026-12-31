@@ -602,7 +602,16 @@ main:has(.stats) > :not(.arena) {
 #answer:has(.banana)::before { display: none; }
 :is(#answer, .buzzer) .banana { width: 46px; height: 46px; }
 .banana { filter: drop-shadow(0 2px 1px #33145555); }
-.won { height: min(85%, 132px); width: 100%; }
+.won {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: min(85%, 132px);
+  width: 100%;
+  color: #6326bc;
+}
+.field .won .banana { width: min(55%, 132px); }
+.miss strong { display: block; font-size: .8em; }
 .miss {
   display: flex;
   align-items: center;

@@ -43,11 +43,12 @@ assert.equal(facing("heart"), "↑↑↑↓↓↑↑↑");
 assert.equal(facing("heart", false), "↑↑↑↑↑↑↑↑");
 w.Math.random = () => 0.4;
 
-function answer(correct = true) {
+function answer(correct = true, penalty) {
   const r = w.state();
   assert.equal(r.phase, "input");
   assert.equal(q("#turn").textContent, "Your turn!");
-  assert.equal(q("#turnOpposite").textContent, "");
+  assert.equal(q(".opposite").children.length, 1);
+  assert.equal(q(".opposite").firstElementChild, q("#powersOpposite"));
   assert(q("#table.responding"));
   // jsdom has no layout engine. Stand in for a measured player offset.
   const position = "12px -8px";
@@ -56,18 +57,20 @@ function answer(correct = true) {
     click(".pad button:nth-child(" + (+d || 11) + ")");
   click("#submit");
   assert.equal(r.phase, "feedback");
-  assert.equal(q("#turn").textContent, q("#turnOpposite").textContent);
+  assert.equal(q("#turn").textContent, "");
+  assert.equal(q("#turnOpposite"), null);
   for (const id of ["#powers", "#powersOpposite"]) {
     assert.equal(q(id).hidden, !(r.freeze || r.double || r.frenzy));
   }
-  assert(q("#turn").textContent.includes(correct ? "+" : "−"));
+  assert(q("#field").textContent.includes(correct ? "+" : "−"));
+  if (penalty) assert.equal(q("#field .miss strong").textContent, penalty);
   assert(q("#table.responding #seat" + r.active.id + ".active ~ #middle.feedback"));
   assert.equal(q("#middle").style.translate, position);
   assert(q(".pad").hidden);
   wait(1500);
   assert(!q("#table.responding"));
   if (w.state()) {
-    assert.equal(q("#turnOpposite").textContent, "");
+    assert.equal(q("#turn").textContent, "");
     assert.equal(q("#powersOpposite").innerHTML, q("#powers").innerHTML);
     assert.equal(q("#powersOpposite").hidden, q("#powers").hidden);
   }
@@ -139,7 +142,7 @@ for (const count of [2, 3, 4, 2, 3, 4]) {
   checkDisplays(5, "1:00");
   assert.equal(team.double, 8000);
   click("#p2");
-  answer(false);
+  answer(false, "−6s");
   assert.equal(team.remaining, 54000);
   assert.equal(team.double, 0);
   checkDisplays(5, "0:54");
@@ -168,7 +171,7 @@ for (const count of [2, 3, 4, 2, 3, 4]) {
   assert.match(q("#seat2 .tally").textContent, /^4 ·/);
   assert.equal(battle.frenzy, 3);
   press(1);
-  answer(false);
+  answer(false, "−1♥ · −2");
   assert.equal(a.lives, 2);
   assert(q("#seat1 .coin"));
   assert.equal(w.document.querySelectorAll("#seat1 .hearts .lost").length, 1);

@@ -239,7 +239,6 @@ function puzzle() {
   const buzzWindow = Math.max(2500, 5000 - questionStage() * 500);
   r.speedLeft = mode ? 0 : buzzWindow;
   r.value = "";
-  r.reward = "";
   $("lives")?.querySelector(".restored")?.classList.remove("restored");
   if (--r.untilBonus === 0) {
     r.offer = choosePower();
@@ -322,9 +321,7 @@ function soloBuzzer(entering) {
   if (run.phase === "count") {
     buzzer.innerHTML = buzzLabel(run.offer);
   } else {
-    buzzer.textContent = entering
-      ? "Take your time"
-      : run.reward || (run.lives ? "Next up…" : "");
+    buzzer.textContent = entering ? "Take your time" : "";
   }
 }
 function updateScore() {
@@ -361,13 +358,14 @@ const streakNames = [
   "Amazing!",
   "Legendary!",
 ];
-function missFeedback(count) {
-  return `<div class="miss"><span aria-hidden="true">💣</span>It was ${count}</div>`;
+function missFeedback(count, penalty) {
+  return `<div class="miss"><span aria-hidden="true">💣</span><div>It was ${count}<strong>${penalty}</strong></div></div>`;
 }
 function resolve() {
   const r = run;
   const player = scorer();
-  const previousScore = player.score;
+  let penalty = "";
+  const doubled = r.double > 0;
   r.phase = "feedback";
   const correct = Number(r.value) === r.n;
   player.multiplier = correct && r.buzzed ? nextMultiplier(player) : 1;
@@ -377,7 +375,7 @@ function resolve() {
     r.bestFiveStreak = Math.max(r.bestFiveStreak, r.fiveStreak);
   }
   const lucky = !mode && correct && pick(100) < 10;
-  const points = player.multiplier * (r.double ? 2 : 1);
+  const points = player.multiplier * (doubled ? 2 : 1);
   if (correct) {
     r.right++;
     player.score += points + (lucky ? 10 : 0);
@@ -393,14 +391,13 @@ function resolve() {
     r.wrong++;
     if (mode) {
       player.lives--;
-      if (r.double) {
-        player.score = Math.max(0, player.score - 2);
-        r.reward = "Double Score · −2";
-      }
+      const loss = doubled ? Math.min(2, player.score) : 0;
+      player.score -= loss;
+      penalty = loss ? `−1♥ · −${loss}` : "−1♥";
     } else {
-      const penalty = r.double ? 6 : 3;
-      r.remaining = Math.max(0, r.remaining - penalty * 1000);
-      r.reward = "−" + penalty + "s";
+      const secondsLost = doubled ? 6 : 3;
+      r.remaining = Math.max(0, r.remaining - secondsLost * 1000);
+      penalty = `−${secondsLost}s`;
       showClock(r.remaining);
     }
     // Apply the active Double Score penalty before clearing every ongoing effect.
@@ -409,18 +406,12 @@ function resolve() {
   // Resolve this puzzle before awarding or refreshing the next puzzle's powers.
   if (r.frenzy) r.frenzy--;
   const won = correct && r.offer;
-  if (won || lucky) r.reward = streakNames[player.multiplier] + " +" + points;
   if (won) {
     if (won === "life") {
       player.lives = Math.min(3, player.lives + 1);
       $("lives")?.children[player.lives - 1].classList.add("restored");
     } else if (r.offer === "frenzy") r.frenzy = 3;
     else r[won] = won === "double" ? 8000 : 5000;
-  }
-  if (group) {
-    const delta = player.score - previousScore;
-    if (correct) r.change = `+${delta}${won === "life" ? " +1♥" : ""}`;
-    else r.change = mode ? "−1♥" + (delta ? ` −${-delta}` : "") : r.reward;
   }
   r.offer = null;
   showPowers();
@@ -435,15 +426,14 @@ function resolve() {
       <div class="charms"><span aria-hidden="true">🍀</span>${won ? banana(won) : ""}</div>
       <div>Lucky Buzz! <strong>+10</strong></div></div>`;
   } else if (won) {
-    $("field").innerHTML = `<div class="won ${won}">${banana(won)}</div>`;
+    $("field").innerHTML = `<div class="won ${won}">${banana(won)}<strong>+${points}</strong></div>`;
   } else if (points > 1 && correct) {
     $("field").innerHTML =
       `<div class="celebrate">⚡ ${streakNames[player.multiplier]} <strong>+${points}</strong></div>`;
   } else if (correct) $("field").textContent = "Correct! +1";
-  else $("field").innerHTML = missFeedback(r.n);
-  r.next =
-    performance.now() +
-    (lucky ? 1300 : r.reward || player.multiplier > 1 ? 900 : correct ? 380 : 750);
+  else $("field").innerHTML = missFeedback(r.n, penalty);
+  const extended = correct ? won || player.multiplier > 1 : !mode || doubled;
+  r.next = performance.now() + (lucky ? 1300 : extended ? 900 : correct ? 380 : 750);
   controls();
 }
 // Check deadlines on clicks too, so a late buzz cannot earn a bonus between frames.

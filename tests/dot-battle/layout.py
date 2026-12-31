@@ -77,6 +77,10 @@ def check_round(page, expected):
     assert page.locator("#field").bounding_box() == answer_box
     assert page.locator(".pad button").first.evaluate("(el) => el.offsetHeight") >= 44
     page.evaluate("() => { run.offer = 'double'; run.value = String(run.n); resolve(); }")
+    if page.locator("#table").count():
+        assert page.locator("#turn").text_content() == ""
+    else:
+        assert page.locator("#answer").text_content() == "Next up…"
     feedback_box = page.locator("#field").bounding_box()
     for key in ("x", "y", "width", "height"):
         assert abs(feedback_box[key] - puzzle_box[key]) < 1, (key, puzzle_box, feedback_box)

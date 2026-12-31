@@ -11,7 +11,6 @@ body {
   text-align: center;
   background: radial-gradient(ellipse at center, #6446d4, #352582 70%, #24185d)
     fixed;
-  touch-action: manipulation;
 }
 body:before {
   content: "";

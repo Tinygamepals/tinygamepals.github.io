@@ -45,7 +45,7 @@ Each correct Timed answer has an independent 10% chance to earn **+10 extra poin
 
 ## Timed bonuses tied to powers
 
-At the end of a round, the three highest qualifying rewards across all categories count toward the score. Each row below contributes at most one candidate.
+At the end of a round, the five highest qualifying rewards across all categories count toward the score. Each row below contributes at most one candidate.
 
 | Category | Highest qualifying reward |
 | --- | --- |

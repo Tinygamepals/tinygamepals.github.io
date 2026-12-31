@@ -739,3 +739,8 @@ main:has(.stats) > :not(.arena) {
   from { opacity: 0; transform: scale(.75); }
   65% { transform: scale(1.04); }
 }
+@media (max-height: 740px) {
+  article.bonus { padding: 12px; }
+  .bonus h2, .bonus p { margin: 8px 0; }
+  .bonus .award { padding: 6px 10px; margin: 5px 0; }
+}

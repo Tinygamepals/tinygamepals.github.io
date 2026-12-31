@@ -16,6 +16,8 @@ def board_height(page):
 def start_game(page, count, mode):
     html = (GAME / ("group.html" if count else "index.html")).read_text()
     page.set_content(re.sub(r"<script\b[^>]*>.*?</script>|<link\b[^>]*>", "", html, flags=re.S))
+    assert 'href="../../game-touch.css"' in html
+    page.add_style_tag(path=GAME.parents[1] / "game-touch.css")
     page.add_style_tag(path=GAME / "battle.css")
     if count:
         page.add_style_tag(path=GAME / "group.css")
@@ -93,6 +95,11 @@ def check_round(page, expected, player_index=0):
     page.evaluate("(i) => { run.double = 8000; showPowers(); promptAnswer(true, run.players?.[i]); }",
                   player_index)
     answer_box = page.locator("#field").bounding_box()
+    if phone_pair and player_index == 0:
+        # The policy applies to background, rotated panel, and keypad; buzzers retain their override.
+        assert page.evaluate("""() => ["html", "body", "#table", "#middle", "#field", ".pad", ".pad button", "dialog"]
+            .every(selector => getComputedStyle(document.querySelector(selector)).touchAction === "manipulation")""")
+        assert page.locator("#p1").evaluate("(el) => getComputedStyle(el).touchAction") == "none"
     if page.locator("#table").count():
         assert page.locator("#field").evaluate("(el) => getComputedStyle(el).flexGrow") == "1"
         angle = page.locator("#middle").evaluate(

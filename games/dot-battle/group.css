@@ -1,28 +1,8 @@
 #count {
   margin: 4px 0 14px;
 }
-#recent {
-  width: min(94%, 490px);
-}
-#recent .range button {
-  color: white;
-}
-#recent .range [aria-pressed="true"] {
-  color: #201351;
-}
-#games {
-  margin: 18px auto;
-  font-size: 15px;
-  white-space: pre-line;
-}
-#games p {
-  border-bottom: 2px solid #22145220;
-  padding-bottom: 9px;
-  line-height: 1.5;
-}
-main:has(.bonus) {
-  padding-top: calc(26px + env(safe-area-inset-top, 0px));
-}
+/* The Group menu has its own large title; result screens share Solo's header. */
+#menuHeader:has(+ main nav) > span { display: none; }
 /* Keep the shared puzzle upright and turn each station toward its player. */
 main:has(#table) {
   width: 96%;

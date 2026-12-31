@@ -485,7 +485,7 @@ function timedRewards(r) {
   else if (r.slow >= 5) awards.push(["🐢 Slow and Steady", 10]);
   else if (String(r.right).includes("7")) awards.push(["🦄 Lucky Seven", 7]);
   else if (r.wrong >= 3) awards.push(["💣 Boom Boom!", 5]);
-  return awards.sort((a, b) => b[1] - a[1]).slice(0, 3);
+  return awards.sort((a, b) => b[1] - a[1]).slice(0, 5);
 }
 
 function showBonus(base, awards, done) {

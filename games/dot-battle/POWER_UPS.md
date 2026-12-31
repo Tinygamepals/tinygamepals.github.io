@@ -52,7 +52,7 @@ The five highest qualifying rewards across the six categories count toward the s
 | Streak (longest uninterrupted run of 5× answers) | Streak God (+50) for 16+, Streak Master (+35) for 10–15, Streak Assassin (+25) for 7–9, Streak Apprentice (+15) for 4–6, Streak Rookie (+10) for 1–3 |
 | Accuracy (at least 5 correct) | Got Them All (+20) for 0 wrong, All but One (+10) for 1 wrong, All but Two (+5) for 2 wrong |
 | Correct answers | Unbelievable Counter (+30) for 40+, Ultra Counter (+20) for 30–39, Mega Counter (+10) for 20–29, Super Counter (+5) for 10–19 |
-| Powers collected | Banana Bonanza (+20) for 8 or more, otherwise Banana Salad (+15) for all three types, otherwise Tasty Banana (+10) for 3 or more |
+| Powers collected | Delicious Banana (+20) for 8 or more, otherwise Banana Mix (+15) for all three types, otherwise Tasty Banana (+10) for 3 or more |
 | Frenzy animals seen | Frenzy Friends (+10) for both, otherwise Chick Finder (+5) or Frog Finder (+5). Repeats add nothing. |
 | Special achievements (priority order) | Just in Time! (+10), Slow and Steady (+10), Lucky Seven (+7) when the gameplay score contains digit 7 before end-of-round bonuses, Boom Boom! (+5) |
 

@@ -83,6 +83,36 @@ for (const [shape, emoji, grid, dy] of [
 }
 w.Math.random = () => 0.4;
 
+// Timed bonuses share one engine across Solo and Group.
+const bonus = overrides => Array.from(w.awards({
+  score: 0, right: 0, wrong: 0, bestFiveStreak: 0, collected: 0,
+  types: new Set(), animals: new Set(), ...overrides,
+}), ([name, points]) => [name, points]);
+for (const [n, name, points] of [
+  [1, "⚡ Streak Rookie", 10], [3, "⚡ Streak Rookie", 10],
+  [4, "🔥 Streak Apprentice", 15], [6, "🔥 Streak Apprentice", 15],
+  [7, "🥷 Streak Assassin", 25], [9, "🥷 Streak Assassin", 25],
+  [10, "🚀 Streak Master", 35], [15, "🚀 Streak Master", 35],
+  [16, "👑 Streak God", 50],
+]) {
+  assert.deepEqual(bonus({bestFiveStreak: n}), [[name, points]]);
+}
+assert.deepEqual(bonus({right: 5}), [["🛡️ Got Them All", 20]]);
+assert.deepEqual(bonus({right: 5, wrong: 1}), [["🎯 All but One", 10]]);
+assert.deepEqual(bonus({right: 5, wrong: 2}), [["🏹 All but Two", 5]]);
+for (const [right, name, points] of [
+  [10, "🌟 Super Counter", 5], [20, "🧠 Mega Counter", 10],
+  [30, "🤖 Ultra Counter", 20], [40, "🤯 Unbelievable Counter", 30],
+]) {
+  assert(bonus({right, wrong: 3}).some(([n, p]) => n === name && p === points));
+}
+assert.deepEqual(bonus({collected: 3}), [["🍌 Tasty Banana", 10]]);
+assert.deepEqual(bonus({collected: 3, types: new Set(["freeze", "double", "frenzy"])}), [["🥗 Banana Salad", 15]]);
+assert.deepEqual(bonus({collected: 8}), [["🍌 Banana Bonanza", 20]]);
+assert.deepEqual(bonus({score: 17}), [["🦄 Lucky Seven", 7]]);
+assert(!bonus({right: 7, score: 20}).some(([n]) => n.includes("Lucky Seven")));
+assert.deepEqual(bonus({score: 17, slow: 5}), [["🐢 Slow and Steady", 10]]);
+
 function answer(correct = true, penalty) {
   const r = w.state();
   assert.equal(r.phase, "input");
@@ -156,17 +186,6 @@ for (const count of [2, 3, 4, 2, 3, 4]) {
   click("#resume");
   checkDisplays(0, "1:00");
 
-  for (const [n, points] of [
-    [1, 5],
-    [3, 5],
-    [4, 15],
-    [6, 15],
-    [7, 25],
-    [9, 25],
-    [10, 35],
-  ]) {
-    assert.equal(w.awards({ ...team, bestFiveStreak: n })[0][1], points);
-  }
   team.offer = "freeze";
   press(count);
   press(1);

@@ -524,25 +524,27 @@ function timedRewards(r) {
     if (match) awards.push(match.slice(1));
   }
   tier(r.bestFiveStreak, [
-    [10, "👑 Streak God", 35], [7, "🚀 Streak Master", 25],
-    [4, "🔥 On Fire", 15], [1, "⚡ Quick Starter", 5],
+    [16, "👑 Streak God", 50], [10, "🚀 Streak Master", 35],
+    [7, "🥷 Streak Assassin", 25], [4, "🔥 Streak Apprentice", 15],
+    [1, "⚡ Streak Rookie", 10],
   ]);
   if (r.right >= 5 && r.wrong <= 2) {
-    awards.push([["🎯 Perfect Round", 20], ["😎 Almost Perfect", 10], ["🛡️ Nice Save", 5]][r.wrong]);
+    awards.push([["🛡️ Got Them All", 20], ["🎯 All but One", 10], ["🏹 All but Two", 5]][r.wrong]);
   }
   tier(r.right, [
-    [40, "👽 Alien Brain", 30], [30, "🤯 Human Calculator", 20],
-    [20, "🧠 Math Whiz", 10], [10, "🌟 Dot Detective", 5],
+    [40, "🤯 Unbelievable Counter", 30], [30, "🤖 Ultra Counter", 20],
+    [20, "🧠 Mega Counter", 10], [10, "🌟 Super Counter", 5],
   ]);
   if (r.animals.size === 2) awards.push(["🐥🐸 Frenzy Friends", 10]);
   else if (r.animals.has("🐥")) awards.push(["🐥 Chick Finder", 5]);
   else if (r.animals.has("🐸")) awards.push(["🐸 Frog Finder", 5]);
   if (r.collected >= 8) awards.push(["🍌 Banana Bonanza", 20]);
-  else if (r.types.size === 3) awards.push(["🌈 Got Them All", 15]);
-  else if (r.collected >= 3) awards.push(["🍌 Banana Collector", 10]);
+  else if (r.types.size === 3) awards.push(["🥗 Banana Salad", 15]);
+  else if (r.collected >= 3) awards.push(["🍌 Tasty Banana", 10]);
   if (r.lastSecond) awards.push(["😮 Just in Time!", 10]);
   else if (r.slow >= 5) awards.push(["🐢 Slow and Steady", 10]);
-  else if (String(r.right).includes("7")) awards.push(["🦄 Lucky Seven", 7]);
+  // Lucky Seven uses the gameplay score, before end-of-round bonuses are added.
+  else if (String(r.score).includes("7")) awards.push(["🦄 Lucky Seven", 7]);
   else if (r.wrong >= 3) awards.push(["💣 Boom Boom!", 5]);
   return awards.sort((a, b) => b[1] - a[1]).slice(0, 5);
 }

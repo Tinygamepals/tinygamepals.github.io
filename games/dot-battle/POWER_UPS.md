@@ -33,11 +33,11 @@ Both correct and wrong answers count toward the next 15-question stage.
 ## What each power does
 
 - **❄️ Freeze** pauses the Timed round clock for 5 seconds. The early-buzz window and Double Score timer keep running.
-- **✨ Double Score** doubles correct-answer points for 5 seconds, including streak multipliers. A 5× streak earns 10 points. A mistake in Timed costs 6 seconds instead of 3. In Unlimited, it costs one life plus 2 points, with a minimum score of zero.
+- **✨ Double Score** doubles correct-answer points for 8 seconds, including streak multipliers. A 5× streak earns 10 points. A mistake in Timed costs 6 seconds instead of 3. In Unlimited, it costs one life plus 2 points, with a minimum score of zero.
 - **🌈 Frenzy** replaces shapes with emoji for the next 3 puzzles. Each puzzle independently picks 🐥 chick, 🐸 frog, 👻 ghost or 🧁 cupcake at 25% each. Repeats are possible.
 - **❤️ Extra Life** immediately restores one life, up to three.
 
-The 5-second powers use puzzle viewing time. Pausing, typing an answer and watching feedback use none of it.
+Freeze and Double Score use puzzle viewing time. Pausing, typing an answer and watching feedback use none of it.
 
 ## Lucky Buzz (Timed only)
 

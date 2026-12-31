@@ -1,0 +1,5 @@
+/* Prevent double-tap zoom even inside nested or transformed game surfaces.
+   Preserve pinch zoom and scrolling; local drag surfaces may override this default. */
+:where(html, body, *) {
+  touch-action: manipulation;
+}

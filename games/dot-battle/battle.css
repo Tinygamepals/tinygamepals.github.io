@@ -443,24 +443,24 @@ main:has(.stats) > :not(.arena) {
     sans-serif;
   letter-spacing: 1px;
 }
-:is(#clock, #clockOpposite) {
+:is(#clock, #clockOpposite, .timer) {
   color: #69ffd0;
 }
 :is(#clock, #clockOpposite).urgent {
   color: #ff787d;
 }
-#lives {
+:is(#lives, .hearts) {
   display: flex;
   gap: 4px;
   color: #ff5267;
   -webkit-text-stroke: 1px #ff9b99;
 }
-#lives span {
+:is(#lives, .hearts) span {
   transition:
     transform 0.3s,
     opacity 0.3s;
 }
-#lives .lost {
+:is(#lives, .hearts) .lost {
   opacity: 0.24;
   transform: scale(0.72);
 }
@@ -546,7 +546,7 @@ main:has(.stats) > :not(.arena) {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  #lives span {
+  :is(#lives, .hearts) span {
     transition: none;
   }
 }
@@ -694,12 +694,12 @@ main:has(.stats) > :not(.arena) {
   background: radial-gradient(ellipse, #fff9f8 25%, #ffa4c1 95%);
   border-color: #ff4774;
 }
-#lives .restored {
+:is(#lives, .hearts) .restored {
   color: #ff7094;
   filter: drop-shadow(0 0 6px #ffabdd);
 }
 @media (prefers-reduced-motion: no-preference) {
-  #lives .restored { animation: heart-pop .7s ease-out; }
+  :is(#lives, .hearts) .restored { animation: heart-pop .7s ease-out; }
   .field.icy::before, .field.icy::after { animation: frost .36s ease-out; }
   .field.wild:not(:has(.won, .lucky)) { animation: burst .45s ease-out; }
 }

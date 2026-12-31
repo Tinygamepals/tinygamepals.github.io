@@ -118,12 +118,14 @@ for (const count of [2, 3, 4, 2, 3, 4]) {
   answer();
   assert.equal(a.score, 2);
   assert.equal(b.score, 4);
-  assert.match(q("#seat1 .tally").textContent, /★ 2/);
-  assert.match(q("#seat2 .tally").textContent, /★ 4/);
+  assert.match(q("#seat1 .tally").textContent, /^2 ·/);
+  assert.match(q("#seat2 .tally").textContent, /^4 ·/);
   assert.equal(battle.frenzy, 3);
   press(1);
   answer(false);
   assert.equal(a.lives, 2);
+  assert(q("#seat1 .coin"));
+  assert.equal(w.document.querySelectorAll("#seat1 .hearts .lost").length, 1);
   assert.equal(a.score, 0);
   assert.equal(b.multiplier, 2);
   assert.equal(battle.frenzy, 0);

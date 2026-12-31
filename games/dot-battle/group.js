@@ -92,13 +92,31 @@ window.GroupBattle = (() => {
     const depth = Math.abs(x) * puzzle.width + Math.abs(y) * puzzle.height;
     const puzzleTop = x * (puzzle.left + puzzle.width / 2) +
       y * (puzzle.top + puzzle.height / 2) - depth / 2;
+    const bounds = table.getBoundingClientRect();
+    const minPanelHeight = 270;
+
+    // On two-player phones, share the buzzer's outer inset with the keypad.
+    // The answer field absorbs the remaining space between the two anchors.
+    const edgeGap = parseFloat(getComputedStyle(table).getPropertyValue("--buzz-edge-gap"));
+    if (Number.isFinite(edgeGap) && Math.abs(y) > 0.99) {
+      const keypadEnd = (y > 0 ? bounds.bottom : -bounds.top) - edgeGap;
+      const promptHeight = middle.querySelector(".status").offsetHeight;
+      const available = Math.max(0, bounds.height - edgeGap);
+      // If the screen is unusually short, keep the keys usable before aligning the field.
+      const height = Math.min(available, Math.max(minPanelHeight, keypadEnd - puzzleTop + promptHeight));
+      middle.style.height = `${height}px`;
+      const keypad = pad.getBoundingClientRect();
+      const keypadBottom = y > 0 ? keypad.bottom : -keypad.top;
+      middle.style.translate = `0px ${y * (keypadEnd - keypadBottom)}px`;
+      return;
+    }
+
     const requiredShift = () => {
       const answer = field.getBoundingClientRect();
       const height = parseFloat(getComputedStyle(field).height) || field.offsetHeight;
       return puzzleTop - (x * (answer.left + answer.width / 2) +
         y * (answer.top + answer.height / 2) - height / 2);
     };
-    const bounds = table.getBoundingClientRect();
     let panel = middle.getBoundingClientRect();
     let shift = requiredShift();
 
@@ -108,7 +126,7 @@ window.GroupBattle = (() => {
       y * (y >= 0 ? bounds.bottom - panel.bottom : bounds.top - panel.top);
     if (shift > maxShift) {
       const preferred = parseFloat(getComputedStyle(middle).height);
-      const minimum = Math.min(preferred, 270);
+      const minimum = Math.min(preferred, minPanelHeight);
       const height = Math.max(minimum, preferred - (shift - maxShift));
       middle.style.height = `${height}px`;
       panel = middle.getBoundingClientRect();

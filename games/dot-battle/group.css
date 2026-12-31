@@ -353,8 +353,8 @@ main:has(> .stats) #table {
   }
   /* Anchor each station near its player's outer edge instead of the
      center of its seat, leaving the larger gap toward the puzzle. */
+  #table[data-count="2"] { --buzz-edge-gap: 36px; }
   #table[data-count="2"] .station {
-    --buzz-edge-gap: 36px;
     margin-block: 0;
     transform: rotate(var(--angle));
   }

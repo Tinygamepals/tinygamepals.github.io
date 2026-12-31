@@ -14,6 +14,13 @@ Every new playable game must include a local AGENTS.md linking back here. Keep o
 
 For Firebase changes, read [shared setup and release](firebase/README.md). Keep game permissions in each game’s `source/firestore.rules`. Register each new game and test folder in [CI scope](scripts/ci/repository-scope.cjs) and verify its suite actually runs in the required gate.
 
+## Game design and component reuse
+
+- **Existing games and shared experiences.** Consistency within the game is the first UI priority, including when adding a new mode. Before proposing, previewing or implementing even a minor change, inspect the closest working screen, its components, styles and behavior. Preserve everything outside the requested change.
+- **Reuse the implementation.** Use the same components, styles and interaction logic wherever possible. For example, multiplayer can rotate and position the solo keypad for each player while keeping its keys, spacing and behavior. Limit overrides to a concrete need, such as fitting a smaller screen.
+- **Keep it simple.** Prefer the smallest change that meets the need. Avoid parallel implementations, speculative abstractions and new dependencies. Before opening or updating a PR, compare affected modes against the original component and remove unnecessary differences. Explain any new pattern and the specific improvement the existing component cannot provide.
+- **Brand-new games.** Own the creative direction. Develop a distinctive visual identity and interactions suited to the game’s mechanics and audience. Follow shared usability and accessibility requirements, then apply the game’s own design consistently across screens and modes.
+
 ## Weekly rotations
 
 All games start a new week on **Sunday at 00:00 US Pacific time** (`America/Los_Angeles`, PST or PDT). Use the local calendar for rankings, quotas, challenges and countdowns. Match server enforcement in [shared Firestore rules](firebase/shared.rules) and test both daylight-saving transitions. Keep existing records when changing week identifiers.
@@ -26,8 +33,6 @@ Every playable game must follow [the game shelf metadata and UI contract](docs/g
 ## Owner review and delivery workflow
 
 - **Browser use:** Do not open or operate a browser without explicit owner approval. If a browser is needed, give the owner instructions to complete the step instead. Automated CI browser tests are unaffected.
-- Before proposing or previewing any UI change, inspect the existing code, applicable shared styles, components and comparable screens, even for minor changes. Preserve everything not explicitly requested to change. Identify the closest existing pattern and reuse its layout, controls, styling, and interaction behavior as much as possible. Prefer consistency over novelty; introduce a new pattern only when it significantly improves the user experience, and explain the improvement and why existing patterns are insufficient. Apply this rule to all games and shared experiences.
-
 - A request to redesign a UI authorizes design decisions and implementation within that scope. Proceed directly without asking for design confirmation. Only for an individual UI or experience fix, agree on the exact Before → After for visible changes before implementation. Before opening or updating a PR, review the implementation against the approved design and existing UI. Correct unintended deviations and seek approval for proposed deviations from explicitly agreed details on individual fixes.
 - **Backward compatibility:** Before implementing any legacy support, present the owner with all viable options, including migrating existing data and workflows to the new model, retaining temporary compatibility, or keeping legacy behavior. Explain trade-offs, migration risks and cleanup costs; obtain explicit approval before choosing. Prefer one current implementation and safe migration of existing data/workflows whenever feasible. Minimize legacy branches, flags and duplicate flows; preserve user data and progress. If temporary compatibility is approved, define its removal criteria.
 - Approved visual designs (e.g., illustrations, diagrams and 3D shapes) are implementation contracts. Reproduce them faithfully and obtain approval before deviating.

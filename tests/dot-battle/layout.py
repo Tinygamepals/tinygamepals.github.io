@@ -30,7 +30,24 @@ def start_game(page, count, mode):
         page.add_script_tag(path=GAME / "group.js")
     page.add_script_tag(path=GAME / "battle.js")
     if count:
+        # The extra title line must not move any menu controls.
+        assert page.evaluate("""() => {
+            const title = document.querySelector("h1");
+            const subtitle = title.querySelector(".group-title");
+            const measure = () => [".limits", "#count", ".limits > .range", "nav"]
+                .map(selector => document.querySelector(selector).getBoundingClientRect().toJSON());
+            const after = measure();
+            const lifted = title.getBoundingClientRect().top;
+            const clear = subtitle.getBoundingClientRect().bottom <= after[0].top;
+            subtitle.remove();
+            const before = measure();
+            const original = title.getBoundingClientRect().top;
+            title.append(subtitle);
+            return clear && lifted < original && JSON.stringify(before) === JSON.stringify(after);
+        }""")
         page.locator(f'#count button[value="{count}"]').click()
+    else:
+        assert page.locator("h1 .group-title").count() == 0
     page.locator("nav button").nth(mode).click()
 
 

@@ -26,46 +26,58 @@ w.eval(
   ["patterns.js", "group.js", "battle.js"].map(read).join("\n") +
     "\nwindow.state = () => run; window.awards = timedRewards;",
 );
-// A missing middle cell must not shift the alternating columns.
+// Alternation is based on actual grid coordinates, not the order of visible shapes.
 const field = w.document.createElement("div");
 const layout = { full: 3, span: 3, gaps: new Set([4]) };
-function facing(shape, group = true) {
-  w.drawShapes(field, layout, 8, shape, "red", "🐸", [], group);
+function facing(shape, board = layout, group = true) {
+  w.drawShapes(field, board, board.full * board.span - (board.gaps?.size || 0), shape, "red", "🐸", [], group);
   return Array.from(field.firstChild.children, node =>
     node.hasAttribute("transform") ? "↓" : "↑",
   ).join("");
 }
 assert.equal(facing("heart"), "↑↓↑↑↑↑↓↑");
+assert.equal(facing("heart", { ...layout, vertical: true }), "↑↑↑↓↓↑↑↑");
+const wide = { full: 3, span: 4 };
+assert.equal(facing("heart", wide), "↑↑↑↑↓↓↓↓↑↑↑↑");
+assert.equal(facing("heart", { ...wide, vertical: true }), "↑↑↑↑↓↓↓↓↑↑↑↑");
 w.Math.random = () => 0.6;
-assert.equal(facing("star"), "↑↓↑↑↑↑↓↑");
-assert.equal(facing("emoji"), "↑↓↑↑↑↑↓↑");
+assert.equal(facing("heart"), "↓↑↓↓↓↓↑↓");
+assert.equal(facing("emoji", wide), "↓↓↓↓↑↑↑↑↓↓↓↓");
+assert.equal(facing("star"), "↑↑↑↑↑↑↑↑");
 assert.equal(facing("circle"), "↑↑↑↑↑↑↑↑");
-layout.vertical = true;
-assert.equal(facing("heart"), "↑↑↑↓↓↑↑↑");
-assert.equal(facing("heart", false), "↑↑↑↑↑↑↑↑");
-// Approved optical alignment on an ordinary complete 3×3 grid.
+assert.equal(facing("heart", layout, false), "↑↑↑↑↑↑↑↑");
+// Preserve the calibrated offsets and pivots on both alternating axes.
 for (const [shape, emoji, grid, dy] of [
-  ["star", null, true, 0],
   ["heart", null, true, -1],
   ["emoji", "🧁", true, 2],
   ["emoji", "🐸", false, 0],
   ["emoji", "🐥", false, 1],
   ["emoji", "👻", false, 1],
 ]) {
-  w.drawShapes(field, { full: 3, span: 3 }, 9, shape, "red", emoji, [], true);
-  for (let i = 0; i < 9; i++) {
-    const node = field.firstChild.children[i];
-    if (i % 3 !== 1) {
-      assert(!node.hasAttribute("transform"));
-      continue;
-    }
-    if (dy) assert.equal(node.getAttribute("transform"), `translate(0 ${dy})`);
-    const rotated = dy ? node.firstElementChild : node;
-    assert.equal(rotated.getAttribute("transform"),
-      grid ? `rotate(180 48 ${22 + Math.floor(i / 3) * 24})` : "rotate(180)");
-    if (!grid) {
-      assert.equal(rotated.style.transformBox, "fill-box");
-      assert.equal(rotated.style.transformOrigin, "center center");
+  for (const cols of [3, 4]) {
+    const board = { full: 3, span: cols };
+    const n = 3 * cols;
+    w.drawShapes(field, board, n, shape, "red", emoji, [], false);
+    const upright = field.firstChild;
+    w.drawShapes(field, board, n, shape, "red", emoji, [], true);
+    assert.equal(field.firstChild.getAttribute("viewBox"), upright.getAttribute("viewBox"));
+    for (let i = 0; i < n; i++) {
+      const node = field.firstChild.children[i];
+      const col = i % cols, row = Math.floor(i / cols);
+      if ((cols === 3 ? col : row) % 2 !== 0) {
+        assert(!node.hasAttribute("transform"));
+        assert.equal(node.outerHTML, upright.children[i].outerHTML);
+        continue;
+      }
+      if (dy) assert.equal(node.getAttribute("transform"), `translate(0 ${dy})`);
+      const rotated = dy ? node.firstElementChild : node;
+      assert.equal(rotated.getAttribute("transform"),
+        grid ? `rotate(180 ${24 + col * 24} ${22 + row * 24})` : "rotate(180)");
+      assert.equal(rotated.firstElementChild.outerHTML, upright.children[i].outerHTML);
+      if (!grid) {
+        assert.equal(rotated.style.transformBox, "fill-box");
+        assert.equal(rotated.style.transformOrigin, "center center");
+      }
     }
   }
 }

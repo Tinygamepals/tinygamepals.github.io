@@ -30,8 +30,7 @@ window.GroupBattle = (() => {
         <div class="seat" id="seat${i + 1}">
           <div class="station">
             ${mode ? '<div class="readout"><span class="tally points"></span><span class="timer"></span></div>' : ""}
-            <span class="seat-number" aria-hidden="true">${i + 1}</span>
-            <button class="primary buzzer" id="p${i + 1}" aria-label="Player ${i+1} buzz"></button>
+            <button class="primary buzzer" id="p${i + 1}" data-player="${i + 1}" aria-label="Player ${i + 1} buzz"></button>
           </div>
         </div>`).join("")}
       <div id="middle"><div id="turn" role="status"></div></div>

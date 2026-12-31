@@ -66,7 +66,9 @@ function press(i) {
 assert.equal(q('#count [aria-pressed="true"]').value, "2");
 function checkNumbers(count) {
   for (let id = 1; id <= count; id++) {
-    assert.equal(q("#p" + id).previousElementSibling.textContent, String(id));
+    const button = q("#p" + id);
+    assert.equal(button.dataset.player, String(id));
+    assert.equal(button.textContent.includes("Buzz!"), count === 2);
   }
 }
 for (const count of [2, 3, 4, 2, 3, 4]) {
@@ -93,9 +95,7 @@ for (const count of [2, 3, 4, 2, 3, 4]) {
   wait(1000);
   click("#resume");
   checkDisplays(0, "1:00");
-  for (const p of team.players) {
-    assert.equal(q("#p" + p.id).textContent.includes("Buzz!"), count === 2);
-  }
+
   for (const [n, points] of [
     [1, 5],
     [3, 5],

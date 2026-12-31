@@ -164,12 +164,18 @@ test('personalized follow-up validates bounded choices and sends readable answer
  assert.match(calls[0].story_choices,/Story a/);assert.equal(calls[0].submission_reference,idea.submissionRef);
 });
 
-test('Form 1 quota uses Pacific midnight and Monday boundaries, including daylight time',()=>{
+test('Form 1 quota uses Pacific midnight and Sunday boundaries, including daylight time',()=>{
  const t=Date.parse;
- // Winter: Sunday 23:59 PST, Monday midnight PST.
- const prior={lastAt:t('2026-12-28T07:50:00Z'),thirdAt:t('2026-12-22T18:00:00Z')};
- assert.equal(C.submissionLimit(prior,t('2026-12-28T07:59:00Z')),'weekly');
- assert.equal(C.submissionLimit(prior,t('2026-12-28T08:00:00Z')),'');
+ // Winter: Saturday 23:59 PST, Sunday midnight PST.
+ const prior={lastAt:t('2026-12-27T07:50:00Z'),thirdAt:t('2026-12-22T18:00:00Z')};
+ assert.equal(C.submissionLimit(prior,t('2026-12-27T07:59:00Z')),'weekly');
+ assert.equal(C.submissionLimit(prior,t('2026-12-27T08:00:00Z')),'');
+ for(const reset of ['2026-03-08T08:00Z','2026-11-01T07:00Z','2026-07-12T07:00Z']){
+  const start=t(reset);
+  assert.equal(C.submissionLimit({thirdAt:start-3*86400000},start-1),'weekly');
+  assert.equal(C.submissionLimit({thirdAt:start-3*86400000},start),'');
+  assert.equal(C.submissionLimit({thirdAt:start},start+86400000),'weekly');
+ }
  // Summer: midnight is 07:00 UTC. A weekly cap takes precedence over daily.
  const summer={lastAt:t('2026-07-15T20:00:00Z'),thirdAt:null};
  assert.equal(C.submissionLimit(summer,t('2026-07-16T06:59:00Z')),'daily');

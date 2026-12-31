@@ -371,7 +371,7 @@ Both forms require at least one selection per choice question before submission 
 
 ## Managing submission volume
 
-Each registered profile may submit one new idea per Pacific calendar day and three per Monday–Sunday Pacific week. Firebase enforces both limits atomically with Form 1 creation; Form 2 is exempt. Existing submissions count.
+Each registered profile may submit one new idea per Pacific calendar day and three per Sunday–Saturday Pacific week. Firebase enforces both limits atomically with Form 1 creation; Form 2 is exempt. Existing submissions count.
 
 When limited, replace the create card with the same cream invitation-card style, without artwork or a button:
 

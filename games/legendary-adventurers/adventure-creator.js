@@ -219,7 +219,7 @@ function clearDraft(identity,storage){
  }
 }
 
-// Form 1 quota uses Pacific calendar days and Monday-start weeks. Firebase rules
+// Form 1 quota uses Pacific calendar days and Sunday-start weeks. Firebase rules
 // independently enforce the same calendar with server timestamps.
 const quotaDateFormat=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',year:'numeric',month:'numeric',day:'numeric'});
 function quotaDay(ms){
@@ -228,7 +228,7 @@ function quotaDay(ms){
 }
 function quotaWeek(ms){
  const day=quotaDay(ms);
- return day-((new Date(day).getUTCDay()+6)%7)*86400000;
+ return day-new Date(day).getUTCDay()*86400000;
 }
 function submissionLimit(history,now=Date.now()){
  if(!history)return '';

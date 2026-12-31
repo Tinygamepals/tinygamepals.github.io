@@ -12,5 +12,5 @@
     }
     function pacificWeek(t) {
       let day = pacificDate(t);
-      return day - duration.value(day.dayOfWeek() - 1, 'd');
+      return day - duration.value(day.dayOfWeek() % 7, 'd');
     }

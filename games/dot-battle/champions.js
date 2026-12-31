@@ -83,7 +83,7 @@ const champions = (() => {
     dialog.showModal();
   }
 
-  // Same Monday date key as pacificWeek() in Firestore rules, including DST.
+  // Same Sunday date key as pacificWeek() in Firestore rules, including DST.
   const pacific = new Intl.DateTimeFormat("en-US", {
     timeZone: "America/Los_Angeles", year: "numeric", month: "numeric", day: "numeric",
     hour: "numeric", hourCycle: "h23",
@@ -94,10 +94,10 @@ const champions = (() => {
   function week(now = Date.now()) {
     const { year, month, day } = parts(now);
     const today = Date.UTC(year, month - 1, day);
-    const start = today - ((new Date(today).getUTCDay() + 6) % 7) * 86400000;
-    const monday = start + 7 * 86400000;
-    const noonUTC = monday + 12 * 3600000;
-    return { start, reset: noonUTC - parts(noonUTC).hour * 3600000 };
+    const start = today - new Date(today).getUTCDay() * 86400000;
+    // At 00:00 UTC it is still Saturday in California, before any Sunday DST change.
+    const sunday = start + 7 * 86400000;
+    return { start, reset: sunday + (24 - parts(sunday).hour) * 3600000 };
   }
 
   async function connect() {
@@ -125,7 +125,8 @@ const champions = (() => {
       await (signingIn ||= auth.signInAnonymously(client).finally(() => { signingIn = null; }));
     }
     const uid = client.currentUser.uid;
-    const ref = f.collection(db, "dotWeeks", String(start), "boards",
+    // The board ID is the Monday inside this Sunday–Saturday week.
+    const ref = f.collection(db, "dotWeeks", String(start + 86400000), "boards",
       modes[mode].toLowerCase() + "-" + max, "scores");
     return { db, f, ref, mine: f.doc(ref, uid) };
   }
@@ -215,7 +216,7 @@ const champions = (() => {
       clearTimeout(timer);
       const { start, reset } = week();
       const hours = Math.ceil((reset - Date.now()) / 3600000);
-      const remaining = hours > 48 ? Math.ceil(hours / 24) + " days" :
+      const remaining = hours > 48 ? Math.min(7, Math.ceil(hours / 24)) + " days" :
         hours > 1 ? hours + " hours" : "under an hour";
       const cache = cachedBoard(start, mode, max);
       host.innerHTML = `<div class="rankings" aria-live="polite"></div>

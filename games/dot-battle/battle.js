@@ -1,6 +1,7 @@
 const $ = (id) => document.getElementById(id);
 const screenNode = $("screen");
 const modal = document.querySelector("dialog");
+const group = window.GroupBattle;
 const timedSeconds = 60;
 const modes = ["Timed", "Unlimited", "Group"];
 const art = [
@@ -37,23 +38,24 @@ function menu() {
   run = null;
   $("allGames").hidden = false;
   $("menuHeader").hidden = false;
-  screenNode.innerHTML = `<h1><span>DOT</span> BATTLE</h1><section class="limits" aria-label="Solo settings">
+  screenNode.innerHTML = `<h1><span>DOT</span> BATTLE</h1><section class="limits" aria-label="Settings">
+  ${group ? group.settings() : ""}
   <div id="rangeLabel">Count up to</div>
   <div class="range" role="group" aria-labelledby="rangeLabel">${[10, 20, 50, 99].map((n) => `<button value="${n}">${n === 99 ? "&lt;100" : n}</button>`).join("")}</div>
-  </section><nav>${modes
+  </section><nav>${(group ? modes.slice(0, 2) : modes)
     .map((name, i) => {
       const tag = i === 2 ? "a" : "button";
       return `<${tag} ${i === 2 ? 'href="group.html"' : ""} style="--light:${["#fff188", "#96fff1", "#ffcfdd"][i]};--base:${["#ffbf38", "#39dfc9", "#ff87ab"][i]}">
  <svg viewBox="0 0 200 160" aria-hidden="true" stroke="#25164f" stroke-width="6" stroke-linecap="round">
  ${art[i]}<path fill="white" stroke-width="3" d="M28 15q2 15 14 16-12 2-14 16-2-14-14-16 12-1 14-16M168 7q1 10 10 11-9 1-10 11-1-10-10-11 9-1 10-11"/></svg>
- <b>${name}</b><span>${[`${timedSeconds}s to count`, "3 lives · Buzz for up to 5×", "2–4 players"][i]}</span><em>Play ›</em></${tag}>`;
+ <b>${name}</b><span>${group ? ["Collaboration · One team", "Battle · Last one standing"][i] : [`${timedSeconds}s to count`, "3 lives · Buzz for up to 5×", "2–4 players"][i]}</span><em>Play ›</em></${tag}>`;
     })
     .join("")}</nav>`;
   const build = document.querySelector("script[data-build]")?.dataset.build || new URLSearchParams(location.search).get("build");
-  if (build)
+  if (build && !group)
     screenNode.querySelector("nav a").search =
       "?build=" + encodeURIComponent(build);
-  const ranges = screenNode.querySelectorAll(".range button");
+  const ranges = screenNode.querySelectorAll(".limits > .range button");
   function selectRange(limit) {
     max = limit;
     ranges.forEach((btn) =>
@@ -62,7 +64,8 @@ function menu() {
   }
   ranges.forEach((btn) => (btn.onclick = () => selectRange(Number(btn.value))));
   selectRange(max);
-  champions.menu(screenNode, () => [mode ?? 0, max]);
+  if (group) group.menu(build);
+  else champions.menu(screenNode, () => [mode ?? 0, max]);
   screenNode.querySelectorAll("nav button").forEach((btn, i) => {
     btn.onclick = () => {
       mode = i;
@@ -131,7 +134,10 @@ function choosePower() {
   if (!mode) return ["freeze", "double", "frenzy"][pick(3)];
   // Keep each other power at 40%. Unused life odds give a normal puzzle.
   const roll = pick(100);
-  if (roll < 20) return run.lives < 3 && roll < 10 + 3 * questionStage() ? "life" : null;
+  if (roll < 20) {
+    const injured = group ? run.players.some(p => p.lives > 0 && p.lives < 3) : run.lives < 3;
+    return injured && roll < 10 + 3 * questionStage() ? "life" : null;
+  }
   return roll < 60 ? "double" : "frenzy";
 }
 
@@ -159,15 +165,15 @@ function start() {
   $("menuHeader").hidden = true;
   window.scrollTo(0, 0);
   screenNode.innerHTML = `<div class="stats">
- <div class="points"><div><span class="coin" aria-hidden="true"></span><span id="score" aria-live="polite">0</span></div>
- <div class="record">BEST ${best()}</div></div>
- ${mode ? '<div id="lives" role="img"><span>♥</span><span>♥</span><span>♥</span></div>' : '<span id="clock" role="timer"></span>'}
+ ${group && mode ? "<span>Battle</span>" : `<div class="points"><div><span class="coin" aria-hidden="true"></span><span id="score" aria-live="polite">0</span></div>
+ <div class="record">${group ? "TEAM" : "BEST " + best()}</div></div>
+ ${mode ? '<div id="lives" role="img"><span>♥</span><span>♥</span><span>♥</span></div>' : '<span id="clock" role="timer"></span>'}`}
  <button id="pause" aria-label="Pause">Ⅱ</button>
  </div>
  <div class="track"><div id="timeLeft"></div></div>
  <div class="arena"><div id="powers"></div>
  <div class="field" id="field" aria-live="polite"></div></div>
- <button class="primary" id="answer">Buzz!</button>
+ ${group ? group.table() : '<button class="primary" id="answer">Buzz!</button>'}
  <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, "⌫", 0, "Submit"].map((k) => `<button ${k === "Submit" ? 'id="submit"' : k === "⌫" ? 'aria-label="Backspace"' : ""}>${k}</button>`).join("")}</div>`;
   $("pause").onclick = pause;
   run = {
@@ -190,19 +196,22 @@ function start() {
     double: 0,
     frenzy: 0,
   };
-  $("answer").onclick = () => {
-    const now = performance.now();
-    if (advance(now) && run.phase === "count") promptAnswer(mode === 1 || run.speedLeft > 0);
-  };
+  if (group) group.setup(run);
+  else $("answer").onclick = () => buzz();
   document
     .querySelectorAll(".pad button")
     .forEach((btn) => (btn.onclick = () => input(btn.textContent)));
   puzzle();
   advance();
 }
+function buzz(player) {
+  if (run?.phase !== "count" || !advance() || run.phase !== "count") return;
+  promptAnswer(mode === 1 || run.speedLeft > 0, player);
+}
 function puzzle() {
   const r = run;
   r.phase = "count";
+  if (group) r.active = null;
   const buzzWindow = Math.max(2500, 5000 - questionStage() * 500);
   r.speedLeft = mode ? 0 : buzzWindow;
   r.value = "";
@@ -245,20 +254,37 @@ function showClock(ms) {
   if ($("clock").textContent !== text) $("clock").textContent = text;
   $("clock").classList.toggle("urgent", ms < 5000);
 }
-function promptAnswer(buzzed) {
+function scorer() {
+  return group && mode ? run.active : run;
+}
+function promptAnswer(buzzed, player) {
+  if (group) {
+    run.active = player || group.randomSurvivor(run);
+    if (run.offer === "life" && run.active.lives === 3) run.offer = null;
+  }
   // Only observation uses the clock. Input and feedback consume no time.
 
   run.phase = "input";
   run.buzzed = buzzed;
-  if (!buzzed) run.multiplier = 1;
+  if (!buzzed) scorer().multiplier = 1;
   showClock(run.remaining);
   controls();
 }
-function nextMultiplier() {
-  return Math.min(5, run.multiplier + 1);
+function nextMultiplier(player = run) {
+  return Math.min(5, player.multiplier + 1);
 }
 function controls() {
   const entering = run.phase === "input";
+  if (group) group.controls(run);
+  else soloBuzzer(entering);
+  if (!group || !mode) updateScore();
+  document
+    .querySelectorAll(".pad button")
+    .forEach((btn) => (btn.disabled = !entering));
+  $("submit").disabled = !entering || !run.value;
+  if (entering) $("field").textContent = run.value || "How many?";
+}
+function soloBuzzer(entering) {
   const buzzer = $("answer");
   buzzer.disabled = run.phase !== "count";
   if (run.phase === "count") {
@@ -271,6 +297,8 @@ function controls() {
       ? "Take your time"
       : run.reward || (run.lives ? "Next up…" : "");
   }
+}
+function updateScore() {
   const score = $("score");
   if (Number(score.textContent) !== run.score) {
     score.textContent = run.score;
@@ -284,11 +312,6 @@ function controls() {
       .querySelectorAll("#lives span")
       .forEach((heart, i) => heart.classList.toggle("lost", i >= run.lives));
   }
-  document
-    .querySelectorAll(".pad button")
-    .forEach((btn) => (btn.disabled = !entering));
-  $("submit").disabled = !entering || !run.value;
-  if (entering) $("field").textContent = run.value || "How many?";
 }
 function input(k) {
   if (!advance() || run.phase !== "input") return;
@@ -314,19 +337,20 @@ function missFeedback(count) {
 }
 function resolve() {
   const r = run;
+  const player = scorer();
   r.phase = "feedback";
   const correct = Number(r.value) === r.n;
-  r.multiplier = correct && r.buzzed ? nextMultiplier() : 1;
+  player.multiplier = correct && r.buzzed ? nextMultiplier(player) : 1;
   if (!mode) {
     // Count consecutive 5× answers before applying Double Score or Lucky Buzz.
-    r.fiveStreak = r.multiplier === 5 ? r.fiveStreak + 1 : 0;
+    r.fiveStreak = player.multiplier === 5 ? r.fiveStreak + 1 : 0;
     r.bestFiveStreak = Math.max(r.bestFiveStreak, r.fiveStreak);
   }
   const lucky = !mode && correct && pick(100) < 10;
-  const points = r.multiplier * (r.double ? 2 : 1);
+  const points = player.multiplier * (r.double ? 2 : 1);
   if (correct) {
     r.right++;
-    r.score += points + (lucky ? 10 : 0);
+    player.score += points + (lucky ? 10 : 0);
     if (!mode) {
       if (!r.buzzed) r.slow++;
       if (r.remaining < 1000) r.lastSecond = true;
@@ -338,9 +362,9 @@ function resolve() {
   } else {
     r.wrong++;
     if (mode) {
-      r.lives--;
+      player.lives--;
       if (r.double) {
-        r.score = Math.max(0, r.score - 2);
+        player.score = Math.max(0, player.score - 2);
         r.reward = "Double Score · −2";
       }
     } else {
@@ -355,18 +379,18 @@ function resolve() {
   // Resolve this puzzle before awarding or refreshing the next puzzle's powers.
   if (r.frenzy) r.frenzy--;
   const won = correct && r.offer;
-  if (won || lucky) r.reward = streakNames[r.multiplier] + " +" + points;
+  if (won || lucky) r.reward = streakNames[player.multiplier] + " +" + points;
   if (won) {
     if (won === "life") {
-      r.lives = Math.min(3, r.lives + 1);
-      $("lives").children[r.lives - 1].classList.add("restored");
+      player.lives = Math.min(3, player.lives + 1);
+      $("lives")?.children[player.lives - 1].classList.add("restored");
     } else if (r.offer === "frenzy") r.frenzy = 3;
     else r[won] = won === "double" ? 8000 : 5000;
   }
   r.offer = null;
   showPowers();
   // Save on the last miss, but let the normal bomb feedback finish first.
-  if (mode ? !r.lives : !r.remaining) {
+  if (mode ? (group ? group.survivors(r).length === 1 : !player.lives) : !r.remaining) {
     r.result = recordResult(r);
     $("pause").disabled = true;
   }
@@ -379,12 +403,12 @@ function resolve() {
     $("field").innerHTML = `<div class="won ${won}">${banana(won)}</div>`;
   } else if (points > 1 && correct) {
     $("field").innerHTML =
-      `<div class="celebrate">⚡ ${streakNames[r.multiplier]} <strong>+${points}</strong></div>`;
+      `<div class="celebrate">⚡ ${streakNames[player.multiplier]} <strong>+${points}</strong></div>`;
   } else if (correct) $("field").textContent = "Correct! +1";
   else $("field").innerHTML = missFeedback(r.n);
   r.next =
     performance.now() +
-    (lucky ? 1300 : r.reward || r.multiplier > 1 ? 900 : correct ? 380 : 750);
+    (lucky ? 1300 : r.reward || player.multiplier > 1 ? 900 : correct ? 380 : 750);
   controls();
 }
 // Check deadlines on clicks too, so a late buzz cannot earn a bonus between frames.
@@ -468,8 +492,8 @@ function timedRewards(r) {
     if (match) awards.push(match.slice(1));
   }
   tier(r.bestFiveStreak, [
-    [8, "👑 Streak God", 25], [4, "🚀 Streak Master", 15],
-    [2, "🔥 On Fire", 10], [1, "⚡ Quick Starter", 5],
+    [10, "👑 Streak God", 35], [7, "🚀 Streak Master", 25],
+    [4, "🔥 On Fire", 15], [1, "⚡ Quick Starter", 5],
   ]);
   if (r.right >= 5 && r.wrong <= 2) {
     awards.push([["🎯 Perfect Round", 20], ["😎 Almost Perfect", 10], ["🛡️ Nice Save", 5]][r.wrong]);
@@ -520,6 +544,7 @@ function showBonus(base, awards, done) {
 function recordResult(r) {
   const awards = mode ? [] : timedRewards(r);
   const score = awards.reduce((sum, [, points]) => sum + points, r.score);
+  if (group) return group.record(r, score, awards);
   const newBest = score > best();
   if (newBest) saveBest(score);
   return { awards, score, newBest, submission: champions.submit(mode, max, score) };
@@ -533,12 +558,12 @@ function finish() {
 }
 function showResult(result) {
   $("menuHeader").hidden = false;
-  const summary = soloResult(result);
+  const summary = group && mode ? group.summary(result) : soloResult(result);
   screenNode.innerHTML = `<article>${summary}
     <button id="again" class="primary">Play Again</button><button id="back">Main Menu</button></article>`;
   $("again").onclick = start;
   $("back").onclick = menu;
-  champions.result(screenNode, mode, max, result.submission);
+  if (!group) champions.result(screenNode, mode, max, result.submission);
 }
 function pause() {
   if (!advance() || run.result) return;

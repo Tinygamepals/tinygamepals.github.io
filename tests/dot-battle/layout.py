@@ -30,6 +30,31 @@ def start_game(page, count, mode):
     page.locator("nav button").nth(mode).click()
 
 
+def check_two_player_geometry(solo, group, mode):
+    def box(page, selector):
+        return page.locator(selector).first.bounding_box()
+
+    def equal(actual, expected, keys):
+        for key in keys:
+            assert abs(actual[key] - expected[key]) < 1, (key, actual, expected)
+
+    equal(box(group, "#field"), box(solo, "#field"), ("x", "width", "height"))
+    for selector in ("#p1", "#p2"):
+        equal(box(group, selector), box(solo, "#answer"), ("x", "width", "height"))
+    for selector in (".track", "#pause"):
+        equal(box(group, selector), box(solo, selector), ("x", "y", "width", "height"))
+    if not mode:
+        equal(box(group, "#clock"), box(solo, "#clock"), ("x", "y", "width", "height"))
+        score, stats = box(group, "#score"), box(group, ".stats")
+        assert abs(score["y"] + score["height"] / 2 - stats["y"] - stats["height"] / 2) < 1
+        for selector, opposite in (("#clock", "#clockOpposite"), ("#pause", "#pauseOpposite"),
+                                   (".track", ".team-hud:nth-child(2) .track")):
+            reference = box(solo, selector)
+            mirrored = dict(reference, x=solo.viewport_size["width"] - reference["x"] - reference["width"],
+                            y=solo.viewport_size["height"] - reference["y"] - reference["height"])
+            equal(box(group, opposite), mirrored, ("x", "y", "width", "height"))
+
+
 def check_round(page, expected):
     assert board_height(page) == expected
     puzzle_box = page.locator("#field").bounding_box()
@@ -90,15 +115,18 @@ def check_round(page, expected):
 
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch()
-    for width, height, count, mode in [(390, 844, 2, 0), (820, 1180, 4, 1), (1180, 820, 3, 0)]:
+    for width, height, count, mode in [(390, 844, 2, 0), (390, 844, 2, 1),
+                                       (820, 1180, 4, 1), (1180, 820, 3, 0)]:
         context = browser.new_context(viewport={"width": width, "height": height}, reduced_motion="reduce")
         solo = context.new_page()
         start_game(solo, 0, mode)
         expected = board_height(solo)
         assert expected > 0
-        check_round(solo, expected)
         group = context.new_page()
         start_game(group, count, mode)
+        if count == 2:
+            check_two_player_geometry(solo, group, mode)
+        check_round(solo, expected)
         check_round(group, expected)
         context.close()
     browser.close()

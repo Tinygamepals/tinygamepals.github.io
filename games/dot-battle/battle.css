@@ -66,7 +66,9 @@ header button {
   border: 1px solid #ffffff45;
 }
 main {
-  width: min(94%, 960px);
+  --game-width: min(94%, 960px);
+  --play-width: min(100%, 530px);
+  width: var(--game-width);
   margin: auto;
   min-height: calc(100svh - 96px - env(safe-area-inset-top, 0px));
   display: flex;
@@ -220,7 +222,7 @@ dialog::backdrop {
 .arena,
 .pad,
 :is(#answer, .buzzer) {
-  width: min(100%, 530px);
+  width: var(--play-width);
 }
 :root {
   --field-height: calc(
@@ -422,9 +424,12 @@ main:has(.stats) > :not(.arena) {
   flex-shrink: 0;
 }
 .stats {
-  gap: clamp(10px, 4vw, 22px);
+  --score-size: clamp(31px, 8vw, 42px);
+  --record-height: 21px;
+  --stats-gap: clamp(10px, 4vw, 22px);
+  gap: var(--stats-gap);
   font:
-    1000 clamp(31px, 8vw, 42px)/1 Arial,
+    1000 var(--score-size)/1 Arial,
     sans-serif;
   font-variant-numeric: tabular-nums;
   text-shadow: 0 3px #22134d;
@@ -454,7 +459,7 @@ main:has(.stats) > :not(.arena) {
 }
 .record {
   font:
-    bold 14px/1.5 Arial,
+    bold 14px/var(--record-height, 21px) Arial,
     sans-serif;
   letter-spacing: 1px;
 }
@@ -480,11 +485,12 @@ main:has(.stats) > :not(.arena) {
   transform: scale(0.72);
 }
 .track {
-  width: min(100%, 530px);
+  --track-margin: 12px 0 4px;
+  width: var(--play-width);
   height: 7px;
   border-radius: 8px;
   background: #21134d;
-  margin: 12px 0 4px;
+  margin: var(--track-margin);
   overflow: hidden;
 }
 /* Overlay the active badges without changing the timer or board geometry. */
@@ -592,12 +598,14 @@ main:has(.stats) > :not(.arena) {
   justify-content: center;
   gap: 4px;
   margin-bottom: 6px;
-  font-size: clamp(12px, 3.6vw, 16px);
+  --power-size: clamp(12px, 3.6vw, 16px);
+  --power-padding: 4px;
+  font-size: var(--power-size);
   white-space: nowrap;
 }
 :is(#powers, #powersOpposite) span {
   border-radius: 20px;
-  padding: 4px clamp(3px, 1.3vw, 7px);
+  padding: var(--power-padding) clamp(3px, 1.3vw, 7px);
   color: white;
   box-shadow: inset 0 0 0 1px #ffffff70;
 }

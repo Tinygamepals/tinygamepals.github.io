@@ -808,10 +808,29 @@ dialog.weekly h2 { padding-inline: 36px; }
 .weekly .range button { min-width: 0; padding: 6px 2px; color: white; }
 .weekly .range button[aria-pressed=true] { color: #211452; }
 .weekly small { display: block; color: #624a96; margin: 12px 0; }
-.rankings { margin-top: 14px; }
-.rankings ol { margin: 0; padding: 0; }
+.rankings { position: relative; margin-top: 14px; }
+.ranking-status {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: max-content;
+  max-width: 95%;
+  padding: 10px 16px;
+  border-radius: 16px;
+  background: #fff9ef;
+  box-shadow: 0 2px 8px #29176924;
+}
+.rankings ol {
+  margin: 0;
+  padding: 0;
+  /* Keep the same footprint even with wrapped names or a personal rank below the cut. */
+  max-height: calc(var(--slots) * 44px);
+  overflow-y: auto;
+}
 .rankings li {
   min-height: 44px;
+  line-height: 1.1;
   display: grid;
   grid-template-columns: minmax(32px, auto) 36px 1fr auto;
   align-items: center;

@@ -222,6 +222,8 @@ const champions = (() => {
       host.innerHTML = `<div class="rankings" aria-live="polite"></div>
         <small>🕒 Resets in ${remaining}</small>`;
       const target = host.firstElementChild;
+      const slots = compact ? 5 : 10;
+      target.style.setProperty("--slots", slots);
       function render(rows) {
         const visible = compact ? rows.slice(0, 5) : rows;
         if (compact) {
@@ -230,7 +232,6 @@ const champions = (() => {
         }
         const list = document.createElement("ol");
         list.append(...visible.map(rowView));
-        const slots = compact ? 5 : 10;
         for (let i = visible.length; i < slots; i++) {
           const blank = document.createElement("li");
           blank.setAttribute("aria-hidden", "true");
@@ -239,9 +240,13 @@ const champions = (() => {
         target.replaceChildren(list);
       }
       const initial = cache.rows;
-      if (initial) render(initial);
-      else if (cache.pending) render([]);
-      else target.textContent = "Loading scores…";
+      render(initial ?? []);
+      const status = document.createElement("div");
+      status.className = "ranking-status";
+      if (!initial) {
+        status.textContent = "Loading scores…";
+        target.append(status);
+      }
       async function display() {
         const posted = submission ? await submission : undefined;
         if (!target.isConnected) return;
@@ -251,14 +256,15 @@ const champions = (() => {
         if (posted === false) target.append(" Your score couldn’t be posted.");
       }
       const deadline = setTimeout(() => {
-        if (target.isConnected && !initial) target.textContent = "Scores are taking a while…";
+        if (status.isConnected) status.textContent = "Scores are taking a while…";
       }, 6000);
       display().catch(() => {
-        target.textContent = "Weekly scores unavailable. ";
+        status.textContent = "Weekly scores unavailable. ";
         const retry = document.createElement("button");
         retry.textContent = "Try again";
         retry.onclick = load;
-        target.append(retry);
+        status.append(retry);
+        target.append(status);
       }).finally(() => clearTimeout(deadline));
       timer = setTimeout(() => {
         if (host.isConnected) load();

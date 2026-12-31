@@ -26,6 +26,21 @@ w.eval(
   ["patterns.js", "group.js", "battle.js"].map(read).join("\n") +
     "\nwindow.state = () => run; window.awards = timedRewards;",
 );
+// A missing middle cell must not shift the alternating rows or columns.
+const field = w.document.createElement("div");
+const layout = { full: 3, span: 3, gaps: new Set([4]) };
+function facing(shape, group = true) {
+  w.drawShapes(field, layout, 8, shape, "red", "🐸", [], group);
+  return Array.from(field.firstChild.children, node => node.hasAttribute("transform") ? "↓" : "↑").join("");
+}
+assert.equal(facing("heart"), "↑↑↑↓↓↑↑↑");
+w.Math.random = () => 0.6;
+assert.equal(facing("star"), "↑↓↑↑↑↑↓↑");
+assert.equal(facing("emoji"), "↑↓↑↑↑↑↓↑");
+assert.equal(facing("circle"), "↑↑↑↑↑↑↑↑");
+assert.equal(facing("heart", false), "↑↑↑↑↑↑↑↑");
+w.Math.random = () => 0.4;
+
 function answer(correct = true) {
   const r = w.state();
   assert.equal(r.phase, "input");

@@ -116,11 +116,14 @@ const champions = (() => {
     return { client, auth, db, f };
   }
   let connection, signingIn;
-  async function scores(start, mode, max) {
-    const { client, auth, db, f } = await (connection ||= connect().catch(error => {
+  function ready() {
+    return connection ||= connect().catch(error => {
       connection = null;
       throw error;
-    }));
+    });
+  }
+  async function scores(start, mode, max) {
+    const { client, auth, db, f } = await ready();
     if (!client.currentUser) {
       await (signingIn ||= auth.signInAnonymously(client).finally(() => { signingIn = null; }));
     }
@@ -132,11 +135,41 @@ const champions = (() => {
   }
   // Share one top-ten request between the full board and the results preview.
   const boards = new Map();
+  let currentWeek;
   function cachedBoard(start, mode, max) {
-    const key = [start, mode, max].join(":");
-    if (!boards.has(key)) boards.set(key, { best: 0 });
+    if (currentWeek !== start) {
+      boards.clear();
+      currentWeek = start;
+    }
+    const key = `dot-battle:weekly:${mode}:${max}`;
+    if (!boards.has(key)) {
+      // Saved rows are for display only. Only the server can establish a weekly best.
+      const cache = { key, start, mode, max, best: 0, views: new Set() };
+      try {
+        const saved = JSON.parse(localStorage.getItem(key));
+        if (saved?.start === start && Array.isArray(saved.rows) &&
+            saved.rows.every(row => icons[row?.icon] && first[row.first] && last[row.last])) {
+          cache.rows = saved.rows;
+        } else if (saved) localStorage.removeItem(key);
+      } catch {}
+      boards.set(key, cache);
+    }
     return boards.get(key);
   }
+
+  function publish(cache, rows, checkingRank) {
+    cache.best = Math.max(cache.best, rows.find(row => row.you)?.score ?? 0);
+    // Keep the saved personal rank visible while the new one is being counted.
+    const previous = checkingRank && cache.rows?.find(row => row.outside);
+    if (previous) rows = [...rows, previous];
+    if (JSON.stringify(cache.rows) === JSON.stringify(rows)) return;
+    cache.rows = rows;
+    try {
+      localStorage.setItem(cache.key, JSON.stringify({ start: cache.start, rows }));
+    } catch {}
+    cache.views.forEach(render => render(rows));
+  }
+
   async function submit(mode, max, score) {
     const { start } = week();
     const profile = player;
@@ -152,13 +185,16 @@ const champions = (() => {
       });
       if (best > cache.best) {
         cache.best = best;
-        cache.rows = cache.pending = null;
+        // Ignore any read started before the transaction completed.
+        cache.pending = null;
+        cache.fresh = false;
+        if (cache.views.size) loadRows(cache).catch(() => {});
       }
       return true;
     } catch { return false; }
   }
 
-  async function rankings(start, mode, max) {
+  async function rankings({ start, mode, max }, show) {
     const { f, ref, mine } = await scores(start, mode, max);
     const top = await f.getDocsFromServer(f.query(ref, f.orderBy("score", "desc"), f.limit(10)));
     const rows = [];
@@ -170,30 +206,29 @@ const champions = (() => {
     }
     // Only a full top ten can leave a player's score outside the list.
     if (rows.length === 10 && !rows.some(row => row.you)) {
+      show(rows, true);
       const own = await f.getDocFromServer(mine);
-      if (!own.exists()) return rows;
+      if (!own.exists()) return show(rows);
       const higher = f.query(ref, f.where("score", ">", own.data().score));
       const count = await f.getCountFromServer(higher);
-      rows.push({ ...own.data(), rank: count.data().count + 1, you: true, outside: true });
+      return show([...rows, { ...own.data(), rank: count.data().count + 1, you: true, outside: true }]);
     }
-    return rows;
+    show(rows);
   }
 
-  async function loadRows(cache, start, mode, max) {
-    if (cache.rows) return cache.rows;
-    if (!cache.pending) {
-      const request = rankings(start, mode, max).then(rows => {
-        // A better score may have invalidated this read while it was in flight.
-        if (cache.pending !== request) return loadRows(cache, start, mode, max);
-        cache.best = rows.find(row => row.you)?.score ?? 0;
-        cache.rows = rows;
-        return rows;
-      }).finally(() => {
-        if (cache.pending === request) cache.pending = null;
-      });
-      cache.pending = request;
-    }
-    return cache.pending;
+  function loadRows(cache, refresh = false) {
+    if (cache.pending) return cache.pending;
+    if (cache.fresh && !refresh) return Promise.resolve();
+    const request = rankings(cache, (rows, checkingRank) => {
+      if (cache.pending !== request || cache.start !== week().start) return;
+      publish(cache, rows, checkingRank);
+      cache.fresh = true;
+    }).finally(() => {
+      if (cache.pending === request) cache.pending = null;
+      else return cache.pending; // Follow the replacement read after a new best.
+    });
+    cache.pending = request;
+    return request;
   }
 
   function rowView(row) {
@@ -210,10 +245,10 @@ const champions = (() => {
     return item;
   }
 
-  function board(host, mode, max, submission, compact = false) {
-    let timer;
+  function board(host, mode, max, submission, compact = false, refresh = true) {
+    let stop;
     function load() {
-      clearTimeout(timer);
+      stop?.();
       const { start, reset } = week();
       const hours = Math.ceil((reset - Date.now()) / 3600000);
       const remaining = hours > 48 ? Math.min(7, Math.ceil(hours / 24)) + " days" :
@@ -237,7 +272,9 @@ const champions = (() => {
           blank.setAttribute("aria-hidden", "true");
           list.append(blank);
         }
+        const scroll = target.firstElementChild?.scrollTop ?? 0;
         target.replaceChildren(list);
+        list.scrollTop = scroll;
       }
       const initial = cache.rows;
       render(initial ?? []);
@@ -247,18 +284,15 @@ const champions = (() => {
         status.textContent = "Loading scores…";
         target.append(status);
       }
-      async function display() {
-        const posted = submission ? await submission : undefined;
-        if (!target.isConnected) return;
-        const rows = await loadRows(cache, start, mode, max);
-        if (!target.isConnected) return;
-        if (rows !== initial) render(rows);
-        if (posted === false) target.append(" Your score couldn’t be posted.");
-      }
+      cache.views.add(render);
+      submission?.then(posted => {
+        if (!posted && target.isConnected) host.append(" Your score couldn’t be posted.");
+      });
       const deadline = setTimeout(() => {
         if (status.isConnected) status.textContent = "Scores are taking a while…";
       }, 6000);
-      display().catch(() => {
+      loadRows(cache, refresh).catch(() => {
+        if (cache.rows || !target.isConnected || cache.pending) return;
         status.textContent = "Weekly scores unavailable. ";
         const retry = document.createElement("button");
         retry.textContent = "Try again";
@@ -266,12 +300,17 @@ const champions = (() => {
         status.append(retry);
         target.append(status);
       }).finally(() => clearTimeout(deadline));
-      timer = setTimeout(() => {
+      const timer = setTimeout(() => {
         if (host.isConnected) load();
       }, reset - Date.now() + 100);
+      stop = () => {
+        cache.views.delete(render);
+        clearTimeout(deadline);
+        clearTimeout(timer);
+      };
     }
     load();
-    return () => clearTimeout(timer);
+    return () => stop();
   }
 
   function open(mode, max, pending) {
@@ -283,11 +322,11 @@ const champions = (() => {
       <section></section>`);
     const tabs = dialog.querySelector(".range");
     let stop;
-    function refresh() {
+    function refresh(opening = false) {
       stop?.();
       [...tabs.children].forEach((b, i) => b.setAttribute("aria-pressed", mode === i));
       stop = board(dialog.querySelector("section"), mode, max,
-        mode === originalMode ? pending : undefined);
+        mode === originalMode ? pending : undefined, false, opening);
     }
     modes.forEach((text, i) => {
       const button = document.createElement("button");
@@ -297,19 +336,24 @@ const champions = (() => {
     });
     dialog.addEventListener("close", () => stop?.());
     dialog.showModal();
-    refresh();
-    // Start the selected board first. Other tabs share these requests and retry on demand.
+    refresh(true);
+    // Give the visible board first priority, then warm the remaining tabs.
     const { start } = week();
-    modes.forEach((_, i) => {
-      for (const n of ranges) {
-        if (i === mode && n === max) continue;
-        const cache = cachedBoard(start, i, n);
-        if (!cache.rows && !cache.pending) loadRows(cache, start, i, n).catch(() => {});
-      }
-    });
+    const selected = cachedBoard(start, mode, max);
+    loadRows(cachedBoard(start, 1 - mode, max), true).catch(() => {});
+    function preload() {
+      if (week().start !== start) return;
+      modes.forEach((_, i) => {
+        for (const n of ranges) {
+          if (n !== max) loadRows(cachedBoard(start, i, n)).catch(() => {});
+        }
+      });
+    }
+    selected.pending.then(preload, preload);
   }
 
   function menu(screen, selection) {
+    if (window.GameFirebase?.config.enabled) ready().catch(() => {});
     const profile = document.getElementById("profile");
     const refresh = () => {
       const box = document.createElement("span");

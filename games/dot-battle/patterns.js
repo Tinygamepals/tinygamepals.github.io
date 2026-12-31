@@ -114,7 +114,10 @@ function drawShapes(
       const x = 24 + col * 24, y = 22 + row * 24;
       const icon = symbol(x, y, 9, shape, fill, cardEmoji);
       const flip = alternate && col % 2 === 1;
-      s += flip ? `<g transform="rotate(180 ${x} ${y})">${icon}</g>` : icon;
+      // The grid point can differ from the midpoint of an asymmetric icon.
+      s += flip
+        ? `<g transform="rotate(180)" style="transform-box: fill-box; transform-origin: center center">${icon}</g>`
+        : icon;
     }
   }
   target.innerHTML = `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${number} organized shapes to count">${s}</svg>`;

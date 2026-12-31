@@ -43,19 +43,21 @@ Freeze and Double Score use puzzle viewing time. Pausing, typing an answer and w
 
 Each correct Timed answer has an independent 10% chance to earn **+10 extra points**. This includes late buzzes. The bonus stays at +10 even with a streak or Double Score. When a banana is earned too, it appears alongside the clover and +10 on the board. Lucky Buzz adds points immediately without taking a slot on the end-of-round bonus screen.
 
-## Timed bonuses tied to powers
+## Timed end-of-round bonuses
 
-At the end of a round, the five highest qualifying rewards across all categories count toward the score. Each row below contributes at most one candidate.
+The five highest qualifying rewards across the six categories count toward the score. Each category contributes at most one candidate, using the highest applicable tier or the listed priority order.
 
 | Category | Highest qualifying reward |
 | --- | --- |
-| Powers collected | Banana Bonanza (+20) for 8 or more, otherwise Got Them All (+15) for all three types, otherwise Banana Collector (+10) for 3 or more |
+| Streak (longest uninterrupted run of 5× answers) | Streak God (+50) for 16+, Streak Master (+35) for 10–15, Streak Assassin (+25) for 7–9, Streak Apprentice (+15) for 4–6, Streak Rookie (+10) for 1–3 |
+| Accuracy (at least 5 correct) | Got Them All (+20) for 0 wrong, All but One (+10) for 1 wrong, All but Two (+5) for 2 wrong |
+| Correct answers | Unbelievable Counter (+30) for 40+, Ultra Counter (+20) for 30–39, Mega Counter (+10) for 20–29, Super Counter (+5) for 10–19 |
+| Powers collected | Banana Bonanza (+20) for 8 or more, otherwise Banana Salad (+15) for all three types, otherwise Tasty Banana (+10) for 3 or more |
 | Frenzy animals seen | Frenzy Friends (+10) for both, otherwise Chick Finder (+5) or Frog Finder (+5). Repeats add nothing. |
+| Special achievements (priority order) | Just in Time! (+10), Slow and Steady (+10), Lucky Seven (+7) when the gameplay score contains digit 7 before end-of-round bonuses, Boom Boom! (+5) |
 
 See [battle.js](battle.js) for scheduling and odds (`bonusGap`, `questionStage`, `choosePower`), effects (`puzzle`, `resolve`, `advance`) and bonuses (`timedRewards`).
 
-## Streak and Group rules
-
-Timed awards the longest uninterrupted run of 5× answers. Quick Starter earns +5 for 1–3, On Fire +15 for 4–6, Streak Master +25 for 7–9 and Streak God +35 for 10 or more.
+## Group rules
 
 Group Timed shares every reward and penalty across the team. Group Unlimited shares Double Score and Frenzy. An error clears both for everyone. Extra Life uses the same odds when a survivor is missing a heart. Only players missing hearts see that banana and only the responder can earn it. A timeout selects a random survivor and resets only their multiplier.

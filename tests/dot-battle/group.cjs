@@ -185,6 +185,14 @@ for (const count of [2, 3, 4, 2, 3, 4]) {
   wait(4000);
   click("#continue");
   assert.equal(history(0)[0].score, 5);
+  assert.equal(q(".final-score").textContent, "Score5");
+  assert(q(".math-fact"));
+  assert.equal(q(".recent-games h2").textContent, "Recent Games");
+  assert.equal(q(".recent-games > p").textContent, "Timed");
+  assert.equal(q(".recent-games li > span:first-child").textContent, count + " players · Up to 20");
+  assert.equal(q(".recent-games li > span:last-child").textContent, "5");
+  assert.equal(w.document.querySelectorAll(".recent-games li").length, history(0).length);
+  assert.equal(q("#history"), null);
   click("#back");
   click("nav button:nth-child(2)");
   checkNumbers(count);
@@ -245,9 +253,16 @@ for (const count of [2, 3, 4, 2, 3, 4]) {
     result.scores,
     Array.from(battle.players, (p) => p.score),
   );
-  click("#history");
-  assert(q("#games").textContent.includes("🏆 P" + count));
-  click("#close");
+  assert.equal(q(".final-score.winner .winner-details > div").textContent, "🏆 Player " + count);
+  assert.equal(q(".result-scores").textContent, result.scores.join(" : "));
+  assert(q(".math-fact"));
+  assert.equal(q(".recent-games > p").textContent, "Unlimited");
+  const latest = q(".recent-games li");
+  assert.equal(latest.children[0].textContent, count + " players · Up to 20");
+  assert.equal(latest.children[1].textContent, "🏆 Player " + count);
+  assert.equal(latest.children[2].textContent, result.scores.join(" : "));
+  assert.equal(w.document.querySelectorAll(".recent-games li").length, history(1).length);
+  assert.equal(q("#recent"), null);
   click("#back");
 }
 for (const i of [0, 1])

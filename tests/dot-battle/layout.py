@@ -22,7 +22,9 @@ def start_game(page, count, mode):
     if count:
         page.add_style_tag(path=GAME / "group.css")
     # No live leaderboard or advancing game timer is needed for a layout check.
-    page.evaluate("window.champions = { menu() {} }; window.requestAnimationFrame = () => 0")
+    page.evaluate("""window.champions = { menu() {}, result(screen) {
+        screen.insertAdjacentHTML('beforeend', '<article class="weekly"><h2>Weekly Champions</h2></article>');
+    } }; window.requestAnimationFrame = () => 0""")
     page.add_script_tag(path=GAME / "patterns.js")
     if count:
         page.add_script_tag(path=GAME / "group.js")
@@ -135,6 +137,26 @@ def check_round(page, expected, player_index=0):
     assert board_height(page) == expected
 
 
+def check_results(solo, group, mode):
+    # The card's anchor must not depend on the different secondary card content.
+    def equal_card(selector):
+        a = solo.locator(selector).first.bounding_box()
+        b = group.locator(selector).first.bounding_box()
+        for key in ("x", "y", "width"):
+            assert abs(a[key] - b[key]) < 1, (key, a, b)
+
+    if not mode:
+        for page in (solo, group):
+            page.evaluate("showBonus(10, [], () => {})")
+        equal_card("article.bonus")
+    for page in (solo, group):
+        page.evaluate("Math.random = () => 0.4")
+    solo.evaluate("showResult({score: 24})")
+    group.evaluate("showResult(mode ? {winner: 2, scores: [24, 36]} : {score: 24})")
+    equal_card("#screen > article")
+    equal_card("#screen > article h2")
+
+
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch()
     for width, height, count, mode in [(390, 844, 2, 0), (390, 844, 2, 1),
@@ -152,5 +174,6 @@ with sync_playwright() as playwright:
         check_round(group, expected)
         if count == 2:
             check_round(group, expected, player_index=1)
+            check_results(solo, group, mode)
         context.close()
     browser.close()

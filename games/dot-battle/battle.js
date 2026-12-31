@@ -495,13 +495,18 @@ const mathFacts = [
   ["🐛", "A caterpillar doubles its snack every day. 1 leaf, 2, 4, 8, 16… Hide the lettuce!"],
 ];
 let lastFact;
-function soloResult({ score, newBest }) {
+// Both modes share the result card, including the rotating math fact.
+function resultSummary({ score, newBest, winner, scores }) {
   let index = pick(mathFacts.length);
   if (index === lastFact) index = (index + 1) % mathFacts.length;
   lastFact = index;
   const [icon, fact] = mathFacts[index];
   return `<h2>${newBest ? "★ New best!" : "Well done!"}</h2>
-    <div class="final-score"><span>Score</span>${score}</div>
+    ${winner
+      ? `<div class="final-score winner"><span>Winner</span><div class="winner-details">
+          <div>🏆 Player ${winner}</div><div class="result-scores">${scores.join(" : ")}</div>
+        </div></div>`
+      : `<div class="final-score"><span>Score</span>${score}</div>`}
     <section class="math-fact"><span aria-hidden="true">${icon}</span>
       <div><h3>Fun math fact</h3><p>${fact}</p></div>
     </section>`;
@@ -585,12 +590,14 @@ function finish() {
 }
 function showResult(result) {
   $("menuHeader").hidden = false;
-  const summary = group && mode ? group.summary(result) : soloResult(result);
+  const summary = resultSummary(result);
   screenNode.innerHTML = `<article>${summary}
     <button id="again" class="primary">Play Again</button><button id="back">Main Menu</button></article>`;
   $("again").onclick = start;
   $("back").onclick = menu;
-  if (!group) champions.result(screenNode, mode, max, result.submission);
+  if (group) group.recentGames(screenNode, mode);
+  else champions.result(screenNode, mode, max, result.submission);
+  window.scrollTo(0, 0);
 }
 function pause() {
   if (!advance() || run.result) return;

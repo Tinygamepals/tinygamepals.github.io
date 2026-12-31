@@ -11,10 +11,6 @@ window.GroupBattle = (() => {
 
   function menu(build) {
     if (build) $("allGames").search = "?build=" + encodeURIComponent(build);
-    $("history").onclick = () => {
-      historyTab(mode ?? 0);
-      $("recent").showModal();
-    };
     const options = $("count").querySelectorAll("button");
     function select(n) {
       count = n;
@@ -195,39 +191,31 @@ window.GroupBattle = (() => {
     return { ...result, awards };
   }
 
-  function summary(result) {
-    return (
-      `<h2>🏆 Player ${result.winner} wins!</h2>` +
-      result.scores.map((score, i) => `<p>Player ${i + 1} · ★ ${score}</p>`).join("")
-    );
-  }
-
-  function historyTab(i) {
-    const dialog = $("recent");
-    dialog.innerHTML = `<h2>Recent games</h2><div class="range">
-      ${modes
-        .slice(0, 2)
-        .map((name, j) => `<button aria-pressed="${i === j}">${name}</button>`)
-        .join("")}
-      </div><div id="games"></div><button id="close">Close</button>`;
-    dialog.querySelectorAll(".range button").forEach((btn, j) => (btn.onclick = () => historyTab(j)));
-    $("close").onclick = () => dialog.close();
-    for (const game of history(i)) {
-      const row = document.createElement("p");
-      const result = i
-        ? `🏆 P${game.winner} · ` + game.scores.map((n, j) => `P${j + 1} ${n}`).join(" · ")
-        : "Team ★ " + game.score;
-      row.textContent =
-        result +
-        "\n" +
-        game.count +
-        " players · " +
-        (game.max === 99 ? "<100" : "Up to " + game.max) +
-        " · " +
-        new Date(game.timestamp).toLocaleString([], { dateStyle: "short", timeStyle: "short" });
-      $("games").append(row);
+  // Recent games use the Solo leaderboard's card and rows, but stay local and chronological.
+  function recentGames(screen, i) {
+    const card = document.createElement("article");
+    card.className = "weekly recent-games";
+    card.innerHTML = `<h2>Recent Games</h2><p>${modes[i]}</p>
+      <section class="rankings"><ol aria-label="Recent games"></ol></section>`;
+    const list = card.querySelector("ol");
+    for (const game of history(i).slice(0, 5)) {
+      const row = document.createElement("li");
+      const details = document.createElement("span");
+      details.textContent = game.count + " players · " +
+        (game.max === 99 ? "<100" : "Up to " + game.max);
+      row.append(details);
+      const value = document.createElement("span");
+      value.textContent = i ? "🏆 Player " + game.winner : game.score;
+      row.append(value);
+      if (i) {
+        const scores = document.createElement("div");
+        scores.className = "recent-scores";
+        scores.textContent = game.scores.join(" : ");
+        row.append(scores);
+      }
+      list.append(row);
     }
-    if (!$("games").children.length) $("games").textContent = "No games yet";
+    screen.append(card);
   }
-  return { settings, menu, table, setup, controls, clock, survivors, randomSurvivor, record, summary };
+  return { settings, menu, table, setup, controls, clock, survivors, randomSurvivor, record, recentGames };
 })();

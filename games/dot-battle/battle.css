@@ -661,7 +661,7 @@ main:has(.stats) > :not(.arena) {
   font-weight: 900;
 }
 .miss span { font-size: 1.65em; line-height: 1; }
-/* Solo results */
+/* Shared results */
 .final-score {
   font: 1000 clamp(60px, 12vw, 88px)/1 Arial, sans-serif;
   color: #ffce38;
@@ -676,6 +676,23 @@ main:has(.stats) > :not(.arena) {
   letter-spacing: 2px;
   -webkit-text-stroke: 0;
   text-shadow: none;
+}
+.final-score.winner {
+  color: #a97508;
+  font-size: clamp(30px, 7vw, 44px);
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+.winner-details {
+  min-height: clamp(60px, 12vw, 88px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+.result-scores {
+  color: #211452;
+  font: 900 clamp(18px, 4.5vw, 24px)/1.2 "Trebuchet MS", Arial, sans-serif;
 }
 .math-fact {
   display: flex;
@@ -834,6 +851,10 @@ main:has(.stats) > :not(.arena) {
 #menuHeader #allGames { white-space: nowrap; }
 .champions { color: #ffe68c; margin-top: 12px; }
 main:has(> .weekly) { gap: 22px; }
+/* Anchor the result card independently of the number of history/ranking rows. */
+@media (orientation: portrait) {
+  main:has(> .weekly) { justify-content: flex-start; }
+}
 .weekly {
   padding: clamp(12px, 3vw, 22px);
   font-size: 16px;
@@ -892,7 +913,16 @@ dialog.weekly h2 { padding-inline: 36px; }
 .rankings li.you { background: #f5d6bf; }
 .rankings li.outside { margin-top: 10px; border: 2px dashed #ad6b45; }
 .rankings li span:nth-child(3) { text-align: left; overflow-wrap: anywhere; }
-.rankings li span:last-child { font-weight: 1000; color: #522690; }
+.rankings li span:last-child,
+.recent-games li > span:nth-child(2) { font-weight: 1000; color: #522690; }
+/* History has no rank or avatar and never contains more than five rows. */
+.recent-games .rankings ol { max-height: none; overflow: visible; }
+.recent-games .rankings li {
+  grid-template-columns: 1fr auto;
+  text-align: left;
+}
+.recent-games li > span:nth-child(2) { text-align: right; }
+.recent-scores { grid-column: 1 / -1; }
 .portrait {
   --size: 72px;
   display: flex;

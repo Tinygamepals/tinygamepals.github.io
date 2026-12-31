@@ -5,3 +5,5 @@ Before any work, read [root AGENTS.md](../../AGENTS.md) and its repository-wide 
 Preserve the existing competitive rules, timing, player interactions and scoring. Inspect current implementation and tests before changing behavior.
 
 Keep [power-up effects and odds](POWER_UPS.md) current when changing power-ups or their rewards.
+
+See [Weekly Champions](WEEKLY.md) for leaderboard storage, privacy, emulator checks and release prerequisites.

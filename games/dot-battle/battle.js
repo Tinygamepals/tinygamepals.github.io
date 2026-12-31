@@ -62,6 +62,7 @@ function menu() {
   }
   ranges.forEach((btn) => (btn.onclick = () => selectRange(Number(btn.value))));
   selectRange(max);
+  champions.menu(screenNode, () => [mode ?? 0, max]);
   screenNode.querySelectorAll("nav button").forEach((btn, i) => {
     btn.onclick = () => {
       mode = i;
@@ -519,7 +520,7 @@ function recordResult(r) {
   const score = awards.reduce((sum, [, points]) => sum + points, r.score);
   const newBest = score > best();
   if (newBest) saveBest(score);
-  return { awards, score, newBest };
+  return { awards, score, newBest, submission: champions.submit(mode, max, score) };
 }
 function finish() {
   const r = run;
@@ -535,6 +536,7 @@ function showResult(result) {
     <button id="again" class="primary">Play Again</button><button id="back">Main Menu</button></article>`;
   $("again").onclick = start;
   $("back").onclick = menu;
+  champions.result(screenNode, mode, max, result.submission);
 }
 function pause() {
   if (!advance() || run.result) return;

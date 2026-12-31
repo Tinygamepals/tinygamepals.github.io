@@ -188,6 +188,10 @@ def build(source, out):
     for path in source.iterdir():
         if path.is_file() and path.suffix.lower() not in {".md", ".txt"} and not path.name.startswith("."):
             shutil.copy2(path, out / path.name)
+    # Only the shared browser client belongs in Pages, never the deployment files.
+    if (source / "firebase/client.js").is_file():
+        (out / "firebase").mkdir()
+        shutil.copy2(source / "firebase/client.js", out / "firebase/client.js")
     def ignore(directory, names):
         return {name for name in names if name.startswith(".") or name in {"source", "reference", "node_modules"}
                 or (name.endswith(".md") and

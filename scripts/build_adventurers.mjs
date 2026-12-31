@@ -1,4 +1,4 @@
-import {readFileSync,existsSync,mkdirSync,copyFileSync,readdirSync} from 'node:fs';
+import {readFileSync,existsSync,mkdirSync,writeFileSync,copyFileSync,readdirSync} from 'node:fs';
 import {resolve,join,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import vm from 'node:vm';
@@ -7,15 +7,22 @@ const source=join(repo,'games/legendary-adventurers');
 const out=resolve(process.argv[2]||'/tmp/legendary-adventurers-build');
 if(out===source||source.startsWith(out+'/')||out.startsWith(source+'/'))throw Error('Build outside source directory.');
 // Discover executable sources and HTML entry points; no second source manifest.
-const isDevOnly=(dir,ent)=>dir===source&&((ent.isDirectory()&&ent.name==='reference')||(!ent.isDirectory()&&ent.name.endsWith('.md')&&ent.name!=='OUR_STORY.md'));
+const isDevOnly=(dir,ent)=>dir===source&&((ent.isDirectory()&&['reference','source'].includes(ent.name))||(!ent.isDirectory()&&ent.name.endsWith('.md')&&ent.name!=='OUR_STORY.md'));
 function files(dir){return readdirSync(dir,{withFileTypes:true}).flatMap(ent=>isDevOnly(dir,ent)?[]:ent.isDirectory()?files(join(dir,ent.name)):[join(dir,ent.name)]);}
 const sources=files(source);
+const client=join(repo,'firebase/client.js');
+let usesClient=false;
 for(const path of sources.filter(path=>path.endsWith('.html'))){
  const html=readFileSync(path,'utf8');
  for(const tag of html.matchAll(/<(?:script|link|img|audio|video|source)\b[^>]*>/gi)){
   for(const match of tag[0].matchAll(/(?:src|href)=["']([^"']+)["']/gi)){
    const ref=match[1].split(/[?#]/)[0];if(!ref)continue;
    const asset=resolve(dirname(path),ref);
+   if(path===join(source,'index.html')&&ref==='../../firebase/client.js'){
+    usesClient=true;
+    new vm.Script(readFileSync(client,'utf8'),{filename:client});
+    continue;
+   }
    if(/^(?:[a-z]+:|\/\/|\/)/i.test(ref)||!asset.startsWith(source+'/')||!existsSync(asset))throw Error('Invalid asset in '+path+': '+ref);
   }
  }
@@ -34,4 +41,11 @@ for(const path of sources.filter(path=>path.endsWith('.css'))){
 for(const path of sources.filter(path=>path.endsWith('.js')))new vm.Script(readFileSync(path,'utf8'),{filename:path});
 JSON.parse(readFileSync(join(source,'game.json'),'utf8'));
 function copy(dir,target){mkdirSync(target,{recursive:true});for(const ent of readdirSync(dir,{withFileTypes:true})){if(isDevOnly(dir,ent))continue;const src=join(dir,ent.name),dst=join(target,ent.name);if(ent.isDirectory())copy(src,dst);else copyFileSync(src,dst);}}
-copy(source,out);console.log('Static production build verified: '+out);
+copy(source,out);
+// Keep the standalone game build self-contained.
+if(usesClient){
+ copyFileSync(client,join(out,'firebase-client.js'));
+ const entry=join(out,'index.html');
+ writeFileSync(entry,readFileSync(entry,'utf8').replace('../../firebase/client.js','firebase-client.js'));
+}
+console.log('Static production build verified: '+out);

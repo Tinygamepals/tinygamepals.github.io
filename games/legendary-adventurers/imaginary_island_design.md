@@ -441,4 +441,4 @@ Example input (synthetic reference, replace it with the email reference; add rel
 }
 ```
 
-Deploy the adjacent `firestore.rules` to the existing Firebase project before merging the M2 client. The rules allow only a signed-in owner to query selected invitations and complete their own selected form with bounded valid answers; the Admin SDK performs selection and can also publish. Existing Form 1 records without a status are treated as submitted, so no migration is needed.
+Deploy the [combined Firestore rules](../../firebase/README.md) to the existing Firebase project before merging the M2 client. The rules allow only a signed-in owner to query selected invitations and complete their own selected form with bounded valid answers; the Admin SDK performs selection and can also publish. Existing Form 1 records without a status are treated as submitted, so no migration is needed.

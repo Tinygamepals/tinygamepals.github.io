@@ -153,11 +153,11 @@ main:has(> .stats) #table {
   margin-bottom: var(--offset);
   max-height: calc(100cqh - max(var(--offset), -1 * var(--offset)));
 }
-#table:not(.responding) #middle .arena { margin-block: 4px; }
-/* Mirror statuses outside the fixed board; neither badge row can resize it. */
+#table:not(.responding) #middle .arena {
+  margin-block: 4px;
+}
+/* Each player reads the status on the far edge of the shared puzzle. */
 .status {
-  position: absolute;
-  inset: auto 0 100%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -167,11 +167,19 @@ main:has(> .stats) #table {
   white-space: nowrap;
 }
 .status > span:empty, #table:not(.responding) .status > span { display: none; }
-.status.opposite { inset: 100% 0 auto; transform: rotate(180deg); }
+.status.opposite { transform: rotate(180deg); }
 .status :is(#powers, #powersOpposite):not([hidden]) { margin: 0; }
 #table:not(.responding) .status:has([hidden]) { display: none; }
-#table:not(.responding) .status { padding-bottom: 8px; }
+/* Counting badges are outside the board; answering statuses keep their layout. */
+#table:not(.responding) .status {
+  position: absolute;
+  inset: auto 0 100%;
+  padding-bottom: 8px;
+}
+#table:not(.responding) .status.opposite { inset: 100% 0 auto; }
 @media (orientation: landscape), (min-width: 680px) and (min-height: 610px) {
+  #table:not(.responding) .arena { flex-direction: row-reverse; }
+  #table:not(.responding) .field { min-width: 0; }
   #table:not(.responding) .status {
     inset: 0 auto 0 100%;
     writing-mode: vertical-rl;
@@ -185,30 +193,28 @@ main:has(> .stats) #table {
   }
   .status :is(#powers, #powersOpposite) span { padding: 5px 4px; }
 }
-.arena { margin: 32px auto 4px; }
-/* Give the rotated keypad the remaining space, never the fixed board. Reserve
-   the same panel height for feedback so hiding the keypad cannot shift it. */
+.arena { flex: 1; height: auto; min-height: 0; margin: 0 auto 8px; }
 .responding #middle {
-  --panel-min: calc(var(--field-height) + 68px + 4 * 44px);
-  --panel-ideal: calc(var(--field-height) + 68px + 4 * clamp(44px, 7dvh, 63px));
   container: answer-panel / size;
   justify-content: flex-start;
   width: min(94cqh, 530px);
-  height: max(var(--panel-min), min(var(--panel-ideal), 100cqw));
+  height: min(65cqw, 420px);
   transform: translate(calc(var(--x) * 15cqw), calc(var(--y) * 18cqh)) rotate(var(--angle));
 }
 /* Keep the measured answer edge when the keypad gives way to feedback. */
 .responding .status { flex: none; height: 30px; }
 .responding #middle:not(.feedback) :is(#powers, .opposite) { display: none; }
+.responding #middle.feedback .arena { max-height: 250px; }
 .responding .feedback .status { font-size: clamp(13px, 5cqw, 18px); }
 .responding .feedback .status :is(#powers, #powersOpposite) { font-size: 12px; }
 .responding .feedback .status :is(#powers, #powersOpposite) span { padding: 3px; }
 /* Use Solo's keypad. Only constrain dimensions that cannot fit after rotation. */
-.pad { flex: none; margin-top: 0; }
-.responding .pad button {
-  height: clamp(44px, calc((100cqh - var(--field-height) - 68px) / 4), 63px);
+.pad { flex: none; }
+@container answer-panel (height < 380px) {
+  .pad button { max-height: max(44px, 25cqh - 32px); }
 }
 @container answer-panel (height < 300px) {
+  .pad { margin-top: 0; gap: 6px; }
   .field { font-size: 22px; }
 }
 @container answer-panel (width < 310px) {
@@ -233,11 +239,9 @@ main:has(> .stats) #table {
   [data-count="4"] .station { width: min(25cqw, 205px); }
   [data-count="4"].responding #middle {
     --size: clamp(290px, 33cqmin, 380px);
-    /* A rectangular answer panel has a different diagonal footprint. */
-    --panel-width: min(var(--size), calc(1.414 * 100cqmin - var(--panel-min) - 16px));
-    --radius: calc((var(--panel-width) + var(--panel-min)) * .354 + 8px);
-    width: var(--panel-width);
-    height: var(--panel-min);
+    --radius: calc(var(--size) * .708 + 8px);
+    width: var(--size);
+    height: var(--size);
     transform: translate(calc(var(--x) * min(25cqw, 50cqw - var(--radius))),
                          calc(var(--y) * min(25cqh, 50cqh - var(--radius)))) rotate(var(--angle));
   }
@@ -282,7 +286,7 @@ main:has(> .stats) #table {
     }
     .responding #middle {
       width: min(96cqw, 530px);
-      height: max(var(--panel-min), min(var(--panel-ideal), 100cqh));
+      height: min(70cqh, 430px);
       transform: translateY(calc(var(--end) * 13cqh)) rotate(var(--angle));
     }
   }

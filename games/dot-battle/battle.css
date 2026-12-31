@@ -222,33 +222,45 @@ dialog::backdrop {
 :is(#answer, .buzzer) {
   width: min(100%, 530px);
 }
-/* Solo and Group use the same fixed board height, independent of status badges. */
 :root {
   --field-height: calc(
     0.88 * clamp(130px, 100dvh - 461px - env(safe-area-inset-top, 0px), 380px)
   );
 }
 .arena {
-  position: relative;
   display: flex;
   flex-direction: column;
-  flex: none;
+  margin: 12px auto;
+  /* Let the answer box give up space before shrinking the keypad. */
   height: var(--field-height);
-  margin: 32px auto 4px;
-}
-.arena > #powers {
-  position: absolute;
-  inset: auto 0 100%;
-  margin-bottom: 6px;
+  min-height: 110px;
 }
 .field {
-  flex: none;
-  width: 100%;
-  height: var(--field-height);
+  flex: 1;
   min-height: 0;
   display: grid;
   place-items: center;
   font-size: 30px;
+}
+/* Only counting shares a fixed board height; answering and feedback keep
+   their original flexible layout to fit the keypad and rotated panels. */
+main:has(> #answer:enabled) > .arena,
+#table:not(.responding) .arena {
+  position: relative;
+  flex: none;
+  height: var(--field-height);
+}
+main:has(> #answer:enabled) > .arena { margin: 32px auto 4px; }
+main:has(> #answer:enabled) > .arena > #powers {
+  position: absolute;
+  inset: auto 0 100%;
+  margin-bottom: 6px;
+}
+main:has(> #answer:enabled) .field,
+#table:not(.responding) .field {
+  flex: none;
+  width: 100%;
+  height: var(--field-height);
 }
 .field svg {
   width: 100%;

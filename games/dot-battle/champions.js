@@ -160,10 +160,7 @@ const champions = (() => {
 
   async function rankings(start, mode, max) {
     const { f, ref, mine } = await scores(start, mode, max);
-    const [top, own] = await Promise.all([
-      f.getDocsFromServer(f.query(ref, f.orderBy("score", "desc"), f.limit(10))),
-      f.getDocFromServer(mine),
-    ]);
+    const top = await f.getDocsFromServer(f.query(ref, f.orderBy("score", "desc"), f.limit(10)));
     const rows = [];
     for (const doc of top.docs) {
       const data = doc.data();
@@ -171,7 +168,10 @@ const champions = (() => {
       const rank = lastRow?.score === data.score ? lastRow.rank : rows.length + 1;
       rows.push({ ...data, rank, you: doc.id === mine.id });
     }
-    if (own.exists() && !rows.some(row => row.you)) {
+    // Only a full top ten can leave a player's score outside the list.
+    if (rows.length === 10 && !rows.some(row => row.you)) {
+      const own = await f.getDocFromServer(mine);
+      if (!own.exists()) return rows;
       const higher = f.query(ref, f.where("score", ">", own.data().score));
       const count = await f.getCountFromServer(higher);
       rows.push({ ...own.data(), rank: count.data().count + 1, you: true, outside: true });
@@ -179,7 +179,7 @@ const champions = (() => {
     return rows;
   }
 
-  function loadRows(cache, start, mode, max) {
+  async function loadRows(cache, start, mode, max) {
     if (cache.rows) return cache.rows;
     if (!cache.pending) {
       const request = rankings(start, mode, max).then(rows => {
@@ -240,9 +240,10 @@ const champions = (() => {
       }
       const initial = cache.rows;
       if (initial) render(initial);
+      else if (cache.pending) render([]);
       else target.textContent = "Loading scores…";
       async function display() {
-        const posted = await submission;
+        const posted = submission ? await submission : undefined;
         if (!target.isConnected) return;
         const rows = await loadRows(cache, start, mode, max);
         if (!target.isConnected) return;
@@ -294,6 +295,15 @@ const champions = (() => {
     dialog.addEventListener("close", () => stop?.());
     dialog.showModal();
     refresh();
+    // Start the selected board first. Other tabs share these requests and retry on demand.
+    const { start } = week();
+    modes.forEach((_, i) => {
+      for (const n of ranges) {
+        if (i === mode && n === max) continue;
+        const cache = cachedBoard(start, i, n);
+        if (!cache.rows && !cache.pending) loadRows(cache, start, i, n).catch(() => {});
+      }
+    });
   }
 
   function menu(screen, selection) {

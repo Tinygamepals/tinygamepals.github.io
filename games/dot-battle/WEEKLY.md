@@ -2,7 +2,7 @@
 
 [champions.js](champions.js) owns the local nickname, avatar, anonymous Firebase session and weekly rankings. The game can start and replay without waiting for Firebase. Local all-time bests are independent of weekly scores. Failed online submissions are not queued.
 
-Each mode and difficulty loads once per page session. The results preview and the full board share the same rankings. A new weekly best refreshes only that board. Reloading the page picks up other players’ recent scores.
+Opening Weekly Champions loads all eight boards in parallel once per page session. The score screen alone loads only the current board. The results preview and the full board share the same rankings. A new weekly best refreshes only that board. Reloading the page picks up other players’ recent scores.
 
 Each Monday at 00:00 America/Los_Angeles the active board changes. The key is the UTC midnight timestamp in milliseconds of that Monday’s calendar date. The shared [Firestore rules](source/firestore.rules) enforce the current week using server time. Old weeks become inaccessible to clients. This is a logical reset, not physical deletion.
 

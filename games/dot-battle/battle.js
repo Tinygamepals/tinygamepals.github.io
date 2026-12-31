@@ -359,7 +359,8 @@ const streakNames = [
   "Legendary!",
 ];
 function missFeedback(count, penalty) {
-  return `<div class="miss"><span aria-hidden="true">💣</span><div>It was ${count}<strong>${penalty}</strong></div></div>`;
+  const suffix = penalty ? ` · <strong>${penalty}</strong>` : "";
+  return `<div class="miss"><span aria-hidden="true">💣</span> <div>It was ${count}${suffix}</div></div>`;
 }
 function resolve() {
   const r = run;
@@ -391,9 +392,10 @@ function resolve() {
     r.wrong++;
     if (mode) {
       player.lives--;
-      const loss = doubled ? Math.min(2, player.score) : 0;
-      player.score -= loss;
-      penalty = loss ? `−1♥ · −${loss}` : "−1♥";
+      if (doubled) {
+        player.score = Math.max(0, player.score - 2);
+        penalty = "−2";
+      }
     } else {
       const secondsLost = doubled ? 6 : 3;
       r.remaining = Math.max(0, r.remaining - secondsLost * 1000);

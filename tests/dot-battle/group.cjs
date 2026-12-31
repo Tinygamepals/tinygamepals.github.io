@@ -49,7 +49,8 @@ for (const [shape, emoji, grid, dy] of [
   ["heart", null, true, -1],
   ["emoji", "🧁", true, 2],
   ["emoji", "🐸", false, 0],
-  ["emoji", "👻", false, 0],
+  ["emoji", "🐥", false, 1],
+  ["emoji", "👻", false, 1],
 ]) {
   w.drawShapes(field, { full: 3, span: 3 }, 9, shape, "red", emoji, [], true);
   for (let i = 0; i < 9; i++) {

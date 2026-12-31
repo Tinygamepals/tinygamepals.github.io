@@ -21,7 +21,6 @@ const champions = (() => {
   }
   const modes = ["Timed", "Unlimited"];
   const ranges = [10, 20, 50, 99];
-  const label = n => n === 99 ? "<100" : String(n);
   const storageKey = "dot-battle:player";
   const random = () => ({ first: pick(first.length), last: pick(last.length), icon: pick(icons.length) });
   const name = p => first[p.first] + " " + last[p.last];
@@ -275,29 +274,26 @@ const champions = (() => {
   }
 
   function open(mode, max, pending) {
-    const originalMode = mode, originalMax = max;
+    const originalMode = mode;
     const dialog = popup("🏆 Weekly Champions");
     dialog.insertAdjacentHTML("beforeend", `
       <div class="range" aria-label="Mode" role="group"></div>
-      <div class="range" aria-label="Count up to" role="group"></div>
+      <small>Up to ${max}</small>
       <section></section>`);
-    const [tabs, limits] = dialog.querySelectorAll(".range");
+    const tabs = dialog.querySelector(".range");
     let stop;
     function refresh() {
       stop?.();
       [...tabs.children].forEach((b, i) => b.setAttribute("aria-pressed", mode === i));
-      [...limits.children].forEach((b, i) => b.setAttribute("aria-pressed", max === ranges[i]));
       stop = board(dialog.querySelector("section"), mode, max,
-        mode === originalMode && max === originalMax ? pending : undefined);
+        mode === originalMode ? pending : undefined);
     }
-    function add(group, text, select) {
+    modes.forEach((text, i) => {
       const button = document.createElement("button");
       button.textContent = text;
-      button.onclick = () => { select(); refresh(); };
-      group.append(button);
-    }
-    modes.forEach((m, i) => add(tabs, m, () => { mode = i; }));
-    ranges.forEach(n => add(limits, label(n), () => { max = n; }));
+      button.onclick = () => { mode = i; refresh(); };
+      tabs.append(button);
+    });
     dialog.addEventListener("close", () => stop?.());
     dialog.showModal();
     refresh();

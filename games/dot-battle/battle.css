@@ -222,18 +222,29 @@ dialog::backdrop {
 :is(#answer, .buzzer) {
   width: min(100%, 530px);
 }
-.arena {
-  display: flex;
-  flex-direction: column;
-  margin: 12px auto;
-  /* Let the puzzle give up space before shrinking the keypad. */
-  height: calc(
+/* Solo and Group use the same fixed board height, independent of status badges. */
+:root {
+  --field-height: calc(
     0.88 * clamp(130px, 100dvh - 461px - env(safe-area-inset-top, 0px), 380px)
   );
-  min-height: 110px;
+}
+.arena {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  height: var(--field-height);
+  margin: 32px auto 4px;
+}
+.arena > #powers {
+  position: absolute;
+  inset: auto 0 100%;
+  margin-bottom: 6px;
 }
 .field {
-  flex: 1;
+  flex: none;
+  width: 100%;
+  height: var(--field-height);
   min-height: 0;
   display: grid;
   place-items: center;

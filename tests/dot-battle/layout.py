@@ -1,0 +1,67 @@
+"""Check the shared board height with the real Solo and Group renderers."""
+from pathlib import Path
+import re
+
+from playwright.sync_api import sync_playwright
+
+GAME = Path(__file__).resolve().parents[2] / "games" / "dot-battle"
+
+
+def board_height(page):
+    # Layout height, not the screen-space bounds of a rotated board.
+    return page.locator("#field").evaluate("(el) => el.offsetHeight")
+
+
+def start_game(page, count, mode):
+    html = (GAME / ("group.html" if count else "index.html")).read_text()
+    page.set_content(re.sub(r"<script\b[^>]*>.*?</script>|<link\b[^>]*>", "", html, flags=re.S))
+    page.add_style_tag(path=GAME / "battle.css")
+    if count:
+        page.add_style_tag(path=GAME / "group.css")
+    # No live leaderboard or advancing game timer is needed for a layout check.
+    page.evaluate("window.champions = { menu() {} }; window.requestAnimationFrame = () => 0")
+    page.add_script_tag(path=GAME / "patterns.js")
+    if count:
+        page.add_script_tag(path=GAME / "group.js")
+    page.add_script_tag(path=GAME / "battle.js")
+    if count:
+        page.locator(f'#count button[value="{count}"]').click()
+    page.locator("nav button").nth(mode).click()
+
+
+def check_round(page, expected):
+    assert board_height(page) == expected
+    # Activate all applicable badges, then expire them in the same question.
+    page.evaluate("""() => {
+        run.freeze = mode ? 0 : 5000;
+        run.double = 8000;
+        run.frenzy = 3;
+        puzzle();
+    }""")
+    assert page.locator("#powers").is_visible()
+    assert board_height(page) == expected
+    page.evaluate("() => { run.freeze = run.double = run.frenzy = 0; showPowers(); }")
+    assert board_height(page) == expected
+    page.evaluate("() => promptAnswer(true, run.players?.[0])")
+    assert board_height(page) == expected
+    assert page.locator(".pad button").first.evaluate("(el) => el.offsetHeight") >= 44
+    page.evaluate("() => { run.offer = 'double'; run.value = String(run.n); resolve(); }")
+    assert board_height(page) == expected
+    page.evaluate("puzzle()")
+    assert board_height(page) == expected
+
+
+with sync_playwright() as playwright:
+    browser = playwright.chromium.launch()
+    for width, height, count, mode in [(390, 844, 2, 0), (820, 1180, 4, 1), (1180, 820, 3, 0)]:
+        context = browser.new_context(viewport={"width": width, "height": height}, reduced_motion="reduce")
+        solo = context.new_page()
+        start_game(solo, 0, mode)
+        expected = board_height(solo)
+        assert expected > 0
+        check_round(solo, expected)
+        group = context.new_page()
+        start_game(group, count, mode)
+        check_round(group, expected)
+        context.close()
+    browser.close()

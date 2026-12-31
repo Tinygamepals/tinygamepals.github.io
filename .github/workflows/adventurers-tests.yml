@@ -151,6 +151,13 @@ jobs:
           npx --yes firebase-tools@14.27.0 emulators:exec
           --only auth,firestore --project demo-weekly --config firebase/firebase.json
           "node tests/dot-battle/weekly.cjs"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
+          python tests/dot-battle/layout.py
 
   block-detectives:
     name: Block Detectives / rules

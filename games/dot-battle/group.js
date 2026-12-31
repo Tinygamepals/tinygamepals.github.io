@@ -42,9 +42,12 @@ window.GroupBattle = (() => {
     $("middle").append(arena, document.querySelector(".pad"));
     arena.insertAdjacentHTML("afterbegin",
       '<div class="status"><span id="turn" role="status"></span></div>');
-    arena.firstElementChild.append($("powers"));
-    arena.insertAdjacentHTML("beforeend",
-      '<div class="status opposite" aria-hidden="true"><div id="powersOpposite"></div></div>');
+    // Unlimited keeps its mirrored puzzle indicators; Timed mirrors the HUD bars.
+    if (mode) {
+      arena.firstElementChild.append($("powers"));
+      arena.insertAdjacentHTML("beforeend",
+        '<div class="status opposite" aria-hidden="true"><div id="powersOpposite" hidden></div></div>');
+    }
     r.players = Array.from({ length: count }, (_, i) => {
       const p = { id: i + 1, lives: 3, score: 0, multiplier: 1 };
       const button = $("p" + p.id);

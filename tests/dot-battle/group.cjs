@@ -75,8 +75,14 @@ function answer(correct = true, penalty) {
   const r = w.state();
   assert.equal(r.phase, "input");
   assert.equal(q("#turn").textContent, "Your turn!");
-  assert.equal(q(".opposite").children.length, 1);
-  assert.equal(q(".opposite").firstElementChild, q("#powersOpposite"));
+  if (q(".team-hud")) {
+    assert.equal(q(".opposite"), null);
+    assert(q(".team-hud .track > #powers"));
+    assert(q(".team-hud .track > #powersOpposite"));
+  } else {
+    assert.equal(q(".opposite").children.length, 1);
+    assert.equal(q(".opposite").firstElementChild, q("#powersOpposite"));
+  }
   assert(q("#table.responding"));
   // Stand in for the measured answer offset; feedback must clear it.
   q("#middle").style.translate = "12px -8px";

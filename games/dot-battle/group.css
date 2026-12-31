@@ -296,6 +296,9 @@ main:has(> .stats) #table {
 .team-hud:nth-child(2) { order: 1; }
 .team-hud .stats { gap: clamp(8px, 3vmin, 22px); }
 .team-hud .track { margin: 10px 0 6px; }
+/* Compact badges fit inside the existing rotated 76px HUD without clipping. */
+.team-hud .track > :is(#powers, #powersOpposite) { font-size: 12px; }
+.team-hud .track > :is(#powers, #powersOpposite) span { padding-block: 3px; }
 @media (orientation: landscape), (min-width: 680px) and (min-height: 610px) {
   main:has(.team-hud) { flex-direction: row; }
   .team-hud {

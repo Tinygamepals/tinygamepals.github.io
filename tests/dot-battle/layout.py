@@ -31,6 +31,7 @@ def start_game(page, count, mode):
 
 def check_round(page, expected):
     assert board_height(page) == expected
+    puzzle_box = page.locator("#field").bounding_box()
     # Activate all applicable badges, then expire them in the same question.
     page.evaluate("""() => {
         run.freeze = mode ? 0 : 5000;
@@ -39,10 +40,19 @@ def check_round(page, expected):
         puzzle();
     }""")
     assert page.locator("#powers").is_visible()
+    assert page.locator("#field").bounding_box() == puzzle_box
+    if page.locator(".team-hud").count() or not page.locator("#table").count():
+        badges = page.locator(".track > :is(#powers, #powersOpposite)")
+        assert badges.count() == (2 if page.locator(".team-hud").count() else 1)
+        for badge in badges.all():
+            box = badge.bounding_box()
+            track = badge.locator("..").bounding_box()
+            assert abs(box["x"] + box["width"] / 2 - track["x"] - track["width"] / 2) < 1
+            assert abs(box["y"] + box["height"] / 2 - track["y"] - track["height"] / 2) < 1
     assert board_height(page) == expected
     page.evaluate("() => { run.freeze = run.double = run.frenzy = 0; showPowers(); }")
     assert board_height(page) == expected
-    puzzle_box = page.locator("#field").bounding_box()
+    assert page.locator("#field").bounding_box() == puzzle_box
     page.evaluate("() => promptAnswer(true, run.players?.[0])")
     # The answer board must use its original flexible sizing, not the counting height.
     assert page.locator("#field").evaluate("(el) => getComputedStyle(el).flexGrow") == "1"

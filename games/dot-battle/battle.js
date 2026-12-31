@@ -153,11 +153,10 @@ function showPowers() {
       `<span class="frenzy" aria-label="Frenzy: ${frenzy} puzzles">🎉 ${frenzy}</span>`,
     );
   const html = badges.join("");
-  $("powers").innerHTML = html;
-  if (group) {
-    if (run.phase === "feedback") $("powers").hidden = !badges.length;
-    $("powersOpposite").innerHTML = html;
-    $("powersOpposite").hidden = $("powers").hidden;
+  // Visible badges must not reserve puzzle space after the last effect expires.
+  for (const id of group ? ["powers", "powersOpposite"] : ["powers"]) {
+    $(id).innerHTML = html;
+    $(id).hidden = !badges.length;
   }
   for (const {clock} of run.displays) clock?.classList.toggle("frozen", freeze > 0);
   const board = $("field").classList;
@@ -184,12 +183,13 @@ function start() {
           : `<span id="clock${suffix}" role="timer"></span>`}`}
       <button id="pause${suffix}" aria-label="Pause">Ⅱ</button>
     </div>
-    <div class="track"><div id="timeLeft${suffix}"></div></div>`;
+    <div class="track"><div class="track-fill"><div id="timeLeft${suffix}"></div></div>
+      ${!group || team ? `<div id="powers${suffix}"${suffix ? ' aria-hidden="true"' : ""} hidden></div>` : ""}</div>`;
   }
   const header = team ? ["", "Opposite"].map(suffix =>
     `<div class="team-hud"><div>${scoreboard(suffix)}</div></div>`).join("") : scoreboard();
   screenNode.innerHTML = `${header}
- <div class="arena"><div id="powers"></div>
+ <div class="arena">${group && mode ? '<div id="powers" hidden></div>' : ""}
  <div class="field" id="field" aria-live="polite"></div></div>
  ${group ? group.table() : '<button class="primary" id="answer">Buzz!</button>'}
  <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, "⌫", 0, "Submit"].map((k) => `<button ${k === "Submit" ? 'id="submit"' : k === "⌫" ? 'aria-label="Backspace"' : ""}>${k}</button>`).join("")}</div>`;
@@ -244,8 +244,6 @@ function puzzle() {
     r.offer = choosePower();
     r.untilBonus = bonusGap();
   }
-  // Keep the board still when the last timed badge expires mid-count.
-  $("powers").hidden = !(r.freeze || r.double || r.frenzy);
   showPowers();
   let n = 1 + pick(max);
   if (n === r.n) n = (n % max) + 1;

@@ -29,7 +29,7 @@ window.GroupBattle = (() => {
       ${Array.from({ length: count }, (_, i) => `
         <div class="seat" id="seat${i + 1}">
           <div class="station">
-            ${mode ? '<div class="readout"><span class="tally"></span><span class="timer"></span></div>' : ""}
+            ${mode ? '<div class="readout"><span class="tally points"></span><span class="timer"></span></div>' : ""}
             <button class="primary buzzer" id="p${i + 1}" aria-label="Player ${i+1} buzz"></button>
           </div>
         </div>`).join("")}
@@ -79,8 +79,8 @@ window.GroupBattle = (() => {
       seat.classList.toggle("active", p === r.active);
       button.disabled = !p.lives || r.phase !== "count";
       if (mode) {
-        const hearts = `<span class="hearts">${"♥".repeat(p.lives)}</span>`;
-        seat.querySelector(".tally").innerHTML = p.lives ? `★ ${p.score} · ${p.multiplier}× ${hearts}` : "Out";
+        const hearts = `<span class="hearts" role="img" aria-label="${p.lives} lives left">${heartIcons(p.lives)}</span>`;
+        seat.querySelector(".tally").innerHTML = p.lives ? `<span class="coin" aria-hidden="true"></span>${p.score} · ${p.multiplier}× ${hearts}` : "Out";
       }
       const offer = r.offer === "life" && p.lives === 3 ? null : r.offer;
       button.innerHTML = count === 2 ? buzzLabel(offer) : offer ? banana(offer) : "";

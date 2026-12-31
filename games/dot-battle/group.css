@@ -61,6 +61,7 @@ main:has(#table) {
   min-height: 0;
 }
 .station {
+  container: station / inline-size;
   position: absolute;
   inset: 0;
   margin: auto;
@@ -80,9 +81,14 @@ main:has(#table) {
   font-variant-numeric: tabular-nums;
   text-shadow: 0 2px #211452;
 }
-.tally { color: #ffdf61; }
-.hearts, .timer.urgent { color: #ff98ac; }
-.timer.frozen { color: #88faff; }
+.tally {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+}
+.tally.points { margin-right: 0; }
 .seat .buzzer { touch-action: none; user-select: none; }
 #table:not([data-count="2"]) .buzzer {
   width: min(94%, 116px);
@@ -106,7 +112,8 @@ main:has(#table) {
 #turn { color: #fff19c; font-size: clamp(14px, 2.5cqmin, 20px); }
 .arena { flex: 1; height: auto; min-height: 0; margin: 0 auto 8px; }
 .entering #middle {
-  width: min(94cqh, 410px);
+  container: answer-panel / size;
+  width: min(94cqh, 530px);
   height: min(65cqw, 420px);
   transform: translate(calc(var(--x) * 15cqw), calc(var(--y) * 18cqh)) rotate(var(--angle));
 }
@@ -116,18 +123,26 @@ main:has(#table) {
   transform: rotate(var(--angle));
 }
 .entering #middle #powers { display: none; }
-.pad {
-  flex: none;
-  height: clamp(188px, 69%, 280px);
-  grid-template-rows: repeat(4, minmax(0, 1fr));
-  gap: 4px;
-  margin: 0;
+/* Use Solo's keypad. Only constrain dimensions that cannot fit after rotation. */
+.pad { flex: none; }
+@container answer-panel (height < 380px) {
+  .pad button { max-height: max(44px, 25cqh - 32px); }
 }
-.pad button { height: 100%; padding: 0; font-size: clamp(15px, 4cqmin, 21px); }
+@container answer-panel (height < 300px) {
+  .pad { margin-top: 0; gap: 6px; }
+  .field { font-size: 22px; }
+}
+@container answer-panel (width < 310px) {
+  .pad #submit { padding-inline: 2px; font-size: clamp(15px, 7cqw, 22px); }
+}
+@container station (width < 240px) {
+  #table .buzzer { font-size: 18px; }
+  #table .buzzer .speed { font-size: 15px; padding: 3px; }
+}
 @media (min-width: 680px) and (min-height: 610px) {
   [data-count="3"].entering #seat1.active ~ #middle,
   [data-count="3"].entering #seat3.active ~ #middle {
-    width: min(46cqh, 410px);
+    width: min(46cqh, 530px);
   }
   #table[data-count="4"] {
     --first: 135deg;
@@ -150,9 +165,7 @@ main:has(#table) {
   #table:not([data-count="2"]) .readout { font-size: 13px; }
   #table:not([data-count="2"]) .buzzer { height: 48px; }
   #table:not([data-count="2"]) .station { width: min(46cqh, 220px); }
-  .field { font-size: 21px; }
-  #table .buzzer { font-size: 18px; }
-  #table .buzzer .speed { font-size: 15px; padding: 3px; }
+  #middle.feedback .field { font-size: 21px; }
   @media (orientation: landscape) {
     #table.entering:has(:is(#seat1, #seat3).active) :is(#seat1, #seat3) .station,
     #table.entering:has(:is(#seat2, #seat4).active) :is(#seat2, #seat4) .station { visibility: hidden; }
@@ -183,7 +196,7 @@ main:has(#table) {
     [data-count="2"] .station { width: min(92cqw, 390px); }
     #middle, #middle.feedback { width: 96cqw; height: 45cqh; }
     .entering #middle {
-      width: min(96cqw, 400px);
+      width: min(96cqw, 530px);
       height: min(70cqh, 430px);
       transform: translateY(calc(var(--end) * 13cqh)) rotate(var(--angle));
     }

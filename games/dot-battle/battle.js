@@ -160,6 +160,10 @@ function showPowers() {
   board.toggle("wild", frenzy > 0);
 }
 
+function heartIcons(lives) {
+  return [1, 2, 3].map(n => n <= lives ? "<span>♥</span>" : '<span class="lost">♥</span>').join("");
+}
+
 function start() {
   $("allGames").hidden = true;
   $("menuHeader").hidden = true;
@@ -170,7 +174,7 @@ function start() {
       ${group && mode ? "" : `<div class="points">
         <div><span class="coin" aria-hidden="true"></span><span id="score${suffix}" aria-live="polite">0</span></div>
         ${team ? "" : `<div class="record">BEST ${best()}</div>`}</div>
-        ${mode ? '<div id="lives" role="img"><span>♥</span><span>♥</span><span>♥</span></div>'
+        ${mode ? `<div id="lives" role="img">${heartIcons(3)}</div>`
           : `<span id="clock${suffix}" role="timer"></span>`}`}
       <button id="pause${suffix}" aria-label="Pause">Ⅱ</button>
     </div>

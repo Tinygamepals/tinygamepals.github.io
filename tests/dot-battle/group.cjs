@@ -45,8 +45,25 @@ for (const count of [2, 3, 4, 2, 3, 4]) {
   click("nav button");
   const team = w.state();
   assert.equal(team.players.length, count);
+  assert.equal(w.document.querySelectorAll(".team-hud .coin").length, 2);
+  assert.equal(q(".record"), null);
+  assert.equal(q(".readout"), null);
+  function checkDisplays(score, time) {
+    for (const side of ["", "Opposite"]) {
+      assert.equal(q("#score" + side).textContent, String(score));
+      assert.equal(q("#clock" + side).textContent, time);
+      const transform = q("#timeLeft" + side).style.transform;
+      assert.equal(transform, q("#timeLeft").style.transform);
+      const fraction = Number(transform.slice("scaleX(".length, -1));
+      assert(Math.abs(fraction - team.remaining / team.duration) < 1e-6);
+    }
+  }
+  checkDisplays(0, "1:00");
+  click("#pauseOpposite");
+  wait(1000);
+  click("#resume");
+  checkDisplays(0, "1:00");
   for (const p of team.players) {
-    assert.equal(q("#seat" + p.id + " .timer").textContent, "1:00");
     assert.equal(q("#p" + p.id).textContent.includes("Buzz!"), count === 2);
   }
   for (const [n, points] of [
@@ -67,24 +84,31 @@ for (const count of [2, 3, 4, 2, 3, 4]) {
   wait(90000);
   assert.equal(team.remaining, 60000);
   answer();
+  assert.equal(w.document.querySelectorAll(".team-hud .frozen").length, 2);
   wait(4000);
   assert.equal(team.remaining, 60000);
   team.offer = "double";
   click("#p1");
   answer();
   assert.equal(team.score, 5);
-  for (const p of team.players) assert.equal(q("#seat" + p.id + " .tally").textContent, "★ 5");
+  checkDisplays(5, "1:00");
   assert.equal(team.double, 8000);
   click("#p2");
   answer(false);
   assert.equal(team.remaining, 54000);
   assert.equal(team.double, 0);
-  wait(54000);
+  checkDisplays(5, "0:54");
+  wait(50000);
+  checkDisplays(5, "0:04");
+  assert.equal(w.document.querySelectorAll(".team-hud .urgent").length, 2);
+  wait(4000);
   click("#continue");
   assert.equal(history(0)[0].score, 5);
   click("#back");
   click("nav button:nth-child(2)");
   const battle = w.state();
+  assert.equal(q(".team-hud"), null);
+  assert.equal(q("#seat1 .timer").textContent, "5s");
   const [a, b] = battle.players;
   battle.offer = "double";
   press(1);

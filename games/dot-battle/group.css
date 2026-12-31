@@ -189,3 +189,35 @@ main:has(#table) {
     }
   }
 }
+
+/* Two shared Timed displays, regardless of how many buzzers are in play. */
+.team-hud {
+  display: grid;
+  place-items: center;
+}
+.team-hud:nth-child(2) { order: 1; }
+.team-hud .stats { gap: clamp(8px, 3vmin, 22px); }
+.team-hud .track { margin: 10px 0 6px; }
+@media (orientation: landscape), (min-width: 680px) and (min-height: 610px) {
+  main:has(.team-hud) { flex-direction: row; }
+  .team-hud {
+    position: relative;
+    container-type: size;
+    width: 76px;
+    height: 100%;
+    overflow: clip;
+  }
+  .team-hud > div {
+    position: absolute;
+    width: min(97cqh, 530px);
+    transform: rotate(90deg);
+  }
+  .team-hud:nth-child(2) > div { transform: rotate(-90deg); }
+  .team-hud .stats { font-size: clamp(22px, 10cqh, 42px); }
+  .team-hud ~ #table { min-width: 0; height: 100%; }
+}
+@media (orientation: portrait) and (width < 680px) {
+  .team-hud { width: min(100%, 530px); }
+  .team-hud > div { width: 100%; }
+  .team-hud:first-child { transform: rotate(180deg); }
+}

@@ -107,8 +107,8 @@ for (const [right, name, points] of [
   assert(bonus({right, wrong: 3}).some(([n, p]) => n === name && p === points));
 }
 assert.deepEqual(bonus({collected: 3}), [["🍌 Tasty Banana", 10]]);
-assert.deepEqual(bonus({collected: 3, types: new Set(["freeze", "double", "frenzy"])}), [["🥗 Banana Salad", 15]]);
-assert.deepEqual(bonus({collected: 8}), [["🍌 Banana Bonanza", 20]]);
+assert.deepEqual(bonus({collected: 3, types: new Set(["freeze", "double", "frenzy"])}), [["🌈 Banana Mix", 15]]);
+assert.deepEqual(bonus({collected: 8}), [["😋 Delicious Banana", 20]]);
 assert.deepEqual(bonus({score: 17}), [["🦄 Lucky Seven", 7]]);
 assert(!bonus({right: 7, score: 20}).some(([n]) => n.includes("Lucky Seven")));
 assert.deepEqual(bonus({score: 17, slow: 5}), [["🐢 Slow and Steady", 10]]);

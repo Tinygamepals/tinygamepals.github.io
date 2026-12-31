@@ -840,8 +840,8 @@ dialog.weekly h2 { padding-inline: 36px; }
   font-size: clamp(14px, 3.6vw, 16px);
 }
 .rankings li:nth-child(odd) { background: #eee7ff; }
-.rankings li.you { background: #96fff1; }
-.rankings li.outside { margin-top: 10px; border: 2px dashed #16a88c; }
+.rankings li.you { background: #f5d6bf; }
+.rankings li.outside { margin-top: 10px; border: 2px dashed #ad6b45; }
 .rankings li span:nth-child(3) { text-align: left; overflow-wrap: anywhere; }
 .rankings li span:last-child { font-weight: 1000; color: #522690; }
 .portrait {

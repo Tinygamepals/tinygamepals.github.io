@@ -62,7 +62,7 @@ def check_two_player_geometry(solo, group, mode):
             equal(box(group, opposite), mirrored, ("x", "y", "width", "height"))
 
 
-def check_round(page, expected):
+def check_round(page, expected, player_index=0):
     assert board_height(page) == expected
     puzzle_box = page.locator("#field").bounding_box()
     # Activate all applicable badges, then expire them in the same question.
@@ -86,8 +86,12 @@ def check_round(page, expected):
     page.evaluate("() => { run.freeze = run.double = run.frenzy = 0; showPowers(); }")
     assert board_height(page) == expected
     assert page.locator("#field").bounding_box() == puzzle_box
+    # Record the player's buzzer edge before answering on two-player phones.
+    phone_pair = page.locator('#table[data-count="2"]').count() and page.viewport_size["width"] < 680
+    buzzer = page.locator(f"#p{player_index + 1}").bounding_box() if phone_pair else None
     # Enter with an active power and expire it while answering.
-    page.evaluate("() => { run.double = 8000; showPowers(); promptAnswer(true, run.players?.[0]); }")
+    page.evaluate("(i) => { run.double = 8000; showPowers(); promptAnswer(true, run.players?.[i]); }",
+                  player_index)
     answer_box = page.locator("#field").bounding_box()
     if page.locator("#table").count():
         assert page.locator("#field").evaluate("(el) => getComputedStyle(el).flexGrow") == "1"
@@ -102,6 +106,10 @@ def check_round(page, expected):
         height = page.locator("#field").evaluate("(el) => parseFloat(getComputedStyle(el).height)")
         assert abs(center_projection(puzzle_box) - depth / 2 -
                    center_projection(answer_box) + height / 2) < 1.5
+        if phone_pair:
+            keypad = page.locator(".pad").bounding_box()
+            edge = lambda box: box["y"] + box["height"] if y > 0 else box["y"]
+            assert abs(edge(keypad) - edge(buzzer)) < 1, (keypad, buzzer)
     else:
         assert answer_box == puzzle_box
         assert board_height(page) == expected
@@ -135,5 +143,7 @@ with sync_playwright() as playwright:
             check_two_player_geometry(solo, group, mode)
         check_round(solo, expected)
         check_round(group, expected)
+        if count == 2:
+            check_round(group, expected, player_index=1)
         context.close()
     browser.close()

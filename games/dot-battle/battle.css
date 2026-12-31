@@ -600,7 +600,7 @@ main:has(.stats) > :not(.arena) {
   justify-content: center;
   gap: 8px;
 }
-:is(#answer, .buzzer):has(.banana)::before { display: none; }
+#answer:has(.banana)::before { display: none; }
 :is(#answer, .buzzer) .banana { width: 46px; height: 46px; }
 .banana { filter: drop-shadow(0 2px 1px #33145555); }
 .won { height: min(85%, 132px); width: 100%; }

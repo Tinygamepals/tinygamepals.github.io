@@ -351,4 +351,17 @@ main:has(> .stats) #table {
   #table[data-count="2"] .station {
     width: var(--play-width);
   }
+  /* Anchor each station near its player's outer edge instead of the
+     center of its seat, leaving the larger gap toward the puzzle. */
+  #table[data-count="2"] .station {
+    --buzz-edge-gap: 24px;
+    margin-block: 0;
+    transform: rotate(var(--angle));
+  }
+  #table[data-count="2"] #seat1 .station {
+    inset-block: var(--buzz-edge-gap) auto;
+  }
+  #table[data-count="2"] #seat2 .station {
+    inset-block: auto var(--buzz-edge-gap);
+  }
 }

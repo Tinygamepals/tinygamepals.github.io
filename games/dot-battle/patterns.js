@@ -80,10 +80,11 @@ function drawShapes(
   cardColor,
   cardEmoji,
   palette,
-  alternateColumns = false,
+  group = false,
 ) {
-  // Use the final column so gaps never shift the pattern.
-  const alternate = alternateColumns && cardShape !== "circle";
+  // Stars and circles stay upright; choose the starting direction once per puzzle.
+  const alternate = group && cardShape !== "circle" && cardShape !== "star";
+  const firstFlipped = alternate ? pick(2) : 0;
   let { vertical, full, span, rem, shortAt, align } = layout;
   let major = full + (rem ? 1 : 0),
     minor = span + (layout.stagger ? 1 : 0);
@@ -113,7 +114,9 @@ function drawShapes(
           color === "rainbow" ? palette[(col + row) % palette.length] : color;
       const x = 24 + col * 24, y = 22 + row * 24;
       const icon = symbol(x, y, 9, shape, fill, cardEmoji);
-      const flip = alternate && col % 2 === 1;
+      // Use the final grid dimensions and cell index, including gaps and partial rows.
+      const axis = rows >= columns ? col : row;
+      const flip = alternate && (axis + firstFlipped) % 2 === 1;
       if (!flip) {
         s += icon;
         continue;
@@ -121,7 +124,7 @@ function drawShapes(
       // Optical centers calibrated against the approved iPhone preview; shift
       // only inverted shapes in board coordinates, not along their rotated axes.
       const cupcake = shape === "emoji" && cardEmoji === "🧁";
-      const gridPivot = shape === "star" || shape === "heart" || cupcake;
+      const gridPivot = shape === "heart" || cupcake;
       const dy = shape === "heart" ? -1 : cupcake ? 2 :
         shape === "emoji" && ["🐥", "👻"].includes(cardEmoji) ? 1 : 0;
       const rotation = gridPivot

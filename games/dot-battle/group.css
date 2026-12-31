@@ -203,7 +203,7 @@ main:has(.bonus) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     min-height: 0;
     grid-template-rows: repeat(2, minmax(0, 1fr));
-    isolation: isolate;
+    container-type: size;
   }
   #table:not(:has(#p4)) {
     grid-template-areas: "one two" "three two";
@@ -243,18 +243,35 @@ main:has(.bonus) {
     box-shadow: 0 6px 16px #21145255;
     touch-action: manipulation;
   }
-  /* Put the answer and keys within reach of the player who claimed the turn. */
-  #p1.active ~ #middle:has(.pad:not([hidden])) { grid-area: one; }
-  #p2.active ~ #middle:has(.pad:not([hidden])) { grid-area: two; }
-  #p3.active ~ #middle:has(.pad:not([hidden])) { grid-area: three; }
-  #p4.active ~ #middle:has(.pad:not([hidden])) { grid-area: four; }
+  /* Only the input panel turns. Its bottom edge points toward the active seat. */
+  #p1.active ~ #middle { --side: one; --x: -1; --y: -1; --corner: 135deg; }
+  #p2.active ~ #middle { --side: two; --x: 1; --y: -1; --corner: -135deg; }
+  #p3.active ~ #middle { --side: three; --x: -1; --y: 1; --corner: 45deg; }
+  #p4.active ~ #middle { --x: 1; --y: 1; --corner: -45deg; }
   #table:has(.pad:not([hidden])) .seat.active > * { visibility: hidden; }
   #middle:has(.pad:not([hidden])) {
-    width: min(96%, 440px);
-    height: min(98%, 460px);
-    padding: 6px 12px 10px;
+    grid-area: var(--side);
+    transform: rotate(calc(-90deg * var(--x)));
+    width: min(94cqh, 440px);
+    height: min(46cqw, 460px);
+    padding: 6px 10px 10px;
     gap: 4px;
     border-radius: 20px;
+  }
+  /* In a three-player game the two left seats share the available height. */
+  #table:has(#p3):not(:has(#p4, #p2.active)) #middle:has(.pad:not([hidden])) {
+    width: min(46cqh, 440px);
+  }
+  #table:has(#p4) #middle:has(.pad:not([hidden])) {
+    grid-area: 1 / 1 / -1 / -1;
+    /* Allow for the diagonal of the rotated square on shorter iPads. */
+    --size: clamp(290px, 33cqmin, 380px);
+    --radius: calc(var(--size) * 0.708 + 8px);
+    --dx: min(25cqw, 50cqw - var(--radius));
+    --dy: min(25cqh, 50cqh - var(--radius));
+    width: var(--size);
+    height: var(--size);
+    transform: translate(calc(var(--x) * var(--dx)), calc(var(--y) * var(--dy))) rotate(var(--corner));
   }
   #middle:has(.pad:not([hidden])) #powers { display: none; }
   #middle:has(.pad:not([hidden])) .arena {
@@ -268,16 +285,5 @@ main:has(.bonus) {
     grid-template-rows: repeat(4, minmax(0, 1fr));
     gap: 5px;
   }
-  .pad button { height: 100%; min-height: 44px; padding: 0; font-size: 21px; }
-}
-@media (min-width: 680px) and (min-height: 610px) and (max-height: 680px) {
-  #middle:has(.pad:not([hidden])) {
-    display: grid;
-    grid-template: "label answer" minmax(32px, 1fr) "keys keys" 185px / 1fr 1fr;
-    padding: 3px 8px 8px;
-  }
-  #middle:has(.pad:not([hidden])) #turn { grid-area: label; font-size: 15px; }
-  #middle:has(.pad:not([hidden])) .arena { grid-area: answer; height: 100%; margin: 0; }
-  #middle:has(.pad:not([hidden])) .field { font-size: 16px; box-shadow: none; }
-  .pad { grid-area: keys; gap: 3px; min-height: 185px; }
+  .pad button { height: 100%; min-height: 44px; padding: 0; font-size: clamp(16px, 3cqh, 21px); }
 }

@@ -31,7 +31,13 @@ const field = w.document.createElement("div");
 const layout = { full: 3, span: 3, gaps: new Set([4]) };
 function facing(shape, group = true) {
   w.drawShapes(field, layout, 8, shape, "red", "🐸", [], group);
-  return Array.from(field.firstChild.children, node => node.hasAttribute("transform") ? "↓" : "↑").join("");
+  return Array.from(field.firstChild.children, node => {
+    if (!node.hasAttribute("transform")) return "↑";
+    assert.equal(node.getAttribute("transform"), "rotate(180)");
+    assert.equal(node.style.transformBox, "fill-box");
+    assert.equal(node.style.transformOrigin, "center center");
+    return "↓";
+  }).join("");
 }
 assert.equal(facing("heart"), "↑↓↑↑↑↑↓↑");
 w.Math.random = () => 0.6;

@@ -246,7 +246,7 @@ main:has(> .stats) #table {
   #table:not([data-count="2"]) .readout { font-size: 13px; }
   #table:not([data-count="2"]) .buzzer { height: 48px; }
   #table:not([data-count="2"]) .station { width: min(46cqh, 220px); }
-  #middle.feedback .field { font-size: 21px; }
+  /* Feedback inherits Solo typography; only answer entry may shrink text. */
   @media (orientation: landscape) {
     #table.responding:has(:is(#seat1, #seat3).active) :is(#seat1, #seat3) .station,
     #table.responding:has(:is(#seat2, #seat4).active) :is(#seat2, #seat4) .station { visibility: hidden; }

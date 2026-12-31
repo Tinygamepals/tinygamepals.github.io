@@ -190,7 +190,7 @@ main:has(#table) {
   }
 }
 
-/* Two shared Timed displays, regardless of how many buzzers are in play. */
+/* Each Timed scoreboard faces the player across the puzzle from it. */
 .team-hud {
   display: grid;
   place-items: center;
@@ -210,14 +210,14 @@ main:has(#table) {
   .team-hud > div {
     position: absolute;
     width: min(97cqh, 530px);
-    transform: rotate(90deg);
+    transform: rotate(-90deg);
   }
-  .team-hud:nth-child(2) > div { transform: rotate(-90deg); }
+  .team-hud:nth-child(2) > div { transform: rotate(90deg); }
   .team-hud .stats { font-size: clamp(22px, 10cqh, 42px); }
   .team-hud ~ #table { min-width: 0; height: 100%; }
 }
 @media (orientation: portrait) and (width < 680px) {
   .team-hud { width: min(100%, 530px); }
   .team-hud > div { width: 100%; }
-  .team-hud:first-child { transform: rotate(180deg); }
+  .team-hud:nth-child(2) { transform: rotate(180deg); }
 }

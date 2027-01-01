@@ -146,6 +146,12 @@ const powers = {
     "#1687cb",
     '<path fill="white" d="M10 24 14 13 21 18 31 16 35 22 46 23 43 31 39 28 34 35 30 27 24 30 19 24Z"/><path stroke="#137abb" stroke-width="3" stroke-linecap="round" d="M30 32v20m-9-15 18 10m-18 0 18-10"/>',
   ],
+  snowball: [
+    "Snowball Banana · Freeze an opponent for 5s",
+    "#ffe053",
+    "#f79714",
+    '<circle cx="32" cy="25" r="14" fill="#ffffff"/><path fill="#b5e2ff" d="M18 25Q32 38 46 25A14 14 0 0 1 18 25Z"/><circle cx="32" cy="25" r="14" fill="none" stroke="#342058" stroke-width="2.5"/>',
+  ],
   double: [
     "Double Score · 8s",
     "#ffe053",
@@ -166,14 +172,13 @@ const powers = {
   ],
 };
 function banana(power) {
-  if (power === "snowball") return '<span class="banana snowball-banana" role="img" aria-label="Snowball Banana · Freeze an opponent for 5s"></span>';
   const [label, fill, shade, mark] = powers[power];
   return `<svg class="banana" viewBox="0 0 64 64" role="img" aria-label="${label}">
     <path fill="${fill}" stroke="#342058" stroke-width="3" stroke-linejoin="round" d="M6 14 13 10 18 20Q37 38 56 19L61 22C55 60 12 67 7 29L9 22Z"/>
     <path fill="${shade}" d="M10 29Q29 65 58 25C50 56 13 62 10 29"/>
     <path fill="#45306b" d="M6 14 13 10 15 15 8 19ZM56 19 61 22 59 27 54 23Z"/>
     ${mark}
-    <path fill="white" d="M45 2 48 10 56 13 48 16 45 24 42 16 34 13 42 10Z"/>
+    ${power === "snowball" ? "" : '<path fill="white" d="M45 2 48 10 56 13 48 16 45 24 42 16 34 13 42 10Z"/>'}
   </svg>`;
 }
 const bonusGap = () => 3 + pick(3);

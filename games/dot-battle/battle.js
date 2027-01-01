@@ -361,9 +361,9 @@ function controls() {
   $("submit").disabled = !entering || !run.value;
   if (entering) $("field").textContent = run.value || "How many?";
 }
-function buzzLabel(offer) {
+function buzzLabel(offer, compact = false) {
   const speed = run.speedLeft ? `<span class="speed">⚡${nextMultiplier()}×</span>` : "";
-  return `Buzz! ${speed}${offer ? banana(offer) : ""}`;
+  return `${compact ? "" : "Buzz! "}${speed}${offer ? banana(offer) : ""}`;
 }
 function soloBuzzer(entering) {
   const buzzer = $("answer");

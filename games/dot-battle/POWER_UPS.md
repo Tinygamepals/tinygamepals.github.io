@@ -74,7 +74,7 @@ Award up to three highest-value team rewards from the Streak, Accuracy, Correct 
 | 🐥🐸 Frenzy Friends | 10 | Correct frog and chick puzzles |
 | 😮 Just in Time! | 10 | Correct answer with less than 1 second left on the game clock |
 | 🦄 Lucky Seven | 7 | Personal gameplay contribution contains digit 7 before bonuses |
-| 🍌 Banana Hunter | 10 | Collect at least three power-ups |
+| 🍌 Banana Super Lover | 15 | Collect at least three bananas while every other player collects zero |
 | 🍀 Lucky Duck | 10 | Trigger Lucky Buzz |
 | 🧁 Cupcake Monster | 5 | Correct cupcake puzzle |
 | 👻 Ghostbuster | 5 | Correct ghost puzzle |

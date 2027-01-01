@@ -264,9 +264,12 @@ main:has(#table) {
     --tablet-board-width: min(var(--play-max-width), 100cqw - 2 * var(--tablet-seat-lane));
   }
   #table:not(.responding) #middle { width: var(--tablet-board-width); }
-  /* Shift side stations only as far outward as a wider board requires. */
+  /* Center the unrotated station explicitly: auto margins stop centering
+     when a full-width buzzer is wider than its grid cell. Then shift toward the edge. */
   #table:not([data-count="4"]) .station {
-    transform: translateX(calc(var(--x) * max(11cqw,
+    inset-inline: 50% auto;
+    margin-inline: 0;
+    transform: translateX(calc(-50% + var(--x) * max(11cqw,
       var(--tablet-board-width) / 2 - 25cqw + var(--tablet-seat-lane) / 2))) rotate(var(--angle));
   }
   #table[data-count="2"] .station { width: min(92cqh, var(--play-max-width)); }

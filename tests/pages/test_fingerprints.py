@@ -109,6 +109,21 @@ class FingerprintTests(unittest.TestCase):
             (game / "app.js").write_text("let x=2;")
             self.assertNotEqual(original, emit(3))
 
+    def test_viewport_covers_safe_area_on_published_pages(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name, content in [
+                ("index.html", "width=device-width, initial-scale=1"),
+                ("group.html", "width=device-width,initial-scale=1,viewport-fit=cover"),
+            ]:
+                page = root / name
+                page.write_text(f'<meta name="viewport" content="{content}">')
+                Fingerprints(root).process(page)
+                html = page.read_text()
+                self.assertEqual(html.count("viewport-fit=cover"), 1)
+                self.assertEqual(html.count('name="viewport"'), 1)
+                self.assertIn(content, html)
+
     def test_invalid_local_reference_fails(self):
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp) / "index.html"

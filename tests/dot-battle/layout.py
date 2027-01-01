@@ -48,7 +48,16 @@ def start_game(page, count, mode):
         page.locator(f'#count button[value="{count}"]').click()
     else:
         assert page.locator("h1 .group-title").count() == 0
+    size = page.viewport_size
+    cards = page.locator("nav > *")
+    card_heights = [card.bounding_box()["height"] for card in cards.all()]
+    if 701 <= size["width"] <= 1400 and 610 <= size["height"] < size["width"]:
+        # Both menu variants should fit the landscape viewport with matching card heights.
+        assert max(card_heights) - min(card_heights) < 1
+        assert page.locator("nav").bounding_box()["y"] + max(card_heights) <= size["height"]
+        assert page.locator("nav svg").first.bounding_box()["height"] <= 144
     page.locator("nav button").nth(mode).click()
+    return card_heights[0]
 
 
 def check_stacked_geometry(solo, group, mode, count):
@@ -278,11 +287,13 @@ with sync_playwright() as playwright:
                                        (1180, 820, 3, 0), (1024, 768, 4, 1)]:
         context = browser.new_context(viewport={"width": width, "height": height}, reduced_motion="reduce")
         solo = context.new_page()
-        start_game(solo, 0, mode)
+        solo_menu_height = start_game(solo, 0, mode)
         expected = board_height(solo)
         assert expected > 0
         group = context.new_page()
-        start_game(group, count, mode)
+        group_menu_height = start_game(group, count, mode)
+        if width > height and width >= 701 and height >= 610:
+            assert abs(solo_menu_height - group_menu_height) < 1
         check_stacked_geometry(solo, group, mode, count)
         if mode:
             check_battle_scoreboard(group, count)

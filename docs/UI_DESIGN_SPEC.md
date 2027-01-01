@@ -14,6 +14,7 @@ Simplicity is a product requirement.
 
 ## Responsive and interaction contracts
 
+- Publish every page with `viewport-fit=cover` so the background extends behind rounded screen edges. The Pages build adds it to existing viewport metadata, preserving other settings. Keep interactive controls within safe-area insets without painting a separate solid strip; do not change the shared zoom policy.
 - Keep the first text and controls on every game screen clear of the app’s blurred top edge. Allow at least 26 CSS px below the device safe area, using `calc(26px + env(safe-area-inset-top, 0px))` on the outer header or screen. Preserve larger spacing. Apply this once, including on narrow and landscape layouts, sticky headers and full-screen views. Account for the extra space in viewport-height layouts.
 - The game shelf displays Beta from game metadata. An in-game Beta label is optional.
 - The Pages build also supplies the centralized `game-touch.js` iPhone/iPad Safari gesture fallback on all public screens, including the shelf. Do not duplicate its handlers in game controls.

@@ -109,14 +109,30 @@ def check_battle_scoreboard(page, count):
     # Three-digit scores must fit without shifting either pause button or progress bar.
     selectors = ("#pause", "#pauseOpposite", ".track", ".team-hud:nth-child(2) .track")
     before = [page.locator(selector).first.bounding_box() for selector in selectors]
+    cells = page.locator(".battle-score")
+    positions = [cell.bounding_box() for cell in cells.all()]
     page.evaluate("""() => {
-        run.players.forEach((p, i) => p.score = 100 + i);
+        run.players.forEach((p, i) => p.score = [8, 24, 108, 0][i]);
         controls();
     }""")
+    assert [cell.bounding_box() for cell in cells.all()] == positions
+    page.evaluate("() => { run.players.forEach(p => p.score = 100); controls(); }")
+    assert [cell.bounding_box() for cell in cells.all()] == positions
+    assert page.locator(".battle-scores").evaluate_all("""huds => huds.every(hud => {
+        const cells = [...hud.children];
+        const first = cells[0], last = cells.at(-1);
+        const span = last.offsetLeft + last.offsetWidth - first.offsetLeft;
+        const step = (last.offsetLeft - first.offsetLeft) / (cells.length - 1);
+        return Math.abs(span - hud.clientWidth) <= 1 &&
+            cells.every((cell, i) => Math.abs(cell.offsetLeft - first.offsetLeft - i * step) <= 1);
+    })""")
     assert page.locator(".battle-score").count() == 2 * count
     assert page.locator(".battle-score").evaluate_all("""cells => cells.every(cell => {
         const score = cell.querySelector("strong");
-        return score.offsetWidth <= cell.clientWidth && cell.offsetHeight <= cell.parentElement.clientHeight;
+        const label = cell.querySelector("span");
+        const center = el => el.offsetLeft + el.offsetWidth / 2;
+        return score.offsetWidth <= cell.clientWidth && cell.offsetHeight <= cell.parentElement.clientHeight
+            && Math.abs(center(label) - center(score)) <= 1;
     })""")
     assert [page.locator(selector).first.bounding_box() for selector in selectors] == before
     page.evaluate("() => { run.players.forEach(p => p.score = 0); controls(); }")

@@ -1,3 +1,9 @@
+/* Group keeps its midnight-blue theme across menus, play and results. */
+body {
+  background: radial-gradient(ellipse at center, #20375f, #14264b 70%, #171a36) fixed;
+}
+dialog::backdrop { background: #171a36; }
+
 #count {
   margin: 4px 0 14px;
 }
@@ -298,22 +304,23 @@ main:has(#table) {
   flex: 1 1 0;
   min-width: 0;
   height: 48px;
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
+  display: flex;
+  justify-content: space-between;
   align-items: center;
   gap: 2px;
 }
 .battle-score {
+  /* Reserve three digits for every player so the score centers never shift. */
+  flex: 0 0 calc(3ch + 1px);
+  min-width: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
+  font-size: clamp(24px, 7vw, 32px);
   line-height: 1;
 }
 .battle-score span { font-size: 12px; }
-.battle-score strong {
-  font-size: clamp(24px, 7vw, 32px);
-  font-weight: inherit;
-}
+.battle-score strong { font-weight: inherit; }
 .battle-score.leader strong { color: #ffdb48; }
 .stats:has(.battle-scores) > button { flex: 0 0 48px; }
 .team-hud .track { margin: 10px 0 6px; }

@@ -19,10 +19,12 @@
   const base=new URL('.',script.src);
   const phone=classify(root.navigator,root.screen,root.matchMedia.bind(root))==='phone';
   const shell=new URL('game-portrait.html',base);
-  const accepted=url=>url.origin===base.origin&&[
+  // The packaged standalone game has the same shell, but its entry is at the output root.
+  const entries=script.hasAttribute('data-standalone')?['','index.html']:[
     'games/dot-battle/','games/dot-battle/index.html','games/dot-battle/group.html',
     'games/legendary-adventurers/','games/legendary-adventurers/index.html'
-  ].some(path=>new URL(path,base).pathname===url.pathname);
+  ];
+  const accepted=url=>url.origin===base.origin&&entries.some(path=>new URL(path,base).pathname===url.pathname);
   const entryURL=url=>url.pathname+url.search+url.hash;
 
   if(!script.hasAttribute('data-shell')){

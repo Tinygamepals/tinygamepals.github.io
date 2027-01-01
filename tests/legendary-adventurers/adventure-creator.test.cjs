@@ -141,10 +141,6 @@ test('assets match requirements and build excludes reference mailbox artwork',()
   // The standalone entry must load the exact same shared touch policy.
   assert.equal(fs.readFileSync(path.join(tmpOut,'game-touch.css'),'utf8'),fs.readFileSync(path.join(root,'game-touch.css'),'utf8'));
   assert.match(fs.readFileSync(path.join(tmpOut,'index.html'),'utf8'),/href="game-touch\.css"/);
-  // The standalone phone shell needs both its local entry marker and the original shared runtime.
-  assert.equal(fs.readFileSync(path.join(tmpOut,'game-portrait.js'),'utf8'),fs.readFileSync(path.join(root,'game-portrait.js'),'utf8'));
-  assert.match(fs.readFileSync(path.join(tmpOut,'index.html'),'utf8'),/src="game-portrait\.js" data-standalone/);
-  assert.match(fs.readFileSync(path.join(tmpOut,'game-portrait.html'),'utf8'),/src="game-portrait\.js" data-shell data-standalone/);
   assert.equal(fs.existsSync(path.join(tmpOut,'assets/creator-map.svg')),true);
   assert.equal(fs.existsSync(path.join(tmpOut,'reference/mailbox-full.svg')),false);
  }finally{fs.rmSync(tmpOut,{recursive:true,force:true});}

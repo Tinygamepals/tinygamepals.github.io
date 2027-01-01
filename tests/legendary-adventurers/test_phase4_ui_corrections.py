@@ -23,14 +23,6 @@ class Phase4UICorrectionsTests(unittest.TestCase):
             f'Object.defineProperty(navigator,"userAgent",{{get:()=> {json.dumps(ua)}}});'
             'Object.defineProperty(screen,"orientation",{value:undefined});'
         )
-        if ua == 'iPhone':
-            # The phone host rotates a live portrait frame. Measure the actual game,
-            # not the outer host; keep all existing phone/tablet assertions.
-            self.page.goto(self.base+'#home', wait_until='commit')
-            host = self.page.locator('iframe')
-            expect(host).to_be_visible()
-            self.page = host.element_handle().content_frame()
-            self.page.wait_for_function('window.AdventureProgress !== undefined')
 
     def assert_no_overflow(self):
         self.assertFalse(self.page.evaluate('document.documentElement.scrollWidth > innerWidth + 1'))

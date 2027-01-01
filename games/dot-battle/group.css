@@ -206,17 +206,6 @@ main:has(#table) {
   height: 100cqw;
   transform: rotate(var(--angle));
 }
-/* Fit the result inside the fixed board for diagonal tablet seats. */
-@media (min-width: 680px) and (min-height: 610px) {
-  [data-count="4"] .feedback .feedback-content {
-    width: calc(0.7071 * 100cqmin);
-    height: calc(0.7071 * 100cqmin);
-  }
-}
-@media (orientation: portrait) and (width < 680px), (orientation: portrait) and (height < 610px) {
-  .feedback .feedback-content { width: 100cqw; height: 100cqh; }
-}
-
 /* Each player reads the status on the far edge of the shared puzzle. */
 .status {
   display: flex;
@@ -255,83 +244,14 @@ main:has(#table) {
   #table .buzzer .banana { width: 30px; height: 30px; }
   #table .buzzer .speed { font-size: 15px; padding: 3px; }
 }
-@media (min-width: 680px) and (min-height: 610px) {
-  /* Use Solo's board width unless the tablet needs room for side buzzers.
-     Reserve the same lanes for every player count so changing mode never resizes it. */
-  #table {
-    --tablet-seat-gap: 16px;
-    --tablet-seat-lane: calc(var(--buzz-height) + 2 * var(--tablet-seat-gap));
-    --tablet-board-width: min(var(--play-max-width), 100cqw - 2 * var(--tablet-seat-lane));
-  }
-  #table:not(.responding) #middle { width: var(--tablet-board-width); }
-  /* Center the unrotated station explicitly: auto margins stop centering
-     when a full-width buzzer is wider than its grid cell. Then shift toward the edge. */
-  #table:not([data-count="4"]) .station {
-    inset-inline: 50% auto;
-    margin-inline: 0;
-    transform: translateX(calc(-50% + var(--x) * max(11cqw,
-      var(--tablet-board-width) / 2 - 25cqw + var(--tablet-seat-lane) / 2))) rotate(var(--angle));
-  }
-  #table[data-count="2"] .station { width: min(92cqh, var(--play-max-width)); }
-  [data-count="3"].responding #seat2.active ~ #middle,
-  [data-count="3"].responding #seat3.active ~ #middle {
-    width: min(46cqh, 530px);
-  }
-  #table[data-count="4"] {
-    --top-left-angle: 135deg;
-    --top-right-angle: -135deg;
-    --bottom-left-angle: 45deg;
-    --bottom-right-angle: -45deg;
-  }
-  [data-count="4"] .station {
-    width: min(25cqw, 205px);
-    /* Clear the board's corners without changing the diagonal seating order. */
-    transform: translate(
-      calc(var(--x) * max(0px, min(11cqw, 25cqw - 74px))),
-      calc(var(--y) * max(0px, var(--field-height) / 2 + 80px - 25cqh))
-    ) rotate(var(--angle));
-  }
-  [data-count="4"].responding #middle {
-    --size: clamp(290px, 33cqmin, 380px);
-    --radius: calc(var(--size) * .708 + 8px);
-    width: var(--size);
-    height: var(--size);
-    transform: translate(calc(var(--x) * min(25cqw, 50cqw - var(--radius))),
-                         calc(var(--y) * min(25cqh, 50cqh - var(--radius)))) rotate(var(--angle));
-  }
-}
-@media (width < 680px), (height < 610px) {
+/* Side seating is only a fallback for short landscape viewports. */
+@media (orientation: landscape) and (height < 610px) {
   #table:not([data-count="2"]) .station { width: min(46cqh, 220px); }
-  /* Feedback inherits Solo typography; only answer entry may shrink text. */
-  @media (orientation: landscape) {
-    #table[data-count="3"].responding:has(:is(#seat2, #seat3).active) :is(#seat2, #seat3) .station,
-    #table[data-count="4"].responding:has(:is(#seat1, #seat2).active) :is(#seat1, #seat2) .station,
-    #table[data-count="4"].responding:has(:is(#seat3, #seat4).active) :is(#seat3, #seat4) .station { visibility: hidden; }
-    #table:not([data-count="2"]).responding #middle {
-      transform: translateX(calc(var(--x) * 15cqw)) rotate(var(--angle));
-    }
-  }
-  @media (orientation: portrait) {
-    #table[data-count="2"] { grid-template-areas: "two two" "one one"; }
-    #table[data-count="3"] { grid-template-areas: "two three" "one one"; }
-    #table:not([data-count="2"]) { column-gap: 8px; }
-    #table #seat1, #table #seat1.active ~ #middle,
-    #table #seat4, #table #seat4.active ~ #middle { --angle: 0deg; --end: 1; }
-    #table #seat2, #table #seat2.active ~ #middle,
-    #table #seat3, #table #seat3.active ~ #middle { --angle: 180deg; --end: -1; }
-    #table.responding:has(:is(#seat2, #seat3).active) :is(#seat2, #seat3) .station,
-    #table.responding:has(:is(#seat1, #seat4).active) :is(#seat1, #seat4) .station { visibility: hidden; }
-    #table:not([data-count="2"]) .station { width: calc((100cqw - 8px) / 2); }
-    #table:not([data-count="2"]) .buzzer { width: 100%; }
-    /* Keep the existing portrait placement on short, wider displays as well. */
-    .station { transform: translateY(calc(var(--end) * 11cqh)) rotate(var(--angle)); }
-    [data-count="2"] .station { width: min(92cqw, 390px); }
-    #middle { width: 96cqw; height: 45cqh; }
-    .responding #middle {
-      width: min(96cqw, 530px);
-      height: min(70cqh, 430px);
-      transform: translateY(calc(var(--end) * 13cqh)) rotate(var(--angle));
-    }
+  #table[data-count="3"].responding:has(:is(#seat2, #seat3).active) :is(#seat2, #seat3) .station,
+  #table[data-count="4"].responding:has(:is(#seat1, #seat2).active) :is(#seat1, #seat2) .station,
+  #table[data-count="4"].responding:has(:is(#seat3, #seat4).active) :is(#seat3, #seat4) .station { visibility: hidden; }
+  #table:not([data-count="2"]).responding #middle {
+    transform: translateX(calc(var(--x) * 15cqw)) rotate(var(--angle));
   }
 }
 
@@ -370,7 +290,7 @@ main:has(#table) {
 /* Compact badges fit inside the existing rotated 76px HUD without clipping. */
 .team-hud .track > :is(#powers, #powersOpposite) { font-size: 12px; }
 .team-hud .track > :is(#powers, #powersOpposite) span { padding-block: 3px; }
-@media (orientation: landscape), (min-width: 680px) and (min-height: 610px) {
+@media (orientation: landscape) and (height < 610px) {
   main:has(.team-hud) { flex-direction: row; }
   .team-hud {
     position: relative;
@@ -388,45 +308,23 @@ main:has(#table) {
   .team-hud .stats { font-size: clamp(22px, 10cqh, 42px); }
   .team-hud ~ #table { min-width: 0; height: 100%; }
 }
-@media (min-width: 680px) and (min-height: 610px) {
-  /* Reserve the full Solo scoreboard and badge footprint inside the rotated HUD. */
-  .team-hud { width: 100px; }
-}
-@media (orientation: portrait) and (width < 680px) {
-  .team-hud { width: var(--play-width); }
-  .team-hud > div { width: 100%; }
-  .team-hud:nth-child(2) { transform: rotate(180deg); }
-
-  /* Every portrait phone uses Solo's component boundaries and the same mirrored HUD. */
+/* Reuse the phone's top/bottom layout on tablets in either orientation.
+   Constrain the whole table to Solo's play width so every seat shares its edges. */
+@media (orientation: portrait), (min-height: 610px) {
   main:has(#table) {
     width: var(--game-width);
-    --edge: 32px;
+    --edge: 26px;
   }
-  /* The opposite Timed HUD mirrors Solo's top inset at the bottom edge. */
-  main:has(.team-hud):has(#table) { --edge: 26px; }
-  #table #middle,
-  #table[data-count="2"] .station {
-    width: var(--play-width);
-  }
-  /* Anchor each station near its player's outer edge instead of the
-     center of its seat, leaving the larger gap toward the puzzle. */
-  #table { --buzz-edge-gap: 36px; }
-  #table .station {
-    margin-block: 0;
-    transform: rotate(var(--angle));
-  }
-  #table :is(#seat2, #seat3) .station { inset-block: var(--buzz-edge-gap) auto; }
-  #table :is(#seat1, #seat4) .station { inset-block: auto var(--buzz-edge-gap); }
-}
-
-/* Phones and tablets use Solo's HUD sizing, even when the display rotates. */
-@media (orientation: portrait) and (width < 680px), (min-width: 680px) and (min-height: 610px) {
+  .team-hud, #table { width: var(--play-width); }
+  .team-hud > div { width: 100%; }
+  .team-hud:nth-child(2) { transform: rotate(180deg); }
   main:has(#table) .stats {
     /* Reserve Solo's score + BEST row height without adding a hidden label. */
     min-height: max(48px, calc(var(--score-size) + var(--record-height)));
     justify-content: flex-end;
     gap: var(--stats-gap);
     width: var(--play-width);
+    font-size: var(--score-size);
   }
   main:has(#table) .track {
     width: var(--play-width);
@@ -438,7 +336,35 @@ main:has(#table) {
   main:has(#table) .team-hud .track > :is(#powers, #powersOpposite) span {
     padding-block: var(--power-padding);
   }
-  main:has(#table) .stats { font-size: var(--score-size); }
+
+  #table[data-count="2"] { grid-template-areas: "two two" "one one"; }
+  #table[data-count="3"] { grid-template-areas: "two three" "one one"; }
+  #table:not([data-count="2"]) { column-gap: 8px; }
+  #table #seat1, #table #seat1.active ~ #middle,
+  #table #seat4, #table #seat4.active ~ #middle { --angle: 0deg; --end: 1; }
+  #table #seat2, #table #seat2.active ~ #middle,
+  #table #seat3, #table #seat3.active ~ #middle { --angle: 180deg; --end: -1; }
+  #table.responding:has(:is(#seat2, #seat3).active) :is(#seat2, #seat3) .station,
+  #table.responding:has(:is(#seat1, #seat4).active) :is(#seat1, #seat4) .station { visibility: hidden; }
+  #table:not([data-count="2"]) .station { width: calc((100cqw - 8px) / 2); }
+  #table:not([data-count="2"]) .buzzer { width: 100%; }
+  #table #middle,
+  #table[data-count="2"] .station { width: var(--play-width); }
+  #middle { height: 45cqh; }
+  .responding #middle {
+    height: min(70cqh, 430px);
+    transform: translateY(calc(var(--end) * 13cqh)) rotate(var(--angle));
+  }
+  .feedback .feedback-content { width: 100cqw; height: 100cqh; }
+
+  /* Anchor stations and answering keypads to the same outer edge. */
+  #table { --buzz-edge-gap: 36px; }
+  #table .station {
+    margin-block: 0;
+    transform: rotate(var(--angle));
+  }
+  #table :is(#seat2, #seat3) .station { inset-block: var(--buzz-edge-gap) auto; }
+  #table :is(#seat1, #seat4) .station { inset-block: auto var(--buzz-edge-gap); }
 }
 
 /* Six possible awards fit the same result card without shrinking Solo rows. */

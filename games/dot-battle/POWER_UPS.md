@@ -67,7 +67,16 @@ Timed and Collaboration retain their existing early-buzz windows (5 seconds init
 
 ## Puzzle layouts
 
-Every puzzle randomly chooses its count and generates a layout to match. Regular layouts remain available throughout. Interior gaps unlock at Q10 and staggered columns at Q15. T shapes unlock at Q25, alternating long/short rows or columns at Q35, square grids with one diagonal (Z) at Q45, and square grids with both diagonals (X) at Q55. Z always has two opposite edges (top/bottom before rotation) or a complete square border. X can have no border, two opposite edges or a complete square border. Corners and intersections count once. From Q25, choose uniformly among eligible unlocked layout families, keeping the count and grid limits intact. Dimensions and orientations vary when possible; shapes and Frenzy emojis use the same layouts. Battle ends after Q20 so these additional layouts are not reached.
+Every puzzle randomly chooses its count and generates a layout to match. Regular layouts remain available throughout. Unlocks:
+
+- Q10: 1–3 interior gaps, keeping the perimeter complete.
+- Q15: staggered columns.
+- Q25: one incomplete row or column with at least two nonconsecutive dots; all other lines are complete.
+- Q35: Z on a square grid, with two opposite full edges joined by one diagonal; rotations and reflections are allowed, never a complete border.
+- Q45: I-shaped grid with two full outer lines and a centered rectangular middle section exactly two cells narrower; any middle height within the grid limits.
+- Q55: alternating long and short lines, with any positive difference and any number of layers within the grid limits. Either length can come first.
+
+From Q25, choose uniformly among eligible unlocked layout families, keeping the count and grid limits intact. Dimensions and orientations vary when possible; shapes and Frenzy emojis use the same layouts. Solo and Collaboration use the same progression; Battle ends after Q20 so the later layouts are not reached.
 
 ## Group rules
 

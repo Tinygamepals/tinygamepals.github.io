@@ -135,7 +135,7 @@ for (const random of [0.01, 0.37, 0.999]) {
 }
 w.Math.random = () => 0.999;
 for (const [question, kind, n] of [
-  [35, "Z", 7], [45, "I", 14], [55, "alternating", 5],
+  [35, "Z", 7], [45, "I", 14], [55, "alternating", 8],
 ]) {
   const expected = w.structuredLayout(n, 6, kind);
   assert(expected);
@@ -160,6 +160,11 @@ for (const [side, n] of [[3, 7], [4, 10], [5, 13]]) {
 assert.equal(w.structuredLayout(19, 8, "Z").full, 7);
 assert.equal(w.structuredLayout(5, 6, "T"), null);
 assert.equal(w.structuredLayout(5, 6, "X"), null);
+// Both later families require at least four layers, including after rotation.
+assert.equal(w.structuredLayout(7, 6, "I"), null);
+assert.equal(w.structuredLayout(5, 6, "alternating"), null);
+assert.equal(w.structuredLayout(8, 6, "I").full, 4);
+assert.equal(w.structuredLayout(8, 6, "alternating").full, 4);
 // I has two full edges and a middle rectangle exactly two cells narrower.
 const iBoard = w.structuredLayout(14, 6, "I");
 assert.equal(iBoard.full, 5);

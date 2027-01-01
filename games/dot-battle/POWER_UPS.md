@@ -73,8 +73,8 @@ Every puzzle randomly chooses its count and generates a layout to match. Regular
 - Q15: staggered columns.
 - Q25: 2–3 nonadjacent perimeter gaps, including corners, keeping the interior complete.
 - Q35: Z on a square grid, with two opposite full edges joined by one diagonal; rotations and reflections are allowed, never a complete border.
-- Q45: I-shaped grid with two full outer lines and a centered rectangular middle section exactly two cells narrower; any middle height within the grid limits.
-- Q55: alternating long and short lines, with any positive difference and any number of layers within the grid limits. Either length can come first.
+- Q45: I-shaped grid with two full outer lines and a centered rectangular middle section exactly two cells narrower; at least four total layers (two or more middle layers), within the grid limits.
+- Q55: alternating long and short lines, with any positive difference and at least four layers within the grid limits. Either length can come first.
 
 From Q25, choose uniformly among eligible unlocked layout families, keeping the count and grid limits intact. Dimensions and orientations vary when possible; shapes and Frenzy emojis use the same layouts. Solo and Collaboration use the same progression; Battle ends after Q20 so the later layouts are not reached.
 

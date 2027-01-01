@@ -803,7 +803,6 @@ main:has(.stats) > :not(.arena) {
   60% { transform: translateX(-3px); }
   80% { transform: translateX(2px); }
 }
-.bonus .final-score { margin-bottom: 18px; }
 .bonus .award {
   display: flex;
   align-items: center;
@@ -869,13 +868,17 @@ main:has(.stats) > :not(.arena) {
 }
 #menuHeader #allGames { white-space: nowrap; }
 .champions { color: #ffe68c; margin-top: 12px; }
-main:has(> .weekly) { gap: 22px; }
-/* Both portrait end screens start at the same header boundary, regardless of
-   the number of bonus awards or history/ranking rows. Keep the bonus header invisible. */
+main:has(> .weekly) {
+  gap: 22px;
+  min-height: 100svh;
+  padding-top: calc(26px + env(safe-area-inset-top, 0px));
+}
+/* Both portrait end cards start at the same safe-area boundary without
+   reserving menu header space, regardless of the number of awards or ranking rows. */
 @media (orientation: portrait) {
-  #menuHeader[hidden]:has(+ main > .bonus) {
-    display: flex;
-    visibility: hidden;
+  main:has(> .bonus) {
+    min-height: 100svh;
+    padding-top: calc(26px + env(safe-area-inset-top, 0px));
   }
   main:has(> :is(.weekly, .bonus)) { justify-content: flex-start; }
 }

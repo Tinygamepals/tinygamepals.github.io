@@ -625,7 +625,7 @@ function resultSummary({ score, newBest, winners, scores }) {
       ? `<div class="final-score winner"><span>${winners.length === 1 ? "Winner" : "Tie"}</span><div class="winner-details">
           <div>🏆 ${group.winnerLabel(winners)}</div><div class="result-scores">${scores.join(" : ")}</div>
         </div></div>`
-      : `<div class="final-score"><span>Score</span>${score}</div>`}
+      : `<div class="final-score"><span>Score</span><output>${score}</output></div>`}
     <section class="math-fact"><span aria-hidden="true">${icon}</span>
       <div><h3>Fun math fact</h3><p>${fact}</p></div>
     </section>`;
@@ -668,7 +668,7 @@ function timedRewards(r, teamOnly = false) {
   return awards.sort((a, b) => b[1] - a[1]).slice(0, 5);
 }
 
-function showBonus(base, awards, done) {
+function showBonus(awards, done) {
   const total = awards.reduce((sum, [, points]) => sum + points, 0);
   const grouped = Boolean(group && total);
   const rows = awards.map(([name, points, playerId], i) => {
@@ -682,19 +682,20 @@ function showBonus(base, awards, done) {
     ${total ? "<strong>Time’s up!</strong><h2>⭐ Bonus ⭐</h2>" : "<h2>Time’s up!</h2>"}
     ${rows}
     ${total ? `<p>Total bonus <b>+${total}</b></p>` : ""}
-    <div class="final-score"><span>Score</span><output>${base}</output></div>
     <button class="primary" id="continue">See Score</button></article>`;
   $("continue").onclick = done;
-  const output = screenNode.querySelector("output");
-  if (!total || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
-    output.value = base + total;
-    return;
-  }
-  const start = performance.now() + awards.length * 400;
+}
+
+// Reveal the bonus only in the result score, without changing the recorded total.
+function animateResultScore(base, score) {
+  const output = screenNode.querySelector(".final-score output");
+  if (!output || !(score > base) || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+  output.value = base;
+  const start = performance.now();
   function count(now) {
     if (!output.isConnected) return;
-    const progress = (now - start) / 650;
-    if (progress >= 0) output.value = base + Math.floor(total * Math.min(1, progress));
+    const progress = Math.max(0, Math.min(1, (now - start) / 650));
+    output.value = base + Math.floor((score - base) * progress);
     if (progress < 1) requestAnimationFrame(count);
   }
   requestAnimationFrame(count);
@@ -713,14 +714,16 @@ function finish() {
   const r = run;
   run = null;
   const result = r.result || recordResult(r);
-  if (!mode) showBonus(r.score, result.awards, () => showResult(result));
+  if (!mode) showBonus(result.awards, () => showResult(result, r.score));
   else showResult(result);
 }
-function showResult(result) {
-  $("menuHeader").hidden = false;
+function showResult(result, base = result.score) {
+  // End cards use their own safe-area spacing instead of the menu header.
+  $("menuHeader").hidden = true;
   const summary = resultSummary(result);
   screenNode.innerHTML = `<article>${summary}
     <button id="again" class="primary">Play Again</button><button id="back">Main Menu</button></article>`;
+  animateResultScore(base, result.score);
   $("again").onclick = start;
   $("back").onclick = menu;
   if (group) group.recentGames(screenNode, mode);

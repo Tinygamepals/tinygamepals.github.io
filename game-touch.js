@@ -1,9 +1,6 @@
 /* iOS WebKit can still zoom on double taps despite touch-action. Keep this
    fallback shared across every published screen, not individual controls. */
 (() => {
-  // Temporary physical-device A/B probe: leave CSS and viewport policy unchanged.
-  // Remove after the status-bar regression has been isolated.
-  if (new URLSearchParams(location.search).get("zoom-js") === "off") return;
   const appleTouch = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   if (!appleTouch) return;

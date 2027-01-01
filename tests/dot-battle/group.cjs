@@ -203,7 +203,9 @@ function checkNumbers(count) {
   for (let id = 1; id <= count; id++) {
     const button = q("#p" + id);
     assert.equal(button.dataset.player, String(id));
-    assert.equal(button.textContent.includes("Buzz!"), count === 2);
+    assert(button.textContent.includes("Buzz!"));
+    // CSS hides this label in compact layouts; browser geometry checks verify visibility.
+    assert.equal(Boolean(button.querySelector(".wide-buzz-label")), count !== 2);
     assert.equal(Boolean(button.querySelector(".speed")), Boolean(w.state().speedLeft));
   }
 }

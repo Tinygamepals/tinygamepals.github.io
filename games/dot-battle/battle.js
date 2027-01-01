@@ -378,7 +378,7 @@ function controls() {
 }
 function buzzLabel(offer, compact = false) {
   const speed = run.speedLeft ? `<span class="speed">⚡${nextMultiplier()}×</span>` : "";
-  return `${compact ? "" : "Buzz! "}${speed}${offer ? banana(offer) : ""}`;
+  return `${compact ? '<span class="wide-buzz-label">Buzz!</span>' : "Buzz! "}${speed}${offer ? banana(offer) : ""}`;
 }
 function soloBuzzer(entering) {
   const buzzer = $("answer");

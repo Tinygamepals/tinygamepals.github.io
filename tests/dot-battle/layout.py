@@ -62,6 +62,11 @@ def check_stacked_geometry(solo, group, mode, count):
     equal(box(group, "#field"), box(solo, "#field"), ("x", "width", "height"))
     reference = box(solo, "#answer")
     table, field = box(group, "#table"), box(group, "#field")
+    width, height = (group.viewport_size[key] for key in ("width", "height"))
+    wide = count > 2 and width >= 680 and height >= 610
+    row_width = min(width - 60, 2 * reference["width"] + 40) if wide else reference["width"]
+    column_gap = 40 if wide else 8
+    assert abs(table["width"] - row_width) < 1
     buttons = {i: box(group, f"#p{i}") for i in range(1, count + 1)}
     top = [2] if count == 2 else [2, 3]
     bottom = [1, 4] if count == 4 else [1]
@@ -70,7 +75,8 @@ def check_stacked_geometry(solo, group, mode, count):
         if count == 2:
             equal(button, reference, ("x", "width"))
         else:
-            assert abs(button["width"] - (reference["width"] - 8) / 2) < 1
+            assert abs(button["width"] - (row_width - column_gap) / 2) < 1
+            assert group.locator(f"#p{i} .wide-buzz-label").is_visible() == wide
         gap = button["y"] - table["y"] if i in top else (
             table["y"] + table["height"] - button["y"] - button["height"])
         assert abs(gap - 36) < 1
@@ -81,25 +87,33 @@ def check_stacked_geometry(solo, group, mode, count):
     for ids in (top, bottom):
         if len(ids) == 2:
             left, right = (buttons[i] for i in ids)
-            assert abs(left["x"] - field["x"]) < 1
-            assert abs(right["x"] + right["width"] - field["x"] - field["width"]) < 1
-            assert abs(right["x"] - left["x"] - left["width"] - 8) < 1
+            assert abs(left["x"] - table["x"]) < 1
+            assert abs(right["x"] + right["width"] - table["x"] - table["width"]) < 1
+            assert abs(right["x"] - left["x"] - left["width"] - column_gap) < 1
         else:
             button = buttons[ids[0]]
             assert abs(button["x"] + button["width"] / 2 - field["x"] - field["width"] / 2) < 1
-    for selector in (".track", "#pause"):
-        equal(box(group, selector), box(solo, selector), ("x", "y", "width", "height"))
+    # Only widen the HUD horizontally: the pause and timer stay at the right edge.
+    delta = (row_width - reference["width"]) / 2
+    track = box(solo, ".track")
+    equal(box(group, ".track"), dict(track, x=track["x"] - delta, width=row_width),
+          ("x", "y", "width", "height"))
+    pause = box(solo, "#pause")
+    equal(box(group, "#pause"), dict(pause, x=pause["x"] + delta),
+          ("x", "y", "width", "height"))
     for selector, opposite in (("#pause", "#pauseOpposite"),
                                (".track", ".team-hud:nth-child(2) .track")):
-        reference = box(solo, selector)
-        mirrored = dict(reference, x=solo.viewport_size["width"] - reference["x"] - reference["width"],
-                        y=solo.viewport_size["height"] - reference["y"] - reference["height"])
+        reference = box(group, selector)
+        mirrored = dict(reference, x=group.viewport_size["width"] - reference["x"] - reference["width"],
+                        y=group.viewport_size["height"] - reference["y"] - reference["height"])
         equal(box(group, opposite), mirrored, ("x", "y", "width", "height"))
     if not mode:
-        equal(box(group, "#clock"), box(solo, "#clock"), ("x", "y", "width", "height"))
+        clock = box(solo, "#clock")
+        equal(box(group, "#clock"), dict(clock, x=clock["x"] + delta),
+              ("x", "y", "width", "height"))
         score, stats = box(group, "#score"), box(group, ".stats")
         assert abs(score["y"] + score["height"] / 2 - stats["y"] - stats["height"] / 2) < 1
-        reference = box(solo, "#clock")
+        reference = box(group, "#clock")
         mirrored = dict(reference, x=solo.viewport_size["width"] - reference["x"] - reference["width"],
                         y=solo.viewport_size["height"] - reference["y"] - reference["height"])
         equal(box(group, "#clockOpposite"), mirrored, ("x", "y", "width", "height"))
@@ -198,6 +212,8 @@ def check_round(page, expected, player_index=0):
         if stacked_group:
             assert angle == (0 if player_index in (0, 3) else 180)
             keypad = page.locator(".pad").bounding_box()
+            assert abs(keypad["width"] - puzzle_box["width"]) < 1
+            assert abs(keypad["x"] - puzzle_box["x"]) < 1
             edge = lambda box: box["y"] + box["height"] if y > 0 else box["y"]
             assert abs(edge(keypad) - edge(buzzer)) < 1, (keypad, buzzer)
     else:

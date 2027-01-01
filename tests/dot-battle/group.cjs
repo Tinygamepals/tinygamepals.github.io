@@ -29,7 +29,7 @@ const oldUnlimited = JSON.stringify([{winner: 2, scores: [1, 9]}]);
 w.localStorage.setItem("dot-battle:group:1", oldUnlimited);
 w.eval(
   ["patterns.js", "group.js", "battle.js"].map(read).join("\n") +
-    "\nwindow.state = () => run; window.awards = timedRewards;",
+    "\nwindow.state = () => run; window.awards = timedRewards; window.rollPower = choosePower;",
 );
 // Alternation is based on actual grid coordinates, not the order of visible shapes.
 const field = w.document.createElement("div");
@@ -175,7 +175,18 @@ function answer(correct = true, penalty) {
   assert(q("#table:not(.responding) #seat" + r.active.id + ".active ~ #middle.feedback #field > .feedback-content"));
   assert.equal(q("#middle").style.translate, "");
   assert(q(".pad").hidden);
-  wait(1500);
+  if (r.snowballFlight) {
+    const target = q("#p" + r.snowballFlight.target);
+    assert(target.disabled);
+    assert(target.classList.contains("snowball-flight-target"));
+    assert(q(".snowball-flight"));
+    wait(550);
+    assert.equal(r.phase, "feedback");
+    assert(target.classList.contains("frozen-buzzer"));
+    assert(q(".snowball-impact"));
+    wait(950);
+    assert.equal(q(".snowball-flight"), null);
+  } else wait(1500);
   assert(!q("#table.responding"));
   if (w.state()) {
     assert.equal(q("#turn").textContent, "");
@@ -273,6 +284,13 @@ for (const count of [2, 3, 4, 2, 3, 4]) {
   click("nav button:nth-child(2)");
   checkNumbers(count);
   const battle = w.state();
+  const snowballOdds = (count - 1) * 20, doubleEnd = (100 + snowballOdds) / 2;
+  for (const [roll, power] of [[snowballOdds - 1, "snowball"], [snowballOdds, "double"],
+    [doubleEnd - 1, "double"], [doubleEnd, "frenzy"]]) {
+    w.Math.random = () => (roll + 0.5) / 100;
+    assert.equal(w.rollPower(), power);
+  }
+  w.Math.random = () => 0.4;
   assert.equal(w.document.querySelectorAll(".team-hud").length, 2);
   assert.equal(q("#clock"), null);
   assert.equal(q("#clockOpposite"), null);

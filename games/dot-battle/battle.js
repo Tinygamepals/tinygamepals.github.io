@@ -184,7 +184,12 @@ function banana(power) {
 const bonusGap = () => 3 + pick(3);
 const questionStage = () => Math.floor((isBattle() ? run.round - 1 : run.right + run.wrong) / 15);
 function choosePower() {
-  if (isBattle()) return ["snowball", "double", "frenzy"][pick(3)];
+  if (isBattle()) {
+    // More opponents means more Snowball offers; split the remaining odds equally.
+    const snowballOdds = (run.players.length - 1) * 20;
+    const roll = pick(100);
+    return roll < snowballOdds ? "snowball" : roll < (100 + snowballOdds) / 2 ? "double" : "frenzy";
+  }
   if (!mode) return ["freeze", "double", "frenzy"][pick(3)];
   // Keep each other power at 40%. Unused life odds give a normal puzzle.
   const roll = pick(100);
@@ -293,6 +298,7 @@ function puzzle() {
   const r = run;
   r.phase = "count";
   if (group) r.active = null;
+  r.snowballFlight = null;
   if (isBattle()) r.round++;
   const buzzWindow = Math.max(2500, 5000 - questionStage() * 500);
   r.speedLeft = mode && !isBattle() ? 0 : buzzWindow;
@@ -502,12 +508,16 @@ function resolve() {
       `<div class="celebrate">⚡ ${streakNames[player.multiplier]} <strong>+${points}</strong></div>`;
   } else if (correct) feedback = "Correct! +1";
   else feedback = missFeedback(r.n, penalty);
-  if (snowballTarget) feedback = `<div class="snowball-result">${feedback}<small>Player ${snowballTarget} frozen!</small></div>`;
+  if (snowballTarget) feedback += `<span class="snowball-announcement">Player ${snowballTarget} frozen!</span>`;
   // Only Group needs an inner layer to face the answering player without moving the board.
   $("field").innerHTML = group ? `<div class="feedback-content">${feedback}</div>` : feedback;
   const extended = correct ? won || player.multiplier > 1 : !mode || doubled;
-  r.next = performance.now() + (lucky ? 1300 : extended ? 900 : correct ? 380 : 750);
+  const duration = lucky ? 1300 : extended ? 900 : correct ? 380 : 750;
+  const now = performance.now();
+  r.next = now + duration;
+  if (snowballTarget) r.snowballFlight = { target: snowballTarget, duration };
   controls();
+  if (r.snowballFlight) group.animateSnowball(r, now);
 }
 // Check deadlines on clicks too, so a late buzz cannot earn a bonus between frames.
 function advance(now = performance.now()) {
@@ -519,7 +529,7 @@ function advance(now = performance.now()) {
         return false;
       }
       puzzle();
-    }
+    } else if (run.snowballFlight) group.animateSnowball(run, now);
   } else if (run.phase === "count") {
     // Count only visible puzzle time, even if a frame crosses Freeze expiry.
     const elapsed = Math.min(now - run.last, run.remaining + run.freeze);

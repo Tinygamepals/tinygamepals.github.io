@@ -139,6 +139,47 @@ window.GroupBattle = (() => {
     target.snowballMs = 5000;
     return target.id;
   }
+  // Follow the feedback clock (including pauses) and measure the actual seat geometry.
+  // The effect is cosmetic: snowball() has already applied the full freeze.
+  function animateSnowball(r, now) {
+    const { target, duration } = r.snowballFlight;
+    const table = $("table"), button = $("p" + target);
+    const player = r.players.find(p => p.id === target);
+    let ball = table.querySelector(".snowball-flight");
+    if (!ball) {
+      ball = document.createElement("div");
+      ball.className = "snowball-flight";
+      ball.setAttribute("aria-hidden", "true");
+      table.append(ball);
+      button.classList.add("snowball-flight-target");
+      button.textContent = "";
+      button.setAttribute("aria-label", `Player ${target}, Snowball target`);
+    }
+    const elapsed = duration - (r.next - now);
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const impact = reduced || elapsed >= 520;
+    if (impact && !button.classList.contains("frozen-buzzer")) {
+      button.classList.remove("snowball-flight-target");
+      button.classList.add("frozen-buzzer");
+      button.textContent = `❄️ ${freezeLabel(r, player)}`;
+      button.setAttribute("aria-label", `Player ${target} frozen: ${freezeLabel(r, player, true)}`);
+    }
+    ball.hidden = reduced || elapsed < 120 || elapsed >= 790;
+    if (ball.hidden) return;
+    const progress = Math.min(1, Math.max(0, (elapsed - 120) / 400));
+    const bounds = table.getBoundingClientRect();
+    const source = $("field").getBoundingClientRect(), destination = button.getBoundingClientRect();
+    const x = source.left + source.width / 2, y = source.top + source.height / 2;
+    ball.style.left = `${x + (destination.left + destination.width / 2 - x) * progress - bounds.left}px`;
+    ball.style.top = `${y + (destination.top + destination.height / 2 - y) * progress - bounds.top}px`;
+    if (impact) {
+      const burst = (elapsed - 520) / 270;
+      ball.classList.add("snowball-impact");
+      ball.textContent = "❄️";
+      ball.style.scale = String(1 + burst * 0.6);
+      ball.style.opacity = String(1 - burst);
+    } else ball.style.scale = String(0.7 + progress * 0.3);
+  }
   function tickFreezes(r, elapsed) {
     let changed = false;
     for (const p of r.players) {
@@ -248,6 +289,7 @@ window.GroupBattle = (() => {
       $("middle").style.height = "";
     }
     $("middle").classList.toggle("feedback", r.phase === "feedback");
+    if (r.phase !== "feedback") $("table").querySelector(".snowball-flight")?.remove();
     $("turn").textContent = entering ? `Player ${r.active.id} • Your turn` : "";
     for (const p of r.players) {
       const button = $("p" + p.id);
@@ -256,6 +298,7 @@ window.GroupBattle = (() => {
       const frozen = mode && isFrozen(r, p);
       const showFreeze = frozen && r.phase === "count";
       button.disabled = frozen || r.phase !== "count";
+      button.classList.remove("snowball-flight-target");
       button.classList.toggle("frozen-buzzer", Boolean(showFreeze));
       button.setAttribute("aria-label", `Player ${p.id} ${showFreeze ? "frozen: " + freezeLabel(r, p, true) : "buzz"}`);
       button.innerHTML = showFreeze ? `❄️ ${freezeLabel(r, p)}` : buzzLabel(r.offer, count !== 2);
@@ -316,5 +359,5 @@ window.GroupBattle = (() => {
     }
     screen.append(card);
   }
-  return { settings, menu, scoreboard, table, setup, controls, isFrozen, available, snowball, tickFreezes, winnerLabel, recordContribution, playerRewards, record, recentGames };
+  return { settings, menu, scoreboard, table, setup, controls, isFrozen, available, snowball, animateSnowball, tickFreezes, winnerLabel, recordContribution, playerRewards, record, recentGames };
 })();

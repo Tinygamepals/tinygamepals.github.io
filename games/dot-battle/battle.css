@@ -372,7 +372,7 @@ button:disabled {
     gap: 12px;
   }
 }
-:is(#answer, .buzzer):enabled {
+:is(#answer, .buzzer):is(:enabled, .snowball-flight-target) {
   background: linear-gradient(#ff535e, #cf102e);
   color: white;
   border-radius: 40px;
@@ -383,7 +383,7 @@ button:disabled {
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
-:is(#answer, .buzzer):enabled::before {
+:is(#answer, .buzzer):is(:enabled, .snowball-flight-target)::before {
   content: "";
   display: inline-block;
   width: 28px;
@@ -401,7 +401,7 @@ button:disabled {
   transform: translateY(4px);
   box-shadow: 0 1px #860d31;
 }
-:is(#answer, .buzzer):disabled {
+:is(#answer, .buzzer):disabled:not(.snowball-flight-target) {
   background: transparent;
   color: white;
   opacity: 1;

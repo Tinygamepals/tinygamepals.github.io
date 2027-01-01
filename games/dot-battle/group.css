@@ -32,6 +32,7 @@ main:has(#table) {
 .stats { justify-content: center; }
 .track { margin: 6px 0; }
 #table {
+  position: relative;
   container-type: size;
   display: grid;
   flex: 1;
@@ -93,7 +94,7 @@ main:has(#table) {
   gap: 8px;
 }
 /* The shared ::before draws the red dome. Put the seat number on its face. */
-#table .buzzer:is(:enabled, .frozen-buzzer)::before {
+#table .buzzer:is(:enabled, .frozen-buzzer, .snowball-flight-target)::before {
   content: attr(data-player);
   display: grid;
   place-items: center;
@@ -112,7 +113,7 @@ main:has(#table) {
   gap: 4px;
   padding-inline: 2px;
 }
-#table:not([data-count="2"]) .buzzer:is(:enabled, .frozen-buzzer)::before {
+#table:not([data-count="2"]) .buzzer:is(:enabled, .frozen-buzzer, .snowball-flight-target)::before {
   width: 40px;
   height: 28px;
   font-size: 22px;
@@ -137,14 +138,39 @@ main:has(#table) {
   border-radius: 18px 18px 6px 6px;
   box-shadow: 0 3px white, 0 6px #2879af;
 }
-.snowball-result {
+/* The target is visible but never interactive during feedback. */
+#table .buzzer.snowball-flight-target:disabled { visibility: visible; opacity: 1; }
+.snowball-flight {
+  position: absolute;
+  z-index: 2;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, white 40%, #a6d9f5);
+  border: 2px solid #342058;
+  box-shadow: 0 2px 4px #0003;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.snowball-flight.snowball-impact {
   display: grid;
   place-items: center;
-  width: 100%;
-  gap: 4px;
+  font-size: 38px;
+  line-height: 1;
+  background: none;
+  border: 0;
+  box-shadow: none;
 }
-.snowball-result .won { height: auto; }
-.snowball-result small { color: #173c70; font-size: 16px; }
+.snowball-flight[hidden] { display: none; }
+/* Announce the targeted player without adding a visible feedback line. */
+.snowball-announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .responding .seat.active .station { visibility: hidden; }
 #middle {
   grid-area: 1 / 1 / -1 / -1;

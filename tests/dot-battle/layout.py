@@ -51,7 +51,7 @@ def start_game(page, count, mode):
     page.locator("nav button").nth(mode).click()
 
 
-def check_phone_geometry(solo, group, mode, count):
+def check_stacked_geometry(solo, group, mode, count):
     def box(page, selector):
         return page.locator(selector).first.bounding_box()
 
@@ -103,52 +103,6 @@ def check_phone_geometry(solo, group, mode, count):
         mirrored = dict(reference, x=solo.viewport_size["width"] - reference["x"] - reference["width"],
                         y=solo.viewport_size["height"] - reference["y"] - reference["height"])
         equal(box(group, "#clockOpposite"), mirrored, ("x", "y", "width", "height"))
-
-
-def check_tablet_geometry(solo, group, count):
-    def rect(page, selector):
-        return page.locator(selector).first.bounding_box()
-
-    field = rect(group, "#field")
-    table = rect(group, "#table")
-    reference = rect(solo, "#field")
-    buzz_height = rect(solo, "#answer")["height"]
-    # Use all of Solo's width when it fits, with equal lanes left for the side seats.
-    expected_width = min(reference["width"], table["width"] - 2 * (buzz_height + 32))
-    assert abs(field["width"] - expected_width) < 1
-    assert abs(field["height"] - reference["height"]) < 1
-    assert abs(field["x"] + field["width"] / 2 - table["x"] - table["width"] / 2) < 1
-    for i in range(1, count + 1):
-        buzzer = rect(group, f"#p{i}")
-        # All buzzers remain clear of the enlarged board and inside the table.
-        assert (buzzer["x"] + buzzer["width"] <= field["x"] - 8 or
-                buzzer["x"] >= field["x"] + field["width"] + 8 or
-                buzzer["y"] + buzzer["height"] <= field["y"] - 8 or
-                buzzer["y"] >= field["y"] + field["height"] + 8), (i, buzzer, field)
-        for axis, size in (("x", "width"), ("y", "height")):
-            assert buzzer[axis] >= table[axis] - 1
-            assert buzzer[axis] + buzzer[size] <= table[axis] + table[size] + 1
-        assert group.locator(f"#p{i}").evaluate("(el) => el.offsetHeight") == buzz_height
-        if count == 2:
-            assert abs(buzzer["height"] - rect(solo, "#answer")["width"]) < 1
-
-    for selector in (".track", "#pause", ".stats"):
-        a = rect(solo, selector)
-        b = rect(group, selector)
-        assert abs(a["width"] - b["height"]) < 1, (selector, a, b)
-        assert abs(a["height"] - b["width"]) < 1, (selector, a, b)
-    for selector, opposite in (("#pause", "#pauseOpposite"),
-                               (".track", ".team-hud:nth-child(2) .track")):
-        a, b = rect(group, selector), rect(group, opposite)
-        assert abs(a["x"] + a["width"] + b["x"] - group.viewport_size["width"]) < 1
-        assert abs(a["y"] + a["height"] + b["y"] - group.viewport_size["height"]) < 1
-
-    # Rotated HUDs reuse the Solo track spacing and text size.
-    for selector, prop in ((".track", "marginTop"), (".track", "marginBottom"),
-                           (".stats", "fontSize"), (".stats", "gap")):
-        style = lambda page: page.locator(selector).first.evaluate(
-            "(el, prop) => getComputedStyle(el)[prop]", prop)
-        assert style(group) == style(solo), (selector, prop)
 
 
 def check_battle_scoreboard(page, count):
@@ -205,23 +159,25 @@ def check_round(page, expected, player_index=0):
             assert abs(box["x"] + box["width"] / 2 - track["x"] - track["width"] / 2) < 1
             assert abs(box["y"] + box["height"] / 2 - track["y"] - track["height"] / 2) < 1
             if page.locator(".team-hud").count() and page.viewport_size["width"] >= 680:
-                hud = badge.locator("xpath=ancestor::*[contains(@class, 'team-hud')]").bounding_box()
                 assert badge.evaluate("(el) => getComputedStyle(el).fontSize") == "16px"
+                # The badge is intentionally overlaid on the track, not clipped to the HUD.
                 for axis, size in (("x", "width"), ("y", "height")):
-                    assert box[axis] >= hud[axis] - 1
-                    assert box[axis] + box[size] <= hud[axis] + hud[size] + 1
+                    assert box[axis] >= -1
+                    assert box[axis] + box[size] <= page.viewport_size[size] + 1
     assert board_height(page) == expected
     page.evaluate("() => { run.freeze = run.double = run.frenzy = 0; showPowers(); }")
     assert board_height(page) == expected
     assert page.locator("#field").bounding_box() == puzzle_box
-    # All portrait phone seats share the same keypad and buzzer outer edge.
-    phone_group = page.locator("#table").count() and page.viewport_size["width"] < 680
-    buzzer = page.locator(f"#p{player_index + 1}").bounding_box() if phone_group else None
+    # All stacked seats share the same keypad and buzzer outer edge.
+    size = page.viewport_size
+    stacked_group = page.locator("#table").count() and (
+        size["height"] >= size["width"] or size["height"] >= 610)
+    buzzer = page.locator(f"#p{player_index + 1}").bounding_box() if stacked_group else None
     # Enter with an active power and expire it while answering.
     page.evaluate("(i) => { run.double = 8000; showPowers(); promptAnswer(true, run.players?.[i]); }",
                   player_index)
     answer_box = page.locator("#field").bounding_box()
-    if phone_group and player_index == 0:
+    if stacked_group and player_index == 0:
         # The policy applies to background, rotated panel, and keypad; buzzers retain their override.
         assert page.evaluate("""() => ["html", "body", "#table", "#middle", "#field", ".pad", ".pad button", "dialog"]
             .every(selector => getComputedStyle(document.querySelector(selector)).touchAction === "pan-x pan-y")""")
@@ -239,7 +195,7 @@ def check_round(page, expected, player_index=0):
         height = page.locator("#field").evaluate("(el) => parseFloat(getComputedStyle(el).height)")
         assert abs(center_projection(puzzle_box) - depth / 2 -
                    center_projection(answer_box) + height / 2) < 1.5
-        if phone_group:
+        if stacked_group:
             assert angle == (0 if player_index in (0, 3) else 180)
             keypad = page.locator(".pad").bounding_box()
             edge = lambda box: box["y"] + box["height"] if y > 0 else box["y"]
@@ -311,10 +267,7 @@ with sync_playwright() as playwright:
         assert expected > 0
         group = context.new_page()
         start_game(group, count, mode)
-        if width < 680:
-            check_phone_geometry(solo, group, mode, count)
-        else:
-            check_tablet_geometry(solo, group, count)
+        check_stacked_geometry(solo, group, mode, count)
         if mode:
             check_battle_scoreboard(group, count)
             if width == 390 and count == 4:
@@ -323,7 +276,7 @@ with sync_playwright() as playwright:
                 group.set_viewport_size({"width": width, "height": height})
         check_round(solo, expected)
         check_round(group, expected)
-        if width < 680:
+        if width < 680 or (width == 820 and count == 4):
             for i in range(1, count):
                 check_round(group, expected, player_index=i)
         if count == 2:

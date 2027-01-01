@@ -870,9 +870,14 @@ main:has(.stats) > :not(.arena) {
 #menuHeader #allGames { white-space: nowrap; }
 .champions { color: #ffe68c; margin-top: 12px; }
 main:has(> .weekly) { gap: 22px; }
-/* Anchor the result card independently of the number of history/ranking rows. */
+/* Both portrait end screens start at the same header boundary, regardless of
+   the number of bonus awards or history/ranking rows. Keep the bonus header invisible. */
 @media (orientation: portrait) {
-  main:has(> .weekly) { justify-content: flex-start; }
+  #menuHeader[hidden]:has(+ main > .bonus) {
+    display: flex;
+    visibility: hidden;
+  }
+  main:has(> :is(.weekly, .bonus)) { justify-content: flex-start; }
 }
 .weekly {
   padding: clamp(12px, 3vw, 22px);

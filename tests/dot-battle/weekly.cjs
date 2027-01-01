@@ -15,26 +15,68 @@ async function test() {
   const date = new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
   const monday = new Date(date + "T00:00:00Z");
   monday.setUTCDate(monday.getUTCDate() - monday.getUTCDay() + 1);
-  const path = week => db + "/dotWeeks/" + week + "/boards/timed-20/scores/" + player.localId;
-  async function write(who, score, expected, icon = 0, week = +monday) {
-    const fields = {
-      first: { integerValue: 0 }, last: { integerValue: 1 },
-      icon: { integerValue: icon }, score: { integerValue: score },
-    };
-    const response = await fetch(path(week), {
-      method: "PATCH", body: JSON.stringify({ fields }),
-      headers: { Authorization: "Bearer " + who.idToken, "Content-Type": "application/json" },
+  const start = +monday - 86400000;
+  const profilePath = db + "/dotProfiles/" + player.localId;
+  const path = (week = +monday, board = "timed-20") =>
+    db + "/dotWeeks/" + week + "/boards/" + board + "/scores/" + player.localId;
+  const headers = who => ({ Authorization: "Bearer " + who.idToken, "Content-Type": "application/json" });
+  const fields = data => Object.fromEntries(Object.entries(data).map(([key, value]) =>
+    [key, { integerValue: value }]));
+  async function write(url, who, data, expected) {
+    const response = await fetch(url, {
+      method: "PATCH", body: JSON.stringify({ fields: fields(data) }), headers: headers(who),
     });
     assert.equal(response.status, expected, await response.text());
   }
-  await write(player, 20, 200);
-  await write(player, 20, 403, 1);
-  await write(player, 19, 403);
-  await write(other, 22, 403);
-  await write(player, 22, 403, 12);
-  await write(player, 22, 403, 1, +monday - 604800000);
-  await write(player, 22, 200, 1);
-  const read = await fetch(path(+monday), { headers: { Authorization: "Bearer " + other.idToken } });
-  assert.equal((await read.json()).fields.icon.integerValue, "1");
+  async function read(url, who, expected = 200) {
+    const response = await fetch(url, { headers: headers(who) });
+    assert.equal(response.status, expected);
+    return response.json();
+  }
+  const identity = icon => ({ first: 0, last: 1, icon });
+  const profile = (icon, edits, week = start) => ({ ...identity(icon), week, edits });
+  const score = (points, icon = 0) => ({ score: points, ...identity(icon) });
+  await write(profilePath, player, profile(0, 0), 200);
+  await read(profilePath, other, 403);
+  await write(path(), player, score(20), 200);
+  await write(path(+monday, "unlimited-50"), player, score(30), 200);
+  await write(path(), player, score(20, 1), 403);
+  await write(path(), player, score(19), 403);
+  await write(path(), other, score(22), 403);
+  await write(path(), player, score(22, 12), 403);
+  await write(path(+monday - 604800000), player, score(22), 403);
+  await write(path(), player, score(22), 200);
+  // The profile edit and the two score identity rewrites can commit atomically.
+  const commit = async (icon, edits, expected) => {
+    const writes = [
+      [profilePath, profile(icon, edits)],
+      [path(), score(22, icon)],
+      [path(+monday, "unlimited-50"), score(30, icon)],
+    ].map(([url, data]) => ({ update: {
+      name: "projects/demo-weekly/databases/(default)/documents" + url.slice(db.length),
+      fields: fields(data),
+    } }));
+    const response = await fetch(db + ":commit", {
+      method: "POST", headers: headers(player), body: JSON.stringify({ writes }),
+    });
+    assert.equal(response.status, expected, await response.text());
+  };
+  await commit(1, 1, 200);
+  await commit(2, 2, 200);
+  await commit(3, 3, 200);
+  await commit(4, 4, 403);
+  await write(profilePath, player, profile(4, 0), 403);
+  await write(profilePath, player, profile(3, 3), 403);
+  await write(profilePath, other, profile(4, 1), 403);
+  await write(path(), player, score(23, 4), 403);
+  const current = await read(path(), other);
+  assert.equal(current.fields.icon.integerValue, "3");
+  assert.equal(current.fields.score.integerValue, "22");
+  const second = await read(path(+monday, "unlimited-50"), other);
+  assert.equal(second.fields.icon.integerValue, "3");
+  assert.equal(second.fields.score.integerValue, "30");
+  // The emulator's admin token seeds the prior week without changing production data.
+  await write(profilePath, { idToken: "owner" }, profile(3, 3, start - 604800000), 200);
+  await commit(4, 1, 200);
 }
 test().catch(error => { console.error(error); process.exitCode = 1; });

@@ -278,16 +278,27 @@ def check_results(solo, group, mode):
         for key in ("x", "y", "width"):
             assert abs(a[key] - b[key]) < 1, (key, a, b)
 
+    bonus_tops = []
     if not mode:
         for page in (solo, group):
             page.evaluate("showBonus(10, [], () => {})")
         equal_card("article.bonus")
+        if solo.viewport_size["height"] > solo.viewport_size["width"]:
+            for page in (solo, group):
+                top = page.locator("article.bonus").bounding_box()["y"]
+                page.evaluate("""showBonus(10,
+                    Array.from({length: 5}, (_, i) => ['Award ' + i, 5]), () => {})""")
+                assert abs(page.locator("article.bonus").bounding_box()["y"] - top) < 1
+                assert not page.locator("#menuHeader").is_visible()
+                bonus_tops.append(top)
     for page in (solo, group):
         page.evaluate("Math.random = () => 0.4")
     solo.evaluate("showResult({score: 24})")
     group.evaluate("showResult(mode ? {winners: [2], scores: [24, 36]} : {score: 24})")
     equal_card("#screen > article")
     equal_card("#screen > article h2")
+    for page, top in zip((solo, group), bonus_tops):
+        assert abs(page.locator("#screen > article").first.bounding_box()["y"] - top) < 1
 
 
 with sync_playwright() as playwright:

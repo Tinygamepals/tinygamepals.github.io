@@ -78,7 +78,7 @@ window.GroupBattle = (() => {
     a.previousCorrect = correct;
   }
 
-  function playerCandidates(p, highest) {
+  function playerCandidates(p, highest, players) {
     const a = p.achievements, animals = a.animals;
     const awards = [];
     const add = (eligible, name, points) => { if (eligible) awards.push([name, points, p.id]); };
@@ -88,7 +88,8 @@ window.GroupBattle = (() => {
     add(animals.has("🐸") && animals.has("🐥"), "🐥🐸 Frenzy Friends", 10);
     add(a.lastSecond, "😮 Just in Time!", 10);
     add(String(p.score).includes("7"), "🦄 Lucky Seven", 7);
-    add(a.collected >= 3, "🍌 Banana Hunter", 10);
+    // Banana Super Lover requires exclusive collection, not just the most bananas.
+    add(a.collected >= 3 && players.every(other => other === p || other.achievements.collected === 0), "🍌 Banana Super Lover", 15);
     add(a.lucky, "🍀 Lucky Duck", 10);
     add(animals.has("🧁"), "🧁 Cupcake Monster", 5);
     add(animals.has("👻"), "👻 Ghostbuster", 5);
@@ -102,7 +103,7 @@ window.GroupBattle = (() => {
 
   function playerRewards(players) {
     const highest = Math.max(...players.map(p => p.score));
-    const order = players.map(p => playerCandidates(p, highest));
+    const order = players.map(p => playerCandidates(p, highest, players));
     // Shuffle once, then visit each player once per pass. Never reserve an
     // award type or prefer a fixed award among equal-point candidates.
     for (let i = order.length - 1; i > 0; i--) {

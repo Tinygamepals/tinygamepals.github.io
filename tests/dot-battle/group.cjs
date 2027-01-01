@@ -139,6 +139,12 @@ assert.deepEqual(rewards(candidates), [
   ["🍀 Lucky Duck", 10, 2], ["🏆 Super Teammate", 15, 1], ["🦄 Lucky Seven", 7, 2],
 ]);
 assert.deepEqual(rewards([player(1, 0), player(2, 0)]), []);
+assert(rewards([player(1, 6, {collected: 3}), player(2, 2), player(3, 1)])
+  .some(([name, points, id]) => name === "🍌 Banana Super Lover" && points === 15 && id === 1));
+assert(!rewards([player(1, 6, {collected: 3}), player(2, 2, {collected: 1})])
+  .some(([name]) => name === "🍌 Banana Super Lover"));
+assert(!rewards([player(1, 6, {collected: 2}), player(2, 2)])
+  .some(([name]) => name === "🍌 Banana Super Lover"));
 const shared = rewards([player(1, 0, {answered: 5}), player(2, 0, {answered: 5})]);
 assert.equal(shared.length, 1);
 assert.equal(shared[0][0], "🐝 Busy Bee");

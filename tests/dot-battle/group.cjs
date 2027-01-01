@@ -7,13 +7,14 @@ const read = (file) =>
 const w = new JSDOM(read("group.html"), { runScripts: "outside-only", url: "https://example.org/" })
   .window;
 let time = 0,
-  frame;
+  frame, scoreFrame;
 const orientation = { matches: false };
 Object.defineProperty(w.navigator, 'userAgent', { value: 'iPhone' });
 w.matchMedia = () => orientation;
 w.performance.now = () => time;
 w.requestAnimationFrame = (fn) => {
   if (fn.name === "frame") frame = fn;
+  if (fn.name === "count") scoreFrame = fn;
 };
 w.scrollTo = () => {};
 w.HTMLDialogElement.prototype.showModal = w.HTMLDialogElement.prototype.close = () => {};
@@ -452,8 +453,15 @@ for (const count of [2, 3, 4, 2, 3, 4]) {
   assert(playerRows[0].textContent.includes("Best Teammate"));
   assert(playerRows[1].textContent.includes("Speedy Snail"));
   assert(playerRows[2].textContent.includes("Buzz Ninja"));
+  assert.equal(q(".bonus .final-score"), null);
   click("#continue");
   assert.equal(history(0)[0].score, 35);
+  assert.equal(q(".final-score").textContent, "Score5");
+  wait(325);
+  scoreFrame(time);
+  assert.equal(q(".final-score").textContent, "Score20");
+  wait(325);
+  scoreFrame(time);
   assert.equal(q(".final-score").textContent, "Score35");
   assert(q(".math-fact"));
   assert.equal(q(".recent-games h2").textContent, "Recent Games");

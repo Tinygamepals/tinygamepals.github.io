@@ -803,7 +803,6 @@ main:has(.stats) > :not(.arena) {
   60% { transform: translateX(-3px); }
   80% { transform: translateX(2px); }
 }
-.bonus .final-score { margin-bottom: 18px; }
 .bonus .award {
   display: flex;
   align-items: center;

@@ -939,8 +939,10 @@ dialog.weekly h2 { padding-inline: 36px; }
 .rankings li span:nth-child(3) { text-align: left; overflow-wrap: anywhere; }
 .rankings li span:last-child,
 .recent-games li > span:nth-child(2) { font-weight: 1000; color: #522690; }
-/* History has no rank or avatar and never contains more than five rows. */
+/* Results show five leaders plus the player's own rank without clipping or scrolling. */
+.rankings.compact ol,
 .recent-games .rankings ol { max-height: none; overflow: visible; }
+/* History has no rank or avatar and never contains more than five rows. */
 .recent-games .rankings li {
   grid-template-columns: 1fr auto;
   text-align: left;

@@ -24,6 +24,9 @@ const champions = (() => {
   const storageKey = "dot-battle:player";
   const random = () => ({ first: pick(first.length), last: pick(last.length), icon: pick(icons.length) });
   const name = p => first[p.first] + " " + last[p.last];
+  const identity = ({ first, last, icon }) => ({ first, last, icon });
+  const sameIdentity = (a, b) => a.first === b.first && a.last === b.last && a.icon === b.icon;
+  const editsLeft = (profile, start) => 3 - (profile?.week === start ? profile.edits : 0);
   let player;
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey));
@@ -50,13 +53,13 @@ const champions = (() => {
   }
   function edit(refresh) {
     const dialog = popup("My Profile");
-    let draft = { ...player };
+    let draft = { ...player }, remaining = 0, loading = true, saving = false, loaded = false;
     dialog.insertAdjacentHTML("beforeend", `
       <div class="portrait"></div><div class="avatars"></div>
       <div class="words"><select aria-label="First word"></select>
       <select aria-label="Second word"></select></div>
       <button class="shuffle">🎲 Surprise Me!</button>
-      <p>Your next weekly best will show this name and icon.</p>
+      <p class="edit-status" aria-live="polite">Loading profile…</p>
       <button class="primary">Save</button>`);
     const selects = dialog.querySelectorAll("select");
     const buttons = icons.map((icon, i) => {
@@ -77,10 +80,58 @@ const champions = (() => {
       selects[0].selectedIndex = draft.first;
       selects[1].selectedIndex = draft.last;
     }
-    dialog.querySelector(".shuffle").onclick = () => { draft = random(); paint(); };
-    dialog.querySelector(".primary").onclick = () => { save(draft); refresh(); dialog.close(); };
+    const shuffle = dialog.querySelector(".shuffle");
+    const submit = dialog.querySelector(".primary");
+    const status = dialog.querySelector(".edit-status");
+    const quota = () => remaining ? `${remaining} of 3 profile edits remaining this week.` : "Weekly edit limit reached.";
+    function controls() {
+      const locked = loading || saving || !loaded || !remaining;
+      [...selects, ...buttons, shuffle, submit].forEach(control => control.disabled = locked);
+      dialog.querySelector(".close").disabled = saving;
+    }
+    shuffle.onclick = () => { draft = random(); paint(); };
+    dialog.addEventListener("cancel", event => { if (saving) event.preventDefault(); });
+    submit.onclick = async () => {
+      if (loading || saving || !loaded || !remaining) return;
+      if (sameIdentity(draft, player)) return dialog.close();
+      saving = true;
+      controls();
+      try {
+        const result = await editProfile(draft);
+        save(identity(result.profile));
+        refresh();
+        remaining = editsLeft(result.profile, week().start);
+        if (result.changed) renameCachedRows(result.profile, result.profile.week);
+        if (result.limited) {
+          draft = { ...player };
+          paint();
+          status.textContent = quota();
+        } else dialog.close();
+      } catch {
+        status.textContent = "Could not save profile. Try again.";
+      } finally {
+        saving = false;
+        controls();
+      }
+    };
     paint();
+    controls();
     dialog.showModal();
+    // Fetch the owner's quota rather than trusting local storage or a stale tab.
+    readProfile().then(profile => {
+      if (!dialog.open) return;
+      if (profile) {
+        save(identity(profile));
+        refresh();
+      }
+      draft = { ...player };
+      remaining = editsLeft(profile, week().start);
+      loaded = true;
+      paint();
+      status.textContent = quota();
+    }).catch(() => {
+      status.textContent = "Could not load profile. Try again.";
+    }).finally(() => { loading = false; controls(); });
   }
 
   // Same Sunday date key as pacificWeek() in Firestore rules, including DST.
@@ -122,16 +173,53 @@ const champions = (() => {
       throw error;
     });
   }
-  async function scores(start, mode, max) {
+  async function signedIn() {
     const { client, auth, db, f } = await ready();
     if (!client.currentUser) {
       await (signingIn ||= auth.signInAnonymously(client).finally(() => { signingIn = null; }));
     }
     const uid = client.currentUser.uid;
+    return { db, f, uid, profileRef: f.doc(db, "dotProfiles", uid) };
+  }
+  function scoreCollection({ db, f }, start, mode, max) {
     // The board ID is the Monday inside this Sunday–Saturday week.
-    const ref = f.collection(db, "dotWeeks", String(start + 86400000), "boards",
+    return f.collection(db, "dotWeeks", String(start + 86400000), "boards",
       modes[mode].toLowerCase() + "-" + max, "scores");
-    return { db, f, ref, mine: f.doc(ref, uid) };
+  }
+  async function scores(start, mode, max) {
+    const session = await signedIn();
+    const ref = scoreCollection(session, start, mode, max);
+    return { ...session, ref, mine: session.f.doc(ref, session.uid) };
+  }
+  async function readProfile() {
+    const { f, profileRef } = await signedIn();
+    const doc = await f.getDocFromServer(profileRef);
+    return doc.exists() ? doc.data() : null;
+  }
+  // One transaction consumes a Sunday-week edit and rewrites every existing
+  // current-week record, without changing any score or another player's identity.
+  async function editProfile(draft) {
+    const session = await signedIn();
+    const { db, f, uid, profileRef } = session;
+    const { start } = week();
+    const refs = modes.flatMap((_, mode) => ranges.map(max =>
+      f.doc(scoreCollection(session, start, mode, max), uid)));
+    return f.runTransaction(db, async tx => {
+      const saved = await tx.get(profileRef);
+      const previous = saved.exists() ? saved.data() : null;
+      if (previous && sameIdentity(previous, draft)) return { profile: previous };
+      const left = editsLeft(previous, start);
+      if (!left) return { profile: previous, limited: true };
+      const records = await Promise.all(refs.map(ref => tx.get(ref)));
+      const profile = { ...identity(draft), week: start, edits: 4 - left };
+      tx.set(profileRef, profile);
+      records.forEach((record, i) => {
+        if (record.exists() && !sameIdentity(record.data(), profile)) {
+          tx.set(refs[i], { ...record.data(), ...identity(profile) });
+        }
+      });
+      return { profile, changed: true };
+    });
   }
   // Share one top-ten request between the full board and the results preview.
   const boards = new Map();
@@ -162,6 +250,10 @@ const champions = (() => {
     // Keep the saved personal rank visible while the new one is being counted.
     const previous = checkingRank && cache.rows?.find(row => row.outside);
     if (previous) rows = [...rows, previous];
+    storeRows(cache, rows);
+  }
+
+  function storeRows(cache, rows) {
     if (JSON.stringify(cache.rows) === JSON.stringify(rows)) return;
     cache.rows = rows;
     try {
@@ -170,17 +262,33 @@ const champions = (() => {
     cache.views.forEach(render => render(rows));
   }
 
+  function renameCachedRows(profile, start) {
+    for (let mode = 0; mode < modes.length; mode++) {
+      for (const max of ranges) {
+        const cache = cachedBoard(start, mode, max);
+        cache.pending = null;
+        cache.fresh = false;
+        if (cache.rows) storeRows(cache, cache.rows.map(row =>
+          row.you ? { ...row, ...identity(profile) } : row));
+        if (cache.views.size) loadRows(cache).catch(() => {});
+      }
+    }
+  }
+
   async function submit(mode, max, score) {
     const { start } = week();
     const profile = player;
     const cache = cachedBoard(start, mode, max);
     if (score <= cache.best) return true;
     try {
-      const { db, f, mine } = await scores(start, mode, max);
+      const { db, f, mine, profileRef } = await scores(start, mode, max);
       const best = await f.runTransaction(db, async tx => {
-        const previous = await tx.get(mine);
+        const [previous, saved] = await Promise.all([tx.get(mine), tx.get(profileRef)]);
         if (previous.exists() && score <= previous.data().score) return previous.data().score;
-        tx.set(mine, { score, ...profile });
+        // New records always use the server profile, not a possibly stale local name.
+        const current = saved.exists() ? saved.data() : { ...profile, week: start, edits: 0 };
+        if (!saved.exists()) tx.set(profileRef, current);
+        tx.set(mine, { score, ...identity(current) });
         return score;
       });
       if (best > cache.best) {

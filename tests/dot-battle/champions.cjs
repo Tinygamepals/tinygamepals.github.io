@@ -17,7 +17,9 @@ w.HTMLDialogElement.prototype.close = function () {
 };
 let now = Date.parse("2026-03-08T07:59:30Z");
 w.Date.now = () => now;
-let score = 12;
+let score = 12, profileData = null;
+const records = new Map();
+const snapshot = data => ({ exists: () => !!data, data: () => data });
 const doc = (id, score) => ({
   id,
   exists: () => true,
@@ -26,17 +28,24 @@ const doc = (id, score) => ({
 const reads = [];
 const store = {
   collection: (...args) => args.at(-2),
-  doc: () => ({ id: "me" }),
+  doc: (...args) => ({ id: "me", board: args[0], profile: args[1] === "dotProfiles" }),
   query: (x) => x,
   orderBy: () => {},
   limit: () => {},
   where: () => {},
   getDocsFromServer: async (id) => {
     reads.push(id);
-    return { docs: [doc("me", score)] };
+    return { docs: [records.has(id) ? { id: "me", ...snapshot(records.get(id)) } : doc("me", score)] };
   },
-  runTransaction: async (_, fn) =>
-    fn({ get: () => doc("me", score), set: (_, data) => (score = data.score) }),
+  getDocFromServer: async ref => snapshot(ref.profile ? profileData : records.get(ref.board)),
+  runTransaction: async (_, fn) => fn({
+    get: ref => ref.profile ? snapshot(profileData) : records.has(ref.board)
+      ? snapshot(records.get(ref.board)) : doc("me", score),
+    set: (ref, data) => {
+      if (ref.profile) profileData = data;
+      else { records.set(ref.board, data); score = data.score; }
+    },
+  }),
   getCountFromServer: async () => ({ data: () => ({ count: 15 }) }),
   getFirestore: () => ({}),
 };
@@ -87,7 +96,52 @@ async function test() {
   assert.match(board().textContent, /45/);
   q(".close").click();
 
+  // Profile edits update all boards and the saved ranking rows, not the scores.
+  store.getDocsFromServer = normal;
+  const openProfile = async () => { q("#profile").click(); await flush(); };
+  const editStatus = () => q("dialog[open] .edit-status").textContent;
+  await openProfile();
+  assert.equal(editStatus(), "3 of 3 profile edits remaining this week.");
+  q("dialog[open] .primary").click(); // unchanged
+  assert.equal(profileData.edits, 0);
+  await openProfile();
+  q("dialog[open] .shuffle").click();
+  q("dialog[open] .close").click(); // cancelled
+  assert.equal(profileData.edits, 0);
+  // Seed all eight board records, including one already using the first new name.
+  for (const mode of ["timed", "unlimited"]) {
+    for (const max of [10, 20, 50, 99]) {
+      records.set(mode + "-" + max, {
+        score: 45, first: profileData.first, last: profileData.last, icon: profileData.icon,
+      });
+    }
+  }
+  records.get("unlimited-99").first = (profileData.first + 1) % 24;
+  for (let i = 0; i < 3; i++) {
+    await openProfile();
+    const select = q("dialog[open] select");
+    select.selectedIndex = (profileData.first + 1) % 24;
+    select.dispatchEvent(new w.Event("change"));
+    q("dialog[open] .primary").click();
+    await flush();
+    assert.equal(profileData.edits, i + 1);
+    assert.equal(records.size, 8);
+    for (const record of records.values()) {
+      assert.equal(record.score, 45);
+      assert.equal(record.first, profileData.first);
+    }
+    const cache = JSON.parse(w.localStorage.getItem("dot-battle:weekly:0:20"));
+    assert.equal(cache.rows.find(row => row.you).first, profileData.first);
+  }
+  await openProfile();
+  assert.equal(editStatus(), "Weekly edit limit reached.");
+  assert(q("dialog[open] .primary").disabled);
+  q("dialog[open] .close").click();
+
   now += 60000;
+  await openProfile();
+  assert.equal(editStatus(), "3 of 3 profile edits remaining this week.");
+  q("dialog[open] .close").click();
   const rank = Promise.withResolvers();
   store.getDocsFromServer = async () => ({
     docs: Array.from({ length: 10 }, (_, i) => doc("other" + i, 100 - i)),

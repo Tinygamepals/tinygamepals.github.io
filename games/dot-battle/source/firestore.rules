@@ -1,21 +1,51 @@
-    // Dot Battle stores only approved nickname/avatar indexes and a weekly best.
+    // Dot Battle identity and quota belong to the anonymous UID, not a device name.
+    function dotAnonymous() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider == 'anonymous';
+    }
+    function dotIdentity(d) {
+      return d.first is int && d.first >= 0 && d.first < 24 &&
+        d.last is int && d.last >= 0 && d.last < 24 &&
+        d.icon is int && d.icon >= 0 && d.icon < 12;
+    }
+    function dotSameIdentity(a, b) {
+      return a.first == b.first && a.last == b.last && a.icon == b.icon;
+    }
+    match /dotProfiles/{uid} {
+      function validProfile() {
+        let d = request.resource.data;
+        return owner(uid) && dotAnonymous() &&
+          d.keys().hasOnly(['first', 'last', 'icon', 'week', 'edits']) &&
+          dotIdentity(d) && d.week is int && d.week == pacificWeek(request.time).toMillis() &&
+          d.edits is int && d.edits >= 0 && d.edits <= 3;
+      }
+      allow read: if owner(uid) && dotAnonymous();
+      allow create: if validProfile() && request.resource.data.edits <= 1;
+      // Initial identity costs nothing; every subsequent changed save consumes one
+      // edit. Server Pacific time resets the count, and clients cannot delete it.
+      allow update: if validProfile() &&
+        !dotSameIdentity(request.resource.data, resource.data) &&
+        request.resource.data.edits ==
+          (resource.data.week == request.resource.data.week ? resource.data.edits + 1 : 1);
+    }
     match /dotWeeks/{week}/boards/{board}/scores/{uid} {
       function currentBoard() {
-        return request.auth != null && request.auth.token.firebase.sign_in_provider == 'anonymous' &&
-          board.matches('(timed|unlimited)-(10|20|50|99)') &&
+        return dotAnonymous() && board.matches('(timed|unlimited)-(10|20|50|99)') &&
           // Preserve existing board IDs by naming each Sunday-start week after its Monday.
           int(week) == pacificWeek(request.time).toMillis() + 86400000;
       }
       function validScore() {
         let d = request.resource.data;
+        let profile = getAfter(/databases/$(database)/documents/dotProfiles/$(uid)).data;
         return owner(uid) && currentBoard() &&
           d.keys().hasOnly(['score', 'first', 'last', 'icon']) &&
           d.score is int && d.score > 0 && d.score <= 1000000 &&
-          d.first is int && d.first >= 0 && d.first < 24 &&
-          d.last is int && d.last >= 0 && d.last < 24 &&
-          d.icon is int && d.icon >= 0 && d.icon < 12;
+          dotIdentity(d) && dotSameIdentity(d, profile);
       }
       allow read: if currentBoard();
       allow create: if validScore();
-      allow update: if validScore() && request.resource.data.score > resource.data.score;
+      // A same-score update can only correct the identity to the current profile.
+      allow update: if validScore() &&
+        (request.resource.data.score > resource.data.score ||
+         (request.resource.data.score == resource.data.score &&
+          !dotSameIdentity(request.resource.data, resource.data)));
     }

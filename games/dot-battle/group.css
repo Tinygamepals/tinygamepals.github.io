@@ -137,13 +137,6 @@ main:has(#table) {
   border-radius: 18px 18px 6px 6px;
   box-shadow: 0 3px white, 0 6px #2879af;
 }
-.snowball-banana {
-  display: inline-block;
-  flex: none;
-  aspect-ratio: 1;
-  background: url("snowball.webp") center / contain no-repeat;
-  border-radius: 20%;
-}
 .snowball-result {
   display: grid;
   place-items: center;

@@ -63,7 +63,7 @@ def check_two_player_geometry(solo, group, mode):
     for selector in ("#p1", "#p2"):
         equal(box(group, selector), box(solo, "#answer"), ("x", "width", "height"))
     table, field = box(group, "#table"), box(group, "#field")
-    upper, lower = box(group, "#p1"), box(group, "#p2")
+    upper, lower = box(group, "#p2"), box(group, "#p1")
     top_gap = upper["y"] - table["y"]
     bottom_gap = table["y"] + table["height"] - lower["y"] - lower["height"]
     assert abs(top_gap - bottom_gap) < 1
@@ -133,6 +133,7 @@ def check_round(page, expected, player_index=0):
         assert abs(center_projection(puzzle_box) - depth / 2 -
                    center_projection(answer_box) + height / 2) < 1.5
         if phone_pair:
+            assert angle == (0 if player_index == 0 else 180)
             keypad = page.locator(".pad").bounding_box()
             edge = lambda box: box["y"] + box["height"] if y > 0 else box["y"]
             assert abs(edge(keypad) - edge(buzzer)) < 1, (keypad, buzzer)

@@ -1,6 +1,7 @@
 /* Group keeps its midnight-blue theme across menus, play and results. */
 body {
-  background: radial-gradient(ellipse at center, #20375f, #14264b 70%, #171a36) fixed;
+  /* Match the status-area base to the Group theme. */
+  background: radial-gradient(ellipse at center, #20375f, #14264b 70%, #171a36) fixed #171a36;
 }
 dialog::backdrop { background: #171a36; }
 
@@ -94,7 +95,7 @@ main:has(#table) {
   gap: 8px;
 }
 /* The shared ::before draws the red dome. Put the seat number on its face. */
-#table .buzzer:is(:enabled, .frozen-buzzer, .snowball-flight-target)::before {
+#table .buzzer:is(:enabled, .frozen-buzzer, .snowball-flight-target, .ready-buzzer)::before {
   content: attr(data-player);
   display: grid;
   place-items: center;
@@ -116,7 +117,7 @@ main:has(#table) {
     gap: 4px;
     padding-inline: 2px;
   }
-  #table:not([data-count="2"]) .buzzer:is(:enabled, .frozen-buzzer, .snowball-flight-target)::before {
+  #table:not([data-count="2"]) .buzzer:is(:enabled, .frozen-buzzer, .snowball-flight-target, .ready-buzzer)::before {
     width: 40px;
     height: 28px;
     font-size: 22px;
@@ -125,6 +126,8 @@ main:has(#table) {
   #table:not([data-count="2"]) .buzzer .speed { font-size: 15px; padding: 3px; }
 }
 #table .buzzer:disabled { visibility: hidden; }
+/* Waiting players can identify their seats without being able to buzz. */
+#table .buzzer.ready-buzzer:disabled { visibility: visible; opacity: 1; }
 /* Frozen players stay visible and identifiable; only the buzz action is disabled. */
 #table .buzzer.frozen-buzzer:disabled {
   visibility: visible;
@@ -198,6 +201,29 @@ main:has(#table) {
 }
 #table:not(.responding) #middle .arena {
   margin-block: 4px;
+}
+/* Fit the approved Get Ready content inside the existing fixed puzzle box. */
+#field:has(.ready-panel) { container-type: size; }
+.ready-panel {
+  width: min(100%, 380px);
+  display: grid;
+  justify-items: center;
+  gap: clamp(2px, 3cqh, 12px);
+  padding: 4px 16px;
+  color: #291d60;
+}
+.ready-mode { font: 900 clamp(12px, 6cqh, 14px)/1.1 Arial, sans-serif; }
+.ready-panel h2 { margin: 0; font-size: clamp(20px, 18cqh, 32px); line-height: 1.05; }
+.ready-panel p {
+  margin: 0;
+  color: #62537c;
+  font: 700 clamp(12px, 7cqh, 16px)/1.15 Arial, sans-serif;
+}
+.ready-panel button { width: 100%; font-size: clamp(14px, 7cqh, 18px); padding: 6px 10px; }
+@container (height < 145px) {
+  .ready-panel { gap: 1px; padding: 1px 6px; }
+  .ready-mode, .ready-panel p { font-size: 11px; line-height: 1.05; }
+  .ready-panel h2 { font-size: 18px; }
 }
 /* Rotate the result inside the fixed puzzle border, not the board itself.
    The content layer uses the same active-seat direction as answer entry. */

@@ -61,6 +61,17 @@ window.GroupBattle = (() => {
     });
   }
 
+  // Reuse the puzzle field; waiting for Start Game does not consume play time.
+  function ready(r, begin) {
+    $("field").innerHTML = `<div class="ready-panel">
+      <div class="ready-mode">${r.players.length} PLAYERS · ${modes[mode].toUpperCase()}</div>
+      <h2>Get Ready!</h2>
+      <p>Find your spot and get ready to buzz!</p>
+      <button id="startGame" class="primary">▶ START GAME</button>
+    </div>`;
+    $("startGame").onclick = begin;
+  }
+
   // Credit only the player who actually answers; Timed gameplay still uses the shared score.
   function recordContribution(r, correct, points, lucky) {
     const p = r.active, a = p.achievements;
@@ -317,6 +328,7 @@ window.GroupBattle = (() => {
       const frozen = mode && isFrozen(r, p);
       const showFreeze = frozen && r.phase === "count";
       button.disabled = frozen || r.phase !== "count";
+      button.classList.toggle("ready-buzzer", r.phase === "ready");
       button.classList.remove("snowball-flight-target");
       button.classList.toggle("frozen-buzzer", Boolean(showFreeze));
       button.setAttribute("aria-label", `Player ${p.id} ${showFreeze ? "frozen: " + freezeLabel(r, p, true) : "buzz"}`);
@@ -378,5 +390,5 @@ window.GroupBattle = (() => {
     }
     screen.append(card);
   }
-  return { settings, menu, scoreboard, table, setup, controls, isFrozen, available, snowball, animateSnowball, tickFreezes, winnerLabel, recordContribution, playerRewards, record, recentGames };
+  return { settings, menu, scoreboard, table, setup, ready, controls, isFrozen, available, snowball, animateSnowball, tickFreezes, winnerLabel, recordContribution, playerRewards, record, recentGames };
 })();

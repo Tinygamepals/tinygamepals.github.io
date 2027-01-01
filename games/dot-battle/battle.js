@@ -285,7 +285,17 @@ function start() {
   document
     .querySelectorAll(".pad button")
     .forEach((btn) => (btn.onclick = () => input(btn.textContent)));
-  puzzle();
+  if (group) {
+    // Set up the shared board without starting its clock or revealing a puzzle.
+    const prepared = run;
+    run.phase = "ready";
+    group.ready(run, () => {
+      if (run !== prepared || run.phase !== "ready" || !advance()) return;
+      puzzle();
+    });
+    showClock(run.remaining);
+    controls();
+  } else puzzle();
   syncOrientation();
   advance();
 }

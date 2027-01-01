@@ -57,6 +57,17 @@ def start_game(page, count, mode):
         assert page.locator("nav").bounding_box()["y"] + max(card_heights) <= size["height"]
         assert page.locator("nav svg").first.bounding_box()["height"] <= 144
     page.locator("nav button").nth(mode).click()
+    if count:
+        field = page.locator("#field")
+        ready = field.bounding_box()
+        panel = page.locator(".ready-panel").bounding_box()
+        assert panel["y"] >= ready["y"] and panel["y"] + panel["height"] <= ready["y"] + ready["height"]
+        buzzers = page.locator("#table .buzzer").all()
+        before = [button.bounding_box() for button in buzzers]
+        assert all(button.is_visible() and button.is_disabled() for button in buzzers)
+        page.locator("#startGame").click()
+        assert field.bounding_box() == ready
+        assert [button.bounding_box() for button in buzzers] == before
     return card_heights[0]
 
 

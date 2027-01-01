@@ -9,8 +9,9 @@ body {
     Arial,
     sans-serif;
   text-align: center;
+  /* Solid base lets Safari tint the status area without sampling the gradient. */
   background: radial-gradient(ellipse at center, #6446d4, #352582 70%, #24185d)
-    fixed;
+    fixed #24185d;
 }
 body:before {
   content: "";
@@ -390,7 +391,7 @@ button:disabled {
     gap: 12px;
   }
 }
-:is(#answer, .buzzer):is(:enabled, .snowball-flight-target) {
+:is(#answer, .buzzer):is(:enabled, .snowball-flight-target, .ready-buzzer) {
   background: linear-gradient(#ff535e, #cf102e);
   color: white;
   border-radius: 40px;
@@ -401,7 +402,7 @@ button:disabled {
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
-:is(#answer, .buzzer):is(:enabled, .snowball-flight-target)::before {
+:is(#answer, .buzzer):is(:enabled, .snowball-flight-target, .ready-buzzer)::before {
   content: "";
   display: inline-block;
   width: 28px;
@@ -419,7 +420,7 @@ button:disabled {
   transform: translateY(4px);
   box-shadow: 0 1px #860d31;
 }
-:is(#answer, .buzzer):disabled:not(.snowball-flight-target) {
+:is(#answer, .buzzer):disabled:not(.snowball-flight-target, .ready-buzzer) {
   background: transparent;
   color: white;
   opacity: 1;

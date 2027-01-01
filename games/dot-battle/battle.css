@@ -66,7 +66,9 @@ header button {
 }
 main {
   --game-width: min(94%, 960px);
-  --play-width: min(100%, 530px);
+  --play-max-width: 530px;
+  --play-width: min(100%, var(--play-max-width));
+  --buzz-height: 52px;
   width: var(--game-width);
   margin: auto;
   min-height: calc(100svh - 96px - env(safe-area-inset-top, 0px));
@@ -409,7 +411,7 @@ button:disabled {
   font-size: 17px;
 }
 :is(#answer, .buzzer) {
-  height: 52px;
+  height: var(--buzz-height);
   padding: 6px;
 }
 /* Pin the solo scoreboard above the board, clear of the app's top blur. */

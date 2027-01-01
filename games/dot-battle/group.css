@@ -256,6 +256,23 @@ main:has(#table) {
   #table .buzzer .speed { font-size: 15px; padding: 3px; }
 }
 @media (min-width: 680px) and (min-height: 610px) {
+  /* Use Solo's board width unless the tablet needs room for side buzzers.
+     Reserve the same lanes for every player count so changing mode never resizes it. */
+  #table {
+    --tablet-seat-gap: 16px;
+    --tablet-seat-lane: calc(var(--buzz-height) + 2 * var(--tablet-seat-gap));
+    --tablet-board-width: min(var(--play-max-width), 100cqw - 2 * var(--tablet-seat-lane));
+  }
+  #table:not(.responding) #middle { width: var(--tablet-board-width); }
+  /* Center the unrotated station explicitly: auto margins stop centering
+     when a full-width buzzer is wider than its grid cell. Then shift toward the edge. */
+  #table:not([data-count="4"]) .station {
+    inset-inline: 50% auto;
+    margin-inline: 0;
+    transform: translateX(calc(-50% + var(--x) * max(11cqw,
+      var(--tablet-board-width) / 2 - 25cqw + var(--tablet-seat-lane) / 2))) rotate(var(--angle));
+  }
+  #table[data-count="2"] .station { width: min(92cqh, var(--play-max-width)); }
   [data-count="3"].responding #seat2.active ~ #middle,
   [data-count="3"].responding #seat3.active ~ #middle {
     width: min(46cqh, 530px);
@@ -266,7 +283,14 @@ main:has(#table) {
     --bottom-left-angle: 45deg;
     --bottom-right-angle: -45deg;
   }
-  [data-count="4"] .station { width: min(25cqw, 205px); }
+  [data-count="4"] .station {
+    width: min(25cqw, 205px);
+    /* Clear the board's corners without changing the diagonal seating order. */
+    transform: translate(
+      calc(var(--x) * max(0px, min(11cqw, 25cqw - 74px))),
+      calc(var(--y) * max(0px, var(--field-height) / 2 + 80px - 25cqh))
+    ) rotate(var(--angle));
+  }
   [data-count="4"].responding #middle {
     --size: clamp(290px, 33cqmin, 380px);
     --radius: calc(var(--size) * .708 + 8px);
@@ -357,12 +381,16 @@ main:has(#table) {
   }
   .team-hud > div {
     position: absolute;
-    width: min(97cqh, 530px);
+    width: min(97cqh, var(--play-max-width));
     transform: rotate(-90deg);
   }
   .team-hud:nth-child(2) > div { transform: rotate(90deg); }
   .team-hud .stats { font-size: clamp(22px, 10cqh, 42px); }
   .team-hud ~ #table { min-width: 0; height: 100%; }
+}
+@media (min-width: 680px) and (min-height: 610px) {
+  /* Reserve the full Solo scoreboard and badge footprint inside the rotated HUD. */
+  .team-hud { width: 100px; }
 }
 @media (orientation: portrait) and (width < 680px) {
   .team-hud { width: var(--play-width); }
@@ -376,6 +404,23 @@ main:has(#table) {
   }
   /* The opposite Timed HUD mirrors Solo's top inset at the bottom edge. */
   main:has(.team-hud):has(#table) { --edge: 26px; }
+  #table #middle,
+  #table[data-count="2"] .station {
+    width: var(--play-width);
+  }
+  /* Anchor each station near its player's outer edge instead of the
+     center of its seat, leaving the larger gap toward the puzzle. */
+  #table { --buzz-edge-gap: 36px; }
+  #table .station {
+    margin-block: 0;
+    transform: rotate(var(--angle));
+  }
+  #table :is(#seat2, #seat3) .station { inset-block: var(--buzz-edge-gap) auto; }
+  #table :is(#seat1, #seat4) .station { inset-block: auto var(--buzz-edge-gap); }
+}
+
+/* Phones and tablets use Solo's HUD sizing, even when the display rotates. */
+@media (orientation: portrait) and (width < 680px), (min-width: 680px) and (min-height: 610px) {
   main:has(#table) .stats {
     /* Reserve Solo's score + BEST row height without adding a hidden label. */
     min-height: max(48px, calc(var(--score-size) + var(--record-height)));
@@ -393,19 +438,7 @@ main:has(#table) {
   main:has(#table) .team-hud .track > :is(#powers, #powersOpposite) span {
     padding-block: var(--power-padding);
   }
-  #table #middle,
-  #table[data-count="2"] .station {
-    width: var(--play-width);
-  }
-  /* Anchor each station near its player's outer edge instead of the
-     center of its seat, leaving the larger gap toward the puzzle. */
-  #table { --buzz-edge-gap: 36px; }
-  #table .station {
-    margin-block: 0;
-    transform: rotate(var(--angle));
-  }
-  #table :is(#seat2, #seat3) .station { inset-block: var(--buzz-edge-gap) auto; }
-  #table :is(#seat1, #seat4) .station { inset-block: auto var(--buzz-edge-gap); }
+  main:has(#table) .stats { font-size: var(--score-size); }
 }
 
 /* Six possible awards fit the same result card without shrinking Solo rows. */

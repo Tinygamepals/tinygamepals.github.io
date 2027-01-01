@@ -105,6 +105,52 @@ def check_phone_geometry(solo, group, mode, count):
         equal(box(group, "#clockOpposite"), mirrored, ("x", "y", "width", "height"))
 
 
+def check_tablet_geometry(solo, group, count):
+    def rect(page, selector):
+        return page.locator(selector).first.bounding_box()
+
+    field = rect(group, "#field")
+    table = rect(group, "#table")
+    reference = rect(solo, "#field")
+    buzz_height = rect(solo, "#answer")["height"]
+    # Use all of Solo's width when it fits, with equal lanes left for the side seats.
+    expected_width = min(reference["width"], table["width"] - 2 * (buzz_height + 32))
+    assert abs(field["width"] - expected_width) < 1
+    assert abs(field["height"] - reference["height"]) < 1
+    assert abs(field["x"] + field["width"] / 2 - table["x"] - table["width"] / 2) < 1
+    for i in range(1, count + 1):
+        buzzer = rect(group, f"#p{i}")
+        # All buzzers remain clear of the enlarged board and inside the table.
+        assert (buzzer["x"] + buzzer["width"] <= field["x"] - 8 or
+                buzzer["x"] >= field["x"] + field["width"] + 8 or
+                buzzer["y"] + buzzer["height"] <= field["y"] - 8 or
+                buzzer["y"] >= field["y"] + field["height"] + 8), (i, buzzer, field)
+        for axis, size in (("x", "width"), ("y", "height")):
+            assert buzzer[axis] >= table[axis] - 1
+            assert buzzer[axis] + buzzer[size] <= table[axis] + table[size] + 1
+        assert group.locator(f"#p{i}").evaluate("(el) => el.offsetHeight") == buzz_height
+        if count == 2:
+            assert abs(buzzer["height"] - rect(solo, "#answer")["width"]) < 1
+
+    for selector in (".track", "#pause", ".stats"):
+        a = rect(solo, selector)
+        b = rect(group, selector)
+        assert abs(a["width"] - b["height"]) < 1, (selector, a, b)
+        assert abs(a["height"] - b["width"]) < 1, (selector, a, b)
+    for selector, opposite in (("#pause", "#pauseOpposite"),
+                               (".track", ".team-hud:nth-child(2) .track")):
+        a, b = rect(group, selector), rect(group, opposite)
+        assert abs(a["x"] + a["width"] + b["x"] - group.viewport_size["width"]) < 1
+        assert abs(a["y"] + a["height"] + b["y"] - group.viewport_size["height"]) < 1
+
+    # Rotated HUDs reuse the Solo track spacing and text size.
+    for selector, prop in ((".track", "marginTop"), (".track", "marginBottom"),
+                           (".stats", "fontSize"), (".stats", "gap")):
+        style = lambda page: page.locator(selector).first.evaluate(
+            "(el, prop) => getComputedStyle(el)[prop]", prop)
+        assert style(group) == style(solo), (selector, prop)
+
+
 def check_battle_scoreboard(page, count):
     # Three-digit scores must fit without shifting either pause button or progress bar.
     selectors = ("#pause", "#pauseOpposite", ".track", ".team-hud:nth-child(2) .track")
@@ -158,6 +204,12 @@ def check_round(page, expected, player_index=0):
             track = badge.locator("..").bounding_box()
             assert abs(box["x"] + box["width"] / 2 - track["x"] - track["width"] / 2) < 1
             assert abs(box["y"] + box["height"] / 2 - track["y"] - track["height"] / 2) < 1
+            if page.locator(".team-hud").count() and page.viewport_size["width"] >= 680:
+                hud = badge.locator("xpath=ancestor::*[contains(@class, 'team-hud')]").bounding_box()
+                assert badge.evaluate("(el) => getComputedStyle(el).fontSize") == "16px"
+                for axis, size in (("x", "width"), ("y", "height")):
+                    assert box[axis] >= hud[axis] - 1
+                    assert box[axis] + box[size] <= hud[axis] + hud[size] + 1
     assert board_height(page) == expected
     page.evaluate("() => { run.freeze = run.double = run.frenzy = 0; showPowers(); }")
     assert board_height(page) == expected
@@ -250,7 +302,8 @@ with sync_playwright() as playwright:
     browser = playwright.chromium.launch()
     for width, height, count, mode in [(390, 844, 2, 0), (390, 844, 2, 1),
                                        (390, 844, 3, 0), (390, 844, 4, 1),
-                                       (820, 1180, 4, 1), (1180, 820, 3, 0)]:
+                                       (820, 1180, 2, 0), (820, 1180, 4, 1),
+                                       (1180, 820, 3, 0), (1024, 768, 4, 1)]:
         context = browser.new_context(viewport={"width": width, "height": height}, reduced_motion="reduce")
         solo = context.new_page()
         start_game(solo, 0, mode)
@@ -260,6 +313,8 @@ with sync_playwright() as playwright:
         start_game(group, count, mode)
         if width < 680:
             check_phone_geometry(solo, group, mode, count)
+        else:
+            check_tablet_geometry(solo, group, count)
         if mode:
             check_battle_scoreboard(group, count)
             if width == 390 and count == 4:

@@ -184,6 +184,8 @@ def add_touch_policy(html, prefix):
     tags = []
     if not re.search(r'<link\b[^>]*href=["\'][^"\']*game-touch\.css(?:\?[^"\']*)?["\']', html, re.I):
         tags.append(f'<link rel="stylesheet" href="{prefix}game-touch.css">')
+    if not re.search(r'<script\b[^>]*src=["\'][^"\']*game-touch\.js(?:\?[^"\']*)?["\']', html, re.I):
+        tags.append(f'<script defer src="{prefix}game-touch.js"></script>')
     return html[:head.end()] + "\n" + "\n".join(tags) + "\n" + html[head.end():] if tags else html
 
 
@@ -209,9 +211,9 @@ def build(source, out):
                     (Path(directory) / name).relative_to(source).as_posix() != "games/legendary-adventurers/OUR_STORY.md")}
     shutil.copytree(source / "games", out / "games", ignore=ignore)
     catalog = json.loads(generate(source))
-    # Add the shared touch stylesheet before fingerprinting so its updates invalidate game builds.
-    # Minimal fixture sites without the shared stylesheet do not opt into the policy.
-    if (out / "game-touch.css").is_file():
+    # Add the shared iOS gesture guard before fingerprinting so its updates invalidate game builds.
+    # Minimal fixture sites without these shared assets do not opt into the policy.
+    if (out / "game-touch.css").is_file() and (out / "game-touch.js").is_file():
         for path in out.rglob("*.html"):
             if path.relative_to(out).is_relative_to(VITE):
                 continue

@@ -254,7 +254,8 @@ main:has(> .stats) #table {
       --third: 0deg;
       --fourth: 0deg;
     }
-    #table[data-count="2"] { grid-template-areas: "one one" "two two"; --second: 0deg; }
+    /* Player 1 faces the upright screen; Player 2 faces the opposite edge. */
+    #table[data-count="2"] { grid-template-areas: "two two" "one one"; --first: 0deg; }
     #table[data-count="3"] { grid-template-areas: "one two" "three three"; }
     #table.responding:not([data-count="2"]):has(:is(#seat1, #seat2).active) :is(#seat1, #seat2) .station,
     #table.responding:has(:is(#seat3, #seat4).active) :is(#seat3, #seat4) .station { visibility: hidden; }
@@ -266,7 +267,7 @@ main:has(> .stats) #table {
     #seat2, #seat2.active ~ #middle { --end: -1; }
     #seat3, #seat3.active ~ #middle,
     #seat4, #seat4.active ~ #middle,
-    [data-count="2"] #seat2, [data-count="2"] #seat2.active ~ #middle { --end: 1; }
+    [data-count="2"] #seat1, [data-count="2"] #seat1.active ~ #middle { --end: 1; }
     [data-count="2"] .station { width: min(92cqw, 390px); }
     #middle { width: 96cqw; height: 45cqh; }
     /* Leave room for the upper buzzer on short phones. */
@@ -351,10 +352,10 @@ main:has(> .stats) #table {
     margin-block: 0;
     transform: rotate(var(--angle));
   }
-  #table[data-count="2"] #seat1 .station {
+  #table[data-count="2"] #seat2 .station {
     inset-block: var(--buzz-edge-gap) auto;
   }
-  #table[data-count="2"] #seat2 .station {
+  #table[data-count="2"] #seat1 .station {
     inset-block: auto var(--buzz-edge-gap);
   }
 }

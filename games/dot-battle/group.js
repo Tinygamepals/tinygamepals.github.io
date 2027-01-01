@@ -223,7 +223,7 @@ window.GroupBattle = (() => {
       $("middle").style.height = "";
     }
     $("middle").classList.toggle("feedback", r.phase === "feedback");
-    $("turn").textContent = entering ? "Your turn!" : "";
+    $("turn").textContent = entering ? `Player ${r.active.id} • Your turn` : "";
     for (const p of r.players) {
       const button = $("p" + p.id);
       const seat = $("seat" + p.id);

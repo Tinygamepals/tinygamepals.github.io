@@ -1,23 +1,39 @@
 const pick = (n) => Math.floor(Math.random() * n);
-// Keep the perimeter complete so players can subtract missing spots from a rectangle.
-function gapLayout(n, limit) {
+// Interior gaps preserve the perimeter; border gaps preserve the interior.
+function gapLayout(n, limit, border = false) {
   const options = [];
   for (let rows = 3; rows <= limit; rows++) {
     for (let cols = 3; cols <= limit; cols++) {
       const missing = rows * cols - n;
-      if (missing >= 1 && missing <= Math.min(3, (rows - 2) * (cols - 2))) {
+      const min = border ? 2 : 1;
+      const max = border ? 3 : Math.min(3, (rows - 2) * (cols - 2));
+      if (missing >= min && missing <= max) {
         options.push({ rows, cols, missing });
       }
     }
   }
   if (!options.length) return null;
   const { rows, cols, missing } = options[pick(options.length)];
-  const interior = [];
-  for (let row = 1; row < rows - 1; row++) {
-    for (let col = 1; col < cols - 1; col++) interior.push(row * cols + col);
+  let available = [];
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < cols; col++) {
+      const edge = row === 0 || row === rows - 1 || col === 0 || col === cols - 1;
+      if (edge === border) available.push(row * cols + col);
+    }
   }
   const gaps = new Set();
-  while (gaps.size < missing) gaps.add(interior.splice(pick(interior.length), 1)[0]);
+  while (gaps.size < missing) {
+    const cell = available.splice(pick(available.length), 1)[0];
+    gaps.add(cell);
+    if (border) {
+      available = available.filter(other => {
+        const dr = Math.abs(Math.floor(cell / cols) - Math.floor(other / cols));
+        const dc = Math.abs(cell % cols - other % cols);
+        // Border holes must be separated by at least one occupied cell.
+        return dr + dc > 1;
+      });
+    }
+  }
   return { full: rows, span: cols, rem: 0, vertical: false, gaps };
 }
 
@@ -93,34 +109,13 @@ function createLayout(n, max, soloQuestion = 0) {
     const {rows, cols} = fits[pick(fits.length)];
     return {full: rows, span: cols, rem: 0, vertical: true, stagger: true};
   }
-  function scatteredLayout() {
-    // Only one line is incomplete, with at least two separated occupied cells.
-    const fits = opts.filter(({ rem }) => rem >= 2);
-    if (!fits.length) return null;
-    const { rows, cols, rem } = fits[pick(fits.length)];
-    const shortAt = pick(rows + 1);
-    const available = Array.from({ length: cols }, (_, col) => col);
-    const occupied = Array.from({ length: rem }, () =>
-      available.splice(pick(available.length), 1)[0]).sort((a, b) => a - b);
-    // If random selection formed a contiguous run, move one endpoint outwards.
-    // This guarantees a real interior gap without rejection sampling.
-    if (occupied[rem - 1] - occupied[0] === rem - 1) {
-      if (occupied[rem - 1] < cols - 1) occupied[rem - 1]++;
-      else occupied[0]--;
-    }
-    const gaps = new Set();
-    for (let col = 0; col < cols; col++) {
-      if (!occupied.includes(col)) gaps.add(shortAt * cols + col);
-    }
-    return { full: rows + 1, span: cols, rem: 0, vertical: pick(2) === 0, gaps };
-  }
   if (pattern === 1 && soloQuestion >= 15) {
     const layout = staggerLayout();
     if (layout) return layout;
   }
   if (soloQuestion >= 25) {
     // Pick uniformly among eligible families, including the regular layout.
-    const choices = [null, gapLayout(n, limit), staggerLayout(), scatteredLayout()];
+    const choices = [null, gapLayout(n, limit), staggerLayout(), gapLayout(n, limit, true)];
     if (soloQuestion >= 35) choices.push(structuredLayout(n, limit, "Z"));
     if (soloQuestion >= 45) choices.push(structuredLayout(n, limit, "I"));
     if (soloQuestion >= 55) choices.push(structuredLayout(n, limit, "alternating"));

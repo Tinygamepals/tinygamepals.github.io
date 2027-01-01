@@ -183,6 +183,15 @@ function banana(power) {
 }
 const bonusGap = () => 3 + pick(3);
 const questionStage = () => Math.floor((isBattle() ? run.round - 1 : run.right + run.wrong) / 15);
+// Only Solo Unlimited accelerates at shrinking intervals; keep the 15-question
+// stages for power odds, Timed early-buzz windows, and the 20-round Battle.
+function observationWindow(completed, range = null, soloUnlimited = false) {
+  const minimum = range === null ? 2500 : { 10: 1000, 20: 1500, 50: 2000, 99: 2500 }[range];
+  const stage = soloUnlimited
+    ? [15, 27, 36, 42, 47, 52, 57, 62].filter(after => completed >= after).length
+    : Math.floor(completed / 15);
+  return Math.max(minimum, 5000 - stage * 500);
+}
 function choosePower() {
   if (isBattle()) {
     // More opponents means more Snowball offers; split the remaining odds equally.
@@ -311,7 +320,11 @@ function puzzle() {
   if (group && !mode) r.observationMs = 0;
   r.snowballFlight = null;
   if (isBattle()) r.round++;
-  const buzzWindow = Math.max(2500, 5000 - questionStage() * 500);
+  const buzzWindow = observationWindow(
+    isBattle() ? r.round - 1 : r.right + r.wrong,
+    mode ? max : null,
+    mode === 1 && !group,
+  );
   r.speedLeft = mode && !isBattle() ? 0 : buzzWindow;
   r.value = "";
   $("lives")?.querySelector(".restored")?.classList.remove("restored");
@@ -366,7 +379,7 @@ function promptAnswer(buzzed, player) {
   run.buzzed = buzzed;
   if (group && !mode) {
     run.answerStarted = performance.now();
-    const buzzWindow = Math.max(2500, 5000 - questionStage() * 500);
+    const buzzWindow = observationWindow(run.right + run.wrong);
     run.quickBuzz = buzzed && buzzWindow - run.speedLeft <= 1000;
   }
   if (!buzzed) run.multiplier = 1;

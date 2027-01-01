@@ -29,8 +29,27 @@ const oldUnlimited = JSON.stringify([{winner: 2, scores: [1, 9]}]);
 w.localStorage.setItem("dot-battle:group:1", oldUnlimited);
 w.eval(
   ["patterns.js", "group.js", "battle.js"].map(read).join("\n") +
-    "\nwindow.state = () => run; window.awards = timedRewards; window.rollPower = choosePower;",
+    "\nwindow.state = () => run; window.awards = timedRewards; window.rollPower = choosePower; window.observationWindow = observationWindow;",
 );
+// Solo Unlimited shrinks its speed intervals but never crosses the selected floor.
+for (const [completed, expected] of [
+  [0, 5000], [14, 5000], [15, 4500], [26, 4500], [27, 4000],
+  [35, 4000], [36, 3500], [41, 3500], [42, 3000], [46, 3000],
+  [47, 2500], [51, 2500], [52, 2000], [56, 2000], [57, 1500], [100, 1500],
+]) {
+  assert.equal(w.observationWindow(completed, 20, true), expected);
+}
+for (const [range, floor] of [[10, 1000], [20, 1500], [50, 2000], [99, 2500]]) {
+  assert.equal(w.observationWindow(61, range, true), Math.max(floor, 1500));
+  assert.equal(w.observationWindow(62, range, true), floor);
+  assert.equal(w.observationWindow(1000, range, true), floor);
+  assert.equal(w.observationWindow(14, range), 5000);
+  assert.equal(w.observationWindow(15, range), 4500);
+}
+assert.equal(w.observationWindow(29), 4500);
+assert.equal(w.observationWindow(30), 4000);
+assert.equal(w.observationWindow(1000), 2500);
+
 // Alternation is based on actual grid coordinates, not the order of visible shapes.
 const field = w.document.createElement("div");
 const layout = { full: 3, span: 3, gaps: new Set([4]) };

@@ -59,6 +59,12 @@ In Solo, the five highest qualifying rewards across the five categories count to
 
 See [battle.js](battle.js) for scheduling and odds (`bonusGap`, `questionStage`, `choosePower`), effects (`puzzle`, `resolve`, `advance`) and bonuses (`timedRewards`).
 
+## Observation timing
+
+Solo Unlimited starts with 5 seconds to view each puzzle. Reduce the window by 0.5 seconds after intervals of 15, 12, 9, 6, then 5 puzzles per stage (correct and wrong answers both count). The minimum is 1 second for range 10, 1.5 seconds for 20, 2 seconds for 50, and 2.5 seconds for under 100. These floors also apply to Battle, which retains its 20-puzzle format and existing speed increase after puzzle 15. The 3-second all-frozen Battle window is unchanged.
+
+Timed and Collaboration retain their existing early-buzz windows (5 seconds initially, 0.5 seconds less every 15 puzzles, minimum 2.5 seconds). Extra Life odds remain on independent 15-puzzle stages.
+
 ## Group rules
 
 Group Collaboration shares every reward and penalty across the team. Battle lasts exactly 20 puzzles, with individual scores and the shared streak, Double Score and Frenzy. No hearts, elimination or point deductions. Wrong answers reset the shared streak and freeze the responder for the next two puzzles. A Snowball Banana randomly targets any opponent for 5 seconds of active observation time, even if already frozen; collecting another refreshes that timed freeze. The two freeze types expire independently. A player may buzz only when both have expired. A normal timeout selects an unfrozen player at random and resets the shared multiplier; when all players are frozen at puzzle start, the viewing window is 3 seconds. If still all frozen at its end the puzzle is skipped, counts toward 20 and consumes one Frenzy round if active. A player whose timed freeze expires can buzz during the window. Highest actual score wins, with joint winners for ties. No end-of-round bonuses in Battle.

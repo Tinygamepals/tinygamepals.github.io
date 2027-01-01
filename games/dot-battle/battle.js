@@ -453,7 +453,7 @@ function resolve() {
     r.wrong++;
     if (isBattle()) {
       r.active.frozenThrough = r.round + 2;
-      penalty = "❄️ 2 rounds";
+      penalty = "❄️ 2";
     } else if (mode) {
       player.lives--;
       if (doubled) {

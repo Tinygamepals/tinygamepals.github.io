@@ -148,9 +148,11 @@ window.GroupBattle = (() => {
     }
     return changed;
   }
-  function freezeLabel(r, p) {
+  // Keep frozen buzzers compact, but retain explicit units for screen readers.
+  function freezeLabel(r, p, spoken = false) {
     const rounds = Math.max(0, p.frozenThrough - r.round + 1);
-    return [rounds ? (rounds === 1 ? "1 round" : rounds + " rounds") : "",
+    const roundLabel = spoken ? `${rounds} ${rounds === 1 ? "round" : "rounds"}` : String(rounds);
+    return [rounds ? roundLabel : "",
       p.snowballMs ? seconds(p.snowballMs) + "s" : ""].filter(Boolean).join(" · ");
   }
 
@@ -255,7 +257,7 @@ window.GroupBattle = (() => {
       const showFreeze = frozen && r.phase === "count";
       button.disabled = frozen || r.phase !== "count";
       button.classList.toggle("frozen-buzzer", Boolean(showFreeze));
-      button.setAttribute("aria-label", `Player ${p.id} ${showFreeze ? "frozen: " + freezeLabel(r, p) : "buzz"}`);
+      button.setAttribute("aria-label", `Player ${p.id} ${showFreeze ? "frozen: " + freezeLabel(r, p, true) : "buzz"}`);
       button.innerHTML = showFreeze ? `❄️ ${freezeLabel(r, p)}` : buzzLabel(r.offer, count !== 2);
     }
     if (entering && !$("table").classList.contains("responding")) alignAnswer();

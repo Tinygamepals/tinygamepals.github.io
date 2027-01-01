@@ -299,13 +299,14 @@ for (const count of [2, 3, 4, 2, 3, 4]) {
   assert.equal(battle.multiplier, 3);
   assert.equal(battle.frenzy, 3);
   press(1);
-  answer(false, "❄️ 2 rounds");
+  answer(false, "❄️ 2");
   assert.equal(a.score, 2);
   assert.equal(battle.multiplier, 1);
   assert.equal(battle.frenzy, 0);
   assert.equal(battle.double, 0);
   assert(q("#p1").disabled);
-  assert(q("#p1").textContent.includes("2 rounds"));
+  assert.equal(q("#p1").textContent, "❄️ 2");
+  assert.equal(q("#p1").getAttribute("aria-label"), "Player 1 frozen: 2 rounds");
   press(1);
   assert.equal(battle.phase, "count");
   // Snowball can target the already-frozen player, and both conditions must expire.
@@ -316,7 +317,7 @@ for (const count of [2, 3, 4, 2, 3, 4]) {
   w.Math.random = () => 0.4;
   assert.equal(battle.round, 5);
   assert.equal(a.snowballMs, 5000);
-  assert(q("#p1").textContent.includes("1 round · 5s"));
+  assert.equal(q("#p1").textContent, "❄️ 1 · 5s");
   click("#pause");
   wait(10000);
   click("#resume");
@@ -324,7 +325,7 @@ for (const count of [2, 3, 4, 2, 3, 4]) {
   wait(1000);
   assert.equal(a.snowballMs, 4000);
   press(2);
-  answer(false, "❄️ 2 rounds");
+  answer(false, "❄️ 2");
   assert.equal(battle.round, 6);
   assert(q("#p1").disabled);
   assert(q("#p1").textContent.includes("4s"));

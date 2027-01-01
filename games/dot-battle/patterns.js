@@ -50,15 +50,13 @@ function structuredLayout(n, limit, kind) {
           }
         }
       } else if (rows === cols && (kind === "Z" || kind === "X")) {
-        for (const border of [false, true]) {
-          // A border is optional; intersections and corners count only once.
-          const diagonalCount = kind === "Z" ? rows : 2 * rows - rows % 2;
-          const count = border
-            ? 4 * (rows - 1) + diagonalCount - (kind === "Z" ? 2 : 4)
-            : diagonalCount;
-          if (count !== n || count === rows * cols) continue;
+        // Z always has two opposite edges; X may also be two bare diagonals.
+        // Use the occupied-cell union to count edge/diagonal intersections once.
+        if (n === rows * cols) continue;
+        for (const border of kind === "Z" ? [1, 2] : [0, 1, 2]) {
           add(rows, cols, (row, col) =>
-            (border && (row === 0 || col === 0 || row === rows - 1 || col === cols - 1)) ||
+            (border >= 1 && (row === 0 || row === rows - 1)) ||
+            (border === 2 && (col === 0 || col === cols - 1)) ||
             col === cols - 1 - row || (kind === "X" && col === row));
         }
       }

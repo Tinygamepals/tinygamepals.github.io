@@ -109,15 +109,19 @@ w.Math.random = () => 0.4;
 
 // Each new family joins the rotation on its specified question, not before.
 w.Math.random = () => 0.999;
-for (const [question, kind] of [[25, "T"], [35, "alternating"], [45, "Z"], [55, "X"]]) {
-  const expected = w.structuredLayout(5, 6, kind);
-  assert.deepEqual(w.createLayout(5, 10, question), expected);
-  assert.notDeepEqual(w.createLayout(5, 10, question - 1), expected);
+for (const [question, kind, n] of [
+  [25, "T", 5], [35, "alternating", 5], [45, "Z", 7], [55, "X", 5],
+]) {
+  const expected = w.structuredLayout(n, 6, kind);
+  assert(expected);
+  assert.deepEqual(w.createLayout(n, 10, question), expected);
+  assert.notDeepEqual(w.createLayout(n, 10, question - 1), expected);
 }
-// Z/X contain exactly the requested diagonal(s), with or without a full border.
+// Z always has two edges; X allows bare diagonals. Both allow a full square.
+assert.equal(w.structuredLayout(5, 6, "Z"), null);
 for (const [kind, side, border, n] of [
-  ["Z", 5, false, 5], ["Z", 4, true, 14],
-  ["X", 3, false, 5], ["X", 5, true, 21],
+  ["Z", 3, 1, 7], ["Z", 4, 2, 14],
+  ["X", 3, 0, 5], ["X", 5, 1, 15], ["X", 5, 2, 21],
 ]) {
   const board = w.structuredLayout(n, 6, kind);
   assert.equal(board.full, side);
@@ -125,13 +129,20 @@ for (const [kind, side, border, n] of [
   for (let row = 0; row < side; row++) {
     for (let col = 0; col < side; col++) {
       const occupied = col === side - 1 - row || (kind === "X" && col === row) ||
-        (border && (row === 0 || col === 0 || row === side - 1 || col === side - 1));
+        (border >= 1 && (row === 0 || row === side - 1)) ||
+        (border === 2 && (col === 0 || col === side - 1));
       assert.equal(!board.gaps.has(row * side + col), occupied);
     }
   }
   w.drawShapes(field, board, n, "emoji", "red", "🐸", [], true);
   assert.equal(field.firstChild.children.length, n);
 }
+// Both a partial and full border can be chosen for the same target count.
+w.Math.random = () => 0.01;
+assert.equal(w.structuredLayout(19, 8, "Z").full, 5);
+assert.equal(w.structuredLayout(19, 8, "Z").vertical, true);
+w.Math.random = () => 0.999;
+assert.equal(w.structuredLayout(19, 8, "Z").full, 7);
 // Every count and stage remains within the original grid size and has exactly n symbols.
 for (const random of [0.01, 0.37, 0.999]) {
   w.Math.random = () => random;

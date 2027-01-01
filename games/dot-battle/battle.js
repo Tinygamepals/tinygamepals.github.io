@@ -225,7 +225,7 @@ function start() {
   const team = Boolean(group);
   function scoreboard(suffix = "") {
     return `<div class="stats">
-      ${isBattle() ? `<div class="points">Round</div><span id="clock${suffix}"></span>` : `<div class="points">
+      ${isBattle() ? group.scoreboard() : `<div class="points">
         <div><span class="coin" aria-hidden="true"></span><span id="score${suffix}" aria-live="polite">0</span></div>
         ${team ? "" : `<div class="record">BEST ${best()}</div>`}</div>
         ${mode ? `<div id="lives" role="img">${heartIcons(3)}</div>`
@@ -325,11 +325,7 @@ function puzzle() {
 function showClock(ms) {
   const progress = `scaleX(${isBattle() ? run.round / battleRounds : ms / run.duration})`;
   for (const {bar} of run.displays) bar.style.transform = progress;
-  if (isBattle()) {
-    const text = `${run.round}/${battleRounds}`;
-    for (const {clock} of run.displays) if (clock.textContent !== text) clock.textContent = text;
-    return;
-  }
+  // Battle shows round progress only through the bar, leaving the HUD for player scores.
   if (mode) return;
   const left = Math.ceil(ms / 1000);
   const text = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");

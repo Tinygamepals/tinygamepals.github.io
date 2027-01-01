@@ -20,12 +20,20 @@ window.GroupBattle = (() => {
     select(count);
   }
 
+  // Both mirrored HUDs show the same scores in stable player-number order.
+  function scoreboard() {
+    return `<div class="battle-scores" role="group" aria-label="Player scores">
+      ${Array.from({ length: count }, (_, i) => `<div class="battle-score" data-score-player="${i + 1}">
+        <span>P${i + 1}</span><strong>0</strong>
+      </div>`).join("")}
+    </div>`;
+  }
+
   function table() {
     return `<section id="table" data-count="${count}">
       ${Array.from({ length: count }, (_, i) => `
         <div class="seat" id="seat${i + 1}">
           <div class="station">
-            ${mode ? '<div class="readout"><span class="tally points"></span></div>' : ""}
             <button class="primary buzzer" id="p${i + 1}" data-player="${i + 1}" aria-label="Player ${i + 1} buzz"></button>
           </div>
         </div>`).join("")}
@@ -221,6 +229,15 @@ window.GroupBattle = (() => {
 
   function controls(r) {
     const entering = r.phase === "input";
+    if (mode) {
+      const highest = Math.max(...r.players.map(p => p.score));
+      for (const cell of document.querySelectorAll(".battle-score")) {
+        const p = r.players[Number(cell.dataset.scorePlayer) - 1];
+        const score = cell.querySelector("strong");
+        if (Number(score.textContent) !== p.score) score.textContent = p.score;
+        cell.classList.toggle("leader", highest > 0 && p.score === highest);
+      }
+    }
     document.querySelector(".pad").hidden = !entering;
     // Feedback returns to the shared puzzle position; its content still faces the active seat.
     if (!entering) {
@@ -238,7 +255,6 @@ window.GroupBattle = (() => {
       const showFreeze = frozen && r.phase === "count";
       button.disabled = frozen || r.phase !== "count";
       button.classList.toggle("frozen-buzzer", Boolean(showFreeze));
-      if (mode) seat.querySelector(".tally").innerHTML = `<span class="coin" aria-hidden="true"></span>${p.score}`;
       button.setAttribute("aria-label", `Player ${p.id} ${showFreeze ? "frozen: " + freezeLabel(r, p) : "buzz"}`);
       button.innerHTML = showFreeze ? `❄️ ${freezeLabel(r, p)}` : buzzLabel(r.offer, count !== 2);
     }
@@ -298,5 +314,5 @@ window.GroupBattle = (() => {
     }
     screen.append(card);
   }
-  return { settings, menu, table, setup, controls, isFrozen, available, snowball, tickFreezes, winnerLabel, recordContribution, playerRewards, record, recentGames };
+  return { settings, menu, scoreboard, table, setup, controls, isFrozen, available, snowball, tickFreezes, winnerLabel, recordContribution, playerRewards, record, recentGames };
 })();

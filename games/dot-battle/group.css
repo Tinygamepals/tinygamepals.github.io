@@ -298,22 +298,21 @@ main:has(#table) {
   flex: 1 1 0;
   min-width: 0;
   height: 48px;
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
+  display: flex;
+  justify-content: space-between;
   align-items: center;
   gap: 2px;
 }
 .battle-score {
+  /* Reserve three digits for every player so the score centers never shift. */
+  flex: 0 0 3ch;
   display: grid;
   justify-items: center;
+  font-size: clamp(24px, 7vw, 32px);
   line-height: 1;
 }
 .battle-score span { font-size: 12px; }
-.battle-score strong {
-  font-size: clamp(24px, 7vw, 32px);
-  font-weight: inherit;
-}
+.battle-score strong { font-weight: inherit; }
 .battle-score.leader strong { color: #ffdb48; }
 .stats:has(.battle-scores) > button { flex: 0 0 48px; }
 .team-hud .track { margin: 10px 0 6px; }

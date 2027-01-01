@@ -218,7 +218,7 @@ window.GroupBattle = (() => {
     const bounds = table.getBoundingClientRect();
     const minPanelHeight = 270;
 
-    // On portrait phones, share the buzzer's outer inset with the keypad for every seat.
+    // In the stacked layout, share the buzzer's outer inset with the keypad for every seat.
     // The answer field absorbs the remaining space between the two anchors.
     const edgeGap = parseFloat(getComputedStyle(table).getPropertyValue("--buzz-edge-gap"));
     if (Number.isFinite(edgeGap) && Math.abs(y) > 0.99) {

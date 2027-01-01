@@ -36,10 +36,53 @@ const art = [
     .join(""),
 ];
 
+// Match Legendary Adventurers' device classification; narrow desktop windows are not phones.
+function classifyDevice(n,s,media){const ua=n.userAgent||'',apple=/iPad/.test(ua)||(/MacIntel|Macintosh/.test(n.platform+' '+ua)&&n.maxTouchPoints>1);if(/iPhone|iPod/.test(ua))return'phone';if(apple)return'tablet';if(/Android/.test(ua)&&!/Mobile/.test(ua))return'tablet';if(n.userAgentData?.mobile||/Mobile/.test(ua))return'phone';if(/Macintosh|Windows NT|X11/.test(ua))return'desktop';if(media('(pointer: coarse)').matches&&Math.min(s.width||Infinity,s.height||Infinity)<600)return'phone';return'desktop';}
+const orientationQuery = window.matchMedia?.("(orientation: landscape)");
+const phone = orientationQuery && classifyDevice(navigator, window.screen, window.matchMedia.bind(window)) === "phone";
+let rotationNotice, rotationPaused = null;
+function syncOrientation() {
+  if (!phone) return;
+  const type = window.screen.orientation?.type;
+  const landscape = /^(portrait|landscape)-/.test(type || "") ? type.startsWith("landscape") : orientationQuery.matches;
+  if (run && landscape) {
+    if (rotationPaused !== null) return;
+    rotationPaused = performance.now();
+    if (!rotationNotice) {
+      rotationNotice = document.createElement("dialog");
+      rotationNotice.setAttribute("aria-labelledby", "rotateTitle");
+      rotationNotice.innerHTML = '<div aria-hidden="true" style="font-size:40px">📱</div><h2 id="rotateTitle">Rotate your device</h2><p>Turn your phone upright to keep playing.</p><button class="primary">Main Menu</button>';
+      rotationNotice.oncancel = e => e.preventDefault();
+      rotationNotice.querySelector("button").onclick = () => {
+        if (modal.open) modal.close();
+        menu();
+      };
+      document.body.append(rotationNotice);
+    }
+    rotationNotice.showModal();
+  } else if (rotationPaused !== null) {
+    // A manual pause already accounts for the entire overlapping interval.
+    const now = performance.now();
+    if (run && run.paused == null) {
+      if (run.phase === "count") run.last = now;
+      if (run.phase === "feedback") run.next += now - rotationPaused;
+      if (group && !mode && run.phase === "input") run.answerStarted += now - rotationPaused;
+    }
+    rotationPaused = null;
+    rotationNotice.close();
+  }
+}
+if (phone) {
+  window.addEventListener("resize", syncOrientation);
+  window.addEventListener("orientationchange", syncOrientation);
+  window.screen.orientation?.addEventListener?.("change", syncOrientation);
+  orientationQuery.addEventListener?.("change", syncOrientation);
+}
 
 function menu() {
   if (screenNode.children.length) document.dispatchEvent(new Event("game-menu-ready"));
   run = null;
+  syncOrientation();
   $("allGames").hidden = false;
   $("menuHeader").hidden = false;
   screenNode.innerHTML = `<h1><span>DOT</span> BATTLE${group ? '<span class="group-title">GROUP</span>' : ""}</h1><section class="limits" aria-label="Settings">
@@ -243,6 +286,7 @@ function start() {
     .querySelectorAll(".pad button")
     .forEach((btn) => (btn.onclick = () => input(btn.textContent)));
   puzzle();
+  syncOrientation();
   advance();
 }
 function buzz(player) {
@@ -477,7 +521,7 @@ function resolve() {
 }
 // Check deadlines on clicks too, so a late buzz cannot earn a bonus between frames.
 function advance(now = performance.now()) {
-  if (!run || run.paused != null) return false;
+  if (!run || run.paused != null || rotationPaused !== null) return false;
   if (run.phase === "feedback") {
     if (now >= run.next) {
       if (run.result) {

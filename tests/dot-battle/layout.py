@@ -204,7 +204,7 @@ def check_results(solo, group, mode):
     for page in (solo, group):
         page.evaluate("Math.random = () => 0.4")
     solo.evaluate("showResult({score: 24})")
-    group.evaluate("showResult(mode ? {winner: 2, scores: [24, 36]} : {score: 24})")
+    group.evaluate("showResult(mode ? {winners: [2], scores: [24, 36]} : {score: 24})")
     equal_card("#screen > article")
     equal_card("#screen > article h2")
 

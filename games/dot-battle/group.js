@@ -25,7 +25,7 @@ window.GroupBattle = (() => {
       ${Array.from({ length: count }, (_, i) => `
         <div class="seat" id="seat${i + 1}">
           <div class="station">
-            ${mode ? '<div class="readout"><span class="tally points"></span><span class="timer"></span></div>' : ""}
+            ${mode ? '<div class="readout"><span class="tally points"></span></div>' : ""}
             <button class="primary buzzer" id="p${i + 1}" data-player="${i + 1}" aria-label="Player ${i + 1} buzz"></button>
           </div>
         </div>`).join("")}
@@ -38,22 +38,16 @@ window.GroupBattle = (() => {
     $("middle").append(arena, document.querySelector(".pad"));
     arena.insertAdjacentHTML("afterbegin",
       '<div class="status"><span id="turn" role="status"></span></div>');
-    // Unlimited keeps its mirrored puzzle indicators; Timed mirrors the HUD bars.
-    if (mode) {
-      arena.firstElementChild.append($("powers"));
-      arena.insertAdjacentHTML("beforeend",
-        '<div class="status opposite" aria-hidden="true"><div id="powersOpposite" hidden></div></div>');
-    }
     r.players = Array.from({ length: count }, (_, i) => {
-      const p = { id: i + 1, lives: 3, score: 0, multiplier: 1 };
-      if (!mode) p.achievements = { answered: 0, collected: 0, animals: new Set() };
+      const p = { id: i + 1, score: 0 };
+      if (mode) Object.assign(p, { frozenThrough: 0, snowballMs: 0 });
+      else p.achievements = { answered: 0, collected: 0, animals: new Set() };
       const button = $("p" + p.id);
-      p.timer = $("seat" + p.id).querySelector(".timer");
       button.onpointerdown = (e) => {
-        if (e.button === 0 && p.lives) buzz(p);
+        if (e.button === 0) buzz(p);
       };
       button.onclick = (e) => {
-        if (!e.detail && p.lives) buzz(p); // Keyboard and assistive activation
+        if (!e.detail) buzz(p); // Keyboard and assistive activation
       };
       return p;
     });
@@ -128,16 +122,28 @@ window.GroupBattle = (() => {
     return awards;
   }
 
-  const survivors = (r) => r.players.filter((p) => p.lives);
-  function randomSurvivor(r) {
-    const alive = survivors(r);
-    return alive[pick(alive.length)];
+  // Wrong-answer and Snowball freezes run independently: neither may cancel the other.
+  const isFrozen = (r, p) => r.round <= p.frozenThrough || p.snowballMs > 0;
+  const available = r => r.players.filter(p => !isFrozen(r, p));
+  function snowball(r) {
+    const opponents = r.players.filter(p => p !== r.active);
+    const target = opponents[pick(opponents.length)];
+    target.snowballMs = 5000;
+    return target.id;
   }
-
-  function clock(text) {
-    for (const {timer} of run.players) {
-      if (timer.textContent !== text) timer.textContent = text;
+  function tickFreezes(r, elapsed) {
+    let changed = false;
+    for (const p of r.players) {
+      const before = seconds(p.snowballMs);
+      p.snowballMs = Math.max(0, p.snowballMs - elapsed);
+      if (seconds(p.snowballMs) !== before) changed = true;
     }
+    return changed;
+  }
+  function freezeLabel(r, p) {
+    const rounds = Math.max(0, p.frozenThrough - r.round + 1);
+    return [rounds ? (rounds === 1 ? "1 round" : rounds + " rounds") : "",
+      p.snowballMs ? seconds(p.snowballMs) + "s" : ""].filter(Boolean).join(" · ");
   }
 
   // Measure "top" along the answering player's viewing direction.
@@ -228,21 +234,25 @@ window.GroupBattle = (() => {
       const button = $("p" + p.id);
       const seat = $("seat" + p.id);
       seat.classList.toggle("active", p === r.active);
-      button.disabled = !p.lives || r.phase !== "count";
-      if (mode) {
-        const hearts = `<span class="hearts" role="img" aria-label="${p.lives} lives left">${heartIcons(p.lives)}</span>`;
-        seat.querySelector(".tally").innerHTML = p.lives ? `<span class="coin" aria-hidden="true"></span>${p.score} · ${p.multiplier}× ${hearts}` : "Out";
-      }
-      const offer = r.offer === "life" && p.lives === 3 ? null : r.offer;
-      button.innerHTML = buzzLabel(offer, count !== 2);
+      const frozen = mode && isFrozen(r, p);
+      const showFreeze = frozen && r.phase === "count";
+      button.disabled = frozen || r.phase !== "count";
+      button.classList.toggle("frozen-buzzer", Boolean(showFreeze));
+      if (mode) seat.querySelector(".tally").innerHTML = `<span class="coin" aria-hidden="true"></span>${p.score}`;
+      button.setAttribute("aria-label", `Player ${p.id} ${showFreeze ? "frozen: " + freezeLabel(r, p) : "buzz"}`);
+      button.innerHTML = showFreeze ? `❄️ ${freezeLabel(r, p)}` : buzzLabel(r.offer, count !== 2);
     }
     if (entering && !$("table").classList.contains("responding")) alignAnswer();
   }
 
+  // The old Unlimited scores use different rules; leave them intact and keep Battle records separate.
+  const historyKey = i => "dot-battle:group:" + (i ? "battle" : 0);
+  const winnerLabel = winners => winners.length === 1 ? "Player " + winners[0] : "Players " + winners.join(" & ");
+
   function history(i) {
     if (memory[i]) return memory[i];
     try {
-      const rows = JSON.parse(localStorage.getItem("dot-battle:group:" + i));
+      const rows = JSON.parse(localStorage.getItem(historyKey(i)));
       if (Array.isArray(rows)) return rows;
     } catch {}
     return [];
@@ -251,12 +261,13 @@ window.GroupBattle = (() => {
   function record(r, score, awards) {
     const result = { count, max, timestamp: Date.now() };
     if (mode) {
-      result.winner = survivors(r)[0].id;
-      result.scores = r.players.map((p) => p.score);
+      result.scores = r.players.map(p => p.score);
+      const highest = Math.max(...result.scores);
+      result.winners = r.players.filter(p => p.score === highest).map(p => p.id);
     } else result.score = score;
     memory[mode] = [result, ...history(mode)].slice(0, 5);
     try {
-      localStorage.setItem("dot-battle:group:" + mode, JSON.stringify(memory[mode]));
+      localStorage.setItem(historyKey(mode), JSON.stringify(memory[mode]));
     } catch {}
     return { ...result, awards };
   }
@@ -275,7 +286,7 @@ window.GroupBattle = (() => {
         (game.max === 99 ? "<100" : "Up to " + game.max);
       row.append(details);
       const value = document.createElement("span");
-      value.textContent = i ? "🏆 Player " + game.winner : game.score;
+      value.textContent = i ? "🏆 " + winnerLabel(game.winners) : game.score;
       row.append(value);
       if (i) {
         const scores = document.createElement("div");
@@ -287,5 +298,5 @@ window.GroupBattle = (() => {
     }
     screen.append(card);
   }
-  return { settings, menu, table, setup, controls, clock, survivors, randomSurvivor, recordContribution, playerRewards, record, recentGames };
+  return { settings, menu, table, setup, controls, isFrozen, available, snowball, tickFreezes, winnerLabel, recordContribution, playerRewards, record, recentGames };
 })();

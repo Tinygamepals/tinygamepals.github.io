@@ -24,7 +24,9 @@ const wait = (ms) => {
   time += ms;
   frame();
 };
-const history = (i) => JSON.parse(w.localStorage.getItem("dot-battle:group:" + i));
+const history = (i) => JSON.parse(w.localStorage.getItem("dot-battle:group:" + (i ? "battle" : 0)));
+const oldUnlimited = JSON.stringify([{winner: 2, scores: [1, 9]}]);
+w.localStorage.setItem("dot-battle:group:1", oldUnlimited);
 w.eval(
   ["patterns.js", "group.js", "battle.js"].map(read).join("\n") +
     "\nwindow.state = () => run; window.awards = timedRewards;",
@@ -154,14 +156,8 @@ function answer(correct = true, penalty) {
   const r = w.state();
   assert.equal(r.phase, "input");
   assert.equal(q("#turn").textContent, `Player ${r.active.id} • Your turn`);
-  if (q(".team-hud")) {
-    assert.equal(q(".opposite"), null);
-    assert(q(".team-hud .track > #powers"));
-    assert(q(".team-hud .track > #powersOpposite"));
-  } else {
-    assert.equal(q(".opposite").children.length, 1);
-    assert.equal(q(".opposite").firstElementChild, q("#powersOpposite"));
-  }
+  assert(q(".team-hud .track > #powers"));
+  assert(q(".team-hud .track > #powersOpposite"));
   assert(q("#table.responding"));
   // Stand in for the measured answer offset; feedback must clear it.
   q("#middle").style.translate = "12px -8px";
@@ -268,7 +264,7 @@ for (const count of [2, 3, 4, 2, 3, 4]) {
   assert.equal(q(".final-score").textContent, "Score35");
   assert(q(".math-fact"));
   assert.equal(q(".recent-games h2").textContent, "Recent Games");
-  assert.equal(q(".recent-games > p").textContent, "Timed");
+  assert.equal(q(".recent-games > p").textContent, "Collaboration");
   assert.equal(q(".recent-games li > span:first-child").textContent, count + " players · Up to 20");
   assert.equal(q(".recent-games li > span:last-child").textContent, "35");
   assert.equal(w.document.querySelectorAll(".recent-games li").length, history(0).length);
@@ -277,8 +273,10 @@ for (const count of [2, 3, 4, 2, 3, 4]) {
   click("nav button:nth-child(2)");
   checkNumbers(count);
   const battle = w.state();
-  assert.equal(q(".team-hud"), null);
-  assert.equal(q("#seat1 .timer").textContent, "5s");
+  assert.equal(w.document.querySelectorAll(".team-hud").length, 2);
+  assert.equal(q("#clock").textContent, "1/20");
+  assert.equal(q("#clockOpposite").textContent, "1/20");
+  assert.equal(q(".hearts"), null);
   const [a, b] = battle.players;
   battle.offer = "double";
   press(1);
@@ -286,46 +284,84 @@ for (const count of [2, 3, 4, 2, 3, 4]) {
   battle.offer = "frenzy";
   press(2);
   answer();
+  // Shared multiplier and Double Score, separate scores.
   assert.equal(a.score, 2);
-  assert.equal(b.score, 4);
-  assert.match(q("#seat1 .tally").textContent, /^2 ·/);
-  assert.match(q("#seat2 .tally").textContent, /^4 ·/);
+  assert.equal(b.score, 6);
+  assert.equal(battle.multiplier, 3);
   assert.equal(battle.frenzy, 3);
   press(1);
-  answer(false, "−2");
-  assert.equal(a.lives, 2);
-  assert(q("#seat1 .coin"));
-  assert.equal(w.document.querySelectorAll("#seat1 .hearts .lost").length, 1);
-  assert.equal(a.score, 0);
-  assert.equal(b.multiplier, 2);
+  answer(false, "❄️ 2 rounds");
+  assert.equal(a.score, 2);
+  assert.equal(battle.multiplier, 1);
   assert.equal(battle.frenzy, 0);
-  battle.offer = "life";
+  assert.equal(battle.double, 0);
+  assert(q("#p1").disabled);
+  assert(q("#p1").textContent.includes("2 rounds"));
   press(1);
+  assert.equal(battle.phase, "count");
+  // Snowball can target the already-frozen player, and both conditions must expire.
+  battle.offer = "snowball";
+  w.Math.random = () => 0.2;
+  press(2);
   answer();
-  assert.equal(a.lives, 3);
-  assert.equal(b.lives, 3);
-  // Even the highest scorer loses when out of hearts.
-  a.score = 100;
-  for (let i = 1; i < count; i++) {
-    while (battle.players[i - 1].lives) {
-      press(i);
-      answer(false, battle.double ? "−2" : "");
-    }
-    if (i < count - 1) {
-      assert(q("#p" + i).disabled);
-      press(i);
-      assert.equal(battle.phase, "count");
-      time += battle.remaining;
-      press(count);
-      const chosen = battle.active;
-      assert(chosen.id > i);
-      assert.equal(battle.buzzed, false);
-      assert.equal(chosen.multiplier, 1);
-      answer();
-    }
+  w.Math.random = () => 0.4;
+  assert.equal(battle.round, 5);
+  assert.equal(a.snowballMs, 5000);
+  assert(q("#p1").textContent.includes("1 round · 5s"));
+  click("#pause");
+  wait(10000);
+  click("#resume");
+  assert.equal(a.snowballMs, 5000);
+  wait(1000);
+  assert.equal(a.snowballMs, 4000);
+  press(2);
+  answer(false, "❄️ 2 rounds");
+  assert.equal(battle.round, 6);
+  assert(q("#p1").disabled);
+  assert(q("#p1").textContent.includes("4s"));
+  if (count === 2) {
+    // Both frozen at the start: 3s skip, then thaw during the next viewing window.
+    assert.equal(battle.remaining, 3000);
+    wait(3000);
+    assert.equal(battle.round, 7);
+    assert.equal(a.snowballMs, 1000);
+    wait(1000);
+    assert(!q("#p1").disabled);
+    assert(q("#p2").disabled);
+    battle.offer = null;
+    wait(2000);
+    assert.equal(battle.active, a);
+    assert.equal(battle.buzzed, false);
+    answer();
+  } else {
+    wait(4000);
+    assert(!q("#p1").disabled);
+    battle.offer = null;
+    press(1);
+    answer();
   }
+  // Lucky Buzz adds its +10 only to the answering player's score.
+  const beforeLucky = a.score, otherScore = b.score;
+  const luckyPoints = Math.min(5, battle.multiplier + 1) * (battle.double ? 2 : 1) + 10;
+  battle.offer = null;
+  w.Math.random = () => 0;
+  press(1);
+  w.Math.random = () => 0.05;
+  answer();
+  w.Math.random = () => 0.4;
+  assert.equal(a.score, beforeLucky + luckyPoints);
+  assert.equal(b.score, otherScore);
+  while (w.state()) {
+    assert(battle.round <= 20);
+    const eligible = w.GroupBattle.available(battle);
+    if (!eligible.length) { wait(battle.remaining); continue; }
+    battle.offer = null;
+    press(eligible[0].id);
+    answer();
+  }
+  assert.equal(battle.round, 20);
   const result = history(1)[0];
-  assert.equal(result.winner, count);
+  assert.deepEqual(result.winners, Array.from(battle.players.filter(p => p.score === Math.max(...result.scores)), p => p.id));
   assert.equal(result.count, count);
   assert.equal(result.max, 20);
   assert(result.timestamp);
@@ -333,13 +369,13 @@ for (const count of [2, 3, 4, 2, 3, 4]) {
     result.scores,
     Array.from(battle.players, (p) => p.score),
   );
-  assert.equal(q(".final-score.winner .winner-details > div").textContent, "🏆 Player " + count);
+  assert.equal(q(".final-score.winner .winner-details > div").textContent, "🏆 " + w.GroupBattle.winnerLabel(result.winners));
   assert.equal(q(".result-scores").textContent, result.scores.join(" : "));
   assert(q(".math-fact"));
-  assert.equal(q(".recent-games > p").textContent, "Unlimited");
+  assert.equal(q(".recent-games > p").textContent, "Battle");
   const latest = q(".recent-games li");
   assert.equal(latest.children[0].textContent, count + " players · Up to 20");
-  assert.equal(latest.children[1].textContent, "🏆 Player " + count);
+  assert.equal(latest.children[1].textContent, "🏆 " + w.GroupBattle.winnerLabel(result.winners));
   assert.equal(latest.children[2].textContent, result.scores.join(" : "));
   assert.equal(w.document.querySelectorAll(".recent-games li").length, history(1).length);
   assert.equal(q("#recent"), null);
@@ -357,7 +393,8 @@ assert.deepEqual(
   history(0).map((g) => g.count),
   [4, 3, 2, 4, 3],
 );
-assert.equal(w.localStorage.length, 2);
+assert.equal(w.localStorage.length, 3);
+assert.equal(w.localStorage.getItem("dot-battle:group:1"), oldUnlimited);
 // Phone rotation suspends the same round and all observation countdowns.
 click("nav button");
 const rotating = w.state();
@@ -380,4 +417,18 @@ assert.equal(rotating.double, 7000);
 assert.equal(rotating.freeze, 4000);
 assert.equal(rotating.remaining, remaining);
 assert.equal(w.state(), rotating);
+// The twentieth puzzle can be skipped and a tie still records all winners.
+click("#pause");
+click("#leave");
+click("nav button:nth-child(2)");
+const tied = w.state();
+tied.round = 19;
+for (const p of tied.players) p.frozenThrough = 20;
+w.eval("puzzle()");
+assert.equal(tied.round, 20);
+assert.equal(tied.remaining, 3000);
+wait(3000);
+assert.equal(w.state(), null);
+assert.equal(q(".final-score.winner > span").textContent, "Tie");
+assert.deepEqual(history(1)[0].winners, Array.from(tied.players, p => p.id));
 w.close();

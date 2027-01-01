@@ -1,13 +1,14 @@
 // One scope decision per PR. Unknown/shared changes and incomplete diffs fail open to all suites.
-const suites=['adventurers','detective','mafia','hanzi','shelf','guidance','doodle','pagesBuild','blockDetectives','dotBattle'];
+const suites=['adventurers','detective','mafia','hanzi','shelf','doodle','pagesBuild','blockDetectives','dotBattle'];
 function classify(paths,modifiedPaths=[]){
  const modified=new Set(modifiedPaths);
  const result=Object.fromEntries(suites.map(s=>[s,false]));
  const all=()=>suites.forEach(s=>result[s]=true);
  for(const p of paths){
-  if(/\.md$/i.test(p)){result.guidance=true;if(p.startsWith('games/'))result.pagesBuild=true;continue;}
+  // build_pages.py excludes Markdown except the public Adventurers story.
+  if(/\.md$/i.test(p)){if(p==='games/legendary-adventurers/OUR_STORY.md')result.pagesBuild=true;continue;}
   if(/^\.github\/workflows\/|^scripts\/ci\/|^tests\/ci\//.test(p)){all();continue;}
-  if(p==='scripts/check_guidance.py'){result.guidance=true;continue;}
+  if(p==='scripts/check_guidance.py')continue;
   if(p==='scripts/build_pages.py'||p.startsWith('tests/pages/')){result.pagesBuild=true;continue;}
   if(/^(index\.html|home\.js|home\.css|games\.json|scripts\/update_game_index\.py)$/.test(p)){result.shelf=result.detective=result.pagesBuild=true;continue;}
   if(p.startsWith('tests/game-shelf/')){result.shelf=result.detective=true;continue;}

@@ -21,8 +21,11 @@ test('shelf and shared dependencies trigger their consumers',()=>{
  assert.deepEqual(active(['tests/mafia/requirements.txt']),['detective','mafia','hanzi']);
  assert.deepEqual(active(['games/mafia/game.js','games/legendary-adventurers/engine.js']),['adventurers','mafia','pagesBuild']);
 });
-test('documentation is lightweight; unknown and CI changes trigger every suite',()=>{
- assert.deepEqual(active(['docs/UI_DESIGN_SPEC.md']),['guidance']);
+test('unpublished documentation does not trigger suites; unknown and CI changes trigger every suite',()=>{
+ assert.deepEqual(active(['docs/UI_DESIGN_SPEC.md']),[]);
+ assert.deepEqual(active(['games/dot-battle/POWER_UPS.md']),[]);
+ assert.deepEqual(active(['AGENTS.md','games/dot-battle/AGENTS.md','scripts/check_guidance.py']),[]);
+ assert.deepEqual(active(['games/dot-battle/patterns.js','games/dot-battle/POWER_UPS.md']),['pagesBuild','dotBattle']);
  assert.deepEqual(active(['.github/workflows/adventurers-tests.yml']),suites);
  assert.deepEqual(active(['shared/new.js']),suites);
 });
@@ -30,7 +33,7 @@ test('Pages runs for public and build changes, not game tests',()=>{
  assert.deepEqual(active(['tests/legendary-adventurers/catalog.test.cjs']),['adventurers']);
  assert.deepEqual(active(['scripts/build_pages.py']),['pagesBuild']);
  assert.deepEqual(active(['tests/pages/test_fingerprints.py']),['pagesBuild']);
- assert.deepEqual(active(['games/legendary-adventurers/OUR_STORY.md']),['guidance','pagesBuild']);
+ assert.deepEqual(active(['games/legendary-adventurers/OUR_STORY.md']),['pagesBuild']);
 });
 
 test('game tests select only the owning suite, including nested Doodle tests',()=>{

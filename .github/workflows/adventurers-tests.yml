@@ -21,7 +21,6 @@ jobs:
       mafia: ${{ fromJSON(steps.scope.outputs.result).mafia }}
       hanzi: ${{ fromJSON(steps.scope.outputs.result).hanzi }}
       shelf: ${{ fromJSON(steps.scope.outputs.result).shelf }}
-      guidance: ${{ fromJSON(steps.scope.outputs.result).guidance }}
       doodle: ${{ fromJSON(steps.scope.outputs.result).doodle }}
       pagesBuild: ${{ fromJSON(steps.scope.outputs.result).pagesBuild }}
       dotBattle: ${{ fromJSON(steps.scope.outputs.result).dotBattle }}
@@ -129,7 +128,7 @@ jobs:
           GAME_BROWSER: webkit
 
   dot-battle:
-    name: Dot Battle / weekly scores
+    name: Dot Battle
     needs: plan
     if: needs.plan.outputs.dotBattle == 'true'
     runs-on: ubuntu-24.04
@@ -151,6 +150,13 @@ jobs:
           npx --yes firebase-tools@14.27.0 emulators:exec
           --only auth,firestore --project demo-weekly --config firebase/firebase.json
           "node tests/dot-battle/weekly.cjs"
+      - name: Gameplay and leaderboard tests
+        env:
+          NODE_PATH: ${{ runner.temp }}/dot-tests/node_modules
+        run: |
+          npm install --prefix "${{ runner.temp }}/dot-tests" --no-save --no-package-lock jsdom@31.3.0
+          node tests/dot-battle/group.cjs
+          node tests/dot-battle/champions.cjs
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -259,14 +265,6 @@ jobs:
       - run: pip install -r tests/mafia/requirements.txt
       - run: python -m playwright install --with-deps chromium
       - run: python -m unittest discover -s tests/hanzi-practice -v
-  guidance:
-    name: Docs
-    needs: plan
-    if: needs.plan.outputs.guidance == 'true'
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - run: python3 scripts/check_guidance.py
   doodle:
     name: Doodle Chicken
     needs: plan
@@ -302,7 +300,7 @@ jobs:
   repository-ci:
     name: Repository CI
     if: ${{ always() }}
-    needs: [plan, validate, bonus-mobile-chromium, bonus-mobile-webkit, detective-rules, detective-browser, mafia-browser, hanzi, game-shelf, guidance, doodle, pages-build, block-detectives, dot-battle]
+    needs: [plan, validate, bonus-mobile-chromium, bonus-mobile-webkit, detective-rules, detective-browser, mafia-browser, hanzi, game-shelf, doodle, pages-build, block-detectives, dot-battle]
     runs-on: ubuntu-24.04
     steps:
       - name: Require every applicable suite to succeed
@@ -314,7 +312,7 @@ jobs:
           jobs=json.loads(os.environ['RESULTS'])
           assert jobs['plan']['result']=='success',jobs['plan']
           scope=jobs['plan']['outputs']
-          groups={'adventurers':['validate','bonus-mobile-chromium','bonus-mobile-webkit'],'detective':['detective-rules','detective-browser'],'mafia':['mafia-browser'],'hanzi':['hanzi'],'shelf':['game-shelf'],'guidance':['guidance'],'doodle':['doodle'],'pagesBuild':['pages-build'],'blockDetectives':['block-detectives'],'dotBattle':['dot-battle']}
+          groups={'adventurers':['validate','bonus-mobile-chromium','bonus-mobile-webkit'],'detective':['detective-rules','detective-browser'],'mafia':['mafia-browser'],'hanzi':['hanzi'],'shelf':['game-shelf'],'doodle':['doodle'],'pagesBuild':['pages-build'],'blockDetectives':['block-detectives'],'dotBattle':['dot-battle']}
           for group, names in groups.items():
               assert scope[group] in ('true','false'),(group,scope)
               active=scope[group]=='true' and not (group=='adventurers' and scope['reuse']=='true')

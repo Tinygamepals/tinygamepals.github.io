@@ -51,7 +51,7 @@ def start_game(page, count, mode):
     page.locator("nav button").nth(mode).click()
 
 
-def check_two_player_geometry(solo, group, mode):
+def check_phone_geometry(solo, group, mode, count):
     def box(page, selector):
         return page.locator(selector).first.bounding_box()
 
@@ -60,15 +60,33 @@ def check_two_player_geometry(solo, group, mode):
             assert abs(actual[key] - expected[key]) < 1, (key, actual, expected)
 
     equal(box(group, "#field"), box(solo, "#field"), ("x", "width", "height"))
-    for selector in ("#p1", "#p2"):
-        equal(box(group, selector), box(solo, "#answer"), ("x", "width", "height"))
+    reference = box(solo, "#answer")
     table, field = box(group, "#table"), box(group, "#field")
-    upper, lower = box(group, "#p2"), box(group, "#p1")
-    top_gap = upper["y"] - table["y"]
-    bottom_gap = table["y"] + table["height"] - lower["y"] - lower["height"]
-    assert abs(top_gap - bottom_gap) < 1
-    assert 0 < top_gap < field["y"] - upper["y"] - upper["height"]
-    assert 0 < bottom_gap < lower["y"] - field["y"] - field["height"]
+    buttons = {i: box(group, f"#p{i}") for i in range(1, count + 1)}
+    top = [2] if count == 2 else [2, 3]
+    bottom = [1, 4] if count == 4 else [1]
+    for i, button in buttons.items():
+        equal(button, reference, ("height",))
+        if count == 2:
+            equal(button, reference, ("x", "width"))
+        else:
+            assert abs(button["width"] - (reference["width"] - 8) / 2) < 1
+        gap = button["y"] - table["y"] if i in top else (
+            table["y"] + table["height"] - button["y"] - button["height"])
+        assert abs(gap - 36) < 1
+        inner_gap = (field["y"] - button["y"] - button["height"] if i in top else
+                     button["y"] - field["y"] - field["height"])
+        assert inner_gap > gap
+    # Seat 1 starts at the bottom (bottom-left for four); numbering proceeds clockwise.
+    for ids in (top, bottom):
+        if len(ids) == 2:
+            left, right = (buttons[i] for i in ids)
+            assert abs(left["x"] - field["x"]) < 1
+            assert abs(right["x"] + right["width"] - field["x"] - field["width"]) < 1
+            assert abs(right["x"] - left["x"] - left["width"] - 8) < 1
+        else:
+            button = buttons[ids[0]]
+            assert abs(button["x"] + button["width"] / 2 - field["x"] - field["width"] / 2) < 1
     for selector in (".track", "#pause"):
         equal(box(group, selector), box(solo, selector), ("x", "y", "width", "height"))
     if not mode:
@@ -107,14 +125,14 @@ def check_round(page, expected, player_index=0):
     page.evaluate("() => { run.freeze = run.double = run.frenzy = 0; showPowers(); }")
     assert board_height(page) == expected
     assert page.locator("#field").bounding_box() == puzzle_box
-    # Record the player's buzzer edge before answering on two-player phones.
-    phone_pair = page.locator('#table[data-count="2"]').count() and page.viewport_size["width"] < 680
-    buzzer = page.locator(f"#p{player_index + 1}").bounding_box() if phone_pair else None
+    # All portrait phone seats share the same keypad and buzzer outer edge.
+    phone_group = page.locator("#table").count() and page.viewport_size["width"] < 680
+    buzzer = page.locator(f"#p{player_index + 1}").bounding_box() if phone_group else None
     # Enter with an active power and expire it while answering.
     page.evaluate("(i) => { run.double = 8000; showPowers(); promptAnswer(true, run.players?.[i]); }",
                   player_index)
     answer_box = page.locator("#field").bounding_box()
-    if phone_pair and player_index == 0:
+    if phone_group and player_index == 0:
         # The policy applies to background, rotated panel, and keypad; buzzers retain their override.
         assert page.evaluate("""() => ["html", "body", "#table", "#middle", "#field", ".pad", ".pad button", "dialog"]
             .every(selector => getComputedStyle(document.querySelector(selector)).touchAction === "manipulation")""")
@@ -132,8 +150,8 @@ def check_round(page, expected, player_index=0):
         height = page.locator("#field").evaluate("(el) => parseFloat(getComputedStyle(el).height)")
         assert abs(center_projection(puzzle_box) - depth / 2 -
                    center_projection(answer_box) + height / 2) < 1.5
-        if phone_pair:
-            assert angle == (0 if player_index == 0 else 180)
+        if phone_group:
+            assert angle == (0 if player_index in (0, 3) else 180)
             keypad = page.locator(".pad").bounding_box()
             edge = lambda box: box["y"] + box["height"] if y > 0 else box["y"]
             assert abs(edge(keypad) - edge(buzzer)) < 1, (keypad, buzzer)
@@ -178,6 +196,7 @@ def check_results(solo, group, mode):
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch()
     for width, height, count, mode in [(390, 844, 2, 0), (390, 844, 2, 1),
+                                       (390, 844, 3, 0), (390, 844, 4, 1),
                                        (820, 1180, 4, 1), (1180, 820, 3, 0)]:
         context = browser.new_context(viewport={"width": width, "height": height}, reduced_motion="reduce")
         solo = context.new_page()
@@ -186,12 +205,14 @@ with sync_playwright() as playwright:
         assert expected > 0
         group = context.new_page()
         start_game(group, count, mode)
-        if count == 2:
-            check_two_player_geometry(solo, group, mode)
+        if width < 680:
+            check_phone_geometry(solo, group, mode, count)
         check_round(solo, expected)
         check_round(group, expected)
+        if width < 680:
+            for i in range(1, count):
+                check_round(group, expected, player_index=i)
         if count == 2:
-            check_round(group, expected, player_index=1)
             check_results(solo, group, mode)
         context.close()
     browser.close()

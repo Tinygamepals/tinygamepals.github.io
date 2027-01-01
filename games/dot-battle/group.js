@@ -161,7 +161,7 @@ window.GroupBattle = (() => {
     const bounds = table.getBoundingClientRect();
     const minPanelHeight = 270;
 
-    // On two-player phones, share the buzzer's outer inset with the keypad.
+    // On portrait phones, share the buzzer's outer inset with the keypad for every seat.
     // The answer field absorbs the remaining space between the two anchors.
     const edgeGap = parseFloat(getComputedStyle(table).getPropertyValue("--buzz-edge-gap"));
     if (Number.isFinite(edgeGap) && Math.abs(y) > 0.99) {
@@ -234,7 +234,7 @@ window.GroupBattle = (() => {
         seat.querySelector(".tally").innerHTML = p.lives ? `<span class="coin" aria-hidden="true"></span>${p.score} · ${p.multiplier}× ${hearts}` : "Out";
       }
       const offer = r.offer === "life" && p.lives === 3 ? null : r.offer;
-      button.innerHTML = count === 2 ? buzzLabel(offer) : offer ? banana(offer) : "";
+      button.innerHTML = buzzLabel(offer, count !== 2);
     }
     if (entering && !$("table").classList.contains("responding")) alignAnswer();
   }

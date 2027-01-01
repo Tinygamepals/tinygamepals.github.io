@@ -153,7 +153,7 @@ w.Math.random = () => 0.4;
 function answer(correct = true, penalty) {
   const r = w.state();
   assert.equal(r.phase, "input");
-  assert.equal(q("#turn").textContent, "Your turn!");
+  assert.equal(q("#turn").textContent, `Player ${r.active.id} • Your turn`);
   if (q(".team-hud")) {
     assert.equal(q(".opposite"), null);
     assert(q(".team-hud .track > #powers"));
@@ -196,6 +196,7 @@ function checkNumbers(count) {
     const button = q("#p" + id);
     assert.equal(button.dataset.player, String(id));
     assert.equal(button.textContent.includes("Buzz!"), count === 2);
+    assert.equal(Boolean(button.querySelector(".speed")), Boolean(w.state().speedLeft));
   }
 }
 for (const count of [2, 3, 4, 2, 3, 4]) {

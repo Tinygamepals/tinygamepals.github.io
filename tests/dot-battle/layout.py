@@ -48,6 +48,9 @@ def start_game(page, count, mode):
         page.locator(f'#count button[value="{count}"]').click()
     else:
         assert page.locator("h1 .group-title").count() == 0
+    # The stronger policy must not leak into the scrollable menu.
+    assert page.locator("html").evaluate("(el) => getComputedStyle(el).touchAction") == "pan-x pan-y"
+    assert page.locator("body").evaluate("(el) => getComputedStyle(el).overflowY") != "hidden"
     page.locator("nav button").nth(mode).click()
 
 
@@ -169,11 +172,14 @@ def check_round(page, expected, player_index=0):
     page.evaluate("(i) => { run.double = 8000; showPowers(); promptAnswer(true, run.players?.[i]); }",
                   player_index)
     answer_box = page.locator("#field").bounding_box()
-    if phone_group and player_index == 0:
-        # The policy applies to background, rotated panel, and keypad; buzzers retain their override.
-        assert page.evaluate("""() => ["html", "body", "#table", "#middle", "#field", ".pad", ".pad button", "dialog"]
-            .every(selector => getComputedStyle(document.querySelector(selector)).touchAction === "pan-x pan-y")""")
-        assert page.locator("#p1").evaluate("(el) => getComputedStyle(el).touchAction") == "none"
+    if player_index == 0:
+        # Both modes use the same no-gesture policy for the full live screen, including pause.
+        assert page.evaluate("""() => {
+            const selectors = ["html", "body", "#screen", "#field", "#pause", ".pad", ".pad button", "dialog"];
+            selectors.push(...(document.querySelector("#table") ? ["#table", "#middle", "#p1"] : ["#answer"]));
+            return selectors.every(selector => getComputedStyle(document.querySelector(selector)).touchAction === "none")
+                && ["html", "body"].every(selector => getComputedStyle(document.querySelector(selector)).overflowY === "hidden");
+        }""")
     if page.locator("#table").count():
         assert page.locator("#field").evaluate("(el) => getComputedStyle(el).flexGrow") == "1"
         angle = page.locator("#middle").evaluate(
@@ -244,6 +250,9 @@ def check_results(solo, group, mode):
     group.evaluate("showResult(mode ? {winners: [2], scores: [24, 36]} : {score: 24})")
     equal_card("#screen > article")
     equal_card("#screen > article h2")
+    for page in (solo, group):
+        assert page.locator("html").evaluate("(el) => getComputedStyle(el).touchAction") == "pan-x pan-y"
+        assert page.locator("body").evaluate("(el) => getComputedStyle(el).overflowY") != "hidden"
 
 
 with sync_playwright() as playwright:

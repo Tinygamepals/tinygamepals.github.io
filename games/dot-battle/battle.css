@@ -12,6 +12,18 @@ body {
   background: radial-gradient(ellipse at center, #6446d4, #352582 70%, #24185d)
     fixed;
 }
+/* Active play is a fixed, non-scrolling surface. Block touch gestures everywhere
+   (including rotated stations, keypad, HUD and pause dialog), not just buzzers.
+   Menus, awards and results keep the shared scrolling policy. */
+html:has(#screen #field),
+html:has(#screen #field) * {
+  touch-action: none;
+}
+html:has(#screen #field),
+html:has(#screen #field) body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
 body:before {
   content: "";
   position: fixed;

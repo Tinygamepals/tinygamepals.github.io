@@ -45,7 +45,7 @@ Each correct Timed answer has an independent 10% chance to earn **+10 extra poin
 
 ## Timed end-of-round bonuses
 
-The five highest qualifying rewards across the six categories count toward the score. Each category contributes at most one candidate, using the highest applicable tier or the listed priority order.
+In Solo, the five highest qualifying rewards across the six categories count toward the score. Each category contributes at most one candidate, using the highest applicable tier or the listed priority order.
 
 | Category | Highest qualifying reward |
 | --- | --- |
@@ -61,3 +61,27 @@ See [battle.js](battle.js) for scheduling and odds (`bonusGap`, `questionStage`,
 ## Group rules
 
 Group Timed shares every reward and penalty across the team. Group Unlimited shares Double Score and Frenzy. An error clears both for everyone. Extra Life uses the same odds when a survivor is missing a heart. Only players missing hearts see that banana and only the responder can earn it. A timeout selects a random survivor and resets only their multiplier.
+
+### Group Timed bonus awards
+
+Award up to three highest-value team rewards from the Streak, Accuracy, Correct answers and Powers collected categories above (one tier per category). Animal and special achievements are reserved for individual recognition. Add up to three player awards to the shared score, with the recipient displayed on each award.
+
+| Player award | Points | Qualification |
+| --- | ---: | --- |
+| 🏆 Super Teammate | 15 | Highest positive gameplay score contribution, including Double Score and Lucky Buzz; tied leaders are eligible |
+| 🐸 Frog Friend | 5 | Correct frog puzzle |
+| 🐥 Chick Champion | 5 | Correct chick puzzle |
+| 🐥🐸 Frenzy Friends | 10 | Correct frog and chick puzzles |
+| 😮 Just in Time! | 10 | Correct answer with less than 1 second left on the game clock |
+| 🦄 Lucky Seven | 7 | Personal gameplay contribution contains digit 7 before bonuses |
+| 🍌 Banana Hunter | 10 | Collect at least three power-ups |
+| 🍀 Lucky Duck | 10 | Trigger Lucky Buzz |
+| 🧁 Cupcake Monster | 5 | Correct cupcake puzzle |
+| 👻 Ghostbuster | 5 | Correct ghost puzzle |
+| 🦜 Copycat | 15 | Same correct number on consecutive personal turns |
+| 🐌 Speedy Snail | 10 | Correct answer at least 10 seconds after buzzing, excluding pauses and rotation |
+| 🦸 Comeback Hero | 5 | Correct answer after a mistake on the previous personal turn |
+| 🥷 Buzz Ninja | 5 | Buzz within 1 second of puzzle appearance and answer correctly |
+| 🐝 Busy Bee | 5 | Answer at least five puzzles, right or wrong |
+
+Shuffle players uniformly once at game end. Visit them in this order, assigning each their highest-value eligible unused award, randomly choosing among equal-point candidates. Award names may not repeat, including across players. Skip players without candidates and repeat the same order until three awards have been selected or a full pass awards nothing. Super Teammate competes in the same pool; no award is guaranteed. Only actual answers earn personal achievements. Players who qualify for Frenzy Friends can also qualify for the two individual animal awards.

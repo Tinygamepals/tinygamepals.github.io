@@ -46,6 +46,7 @@ window.GroupBattle = (() => {
     }
     r.players = Array.from({ length: count }, (_, i) => {
       const p = { id: i + 1, lives: 3, score: 0, multiplier: 1 };
+      if (!mode) p.achievements = { answered: 0, collected: 0, animals: new Set() };
       const button = $("p" + p.id);
       p.timer = $("seat" + p.id).querySelector(".timer");
       button.onpointerdown = (e) => {
@@ -56,6 +57,74 @@ window.GroupBattle = (() => {
       };
       return p;
     });
+  }
+
+  // Credit only the player who actually answers; Timed gameplay still uses the shared score.
+  function recordContribution(r, correct, points, lucky) {
+    const p = r.active, a = p.achievements;
+    a.answered++;
+    if (correct) {
+      p.score += points + (lucky ? 10 : 0);
+      if (r.offer) a.collected++;
+      if (r.emoji) a.animals.add(r.emoji);
+      if (lucky) a.lucky = true;
+      if (r.remaining < 1000) a.lastSecond = true;
+      if (performance.now() - r.answerStarted >= 10000) a.speedySnail = true;
+      if (r.quickBuzz) a.buzzNinja = true;
+      if (a.previousCorrect === false) a.comeback = true;
+      if (a.previousCorrect && a.previousAnswer === r.n) a.copycat = true;
+      a.previousAnswer = r.n;
+    }
+    a.previousCorrect = correct;
+  }
+
+  function playerCandidates(p, highest) {
+    const a = p.achievements, animals = a.animals;
+    const awards = [];
+    const add = (eligible, name, points) => { if (eligible) awards.push([name, points, p.id]); };
+    add(p.score > 0 && p.score === highest, "🏆 Super Teammate", 15);
+    add(animals.has("🐸"), "🐸 Frog Friend", 5);
+    add(animals.has("🐥"), "🐥 Chick Champion", 5);
+    add(animals.has("🐸") && animals.has("🐥"), "🐥🐸 Frenzy Friends", 10);
+    add(a.lastSecond, "😮 Just in Time!", 10);
+    add(String(p.score).includes("7"), "🦄 Lucky Seven", 7);
+    add(a.collected >= 3, "🍌 Banana Hunter", 10);
+    add(a.lucky, "🍀 Lucky Duck", 10);
+    add(animals.has("🧁"), "🧁 Cupcake Monster", 5);
+    add(animals.has("👻"), "👻 Ghostbuster", 5);
+    add(a.copycat, "🦜 Copycat", 15);
+    add(a.speedySnail, "🐌 Speedy Snail", 10);
+    add(a.comeback, "🦸 Comeback Hero", 5);
+    add(a.buzzNinja, "🥷 Buzz Ninja", 5);
+    add(a.answered >= 5, "🐝 Busy Bee", 5);
+    return awards;
+  }
+
+  function playerRewards(players) {
+    const highest = Math.max(...players.map(p => p.score));
+    const order = players.map(p => playerCandidates(p, highest));
+    // Shuffle once, then visit each player once per pass. Never reserve an
+    // award type or prefer a fixed award among equal-point candidates.
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = pick(i + 1);
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    const awards = [], used = new Set();
+    while (awards.length < 3) {
+      const before = awards.length;
+      for (const candidates of order) {
+        const available = candidates.filter(([name]) => !used.has(name));
+        if (!available.length) continue;
+        const top = Math.max(...available.map(([, points]) => points));
+        const tied = available.filter(([, points]) => points === top);
+        const award = tied[pick(tied.length)];
+        awards.push(award);
+        used.add(award[0]);
+        if (awards.length === 3) break;
+      }
+      if (awards.length === before) break;
+    }
+    return awards;
   }
 
   const survivors = (r) => r.players.filter((p) => p.lives);
@@ -217,5 +286,5 @@ window.GroupBattle = (() => {
     }
     screen.append(card);
   }
-  return { settings, menu, table, setup, controls, clock, survivors, randomSurvivor, record, recentGames };
+  return { settings, menu, table, setup, controls, clock, survivors, randomSurvivor, recordContribution, playerRewards, record, recentGames };
 })();

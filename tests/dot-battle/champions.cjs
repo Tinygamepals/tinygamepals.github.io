@@ -81,7 +81,18 @@ async function test() {
   assert.match(board().textContent, /12/);
   await flush();
   store.getDocsFromServer = normal;
-  await w.api.submit(0, 20, 45);
+  assert.equal(await w.api.submit(0, 20, 45), true);
+  // Failed submissions retain their simple public message but log the Firebase code.
+  const transaction = store.runTransaction, warn = w.console.warn;
+  const warnings = [];
+  w.console.warn = (...args) => warnings.push(args);
+  store.runTransaction = async () => { throw Object.assign(new Error("private payload"), { code: "permission-denied" }); };
+  assert.equal(await w.api.submit(1, 20, 46), false);
+  assert.equal(warnings.length, 1);
+  assert.match(warnings[0].join(" "), /permission-denied/);
+  assert.doesNotMatch(warnings[0].join(" "), /private payload/);
+  store.runTransaction = transaction;
+  w.console.warn = warn;
   await flush();
   slow.resolve({ docs: [doc("me", 12)] });
   await flush();

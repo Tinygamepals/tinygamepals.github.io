@@ -280,10 +280,13 @@ const champions = (() => {
     const profile = player;
     const cache = cachedBoard(start, mode, max);
     if (score <= cache.best) return true;
+    let phase = "connect";
     try {
       const { db, f, mine, profileRef } = await scores(start, mode, max);
       const best = await f.runTransaction(db, async tx => {
+        phase = "read";
         const [previous, saved] = await Promise.all([tx.get(mine), tx.get(profileRef)]);
+        phase = "commit";
         if (previous.exists() && score <= previous.data().score) return previous.data().score;
         // New records always use the server profile, not a possibly stale local name.
         const current = saved.exists() ? saved.data() : { ...profile, week: start, edits: 0 };
@@ -299,7 +302,12 @@ const champions = (() => {
         if (cache.views.size) loadRows(cache).catch(() => {});
       }
       return true;
-    } catch { return false; }
+    } catch (error) {
+      // Keep the child-facing message simple, but retain actionable Firebase diagnostics.
+      // Do not log player identifiers, profile details, scores or raw error payloads.
+      console.warn("Dot Battle score submission failed:", phase, error?.code || error?.name || "unknown");
+      return false;
+    }
   }
 
   async function rankings({ start, mode, max }, show) {

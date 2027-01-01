@@ -374,6 +374,7 @@ const champions = (() => {
         <small>🕒 Resets in ${remaining}</small>`;
       const target = host.firstElementChild;
       const slots = compact ? 5 : 10;
+      target.classList.toggle("compact", compact);
       target.style.setProperty("--slots", slots);
       function render(rows) {
         const visible = compact ? rows.slice(0, 5) : rows;
@@ -407,7 +408,12 @@ const champions = (() => {
       const deadline = setTimeout(() => {
         if (status.isConnected) status.textContent = "Scores are taking a while…";
       }, 6000);
-      loadRows(cache, refresh).catch(() => {
+      // Keep saved rows visible, but wait for the score write before fetching
+      // the result preview so it cannot initially publish pre-submission ranks.
+      const request = compact && submission
+        ? submission.then(() => target.isConnected ? loadRows(cache, refresh) : undefined)
+        : loadRows(cache, refresh);
+      request.catch(() => {
         if (cache.rows || !target.isConnected || cache.pending) return;
         status.textContent = "Weekly scores unavailable. ";
         const retry = document.createElement("button");

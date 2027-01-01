@@ -165,5 +165,60 @@ async function test() {
   rank.resolve(doc("me", 30));
   await flush();
   assert.match(board().textContent, /#16/);
+  q(".close").click();
+
+  // The result preview waits for submission, even if the leaderboard was empty.
+  // Use rank eight to cover the extra personal row below the first five.
+  const resultBoard = () => q("main .rankings");
+  const gate = Promise.withResolvers();
+  let resultReads = 0;
+  w.localStorage.removeItem("dot-battle:weekly:1:20");
+  w.eval(read("champions.js") + "\nwindow.api=champions");
+  store.runTransaction = async () => { await gate.promise; return 58; };
+  store.getDocsFromServer = async () => {
+    resultReads++;
+    return { docs: [
+      ...Array.from({ length: 7 }, (_, i) => doc("other" + i, 100 - i)),
+      doc("me", 58), doc("other8", 50), doc("other9", 40),
+    ] };
+  };
+  q("main").innerHTML = '<button id="back">Main Menu</button>';
+  const submission = w.api.submit(1, 20, 58);
+  w.api.result(q("main"), 1, 20, submission);
+  assert.match(resultBoard().textContent, /Loading scores/);
+  await flush();
+  assert.equal(resultReads, 0);
+  gate.resolve();
+  assert.equal(await submission, true);
+  await flush();
+  assert.equal(resultReads, 1);
+  assert(resultBoard().classList.contains("compact"));
+  assert.equal(resultBoard().querySelectorAll("li").length, 6);
+  assert.match(resultBoard().querySelector("li.you.outside").textContent, /#8.*58/);
+  q("#back").click();
+
+  // Cached ranks remain visible while a new submission is pending; a top-five
+  // personal result replaces the old extra row rather than duplicating it.
+  const next = Promise.withResolvers();
+  store.runTransaction = async () => { await next.promise; return 110; };
+  store.getDocsFromServer = async () => {
+    resultReads++;
+    return { docs: [doc("me", 110), ...Array.from({ length: 9 }, (_, i) => doc("other" + i, 100 - i))] };
+  };
+  q("main").innerHTML = '<button id="back">Main Menu</button>';
+  const improvement = w.api.submit(1, 20, 110);
+  w.api.result(q("main"), 1, 20, improvement);
+  assert.match(resultBoard().querySelector("li.you.outside").textContent, /58/);
+  await flush();
+  assert.equal(resultReads, 1);
+  next.resolve();
+  assert.equal(await improvement, true);
+  await flush();
+  assert.equal(resultReads, 2);
+  assert.equal(resultBoard().querySelectorAll("li").length, 5);
+  assert.equal(resultBoard().querySelectorAll("li.you").length, 1);
+  assert.equal(resultBoard().querySelector("li.outside"), null);
+  assert.match(resultBoard().querySelector("li.you").textContent, /110/);
+  q("#back").click();
 }
 test().finally(() => w.close());

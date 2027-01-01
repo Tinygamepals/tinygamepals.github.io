@@ -8,6 +8,9 @@ const w = new JSDOM(read("group.html"), { runScripts: "outside-only", url: "http
   .window;
 let time = 0,
   frame;
+const orientation = { matches: false };
+Object.defineProperty(w.navigator, 'userAgent', { value: 'iPhone' });
+w.matchMedia = () => orientation;
 w.performance.now = () => time;
 w.requestAnimationFrame = (fn) => {
   if (fn.name === "frame") frame = fn;
@@ -309,4 +312,26 @@ assert.deepEqual(
   [4, 3, 2, 4, 3],
 );
 assert.equal(w.localStorage.length, 2);
+// Phone rotation suspends the same round and all observation countdowns.
+click("nav button");
+const rotating = w.state();
+rotating.double = 8000;
+rotating.freeze = 5000;
+const remaining = rotating.remaining;
+orientation.matches = true;
+w.dispatchEvent(new w.Event("orientationchange"));
+assert(q("#rotateTitle"));
+wait(10000);
+click("#p1");
+assert.equal(rotating.phase, "count");
+assert.equal(rotating.remaining, remaining);
+assert.equal(rotating.double, 8000);
+assert.equal(rotating.freeze, 5000);
+orientation.matches = false;
+w.dispatchEvent(new w.Event("orientationchange"));
+wait(1000);
+assert.equal(rotating.double, 7000);
+assert.equal(rotating.freeze, 4000);
+assert.equal(rotating.remaining, remaining);
+assert.equal(w.state(), rotating);
 w.close();

@@ -390,17 +390,19 @@ main:has(#table) {
   #table .wide-buzz-label { display: inline; }
 }
 
-/* Six possible awards fit the same result card without shrinking Solo rows. */
+/* Keep grouped player headings compact while retaining the shared award cards. */
 article.group-bonus { padding: 16px; }
 .group-bonus h2, .group-bonus p { margin: 6px 0; }
 .group-bonus .award-heading {
   margin: 8px 0 4px;
   font-size: 14px;
-  color: #624a96;
+  color: #291d60;
   text-align: left;
+}
+.group-bonus .award:not(.player-award) + .award-heading {
+  border-top: 1px solid #d9cfee;
+  padding-top: 8px;
 }
 .group-bonus .award { margin: 4px 0; padding: 5px 10px; line-height: 1.2; }
 .group-bonus .award b { margin: 4px 0; }
-.group-bonus .player-award { background: #fff0c5; }
-.group-bonus .player-award small { display: block; color: #624a96; font-size: 12px; }
 .group-bonus .final-score { margin-bottom: 8px; }

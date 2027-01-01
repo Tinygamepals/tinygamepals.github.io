@@ -298,6 +298,7 @@ function puzzle() {
   const r = run;
   r.phase = "count";
   if (group) r.active = null;
+  if (group && !mode) r.observationMs = 0;
   r.snowballFlight = null;
   if (isBattle()) r.round++;
   const buzzWindow = Math.max(2500, 5000 - questionStage() * 500);
@@ -534,6 +535,8 @@ function advance(now = performance.now()) {
     // Count only visible puzzle time, even if a frame crosses Freeze expiry.
     const elapsed = Math.min(now - run.last, run.remaining + run.freeze);
     run.last = now;
+    // Include actual observation time (even during Freeze), not paused time.
+    if (group && !mode) run.observationMs += elapsed;
     if (run.speedLeft) {
       run.speedLeft = Math.max(0, run.speedLeft - elapsed);
       if (!run.speedLeft) controls();
@@ -624,10 +627,6 @@ function timedRewards(r, teamOnly = false) {
   if (r.right >= 5 && r.wrong <= 2) {
     awards.push([["🛡️ Got Them All", 20], ["🎯 All but One", 10], ["🏹 All but Two", 5]][r.wrong]);
   }
-  tier(r.right, [
-    [40, "🤯 Unbelievable Counter", 30], [30, "🤖 Ultra Counter", 20],
-    [20, "🧠 Mega Counter", 10], [10, "🌟 Super Counter", 5],
-  ]);
   if (!teamOnly) {
     if (r.animals.size === 2) awards.push(["🐥🐸 Frenzy Friends", 10]);
     else if (r.animals.has("🐥")) awards.push(["🐥 Chick Finder", 5]);
@@ -636,8 +635,8 @@ function timedRewards(r, teamOnly = false) {
   if (r.collected >= 8) awards.push(["😋 Delicious Banana", 20]);
   else if (r.types.size === 3) awards.push(["🌈 Banana Mix", 15]);
   else if (r.collected >= 3) awards.push(["🍌 Tasty Banana", 10]);
-  // Group recognises personal achievements separately from these four team categories.
-  if (teamOnly) return awards.sort((a, b) => b[1] - a[1]).slice(0, 3);
+  // Group recognises personal achievements separately; keep only two team awards.
+  if (teamOnly) return awards.sort((a, b) => b[1] - a[1]).slice(0, 2);
   if (r.lastSecond) awards.push(["😮 Just in Time!", 10]);
   else if (r.slow >= 5) awards.push(["🐢 Slow and Steady", 10]);
   // Lucky Seven uses the gameplay score, before end-of-round bonuses are added.
@@ -650,9 +649,11 @@ function showBonus(base, awards, done) {
   const total = awards.reduce((sum, [, points]) => sum + points, 0);
   const grouped = Boolean(group && total);
   const rows = awards.map(([name, points, playerId], i) => {
-    const heading = grouped && (i === 0 || (playerId && !awards[i - 1][2]))
-      ? `<h3 class="award-heading">${playerId ? "Player Awards" : "Team Awards"}</h3>` : "";
-    return `${heading}<div class="award${playerId ? " player-award" : ""}" style="animation-delay:${i * 400}ms"><span>${name}${playerId ? `<small>Player ${playerId}</small>` : ""}</span><b>+${points}</b></div>`;
+    // The first individual group is Best Teammate; show the crown beside its name.
+    const previousPlayer = awards[i - 1]?.[2];
+    const heading = grouped && playerId && playerId !== previousPlayer
+      ? `<h3 class="award-heading">Player ${playerId}${previousPlayer ? "" : " 👑"}</h3>` : "";
+    return `${heading}<div class="award${playerId ? " player-award" : ""}" style="animation-delay:${i * 400}ms"><span>${name}</span><b>+${points}</b></div>`;
   }).join("");
   screenNode.innerHTML = `<article class="bonus${grouped ? " group-bonus" : ""}">
     ${total ? "<strong>Time’s up!</strong><h2>⭐ Bonus ⭐</h2>" : "<h2>Time’s up!</h2>"}

@@ -36,7 +36,7 @@ def digest(data):
 
 class HTMLAssets(HTMLParser):
     """Fingerprint real asset tags and add one analytics beacon to staged pages."""
-    def __init__(self, source, version):
+    def __init__(self, source, version, analytics=True):
         super().__init__(convert_charrefs=False)
         self.source = source
         self.version = version
@@ -44,7 +44,7 @@ class HTMLAssets(HTMLParser):
         self.lines.extend(m.end() for m in re.finditer("\n", source))
         self.edits = []
         self.body_end = None
-        self.has_analytics = False
+        self.has_analytics = not analytics
 
     def handle_starttag(self, tag, attrs):
         values = dict(attrs)
@@ -124,7 +124,9 @@ class Fingerprints:
         if not path.relative_to(self.root).is_relative_to(VITE):
             version = lambda url: self.version(path, url)
             if suffix == ".html":
-                data = HTMLAssets(data.decode("utf-8"), version).result().encode("utf-8")
+                # The portrait host is infrastructure; its live game frame owns analytics.
+                data = HTMLAssets(data.decode("utf-8"), version,
+                                  analytics=path.relative_to(self.root) != Path("game-portrait.html")).result().encode("utf-8")
             elif suffix == ".css":
                 def css(m):
                     if m["comment"]:

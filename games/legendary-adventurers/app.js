@@ -24,7 +24,7 @@ function setAttribution(parent,afterEl,id,text){let el=$(id);if(!text){if(el)el.
 function say(text,success=false){$('feedback').textContent=text;$('feedback').className=success?'success':'';}
 function ask(title,text,action,options={}){$('confirmDialog').returnValue='';pending=action;$('confirmTitle').textContent=title;$('confirmText').textContent=text;$('confirmText').hidden=!text;$('confirmCancel').textContent=options.cancelText||'Cancel';$('confirmAction').textContent=options.confirmText||'Confirm';$('confirmDialog').showModal();}
 $('confirmDialog').addEventListener('close',()=>{const action=pending;pending=null;if($('confirmDialog').returnValue==='confirm'&&action)Promise.resolve().then(action).catch(reportProgressError);});
-function hideScreens(){for(const id of ['completionScreen','mapScreen','chooseScreen','playScreen','creatorScreen'])$(id).hidden=true;creatorUI?.close();followUpUI?.close();layout.update();}
+function hideScreens(){for(const id of ['completionScreen','mapScreen','chooseScreen','playScreen','creatorScreen'])$(id).hidden=true;creatorUI?.close();followUpUI?.close();layout.update();queueMicrotask(()=>window.GamePortrait?.syncAddress?.());}
 function showHome(push=true){cancelSceneWork();stopVoice();hideScreens();$('mapScreen').hidden=false;if(push&&location.hash!=='#home')history.pushState(null,'','#home');renderMap();window.scrollTo({top:0});}
 // A deployment check is independent of progress synchronization. Only reload on the chooser.
 const deployedBuild=document.querySelector('meta[name="adventure-build"]')?.content||'',refreshScrollKey='legendary-adventurers-build-scroll';
@@ -213,7 +213,7 @@ function showCompletion(c){cancelSceneWork();stopVoice();hideScreens();$('comple
 function nextAdventure(){return window.CatalogWorlds.next(playableCampaigns(),campaign().id,id=>P.isComplete(state,id));}
 $('completionNext').addEventListener('click',()=>{const c=nextAdventure();if(c)openCampaign(c.id);});$('completionChoose').addEventListener('click',()=>showMap());
 
-window.addEventListener('keydown',event=>{if(!profiles.isCurrent()||layout.isBlocked()||['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName)||$('confirmDialog').open||$('ourStoryDialog').open)return;const d={ArrowUp:'up',ArrowRight:'right',ArrowDown:'down',ArrowLeft:'left'}[event.key];if(d&&!$('playScreen').hidden&&current()&&puzzle().type==='maze'&&!isSolved()){event.preventDefault();puzzleUI.move(d);}});
+window.addEventListener('keydown',event=>{if(!profiles.isCurrent()||['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName)||$('confirmDialog').open||$('ourStoryDialog').open)return;const d={ArrowUp:'up',ArrowRight:'right',ArrowDown:'down',ArrowLeft:'left'}[event.key];if(d&&!$('playScreen').hidden&&current()&&puzzle().type==='maze'&&!isSolved()){event.preventDefault();puzzleUI.move(d);}});
 
 const hintTexts=p=>window.HintPolicy.authored(key(),p)??current()?.hints??window.HintPolicy.hints(p);
 function renderHints(p){const hints=hintTexts(p),n=Math.min(local().hintsShown||0,hints.length);$('helpControls').hidden=isSolved()||!hints.length||p.type==='number-memory';$('hintArea').replaceChildren();for(let i=0;i<n;i++)$('hintArea').append(node('p',`Hint ${i+1}: ${hints[i]}`));$('hint').disabled=n>=hints.length;$('hint').textContent=n>=hints.length?'All hints shown':'Give me a hint';}
@@ -276,7 +276,7 @@ async function toggleCompletion(id){
  refreshStars();renderMap();
 }
 window.AdventureProgress={toggleCompletion,resetAdminProgress:async()=>{await requireAdmin();return resetProgress();},snapshot:()=>P.normalize(state),challenge:()=>local(),refresh:refreshPuzzle,replace:replaceProgress,reset:resetProgress,confirm:ask,resolved:puzzle,additions:(next,id)=>cloud?.enabled?cloud.additions(next,id):replaceProgress(next),errorMessage:cloudError};
-const layout=window.AdventureLayout.create({playScreen:$('playScreen'),notice:$('phoneRotationNotice'),onHome:()=>showHome(),onBlock:stopVoice,onOrientation:()=>window.AdventureSpeech.stop()});
+const layout=window.AdventureLayout.create({playScreen:$('playScreen'),onOrientation:()=>window.AdventureSpeech.stop()});
 const puzzleUI=window.PuzzleUI.create({$,local,check,current,puzzle,isSolved,key,stopVoice,seed:()=>record().seed,refresh:refreshPuzzle,render:refreshPuzzle,feedback:say,captureActive:()=>{const mine=token;return()=>mine===token&&profiles.isCurrent()&&!$('playScreen').hidden;},schedule});
 if(firebase){
  creatorUI=window.AdventureCreatorUI.create({container:$('creatorScreen'),profiles,onBack:()=>showMap(true),onConfirm:ask});

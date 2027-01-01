@@ -423,7 +423,7 @@ assert.deepEqual(
 );
 assert.equal(w.localStorage.length, 3);
 assert.equal(w.localStorage.getItem("dot-battle:group:1"), oldUnlimited);
-// Phone rotation suspends the same round and all observation countdowns.
+// Phone rotation must not pause the round, powers or timer.
 click("nav button");
 const rotating = w.state();
 rotating.double = 8000;
@@ -431,19 +431,18 @@ rotating.freeze = 5000;
 const remaining = rotating.remaining;
 orientation.matches = true;
 w.dispatchEvent(new w.Event("orientationchange"));
-assert(q("#rotateTitle"));
-wait(10000);
-click("#p1");
+assert.equal(q("#rotateTitle"), null);
+wait(1000);
 assert.equal(rotating.phase, "count");
 assert.equal(rotating.remaining, remaining);
-assert.equal(rotating.double, 8000);
-assert.equal(rotating.freeze, 5000);
-orientation.matches = false;
-w.dispatchEvent(new w.Event("orientationchange"));
-wait(1000);
 assert.equal(rotating.double, 7000);
 assert.equal(rotating.freeze, 4000);
-assert.equal(rotating.remaining, remaining);
+orientation.matches = false;
+w.dispatchEvent(new w.Event("orientationchange"));
+wait(5000);
+assert.equal(rotating.double, 2000);
+assert.equal(rotating.freeze, 0);
+assert.equal(rotating.remaining, remaining - 1000);
 assert.equal(w.state(), rotating);
 // The twentieth puzzle can be skipped and a tie still records all winners.
 click("#pause");

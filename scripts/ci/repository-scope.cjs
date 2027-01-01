@@ -8,6 +8,7 @@ function classify(paths,modifiedPaths=[]){
   if(/\.md$/i.test(p)){result.guidance=true;if(p.startsWith('games/'))result.pagesBuild=true;continue;}
   if(/^\.github\/workflows\/|^scripts\/ci\/|^tests\/ci\//.test(p)){all();continue;}
   if(p==='scripts/check_guidance.py'){result.guidance=true;continue;}
+  if(/^game-portrait\.(?:js|html)$/.test(p)){result.adventurers=result.dotBattle=result.pagesBuild=true;continue;}
   if(p==='scripts/build_pages.py'||p.startsWith('tests/pages/')){result.pagesBuild=true;continue;}
   if(/^(index\.html|home\.js|home\.css|games\.json|scripts\/update_game_index\.py)$/.test(p)){result.shelf=result.detective=result.pagesBuild=true;continue;}
   if(p.startsWith('tests/game-shelf/')){result.shelf=result.detective=true;continue;}

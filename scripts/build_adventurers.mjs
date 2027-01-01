@@ -11,8 +11,9 @@ const isDevOnly=(dir,ent)=>dir===source&&((ent.isDirectory()&&['reference','sour
 function files(dir){return readdirSync(dir,{withFileTypes:true}).flatMap(ent=>isDevOnly(dir,ent)?[]:ent.isDirectory()?files(join(dir,ent.name)):[join(dir,ent.name)]);}
 const sources=files(source);
 const client=join(repo,'firebase/client.js');
-let usesClient=false,usesTouch=false;
+let usesClient=false,usesTouch=false,usesPortrait=false;
 const touch=join(repo,'game-touch.css');
+const portrait=join(repo,'game-portrait.js'),portraitShell=join(repo,'game-portrait.html');
 for(const path of sources.filter(path=>path.endsWith('.html'))){
  const html=readFileSync(path,'utf8');
  for(const tag of html.matchAll(/<(?:script|link|img|audio|video|source)\b[^>]*>/gi)){
@@ -27,6 +28,14 @@ for(const path of sources.filter(path=>path.endsWith('.html'))){
    // The shared touch policy is a repository asset; keep it in the standalone build too.
    if(path===join(source,'index.html')&&ref==='../../game-touch.css'&&existsSync(touch)){
     usesTouch=true;
+    continue;
+   }
+   // The phone viewport has a shared script and shell, both required in a standalone build.
+   if(path===join(source,'index.html')&&ref==='../../game-portrait.js'){
+    usesPortrait=true;
+    new vm.Script(readFileSync(portrait,'utf8'),{filename:portrait});
+    readFileSync(portraitShell,'utf8');
+    if(!existsSync(touch))throw Error('Missing portrait shell touch stylesheet');
     continue;
    }
    if(/^(?:[a-z]+:|\/\/|\/)/i.test(ref)||!asset.startsWith(source+'/')||!existsSync(asset))throw Error('Invalid asset in '+path+': '+ref);
@@ -58,5 +67,12 @@ if(usesTouch){
  copyFileSync(touch,join(out,'game-touch.css'));
  const entry=join(out,'index.html');
  writeFileSync(entry,readFileSync(entry,'utf8').replace('../../game-touch.css','game-touch.css'));
+}
+if(usesPortrait){
+ copyFileSync(portrait,join(out,'game-portrait.js'));
+ // The standalone entry lives at the output root instead of games/legendary-adventurers/.
+ writeFileSync(join(out,'game-portrait.html'),readFileSync(portraitShell,'utf8').replace(' data-shell',' data-shell data-standalone'));
+ const entry=join(out,'index.html');
+ writeFileSync(entry,readFileSync(entry,'utf8').replace('src="../../game-portrait.js"','src="game-portrait.js" data-standalone'));
 }
 console.log('Static production build verified: '+out);

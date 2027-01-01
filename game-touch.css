@@ -1,3 +1,9 @@
+/* Painted backgrounds extend edge-to-edge, but normal content stays inside
+   the horizontal safe area when the device has a landscape cutout. */
+:where(body) {
+  padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+}
+
 /* Prevent browser zoom while preserving ordinary scrolling.
    Local drag surfaces may still use touch-action: none. */
 :where(html, body, *) {

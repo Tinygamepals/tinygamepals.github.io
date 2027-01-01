@@ -50,6 +50,18 @@ class HTMLAssets(HTMLParser):
         values = dict(attrs)
         if tag == "script" and (values.get("src") or "").split("?", 1)[0] == ANALYTICS_URL:
             self.has_analytics = True
+        # Let the background paint behind rounded screen edges; individual
+        # layouts already reserve safe-area space for their controls.
+        if tag == "meta" and (values.get("name") or "").lower() == "viewport":
+            content = values.get("content") or ""
+            if content and not re.search(r"(?:^|,)\s*viewport-fit\s*=", content, re.I):
+                raw = self.get_starttag_text()
+                new = ATTR.sub(lambda m: m[0][:-1] + ", viewport-fit=cover" + m["q"]
+                               if m["key"].lower() == "content" else m[0], raw)
+                row, col = self.getpos()
+                start = self.lines[row - 1] + col
+                self.edits.append((start, start + len(raw), new))
+            return
         keys = set()
         if tag in {"script", "img", "audio", "video", "source", "track", "input"}:
             keys.add("src")

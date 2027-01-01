@@ -172,7 +172,7 @@ def check_round(page, expected, player_index=0):
     if phone_group and player_index == 0:
         # The policy applies to background, rotated panel, and keypad; buzzers retain their override.
         assert page.evaluate("""() => ["html", "body", "#table", "#middle", "#field", ".pad", ".pad button", "dialog"]
-            .every(selector => getComputedStyle(document.querySelector(selector)).touchAction === "manipulation")""")
+            .every(selector => getComputedStyle(document.querySelector(selector)).touchAction === "pan-x pan-y")""")
         assert page.locator("#p1").evaluate("(el) => getComputedStyle(el).touchAction") == "none"
     if page.locator("#table").count():
         assert page.locator("#field").evaluate("(el) => getComputedStyle(el).flexGrow") == "1"

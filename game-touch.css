@@ -1,5 +1,6 @@
-/* Prevent double-tap zoom even inside nested or transformed game surfaces.
-   Preserve pinch zoom and scrolling; local drag surfaces may override this default. */
+/* Prevent browser zoom while preserving ordinary scrolling.
+   Local drag surfaces may still use touch-action: none. */
 :where(html, body, *) {
   touch-action: manipulation;
+  touch-action: pan-x pan-y;
 }

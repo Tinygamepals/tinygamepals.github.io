@@ -50,18 +50,6 @@ class HTMLAssets(HTMLParser):
         values = dict(attrs)
         if tag == "script" and (values.get("src") or "").split("?", 1)[0] == ANALYTICS_URL:
             self.has_analytics = True
-        # Let the background paint behind rounded screen edges; individual
-        # layouts already reserve safe-area space for their controls.
-        if tag == "meta" and (values.get("name") or "").lower() == "viewport":
-            content = values.get("content") or ""
-            if content and not re.search(r"(?:^|,)\s*viewport-fit\s*=", content, re.I):
-                raw = self.get_starttag_text()
-                new = ATTR.sub(lambda m: m[0][:-1] + ", viewport-fit=cover" + m["q"]
-                               if m["key"].lower() == "content" else m[0], raw)
-                row, col = self.getpos()
-                start = self.lines[row - 1] + col
-                self.edits.append((start, start + len(raw), new))
-            return
         keys = set()
         if tag in {"script", "img", "audio", "video", "source", "track", "input"}:
             keys.add("src")
@@ -194,10 +182,6 @@ def add_touch_policy(html, prefix):
     if not head:
         return html
     tags = []
-    # Apply the temporary CSS opt-out before styles are parsed, so the test
-    # never registers the global touch-action rule even during first paint.
-    if 'data-zoom-css-probe' not in html:
-        tags.append('<script data-zoom-css-probe>if(new URLSearchParams(location.search).get("zoom-css")==="off")document.documentElement.setAttribute("data-zoom-css","off");</script>')
     if not re.search(r'<link\b[^>]*href=["\'][^"\']*game-touch\.css(?:\?[^"\']*)?["\']', html, re.I):
         tags.append(f'<link rel="stylesheet" href="{prefix}game-touch.css">')
     if not re.search(r'<script\b[^>]*src=["\'][^"\']*game-touch\.js(?:\?[^"\']*)?["\']', html, re.I):

@@ -21,9 +21,64 @@ function gapLayout(n, limit) {
   return { full: rows, span: cols, rem: 0, vertical: false, gaps };
 }
 
+// Build sparse layouts on the existing grid so spacing and icon alignment stay unchanged.
+function structuredLayout(n, limit, kind) {
+  const options = [];
+  function add(rows, cols, occupied) {
+    const gaps = new Set();
+    for (let row = 0; row < rows; row++) {
+      for (let col = 0; col < cols; col++) {
+        if (!occupied(row, col)) gaps.add(row * cols + col);
+      }
+    }
+    if (rows * cols - gaps.size === n) options.push({ rows, cols, gaps });
+  }
+  for (let rows = 3; rows <= limit; rows++) {
+    for (let cols = 3; cols <= limit; cols++) {
+      if (kind === "T" && cols % 2) {
+        if (rows + cols - 1 === n) {
+          add(rows, cols, (row, col) => row === 0 || col === (cols - 1) / 2);
+        }
+      } else if (kind === "alternating") {
+        for (let short = 1; short < cols; short++) {
+          for (let start = 0; start < 2; start++) {
+            const longRows = Math.floor((rows + 1 - start) / 2);
+            if (longRows * cols + (rows - longRows) * short !== n) continue;
+            const offset = Math.floor((cols - short) / 2);
+            add(rows, cols, (row, col) => row % 2 === start ||
+              (col >= offset && col < offset + short));
+          }
+        }
+      } else if (rows === cols && (kind === "Z" || kind === "X")) {
+        for (const border of [false, true]) {
+          // A border is optional; intersections and corners count only once.
+          const diagonalCount = kind === "Z" ? rows : 2 * rows - rows % 2;
+          const count = border
+            ? 4 * (rows - 1) + diagonalCount - (kind === "Z" ? 2 : 4)
+            : diagonalCount;
+          if (count !== n || count === rows * cols) continue;
+          add(rows, cols, (row, col) =>
+            (border && (row === 0 || col === 0 || row === rows - 1 || col === cols - 1)) ||
+            col === cols - 1 - row || (kind === "X" && col === row));
+        }
+      }
+    }
+  }
+  if (!options.length) return null;
+  const { rows, cols, gaps } = options[pick(options.length)];
+  const reverseRows = pick(2), reverseCols = pick(2);
+  const orientedGaps = new Set();
+  for (const cell of gaps) {
+    const row = Math.floor(cell / cols), col = cell % cols;
+    orientedGaps.add((reverseRows ? rows - 1 - row : row) * cols +
+      (reverseCols ? cols - 1 - col : col));
+  }
+  return { full: rows, span: cols, rem: 0, vertical: pick(2) === 0, gaps: orientedGaps };
+}
+
 function createLayout(n, max, soloQuestion = 0) {
   const limit = max <= 20 ? 6 : max <= 50 ? 8 : 10;
-  const pattern = soloQuestion >= 10 ? pick(3) : -1;
+  const pattern = soloQuestion >= 10 && soloQuestion < 25 ? pick(3) : -1;
   if (pattern === 0 && n >= 8) {
     const layout = gapLayout(n, limit);
     if (layout) return layout;
@@ -35,15 +90,28 @@ function createLayout(n, max, soloQuestion = 0) {
     // The partial row also takes a slot after rotation.
     if (rows >= 2 && Math.ceil(n / cols) <= limit) opts.push({ rows, cols, rem });
   }
-  if (pattern === 1 && soloQuestion >= 15) {
+  function staggerLayout() {
     // Reserve one extra row so alternate columns can start one spot lower.
     const fits = opts.filter(({ rows, cols, rem }) =>
       !rem && rows >= 3 && cols < limit
     );
-    if (fits.length) {
-      const {rows, cols} = fits[pick(fits.length)];
-      return {full: rows, span: cols, rem: 0, vertical: true, stagger: true};
-    }
+    if (!fits.length) return null;
+    const {rows, cols} = fits[pick(fits.length)];
+    return {full: rows, span: cols, rem: 0, vertical: true, stagger: true};
+  }
+  if (pattern === 1 && soloQuestion >= 15) {
+    const layout = staggerLayout();
+    if (layout) return layout;
+  }
+  if (soloQuestion >= 25) {
+    // Pick uniformly among eligible families, including the regular layout.
+    const choices = [null, gapLayout(n, limit), staggerLayout(), structuredLayout(n, limit, "T")];
+    if (soloQuestion >= 35) choices.push(structuredLayout(n, limit, "alternating"));
+    if (soloQuestion >= 45) choices.push(structuredLayout(n, limit, "Z"));
+    if (soloQuestion >= 55) choices.push(structuredLayout(n, limit, "X"));
+    const eligible = choices.filter((layout, i) => i === 0 || layout);
+    const layout = eligible[pick(eligible.length)];
+    if (layout) return layout;
   }
   let base = opts.length
     ? opts[pick(opts.length)]

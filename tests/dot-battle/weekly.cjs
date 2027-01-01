@@ -36,10 +36,32 @@ async function test() {
   const identity = icon => ({ first: 0, last: 1, icon });
   const profile = (icon, edits, week = start) => ({ ...identity(icon), week, edits });
   const score = (points, icon = 0) => ({ score: points, ...identity(icon) });
-  await write(profilePath, player, profile(0, 0), 200);
+  const documentName = url => "projects/demo-weekly/databases/(default)/documents" + url.slice(db.length);
+  const update = (url, data) => ({ update: { name: documentName(url), fields: fields(data) } });
+  const commitWrites = async (who, writes, expected) => {
+    const response = await fetch(db + ":commit", {
+      method: "POST", headers: headers(who), body: JSON.stringify({ writes }),
+    });
+    assert.equal(response.status, expected, await response.text());
+  };
+  // Match the web client's first-score transaction: no existing cloud profile.
+  await read(profilePath, player, 404);
+  await commitWrites(player, [update(profilePath, profile(0, 0)), update(path(), score(20))], 200);
   await read(profilePath, other, 403);
-  await write(path(), player, score(20), 200);
-  await write(path(+monday, "unlimited-50"), player, score(30), 200);
+  // A later score uses the already saved profile; the SDK verifies its read version.
+  const saved = await read(profilePath, player);
+  await commitWrites(player, [
+    update(path(+monday, "unlimited-50"), score(30)),
+    { verify: documentName(profilePath), currentDocument: { updateTime: saved.updateTime } },
+  ], 200);
+  // Existing players can have a leaderboard record dating from before cloud profiles.
+  const legacy = await signup();
+  const legacyProfile = db + "/dotProfiles/" + legacy.localId;
+  const legacyScore = path(+monday, "unlimited-50").replace(player.localId, legacy.localId);
+  await write(legacyScore, { idToken: "owner" }, score(15), 200);
+  await read(legacyProfile, legacy, 404);
+  await commitWrites(legacy, [update(legacyProfile, profile(0, 0)), update(legacyScore, score(25))], 200);
+  assert.equal((await read(legacyScore, legacy)).fields.score.integerValue, "25");
   await write(path(), player, score(20, 1), 403);
   await write(path(), player, score(19), 403);
   await write(path(), other, score(22), 403);
@@ -52,14 +74,8 @@ async function test() {
       [profilePath, profile(icon, edits)],
       [path(), score(22, icon)],
       [path(+monday, "unlimited-50"), score(30, icon)],
-    ].map(([url, data]) => ({ update: {
-      name: "projects/demo-weekly/databases/(default)/documents" + url.slice(db.length),
-      fields: fields(data),
-    } }));
-    const response = await fetch(db + ":commit", {
-      method: "POST", headers: headers(player), body: JSON.stringify({ writes }),
-    });
-    assert.equal(response.status, expected, await response.text());
+    ].map(([url, data]) => update(url, data));
+    await commitWrites(player, writes, expected);
   };
   await commit(1, 1, 200);
   await commit(2, 2, 200);

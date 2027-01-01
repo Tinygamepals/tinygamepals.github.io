@@ -216,7 +216,7 @@ window.GroupBattle = (() => {
   function controls(r) {
     const entering = r.phase === "input";
     document.querySelector(".pad").hidden = !entering;
-    // Feedback returns to the shared puzzle position; only answer entry rotates.
+    // Feedback returns to the shared puzzle position; its content still faces the active seat.
     if (!entering) {
       $("table").classList.remove("responding");
       $("middle").style.translate = "";

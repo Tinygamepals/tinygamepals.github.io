@@ -475,18 +475,21 @@ function resolve() {
     r.result = recordResult(r);
     for (const {pause} of r.displays) pause.disabled = true;
   }
+  let feedback;
   if (lucky) {
     // Show both rewards on the board so a banana never hides the lucky hit.
-    $("field").innerHTML = `<div class="lucky">
+    feedback = `<div class="lucky">
       <div class="charms"><span aria-hidden="true">🍀</span>${won ? banana(won) : ""}</div>
       <div>Lucky Buzz! <strong>+10</strong></div></div>`;
   } else if (won) {
-    $("field").innerHTML = `<div class="won ${won}">${banana(won)}<strong>+${points}</strong></div>`;
+    feedback = `<div class="won ${won}">${banana(won)}<strong>+${points}</strong></div>`;
   } else if (points > 1 && correct) {
-    $("field").innerHTML =
+    feedback =
       `<div class="celebrate">⚡ ${streakNames[player.multiplier]} <strong>+${points}</strong></div>`;
-  } else if (correct) $("field").textContent = "Correct! +1";
-  else $("field").innerHTML = missFeedback(r.n, penalty);
+  } else if (correct) feedback = "Correct! +1";
+  else feedback = missFeedback(r.n, penalty);
+  // Only Group needs an inner layer to face the answering player without moving the board.
+  $("field").innerHTML = group ? `<div class="feedback-content">${feedback}</div>` : feedback;
   const extended = correct ? won || player.multiplier > 1 : !mode || doubled;
   r.next = performance.now() + (lucky ? 1300 : extended ? 900 : correct ? 380 : 750);
   controls();

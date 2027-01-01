@@ -176,13 +176,14 @@ function answer(correct = true, penalty) {
   }
   if (correct) assert(q("#field").textContent.includes("+"));
   else assert.equal(q("#field").textContent, `💣 It was ${r.n}${penalty ? " · " + penalty : ""}`);
-  assert(q("#table:not(.responding) #seat" + r.active.id + ".active ~ #middle.feedback"));
+  assert(q("#table:not(.responding) #seat" + r.active.id + ".active ~ #middle.feedback #field > .feedback-content"));
   assert.equal(q("#middle").style.translate, "");
   assert(q(".pad").hidden);
   wait(1500);
   assert(!q("#table.responding"));
   if (w.state()) {
     assert.equal(q("#turn").textContent, "");
+    assert.equal(q(".feedback-content"), null);
     assert.equal(q("#powersOpposite").innerHTML, q("#powers").innerHTML);
     assert.equal(q("#powersOpposite").hidden, q("#powers").hidden);
   }

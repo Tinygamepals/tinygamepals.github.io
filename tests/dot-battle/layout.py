@@ -169,7 +169,23 @@ def check_round(page, expected, player_index=0):
     feedback_box = page.locator("#field").bounding_box()
     for key in ("x", "y", "width", "height"):
         assert abs(feedback_box[key] - puzzle_box[key]) < 1, (key, puzzle_box, feedback_box)
+    if page.locator("#table").count():
+        content = page.locator("#field > .feedback-content")
+        matrix = content.evaluate("""el => {
+            const m = new DOMMatrixReadOnly(getComputedStyle(el).transform);
+            return [m.a, m.b];
+        }""")
+        assert abs(matrix[0] - math.cos(math.radians(angle))) < 1e-5
+        assert abs(matrix[1] - math.sin(math.radians(angle))) < 1e-5
+        inner = content.bounding_box()
+        for start, size in (("x", "width"), ("y", "height")):
+            assert abs(inner[start] + inner[size] / 2 -
+                       puzzle_box[start] - puzzle_box[size] / 2) < 1
+            assert inner[size] <= puzzle_box[size] + 1
+    else:
+        assert page.locator(".feedback-content").count() == 0
     page.evaluate("puzzle()")
+    assert page.locator(".feedback-content").count() == 0
     assert board_height(page) == expected
 
 

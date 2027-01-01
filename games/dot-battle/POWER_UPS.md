@@ -1,20 +1,21 @@
 # Dot Battle power-ups
 
-In Timed and Unlimited, the game picks a gap of **3, 4 or 5 questions** with equal odds. It rolls for one power-up on that question, then picks a fresh gap even if nothing appears. For example, gaps of 3 and 5 mean rolls on Q3 and Q8. Difficulty does not change the odds.
+In Solo Timed/Unlimited and Group Collaboration/Battle, the game picks a gap of **3, 4 or 5 questions** with equal odds. It rolls for one power-up on that question, then picks a fresh gap even if nothing appears. For example, gaps of 3 and 5 mean rolls on Q3 and Q8. Difficulty does not change the odds.
 
-A banana on **Buzz** shows the offer. Answer correctly to collect it. The game scores that answer before activating the new power. A wrong answer loses the offer and immediately ends Freeze, Double Score and Frenzy after applying any Double Score penalty. Different powers can overlap, and collecting the same power again refreshes its duration.
+A banana on **Buzz** shows the offer. Answer correctly to collect it. The game scores that answer before activating the new power. A wrong answer loses the offer and immediately ends shared Freeze, Double Score and Frenzy after applying the applicable penalty. Battle's personal freezes are independent. Different powers can overlap, and collecting the same power again refreshes its duration.
 
 ## Odds per scheduled roll
 
-| Power | Timed | Unlimited |
-| --- | ---: | ---: |
-| ❄️ Freeze | ⅓ | 0% |
-| ✨ Double Score | ⅓ | 40% |
-| 🌈 Frenzy | ⅓ | 40% |
-| ❤️ Extra Life | 0% | 0–20% |
-| No offer | 0% | 0–20% |
+| Power | Timed / Collaboration | Solo Unlimited | Battle |
+| --- | ---: | ---: | ---: |
+| ❄️ Freeze | ⅓ | 0% | 0% |
+| ⛄ Snowball | 0% | 0% | ⅓ |
+| ✨ Double Score | ⅓ | 40% | ⅓ |
+| 🌈 Frenzy | ⅓ | 40% | ⅓ |
+| ❤️ Extra Life | 0% | 0–20% | 0% |
+| No offer | 0% | 0–20% | 0% |
 
-Timed always offers a power on a roll. Group uses the same odds as the matching solo mode.
+Timed, Collaboration and Battle always offer a power on a scheduled roll.
 
 ### Unlimited by question number
 
@@ -33,15 +34,16 @@ Both correct and wrong answers count toward the next 15-question stage.
 ## What each power does
 
 - **❄️ Freeze** pauses the Timed round clock for 5 seconds. The early-buzz window and Double Score timer keep running.
-- **✨ Double Score** doubles correct-answer points for 8 seconds, including streak multipliers. A 5× streak earns 10 points. A mistake in Timed costs 6 seconds instead of 3. In Unlimited, it costs one life plus 2 points, with a minimum score of zero.
+- **⛄ Snowball** freezes a random opponent in Battle for 5 seconds of observation time.
+- **✨ Double Score** doubles correct-answer points for 8 seconds, including streak multipliers. A 5× streak earns 10 points. A mistake in Timed costs 6 seconds instead of 3. In Solo Unlimited, it costs one life plus 2 points, with a minimum score of zero. Battle never deducts points.
 - **🌈 Frenzy** replaces shapes with emoji for the next 3 puzzles. Each puzzle independently picks 🐥 chick, 🐸 frog, 👻 ghost or 🧁 cupcake at 25% each. Repeats are possible.
 - **❤️ Extra Life** immediately restores one life, up to three.
 
 Freeze and Double Score use puzzle viewing time. Pausing, typing an answer and watching feedback use none of it.
 
-## Lucky Buzz (Timed only)
+## Lucky Buzz (Timed, Collaboration and Battle)
 
-Each correct Timed answer has an independent 10% chance to earn **+10 extra points**. This includes late buzzes. The bonus stays at +10 even with a streak or Double Score. When a banana is earned too, it appears alongside the clover and +10 on the board. Lucky Buzz adds points immediately without taking a slot on the end-of-round bonus screen.
+Each correct Timed, Collaboration or Battle answer has an independent 10% chance to earn **+10 extra points**. This includes late buzzes. The bonus stays at +10 even with a streak or Double Score. When a banana is earned too, it appears alongside the clover and +10 on the board. Lucky Buzz adds points immediately without taking a slot on the end-of-round bonus screen.
 
 ## Timed end-of-round bonuses
 
@@ -60,9 +62,9 @@ See [battle.js](battle.js) for scheduling and odds (`bonusGap`, `questionStage`,
 
 ## Group rules
 
-Group Timed shares every reward and penalty across the team. Group Unlimited shares Double Score and Frenzy. An error clears both for everyone. Extra Life uses the same odds when a survivor is missing a heart. Only players missing hearts see that banana and only the responder can earn it. A timeout selects a random survivor and resets only their multiplier.
+Group Collaboration shares every reward and penalty across the team. Battle lasts exactly 20 puzzles, with individual scores and the shared streak, Double Score and Frenzy. No hearts, elimination or point deductions. Wrong answers reset the shared streak and freeze the responder for the next two puzzles. A Snowball Banana randomly targets any opponent for 5 seconds of active observation time, even if already frozen; collecting another refreshes that timed freeze. The two freeze types expire independently. A player may buzz only when both have expired. A normal timeout selects an unfrozen player at random and resets the shared multiplier; when all players are frozen at puzzle start, the viewing window is 3 seconds. If still all frozen at its end the puzzle is skipped, counts toward 20 and consumes one Frenzy round if active. A player whose timed freeze expires can buzz during the window. Highest actual score wins, with joint winners for ties. No end-of-round bonuses in Battle.
 
-### Group Timed bonus awards
+### Group Collaboration bonus awards
 
 Award up to three highest-value team rewards from the Streak, Accuracy, Correct answers and Powers collected categories above (one tier per category). Animal and special achievements are reserved for individual recognition. Add up to three player awards to the shared score, with the recipient displayed on each award.
 

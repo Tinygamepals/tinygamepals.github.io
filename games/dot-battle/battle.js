@@ -3,7 +3,9 @@ const screenNode = $("screen");
 const modal = document.querySelector("dialog");
 const group = window.GroupBattle;
 const timedSeconds = 60;
-const modes = ["Timed", "Unlimited", "Group"];
+const modes = group ? ["Collaboration", "Battle"] : ["Timed", "Unlimited", "Group"];
+const battleRounds = 20;
+const isBattle = () => Boolean(group && mode === 1);
 const art = [
   `<g transform="rotate(14 100 80)">
  <rect x="83" y="8" width="34" height="21" rx="6" fill="#ff7959"/>
@@ -92,8 +94,8 @@ function menu() {
       const tag = i === 2 ? "a" : "button";
       return `<${tag} ${i === 2 ? 'href="group.html"' : ""} style="--light:${["#fff188", "#96fff1", "#ffcfdd"][i]};--base:${["#ffbf38", "#39dfc9", "#ff87ab"][i]}">
  <svg viewBox="0 0 200 160" aria-hidden="true" stroke="#25164f" stroke-width="6" stroke-linecap="round">
- ${art[i]}<path fill="white" stroke-width="3" d="M28 15q2 15 14 16-12 2-14 16-2-14-14-16 12-1 14-16M168 7q1 10 10 11-9 1-10 11-1-10-10-11 9-1 10-11"/></svg>
- <b>${name}</b><span>${group ? ["Collaboration · One team", "Battle · Last one standing"][i] : [`${timedSeconds}s to count`, "3 lives · Buzz for up to 5×", "2–4 players"][i]}</span><em>Play ›</em></${tag}>`;
+ ${art[group && i === 1 ? 2 : i]}<path fill="white" stroke-width="3" d="M28 15q2 15 14 16-12 2-14 16-2-14-14-16 12-1 14-16M168 7q1 10 10 11-9 1-10 11-1-10-10-11 9-1 10-11"/></svg>
+ <b>${name}</b><span>${group ? ["One team · Shared score", "20 puzzles · Highest score wins"][i] : [`${timedSeconds}s to count`, "3 lives · Buzz for up to 5×", "2–4 players"][i]}</span><em>Play ›</em></${tag}>`;
     })
     .join("")}</nav>`;
   const build = document.querySelector("script[data-build]")?.dataset.build || new URLSearchParams(location.search).get("build");
@@ -164,6 +166,7 @@ const powers = {
   ],
 };
 function banana(power) {
+  if (power === "snowball") return '<span class="banana snowball-banana" role="img" aria-label="Snowball Banana · Freeze an opponent for 5s"></span>';
   const [label, fill, shade, mark] = powers[power];
   return `<svg class="banana" viewBox="0 0 64 64" role="img" aria-label="${label}">
     <path fill="${fill}" stroke="#342058" stroke-width="3" stroke-linejoin="round" d="M6 14 13 10 18 20Q37 38 56 19L61 22C55 60 12 67 7 29L9 22Z"/>
@@ -174,13 +177,14 @@ function banana(power) {
   </svg>`;
 }
 const bonusGap = () => 3 + pick(3);
-const questionStage = () => Math.floor((run.right + run.wrong) / 15);
+const questionStage = () => Math.floor((isBattle() ? run.round - 1 : run.right + run.wrong) / 15);
 function choosePower() {
+  if (isBattle()) return ["snowball", "double", "frenzy"][pick(3)];
   if (!mode) return ["freeze", "double", "frenzy"][pick(3)];
   // Keep each other power at 40%. Unused life odds give a normal puzzle.
   const roll = pick(100);
   if (roll < 20) {
-    const injured = group ? run.players.some(p => p.lives > 0 && p.lives < 3) : run.lives < 3;
+    const injured = run.lives < 3;
     return injured && roll < 10 + 3 * questionStage() ? "life" : null;
   }
   return roll < 60 ? "double" : "frenzy";
@@ -218,10 +222,10 @@ function start() {
   $("allGames").hidden = true;
   $("menuHeader").hidden = true;
   window.scrollTo(0, 0);
-  const team = group && !mode;
+  const team = Boolean(group);
   function scoreboard(suffix = "") {
     return `<div class="stats">
-      ${group && mode ? "" : `<div class="points">
+      ${isBattle() ? `<div class="points">Round</div><span id="clock${suffix}"></span>` : `<div class="points">
         <div><span class="coin" aria-hidden="true"></span><span id="score${suffix}" aria-live="polite">0</span></div>
         ${team ? "" : `<div class="record">BEST ${best()}</div>`}</div>
         ${mode ? `<div id="lives" role="img">${heartIcons(3)}</div>`
@@ -234,7 +238,7 @@ function start() {
   const header = team ? ["", "Opposite"].map(suffix =>
     `<div class="team-hud"><div>${scoreboard(suffix)}</div></div>`).join("") : scoreboard();
   screenNode.innerHTML = `${header}
- <div class="arena">${group && mode ? '<div id="powers" hidden></div>' : ""}
+ <div class="arena">
  <div class="field" id="field" aria-live="polite"></div></div>
  ${group ? group.table() : '<button class="primary" id="answer">Buzz!</button>'}
  <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, "⌫", 0, "Submit"].map((k) => `<button ${k === "Submit" ? 'id="submit"' : k === "⌫" ? 'aria-label="Backspace"' : ""}>${k}</button>`).join("")}</div>`;
@@ -246,6 +250,7 @@ function start() {
       pause: $("pause" + suffix),
     })),
     score: 0,
+    round: 0,
     lives: 3,
     right: 0,
     wrong: 0,
@@ -276,14 +281,16 @@ function start() {
 }
 function buzz(player) {
   if (run?.phase !== "count" || !advance() || run.phase !== "count") return;
+  if (isBattle() && group.isFrozen(run, player)) return;
   promptAnswer(mode === 1 || run.speedLeft > 0, player);
 }
 function puzzle() {
   const r = run;
   r.phase = "count";
   if (group) r.active = null;
+  if (isBattle()) r.round++;
   const buzzWindow = Math.max(2500, 5000 - questionStage() * 500);
-  r.speedLeft = mode ? 0 : buzzWindow;
+  r.speedLeft = mode && !isBattle() ? 0 : buzzWindow;
   r.value = "";
   $("lives")?.querySelector(".restored")?.classList.remove("restored");
   if (--r.untilBonus === 0) {
@@ -299,7 +306,7 @@ function puzzle() {
   if (!mode && (emoji === "🐥" || emoji === "🐸")) r.animals.add(emoji);
   drawShapes(
     $("field"),
-    createLayout(n, max, r.right + r.wrong + 1),
+    createLayout(n, max, isBattle() ? r.round : r.right + r.wrong + 1),
     n,
     r.frenzy ? "emoji" : ["circle", "star", "heart"][pick(3)],
     "rainbow",
@@ -309,16 +316,21 @@ function puzzle() {
   );
   controls();
   if (mode) {
-    r.duration = buzzWindow;
+    r.duration = isBattle() && !group.available(r).length ? 3000 : buzzWindow;
     r.remaining = r.duration;
   }
   r.last = performance.now();
   showClock(r.remaining);
 }
 function showClock(ms) {
-  const progress = `scaleX(${ms / run.duration})`;
+  const progress = `scaleX(${isBattle() ? run.round / battleRounds : ms / run.duration})`;
   for (const {bar} of run.displays) bar.style.transform = progress;
-  if (mode) return group?.clock(Math.ceil(ms / 1000) + "s");
+  if (isBattle()) {
+    const text = `${run.round}/${battleRounds}`;
+    for (const {clock} of run.displays) if (clock.textContent !== text) clock.textContent = text;
+    return;
+  }
+  if (mode) return;
   const left = Math.ceil(ms / 1000);
   const text = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
   for (const {clock} of run.displays) {
@@ -326,13 +338,9 @@ function showClock(ms) {
     clock.classList.toggle("urgent", ms < 5000);
   }
 }
-function scorer() {
-  return group && mode ? run.active : run;
-}
 function promptAnswer(buzzed, player) {
   if (group) {
-    run.active = player || group.randomSurvivor(run);
-    if (run.offer === "life" && run.active.lives === 3) run.offer = null;
+    run.active = player;
   }
   // Only observation uses the clock. Input and feedback consume no time.
 
@@ -343,7 +351,7 @@ function promptAnswer(buzzed, player) {
     const buzzWindow = Math.max(2500, 5000 - questionStage() * 500);
     run.quickBuzz = buzzed && buzzWindow - run.speedLeft <= 1000;
   }
-  if (!buzzed) scorer().multiplier = 1;
+  if (!buzzed) run.multiplier = 1;
   showClock(run.remaining);
   controls();
 }
@@ -416,7 +424,7 @@ function missFeedback(count, penalty) {
 }
 function resolve() {
   const r = run;
-  const player = scorer();
+  const player = r;
   let penalty = "";
   const doubled = r.double > 0;
   r.phase = "feedback";
@@ -427,11 +435,11 @@ function resolve() {
     r.fiveStreak = player.multiplier === 5 ? r.fiveStreak + 1 : 0;
     r.bestFiveStreak = Math.max(r.bestFiveStreak, r.fiveStreak);
   }
-  const lucky = !mode && correct && pick(100) < 10;
+  const lucky = (!mode || isBattle()) && correct && pick(100) < 10;
   const points = player.multiplier * (doubled ? 2 : 1);
   if (correct) {
     r.right++;
-    player.score += points + (lucky ? 10 : 0);
+    (isBattle() ? r.active : player).score += points + (lucky ? 10 : 0);
     if (!mode) {
       if (!r.buzzed) r.slow++;
       if (r.remaining < 1000) r.lastSecond = true;
@@ -442,7 +450,10 @@ function resolve() {
     }
   } else {
     r.wrong++;
-    if (mode) {
+    if (isBattle()) {
+      r.active.frozenThrough = r.round + 2;
+      penalty = "❄️ 2 rounds";
+    } else if (mode) {
       player.lives--;
       if (doubled) {
         player.score = Math.max(0, player.score - 2);
@@ -461,8 +472,10 @@ function resolve() {
   // Resolve this puzzle before awarding or refreshing the next puzzle's powers.
   if (r.frenzy) r.frenzy--;
   const won = correct && r.offer;
+  let snowballTarget;
   if (won) {
-    if (won === "life") {
+    if (won === "snowball") snowballTarget = group.snowball(r);
+    else if (won === "life") {
       player.lives = Math.min(3, player.lives + 1);
       $("lives")?.children[player.lives - 1].classList.add("restored");
     } else if (r.offer === "frenzy") r.frenzy = 3;
@@ -470,8 +483,8 @@ function resolve() {
   }
   r.offer = null;
   showPowers();
-  // Save on the last miss, but let the normal bomb feedback finish first.
-  if (mode ? (group ? group.survivors(r).length === 1 : !player.lives) : !r.remaining) {
+  // Save at the final answer, but let normal feedback finish first.
+  if (isBattle() ? r.round === battleRounds : mode ? !player.lives : !r.remaining) {
     r.result = recordResult(r);
     for (const {pause} of r.displays) pause.disabled = true;
   }
@@ -488,6 +501,7 @@ function resolve() {
       `<div class="celebrate">⚡ ${streakNames[player.multiplier]} <strong>+${points}</strong></div>`;
   } else if (correct) feedback = "Correct! +1";
   else feedback = missFeedback(r.n, penalty);
+  if (snowballTarget) feedback = `<div class="snowball-result">${feedback}<small>Player ${snowballTarget} frozen!</small></div>`;
   // Only Group needs an inner layer to face the answering player without moving the board.
   $("field").innerHTML = group ? `<div class="feedback-content">${feedback}</div>` : feedback;
   const extended = correct ? won || player.multiplier > 1 : !mode || doubled;
@@ -513,6 +527,7 @@ function advance(now = performance.now()) {
       run.speedLeft = Math.max(0, run.speedLeft - elapsed);
       if (!run.speedLeft) controls();
     }
+    if (isBattle() && group.tickFreezes(run, elapsed)) controls();
     run.remaining -= Math.max(0, elapsed - run.freeze);
     if (run.freeze || run.double) {
       const freeze = seconds(run.freeze),
@@ -527,7 +542,18 @@ function advance(now = performance.now()) {
         finish();
         return false;
       }
-      promptAnswer(false);
+      if (isBattle()) {
+        const available = group.available(run);
+        if (!available.length) {
+          // Skipped puzzles count, and consume one Frenzy round, but award no points.
+          run.offer = null;
+          if (run.frenzy) run.frenzy--;
+          if (run.round === battleRounds) { finish(); return false; }
+          puzzle();
+          return true;
+        }
+        promptAnswer(false, available[pick(available.length)]);
+      } else promptAnswer(false);
     } else showClock(run.remaining);
   }
   return true;
@@ -552,15 +578,15 @@ const mathFacts = [
 ];
 let lastFact;
 // Both modes share the result card, including the rotating math fact.
-function resultSummary({ score, newBest, winner, scores }) {
+function resultSummary({ score, newBest, winners, scores }) {
   let index = pick(mathFacts.length);
   if (index === lastFact) index = (index + 1) % mathFacts.length;
   lastFact = index;
   const [icon, fact] = mathFacts[index];
   return `<h2>${newBest ? "★ New best!" : "Well done!"}</h2>
-    ${winner
-      ? `<div class="final-score winner"><span>Winner</span><div class="winner-details">
-          <div>🏆 Player ${winner}</div><div class="result-scores">${scores.join(" : ")}</div>
+    ${winners
+      ? `<div class="final-score winner"><span>${winners.length === 1 ? "Winner" : "Tie"}</span><div class="winner-details">
+          <div>🏆 ${group.winnerLabel(winners)}</div><div class="result-scores">${scores.join(" : ")}</div>
         </div></div>`
       : `<div class="final-score"><span>Score</span>${score}</div>`}
     <section class="math-fact"><span aria-hidden="true">${icon}</span>

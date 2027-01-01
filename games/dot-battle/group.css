@@ -106,7 +106,7 @@ main:has(#table) {
   gap: 8px;
 }
 /* The shared ::before draws the red dome. Put the seat number on its face. */
-#table .buzzer:enabled::before {
+#table .buzzer:is(:enabled, .frozen-buzzer)::before {
   content: attr(data-player);
   display: grid;
   place-items: center;
@@ -125,7 +125,7 @@ main:has(#table) {
   gap: 4px;
   padding-inline: 2px;
 }
-#table:not([data-count="2"]) .buzzer:enabled::before {
+#table:not([data-count="2"]) .buzzer:is(:enabled, .frozen-buzzer)::before {
   width: 40px;
   height: 28px;
   font-size: 22px;
@@ -133,6 +133,38 @@ main:has(#table) {
 #table:not([data-count="2"]) .buzzer .banana { width: 30px; height: 30px; }
 #table:not([data-count="2"]) .buzzer .speed { font-size: 15px; padding: 3px; }
 #table .buzzer:disabled { visibility: hidden; }
+/* Frozen players stay visible and identifiable; only the buzz action is disabled. */
+#table .buzzer.frozen-buzzer:disabled {
+  visibility: visible;
+  background: #a4e9ff;
+  color: #173c70;
+  border-radius: 40px;
+  box-shadow: inset 0 3px #d8f7ff, 0 5px #2879af;
+  font-size: 14px;
+  text-shadow: none;
+}
+#table .buzzer.frozen-buzzer::before {
+  background: #368bcb;
+  color: white;
+  border: 2px solid #173c70;
+  border-radius: 18px 18px 6px 6px;
+  box-shadow: 0 3px white, 0 6px #2879af;
+}
+.snowball-banana {
+  display: inline-block;
+  flex: none;
+  aspect-ratio: 1;
+  background: url("snowball.webp") center / contain no-repeat;
+  border-radius: 20%;
+}
+.snowball-result {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  gap: 4px;
+}
+.snowball-result .won { height: auto; }
+.snowball-result small { color: #173c70; font-size: 16px; }
 .responding .seat.active .station { visibility: hidden; }
 #middle {
   grid-area: 1 / 1 / -1 / -1;
@@ -146,13 +178,9 @@ main:has(#table) {
   gap: 5px;
   z-index: 1;
 }
-/* Center the counting field in the viewport. Unlimited's controls occupy
-   space only above the table, while Timed has matching displays. */
+/* Both Group modes have matching displays on opposite sides. */
 #table {
   --offset: calc(env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
-}
-main:has(> .stats) #table {
-  --offset: calc(100dvh - 100cqh - 2 * (var(--edge) + env(safe-area-inset-bottom, 0px)));
 }
 #table:not(.responding) #middle {
   margin-bottom: var(--offset);
@@ -193,33 +221,7 @@ main:has(> .stats) #table {
   font: bold clamp(14px, 2.5cqmin, 20px)/1.2 Arial, sans-serif;
   white-space: nowrap;
 }
-.status > span:empty, #table:not(.responding) .status > span { display: none; }
-.status.opposite { transform: rotate(180deg); }
-.status :is(#powers, #powersOpposite):not([hidden]) { margin: 0; }
-#table:not(.responding) .status:has([hidden]) { display: none; }
-/* Puzzle and feedback badges stay outside the shared board. */
-#table:not(.responding) .status {
-  position: absolute;
-  inset: auto 0 100%;
-  padding-bottom: 8px;
-}
-#table:not(.responding) .status.opposite { inset: 100% 0 auto; }
-@media (orientation: landscape), (min-width: 680px) and (min-height: 610px) {
-  #table:not(.responding) .arena { flex-direction: row-reverse; }
-  #table:not(.responding) .field { min-width: 0; }
-  #table:not(.responding) .status {
-    inset: 0 auto 0 100%;
-    writing-mode: vertical-rl;
-    text-orientation: sideways;
-    padding: 0 0 0 8px;
-  }
-  #table:not(.responding) .status.opposite { inset: 0 100% 0 auto; }
-  #table:not(.responding) .status :is(#powers, #powersOpposite) {
-    min-height: 0;
-    min-width: calc(1.2em + 8px);
-  }
-  .status :is(#powers, #powersOpposite) span { padding: 5px 4px; }
-}
+#table:not(.responding) .status { display: none; }
 .arena { flex: 1; height: auto; min-height: 0; margin: 0 auto 8px; }
 .responding #middle {
   container: answer-panel / size;
@@ -230,7 +232,6 @@ main:has(> .stats) #table {
 }
 /* Only the answering player sees the turn prompt, not the mirrored powers. */
 .responding .status { flex: none; height: 30px; }
-.responding #middle :is(#powers, .opposite) { display: none; }
 /* Use Solo's keypad. Only constrain dimensions that cannot fit after rotation. */
 .pad { flex: none; }
 @container answer-panel (height < 380px) {
@@ -297,10 +298,6 @@ main:has(> .stats) #table {
     .station { transform: translateY(calc(var(--end) * 11cqh)) rotate(var(--angle)); }
     [data-count="2"] .station { width: min(92cqw, 390px); }
     #middle { width: 96cqw; height: 45cqh; }
-    /* Leave room for the upper buzzer on short phones. */
-    main:has(> .stats) #table:not(.responding) #middle {
-      height: min(45cqh, 100cqh - var(--offset) - 216px);
-    }
     .responding #middle {
       width: min(96cqw, 530px);
       height: min(70cqh, 430px);

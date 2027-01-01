@@ -247,9 +247,35 @@ function checkNumbers(count) {
     assert.equal(Boolean(button.querySelector(".speed")), Boolean(w.state().speedLeft));
   }
 }
+function begin(mode, count) {
+  const r = w.state();
+  assert.equal(r.phase, "ready");
+  assert.equal(r.round, 0);
+  assert.equal(r.n, undefined);
+  assert.equal(q(".ready-mode").textContent, `${count} PLAYERS · ${mode ? "BATTLE" : "COLLABORATION"}`);
+  assert.equal(q(".ready-panel h2").textContent, "Get Ready!");
+  assert(q(".pad").hidden);
+  for (let id = 1; id <= count; id++) {
+    assert(q("#p" + id).disabled);
+    assert(q("#p" + id).classList.contains("ready-buzzer"));
+  }
+  wait(65000);
+  press(1);
+  assert.equal(r.phase, "ready");
+  assert.equal(r.remaining, 60000);
+  assert.equal(r.round, 0);
+  assert.equal(r.active, undefined);
+  assert.equal(q("#field svg"), null);
+  click("#startGame");
+  assert.equal(r.phase, "count");
+  assert.equal(r.round, mode ? 1 : 0);
+  assert(q("#field svg"));
+  assert(q("#p1").classList.contains("ready-buzzer") === false);
+}
 for (const count of [2, 3, 4, 2, 3, 4]) {
   click('#count button[value="' + count + '"]');
   click("nav button");
+  begin(0, count);
   checkNumbers(count);
   const team = w.state();
   assert.equal(team.players.length, count);
@@ -325,6 +351,7 @@ for (const count of [2, 3, 4, 2, 3, 4]) {
   assert.equal(q("#history"), null);
   click("#back");
   click("nav button:nth-child(2)");
+  begin(1, count);
   checkNumbers(count);
   const battle = w.state();
   const snowballOdds = (count - 1) * 20, doubleEnd = (100 + snowballOdds) / 2;
@@ -468,6 +495,7 @@ assert.equal(w.localStorage.length, 3);
 assert.equal(w.localStorage.getItem("dot-battle:group:1"), oldUnlimited);
 // Phone rotation suspends the same round and all observation countdowns.
 click("nav button");
+begin(0, w.state().players.length);
 const rotating = w.state();
 rotating.double = 8000;
 rotating.freeze = 5000;
@@ -492,6 +520,7 @@ assert.equal(w.state(), rotating);
 click("#pause");
 click("#leave");
 click("nav button:nth-child(2)");
+begin(1, w.state().players.length);
 const tied = w.state();
 tied.round = 19;
 for (const p of tied.players) p.frozenThrough = 20;
@@ -502,4 +531,6 @@ wait(3000);
 assert.equal(w.state(), null);
 assert.equal(q(".final-score.winner > span").textContent, "Tie");
 assert.deepEqual(history(1)[0].winners, Array.from(tied.players, p => p.id));
+click("#again");
+begin(1, tied.players.length);
 w.close();

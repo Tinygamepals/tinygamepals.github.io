@@ -109,11 +109,31 @@ w.Math.random = () => 0.4;
 
 // Each new family joins the rotation on its specified question, not before.
 w.Math.random = () => 0.999;
-const scattered = w.createLayout(8, 10, 25);
-assert.notDeepEqual(scattered, w.createLayout(8, 10, 24));
-assert.equal(scattered.full, 3);
-assert.equal(scattered.span, 3);
-assert.deepEqual(Array.from(scattered.gaps), [7]); // middle cell of the partial line
+// Border gaps are a separate family from regular layouts and interior gaps.
+for (const [n, missing] of [[7, 2], [9, 3]]) {
+  const board = w.createLayout(n, 20, 25);
+  assert.deepEqual(board, w.gapLayout(n, 6, true));
+  assert.notDeepEqual(board, w.createLayout(n, 20, 24));
+  assert.equal(board.gaps.size, missing);
+}
+for (const random of [0.01, 0.37, 0.999]) {
+  w.Math.random = () => random;
+  for (const [n, missing] of [[7, 2], [9, 3]]) {
+    const { full: rows, span: cols, gaps } = w.gapLayout(n, 6, true);
+    const cells = Array.from(gaps);
+    assert.equal(cells.length, missing);
+    for (let i = 0; i < cells.length; i++) {
+      const row = Math.floor(cells[i] / cols), col = cells[i] % cols;
+      assert(row === 0 || row === rows - 1 || col === 0 || col === cols - 1);
+      for (const other of cells.slice(i + 1)) {
+        const dr = Math.abs(row - Math.floor(other / cols));
+        const dc = Math.abs(col - other % cols);
+        assert(dr + dc > 1);
+      }
+    }
+  }
+}
+w.Math.random = () => 0.999;
 for (const [question, kind, n] of [
   [35, "Z", 7], [45, "I", 14], [55, "alternating", 5],
 ]) {

@@ -49,9 +49,8 @@ function structuredLayout(n, limit, kind) {
     }
     if (rows * cols - gaps.size === n) options.push({ rows, cols, gaps });
   }
-  // I and alternating patterns need at least four layers before rotation.
-  const minRows = kind === "Z" ? 3 : 4;
-  for (let rows = minRows; rows <= limit; rows++) {
+  // All structured patterns need at least four layers before rotation.
+  for (let rows = 4; rows <= limit; rows++) {
     for (let cols = 3; cols <= limit; cols++) {
       if (kind === "I") {
         // The full outer lines extend exactly one cell past the middle grid on each side.

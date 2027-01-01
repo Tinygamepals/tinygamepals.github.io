@@ -72,7 +72,7 @@ Every puzzle randomly chooses its count and generates a layout to match. Regular
 - Q10: 1–3 interior gaps, keeping the perimeter complete.
 - Q15: staggered columns.
 - Q25: 2–3 nonadjacent perimeter gaps, including corners, keeping the interior complete.
-- Q35: Z on a square grid, with two opposite full edges joined by one diagonal; rotations and reflections are allowed, never a complete border.
+- Q35: Z on a square grid of at least four layers, with two opposite full edges joined by one diagonal; rotations and reflections are allowed, never a complete border.
 - Q45: I-shaped grid with two full outer lines and a centered rectangular middle section exactly two cells narrower; at least four total layers (two or more middle layers), within the grid limits.
 - Q55: alternating long and short lines, with any positive difference and at least four layers within the grid limits. Either length can come first.
 

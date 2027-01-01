@@ -194,6 +194,10 @@ def add_touch_policy(html, prefix):
     if not head:
         return html
     tags = []
+    # Apply the temporary CSS opt-out before styles are parsed, so the test
+    # never registers the global touch-action rule even during first paint.
+    if 'data-zoom-css-probe' not in html:
+        tags.append('<script data-zoom-css-probe>if(new URLSearchParams(location.search).get("zoom-css")==="off")document.documentElement.setAttribute("data-zoom-css","off");</script>')
     if not re.search(r'<link\b[^>]*href=["\'][^"\']*game-touch\.css(?:\?[^"\']*)?["\']', html, re.I):
         tags.append(f'<link rel="stylesheet" href="{prefix}game-touch.css">')
     if not re.search(r'<script\b[^>]*src=["\'][^"\']*game-touch\.js(?:\?[^"\']*)?["\']', html, re.I):

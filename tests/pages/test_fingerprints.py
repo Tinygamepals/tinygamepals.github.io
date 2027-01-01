@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
-from build_pages import ANALYTICS_SNIPPET, ANALYTICS_URL, build, Fingerprints
+from build_pages import ANALYTICS_SNIPPET, ANALYTICS_URL, build, Fingerprints, add_touch_policy
 
 
 class FingerprintTests(unittest.TestCase):
@@ -123,6 +123,13 @@ class FingerprintTests(unittest.TestCase):
                 self.assertEqual(html.count("viewport-fit=cover"), 1)
                 self.assertEqual(html.count('name="viewport"'), 1)
                 self.assertIn(content, html)
+
+    def test_touch_css_probe_precedes_styles(self):
+        source = '<head><link rel="stylesheet" href="../../game-touch.css"></head>'
+        html = add_touch_policy(source, "../../")
+        self.assertLess(html.index("data-zoom-css-probe"), html.index("game-touch.css"))
+        self.assertIn('get("zoom-css")==="off"', html)
+        self.assertEqual(html, add_touch_policy(html, "../../"))
 
     def test_invalid_local_reference_fails(self):
         with tempfile.TemporaryDirectory() as tmp:

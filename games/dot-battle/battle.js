@@ -64,6 +64,7 @@ function syncOrientation() {
     if (run && run.paused == null) {
       if (run.phase === "count") run.last = now;
       if (run.phase === "feedback") run.next += now - rotationPaused;
+      if (group && !mode && run.phase === "input") run.answerStarted += now - rotationPaused;
     }
     rotationPaused = null;
     rotationNotice.close();
@@ -294,6 +295,7 @@ function puzzle() {
   if (n === r.n) n = (n % max) + 1;
   r.n = n;
   const emoji = r.frenzy ? ["🐥", "🐸", "👻", "🧁"][pick(4)] : null;
+  if (group && !mode) r.emoji = emoji;
   if (!mode && (emoji === "🐥" || emoji === "🐸")) r.animals.add(emoji);
   drawShapes(
     $("field"),
@@ -336,6 +338,11 @@ function promptAnswer(buzzed, player) {
 
   run.phase = "input";
   run.buzzed = buzzed;
+  if (group && !mode) {
+    run.answerStarted = performance.now();
+    const buzzWindow = Math.max(2500, 5000 - questionStage() * 500);
+    run.quickBuzz = buzzed && buzzWindow - run.speedLeft <= 1000;
+  }
   if (!buzzed) scorer().multiplier = 1;
   showClock(run.remaining);
   controls();
@@ -450,6 +457,7 @@ function resolve() {
     // Apply the active Double Score penalty before clearing every ongoing effect.
     r.freeze = r.double = r.frenzy = 0;
   }
+  if (group && !mode) group.recordContribution(r, correct, points, lucky);
   // Resolve this puzzle before awarding or refreshing the next puzzle's powers.
   if (r.frenzy) r.frenzy--;
   const won = correct && r.offer;
@@ -562,7 +570,7 @@ function saveBest(score) {
     localStorage.setItem(key(), records[key()]);
   } catch {}
 }
-function timedRewards(r) {
+function timedRewards(r, teamOnly = false) {
   const awards = [];
   function tier(value, levels) {
     const match = levels.find(([minimum]) => value >= minimum);
@@ -580,12 +588,16 @@ function timedRewards(r) {
     [40, "🤯 Unbelievable Counter", 30], [30, "🤖 Ultra Counter", 20],
     [20, "🧠 Mega Counter", 10], [10, "🌟 Super Counter", 5],
   ]);
-  if (r.animals.size === 2) awards.push(["🐥🐸 Frenzy Friends", 10]);
-  else if (r.animals.has("🐥")) awards.push(["🐥 Chick Finder", 5]);
-  else if (r.animals.has("🐸")) awards.push(["🐸 Frog Finder", 5]);
+  if (!teamOnly) {
+    if (r.animals.size === 2) awards.push(["🐥🐸 Frenzy Friends", 10]);
+    else if (r.animals.has("🐥")) awards.push(["🐥 Chick Finder", 5]);
+    else if (r.animals.has("🐸")) awards.push(["🐸 Frog Finder", 5]);
+  }
   if (r.collected >= 8) awards.push(["😋 Delicious Banana", 20]);
   else if (r.types.size === 3) awards.push(["🌈 Banana Mix", 15]);
   else if (r.collected >= 3) awards.push(["🍌 Tasty Banana", 10]);
+  // Group recognises personal achievements separately from these four team categories.
+  if (teamOnly) return awards.sort((a, b) => b[1] - a[1]).slice(0, 3);
   if (r.lastSecond) awards.push(["😮 Just in Time!", 10]);
   else if (r.slow >= 5) awards.push(["🐢 Slow and Steady", 10]);
   // Lucky Seven uses the gameplay score, before end-of-round bonuses are added.
@@ -596,11 +608,15 @@ function timedRewards(r) {
 
 function showBonus(base, awards, done) {
   const total = awards.reduce((sum, [, points]) => sum + points, 0);
-  screenNode.innerHTML = `<article class="bonus">
+  const grouped = Boolean(group && total);
+  const rows = awards.map(([name, points, playerId], i) => {
+    const heading = grouped && (i === 0 || (playerId && !awards[i - 1][2]))
+      ? `<h3 class="award-heading">${playerId ? "Player Awards" : "Team Awards"}</h3>` : "";
+    return `${heading}<div class="award${playerId ? " player-award" : ""}" style="animation-delay:${i * 400}ms"><span>${name}${playerId ? `<small>Player ${playerId}</small>` : ""}</span><b>+${points}</b></div>`;
+  }).join("");
+  screenNode.innerHTML = `<article class="bonus${grouped ? " group-bonus" : ""}">
     ${total ? "<strong>Time’s up!</strong><h2>⭐ Bonus ⭐</h2>" : "<h2>Time’s up!</h2>"}
-    ${awards.map(([name, points], i) =>
-      `<div class="award" style="animation-delay:${i * 400}ms"><span>${name}</span><b>+${points}</b></div>`
-    ).join("")}
+    ${rows}
     ${total ? `<p>Total bonus <b>+${total}</b></p>` : ""}
     <div class="final-score"><span>Score</span><output>${base}</output></div>
     <button class="primary" id="continue">See Score</button></article>`;
@@ -621,7 +637,8 @@ function showBonus(base, awards, done) {
 }
 
 function recordResult(r) {
-  const awards = mode ? [] : timedRewards(r);
+  const awards = mode ? [] : timedRewards(r, Boolean(group));
+  if (group && !mode) awards.push(...group.playerRewards(r.players));
   const score = awards.reduce((sum, [, points]) => sum + points, r.score);
   if (group) return group.record(r, score, awards);
   const newBest = score > best();
@@ -656,6 +673,7 @@ $("resume").onclick = () => {
   const delta = performance.now() - run.paused;
   if (run.phase === "count") run.last = performance.now();
   if (run.phase === "feedback") run.next += delta;
+  if (group && !mode && run.phase === "input") run.answerStarted += delta;
   run.paused = null;
   modal.close();
 };

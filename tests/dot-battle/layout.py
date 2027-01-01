@@ -281,12 +281,12 @@ def check_results(solo, group, mode):
     bonus_tops = []
     if not mode:
         for page in (solo, group):
-            page.evaluate("showBonus(10, [], () => {})")
+            page.evaluate("showBonus([], () => {})")
         equal_card("article.bonus")
         if solo.viewport_size["height"] > solo.viewport_size["width"]:
             for page in (solo, group):
                 top = page.locator("article.bonus").bounding_box()["y"]
-                page.evaluate("""showBonus(10,
+                page.evaluate("""showBonus(
                     Array.from({length: 5}, (_, i) => ['Award ' + i, 5]), () => {})""")
                 assert abs(page.locator("article.bonus").bounding_box()["y"] - top) < 1
                 assert not page.locator("#menuHeader").is_visible()
@@ -297,6 +297,12 @@ def check_results(solo, group, mode):
     group.evaluate("showResult(mode ? {winners: [2], scores: [24, 36]} : {score: 24})")
     equal_card("#screen > article")
     equal_card("#screen > article h2")
+    for page in (solo, group):
+        assert not page.locator("#menuHeader").is_visible()
+        if page.viewport_size["height"] > page.viewport_size["width"]:
+            top = page.locator("#screen > article").first.bounding_box()["y"]
+            padding = page.locator("#screen").evaluate("el => parseFloat(getComputedStyle(el).paddingTop)")
+            assert abs(top - padding) < 1
     for page, top in zip((solo, group), bonus_tops):
         assert abs(page.locator("#screen > article").first.bounding_box()["y"] - top) < 1
 

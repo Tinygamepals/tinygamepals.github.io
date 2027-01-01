@@ -8,7 +8,7 @@ dialog::backdrop { background: #171a36; }
 #count {
   margin: 4px 0 14px;
 }
-/* The Group menu has its own large title; result screens share Solo's header. */
+/* The Group menu uses its own large title instead of the small menu header label. */
 #menuHeader:has(+ main nav) > span { display: none; }
 /* Lift the two-line logo without taking any space from the existing controls. */
 #screen > h1:has(> .group-title) {

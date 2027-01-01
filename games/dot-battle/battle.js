@@ -718,7 +718,8 @@ function finish() {
   else showResult(result);
 }
 function showResult(result, base = result.score) {
-  $("menuHeader").hidden = false;
+  // End cards use their own safe-area spacing instead of the menu header.
+  $("menuHeader").hidden = true;
   const summary = resultSummary(result);
   screenNode.innerHTML = `<article>${summary}
     <button id="again" class="primary">Play Again</button><button id="back">Main Menu</button></article>`;

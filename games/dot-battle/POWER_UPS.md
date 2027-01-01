@@ -47,13 +47,12 @@ Each correct Timed, Collaboration or Battle answer has an independent 10% chance
 
 ## Timed end-of-round bonuses
 
-In Solo, the five highest qualifying rewards across the six categories count toward the score. Each category contributes at most one candidate, using the highest applicable tier or the listed priority order.
+In Solo, the five highest qualifying rewards across the five categories count toward the score. Each category contributes at most one candidate, using the highest applicable tier or the listed priority order.
 
 | Category | Highest qualifying reward |
 | --- | --- |
 | Streak (longest uninterrupted run of 5× answers) | Streak God (+50) for 16+, Streak Master (+35) for 10–15, Streak Assassin (+25) for 7–9, Streak Apprentice (+15) for 4–6, Streak Rookie (+10) for 1–3 |
 | Accuracy (at least 5 correct) | Got Them All (+20) for 0 wrong, All but One (+10) for 1 wrong, All but Two (+5) for 2 wrong |
-| Correct answers | Unbelievable Counter (+30) for 40+, Ultra Counter (+20) for 30–39, Mega Counter (+10) for 20–29, Super Counter (+5) for 10–19 |
 | Powers collected | Delicious Banana (+20) for 8 or more, otherwise Banana Mix (+15) for all three types, otherwise Tasty Banana (+10) for 3 or more |
 | Frenzy animals seen | Frenzy Friends (+10) for both, otherwise Chick Finder (+5) or Frog Finder (+5). Repeats add nothing. |
 | Special achievements (priority order) | Just in Time! (+10), Slow and Steady (+10), Lucky Seven (+7) when the gameplay score contains digit 7 before end-of-round bonuses, Boom Boom! (+5) |
@@ -66,11 +65,11 @@ Group Collaboration shares every reward and penalty across the team. Battle last
 
 ### Group Collaboration bonus awards
 
-Award up to three highest-value team rewards from the Streak, Accuracy, Correct answers and Powers collected categories above (one tier per category). Animal and special achievements are reserved for individual recognition. Add up to three player awards to the shared score, with the recipient displayed on each award.
+Award up to two highest-value team rewards from the Streak, Accuracy and Powers collected categories above (one tier per category). Animal and special achievements are reserved for individual recognition. Add up to four individual awards, including the guaranteed Best Teammate, to the shared score. Display the winner's player group first with a crown immediately after the name, then the other awarded players in numerical order.
 
 | Player award | Points | Qualification |
 | --- | ---: | --- |
-| 🏆 Super Teammate | 15 | Highest positive gameplay score contribution, including Double Score and Lucky Buzz; tied leaders are eligible |
+| 🏆 Best Teammate | 15 | Exactly one player: highest gameplay score contribution (including Double Score and Lucky Buzz), then fewest mistakes, most answers, fastest average active puzzle-to-submit time across all answers, then random selection among remaining ties |
 | 🐸 Frog Friend | 5 | Correct frog puzzle |
 | 🐥 Chick Champion | 5 | Correct chick puzzle |
 | 🐥🐸 Frenzy Friends | 10 | Correct frog and chick puzzles |
@@ -80,10 +79,10 @@ Award up to three highest-value team rewards from the Streak, Accuracy, Correct 
 | 🍀 Lucky Duck | 10 | Trigger Lucky Buzz |
 | 🧁 Cupcake Monster | 5 | Correct cupcake puzzle |
 | 👻 Ghostbuster | 5 | Correct ghost puzzle |
-| 🦜 Copycat | 15 | Same correct number on consecutive personal turns |
+| ⚡ Lightning Legend | 15 | At least three correct answers in strictly under one second each, from puzzle appearance through submission, excluding pauses and rotation |
 | 🐌 Speedy Snail | 10 | Correct answer at least 10 seconds after buzzing, excluding pauses and rotation |
 | 🦸 Comeback Hero | 5 | Correct answer after a mistake on the previous personal turn |
 | 🥷 Buzz Ninja | 5 | Buzz within 1 second of puzzle appearance and answer correctly |
 | 🐝 Busy Bee | 5 | Answer at least five puzzles, right or wrong |
 
-Shuffle players uniformly once at game end. Visit them in this order, assigning each their highest-value eligible unused award, randomly choosing among equal-point candidates. Award names may not repeat, including across players. Skip players without candidates and repeat the same order until three awards have been selected or a full pass awards nothing. Super Teammate competes in the same pool; no award is guaranteed. Only actual answers earn personal achievements. Players who qualify for Frenzy Friends can also qualify for the two individual animal awards.
+Select Best Teammate first, even if nobody answered. Shuffle players uniformly once at game end. Visit the other players first in that order, assigning each their highest-value eligible unused award, randomly choosing among equal-point candidates. The winner already has an award. Then repeat passes through all players in the same shuffled order until four individual awards have been selected or a full pass awards nothing. Award names may not repeat across players. Skip players without candidates; never invent unearned awards. Only actual answers earn the other personal achievements. Players who qualify for Frenzy Friends can also qualify for the two individual animal awards.

@@ -49,7 +49,7 @@ window.GroupBattle = (() => {
     r.players = Array.from({ length: count }, (_, i) => {
       const p = { id: i + 1, score: 0 };
       if (mode) Object.assign(p, { frozenThrough: 0, snowballMs: 0 });
-      else p.achievements = { answered: 0, collected: 0, animals: new Set() };
+      else p.achievements = { answered: 0, wrong: 0, answerMs: 0, lightning: 0, collected: 0, animals: new Set() };
       const button = $("p" + p.id);
       button.onpointerdown = (e) => {
         if (e.button === 0) buzz(p);
@@ -64,27 +64,29 @@ window.GroupBattle = (() => {
   // Credit only the player who actually answers; Timed gameplay still uses the shared score.
   function recordContribution(r, correct, points, lucky) {
     const p = r.active, a = p.achievements;
+    // Measure the full active puzzle-to-submit time, not just a quick buzz.
+    const typingMs = performance.now() - r.answerStarted;
+    const answerMs = r.observationMs + typingMs;
     a.answered++;
+    a.answerMs += answerMs;
     if (correct) {
+      if (answerMs < 1000) a.lightning++;
       p.score += points + (lucky ? 10 : 0);
       if (r.offer) a.collected++;
       if (r.emoji) a.animals.add(r.emoji);
       if (lucky) a.lucky = true;
       if (r.remaining < 1000) a.lastSecond = true;
-      if (performance.now() - r.answerStarted >= 10000) a.speedySnail = true;
+      if (typingMs >= 10000) a.speedySnail = true;
       if (r.quickBuzz) a.buzzNinja = true;
       if (a.previousCorrect === false) a.comeback = true;
-      if (a.previousCorrect && a.previousAnswer === r.n) a.copycat = true;
-      a.previousAnswer = r.n;
-    }
+    } else a.wrong++;
     a.previousCorrect = correct;
   }
 
-  function playerCandidates(p, highest, players) {
+  function playerCandidates(p, players) {
     const a = p.achievements, animals = a.animals;
     const awards = [];
     const add = (eligible, name, points) => { if (eligible) awards.push([name, points, p.id]); };
-    add(p.score > 0 && p.score === highest, "🏆 Super Teammate", 15);
     add(animals.has("🐸"), "🐸 Frog Friend", 5);
     add(animals.has("🐥"), "🐥 Chick Champion", 5);
     add(animals.has("🐸") && animals.has("🐥"), "🐥🐸 Frenzy Friends", 10);
@@ -95,7 +97,7 @@ window.GroupBattle = (() => {
     add(a.lucky, "🍀 Lucky Duck", 10);
     add(animals.has("🧁"), "🧁 Cupcake Monster", 5);
     add(animals.has("👻"), "👻 Ghostbuster", 5);
-    add(a.copycat, "🦜 Copycat", 15);
+    add(a.lightning >= 3, "⚡ Lightning Legend", 15);
     add(a.speedySnail, "🐌 Speedy Snail", 10);
     add(a.comeback, "🦸 Comeback Hero", 5);
     add(a.buzzNinja, "🥷 Buzz Ninja", 5);
@@ -104,30 +106,47 @@ window.GroupBattle = (() => {
   }
 
   function playerRewards(players) {
-    const highest = Math.max(...players.map(p => p.score));
-    const order = players.map(p => playerCandidates(p, highest, players));
-    // Shuffle once, then visit each player once per pass. Never reserve an
-    // award type or prefer a fixed award among equal-point candidates.
+    const average = p => p.achievements.answered
+      ? p.achievements.answerMs / p.achievements.answered : Infinity;
+    const compare = (a, b) => b.score - a.score ||
+      a.achievements.wrong - b.achievements.wrong ||
+      b.achievements.answered - a.achievements.answered ||
+      (average(a) - average(b) || 0);
+    // Every game has exactly one Best Teammate, including a fully tied game.
+    const ranked = [...players].sort(compare);
+    const leaders = ranked.filter(p => compare(p, ranked[0]) === 0);
+    const winner = leaders.length === 1 ? leaders[0] : leaders[pick(leaders.length)];
+    const awards = [["🏆 Best Teammate", 15, winner.id]];
+    const order = [...players];
     for (let i = order.length - 1; i > 0; i--) {
       const j = pick(i + 1);
       [order[i], order[j]] = [order[j], order[i]];
     }
-    const awards = [], used = new Set();
-    while (awards.length < 3) {
-      const before = awards.length;
-      for (const candidates of order) {
-        const available = candidates.filter(([name]) => !used.has(name));
+    const candidates = new Map(players.map(p => [p.id, playerCandidates(p, players)]));
+    const used = new Set();
+    function pass(first) {
+      for (const p of order) {
+        if (awards.length === 4) break;
+        // The guaranteed award already counts as the winner's first turn.
+        if (first && p === winner) continue;
+        const available = candidates.get(p.id).filter(([name]) => !used.has(name));
         if (!available.length) continue;
         const top = Math.max(...available.map(([, points]) => points));
         const tied = available.filter(([, points]) => points === top);
         const award = tied[pick(tied.length)];
         awards.push(award);
         used.add(award[0]);
-        if (awards.length === 3) break;
       }
+    }
+    pass(true);
+    while (awards.length < 4) {
+      const before = awards.length;
+      pass(false);
       if (awards.length === before) break;
     }
-    return awards;
+    // Sort for display after allocation: winner first, then player numbers.
+    return awards.sort((a, b) =>
+      (a[2] === winner.id ? 0 : a[2]) - (b[2] === winner.id ? 0 : b[2]));
   }
 
   // Wrong-answer and Snowball freezes run independently: neither may cancel the other.

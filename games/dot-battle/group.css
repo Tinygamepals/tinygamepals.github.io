@@ -106,20 +106,24 @@ main:has(#table) {
   letter-spacing: 0;
   text-shadow: 0 1px 2px #55102c;
 }
-#table:not([data-count="2"]) .buzzer {
-  position: relative;
-  width: min(100%, 132px);
-  margin-inline: auto;
-  gap: 4px;
-  padding-inline: 2px;
+/* The label stays in the shared buzzer markup so resizing never changes game state. */
+.wide-buzz-label { display: none; }
+@media (width < 680px), (height < 610px) {
+  #table:not([data-count="2"]) .buzzer {
+    position: relative;
+    width: min(100%, 132px);
+    margin-inline: auto;
+    gap: 4px;
+    padding-inline: 2px;
+  }
+  #table:not([data-count="2"]) .buzzer:is(:enabled, .frozen-buzzer, .snowball-flight-target)::before {
+    width: 40px;
+    height: 28px;
+    font-size: 22px;
+  }
+  #table:not([data-count="2"]) .buzzer .banana { width: 30px; height: 30px; }
+  #table:not([data-count="2"]) .buzzer .speed { font-size: 15px; padding: 3px; }
 }
-#table:not([data-count="2"]) .buzzer:is(:enabled, .frozen-buzzer, .snowball-flight-target)::before {
-  width: 40px;
-  height: 28px;
-  font-size: 22px;
-}
-#table:not([data-count="2"]) .buzzer .banana { width: 30px; height: 30px; }
-#table:not([data-count="2"]) .buzzer .speed { font-size: 15px; padding: 3px; }
 #table .buzzer:disabled { visibility: hidden; }
 /* Frozen players stay visible and identifiable; only the buzz action is disabled. */
 #table .buzzer.frozen-buzzer:disabled {
@@ -365,6 +369,25 @@ main:has(#table) {
   }
   #table :is(#seat2, #seat3) .station { inset-block: var(--buzz-edge-gap) auto; }
   #table :is(#seat1, #seat4) .station { inset-block: auto var(--buzz-edge-gap); }
+}
+
+/* Three/four players on tablet-sized screens can use the full side space.
+   The HUD follows the buzzers' outer edges; the puzzle and keypad keep Solo's width. */
+@media (min-width: 680px) and (min-height: 610px) {
+  main:has(#table:not([data-count="2"])) {
+    --wide-buzz-gap: 40px;
+    width: min(100% - 60px, 2 * var(--play-max-width) + var(--wide-buzz-gap));
+  }
+  main:has(#table:not([data-count="2"])) :is(.team-hud, .stats, .track, #table) {
+    width: 100%;
+  }
+  #table:not([data-count="2"]) {
+    column-gap: var(--wide-buzz-gap);
+  }
+  #table:not([data-count="2"]) .station {
+    width: min(var(--play-max-width), (100cqw - var(--wide-buzz-gap)) / 2);
+  }
+  #table .wide-buzz-label { display: inline; }
 }
 
 /* Six possible awards fit the same result card without shrinking Solo rows. */

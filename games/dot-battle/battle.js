@@ -188,7 +188,7 @@ const questionStage = () => Math.floor((isBattle() ? run.round - 1 : run.right +
 function observationWindow(completed, range = null, soloUnlimited = false) {
   const minimum = range === null ? 2500 : { 10: 1000, 20: 1500, 50: 2000, 99: 2500 }[range];
   const stage = soloUnlimited
-    ? [15, 27, 36, 42, 47, 52, 57, 62].filter(after => completed >= after).length
+    ? [15, 28, 39, 48, 55, 60, 65, 70].filter(after => completed >= after).length
     : Math.floor(completed / 15);
   return Math.max(minimum, 5000 - stage * 500);
 }

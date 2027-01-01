@@ -33,15 +33,15 @@ w.eval(
 );
 // Solo Unlimited shrinks its speed intervals but never crosses the selected floor.
 for (const [completed, expected] of [
-  [0, 5000], [14, 5000], [15, 4500], [26, 4500], [27, 4000],
-  [35, 4000], [36, 3500], [41, 3500], [42, 3000], [46, 3000],
-  [47, 2500], [51, 2500], [52, 2000], [56, 2000], [57, 1500], [100, 1500],
+  [0, 5000], [14, 5000], [15, 4500], [27, 4500], [28, 4000],
+  [38, 4000], [39, 3500], [47, 3500], [48, 3000], [54, 3000],
+  [55, 2500], [59, 2500], [60, 2000], [64, 2000], [65, 1500], [100, 1500],
 ]) {
   assert.equal(w.observationWindow(completed, 20, true), expected);
 }
 for (const [range, floor] of [[10, 1000], [20, 1500], [50, 2000], [99, 2500]]) {
-  assert.equal(w.observationWindow(61, range, true), Math.max(floor, 1500));
-  assert.equal(w.observationWindow(62, range, true), floor);
+  assert.equal(w.observationWindow(69, range, true), Math.max(floor, 1500));
+  assert.equal(w.observationWindow(70, range, true), floor);
   assert.equal(w.observationWindow(1000, range, true), floor);
   assert.equal(w.observationWindow(14, range), 5000);
   assert.equal(w.observationWindow(15, range), 4500);
@@ -101,6 +101,48 @@ for (const [shape, emoji, grid, dy] of [
       if (!grid) {
         assert.equal(rotated.style.transformBox, "fill-box");
         assert.equal(rotated.style.transformOrigin, "center center");
+      }
+    }
+  }
+}
+w.Math.random = () => 0.4;
+
+// Each new family joins the rotation on its specified question, not before.
+w.Math.random = () => 0.999;
+for (const [question, kind] of [[25, "T"], [35, "alternating"], [45, "Z"], [55, "X"]]) {
+  const expected = w.structuredLayout(5, 6, kind);
+  assert.deepEqual(w.createLayout(5, 10, question), expected);
+  assert.notDeepEqual(w.createLayout(5, 10, question - 1), expected);
+}
+// Z/X contain exactly the requested diagonal(s), with or without a full border.
+for (const [kind, side, border, n] of [
+  ["Z", 5, false, 5], ["Z", 4, true, 14],
+  ["X", 3, false, 5], ["X", 5, true, 21],
+]) {
+  const board = w.structuredLayout(n, 6, kind);
+  assert.equal(board.full, side);
+  assert.equal(board.span, side);
+  for (let row = 0; row < side; row++) {
+    for (let col = 0; col < side; col++) {
+      const occupied = col === side - 1 - row || (kind === "X" && col === row) ||
+        (border && (row === 0 || col === 0 || row === side - 1 || col === side - 1));
+      assert.equal(!board.gaps.has(row * side + col), occupied);
+    }
+  }
+  w.drawShapes(field, board, n, "emoji", "red", "🐸", [], true);
+  assert.equal(field.firstChild.children.length, n);
+}
+// Every count and stage remains within the original grid size and has exactly n symbols.
+for (const random of [0.01, 0.37, 0.999]) {
+  w.Math.random = () => random;
+  for (const max of [10, 20, 50, 99]) {
+    const limit = max <= 20 ? 6 : max <= 50 ? 8 : 10;
+    for (const question of [1, 10, 15, 24, 25, 35, 45, 55]) {
+      for (let n = 1; n <= max; n++) {
+        const board = w.createLayout(n, max, question);
+        assert.equal(board.full * board.span + board.rem - (board.gaps?.size || 0), n);
+        assert(board.full + (board.rem ? 1 : 0) <= limit);
+        assert(board.span + (board.stagger ? 1 : 0) <= limit);
       }
     }
   }

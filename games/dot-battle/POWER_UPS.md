@@ -61,9 +61,13 @@ See [battle.js](battle.js) for scheduling and odds (`bonusGap`, `questionStage`,
 
 ## Observation timing
 
-Solo Unlimited starts with 5 seconds to view each puzzle. Reduce the window by 0.5 seconds after intervals of 15, 12, 9, 6, then 5 puzzles per stage (correct and wrong answers both count). The minimum is 1 second for range 10, 1.5 seconds for 20, 2 seconds for 50, and 2.5 seconds for under 100. These floors also apply to Battle, which retains its 20-puzzle format and existing speed increase after puzzle 15. The 3-second all-frozen Battle window is unchanged.
+Solo Unlimited starts with 5 seconds to view each puzzle. Reduce the window by 0.5 seconds after intervals of 15, 13, 11, 9, 7, then 5 puzzles per stage (correct and wrong answers both count). The minimum is 1 second for range 10, 1.5 seconds for 20, 2 seconds for 50, and 2.5 seconds for under 100. These floors also apply to Battle, which retains its 20-puzzle format and existing speed increase after puzzle 15. The 3-second all-frozen Battle window is unchanged.
 
 Timed and Collaboration retain their existing early-buzz windows (5 seconds initially, 0.5 seconds less every 15 puzzles, minimum 2.5 seconds). Extra Life odds remain on independent 15-puzzle stages.
+
+## Puzzle layouts
+
+Every puzzle randomly chooses its count and generates a layout to match. Regular layouts remain available throughout. Interior gaps unlock at Q10 and staggered columns at Q15. T shapes unlock at Q25, alternating long/short rows or columns at Q35, square grids with one diagonal (Z) at Q45, and square grids with both diagonals (X) at Q55. Z and X can have a complete square border or no border; corners and intersections count once. From Q25, choose uniformly among eligible unlocked layout families, keeping the count and grid limits intact. Dimensions and orientations vary when possible; shapes and Frenzy emojis use the same layouts. Battle ends after Q20 so these additional layouts are not reached.
 
 ## Group rules
 

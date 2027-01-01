@@ -109,40 +109,55 @@ w.Math.random = () => 0.4;
 
 // Each new family joins the rotation on its specified question, not before.
 w.Math.random = () => 0.999;
+const scattered = w.createLayout(8, 10, 25);
+assert.notDeepEqual(scattered, w.createLayout(8, 10, 24));
+assert.equal(scattered.full, 3);
+assert.equal(scattered.span, 3);
+assert.deepEqual(Array.from(scattered.gaps), [7]); // middle cell of the partial line
 for (const [question, kind, n] of [
-  [25, "T", 5], [35, "alternating", 5], [45, "Z", 7], [55, "X", 5],
+  [35, "Z", 7], [45, "I", 14], [55, "alternating", 5],
 ]) {
   const expected = w.structuredLayout(n, 6, kind);
   assert(expected);
-  assert.deepEqual(w.createLayout(n, 10, question), expected);
-  assert.notDeepEqual(w.createLayout(n, 10, question - 1), expected);
+  assert.deepEqual(w.createLayout(n, 20, question), expected);
+  assert.notDeepEqual(w.createLayout(n, 20, question - 1), expected);
 }
-// Z always has two edges; X allows bare diagonals. Both allow a full square.
-assert.equal(w.structuredLayout(5, 6, "Z"), null);
-for (const [kind, side, border, n] of [
-  ["Z", 3, 1, 7], ["Z", 4, 2, 14],
-  ["X", 3, 0, 5], ["X", 5, 1, 15], ["X", 5, 2, 21],
-]) {
-  const board = w.structuredLayout(n, 6, kind);
+// Z is exactly two edges and a diagonal; no closed border.
+assert.equal(w.structuredLayout(14, 6, "Z"), null);
+for (const [side, n] of [[3, 7], [4, 10], [5, 13]]) {
+  const board = w.structuredLayout(n, 6, "Z");
   assert.equal(board.full, side);
   assert.equal(board.span, side);
   for (let row = 0; row < side; row++) {
     for (let col = 0; col < side; col++) {
-      const occupied = col === side - 1 - row || (kind === "X" && col === row) ||
-        (border >= 1 && (row === 0 || row === side - 1)) ||
-        (border === 2 && (col === 0 || col === side - 1));
+      const occupied = col === side - 1 - row || row === 0 || row === side - 1;
       assert.equal(!board.gaps.has(row * side + col), occupied);
     }
   }
   w.drawShapes(field, board, n, "emoji", "red", "🐸", [], true);
   assert.equal(field.firstChild.children.length, n);
 }
-// Both a partial and full border can be chosen for the same target count.
-w.Math.random = () => 0.01;
-assert.equal(w.structuredLayout(19, 8, "Z").full, 5);
-assert.equal(w.structuredLayout(19, 8, "Z").vertical, true);
-w.Math.random = () => 0.999;
 assert.equal(w.structuredLayout(19, 8, "Z").full, 7);
+assert.equal(w.structuredLayout(5, 6, "T"), null);
+assert.equal(w.structuredLayout(5, 6, "X"), null);
+// I has two full edges and a middle rectangle exactly two cells narrower.
+const iBoard = w.structuredLayout(14, 6, "I");
+assert.equal(iBoard.full, 5);
+assert.equal(iBoard.span, 4);
+for (let row = 0; row < iBoard.full; row++) {
+  for (let col = 0; col < iBoard.span; col++) {
+    assert.equal(!iBoard.gaps.has(row * iBoard.span + col),
+      row === 0 || row === iBoard.full - 1 || (col > 0 && col < iBoard.span - 1));
+  }
+}
+// Alternating lines can differ by more than two and extend past four layers.
+const alternating = w.structuredLayout(29, 8, "alternating");
+const lengths = Array.from({ length: alternating.full }, (_, row) =>
+  alternating.span - Array.from(alternating.gaps).filter(cell =>
+    Math.floor(cell / alternating.span) === row).length);
+assert(lengths.every((length, row) => row < 2 || length === lengths[row - 2]));
+assert(lengths.length > 4);
+assert(Math.abs(lengths[0] - lengths[1]) > 2);
 // Every count and stage remains within the original grid size and has exactly n symbols.
 for (const random of [0.01, 0.37, 0.999]) {
   w.Math.random = () => random;

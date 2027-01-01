@@ -35,9 +35,11 @@ function structuredLayout(n, limit, kind) {
   }
   for (let rows = 3; rows <= limit; rows++) {
     for (let cols = 3; cols <= limit; cols++) {
-      if (kind === "T" && cols % 2) {
-        if (rows + cols - 1 === n) {
-          add(rows, cols, (row, col) => row === 0 || col === (cols - 1) / 2);
+      if (kind === "I") {
+        // The full outer lines extend exactly one cell past the middle grid on each side.
+        if (2 * cols + (rows - 2) * (cols - 2) === n) {
+          add(rows, cols, (row, col) => row === 0 || row === rows - 1 ||
+            (col > 0 && col < cols - 1));
         }
       } else if (kind === "alternating") {
         for (let short = 1; short < cols; short++) {
@@ -49,16 +51,10 @@ function structuredLayout(n, limit, kind) {
               (col >= offset && col < offset + short));
           }
         }
-      } else if (rows === cols && (kind === "Z" || kind === "X")) {
-        // Z always has two opposite edges; X may also be two bare diagonals.
-        // Use the occupied-cell union to count edge/diagonal intersections once.
-        if (n === rows * cols) continue;
-        for (const border of kind === "Z" ? [1, 2] : [0, 1, 2]) {
-          add(rows, cols, (row, col) =>
-            (border >= 1 && (row === 0 || row === rows - 1)) ||
-            (border === 2 && (col === 0 || col === cols - 1)) ||
-            col === cols - 1 - row || (kind === "X" && col === row));
-        }
+      } else if (rows === cols && kind === "Z" && n === 3 * rows - 2) {
+        // A Z has only two opposite full edges, joined by one diagonal.
+        add(rows, cols, (row, col) =>
+          row === 0 || row === rows - 1 || col === cols - 1 - row);
       }
     }
   }
@@ -97,16 +93,37 @@ function createLayout(n, max, soloQuestion = 0) {
     const {rows, cols} = fits[pick(fits.length)];
     return {full: rows, span: cols, rem: 0, vertical: true, stagger: true};
   }
+  function scatteredLayout() {
+    // Only one line is incomplete, with at least two separated occupied cells.
+    const fits = opts.filter(({ rem }) => rem >= 2);
+    if (!fits.length) return null;
+    const { rows, cols, rem } = fits[pick(fits.length)];
+    const shortAt = pick(rows + 1);
+    const available = Array.from({ length: cols }, (_, col) => col);
+    const occupied = Array.from({ length: rem }, () =>
+      available.splice(pick(available.length), 1)[0]).sort((a, b) => a - b);
+    // If random selection formed a contiguous run, move one endpoint outwards.
+    // This guarantees a real interior gap without rejection sampling.
+    if (occupied[rem - 1] - occupied[0] === rem - 1) {
+      if (occupied[rem - 1] < cols - 1) occupied[rem - 1]++;
+      else occupied[0]--;
+    }
+    const gaps = new Set();
+    for (let col = 0; col < cols; col++) {
+      if (!occupied.includes(col)) gaps.add(shortAt * cols + col);
+    }
+    return { full: rows + 1, span: cols, rem: 0, vertical: pick(2) === 0, gaps };
+  }
   if (pattern === 1 && soloQuestion >= 15) {
     const layout = staggerLayout();
     if (layout) return layout;
   }
   if (soloQuestion >= 25) {
     // Pick uniformly among eligible families, including the regular layout.
-    const choices = [null, gapLayout(n, limit), staggerLayout(), structuredLayout(n, limit, "T")];
-    if (soloQuestion >= 35) choices.push(structuredLayout(n, limit, "alternating"));
-    if (soloQuestion >= 45) choices.push(structuredLayout(n, limit, "Z"));
-    if (soloQuestion >= 55) choices.push(structuredLayout(n, limit, "X"));
+    const choices = [null, gapLayout(n, limit), staggerLayout(), scatteredLayout()];
+    if (soloQuestion >= 35) choices.push(structuredLayout(n, limit, "Z"));
+    if (soloQuestion >= 45) choices.push(structuredLayout(n, limit, "I"));
+    if (soloQuestion >= 55) choices.push(structuredLayout(n, limit, "alternating"));
     const eligible = choices.filter((layout, i) => i === 0 || layout);
     const layout = eligible[pick(eligible.length)];
     if (layout) return layout;

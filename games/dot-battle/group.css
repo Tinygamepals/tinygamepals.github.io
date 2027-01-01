@@ -161,6 +161,28 @@ main:has(> .stats) #table {
 #table:not(.responding) #middle .arena {
   margin-block: 4px;
 }
+/* Rotate the result inside the fixed puzzle border, not the board itself.
+   The content layer uses the same active-seat direction as answer entry. */
+#middle.feedback #field { container-type: size; }
+.feedback .feedback-content {
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+  width: 100cqh;
+  height: 100cqw;
+  transform: rotate(var(--angle));
+}
+/* Fit the result inside the fixed board for diagonal tablet seats. */
+@media (min-width: 680px) and (min-height: 610px) {
+  [data-count="4"] .feedback .feedback-content {
+    width: calc(0.7071 * 100cqmin);
+    height: calc(0.7071 * 100cqmin);
+  }
+}
+@media (orientation: portrait) and (width < 680px), (orientation: portrait) and (height < 610px) {
+  .feedback .feedback-content { width: 100cqw; height: 100cqh; }
+}
+
 /* Each player reads the status on the far edge of the shared puzzle. */
 .status {
   display: flex;

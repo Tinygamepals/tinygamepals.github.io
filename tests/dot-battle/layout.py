@@ -89,16 +89,37 @@ def check_phone_geometry(solo, group, mode, count):
             assert abs(button["x"] + button["width"] / 2 - field["x"] - field["width"] / 2) < 1
     for selector in (".track", "#pause"):
         equal(box(group, selector), box(solo, selector), ("x", "y", "width", "height"))
+    for selector, opposite in (("#pause", "#pauseOpposite"),
+                               (".track", ".team-hud:nth-child(2) .track")):
+        reference = box(solo, selector)
+        mirrored = dict(reference, x=solo.viewport_size["width"] - reference["x"] - reference["width"],
+                        y=solo.viewport_size["height"] - reference["y"] - reference["height"])
+        equal(box(group, opposite), mirrored, ("x", "y", "width", "height"))
     if not mode:
         equal(box(group, "#clock"), box(solo, "#clock"), ("x", "y", "width", "height"))
         score, stats = box(group, "#score"), box(group, ".stats")
         assert abs(score["y"] + score["height"] / 2 - stats["y"] - stats["height"] / 2) < 1
-        for selector, opposite in (("#clock", "#clockOpposite"), ("#pause", "#pauseOpposite"),
-                                   (".track", ".team-hud:nth-child(2) .track")):
-            reference = box(solo, selector)
-            mirrored = dict(reference, x=solo.viewport_size["width"] - reference["x"] - reference["width"],
-                            y=solo.viewport_size["height"] - reference["y"] - reference["height"])
-            equal(box(group, opposite), mirrored, ("x", "y", "width", "height"))
+        reference = box(solo, "#clock")
+        mirrored = dict(reference, x=solo.viewport_size["width"] - reference["x"] - reference["width"],
+                        y=solo.viewport_size["height"] - reference["y"] - reference["height"])
+        equal(box(group, "#clockOpposite"), mirrored, ("x", "y", "width", "height"))
+
+
+def check_battle_scoreboard(page, count):
+    # Three-digit scores must fit without shifting either pause button or progress bar.
+    selectors = ("#pause", "#pauseOpposite", ".track", ".team-hud:nth-child(2) .track")
+    before = [page.locator(selector).first.bounding_box() for selector in selectors]
+    page.evaluate("""() => {
+        run.players.forEach((p, i) => p.score = 100 + i);
+        controls();
+    }""")
+    assert page.locator(".battle-score").count() == 2 * count
+    assert page.locator(".battle-score").evaluate_all("""cells => cells.every(cell => {
+        const score = cell.querySelector("strong");
+        return score.offsetWidth <= cell.clientWidth && cell.offsetHeight <= cell.parentElement.clientHeight;
+    })""")
+    assert [page.locator(selector).first.bounding_box() for selector in selectors] == before
+    page.evaluate("() => { run.players.forEach(p => p.score = 0); controls(); }")
 
 
 def check_round(page, expected, player_index=0):
@@ -223,6 +244,12 @@ with sync_playwright() as playwright:
         start_game(group, count, mode)
         if width < 680:
             check_phone_geometry(solo, group, mode, count)
+        if mode:
+            check_battle_scoreboard(group, count)
+            if width == 390 and count == 4:
+                group.set_viewport_size({"width": 320, "height": height})
+                check_battle_scoreboard(group, count)
+                group.set_viewport_size({"width": width, "height": height})
         check_round(solo, expected)
         check_round(group, expected)
         if width < 680:

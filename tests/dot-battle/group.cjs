@@ -274,8 +274,14 @@ for (const count of [2, 3, 4, 2, 3, 4]) {
   checkNumbers(count);
   const battle = w.state();
   assert.equal(w.document.querySelectorAll(".team-hud").length, 2);
-  assert.equal(q("#clock").textContent, "1/20");
-  assert.equal(q("#clockOpposite").textContent, "1/20");
+  assert.equal(q("#clock"), null);
+  assert.equal(q("#clockOpposite"), null);
+  assert.equal(q(".readout"), null);
+  const scores = () => Array.from(w.document.querySelectorAll(".battle-scores"), hud =>
+    Array.from(hud.querySelectorAll(".battle-score strong"), score => Number(score.textContent)));
+  const expectedScores = () => Array.from({ length: 2 }, () => Array.from(battle.players, p => p.score));
+  assert.deepEqual(scores(), expectedScores());
+  assert.equal(w.document.querySelectorAll(".battle-score.leader").length, 0);
   assert.equal(q(".hearts"), null);
   const [a, b] = battle.players;
   battle.offer = "double";
@@ -287,6 +293,9 @@ for (const count of [2, 3, 4, 2, 3, 4]) {
   // Shared multiplier and Double Score, separate scores.
   assert.equal(a.score, 2);
   assert.equal(b.score, 6);
+  assert.deepEqual(scores(), expectedScores());
+  assert.deepEqual(Array.from(w.document.querySelectorAll(".battle-score.leader"),
+    cell => cell.dataset.scorePlayer), ["2", "2"]);
   assert.equal(battle.multiplier, 3);
   assert.equal(battle.frenzy, 3);
   press(1);

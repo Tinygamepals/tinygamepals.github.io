@@ -78,25 +78,6 @@ main:has(#table) {
   transform: translateX(calc(var(--x) * 11cqw)) rotate(var(--angle));
 }
 [data-count="2"] .station { width: min(92cqh, 360px); }
-.readout {
-  display: flex;
-  align-items: center;
-  justify-content: space-evenly;
-  flex-wrap: wrap;
-  gap: 3px;
-  margin-bottom: 3px;
-  font-size: clamp(15px, 2.6cqmin, 25px);
-  font-variant-numeric: tabular-nums;
-  text-shadow: 0 2px #211452;
-}
-.tally {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 5px;
-}
-.tally.points { margin-right: 0; }
 .seat .buzzer {
   touch-action: none;
   user-select: none;
@@ -271,7 +252,6 @@ main:has(#table) {
   }
 }
 @media (width < 680px), (height < 610px) {
-  #table:not([data-count="2"]) .readout { font-size: 13px; }
   #table:not([data-count="2"]) .station { width: min(46cqh, 220px); }
   /* Feedback inherits Solo typography; only answer entry may shrink text. */
   @media (orientation: landscape) {
@@ -306,13 +286,36 @@ main:has(#table) {
   }
 }
 
-/* Each Timed scoreboard faces the player across the puzzle from it. */
+/* Each Group scoreboard faces the player across the puzzle from it. */
 .team-hud {
   display: grid;
   place-items: center;
 }
 .team-hud:nth-child(2) { order: 1; }
 .team-hud .stats { gap: clamp(8px, 3vmin, 22px); }
+/* Keep Battle within the existing HUD height and reserve the same pause target. */
+.battle-scores {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 48px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 2px;
+}
+.battle-score {
+  display: grid;
+  justify-items: center;
+  line-height: 1;
+}
+.battle-score span { font-size: 12px; }
+.battle-score strong {
+  font-size: clamp(24px, 7vw, 32px);
+  font-weight: inherit;
+}
+.battle-score.leader strong { color: #ffdb48; }
+.stats:has(.battle-scores) > button { flex: 0 0 48px; }
 .team-hud .track { margin: 10px 0 6px; }
 /* Compact badges fit inside the existing rotated 76px HUD without clipping. */
 .team-hud .track > :is(#powers, #powersOpposite) { font-size: 12px; }

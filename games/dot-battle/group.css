@@ -86,7 +86,6 @@ main:has(#table) {
 }
 [data-count="2"] .station { width: min(92cqh, 360px); }
 .seat .buzzer {
-  touch-action: none;
   user-select: none;
   display: flex;
   align-items: center;

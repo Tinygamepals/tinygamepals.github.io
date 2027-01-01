@@ -95,7 +95,7 @@ function menu() {
       return `<${tag} ${i === 2 ? 'href="group.html"' : ""} style="--light:${["#fff188", "#96fff1", "#ffcfdd"][i]};--base:${["#ffbf38", "#39dfc9", "#ff87ab"][i]}">
  <svg viewBox="0 0 200 160" aria-hidden="true" stroke="#25164f" stroke-width="6" stroke-linecap="round">
  ${art[group && i === 1 ? 2 : i]}<path fill="white" stroke-width="3" d="M28 15q2 15 14 16-12 2-14 16-2-14-14-16 12-1 14-16M168 7q1 10 10 11-9 1-10 11-1-10-10-11 9-1 10-11"/></svg>
- <b>${name}</b><span>${group ? ["One team · Shared score", "20 puzzles · Highest score wins"][i] : [`${timedSeconds}s to count`, "3 lives · Buzz for up to 5×", "2–4 players"][i]}</span><em>Play ›</em></${tag}>`;
+ <b>${name}</b><span>${group ? ["One team · Shared score", "20 puzzles · Top score"][i] : [`${timedSeconds}s to count`, "3 lives · Buzz for up to 5×", "2–4 players"][i]}</span><em>Play ›</em></${tag}>`;
     })
     .join("")}</nav>`;
   const build = document.querySelector("script[data-build]")?.dataset.build || new URLSearchParams(location.search).get("build");

@@ -135,7 +135,7 @@ for (const random of [0.01, 0.37, 0.999]) {
 }
 w.Math.random = () => 0.999;
 for (const [question, kind, n] of [
-  [35, "Z", 7], [45, "I", 14], [55, "alternating", 8],
+  [35, "Z", 10], [45, "I", 14], [55, "alternating", 8],
 ]) {
   const expected = w.structuredLayout(n, 6, kind);
   assert(expected);
@@ -143,8 +143,9 @@ for (const [question, kind, n] of [
   assert.notDeepEqual(w.createLayout(n, 20, question - 1), expected);
 }
 // Z is exactly two edges and a diagonal; no closed border.
+assert.equal(w.structuredLayout(7, 6, "Z"), null);
 assert.equal(w.structuredLayout(14, 6, "Z"), null);
-for (const [side, n] of [[3, 7], [4, 10], [5, 13]]) {
+for (const [side, n] of [[4, 10], [5, 13]]) {
   const board = w.structuredLayout(n, 6, "Z");
   assert.equal(board.full, side);
   assert.equal(board.span, side);

@@ -1,5 +1,7 @@
 /* Base styles. Component responsive rules stay beside their rules. */
 :root {
+  /* Match the top bar for Safari’s status-area background. */
+  background-color: #102e3a;
   color-scheme: light;
   --ink: #183d48;
   --muted: #526d75;

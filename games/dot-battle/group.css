@@ -1,6 +1,7 @@
 /* Group keeps its midnight-blue theme across menus, play and results. */
 body {
-  background: radial-gradient(ellipse at center, #20375f, #14264b 70%, #171a36) fixed;
+  /* Match the status-area base to the Group theme. */
+  background: radial-gradient(ellipse at center, #20375f, #14264b 70%, #171a36) fixed #171a36;
 }
 dialog::backdrop { background: #171a36; }
 

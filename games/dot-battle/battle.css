@@ -9,8 +9,9 @@ body {
     Arial,
     sans-serif;
   text-align: center;
+  /* Solid base lets Safari tint the status area without sampling the gradient. */
   background: radial-gradient(ellipse at center, #6446d4, #352582 70%, #24185d)
-    fixed;
+    fixed #24185d;
 }
 body:before {
   content: "";

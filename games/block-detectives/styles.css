@@ -16,9 +16,10 @@
 body {
  margin:0;
  min-height:100svh;
+ /* Solid base matches the top of the gradient for Safari’s status area. */
  background:
   radial-gradient(circle,#ffffff16 1px,transparent 1.5px) center/24px 24px,
-  radial-gradient(ellipse at top,#293f79,#101b40 78%);
+  radial-gradient(ellipse at top,#293f79,#101b40 78%) #293f79;
 }
 /* Keep every screen below the app blur. The shelf centers a 24px title in 76px. */
 main {width:min(100%,744px);padding:calc(26px + env(safe-area-inset-top, 0px)) 20px 32px;margin:auto}

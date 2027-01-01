@@ -6,14 +6,14 @@ A banana on **Buzz** shows the offer. Answer correctly to collect it. The game s
 
 ## Odds per scheduled roll
 
-| Power | Timed / Collaboration | Solo Unlimited | Battle |
-| --- | ---: | ---: | ---: |
-| ❄️ Freeze | ⅓ | 0% | 0% |
-| ⛄ Snowball | 0% | 0% | ⅓ |
-| ✨ Double Score | ⅓ | 40% | ⅓ |
-| 🌈 Frenzy | ⅓ | 40% | ⅓ |
-| ❤️ Extra Life | 0% | 0–20% | 0% |
-| No offer | 0% | 0–20% | 0% |
+| Power | Timed / Collaboration | Solo Unlimited | Battle (2) | Battle (3) | Battle (4) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| ❄️ Freeze | ⅓ | 0% | 0% | 0% | 0% |
+| ⛄ Snowball | 0% | 0% | 20% | 40% | 60% |
+| ✨ Double Score | ⅓ | 40% | 40% | 30% | 20% |
+| 🌈 Frenzy | ⅓ | 40% | 40% | 30% | 20% |
+| ❤️ Extra Life | 0% | 0–20% | 0% | 0% | 0% |
+| No offer | 0% | 0–20% | 0% | 0% | 0% |
 
 Timed, Collaboration and Battle always offer a power on a scheduled roll.
 

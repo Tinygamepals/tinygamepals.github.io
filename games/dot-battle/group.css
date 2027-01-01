@@ -1,3 +1,9 @@
+/* Group keeps its midnight-blue theme across menus, play and results. */
+body {
+  background: radial-gradient(ellipse at center, #20375f, #14264b 70%, #171a36) fixed;
+}
+dialog::backdrop { background: #171a36; }
+
 #count {
   margin: 4px 0 14px;
 }
@@ -305,8 +311,10 @@ main:has(#table) {
 }
 .battle-score {
   /* Reserve three digits for every player so the score centers never shift. */
-  flex: 0 0 3ch;
+  flex: 0 0 calc(3ch + 1px);
+  min-width: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   font-size: clamp(24px, 7vw, 32px);
   line-height: 1;

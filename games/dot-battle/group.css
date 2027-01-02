@@ -126,8 +126,8 @@ main:has(#table) {
   #table:not([data-count="2"]) .buzzer .speed { font-size: 15px; padding: 3px; }
 }
 #table .buzzer:disabled { visibility: hidden; }
-/* Waiting players can identify their seats without being able to buzz. */
-#table .buzzer.ready-buzzer:disabled { visibility: visible; opacity: 1; }
+/* Ready buzzers remain visible; taps pass through to the start-screen listener. */
+#table .buzzer.ready-buzzer:disabled { visibility: visible; opacity: 1; pointer-events: none; }
 /* Frozen players stay visible and identifiable; only the buzz action is disabled. */
 #table .buzzer.frozen-buzzer:disabled {
   visibility: visible;
@@ -202,28 +202,30 @@ main:has(#table) {
 #table:not(.responding) #middle .arena {
   margin-block: 4px;
 }
-/* Fit the approved Get Ready content inside the existing fixed puzzle box. */
+/* The existing puzzle box itself is the accessible start target, with no separate button. */
 #field:has(.ready-panel) { container-type: size; }
 .ready-panel {
-  width: min(100%, 380px);
+  width: 100%;
+  height: 100%;
+  min-height: 0;
   display: grid;
+  align-content: center;
   justify-items: center;
-  gap: clamp(2px, 3cqh, 12px);
-  padding: 4px 16px;
+  gap: clamp(6px, 5cqh, 14px);
+  padding: clamp(8px, 8cqh, 24px) clamp(12px, 5cqw, 24px);
+  background: transparent;
   color: #291d60;
 }
-.ready-mode { font: 900 clamp(12px, 6cqh, 14px)/1.1 Arial, sans-serif; }
-.ready-panel h2 { margin: 0; font-size: clamp(20px, 18cqh, 32px); line-height: 1.05; }
-.ready-panel p {
-  margin: 0;
-  color: #62537c;
-  font: 700 clamp(12px, 7cqh, 16px)/1.15 Arial, sans-serif;
+.ready-panel:active { transform: none; }
+.ready-panel:focus-visible { outline-offset: -6px; }
+.ready-title {
+  font: 1000 clamp(20px, 18cqh, 32px)/1.05 "Arial Black", Arial, sans-serif;
+  letter-spacing: -0.04em;
 }
-.ready-panel button { width: 100%; font-size: clamp(14px, 7cqh, 18px); padding: 6px 10px; }
-@container (height < 145px) {
-  .ready-panel { gap: 1px; padding: 1px 6px; }
-  .ready-mode, .ready-panel p { font-size: 11px; line-height: 1.05; }
-  .ready-panel h2 { font-size: 18px; }
+.ready-copy {
+  max-width: 30ch;
+  color: #62537c;
+  font: 700 clamp(12px, 10cqh, 16px)/1.25 Arial, sans-serif;
 }
 /* Rotate the result inside the fixed puzzle border, not the board itself.
    The content layer uses the same active-seat direction as answer entry. */

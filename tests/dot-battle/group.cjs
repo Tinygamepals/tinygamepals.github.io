@@ -370,8 +370,9 @@ function begin(mode, count) {
   assert.equal(r.phase, "ready");
   assert.equal(r.round, 0);
   assert.equal(r.n, undefined);
-  assert.equal(q(".ready-mode").textContent, `${count} PLAYERS · ${mode ? "BATTLE" : "COLLABORATION"}`);
-  assert.equal(q(".ready-panel h2").textContent, "Get Ready!");
+  assert.equal(q(".ready-title").textContent, "Get Ready!");
+  assert.equal(q(".ready-copy").textContent, "Find your spot and tap anywhere to start!");
+  assert.equal(q("#startGame"), null);
   assert(q(".pad").hidden);
   for (let id = 1; id <= count; id++) {
     assert(q("#p" + id).disabled);
@@ -384,8 +385,9 @@ function begin(mode, count) {
   assert.equal(r.round, 0);
   assert.equal(r.active, undefined);
   assert.equal(q("#field svg"), null);
-  click("#startGame");
+  click(mode ? ".ready-panel" : "#seat1");
   assert.equal(r.phase, "count");
+  assert.equal(r.active, null);
   assert.equal(r.round, mode ? 1 : 0);
   assert(q("#field svg"));
   assert(q("#p1").classList.contains("ready-buzzer") === false);

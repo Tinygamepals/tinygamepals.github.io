@@ -1,6 +1,6 @@
 // Group uses the same puzzle clock, keypad and reward engine as solo.
 window.GroupBattle = (() => {
-  let count = 2;
+  let count = 2, readyEvents;
   const memory = [];
 
   function settings() {
@@ -10,6 +10,7 @@ window.GroupBattle = (() => {
   }
 
   function menu(build) {
+    readyEvents?.abort();
     if (build) $("allGames").search = "?build=" + encodeURIComponent(build);
     const options = $("count").querySelectorAll("button");
     function select(n) {
@@ -61,15 +62,23 @@ window.GroupBattle = (() => {
     });
   }
 
-  // Reuse the puzzle field; waiting for Start Game does not consume play time.
+  // The entire ready screen starts on click, after pointerdown has finished.
+  // The first tap must never become a buzz, and Pause remains independent.
   function ready(r, begin) {
-    $("field").innerHTML = `<div class="ready-panel">
-      <div class="ready-mode">${r.players.length} PLAYERS · ${modes[mode].toUpperCase()}</div>
-      <h2>Get Ready!</h2>
-      <p>Find your spot and get ready to buzz!</p>
-      <button id="startGame" class="primary">▶ START GAME</button>
-    </div>`;
-    $("startGame").onclick = begin;
+    readyEvents?.abort();
+    readyEvents = new AbortController();
+    $("field").innerHTML = `<button type="button" class="ready-panel">
+      <span class="ready-title">Get Ready!</span>
+      <span class="ready-copy">Find your spot and tap anywhere to start!</span>
+    </button>`;
+    document.addEventListener("click", event => {
+      if (r.phase !== "ready" || r.paused != null ||
+          event.target.closest?.("dialog, #pause, #pauseOpposite")) return;
+      event.preventDefault();
+      event.stopPropagation();
+      begin();
+      if (r.phase !== "ready") readyEvents.abort();
+    }, { capture: true, signal: readyEvents.signal });
   }
 
   // Credit only the player who actually answers; Timed gameplay still uses the shared score.

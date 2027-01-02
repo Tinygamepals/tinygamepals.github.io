@@ -65,7 +65,14 @@ def start_game(page, count, mode):
         buzzers = page.locator("#table .buzzer").all()
         before = [button.bounding_box() for button in buzzers]
         assert all(button.is_visible() and button.is_disabled() for button in buzzers)
-        page.locator("#startGame").click()
+        assert page.locator("#startGame").count() == 0
+        if count == 2:
+            page.locator(".ready-panel").click()
+        else:
+            # A tap on a ready buzzer starts the game but must not claim the puzzle.
+            first = before[0]
+            page.mouse.click(first["x"] + first["width"] / 2, first["y"] + first["height"] / 2)
+        assert page.evaluate("run.phase === 'count' && run.active === null")
         assert field.bounding_box() == ready
         assert [button.bounding_box() for button in buzzers] == before
     return card_heights[0]

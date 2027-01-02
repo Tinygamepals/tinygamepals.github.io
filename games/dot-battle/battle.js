@@ -672,36 +672,61 @@ function timedRewards(r, teamOnly = false) {
 function showBonus(awards, done) {
   const total = awards.reduce((sum, [, points]) => sum + points, 0);
   const grouped = Boolean(group && total);
-  // The bonus number is the final reveal in the same staggered award sequence.
-  const revealStep = 400;
+  // Give each reveal room to finish before the final count-up and action.
+  const firstReveal = 300, revealStep = 400, awardDuration = 380;
   const rows = awards.map(([name, points, playerId], i) => {
     // The first individual group is Best Teammate; show the crown beside its name.
     const previousPlayer = awards[i - 1]?.[2];
     const heading = grouped && playerId && playerId !== previousPlayer
       ? `<h3 class="award-heading">Player ${playerId}${previousPlayer ? "" : " 👑"}</h3>` : "";
-    return `${heading}<div class="award${playerId ? " player-award" : ""}" style="animation-delay:${i * revealStep}ms"><span>${name}</span><b>+${points}</b></div>`;
+    return `${heading}<div class="award${playerId ? " player-award" : ""}" style="animation-delay:${firstReveal + i * revealStep}ms"><span>${name}</span><b>+${points}</b></div>`;
   }).join("");
   screenNode.innerHTML = `<article class="bonus${grouped ? " group-bonus" : ""}">
     ${total ? "<strong>Time’s up!</strong><h2>⭐ Bonus ⭐</h2>" : "<h2>Time’s up!</h2>"}
     ${rows}
-    ${total ? `<p>Total bonus <b class="bonus-total" style="animation-delay:${awards.length * revealStep}ms">+${total}</b></p>` : ""}
+    ${total ? `<p>Total bonus <b class="bonus-total">+${total}</b></p>` : ""}
     <button class="primary" id="continue">See Score</button></article>`;
-  $("continue").onclick = done;
+  const button = $("continue");
+  button.onclick = done;
+  const totalDelay = firstReveal + (awards.length - 1) * revealStep + awardDuration + 400;
+  if (animateNumber(screenNode.querySelector(".bonus-total"), 0, total, {
+    delay: totalDelay, prefix: "+", hold: 300,
+    onDone: () => {
+      button.style.visibility = "";
+      button.disabled = false;
+    },
+  })) {
+    button.style.visibility = "hidden";
+    button.disabled = true;
+  }
 }
 
-// Reveal the bonus only in the result score, without changing the recorded total.
-function animateResultScore(base, score) {
-  const output = screenNode.querySelector(".final-score output");
-  if (!output || !(score > base) || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-  output.value = base;
-  const start = performance.now();
+// Both end cards count up over the same duration without altering recorded scores.
+function animateNumber(output, base, score, { delay = 0, prefix = "", hold = 0, onDone } = {}) {
+  if (!output || !(score > base) || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return false;
+  const duration = 650;
+  const render = value => { output.textContent = prefix + value; };
+  if (delay) output.style.visibility = "hidden";
+  else render(base);
+  let start = performance.now() + delay;
+  let waiting = delay > 0;
   function count(now) {
     if (!output.isConnected) return;
-    const progress = Math.max(0, Math.min(1, (now - start) / 650));
-    output.value = base + Math.floor((score - base) * progress);
-    if (progress < 1) requestAnimationFrame(count);
+    if (now >= start) {
+      // Start at +0 on the first visible frame, even if that frame arrived late.
+      if (waiting) {
+        start = now;
+        waiting = false;
+      }
+      output.style.visibility = "";
+      const progress = Math.min(1, (now - start) / duration);
+      render(base + Math.floor((score - base) * progress));
+    }
+    if (now < start + duration + hold) requestAnimationFrame(count);
+    else onDone?.();
   }
   requestAnimationFrame(count);
+  return true;
 }
 
 function recordResult(r) {
@@ -726,7 +751,7 @@ function showResult(result, base = result.score) {
   const summary = resultSummary(result);
   screenNode.innerHTML = `<article>${summary}
     <button id="again" class="primary">Play Again</button><button id="back">Main Menu</button></article>`;
-  animateResultScore(base, result.score);
+  animateNumber(screenNode.querySelector(".final-score output"), base, result.score);
   $("again").onclick = start;
   $("back").onclick = menu;
   if (group) group.recentGames(screenNode, mode);

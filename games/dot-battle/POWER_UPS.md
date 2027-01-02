@@ -47,7 +47,7 @@ Each correct Timed, Collaboration or Battle answer has an independent 10% chance
 
 ## Timed end-of-round bonuses
 
-Time’s Up shows the bonus awards and total bonus only; the total number animates in after the last award (immediate with reduced motion). See Score opens the result card, where the gameplay score counts up to the final score (immediate for no bonus or reduced motion).
+Time’s Up shows the bonus awards and total bonus only. Awards start after 300 ms, animate for 380 ms and start 400 ms apart. After the last award finishes, wait 400 ms, count the total bonus from +0 over 650 ms, then reveal See Score after another 300 ms. The result card uses the same count-up for gameplay score to final score. With reduced motion or no bonus, the action and final numbers are shown immediately.
 
 In Solo, the five highest qualifying rewards across the five categories count toward the score. Each category contributes at most one candidate, using the highest applicable tier or the listed priority order.
 

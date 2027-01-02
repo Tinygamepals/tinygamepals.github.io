@@ -236,22 +236,21 @@
 #adminAssociateName {
   overflow-wrap: anywhere;
 }
-/* Compact cloud status lives beside the unchanged profile switch; wrap only when needed. */
+/* Keep the profile switch left aligned; cloud status is an inline admin Help message. */
 .profile-strip { flex-wrap:nowrap; gap:8px; }
 .profile-strip #profileButton { flex:0 1 auto; min-width:0; }
-.profile-strip .sync-inline { flex:0 0 auto; margin-inline-start:auto; }
 @media(max-width:359px) {
   .profile-strip { flex-wrap:wrap; }
 }
-.sync-inline { position:relative; display:inline-flex; flex-direction:column; align-items:flex-end; max-width:100%; min-width:0; color:var(--muted); }
-.sync-row { display:flex; align-items:center; max-width:100%; }
-.profile-strip .sync-row button { display:inline-flex; align-items:center; justify-content:center; min-height:44px; border:0; padding:0; background:transparent; box-shadow:none; font-size:.85rem; font-weight:400; line-height:1.4; white-space:nowrap; color:var(--muted); }
-.profile-strip #syncRetry { gap:.25em; min-width:44px; justify-content:flex-end; }
-.profile-strip #syncRetry:disabled { opacity:1; cursor:default; }
-.profile-strip #syncRetry[data-tone="warning"] { color:#92700e; }
-.profile-strip #syncRetry[data-tone="error"] { color:#c43d3d; }
+.sync-inline { position:relative; display:inline-flex; flex-direction:column; align-items:flex-start; max-width:100%; min-width:0; color:var(--muted); font-size:.85rem; }
+.sync-row { display:flex; align-items:center; gap:.35em; max-width:100%; }
+.sync-row button { display:inline-flex; align-items:center; justify-content:center; min-height:44px; border:0; padding:0; background:transparent; box-shadow:none; font-size:.85rem; font-weight:400; line-height:1.4; white-space:nowrap; color:var(--muted); }
+#syncRetry { gap:.25em; min-width:44px; justify-content:flex-end; }
+#syncRetry:disabled { opacity:1; cursor:default; }
+#syncRetry[data-tone="warning"] { color:#92700e; }
+#syncRetry[data-tone="error"] { color:#c43d3d; }
 .sync-row svg { width:16px; height:16px; flex:none; }
-.profile-strip .sync-copy-error { flex:none; width:44px; min-width:44px; }
+.sync-row .sync-copy-error { flex:none; width:44px; min-width:44px; }
 #syncCopyFeedback { position:absolute; right:0; top:calc(50% + 10px); font-size:.7rem; line-height:1; white-space:nowrap; color:var(--muted); pointer-events:none; }
 
 /* Firebase preview reuses the original choice row; removal is a separate touch target. */

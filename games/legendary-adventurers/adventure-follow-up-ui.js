@@ -22,7 +22,7 @@ function create({container,profiles,onBack,onCompleted}){
   let idea,client;
   const loading=panel('🪄 Bring Your Story to Life');
   loading.append(node('p','Loading your story choices…'),button('Back to adventures',onBack,'secondary'));
-  try{client=await profiles.cloudClient();idea=await client.getFollowUp(ref);}
+  try{client=await profiles.cloudClient();idea=await root.FirebaseProfiles.withDeadline(client.getFollowUp(ref),4000,'Firebase Firestore','Load story choices');}
   catch(error){if(active()){loading.replaceChildren(node('h1','Story choices unavailable','creator-title'),node('p','Loading failed: '+failureReason(error)+'.'),button('Try again',()=>open(ref),'primary'),button('Back to adventures',onBack,'secondary'));}return;}
   if(!active())return;
   if(!idea)return onBack();
@@ -70,12 +70,13 @@ function create({container,profiles,onBack,onCompleted}){
   const status=node('p','','creator-status');status.setAttribute('role','status');
   const send=button('Submit My Ideas',async()=>{
    if(busy||!active())return;
+   if(root.AdventureProgress.connectionUnavailable()){status.className='creator-status is-error';status.textContent='Adventure submissions are unavailable on your current connection.';return;}
    const firstMissingChoice=requiredChoices.map(check=>check()).find(Boolean);
    if(firstMissingChoice){firstMissingChoice.focus();return;}
    busy=true;for(const control of [...controls,send,back])control.disabled=true;
    status.className='creator-status';status.textContent='Sending your ideas…';
    try{
-    await client.submitFollowUp(idea,C.validateFollowUpAnswers(form,answers));
+    await root.FirebaseProfiles.withDeadline(client.submitFollowUp(idea,C.validateFollowUpAnswers(form,answers)),10000,'Firebase Firestore','Submit story choices');
     if(!active())return;
     try{profiles.storage.removeItem(key);}catch(_){}
     onCompleted(ref);

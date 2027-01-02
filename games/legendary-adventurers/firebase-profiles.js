@@ -28,7 +28,7 @@ async function nameKey(name,crypto=root.crypto){
  const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(canonical));
  return Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');
 }
-function errorMessage(e){switch(e?.code){case 'auth/email-already-in-use':return TAKEN;case 'auth/invalid-credential':case 'auth/wrong-password':case 'auth/user-not-found':return 'Check your profile name and PIN.';case 'auth/too-many-requests':return 'Too many tries. Please try again later.';case 'auth/network-request-failed':case 'deadline-exceeded':case 'sdk-load-failed':return root.navigator?.onLine===false?'No internet. Try again when connected.':'Could not connect to the profile server. Try again.';default:return 'Could not save your profile. Please try again.';}}
+function errorMessage(e){switch(e?.code){case 'auth/email-already-in-use':return TAKEN;case 'auth/invalid-credential':case 'auth/wrong-password':case 'auth/user-not-found':return 'Check your profile name and PIN.';case 'auth/too-many-requests':return 'Too many tries. Please try again later.';case 'auth/network-request-failed':case 'deadline-exceeded':case 'sdk-load-failed':case 'unavailable':return 'Online profiles are unavailable on your current connection.';default:return 'Could not save your profile. Please try again.';}}
 // An unreachable provider must never block local play or erase remembered profiles.
 const networkError=()=>Object.assign(Error('Firebase connection unavailable.'),{code:'auth/network-request-failed'});
 const connectionError=e=>['network-request-failed','unavailable','deadline-exceeded','sdk-load-failed'].includes(e?.code?.split('/').at(-1));
@@ -68,9 +68,9 @@ async function create(raw,auth,{crypto=root.crypto,onChange=()=>{},onInvalid=()=
    existing=meta.profiles.find(p=>p.key===key);
    if(existing){if(mode==='register')return{ok:false,error:TAKEN};return select(existing.id);}
    const emailFor=k=>k+'@players.tinygamepals.invalid';
-   if(mode==='register')user=await auth.register(key,emailFor(key),name,pin);
+   if(mode==='register')user=await withDeadline(auth.register(key,emailFor(key),name,pin),10000,'Firebase Auth','Restore profile');
    else{
-    try{user=await auth.login(key,emailFor(key),pin);}
+    try{user=await withDeadline(auth.login(key,emailFor(key),pin),10000,'Firebase Auth','Restore profile');}
     catch(e){
      // Try the original identity first; only fall back to collapsed spaces for new names.
      const collapsed=collapseSpaces(name);
@@ -78,7 +78,7 @@ async function create(raw,auth,{crypto=root.crypto,onChange=()=>{},onInvalid=()=
      key=await nameKey(collapsed,crypto);name=collapsed;
      existing=meta.profiles.find(p=>p.key===key);
      if(existing)return select(existing.id);
-     user=await auth.login(key,emailFor(key),pin);
+     user=await withDeadline(auth.login(key,emailFor(key),pin),10000,'Firebase Auth','Restore profile');
     }
    }
    if(!user?.uid)throw Error('Authentication incomplete.');
@@ -91,7 +91,7 @@ async function create(raw,auth,{crypto=root.crypto,onChange=()=>{},onInvalid=()=
     changes.push([KEY+GUEST,null],[ISLAND+GUEST,null]);
    }
    commit({profiles:[...meta.profiles,profile],active:id},changes);ended=true;onChange();return{ok:true};
-  }catch(e){if(user)try{await auth.remove(key);}catch(_){}return{ok:false,error:errorMessage(e)};}
+  }catch(e){if(user)try{await auth.remove(key);}catch(_){}if(connectionError(e)&&root.dispatchEvent)root.dispatchEvent(new root.CustomEvent('adventure-cloud-failure',{detail:e}));return{ok:false,error:errorMessage(e)};}
   finally{busy=false;}
  }
  function select(id){if(!isCurrent()||!meta.profiles.some(p=>p.id===id))return{ok:false,error:'Choose a profile.'};if(id===bound.id&&bound.uid)return{ok:true};try{commit({...meta,active:id});ended=true;onChange();return{ok:true};}catch(e){return{ok:false,error:errorMessage(e)};}}
@@ -126,16 +126,16 @@ async function create(raw,auth,{crypto=root.crypto,onChange=()=>{},onInvalid=()=
   commit({profiles,active},[[ADMIN_CATALOG+p.uid,null],...(profiles.length?[]:[[KEY+GUEST,null],[ISLAND+GUEST,null]])]);
   ended=true;onInvalid();
  }
- let verification;
+ let verification;const observed=new Set();
  function verifyRemembered(){
-  return verification ||= Promise.all(meta.profiles.map(async p=>{
+  return verification ||= Promise.all(meta.profiles.filter(p=>!observed.has(p.key)).map(async p=>{
    try{
     if(root.navigator?.onLine===false)throw networkError();
     const user=await withDeadline(auth.restore(p.key),timeoutMs,'Firebase Auth','Restore session');
     if(user?.uid!==p.uid&&root.navigator?.onLine!==false)forget(p);
+    if(isCurrent()){observed.add(p.key);void Promise.resolve().then(()=>auth.observe(p.key,user=>{if(user?.uid!==p.uid&&root.navigator?.onLine!==false)forget(p);})).catch(()=>observed.delete(p.key));}
    }catch(e){if(['auth/user-disabled','auth/user-token-expired','auth/invalid-user-token','auth/session-mismatch'].includes(e?.code))forget(p);}
-   if(isCurrent())void Promise.resolve().then(()=>auth.observe(p.key,user=>{if(user?.uid!==p.uid&&root.navigator?.onLine!==false)forget(p);})).catch(()=>{});
-  }));
+  })).finally(()=>{verification=null;});
  }
  return {bound:bound.id,storage:raw,list,current,isCurrent,isAdmin:()=>admin&&isCurrent()&&root.navigator?.onLine!==false,canViewAdminCatalog:()=>catalogAdmin&&isCurrent(),suspendAdmin:()=>{admin=false;},cloudClient:async()=>{if(!bound.uid||!isCurrent())throw Error("Profile changed.");try{return await withDeadline(auth.cloud(bound.key,bound.uid),timeoutMs,'Firebase','Open cloud connection');}catch(e){if(['auth/user-disabled','auth/user-token-expired','auth/invalid-user-token','auth/session-mismatch'].includes(e?.code)&&root.navigator?.onLine!==false)forget(bound);throw e;}},refreshAdmin:()=>refreshAdmin(),verifyRemembered,checkConnection:()=>auth.checkConnection?.(),imaginaryUnlocked:eligible=>{if(!bound.uid)return false;const key=ISLAND+identity(bound);if(eligible&&isCurrent())raw.setItem(key,'1');return eligible||raw.getItem(key)==='1';},effectiveKey:()=>identity(bound),status:()=>({available:isCurrent(),error:''}),canAdd:()=>meta.profiles.length<3,register:(name,pin,confirm)=>enter('register',name,pin,confirm),login:(name,pin)=>enter('login',name,pin),select,remove};
 }

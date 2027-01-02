@@ -19,7 +19,7 @@ Inspect current `main` and relevant code. Latest explicit owner decisions supers
 - Preserve Node solvability/content tests, WebKit core and Chromium smoke coverage; see the local CI guide.
 - free retries, one star per completed scene, forward gameplay and no answer leakage. See product and UI guidance.
 - Four-tier rendering and memory-only challenge lifecycle: preserve state and viewport during ordinary updates and rotation; see architecture.
-- Firebase-only event-driven checkpoint sync; resolve by reset time, adventure version, completion and completion time. No polling or scheduled retries.
+- Firebase-only event-driven checkpoint sync; resolve by reset time, adventure version, completion and completion time. No polling; up to three scheduled retries per failure cycle (see Firebase migration).
 
 - Before changing a puzzle, read its authoritative source file linked in PRODUCT_GUIDANCE.md. Keep all puzzle-specific difficulty, canonical UI template, layout, interaction, validation and exceptions together in comments beside the shared definition/validator. Do not split specifications between activity and UI files, duplicate them in Markdown, or put shared contracts into adventure content files. Update the authoritative comments, executable rules and regression tests in the same PR. UI_DESIGN_SPEC.md contains universal standards; PRODUCT_GUIDANCE.md is a brief family directory. If no approved tier contract exists, do not invent one.
 

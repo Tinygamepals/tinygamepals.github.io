@@ -289,6 +289,7 @@ function create({container,profiles,storage=profiles.storage,onBack,onConfirm}){
 
  async function startSend(){
   if(phase!=='idle'||!isAuthorized())return;
+  if(root.AdventureProgress.connectionUnavailable())return setStatus('Adventure submissions are unavailable on your current connection.');
   const checked=C.validateDraft(draft);
   if(!checked.valid){renderForm(true);return;}
 
@@ -299,7 +300,7 @@ function create({container,profiles,storage=profiles.storage,onBack,onConfirm}){
     draft.pendingSubmission=false;
     return setStatus("We couldn't save your draft before sending, so nothing was sent. Check browser storage and try again.");
    }
-   try{await client.submit(checked.cleaned);}catch(e){
+   try{await root.FirebaseProfiles.withDeadline(client.submit(checked.cleaned),10000,'Firebase Firestore','Submit adventure');}catch(e){
     // A known quota refusal happens before the atomic write, not an ambiguous delivery.
     if(e?.creatorLimit)throw e;
     throw Object.assign(e,{ambiguous:true});
@@ -321,10 +322,11 @@ function create({container,profiles,storage=profiles.storage,onBack,onConfirm}){
 
  async function startReconcile(){
   if(phase!=='unresolved'||!isAuthorized())return;
+  if(root.AdventureProgress.connectionUnavailable())return setStatus('Adventure submissions are unavailable on your current connection.');
   const retryMsg="We still couldn't confirm delivery. Try checking again in a moment.";
 
   await runRequest('checking','Checking if your idea was sent…',async(client,stillValid)=>{
-   const found=await client.findSubmission(draft.submissionRef);
+   const found=await root.FirebaseProfiles.withDeadline(client.findSubmission(draft.submissionRef),4000,'Firebase Firestore','Check submission');
    if(!stillValid())return true;
    if(found){
     completeSubmission();

@@ -369,7 +369,7 @@ window.GroupBattle = (() => {
     memory[mode] = [result, ...history(mode)].slice(0, 5);
     try {
       localStorage.setItem(historyKey(mode), JSON.stringify(memory[mode]));
-    } catch {}
+    } catch { return { ...result, awards, storageFailed: true }; }
     return { ...result, awards };
   }
 

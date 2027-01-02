@@ -20,9 +20,9 @@ const champions = (() => {
     return tile;
   }
   const modes = ["Timed", "Unlimited"];
-  const ranges = [10, 20, 50, 81];
-  // Up to 81 retains the existing highest-range board and cached rankings.
-  const boardRange = max => max === 81 ? 99 : max;
+  const ranges = [10, 20, 40, 81];
+  // Renamed ranges retain their existing board IDs and cached rankings.
+  const boardRange = max => ({ 40: 50, 81: 99 }[max] ?? max);
   const storageKey = "dot-battle:player";
   const random = () => ({ first: pick(first.length), last: pick(last.length), icon: pick(icons.length) });
   const name = p => first[p.first] + " " + last[p.last];

@@ -89,7 +89,7 @@ function structuredLayout(n, limit, kind) {
 
 function createLayout(n, max, soloQuestion = 0) {
   // Both axes, including partial and staggered lines, share the selected grid cap.
-  const limit = { 10: 6, 20: 7, 50: 8, 81: 9 }[max];
+  const limit = { 10: 6, 20: 7, 40: 8, 81: 9 }[max];
   const pattern = soloQuestion >= 10 && soloQuestion < 25 ? pick(3) : -1;
   if (pattern === 0 && n >= 8) {
     const layout = gapLayout(n, limit);

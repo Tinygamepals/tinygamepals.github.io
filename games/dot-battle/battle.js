@@ -183,14 +183,15 @@ function banana(power) {
 }
 const bonusGap = () => 3 + pick(3);
 const questionStage = () => Math.floor((isBattle() ? run.round - 1 : run.right + run.wrong) / 15);
-// Only Solo Unlimited accelerates at shrinking intervals; keep the 15-question
-// stages for power odds, Timed early-buzz windows, and the 20-round Battle.
-function observationWindow(completed, range = null, soloUnlimited = false) {
-  const minimum = range === null ? 2500 : { 10: 1000, 20: 1500, 50: 2000, 81: 2500 }[range];
-  const stage = soloUnlimited
-    ? [15, 28, 39, 48, 55, 60, 65, 70].filter(after => completed >= after).length
-    : Math.floor(completed / 15);
-  return Math.max(minimum, 5000 - stage * 500);
+// Timed and Collaboration keep the same early-buzz window throughout the game.
+// Only Solo Unlimited accelerates at shrinking intervals; Battle keeps its own schedule.
+function observationWindow(completed, range, kind = "timed") {
+  const initial = { 10: 4500, 20: 5000, 50: 5500, 81: 6000 }[range];
+  if (kind === "timed") return initial;
+  const minimum = { 10: 1000, 20: 1500, 50: 2000, 81: 2500 }[range];
+  if (kind === "battle") return Math.max(minimum, 5000 - Math.floor(completed / 15) * 500);
+  const stage = [15, 28, 39, 48, 55, 60, 65, 70].filter(after => completed >= after).length;
+  return Math.max(minimum, initial - stage * 500);
 }
 function choosePower() {
   if (isBattle()) {
@@ -322,8 +323,8 @@ function puzzle() {
   if (isBattle()) r.round++;
   const buzzWindow = observationWindow(
     isBattle() ? r.round - 1 : r.right + r.wrong,
-    mode ? max : null,
-    mode === 1 && !group,
+    max,
+    isBattle() ? "battle" : mode ? "unlimited" : "timed",
   );
   r.speedLeft = mode && !isBattle() ? 0 : buzzWindow;
   r.value = "";
@@ -379,7 +380,7 @@ function promptAnswer(buzzed, player) {
   run.buzzed = buzzed;
   if (group && !mode) {
     run.answerStarted = performance.now();
-    const buzzWindow = observationWindow(run.right + run.wrong);
+    const buzzWindow = observationWindow(run.right + run.wrong, max);
     run.quickBuzz = buzzed && buzzWindow - run.speedLeft <= 1000;
   }
   if (!buzzed) run.multiplier = 1;

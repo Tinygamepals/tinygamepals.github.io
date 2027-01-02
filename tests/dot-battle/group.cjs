@@ -38,18 +38,21 @@ for (const [completed, expected] of [
   [38, 4000], [39, 3500], [47, 3500], [48, 3000], [54, 3000],
   [55, 2500], [59, 2500], [60, 2000], [64, 2000], [65, 1500], [100, 1500],
 ]) {
-  assert.equal(w.observationWindow(completed, 20, true), expected);
+  assert.equal(w.observationWindow(completed, 20, "unlimited"), expected);
 }
-for (const [range, floor] of [[10, 1000], [20, 1500], [50, 2000], [81, 2500]]) {
-  assert.equal(w.observationWindow(69, range, true), Math.max(floor, 1500));
-  assert.equal(w.observationWindow(70, range, true), floor);
-  assert.equal(w.observationWindow(1000, range, true), floor);
-  assert.equal(w.observationWindow(14, range), 5000);
-  assert.equal(w.observationWindow(15, range), 4500);
+for (const [range, initial, floor] of [[10, 4500, 1000], [20, 5000, 1500], [50, 5500, 2000], [81, 6000, 2500]]) {
+  assert.equal(w.observationWindow(0, range, "unlimited"), initial);
+  assert.equal(w.observationWindow(15, range, "unlimited"), initial - 500);
+  assert.equal(w.observationWindow(64, range, "unlimited"), floor + 500);
+  assert.equal(w.observationWindow(65, range, "unlimited"), floor);
+  assert.equal(w.observationWindow(1000, range, "unlimited"), floor);
+  // Timed and Collaboration do not speed up; Battle remains unchanged.
+  assert.equal(w.observationWindow(0, range), initial);
+  assert.equal(w.observationWindow(30, range), initial);
+  assert.equal(w.observationWindow(1000, range), initial);
+  assert.equal(w.observationWindow(14, range, "battle"), 5000);
+  assert.equal(w.observationWindow(15, range, "battle"), 4500);
 }
-assert.equal(w.observationWindow(29), 4500);
-assert.equal(w.observationWindow(30), 4000);
-assert.equal(w.observationWindow(1000), 2500);
 
 // Alternation is based on actual grid coordinates, not the order of visible shapes.
 const field = w.document.createElement("div");
@@ -688,4 +691,8 @@ w.Math.random = () => 0.999;
 begin(0, w.state().players.length);
 assert.equal(w.state().n, 81);
 assert.equal(q("#field svg").children.length, 81);
+assert.equal(w.state().speedLeft, 6000);
+w.state().right = 30;
+w.eval("puzzle()");
+assert.equal(w.state().speedLeft, 6000);
 w.close();

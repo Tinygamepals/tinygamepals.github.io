@@ -40,7 +40,7 @@ for (const [completed, expected] of [
 ]) {
   assert.equal(w.observationWindow(completed, 20, "unlimited"), expected);
 }
-for (const [range, initial, floor] of [[10, 4500, 1000], [20, 5000, 1500], [50, 6000, 2500], [81, 7000, 3500]]) {
+for (const [range, initial, floor] of [[10, 4500, 1000], [20, 5000, 1500], [40, 6000, 2500], [81, 7000, 3500]]) {
   assert.equal(w.observationWindow(0, range, "unlimited"), initial);
   assert.equal(w.observationWindow(15, range, "unlimited"), initial - 500);
   assert.equal(w.observationWindow(64, range, "unlimited"), floor + 500);
@@ -191,7 +191,7 @@ assert(Math.abs(lengths[0] - lengths[1]) > 2);
 // Every count and stage remains within the selected grid cap and has exactly n symbols.
 for (const random of [0.01, 0.37, 0.999]) {
   w.Math.random = () => random;
-  for (const [max, limit] of [[10, 6], [20, 7], [50, 8], [81, 9]]) {
+  for (const [max, limit] of [[10, 6], [20, 7], [40, 8], [81, 9]]) {
     for (const question of [1, 10, 15, 24, 25, 35, 45, 55]) {
       for (let n = 1; n <= max; n++) {
         const board = w.createLayout(n, max, question);
@@ -683,16 +683,20 @@ click("#again");
 begin(1, tied.players.length);
 click("#pause");
 click("#leave");
-// The highest visible difficulty generates no more than 81 countable shapes.
-click('.limits > .range button[value="81"]');
-assert.equal(q('.limits > .range button[value="81"]').textContent, "81");
-click("nav button");
-w.Math.random = () => 0.999;
-begin(0, w.state().players.length);
-assert.equal(w.state().n, 81);
-assert.equal(q("#field svg").children.length, 81);
-assert.equal(w.state().speedLeft, 7000);
-w.state().right = 30;
-w.eval("puzzle()");
-assert.equal(w.state().speedLeft, 7000);
+// Renamed difficulties generate no more than their visible upper limit.
+for (const [range, window] of [[40, 6000], [81, 7000]]) {
+  click('.limits > .range button[value="' + range + '"]');
+  assert.equal(q('.limits > .range button[value="' + range + '"]').textContent, String(range));
+  click("nav button");
+  w.Math.random = () => 0.999;
+  begin(0, w.state().players.length);
+  assert.equal(w.state().n, range);
+  assert.equal(q("#field svg").children.length, range);
+  assert.equal(w.state().speedLeft, window);
+  w.state().right = 30;
+  w.eval("puzzle()");
+  assert.equal(w.state().speedLeft, window);
+  click("#pause");
+  click("#leave");
+}
 w.close();

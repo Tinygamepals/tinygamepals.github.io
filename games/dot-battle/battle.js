@@ -88,7 +88,7 @@ function menu() {
   screenNode.innerHTML = `<h1><span>DOT</span> BATTLE${group ? '<span class="group-title">GROUP</span>' : ""}</h1><section class="limits" aria-label="Settings">
   ${group ? group.settings() : ""}
   <div id="rangeLabel">Count up to</div>
-  <div class="range" role="group" aria-labelledby="rangeLabel">${[10, 20, 50, 81].map((n) => `<button value="${n}">${n}</button>`).join("")}</div>
+  <div class="range" role="group" aria-labelledby="rangeLabel">${[10, 20, 40, 81].map((n) => `<button value="${n}">${n}</button>`).join("")}</div>
   </section><nav>${(group ? modes.slice(0, 2) : modes)
     .map((name, i) => {
       const tag = i === 2 ? "a" : "button";
@@ -124,9 +124,9 @@ function menu() {
 let mode,
   max = 20,
   run;
-// Up to 81 keeps the original highest-range personal-best storage ID.
+// Renamed ranges keep their original personal-best storage IDs.
 const key = (selected = mode) =>
-  `dot-battle:${selected}:${max === 81 ? 100 : max}`;
+  `dot-battle:${selected}:${({ 40: 50, 81: 100 }[max] ?? max)}`;
 const records = {};
 function best(selected = mode) {
   try {
@@ -186,9 +186,9 @@ const questionStage = () => Math.floor((isBattle() ? run.round - 1 : run.right +
 // Timed and Collaboration keep the same early-buzz window throughout the game.
 // Only Solo Unlimited accelerates at shrinking intervals; Battle keeps its own schedule.
 function observationWindow(completed, range, kind = "timed") {
-  const initial = { 10: 4500, 20: 5000, 50: 6000, 81: 7000 }[range];
+  const initial = { 10: 4500, 20: 5000, 40: 6000, 81: 7000 }[range];
   if (kind === "timed") return initial;
-  const minimum = { 10: 1000, 20: 1500, 50: 2500, 81: 3500 }[range];
+  const minimum = { 10: 1000, 20: 1500, 40: 2500, 81: 3500 }[range];
   if (kind === "battle") return Math.max(minimum, 5000 - Math.floor(completed / 15) * 500);
   const stage = [15, 28, 39, 48, 55, 60, 65, 70].filter(after => completed >= after).length;
   return Math.max(minimum, initial - stage * 500);

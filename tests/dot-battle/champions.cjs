@@ -148,6 +148,35 @@ async function test() {
   assert.equal(w.localStorage.getItem(pendingKey), null);
   q(".close").click();
 
+  // A slow provider is not an unavailable region: keep cached scores visible
+  // even after a timeout, and a timed-out write must keep the result card.
+  store.getDocsFromServer = async () => { throw Object.assign(Error("Slow"), {code:"deadline-exceeded"}); };
+  q(".champions").click();
+  await flush();
+  assert.match(board().textContent, /100/);
+  assert.match(q("dialog[open]").textContent, /Couldn’t refresh scores/);
+  assert.doesNotMatch(q("dialog[open]").textContent, /unavailable on your current connection/);
+  q(".close").click();
+  store.getDocsFromServer = normal;
+  store.runTransaction = async () => { throw Object.assign(Error("Slow"), {code:"deadline-exceeded"}); };
+  q("main").insertAdjacentHTML("beforeend", '<button id="back">Main Menu</button>');
+  const slowScore = w.api.submit(0, 20, 105);
+  w.api.result(q("main"), 0, 20, slowScore);
+  assert.equal(await slowScore, false);
+  await flush();
+  assert(q("main .weekly"));
+  assert.match(q("main .weekly").textContent, /Your score is saved/);
+  assert.equal(JSON.parse(w.localStorage.getItem(pendingKey)).score, 105);
+  store.runTransaction = transaction;
+  q(".champions").click();
+  await flush();
+  assert.match(board().textContent, /105/);
+  assert.equal(w.localStorage.getItem(pendingKey), null);
+  q(".close").click();
+  q("#back").click();
+  q("#back").remove();
+  q("main .weekly").remove();
+
   // Profile edits update all boards and the saved ranking rows, not the scores.
   const openProfile = async () => { q("#profile").click(); await flush(); };
   const editStatus = () => q("dialog[open] .edit-status").textContent;

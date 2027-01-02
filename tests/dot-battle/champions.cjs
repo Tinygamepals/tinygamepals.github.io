@@ -117,9 +117,10 @@ async function test() {
   assert.match(board().textContent, /45/);
   q(".close").click();
 
-  store.getDocsFromServer = async () => {
-    throw Error("offline");
-  };
+  // A stalled or blocked provider must not discard a new score. Explicitly
+  // reopening the board retries even if navigator.onLine never changes.
+  store.getDocsFromServer = async () => { throw Error("offline"); };
+  store.runTransaction = async () => { throw Object.assign(Error("offline"), { code: "unavailable" }); };
   reload();
   await flush();
   assert.match(q("dialog[open]").textContent, /unavailable on your current connection/);
@@ -127,10 +128,27 @@ async function test() {
   assert.equal(await w.api.submit(0, 20, 100), false);
   w.api.result(q("main"), 0, 20, Promise.resolve(false));
   assert.equal(q("main .weekly"), null);
-  w.dispatchEvent(new w.Event("online"));
+  const pendingKey = "dot-battle:pending:0:20";
+  assert.equal(JSON.parse(w.localStorage.getItem(pendingKey)).score, 100);
+  assert.equal(await w.api.submit(0, 20, 80), false);
+  assert.equal(JSON.parse(w.localStorage.getItem(pendingKey)).score, 100);
+  q(".champions").click();
+  await flush();
+  assert.match(q("dialog[open]").textContent, /unavailable on your current connection/);
+  q(".close").click();
+  assert.equal(JSON.parse(w.localStorage.getItem(pendingKey)).score, 100);
+
+  // Recovery after reload commits the queued weekly best before reading rankings.
+  store.runTransaction = transaction;
+  store.getDocsFromServer = normal;
+  reload();
+  await flush();
+  assert.match(board().textContent, /100/);
+  assert.equal(records.get("timed-20").score, 100);
+  assert.equal(w.localStorage.getItem(pendingKey), null);
+  q(".close").click();
 
   // Profile edits update all boards and the saved ranking rows, not the scores.
-  store.getDocsFromServer = normal;
   const openProfile = async () => { q("#profile").click(); await flush(); };
   const editStatus = () => q("dialog[open] .edit-status").textContent;
   await openProfile();
@@ -171,6 +189,7 @@ async function test() {
   assert(q("dialog[open] .primary").disabled);
   q("dialog[open] .close").click();
 
+  w.localStorage.setItem("dot-battle:pending:0:10", JSON.stringify({start: JSON.parse(w.localStorage.getItem("dot-battle:weekly:0:20")).start, score:999}));
   now += 60000;
   await openProfile();
   assert.equal(editStatus(), "3 of 3 profile edits remaining this week.");
@@ -183,6 +202,8 @@ async function test() {
   reload();
   assert.doesNotMatch(board().textContent, /45/);
   await flush();
+  assert.equal(w.localStorage.getItem("dot-battle:pending:0:10"), null);
+  assert.notEqual(records.get("timed-10").score, 999);
   assert.match(board().textContent, /100/);
   rank.resolve(doc("me", 30));
   await flush();

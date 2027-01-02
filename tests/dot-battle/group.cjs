@@ -220,9 +220,11 @@ for (const [n, name, points] of [
 ]) {
   assert.deepEqual(bonus({bestFiveStreak: n}), [[name, points]]);
 }
-assert.deepEqual(bonus({right: 5}), [["🛡️ Got Them All", 20]]);
-assert.deepEqual(bonus({right: 5, wrong: 1}), [["🎯 All but One", 10]]);
+assert.deepEqual(bonus({right: 5}), [["🛡️ Got Them All", 40]]);
+assert.deepEqual(bonus({right: 5, wrong: 1}), [["🎯 All but One", 20]]);
 assert.deepEqual(bonus({right: 5, wrong: 2}), [["🏹 All but Two", 5]]);
+assert.deepEqual(bonus({wrong: 4}), []);
+assert.deepEqual(bonus({wrong: 5}), [["💣 Boom Boom!", 20]]);
 for (const right of [10, 20, 30, 40]) {
   assert(!bonus({right, wrong: 3}).some(([name]) => name.includes("Counter")));
 }
@@ -261,7 +263,7 @@ w.Math.random = () => 0.4;
 assert.deepEqual(bonus({
   bestFiveStreak: 13, right: 30, wrong: 0, collected: 3, score: 77,
   animals: ["🐸", "🐥"], lastSecond: true,
-}, true), [["🥷 Streak Assassin", 25], ["🛡️ Got Them All", 20]]);
+}, true), [["🛡️ Got Them All", 40], ["🥷 Streak Assassin", 25]]);
 assert.deepEqual(bonus({score: 7, animals: ["🐸"], lastSecond: true}, true), []);
 const player = (id, score, extra = {}) => ({
   id, score, achievements: { answered: 0, wrong: 0, answerMs: 0, lightning: 0, collected: 0, animals: [], ...extra },

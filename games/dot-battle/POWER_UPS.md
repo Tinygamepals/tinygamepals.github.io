@@ -54,12 +54,12 @@ In Solo, the five highest qualifying rewards count toward the score. Streak, acc
 | Category | Highest qualifying reward |
 | --- | --- |
 | Streak (longest uninterrupted run of 5× answers) | Streak God (+50) for 30+, Streak Master (+35) for 21–29, Streak Assassin (+25) for 13–20, Streak Apprentice (+15) for 6–12, Streak Rookie (+10) for 1–5 |
-| Accuracy (at least 5 correct) | Got Them All (+20) for 0 wrong, All but One (+10) for 1 wrong, All but Two (+5) for 2 wrong |
+| Accuracy (at least 5 correct) | Got Them All (+40) for 0 wrong, All but One (+20) for 1 wrong, All but Two (+5) for 2 wrong |
 | Powers collected | Delicious Banana (+20) for 8 or more, otherwise Banana Mix (+15) for all three types, otherwise Tasty Banana (+10) for 3 or more |
 | Frenzy animals correctly answered | Chick Finder (+5) for more chick than frog puzzles; Frog Finder (+5) for more frog than chick puzzles; Frenzy Friends (+15) for equal positive counts. |
 | Consecutive bananas | Triple Freeze, Triple Frenzy, Triple Double (+30 each) for collecting three of the same type consecutively. Only collected bananas count; a different collected type breaks the run. Each award can be earned once. |
 | Score multiples | Right on a Hundred (+40) for a positive multiple of 100, otherwise Multiple of Ten (+20) for a positive multiple of 10, otherwise Multiple of Five (+10) for a positive multiple of 5. |
-| Other special achievements | Triple Digits (+50) when any digit appears at least three times in the gameplay score (e.g. 1211); First & Last Number (+25) when the first and last of at least two correct answers have the same count; Just in Time! (+10) for a correct answer with 0.5 seconds or less remaining on the game clock; Slow and Steady (+10), Lucky Seven (+7) when the gameplay score contains digit 7, Boom Boom! (+5). |
+| Other special achievements | Triple Digits (+50) when any digit appears at least three times in the gameplay score (e.g. 1211); First & Last Number (+25) when the first and last of at least two correct answers have the same count; Just in Time! (+10) for a correct answer with 0.5 seconds or less remaining on the game clock; Slow and Steady (+10), Lucky Seven (+7) when the gameplay score contains digit 7, Boom Boom! (+20) for at least 5 wrong answers. |
 
 All score-based awards use gameplay points before end-of-round bonuses.
 

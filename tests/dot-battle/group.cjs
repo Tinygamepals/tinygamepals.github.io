@@ -454,6 +454,8 @@ for (const count of [2, 3, 4, 2, 3, 4]) {
   assert(playerRows[1].textContent.includes("Speedy Snail"));
   assert(playerRows[2].textContent.includes("Buzz Ninja"));
   assert.equal(q(".bonus .final-score"), null);
+  assert.equal(q(".bonus-total").textContent, "+30");
+  assert.equal(q(".bonus-total").style.animationDelay, `${w.document.querySelectorAll(".bonus .award").length * 400}ms`);
   click("#continue");
   assert.equal(history(0)[0].score, 35);
   assert.equal(q(".final-score").textContent, "Score5");

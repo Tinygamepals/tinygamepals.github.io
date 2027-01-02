@@ -186,9 +186,9 @@ const questionStage = () => Math.floor((isBattle() ? run.round - 1 : run.right +
 // Timed and Collaboration keep the same early-buzz window throughout the game.
 // Only Solo Unlimited accelerates at shrinking intervals; Battle keeps its own schedule.
 function observationWindow(completed, range, kind = "timed") {
-  const initial = { 10: 4500, 20: 5000, 50: 5500, 81: 6000 }[range];
+  const initial = { 10: 4500, 20: 5000, 50: 6000, 81: 7000 }[range];
   if (kind === "timed") return initial;
-  const minimum = { 10: 1000, 20: 1500, 50: 2000, 81: 2500 }[range];
+  const minimum = { 10: 1000, 20: 1500, 50: 2500, 81: 3500 }[range];
   if (kind === "battle") return Math.max(minimum, 5000 - Math.floor(completed / 15) * 500);
   const stage = [15, 28, 39, 48, 55, 60, 65, 70].filter(after => completed >= after).length;
   return Math.max(minimum, initial - stage * 500);

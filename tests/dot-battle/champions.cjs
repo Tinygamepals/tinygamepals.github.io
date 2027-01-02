@@ -60,13 +60,14 @@ w.GameFirebase = {
 function reload() {
   w.eval(read("patterns.js") + "\n" + read("champions.js") + "\nwindow.api=champions");
   q("main").replaceChildren();
-  w.api.menu(q("main"), () => [0, 20]);
+  w.api.menu(q("main"), () => [1, 20]);
   q(".champions").click();
 }
 async function test() {
   reload();
   assert.equal(board().querySelectorAll("li:empty").length, 10);
   await flush();
+  assert.equal(q('dialog[open] .range button:first-child').getAttribute("aria-pressed"), "true");
   assert.equal(reads[0], "timed-20");
   assert.equal(new Set(reads).size, 8);
   q("dialog[open] .range button:last-child").click();
@@ -219,6 +220,10 @@ async function test() {
   assert.equal(resultBoard().querySelectorAll("li.you").length, 1);
   assert.equal(resultBoard().querySelector("li.outside"), null);
   assert.match(resultBoard().querySelector("li.you").textContent, /110/);
+  q("main .weekly button").click();
+  assert.equal(q('dialog[open] .range button:first-child').getAttribute("aria-pressed"), "true");
+  q(".close").click();
+  await flush();
   q("#back").click();
 }
 test().finally(() => w.close());

@@ -70,9 +70,22 @@ async function test() {
   assert.equal(q('dialog[open] .range button:first-child').getAttribute("aria-pressed"), "true");
   assert.equal(reads[0], "timed-20");
   assert.equal(new Set(reads).size, 8);
+  assert(reads.includes("timed-99"));
+  assert(reads.includes("unlimited-99"));
+  assert(!reads.some(id => id.endsWith("-81")));
   q("dialog[open] .range button:last-child").click();
   await flush();
   assert.equal(reads.length, 8);
+  q(".close").click();
+
+  // The renamed range uses the old board and cache but the new visible count.
+  q("main").replaceChildren();
+  w.api.menu(q("main"), () => [0, 81]);
+  q(".champions").click();
+  assert.equal(q("dialog[open] small").textContent, "Up to 81");
+  assert.match(board().textContent, /12/);
+  await flush();
+  assert(w.localStorage.getItem("dot-battle:weekly:0:99"));
   q(".close").click();
 
   const normal = store.getDocsFromServer;

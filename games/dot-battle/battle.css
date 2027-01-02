@@ -817,7 +817,7 @@ main:has(.stats) > :not(.arena) {
 }
 .bonus b { color: #6435ad; font-size: 1.2em; }
 @media (prefers-reduced-motion: no-preference) {
-  .award, .bonus-total { animation: award-in 380ms backwards; }
+  .award { animation: award-in 380ms backwards; }
 }
 @keyframes award-in {
   from { opacity: 0; transform: scale(.75); }

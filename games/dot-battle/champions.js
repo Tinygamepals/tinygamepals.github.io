@@ -86,7 +86,9 @@ const champions = (() => {
       timer = setTimeout(() => reject(Object.assign(Error("Request timed out"), { code: "deadline-exceeded" })), 12000);
     })]).catch(error => {
       const code = error?.code?.split("/").at(-1);
-      if (attempt === generation && (!code || ["unavailable", "deadline-exceeded", "network-request-failed", "cancelled"].includes(code))) blocked = true;
+      // A deadline only means the request was slow. It is not evidence that
+      // Firebase is unreachable, so keep the leaderboard and cached rows usable.
+      if (attempt === generation && (!code || ["unavailable", "network-request-failed"].includes(code))) blocked = true;
       throw error;
     }).finally(() => clearTimeout(timer));
   }
@@ -486,7 +488,7 @@ const champions = (() => {
   function refreshBoard(cache, refresh) {
     return pendingScore(cache)
       ? flushBoard(cache).then(posted => {
-          if (!posted) throw Error("Score pending");
+          if (!posted && unavailable()) throw Error("Score pending");
           return loadRows(cache, refresh);
         })
       : loadRows(cache, refresh);
@@ -506,7 +508,16 @@ const champions = (() => {
       const slots = compact ? 5 : 10;
       target.classList.toggle("compact", compact);
       target.style.setProperty("--slots", slots);
+      let note;
+      function setNote(message) {
+        note?.remove();
+        note = document.createElement("small");
+        note.setAttribute("role", "status");
+        note.textContent = message;
+        host.append(note);
+      }
       function render(rows) {
+        note?.remove();
         const visible = compact ? rows.slice(0, 5) : rows;
         if (compact) {
           const mine = rows.slice(5).find(row => row.you);
@@ -540,14 +551,30 @@ const champions = (() => {
         note.textContent = unavailableMessage;
         host.replaceChildren(note);
       }
+      function showLoadError() {
+        if (!target.isConnected) return;
+        if (cache.rows) {
+          status.remove();
+          setNote("Couldn’t refresh scores. Try again later.");
+        } else {
+          status.textContent = "Couldn’t load scores. Try again later.";
+          target.append(status);
+        }
+        if (pendingScore(cache) > cache.best) setNote((cache.rows ? "Couldn’t refresh scores. " : "") + "Your score is saved. It will post when connected.");
+      }
       // Keep saved rows visible, but wait for the score write before fetching
       // the result preview so it cannot initially publish pre-submission ranks.
       const waitsForWrite = Boolean(compact && submission || pendingScore(cache));
       if (waitsForWrite) cache.waitingForWrite = (cache.waitingForWrite || 0) + 1;
       request = compact && submission
-        ? submission.then(posted => { if (!posted) { showUnavailable(); return; } return target.isConnected ? loadRows(cache, refresh) : undefined; })
+        ? submission.then(posted => {
+            if (!posted && unavailable()) { showUnavailable(); return; }
+            return target.isConnected ? loadRows(cache, refresh) : undefined;
+          })
         : refreshBoard(cache, refresh);
-      request.catch(showUnavailable).finally(() => {
+      request.then(() => {
+        if (target.isConnected && pendingScore(cache) > cache.best) setNote("Your score is saved. It will post when connected.");
+      }, () => { if (unavailable()) showUnavailable(); else showLoadError(); }).finally(() => {
         if (waitsForWrite) cache.waitingForWrite--;
       });
       const timer = setTimeout(() => {

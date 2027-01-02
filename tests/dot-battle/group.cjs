@@ -40,7 +40,7 @@ for (const [completed, expected] of [
 ]) {
   assert.equal(w.observationWindow(completed, 20, "unlimited"), expected);
 }
-for (const [range, initial, floor] of [[10, 4500, 1000], [20, 5000, 1500], [50, 5500, 2000], [81, 6000, 2500]]) {
+for (const [range, initial, floor] of [[10, 4500, 1000], [20, 5000, 1500], [50, 6000, 2500], [81, 7000, 3500]]) {
   assert.equal(w.observationWindow(0, range, "unlimited"), initial);
   assert.equal(w.observationWindow(15, range, "unlimited"), initial - 500);
   assert.equal(w.observationWindow(64, range, "unlimited"), floor + 500);
@@ -691,8 +691,8 @@ w.Math.random = () => 0.999;
 begin(0, w.state().players.length);
 assert.equal(w.state().n, 81);
 assert.equal(q("#field svg").children.length, 81);
-assert.equal(w.state().speedLeft, 6000);
+assert.equal(w.state().speedLeft, 7000);
 w.state().right = 30;
 w.eval("puzzle()");
-assert.equal(w.state().speedLeft, 6000);
+assert.equal(w.state().speedLeft, 7000);
 w.close();

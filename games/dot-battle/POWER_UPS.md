@@ -63,9 +63,9 @@ See [battle.js](battle.js) for scheduling and odds (`bonusGap`, `questionStage`,
 
 ## Observation timing
 
-Solo Unlimited starts with 4.5, 5, 5.5 and 6 seconds for ranges 10, 20, 50 and 81 respectively. Reduce the window by 0.5 seconds after intervals of 15, 13, 11, 9, 7, then 5 puzzles per stage (correct and wrong answers both count). The minimum is 1, 1.5, 2 and 2.5 seconds respectively. Battle retains its 5-second start, 20-puzzle format and speed increase after puzzle 15, with the same difficulty-specific floors. The 3-second all-frozen Battle window is unchanged.
+Solo Unlimited starts with 4.5, 5, 6 and 7 seconds for ranges 10, 20, 50 and 81 respectively. Reduce the window by 0.5 seconds after intervals of 15, 13, 11, 9, 7, then 5 puzzles per stage (correct and wrong answers both count). The minimum is 1, 1.5, 2.5 and 3.5 seconds respectively. Battle retains its 5-second start, 20-puzzle format and speed increase after puzzle 15, with the same difficulty-specific floors. The 3-second all-frozen Battle window is unchanged.
 
-Timed and Collaboration use fixed early-buzz windows of 4.5, 5, 5.5 and 6 seconds for ranges 10, 20, 50 and 81 respectively. The window does not shrink during the game. Extra Life odds remain on independent 15-puzzle stages.
+Timed and Collaboration use fixed early-buzz windows of 4.5, 5, 6 and 7 seconds for ranges 10, 20, 50 and 81 respectively. The window does not shrink during the game. Extra Life odds remain on independent 15-puzzle stages.
 
 ## Puzzle layouts
 

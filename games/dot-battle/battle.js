@@ -635,7 +635,8 @@ function saveBest(score) {
   records[key()] = Math.max(best(), score);
   try {
     localStorage.setItem(key(), records[key()]);
-  } catch {}
+    return true;
+  } catch { return false; }
 }
 function timedRewards(r, teamOnly = false) {
   const awards = [];
@@ -736,8 +737,8 @@ function recordResult(r) {
   const score = awards.reduce((sum, [, points]) => sum + points, r.score);
   if (group) return group.record(r, score, awards);
   const newBest = score > best();
-  if (newBest) saveBest(score);
-  return { awards, score, newBest, submission: champions.submit(mode, max, score) };
+  const storageFailed = newBest && !saveBest(score);
+  return { awards, score, newBest, storageFailed, submission: champions.submit(mode, max, score) };
 }
 function finish() {
   const r = run;
@@ -750,7 +751,9 @@ function showResult(result, base = result.score) {
   // End cards use their own safe-area spacing instead of the menu header.
   $("menuHeader").hidden = true;
   const summary = resultSummary(result);
+  // A device storage failure is actionable; cloud failures never pollute the score card.
   screenNode.innerHTML = `<article>${summary}
+    ${result.storageFailed ? '<p role="status">This game could not be saved on this device.</p>' : ""}
     <button id="again" class="primary">Play Again</button><button id="back">Main Menu</button></article>`;
   animateNumber(screenNode.querySelector(".final-score output"), base, result.score);
   $("again").onclick = start;

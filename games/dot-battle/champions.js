@@ -53,7 +53,34 @@ const champions = (() => {
     dialog.onclose = () => dialog.remove();
     return dialog;
   }
+  const unavailableMessage = "Weekly Champions is unavailable on your current connection.";
+  const profileUnavailable = "Profile editing is unavailable on your current connection.";
+  let blocked = false;
+  const unavailable = () => blocked || window.navigator.onLine === false || !window.GameFirebase?.config.enabled;
+  // A blocked SDK or service must not keep the game or its optional dialogs waiting.
+  function bounded(work) {
+    if (unavailable()) return Promise.reject(Object.assign(Error("Unavailable"), { code: "unavailable" }));
+    let timer;
+    return Promise.race([Promise.resolve().then(work), new Promise((_, reject) => {
+      timer = setTimeout(() => reject(Object.assign(Error("Request timed out"), { code: "deadline-exceeded" })), 4000);
+    })]).catch(error => {
+      const code = error?.code?.split("/").at(-1);
+      if (!code || ["unavailable", "deadline-exceeded", "network-request-failed", "cancelled"].includes(code)) blocked = true;
+      throw error;
+    }).finally(() => clearTimeout(timer));
+  }
+  // Retry on a genuine return/reconnect, not every local game during an outage.
+  window.addEventListener("online", () => { blocked = false; });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) blocked = false; });
+  function unavailableDialog(title, message) {
+    const dialog = popup(title);
+    const note = document.createElement("p");
+    note.textContent = message;
+    dialog.append(note);
+    dialog.showModal();
+  }
   function edit(refresh) {
+    if (unavailable()) return unavailableDialog("My Profile", profileUnavailable);
     const dialog = popup("My Profile");
     let draft = { ...player }, remaining = 0, loading = true, saving = false, loaded = false;
     dialog.insertAdjacentHTML("beforeend", `
@@ -99,7 +126,7 @@ const champions = (() => {
       saving = true;
       controls();
       try {
-        const result = await editProfile(draft);
+        const result = await bounded(() => editProfile(draft));
         save(identity(result.profile));
         refresh();
         remaining = editsLeft(result.profile, week().start);
@@ -110,7 +137,7 @@ const champions = (() => {
           status.textContent = quota();
         } else dialog.close();
       } catch {
-        status.textContent = "Could not save profile. Try again.";
+        status.textContent = unavailable() ? profileUnavailable : "Could not save profile. Try again.";
       } finally {
         saving = false;
         controls();
@@ -120,7 +147,7 @@ const champions = (() => {
     controls();
     dialog.showModal();
     // Fetch the owner's quota rather than trusting local storage or a stale tab.
-    readProfile().then(profile => {
+    bounded(readProfile).then(profile => {
       if (!dialog.open) return;
       if (profile) {
         save(identity(profile));
@@ -132,7 +159,7 @@ const champions = (() => {
       paint();
       status.textContent = quota();
     }).catch(() => {
-      status.textContent = "Could not load profile. Try again.";
+      status.textContent = unavailable() ? profileUnavailable : "Could not load profile. Try again.";
     }).finally(() => { loading = false; controls(); });
   }
 
@@ -158,7 +185,7 @@ const champions = (() => {
     if (!config.enabled) throw new Error("Local leaderboard requires emulators");
     const [[app, auth], f] = await Promise.all([loadAuth(), loadStore()]);
     const options = config.emulator ? { ...config.firebase, projectId: "demo-weekly" } : config.firebase;
-    const instance = app.initializeApp(options, "dot-battle");
+    const instance = app.getApps?.().find(a => a.name === "dot-battle") || app.initializeApp(options, "dot-battle");
     const client = auth.getAuth(instance);
     const db = f.getFirestore(instance);
     if (config.emulator) {
@@ -170,16 +197,18 @@ const champions = (() => {
   }
   let connection, signingIn;
   function ready() {
-    return connection ||= connect().catch(error => {
+    return connection ||= bounded(connect).catch(error => {
       connection = null;
       throw error;
     });
   }
   async function signedIn() {
     const { client, auth, db, f } = await ready();
+    if (unavailable()) throw Object.assign(Error("Unavailable"), { code: "unavailable" });
     if (!client.currentUser) {
       await (signingIn ||= auth.signInAnonymously(client).finally(() => { signingIn = null; }));
     }
+    if (unavailable()) throw Object.assign(Error("Unavailable"), { code: "unavailable" });
     const uid = client.currentUser.uid;
     return { db, f, uid, profileRef: f.doc(db, "dotProfiles", uid) };
   }
@@ -281,11 +310,13 @@ const champions = (() => {
     const { start } = week();
     const profile = player;
     const cache = cachedBoard(start, mode, max);
+    if (unavailable()) return false;
     if (score <= cache.best) return true;
     let phase = "connect";
     try {
-      const { db, f, mine, profileRef } = await scores(start, mode, max);
-      const best = await f.runTransaction(db, async tx => {
+      const best = await bounded(async () => {
+        const { db, f, mine, profileRef } = await scores(start, mode, max);
+        return f.runTransaction(db, async tx => {
         phase = "read";
         const [previous, saved] = await Promise.all([tx.get(mine), tx.get(profileRef)]);
         phase = "commit";
@@ -295,6 +326,7 @@ const champions = (() => {
         if (!saved.exists()) tx.set(profileRef, current);
         tx.set(mine, { score, ...identity(current) });
         return score;
+        });
       });
       if (best > cache.best) {
         cache.best = best;
@@ -335,13 +367,14 @@ const champions = (() => {
   }
 
   function loadRows(cache, refresh = false) {
+    if (unavailable()) return Promise.reject(Object.assign(Error("Unavailable"), { code: "unavailable" }));
     if (cache.pending) return cache.pending;
     if (cache.fresh && !refresh) return Promise.resolve();
-    const request = rankings(cache, (rows, checkingRank) => {
+    const request = bounded(() => rankings(cache, (rows, checkingRank) => {
       if (cache.pending !== request || cache.start !== week().start) return;
       publish(cache, rows, checkingRank);
       cache.fresh = true;
-    }).finally(() => {
+    })).finally(() => {
       if (cache.pending === request) cache.pending = null;
       else return cache.pending; // Follow the replacement read after a new best.
     });
@@ -404,32 +437,27 @@ const champions = (() => {
         target.append(status);
       }
       cache.views.add(render);
-      submission?.then(posted => {
-        if (!posted && target.isConnected) host.append(" Your score couldn’t be posted.");
-      });
-      const deadline = setTimeout(() => {
-        if (status.isConnected) status.textContent = "Scores are taking a while…";
-      }, 6000);
+      function showUnavailable() {
+        if (!target.isConnected) return;
+        if (compact) { host.closest(".weekly")?.remove(); stop?.(); return; }
+        stop?.();
+        const note = document.createElement("p");
+        note.textContent = unavailableMessage;
+        host.replaceChildren(note);
+      }
       // Keep saved rows visible, but wait for the score write before fetching
       // the result preview so it cannot initially publish pre-submission ranks.
       const request = compact && submission
-        ? submission.then(() => target.isConnected ? loadRows(cache, refresh) : undefined)
+        ? submission.then(posted => { if (!posted) { showUnavailable(); return; } return target.isConnected ? loadRows(cache, refresh) : undefined; })
         : loadRows(cache, refresh);
       request.catch(() => {
-        if (cache.rows || !target.isConnected || cache.pending) return;
-        status.textContent = "Weekly scores unavailable. ";
-        const retry = document.createElement("button");
-        retry.textContent = "Try again";
-        retry.onclick = load;
-        status.append(retry);
-        target.append(status);
-      }).finally(() => clearTimeout(deadline));
+        showUnavailable();
+      });
       const timer = setTimeout(() => {
         if (host.isConnected) load();
       }, reset - Date.now() + 100);
       stop = () => {
         cache.views.delete(render);
-        clearTimeout(deadline);
         clearTimeout(timer);
       };
     }
@@ -438,6 +466,7 @@ const champions = (() => {
   }
 
   function open(mode, max, pending) {
+    if (unavailable()) return unavailableDialog("🏆 Weekly Champions", unavailableMessage);
     const originalMode = mode;
     // Always open the first tab, independent of the gameplay mode.
     mode = 0;
@@ -468,14 +497,14 @@ const champions = (() => {
     const selected = cachedBoard(start, mode, max);
     loadRows(cachedBoard(start, 1 - mode, max), true).catch(() => {});
     function preload() {
-      if (week().start !== start) return;
+      if (unavailable() || week().start !== start) return;
       modes.forEach((_, i) => {
         for (const n of ranges) {
           if (n !== max) loadRows(cachedBoard(start, i, n)).catch(() => {});
         }
       });
     }
-    selected.pending.then(preload, preload);
+    selected.pending?.then(preload, () => {});
   }
 
   function menu(screen, selection) {
@@ -497,6 +526,7 @@ const champions = (() => {
     screen.append(button);
   }
   function result(screen, mode, max, submission) {
+    if (unavailable()) return;
     const card = document.createElement("article");
     card.className = "weekly";
     card.innerHTML = `<h2>🏆 Weekly Champions</h2>

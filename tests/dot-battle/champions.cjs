@@ -122,8 +122,12 @@ async function test() {
   };
   reload();
   await flush();
-  assert.match(board().textContent, /45/);
+  assert.match(q("dialog[open]").textContent, /unavailable on your current connection/);
   q(".close").click();
+  assert.equal(await w.api.submit(0, 20, 100), false);
+  w.api.result(q("main"), 0, 20, Promise.resolve(false));
+  assert.equal(q("main .weekly"), null);
+  w.dispatchEvent(new w.Event("online"));
 
   // Profile edits update all boards and the saved ranking rows, not the scores.
   store.getDocsFromServer = normal;

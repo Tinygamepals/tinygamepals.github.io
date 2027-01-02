@@ -21,7 +21,7 @@ class FirebaseProfilesUI(unittest.TestCase):
 
     def test_registration_switch_and_remove(self):
         p=self.page
-        p.route('**/firebase-profile-auth.js',lambda route:route.fulfill(content_type='application/javascript',body=FAKE_AUTH))
+        p.route('**/firebase-profile-auth.js',lambda route:route.fulfill(content_type='application/javascript',body=FAKE_AUTH.replace('observe:async()=>()=>{}','observe:async()=>()=>{}, cloud:async()=>({isAdmin:async()=>false,sync:async local=>local})')))
         p.goto(self.base+'?firebaseProfiles=1#home')
         expect(p.locator('#profileButton')).to_contain_text('Guest')
         p.wait_for_function('window.AdventureProgress!==undefined')
@@ -80,6 +80,7 @@ class FirebaseProfilesUI(unittest.TestCase):
         p.locator('#profileForm button[type=submit]').click()
         expect(p.locator('#syncStatus')).to_have_text('Synced')
         p.locator('.about > summary').click()
+        expect(p.locator('#syncInline')).to_be_visible()
         expect(p.locator('#syncHelp, #syncLast, #exportProgress, #importProgress, #progressFile')).to_have_count(0)
         p.locator('#editProgress').click()
         expect(p.locator('#progressDialogTitle')).to_have_text('Manage progress')
@@ -117,7 +118,12 @@ class FirebaseProfilesUI(unittest.TestCase):
         p.goto(self.base+'?firebaseProfiles=1#home')
         expect(p.locator('#profileButton')).to_contain_text('Guest')
         expect(p.locator('#syncStatus')).to_have_text('Sync failed')
-        expect(p.locator('#copySyncError')).to_be_visible()
+        p.locator('.about > summary').click()
+        expect(p.locator('#syncInline')).not_to_be_visible()
+        p.locator('#profileButton').click()
+        expect(p.locator('#profileAdd')).to_be_disabled()
+        expect(p.locator('#profilePicker .map-note')).to_contain_text('You can still play as Guest')
+        p.locator('#profileClose').click()
         self.assertTrue(p.evaluate('navigator.onLine'))
         p.evaluate("""()=>{const s=AdventureStore.fresh(),c=AdventureCatalog.visibleCampaigns[0];
             AdventureStore.complete(s,c.id,c.scenes[0].id);AdventureProgress.replace(s);
@@ -128,7 +134,8 @@ class FirebaseProfilesUI(unittest.TestCase):
         p.reload()
         expect(p.locator('#profileButton')).to_contain_text('Local player')
         expect(p.locator('#syncStatus')).to_have_text('Sync failed')
-        expect(p.locator('#copySyncError')).to_be_visible()
+        p.locator('.about > summary').click()
+        expect(p.locator('#syncInline')).not_to_be_visible()
         self.assertEqual(p.evaluate('AdventureStore.stars(AdventureProgress.snapshot())'),1)
         p.locator('#continueArea .primary').click()
         expect(p.locator('#playScreen')).to_be_visible()

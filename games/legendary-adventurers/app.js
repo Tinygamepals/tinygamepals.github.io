@@ -3,11 +3,14 @@
 function start(){
 const E=window.AdventureEngine,G=window.AdventureGenerator,P=window.AdventureStore,C=window.AdventureCatalog,campaigns=C.ownedCampaigns,$=id=>document.getElementById(id),profiles=window.AdventureProfiles,profileID=profiles.effectiveKey();
 const firebase=!!window.FirebaseProfileConfig?.enabled;
+const unavailableMessage='Adventure submissions are unavailable on your current connection.';
+const connectionUnavailable=()=>firebase&&(navigator.onLine===false||cloud?.status().availability==='unavailable');
+const cloudAvailable=()=>firebase&&cloud?.status().availability==='available'&&navigator.onLine!==false;
 const loaded=P.load(profileID,profiles.storage);let state=loaded.state,pending=null,token=0,cache=null,cloud=null,creatorUI=null,followUpUI=null,invitations=[],invitationRequest=0,ideaQuota=null,renderedIdeaLimit='',publicationRequest=null,publicationBusy=new Set(),publicationErrors=new Map(),viewport=null,challengeState={};
 $('storageNotice').textContent=loaded.notice;
 // Editing an answer invalidates old failed-attempt feedback, without rebuilding the board.
 for(const event of ['input','change'])$('puzzleControls').addEventListener(event,e=>{if(e.target.matches('input,select,textarea')&&!isSolved())say('');});
-function save(){try{if(!profiles.isCurrent())throw Error('Profile changed. Reload to continue.');P.save(profileID,state,profiles.storage);}catch(e){reportProgressError(e);}}
+function save(){try{if(!profiles.isCurrent())throw Error('Profile changed. Reload to continue.');P.save(profileID,state,profiles.storage);clearStorageWarning();}catch(e){reportProgressError(e);}}
 const {node,button}=window.PuzzleDOM;
 function difficultyBadge(rating,extra=''){const b=node('span',rating,('difficulty-badge '+extra).trim());b.dataset.tier=rating.split(' ')[0].toLowerCase();return b;}
 const campaign=()=>campaigns.find(c=>c.id===state.activeAdventure),record=()=>P.getAdventure(state,campaign()),index=()=>campaign().scenes.findIndex(s=>s.id===record().currentScene),current=()=>campaign().scenes[index()],key=()=>state.activeAdventure+':'+current()?.id;
@@ -55,27 +58,27 @@ function creatorLimit(){
  const limit=window.AdventureCreator.submissionLimit(ideaQuota);
  return limit&&!window.AdventureCreator.loadDraft(profiles.effectiveKey(),profiles.storage).draft.pendingSubmission?limit:'';
 }
-function showCreator(push=true){if(!firebase||!profiles.current().uid||!profiles.isCurrent()||!imaginaryIsland().unlocked||creatorLimit()){if(location.hash==='#creator')history.replaceState(null,'','#map');return showMap(false);}cancelSceneWork();stopVoice();hideScreens();$('creatorScreen').hidden=false;if(!creatorUI||!creatorUI.open())return showMap(false);if(push&&location.hash!=='#creator')history.pushState(null,'','#creator');window.scrollTo({top:0});}
+function showCreator(push=true){if(!firebase||connectionUnavailable()||!profiles.current().uid||!profiles.isCurrent()||!imaginaryIsland().unlocked||creatorLimit()){if(location.hash==='#creator')history.replaceState(null,'','#map');return showMap(false);}cancelSceneWork();stopVoice();hideScreens();$('creatorScreen').hidden=false;if(!creatorUI||!creatorUI.open())return showMap(false);if(push&&location.hash!=='#creator')history.pushState(null,'','#creator');window.scrollTo({top:0});}
 function showFollowUp(ref,push=true){
- if(!firebase||!profiles.isCurrent()||!profiles.current().uid||!imaginaryIsland().unlocked){history.replaceState(null,'','#map');return showMap(false);}
+ if(!firebase||connectionUnavailable()||!profiles.isCurrent()||!profiles.current().uid||!imaginaryIsland().unlocked){history.replaceState(null,'','#map');return showMap(false);}
  cancelSceneWork();stopVoice();hideScreens();$('creatorScreen').hidden=false;
  if(push&&location.hash!=='#follow-up-'+ref)history.pushState(null,'','#follow-up-'+ref);
  window.scrollTo({top:0});void followUpUI?.open(ref);
 }
 // Fetch only on chooser entry, restored visibility or sync projection, not during play.
 async function refreshInvitations(){
- if(!firebase||!profiles.isCurrent()||!profiles.current().uid||!imaginaryIsland().unlocked||$('chooseScreen').hidden)return;
+ if(!cloudAvailable()||!profiles.isCurrent()||!profiles.current().uid||!imaginaryIsland().unlocked||$('chooseScreen').hidden)return;
  const ticket=++invitationRequest;
  try{
   const client=await profiles.cloudClient();
   const current=()=>ticket===invitationRequest&&profiles.isCurrent();
   // Quota reads and follow-up invitations are independent; a slow quota read must not block Form 2.
   await Promise.allSettled([
-   client.listFollowUps().then(selected=>{
+   window.FirebaseProfiles.withDeadline(client.listFollowUps(),4000,'Firebase Firestore','Connection check').then(selected=>{
     if(!current()||JSON.stringify(invitations)===JSON.stringify(selected))return;
     invitations=selected;if(!$('chooseScreen').hidden)renderMap();
    }),
-   Promise.resolve().then(()=>client.getSubmissionQuota()).then(quota=>{
+   Promise.resolve().then(()=>window.FirebaseProfiles.withDeadline(client.getSubmissionQuota(),4000,'Firebase Firestore','Connection check')).then(quota=>{
     if(!current())return;
     ideaQuota=quota;if(!$('chooseScreen').hidden&&renderedIdeaLimit!==creatorLimit())renderMap();
    })
@@ -88,7 +91,7 @@ function refreshPublicationView(){
  if(!$('mapScreen').hidden||!$('chooseScreen').hidden)renderMap();else refreshStars();
 }
 function refreshPublications(){
- if(!firebase||!profiles.isCurrent()||!profiles.current().uid||navigator.onLine===false)return Promise.resolve();
+ if(!cloudAvailable()||!profiles.isCurrent()||!profiles.current().uid)return Promise.resolve();
  if(publicationRequest)return publicationRequest;
  const eligible=campaigns.filter(c=>c.submissionRef);
  if(!eligible.length)return Promise.resolve();
@@ -142,10 +145,10 @@ function renderCard(c,grid){const earned=P.stars(state,c.id),done=P.isComplete(s
 const list=$('campaignGrid');list.replaceChildren();for(const world of window.CatalogWorlds.group(playable).filter(w=>w.id!=='imaginary')){const {section,grid}=window.CatalogWorlds.section(world,node,world.adventures.filter(c=>P.isComplete(state,c.id)).length);list.append(section);for(const c of world.adventures)renderCard(c,grid);}
 // All registered profiles use the same permanent island unlock for creator access.
 const island=window.CatalogWorlds.imaginarySection(imaginary,node);
-if(firebase&&!profiles.current().uid){const requirements=island.section.querySelector(".imaginary-requirements");requirements?.append(button("Create Profile",()=>window.FirebaseProfileUI.createProfile(),"secondary"));}list.append(node('hr',undefined,'creator-catalog-separator'),island.section);
+if(firebase&&!profiles.current().uid){const requirements=island.section.querySelector(".imaginary-requirements"),create=button("Create Profile",()=>window.FirebaseProfileUI.createProfile(),"secondary");create.disabled=connectionUnavailable();requirements?.append(create);if(create.disabled)requirements?.append(node('p','Online profiles are unavailable on your current connection.','map-note'));}list.append(node('hr',undefined,'creator-catalog-separator'),island.section);
 if(firebase&&imaginary.unlocked&&profiles.current().uid){
  for(const c of playable.filter(c=>c.ownerUid!==undefined))renderCard(c,island.grid);
- if(invitations.length){
+ if(!connectionUnavailable()&&invitations.length){
   // The invitation card is sufficient; keep the island banner unchanged.
   for(const idea of invitations){
    const card=node('div',undefined,'creator-catalog-card creator-invitation');
@@ -155,7 +158,12 @@ if(firebase&&imaginary.unlocked&&profiles.current().uid){
  }
  // Show new idea creation only when there are no pending invitations.
  const tpl=$('creatorCardTemplate');renderedIdeaLimit=creatorLimit();
-  if(!invitations.length&&renderedIdeaLimit){
+  if(connectionUnavailable()&&tpl){
+   const card=tpl.content.firstElementChild.cloneNode(true);
+   card.querySelector('.creator-card-description').textContent=unavailableMessage;
+   card.querySelector('.creator-card-button').disabled=true;
+   island.grid.append(card);
+  }else if(!invitations.length&&renderedIdeaLimit){
    const card=node('div',undefined,'creator-catalog-card creator-limit');
    card.append(node('h3','🌱 Give Your Idea Time to Grow!','creator-card-title'),node('p',window.AdventureCreator.submissionLimitMessage(renderedIdeaLimit),'creator-card-description'));
    island.grid.append(card);
@@ -184,9 +192,13 @@ function renderSolvedState(refresh=true){if(refresh)refreshPuzzle();updateChapte
 function goScene(i){cancelSceneWork();stopVoice();record().currentScene=campaign().scenes[i]?.id??null;save();renderCurrent();focusChapter();}
 // Blank text is never a completed answer, even if a puzzle validator accepts it.
 function check(value,incorrect){if(isSolved())return;if(value==null||(typeof value==='string'&&!value.trim())){say(incorrect||window.PuzzleFeedback.fallback);return;}const p=puzzle(),valid=p.mechanic?window.BoardUI.validate(p,value):E.validate(p,value);if(valid){if(cloud?.enabled){const next=structuredClone(state);P.complete(next,state.activeAdventure,current().id);if(current().wand)next.adventures[state.activeAdventure].wand=value;try{cloud.recordCompletion(current().id,state.activeAdventure,next);}catch(e){reportProgressError(e);return;}}else{P.complete(state,state.activeAdventure,current().id);if(current().wand)record().wand=value;save();}stopVoice();renderSolvedState();}else{const custom=p.wrongFeedback&&(typeof p.wrongFeedback==='string'?p.wrongFeedback:p.wrongFeedback[String(value)]);say(incorrect||custom||window.PuzzleFeedback.fallback);}}
-function reportProgressError(e){if(cloud?.enabled){cloud.reportProgressError(e);return;}$('storageNotice').textContent='Progress could not be saved in this browser. Check available storage and try again.';}
+// Cloud failures are silent for players; device-save failures must still be visible.
+const storageWarning='Progress could not be saved in this browser. Check available storage and try again.';
+function showStorageWarning(){$('storageNotice').textContent=storageWarning;if(!$('playScreen').hidden)say(storageWarning);}
+function clearStorageWarning(){if($('storageNotice').textContent===storageWarning)$('storageNotice').textContent='';}
+function reportProgressError(e){if(cloud?.enabled){cloud.reportProgressError(e);return;}showStorageWarning();}
 function cloudError(e){return e?.code==='reset'?'Progress changed after a reset. Try the new challenge.':e?.code==='confirm'?'Progress changed. Review it and confirm again.':e?.code==='offline'||e?.code==='auth'?'Connect and sign in again before changing shared progress.':e?.code==='busy'?'Progress is updating. Please try again.':'Progress could not be updated. Your saved progress is kept.';}
-function writeLocal(next){if(!profiles.isCurrent())throw Error('Profile changed.');const valid=P.normalize(next),key=P.KEY+profileID,previous=profiles.storage.getItem(key);try{P.save(profileID,valid,profiles.storage);if(profiles.storage.getItem(key)!==JSON.stringify(valid))throw Error('Progress could not be saved.');}catch(error){try{if(previous===null)profiles.storage.removeItem(key);else profiles.storage.setItem(key,previous);}catch(_){}throw error;}state=valid;}
+function writeLocal(next){if(!profiles.isCurrent())throw Error('Profile changed.');const valid=P.normalize(next),key=P.KEY+profileID,previous=profiles.storage.getItem(key);try{P.save(profileID,valid,profiles.storage);if(profiles.storage.getItem(key)!==JSON.stringify(valid))throw Error('Progress could not be saved.');}catch(error){try{if(previous===null)profiles.storage.removeItem(key);else profiles.storage.setItem(key,previous);}catch(_){}throw error;}state=valid;clearStorageWarning();}
 // Shared progress errors use the existing header sync status; retry never repeats a destructive reset.
 let resettingAdventure=false;
 function restartCampaign(){
@@ -228,33 +240,40 @@ window.addEventListener('popstate',route);window.addEventListener('hashchange',r
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('chooseScreen').hidden){checkListBuild();refreshInvitations();}});
 window.addEventListener('pageshow',event=>{if(event.persisted&&!$('chooseScreen').hidden)checkListBuild();});
 function cloudProjection(next,{reset,chapterChanged}){if(reset||chapterChanged){cancelSceneWork();stopVoice();cache=null;if(!$('playScreen').hidden||(firebase&&!$('completionScreen').hidden)){renderCurrent();focusChapter();return;}}refreshStars();if(!$('mapScreen').hidden||!$('chooseScreen').hidden){renderMap();if(!$('chooseScreen').hidden)refreshInvitations();}else if(!$('playScreen').hidden&&current()){updateChapterProgress();if(isSolved()){$('helpControls').hidden=true;const body=$('puzzleBody');if(body?.tagName==='FIELDSET'&&puzzle().type!=='inspection')body.disabled=true;}}}
-let copiedTimer=0,syncViewRevision=0;
+let copiedTimer=0,syncViewRevision=0,lastAvailability='unknown';
 function clearCopyFeedback(){clearTimeout(copiedTimer);$('syncCopyFeedback').textContent='';}
 function cloudStatus(s){
  const v=s.view,enabled=s.enabled;
  syncViewRevision++;clearCopyFeedback();
- // The profile strip is the single status and retry surface.
- $('syncInline').hidden=!enabled;
+ // Only verified admins (including cached offline roles for diagnostics, not writes) see the Help status.
+ const admin=profiles.isAdmin()||profiles.canViewAdminCatalog?.();
+ $('syncInline').hidden=!enabled||!admin;
  $('syncStatus').textContent=v.label;$('syncStatus').hidden=!enabled;
  const retry=$('syncRetry');retry.disabled=!v.retry;retry.dataset.tone=v.tone;
  if(v.retry)retry.setAttribute('aria-label',v.label+' — Retry sync');else retry.removeAttribute('aria-label');
  $('syncRetryIcon').toggleAttribute('hidden',!v.retry);$('copySyncError').hidden=!enabled||!v.copy;
  window.dispatchEvent(new Event('adventure-sync-status'));
- if(s.code==='synced')void refreshPublications();
+ const changed=lastAvailability!==s.availability;lastAvailability=s.availability;
+ if(changed&&(!$('mapScreen').hidden||!$('chooseScreen').hidden))renderMap();
+ if(s.code==='synced'){void refreshPublications();if(changed){void refreshInvitations();void profiles.verifyRemembered().catch(()=>{});}}
 }
 // Firebase is the sole cloud transport; ordinary localhost tests save locally.
-cloud=firebase?window.FirebaseProgress.create({profiles,catalog:campaigns,store:P,getLocal:()=>state,commitLocal:writeLocal,onStatus:cloudStatus,onProjection:cloudProjection}):null;
-$('syncRetry').addEventListener('click',()=>{if(cloud?.status().view.retry)cloud.syncNow().catch(()=>{});});
+cloud=firebase?window.FirebaseProgress.create({profiles,catalog:campaigns,store:P,getLocal:()=>state,commitLocal:writeLocal,onStatus:cloudStatus,onProjection:cloudProjection,onStorageError:showStorageWarning}):null;
+$('syncRetry').addEventListener('click',()=>{if((profiles.isAdmin()||profiles.canViewAdminCatalog?.())&&cloud?.status().view.retry)cloud.syncNow().catch(()=>{});});
 $('copySyncError').addEventListener('click',async()=>{
- const owner=cloud,revision=syncViewRevision;if(!owner?.status().view.copy)return;const text=owner.diagnostics();if(!text)return;
+ const owner=cloud,revision=syncViewRevision;if(!(profiles.isAdmin()||profiles.canViewAdminCatalog?.())||!owner?.status().view.copy)return;const text=owner.diagnostics();if(!text)return;
  let message;try{await navigator.clipboard.writeText(text);message='Copied!';}catch(_){message='Copy failed';}
  if(owner!==cloud||revision!==syncViewRevision||!profiles.isCurrent()||!owner.status().view.copy)return;
  clearCopyFeedback();$('syncCopyFeedback').textContent=message;
  copiedTimer=setTimeout(clearCopyFeedback,2000);
 });
-if(cloud)for(const event of ['online','offline'])window.addEventListener(event,()=>{cloud.syncNow();if(event==='online')void refreshPublications();});
+if(cloud){
+ for(const event of ['online','offline'])window.addEventListener(event,()=>{if(document.hidden)cloud.pause();else void cloud.syncNow();});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)cloud.pause();else void cloud.syncNow();});
+ window.addEventListener('adventure-cloud-failure',e=>{cloud.connectionFailed(e.detail);});
+}
 
-window.addEventListener('pagehide',()=>cloud?.stop());window.addEventListener('pageshow',event=>{if(event.persisted&&cloud?.enabled)location.reload();});
+window.addEventListener('pagehide',event=>{if(event.persisted)cloud?.pause();else cloud?.stop();});window.addEventListener('pageshow',event=>{if(event.persisted&&cloud?.enabled)location.reload();else if(event.persisted&&cloud&&!document.hidden)void cloud.syncNow();});
 // Reverify admin actions online; the cached story catalog never authorizes progress overrides.
 async function requireAdmin(){
  if(!firebase||!profiles.isAdmin()||!profiles.isCurrent())throw Error('Admin connection required.');
@@ -275,7 +294,7 @@ async function toggleCompletion(id){
  }
  refreshStars();renderMap();
 }
-window.AdventureProgress={toggleCompletion,resetAdminProgress:async()=>{await requireAdmin();return resetProgress();},snapshot:()=>P.normalize(state),challenge:()=>local(),refresh:refreshPuzzle,replace:replaceProgress,reset:resetProgress,confirm:ask,resolved:puzzle,additions:(next,id)=>cloud?.enabled?cloud.additions(next,id):replaceProgress(next),errorMessage:cloudError};
+window.AdventureProgress={connectionUnavailable,toggleCompletion,resetAdminProgress:async()=>{await requireAdmin();return resetProgress();},snapshot:()=>P.normalize(state),challenge:()=>local(),refresh:refreshPuzzle,replace:replaceProgress,reset:resetProgress,confirm:ask,resolved:puzzle,additions:(next,id)=>cloud?.enabled?cloud.additions(next,id):replaceProgress(next),errorMessage:cloudError};
 const layout=window.AdventureLayout.create({playScreen:$('playScreen'),notice:$('phoneRotationNotice'),onHome:()=>showHome(),onBlock:stopVoice,onOrientation:()=>window.AdventureSpeech.stop()});
 const puzzleUI=window.PuzzleUI.create({$,local,check,current,puzzle,isSolved,key,stopVoice,seed:()=>record().seed,refresh:refreshPuzzle,render:refreshPuzzle,feedback:say,captureActive:()=>{const mine=token;return()=>mine===token&&profiles.isCurrent()&&!$('playScreen').hidden;},schedule});
 if(firebase){

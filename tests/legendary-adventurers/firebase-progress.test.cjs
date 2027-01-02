@@ -66,3 +66,31 @@ test('connection diagnostics distinguish browser offline from provider failure a
  await sync.syncNow();assert.equal(JSON.parse(sync.diagnostics()).code,'permission-denied');assert(!sync.diagnostics().includes('123456'));
  online=false;await sync.syncNow();assert.equal(sync.status().view.label,'No internet');assert.equal(sync.status().view.copy,false);
 });
+
+test('an outage retries only three times, keeps new local credit, and resumes on return',async()=>{
+ const tasks=new Map();let id=0,calls=0,available=false,visible=true,online=true;
+ let state={adventures:{},firebaseProgress:P.empty()};
+ const profiles={current:()=>({uid:'local'}),isCurrent:()=>true,imaginaryUnlocked:()=>false,
+  cloudClient:async()=>{calls++;if(!available)throw Object.assign(Error('Unavailable'),{code:'unavailable'});return {sync:async data=>data};},
+  refreshAdmin:async()=>{}};
+ const sync=P.create({profiles,catalog,store:{getAdventure:(s,c)=>s.adventures[c.id]},
+  getLocal:()=>state,commitLocal:next=>{state=next;},onStatus:()=>{},onProjection:()=>{},
+  visible:()=>visible,online:()=>online,setTimer:(fn,delay)=>{tasks.set(++id,{fn,delay});return id;},clearTimer:key=>tasks.delete(key)});
+ const flush=()=>new Promise(resolve=>setImmediate(resolve));
+ const runTimer=async delay=>{assert.equal(tasks.size,1);const [key,task]=tasks.entries().next().value;assert.equal(task.delay,delay);tasks.delete(key);task.fn();await flush();};
+ await sync.syncNow();
+ assert.equal(sync.status().availability,'unavailable');
+ const next={adventures:{1:{completedScenes:['first'],currentScene:'last'}}};
+ sync.recordCompletion('first',1,next);
+ assert.equal(calls,1);assert.equal(state.firebaseProgress.adventures[1].lastCompletedChallengeId,'first');
+ await runTimer(5000);await runTimer(15000);await runTimer(60000);
+ assert.equal(calls,4);assert.equal(tasks.size,0);
+ sync.recordCompletion('first',1,next);assert.equal(calls,4);
+ // A new foreground cycle restarts once; hiding cancels the pending timer.
+ await sync.syncNow();assert.equal(calls,5);visible=false;sync.pause();assert.equal(tasks.size,0);
+ online=false;await sync.syncNow();assert.equal(calls,5);assert.equal(tasks.size,0);
+ visible=true;online=true;available=true;await sync.syncNow();
+ assert.equal(calls,6);assert.equal(sync.status().code,'synced');
+ assert.equal(state.firebaseProgress.adventures[1].lastCompletedChallengeId,'first');
+ assert.equal(tasks.size,0);sync.stop();
+});

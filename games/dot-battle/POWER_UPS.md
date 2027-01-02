@@ -82,6 +82,8 @@ From Q25, choose uniformly among eligible unlocked layout families, keeping the 
 
 ## Group rules
 
+Both Group modes wait on Get Ready until a player taps anywhere on the game screen (except Pause). The starting tap never counts as a buzz, and no game time passes while waiting.
+
 Group Collaboration shares every reward and penalty across the team. Battle lasts exactly 20 puzzles, with individual scores and the shared streak, Double Score and Frenzy. No hearts, elimination or point deductions. Wrong answers reset the shared streak and freeze the responder for the next two puzzles. A Snowball Banana randomly targets any opponent for 5 seconds of active observation time, even if already frozen; collecting another refreshes that timed freeze. The two freeze types expire independently. A player may buzz only when both have expired. A normal timeout selects an unfrozen player at random and resets the shared multiplier; when all players are frozen at puzzle start, the viewing window is 3 seconds. If still all frozen at its end the puzzle is skipped, counts toward 20 and consumes one Frenzy round if active. A player whose timed freeze expires can buzz during the window. Highest actual score wins, with joint winners for ties. No end-of-round bonuses in Battle.
 
 ### Group Collaboration bonus awards

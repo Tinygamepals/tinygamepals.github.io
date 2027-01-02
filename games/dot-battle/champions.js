@@ -55,23 +55,47 @@ const champions = (() => {
   }
   const unavailableMessage = "Weekly Champions is unavailable on your current connection.";
   const profileUnavailable = "Profile editing is unavailable on your current connection.";
-  let blocked = false;
-  const unavailable = () => blocked || window.navigator.onLine === false || !window.GameFirebase?.config.enabled;
+  let blocked = false, generation = 0, retryTimer = null, retryCount = 0;
+  const offline = () => window.navigator.onLine === false || !window.GameFirebase?.config.enabled;
+  const unavailable = () => blocked || offline();
+  const retryDelays = [5000, 15000, 60000];
+  function cancelRetry() {
+    if (retryTimer !== null) clearTimeout(retryTimer);
+    retryTimer = null;
+  }
+  function restartConnection() {
+    // Explicit leaderboard opens are a new opportunity, even without a browser online event.
+    cancelRetry(); retryCount = 0; blocked = false; generation++;
+  }
+  function recovered() { blocked = false; generation++; }
+  function scheduleRetry() {
+    if (offline() || document.hidden || retryTimer !== null || retryCount >= retryDelays.length) return;
+    retryTimer = setTimeout(() => {
+      retryTimer = null;
+      if (offline() || document.hidden) return;
+      retryCount++; blocked = false; generation++;
+      void flushPending();
+    }, retryDelays[retryCount]);
+  }
   // A blocked SDK or service must not keep the game or its optional dialogs waiting.
   function bounded(work) {
     if (unavailable()) return Promise.reject(Object.assign(Error("Unavailable"), { code: "unavailable" }));
     let timer;
+    const attempt = generation;
     return Promise.race([Promise.resolve().then(work), new Promise((_, reject) => {
-      timer = setTimeout(() => reject(Object.assign(Error("Request timed out"), { code: "deadline-exceeded" })), 4000);
+      timer = setTimeout(() => reject(Object.assign(Error("Request timed out"), { code: "deadline-exceeded" })), 12000);
     })]).catch(error => {
       const code = error?.code?.split("/").at(-1);
-      if (!code || ["unavailable", "deadline-exceeded", "network-request-failed", "cancelled"].includes(code)) blocked = true;
+      if (attempt === generation && (!code || ["unavailable", "deadline-exceeded", "network-request-failed", "cancelled"].includes(code))) blocked = true;
       throw error;
     }).finally(() => clearTimeout(timer));
   }
-  // Retry on a genuine return/reconnect, not every local game during an outage.
-  window.addEventListener("online", () => { blocked = false; });
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) blocked = false; });
+  // Retry pending scores on reconnect/return, without polling during a prolonged outage.
+  function resume() { restartConnection(); void flushPending(); }
+  window.addEventListener("online", resume);
+  window.addEventListener("offline", cancelRetry);
+  window.addEventListener("pagehide", cancelRetry);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) cancelRetry(); else resume(); });
   function unavailableDialog(title, message) {
     const dialog = popup(title);
     const note = document.createElement("p");
@@ -80,6 +104,7 @@ const champions = (() => {
     dialog.showModal();
   }
   function edit(refresh) {
+    restartConnection();
     if (unavailable()) return unavailableDialog("My Profile", profileUnavailable);
     const dialog = popup("My Profile");
     let draft = { ...player }, remaining = 0, loading = true, saving = false, loaded = false;
@@ -127,6 +152,7 @@ const champions = (() => {
       controls();
       try {
         const result = await bounded(() => editProfile(draft));
+        recovered();
         save(identity(result.profile));
         refresh();
         remaining = editsLeft(result.profile, week().start);
@@ -148,6 +174,7 @@ const champions = (() => {
     dialog.showModal();
     // Fetch the owner's quota rather than trusting local storage or a stale tab.
     bounded(readProfile).then(profile => {
+      recovered();
       if (!dialog.open) return;
       if (profile) {
         save(identity(profile));
@@ -306,34 +333,92 @@ const champions = (() => {
     }
   }
 
-  async function submit(mode, max, score) {
+  // Keep only the highest unsent result per week and board. Never publish an
+  // all-time best or an expired pending score into a new weekly competition.
+  const unsaved = new Map();
+  const pendingKey = cache => "dot-battle:pending:" + cache.mode + ":" + boardRange(cache.max);
+  function pendingScore(cache) {
+    if (cache.start !== week().start) return 0;
+    const key = pendingKey(cache), fallback = unsaved.get(key);
+    let score = fallback?.start === cache.start ? fallback.score : 0;
+    try {
+      const saved = JSON.parse(localStorage.getItem(key));
+      if (saved?.start === cache.start && Number.isInteger(saved.score) && saved.score > 0 && saved.score <= 1000000)
+        score = Math.max(score, saved.score);
+      else if (saved && saved.start < cache.start) localStorage.removeItem(key);
+    } catch {}
+    return score;
+  }
+  function remember(cache, score) {
+    const key = pendingKey(cache), entry = { start: cache.start, score: Math.max(score, pendingScore(cache)) };
+    try { localStorage.setItem(key, JSON.stringify(entry)); unsaved.delete(key); }
+    catch { unsaved.set(key, entry); }
+  }
+  function acknowledge(cache) {
+    const key = pendingKey(cache), fallback = unsaved.get(key);
+    if (fallback?.start === cache.start && fallback.score <= cache.best) unsaved.delete(key);
+    try {
+      const saved = JSON.parse(localStorage.getItem(key));
+      if (saved?.start === cache.start && saved.score <= cache.best) localStorage.removeItem(key);
+    } catch {}
+  }
+  function flushBoard(cache) {
+    if (cache.sending) return cache.sending;
+    if (!pendingScore(cache)) return Promise.resolve(true);
+    if (unavailable()) { scheduleRetry(); return Promise.resolve(false); }
+    cache.sending = (async () => {
+      while (cache.start === week().start && pendingScore(cache) > cache.best) {
+        if (unavailable() || !await post(cache, pendingScore(cache))) return false;
+      }
+      acknowledge(cache);
+      return true;
+    })().finally(() => {
+      cache.sending = null;
+      if (pendingScore(cache) > cache.best) scheduleRetry();
+    });
+    return cache.sending;
+  }
+  async function flushPending() {
+    if (offline()) return;
     const { start } = week();
-    const profile = player;
-    const cache = cachedBoard(start, mode, max);
-    if (unavailable()) return false;
-    if (score <= cache.best) return true;
+    for (let mode = 0; mode < modes.length; mode++) for (const max of ranges) {
+      if (unavailable()) return;
+      const cache = cachedBoard(start, mode, max);
+      if (pendingScore(cache)) await flushBoard(cache);
+    }
+  }
+  function submit(mode, max, score) {
+    const cache = cachedBoard(week().start, mode, max);
+    if (score > cache.best && Number.isInteger(score) && score <= 1000000) remember(cache, score);
+    return flushBoard(cache);
+  }
+  async function post(cache, score) {
+    const { start, mode, max } = cache, profile = player;
+    if (start !== week().start || unavailable()) return false;
     let phase = "connect";
     try {
       const best = await bounded(async () => {
         const { db, f, mine, profileRef } = await scores(start, mode, max);
+        if (start !== week().start) throw Error("Week changed");
         return f.runTransaction(db, async tx => {
-        phase = "read";
-        const [previous, saved] = await Promise.all([tx.get(mine), tx.get(profileRef)]);
-        phase = "commit";
-        if (previous.exists() && score <= previous.data().score) return previous.data().score;
-        // New records always use the server profile, not a possibly stale local name.
-        const current = saved.exists() ? saved.data() : { ...profile, week: start, edits: 0 };
-        if (!saved.exists()) tx.set(profileRef, current);
-        tx.set(mine, { score, ...identity(current) });
-        return score;
+          phase = "read";
+          const [previous, saved] = await Promise.all([tx.get(mine), tx.get(profileRef)]);
+          phase = "commit";
+          if (previous.exists() && score <= previous.data().score) return previous.data().score;
+          // New records always use the server profile, not a possibly stale local name.
+          const current = saved.exists() ? saved.data() : { ...profile, week: start, edits: 0 };
+          if (!saved.exists()) tx.set(profileRef, current);
+          tx.set(mine, { score, ...identity(current) });
+          return score;
         });
       });
+      recovered(); retryCount = 0;
       if (best > cache.best) {
         cache.best = best;
         // Ignore any read started before the transaction completed.
         cache.pending = null;
         cache.fresh = false;
-        if (cache.views.size) loadRows(cache).catch(() => {});
+        if (cache.views.size && !cache.waitingForWrite && pendingScore(cache) <= cache.best) loadRows(cache).catch(() => {});
       }
       return true;
     } catch (error) {
@@ -372,7 +457,9 @@ const champions = (() => {
     if (cache.fresh && !refresh) return Promise.resolve();
     const request = bounded(() => rankings(cache, (rows, checkingRank) => {
       if (cache.pending !== request || cache.start !== week().start) return;
+      recovered();
       publish(cache, rows, checkingRank);
+      acknowledge(cache);
       cache.fresh = true;
     })).finally(() => {
       if (cache.pending === request) cache.pending = null;
@@ -396,8 +483,16 @@ const champions = (() => {
     return item;
   }
 
+  function refreshBoard(cache, refresh) {
+    return pendingScore(cache)
+      ? flushBoard(cache).then(posted => {
+          if (!posted) throw Error("Score pending");
+          return loadRows(cache, refresh);
+        })
+      : loadRows(cache, refresh);
+  }
   function board(host, mode, max, submission, compact = false, refresh = true) {
-    let stop;
+    let stop, request;
     function load() {
       stop?.();
       const { start, reset } = week();
@@ -447,11 +542,13 @@ const champions = (() => {
       }
       // Keep saved rows visible, but wait for the score write before fetching
       // the result preview so it cannot initially publish pre-submission ranks.
-      const request = compact && submission
+      const waitsForWrite = Boolean(compact && submission || pendingScore(cache));
+      if (waitsForWrite) cache.waitingForWrite = (cache.waitingForWrite || 0) + 1;
+      request = compact && submission
         ? submission.then(posted => { if (!posted) { showUnavailable(); return; } return target.isConnected ? loadRows(cache, refresh) : undefined; })
-        : loadRows(cache, refresh);
-      request.catch(() => {
-        showUnavailable();
+        : refreshBoard(cache, refresh);
+      request.catch(showUnavailable).finally(() => {
+        if (waitsForWrite) cache.waitingForWrite--;
       });
       const timer = setTimeout(() => {
         if (host.isConnected) load();
@@ -462,10 +559,11 @@ const champions = (() => {
       };
     }
     load();
-    return () => stop();
+    return { stop: () => stop(), request: () => request };
   }
 
   function open(mode, max, pending) {
+    restartConnection();
     if (unavailable()) return unavailableDialog("🏆 Weekly Champions", unavailableMessage);
     const originalMode = mode;
     // Always open the first tab, independent of the gameplay mode.
@@ -476,11 +574,11 @@ const champions = (() => {
       <small>Up to ${max}</small>
       <section></section>`);
     const tabs = dialog.querySelector(".range");
-    let stop;
+    let view;
     function refresh(opening = false) {
-      stop?.();
+      view?.stop();
       [...tabs.children].forEach((b, i) => b.setAttribute("aria-pressed", mode === i));
-      stop = board(dialog.querySelector("section"), mode, max,
+      view = board(dialog.querySelector("section"), mode, max,
         mode === originalMode ? pending : undefined, false, opening);
     }
     modes.forEach((text, i) => {
@@ -489,26 +587,29 @@ const champions = (() => {
       button.onclick = () => { mode = i; refresh(); };
       tabs.append(button);
     });
-    dialog.addEventListener("close", () => stop?.());
+    dialog.addEventListener("close", () => view?.stop());
     dialog.showModal();
     refresh(true);
     // Give the visible board first priority, then warm the remaining tabs.
     const { start } = week();
-    const selected = cachedBoard(start, mode, max);
-    loadRows(cachedBoard(start, 1 - mode, max), true).catch(() => {});
+    refreshBoard(cachedBoard(start, 1 - mode, max), true).catch(() => {});
     function preload() {
       if (unavailable() || week().start !== start) return;
       modes.forEach((_, i) => {
         for (const n of ranges) {
-          if (n !== max) loadRows(cachedBoard(start, i, n)).catch(() => {});
+          if (n !== max) refreshBoard(cachedBoard(start, i, n)).catch(() => {});
         }
       });
     }
-    selected.pending?.then(preload, () => {});
+    view.request()?.then(preload, () => {});
+    void flushPending();
   }
 
   function menu(screen, selection) {
-    if (window.GameFirebase?.config.enabled) ready().catch(() => {});
+    if (window.GameFirebase?.config.enabled && !unavailable()) {
+      ready().catch(() => {});
+      void flushPending();
+    }
     const profile = document.getElementById("profile");
     const refresh = () => {
       const box = document.createElement("span");
@@ -534,7 +635,7 @@ const champions = (() => {
       <section></section><button>View all rankings ›</button>`;
     card.querySelector("button").onclick = () => open(mode, max, submission);
     screen.append(card);
-    const stop = board(card.querySelector("section"), mode, max, submission, true);
+    const { stop } = board(card.querySelector("section"), mode, max, submission, true);
     screen.querySelectorAll("#again, #back").forEach(b => b.addEventListener("click", stop));
   }
   return { menu, result, submit };

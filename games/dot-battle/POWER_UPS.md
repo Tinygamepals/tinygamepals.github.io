@@ -63,13 +63,13 @@ See [battle.js](battle.js) for scheduling and odds (`bonusGap`, `questionStage`,
 
 ## Observation timing
 
-Solo Unlimited starts with 5 seconds to view each puzzle. Reduce the window by 0.5 seconds after intervals of 15, 13, 11, 9, 7, then 5 puzzles per stage (correct and wrong answers both count). The minimum is 1 second for range 10, 1.5 seconds for 20, 2 seconds for 50, and 2.5 seconds for under 100. These floors also apply to Battle, which retains its 20-puzzle format and existing speed increase after puzzle 15. The 3-second all-frozen Battle window is unchanged.
+Solo Unlimited starts with 5 seconds to view each puzzle. Reduce the window by 0.5 seconds after intervals of 15, 13, 11, 9, 7, then 5 puzzles per stage (correct and wrong answers both count). The minimum is 1 second for range 10, 1.5 seconds for 20, 2 seconds for 50, and 2.5 seconds for 81. These floors also apply to Battle, which retains its 20-puzzle format and existing speed increase after puzzle 15. The 3-second all-frozen Battle window is unchanged.
 
 Timed and Collaboration retain their existing early-buzz windows (5 seconds initially, 0.5 seconds less every 15 puzzles, minimum 2.5 seconds). Extra Life odds remain on independent 15-puzzle stages.
 
 ## Puzzle layouts
 
-Every puzzle randomly chooses its count and generates a layout to match. Regular layouts remain available throughout. Unlocks:
+Every puzzle randomly chooses its count and generates a layout to match. The maximum grid sizes for counting up to 10, 20, 50 and 81 are 6×6, 7×7, 8×8 and 9×9 respectively, in every mode. Regular layouts remain available throughout. Unlocks:
 
 - Q10: 1–3 interior gaps, keeping the perimeter complete.
 - Q15: staggered columns.

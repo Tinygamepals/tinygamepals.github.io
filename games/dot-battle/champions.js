@@ -20,7 +20,9 @@ const champions = (() => {
     return tile;
   }
   const modes = ["Timed", "Unlimited"];
-  const ranges = [10, 20, 50, 99];
+  const ranges = [10, 20, 50, 81];
+  // Up to 81 retains the existing highest-range board and cached rankings.
+  const boardRange = max => max === 81 ? 99 : max;
   const storageKey = "dot-battle:player";
   const random = () => ({ first: pick(first.length), last: pick(last.length), icon: pick(icons.length) });
   const name = p => first[p.first] + " " + last[p.last];
@@ -184,7 +186,7 @@ const champions = (() => {
   function scoreCollection({ db, f }, start, mode, max) {
     // The board ID is the Monday inside this Sunday–Saturday week.
     return f.collection(db, "dotWeeks", String(start + 86400000), "boards",
-      modes[mode].toLowerCase() + "-" + max, "scores");
+      modes[mode].toLowerCase() + "-" + boardRange(max), "scores");
   }
   async function scores(start, mode, max) {
     const session = await signedIn();
@@ -229,7 +231,7 @@ const champions = (() => {
       boards.clear();
       currentWeek = start;
     }
-    const key = `dot-battle:weekly:${mode}:${max}`;
+    const key = `dot-battle:weekly:${mode}:${boardRange(max)}`;
     if (!boards.has(key)) {
       // Saved rows are for display only. Only the server can establish a weekly best.
       const cache = { key, start, mode, max, best: 0, views: new Set() };

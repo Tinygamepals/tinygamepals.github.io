@@ -88,7 +88,7 @@ function menu() {
   screenNode.innerHTML = `<h1><span>DOT</span> BATTLE${group ? '<span class="group-title">GROUP</span>' : ""}</h1><section class="limits" aria-label="Settings">
   ${group ? group.settings() : ""}
   <div id="rangeLabel">Count up to</div>
-  <div class="range" role="group" aria-labelledby="rangeLabel">${[10, 20, 50, 99].map((n) => `<button value="${n}">${n === 99 ? "&lt;100" : n}</button>`).join("")}</div>
+  <div class="range" role="group" aria-labelledby="rangeLabel">${[10, 20, 50, 81].map((n) => `<button value="${n}">${n}</button>`).join("")}</div>
   </section><nav>${(group ? modes.slice(0, 2) : modes)
     .map((name, i) => {
       const tag = i === 2 ? "a" : "button";
@@ -124,9 +124,9 @@ function menu() {
 let mode,
   max = 20,
   run;
-// Keep existing personal bests for the highest range.
+// Up to 81 keeps the original highest-range personal-best storage ID.
 const key = (selected = mode) =>
-  `dot-battle:${selected}:${max === 99 ? 100 : max}`;
+  `dot-battle:${selected}:${max === 81 ? 100 : max}`;
 const records = {};
 function best(selected = mode) {
   try {
@@ -186,7 +186,7 @@ const questionStage = () => Math.floor((isBattle() ? run.round - 1 : run.right +
 // Only Solo Unlimited accelerates at shrinking intervals; keep the 15-question
 // stages for power odds, Timed early-buzz windows, and the 20-round Battle.
 function observationWindow(completed, range = null, soloUnlimited = false) {
-  const minimum = range === null ? 2500 : { 10: 1000, 20: 1500, 50: 2000, 99: 2500 }[range];
+  const minimum = range === null ? 2500 : { 10: 1000, 20: 1500, 50: 2000, 81: 2500 }[range];
   const stage = soloUnlimited
     ? [15, 28, 39, 48, 55, 60, 65, 70].filter(after => completed >= after).length
     : Math.floor(completed / 15);

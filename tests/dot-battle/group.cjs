@@ -40,7 +40,7 @@ for (const [completed, expected] of [
 ]) {
   assert.equal(w.observationWindow(completed, 20, true), expected);
 }
-for (const [range, floor] of [[10, 1000], [20, 1500], [50, 2000], [99, 2500]]) {
+for (const [range, floor] of [[10, 1000], [20, 1500], [50, 2000], [81, 2500]]) {
   assert.equal(w.observationWindow(69, range, true), Math.max(floor, 1500));
   assert.equal(w.observationWindow(70, range, true), floor);
   assert.equal(w.observationWindow(1000, range, true), floor);
@@ -113,7 +113,7 @@ w.Math.random = () => 0.999;
 // Border gaps are a separate family from regular layouts and interior gaps.
 for (const [n, missing] of [[7, 2], [9, 3]]) {
   const board = w.createLayout(n, 20, 25);
-  assert.deepEqual(board, w.gapLayout(n, 6, true));
+  assert.deepEqual(board, w.gapLayout(n, 7, true));
   assert.notDeepEqual(board, w.createLayout(n, 20, 24));
   assert.equal(board.gaps.size, missing);
 }
@@ -138,7 +138,7 @@ w.Math.random = () => 0.999;
 for (const [question, kind, n] of [
   [35, "Z", 10], [45, "I", 14], [55, "alternating", 8],
 ]) {
-  const expected = w.structuredLayout(n, 6, kind);
+  const expected = w.structuredLayout(n, 7, kind);
   assert(expected);
   assert.deepEqual(w.createLayout(n, 20, question), expected);
   assert.notDeepEqual(w.createLayout(n, 20, question - 1), expected);
@@ -185,11 +185,10 @@ const lengths = Array.from({ length: alternating.full }, (_, row) =>
 assert(lengths.every((length, row) => row < 2 || length === lengths[row - 2]));
 assert(lengths.length > 4);
 assert(Math.abs(lengths[0] - lengths[1]) > 2);
-// Every count and stage remains within the original grid size and has exactly n symbols.
+// Every count and stage remains within the selected grid cap and has exactly n symbols.
 for (const random of [0.01, 0.37, 0.999]) {
   w.Math.random = () => random;
-  for (const max of [10, 20, 50, 99]) {
-    const limit = max <= 20 ? 6 : max <= 50 ? 8 : 10;
+  for (const [max, limit] of [[10, 6], [20, 7], [50, 8], [81, 9]]) {
     for (const question of [1, 10, 15, 24, 25, 35, 45, 55]) {
       for (let n = 1; n <= max; n++) {
         const board = w.createLayout(n, max, question);
@@ -200,6 +199,8 @@ for (const random of [0.01, 0.37, 0.999]) {
     }
   }
 }
+w.Math.random = () => 0.999;
+assert.equal(w.createLayout(14, 20, 1).span, 7);
 w.Math.random = () => 0.4;
 
 // Timed bonuses share one engine across Solo and Group.
@@ -656,4 +657,14 @@ assert.equal(q(".final-score.winner > span").textContent, "Tie");
 assert.deepEqual(history(1)[0].winners, Array.from(tied.players, p => p.id));
 click("#again");
 begin(1, tied.players.length);
+click("#pause");
+click("#leave");
+// The highest visible difficulty generates no more than 81 countable shapes.
+click('.limits > .range button[value="81"]');
+assert.equal(q('.limits > .range button[value="81"]').textContent, "81");
+click("nav button");
+w.Math.random = () => 0.999;
+begin(0, w.state().players.length);
+assert.equal(w.state().n, 81);
+assert.equal(q("#field svg").children.length, 81);
 w.close();

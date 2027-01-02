@@ -374,8 +374,8 @@ window.GroupBattle = (() => {
     for (const game of history(i).slice(0, 5)) {
       const row = document.createElement("li");
       const details = document.createElement("span");
-      details.textContent = game.count + " players · " +
-        (game.max === 99 ? "<100" : "Up to " + game.max);
+      // Historical games retain their original count range.
+      details.textContent = game.count + " players · Up to " + game.max;
       row.append(details);
       const value = document.createElement("span");
       value.textContent = i ? "🏆 " + winnerLabel(game.winners) : game.score;

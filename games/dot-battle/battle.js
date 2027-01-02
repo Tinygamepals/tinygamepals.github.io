@@ -700,14 +700,14 @@ function timedRewards(r, teamOnly = false) {
     [1, "⚡ Streak Rookie", 10],
   ]);
   if (r.right >= 5 && r.wrong <= 2) {
-    awards.push([["🛡️ Got Them All", 20], ["🎯 All but One", 10], ["🏹 All but Two", 5]][r.wrong]);
+    awards.push([["🛡️ Got Them All", 40], ["🎯 All but One", 20], ["🏹 All but Two", 5]][r.wrong]);
   }
   if (!teamOnly) {
     const animal = animalReward(r, "🐥 Chick Finder", "🐸 Frog Finder");
     if (animal) awards.push(animal);
   }
   if (r.collected >= 8) awards.push(["😋 Delicious Banana", 20]);
-  else if (r.types.size === 3) awards.push(["🌈 Banana Mix", 15]);
+  else if (r.types.size === 3) awards.push(["🌈 All Three Bananas", 15]);
   else if (r.collected >= 3) awards.push(["🍌 Tasty Banana", 10]);
   awards.push(...tripleBananaRewards(r.bananas));
   // Group recognises personal achievements separately; keep only two team awards.
@@ -716,7 +716,8 @@ function timedRewards(r, teamOnly = false) {
   if (r.slow >= 5) awards.push(["🐢 Slow and Steady", 10]);
   // Every independent achievement competes for the same five slots.
   awards.push(...numberRewards(r, r.score));
-  if (r.wrong >= 3) awards.push(["💣 Boom Boom!", 5]);
+  // Boom Boom is a consolation award for at least five mistakes.
+  if (r.wrong >= 5) awards.push(["💣 Boom Boom!", 20]);
   return awards.sort((a, b) => b[1] - a[1]).slice(0, 5);
 }
 

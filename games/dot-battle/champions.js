@@ -437,6 +437,8 @@ const champions = (() => {
 
   function open(mode, max, pending) {
     const originalMode = mode;
+    // Always open the first tab, independent of the gameplay mode.
+    mode = 0;
     const dialog = popup("🏆 Weekly Champions");
     dialog.insertAdjacentHTML("beforeend", `
       <div class="range" aria-label="Mode" role="group"></div>

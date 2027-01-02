@@ -208,11 +208,11 @@ const bonus = (overrides, teamOnly = false) => Array.from(w.awards({
   types: new Set(), animals: new Set(), ...overrides,
 }, teamOnly), ([name, points]) => [name, points]);
 for (const [n, name, points] of [
-  [1, "⚡ Streak Rookie", 10], [3, "⚡ Streak Rookie", 10],
-  [4, "🔥 Streak Apprentice", 15], [6, "🔥 Streak Apprentice", 15],
-  [7, "🥷 Streak Assassin", 25], [9, "🥷 Streak Assassin", 25],
-  [10, "🚀 Streak Master", 35], [15, "🚀 Streak Master", 35],
-  [16, "👑 Streak God", 50],
+  [1, "⚡ Streak Rookie", 10], [5, "⚡ Streak Rookie", 10],
+  [6, "🔥 Streak Apprentice", 15], [12, "🔥 Streak Apprentice", 15],
+  [13, "🥷 Streak Assassin", 25], [20, "🥷 Streak Assassin", 25],
+  [21, "🚀 Streak Master", 35], [29, "🚀 Streak Master", 35],
+  [30, "👑 Streak God", 50],
 ]) {
   assert.deepEqual(bonus({bestFiveStreak: n}), [[name, points]]);
 }
@@ -231,7 +231,7 @@ assert.deepEqual(bonus({score: 17, slow: 5}), [["🐢 Slow and Steady", 10]]);
 
 // Group takes two team rewards, plus up to four individual awards.
 assert.deepEqual(bonus({
-  bestFiveStreak: 7, right: 30, wrong: 0, collected: 3, score: 77,
+  bestFiveStreak: 13, right: 30, wrong: 0, collected: 3, score: 77,
   animals: new Set(["🐸", "🐥"]), lastSecond: true,
 }, true), [["🥷 Streak Assassin", 25], ["🛡️ Got Them All", 20]]);
 assert.deepEqual(bonus({score: 7, animals: new Set(["🐸"]), lastSecond: true}, true), []);

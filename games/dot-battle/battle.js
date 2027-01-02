@@ -642,9 +642,10 @@ function timedRewards(r, teamOnly = false) {
     const match = levels.find(([minimum]) => value >= minimum);
     if (match) awards.push(match.slice(1));
   }
+  // Reward only the highest tier of consecutive 5× answers.
   tier(r.bestFiveStreak, [
-    [16, "👑 Streak God", 50], [10, "🚀 Streak Master", 35],
-    [7, "🥷 Streak Assassin", 25], [4, "🔥 Streak Apprentice", 15],
+    [30, "👑 Streak God", 50], [21, "🚀 Streak Master", 35],
+    [13, "🥷 Streak Assassin", 25], [6, "🔥 Streak Apprentice", 15],
     [1, "⚡ Streak Rookie", 10],
   ]);
   if (r.right >= 5 && r.wrong <= 2) {

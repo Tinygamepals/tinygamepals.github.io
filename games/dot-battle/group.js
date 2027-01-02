@@ -50,7 +50,7 @@ window.GroupBattle = (() => {
     r.players = Array.from({ length: count }, (_, i) => {
       const p = { id: i + 1, score: 0 };
       if (mode) Object.assign(p, { frozenThrough: 0, snowballMs: 0 });
-      else p.achievements = { answered: 0, wrong: 0, answerMs: 0, lightning: 0, collected: 0, animals: new Set() };
+      else p.achievements = { answered: 0, wrong: 0, answerMs: 0, lightning: 0, collected: 0, animals: [] };
       const button = $("p" + p.id);
       button.onpointerdown = (e) => {
         if (e.button === 0) buzz(p);
@@ -93,10 +93,9 @@ window.GroupBattle = (() => {
       if (answerMs < 1000) a.lightning++;
       p.score += points + (lucky ? 10 : 0);
       if (r.offer) a.collected++;
-      if (r.emoji) a.animals.add(r.emoji);
+      recordCorrectAchievement(a, r);
       if (lucky) a.lucky = true;
-      if (r.remaining < 1000) a.lastSecond = true;
-      if (typingMs >= 10000) a.speedySnail = true;
+        if (typingMs >= 10000) a.speedySnail = true;
       if (r.quickBuzz) a.buzzNinja = true;
       if (a.previousCorrect === false) a.comeback = true;
     } else a.wrong++;
@@ -107,16 +106,15 @@ window.GroupBattle = (() => {
     const a = p.achievements, animals = a.animals;
     const awards = [];
     const add = (eligible, name, points) => { if (eligible) awards.push([name, points, p.id]); };
-    add(animals.has("🐸"), "🐸 Frog Friend", 5);
-    add(animals.has("🐥"), "🐥 Chick Champion", 5);
-    add(animals.has("🐸") && animals.has("🐥"), "🐥🐸 Frenzy Friends", 10);
+    const animal = animalReward(a, "🐥 Chick Champion", "🐸 Frog Friend");
+    if (animal) add(true, ...animal);
     add(a.lastSecond, "😮 Just in Time!", 10);
-    add(String(p.score).includes("7"), "🦄 Lucky Seven", 7);
+    for (const [name, points] of numberRewards(a, p.score)) add(true, name, points);
     // Banana Super Lover requires exclusive collection, not just the most bananas.
     add(a.collected >= 3 && players.every(other => other === p || other.achievements.collected === 0), "🍌 Banana Super Lover", 15);
     add(a.lucky, "🍀 Lucky Duck", 10);
-    add(animals.has("🧁"), "🧁 Cupcake Monster", 5);
-    add(animals.has("👻"), "👻 Ghostbuster", 5);
+    add(animals.includes("🧁"), "🧁 Cupcake Monster", 5);
+    add(animals.includes("👻"), "👻 Ghostbuster", 5);
     add(a.lightning >= 3, "⚡ Lightning Legend", 15);
     add(a.speedySnail, "🐌 Speedy Snail", 10);
     add(a.comeback, "🦸 Comeback Hero", 5);

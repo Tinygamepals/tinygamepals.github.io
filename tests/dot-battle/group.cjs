@@ -30,7 +30,7 @@ const oldUnlimited = JSON.stringify([{winner: 2, scores: [1, 9]}]);
 w.localStorage.setItem("dot-battle:group:1", oldUnlimited);
 w.eval(
   ["patterns.js", "group.js", "battle.js"].map(read).join("\n") +
-    "\nwindow.state = () => run; window.awards = timedRewards; window.rollPower = choosePower; window.observationWindow = observationWindow;",
+    "\nwindow.state = () => run; window.awards = timedRewards; window.rollPower = choosePower; window.bonusGap = bonusGap; window.recordCorrectAchievement = recordCorrectAchievement; window.observationWindow = observationWindow;",
 );
 // Solo Unlimited shrinks its speed intervals but never crosses the selected floor.
 for (const [completed, expected] of [
@@ -209,7 +209,7 @@ w.Math.random = () => 0.4;
 // Timed bonuses share one engine across Solo and Group.
 const bonus = (overrides, teamOnly = false) => Array.from(w.awards({
   score: 0, right: 0, wrong: 0, bestFiveStreak: 0, collected: 0,
-  types: new Set(), animals: new Set(), ...overrides,
+  types: new Set(), animals: [], bananas: [], ...overrides,
 }, teamOnly), ([name, points]) => [name, points]);
 for (const [n, name, points] of [
   [1, "⚡ Streak Rookie", 10], [5, "⚡ Streak Rookie", 10],
@@ -231,22 +231,49 @@ assert.deepEqual(bonus({collected: 3, types: new Set(["freeze", "double", "frenz
 assert.deepEqual(bonus({collected: 8}), [["😋 Delicious Banana", 20]]);
 assert.deepEqual(bonus({score: 17}), [["🦄 Lucky Seven", 7]]);
 assert(!bonus({right: 7, score: 20}).some(([n]) => n.includes("Lucky Seven")));
-assert.deepEqual(bonus({score: 17, slow: 5}), [["🐢 Slow and Steady", 10]]);
+assert.deepEqual(bonus({score: 17, slow: 5}), [["🐢 Slow and Steady", 10], ["🦄 Lucky Seven", 7]]);
+assert.deepEqual(bonus({score: 15}), [["🖐️ Multiple of Five", 10]]);
+assert.deepEqual(bonus({score: 20}), [["🔟 Multiple of Ten", 20]]);
+assert.deepEqual(bonus({score: 100}), [["💯 Right on a Hundred", 40]]);
+assert.deepEqual(bonus({score: 1211}), [["🎰 Triple Digits", 50]]);
+assert.deepEqual(bonus({firstCorrect: 8, lastCorrect: 8}), [["🔁 First & Last Number", 25]]);
+assert.deepEqual(bonus({firstCorrect: 8}), []);
+assert.deepEqual(bonus({animals: ["🐸", "🐸", "🐥"]}), [["🐸 Frog Finder", 5]]);
+assert.deepEqual(bonus({animals: ["🐸", "🐥"]}), [["🐥🐸 Frenzy Friends", 15]]);
+assert.deepEqual(bonus({bananas: ["freeze", "frenzy", "freeze", "freeze"]}), []);
+for (const [power, name] of [["freeze", "❄️ Triple Freeze"], ["frenzy", "🌈 Triple Frenzy"], ["double", "✨ Triple Double"]]) {
+  assert.deepEqual(bonus({bananas: [power, power, power]}, true), [[name, 30]]);
+}
+const achievement = {animals: []};
+w.recordCorrectAchievement(achievement, {n: 6, emoji: "🐸", remaining: 501});
+assert(!achievement.lastSecond);
+w.recordCorrectAchievement(achievement, {n: 6, emoji: "🐥", remaining: 500});
+assert(achievement.lastSecond);
+assert.equal(achievement.firstCorrect, achievement.lastCorrect);
+assert.deepEqual(achievement.animals, ["🐸", "🐥"]);
+w.Math.random = () => 0;
+assert.equal(w.bonusGap(), 1);
+w.Math.random = () => 0.999;
+assert.equal(w.bonusGap(), 7);
+w.Math.random = () => 0.4;
 
 // Group takes two team rewards, plus up to four individual awards.
 assert.deepEqual(bonus({
   bestFiveStreak: 13, right: 30, wrong: 0, collected: 3, score: 77,
-  animals: new Set(["🐸", "🐥"]), lastSecond: true,
+  animals: ["🐸", "🐥"], lastSecond: true,
 }, true), [["🥷 Streak Assassin", 25], ["🛡️ Got Them All", 20]]);
-assert.deepEqual(bonus({score: 7, animals: new Set(["🐸"]), lastSecond: true}, true), []);
+assert.deepEqual(bonus({score: 7, animals: ["🐸"], lastSecond: true}, true), []);
 const player = (id, score, extra = {}) => ({
-  id, score, achievements: { answered: 0, wrong: 0, answerMs: 0, lightning: 0, collected: 0, animals: new Set(), ...extra },
+  id, score, achievements: { answered: 0, wrong: 0, answerMs: 0, lightning: 0, collected: 0, animals: [], ...extra },
 });
 const rewards = players => Array.from(w.GroupBattle.playerRewards(players), a => Array.from(a));
 const best = id => ["🏆 Best Teammate", 15, id];
+assert.deepEqual(rewards([player(1, 1000, {firstCorrect: 6, lastCorrect: 6}), player(2, 0)]), [
+  best(1), ["🎰 Triple Digits", 50, 1], ["💯 Right on a Hundred", 40, 1], ["🔁 First & Last Number", 25, 1],
+]);
 const candidates = [
-  player(1, 17, {lightning: 3, animals: new Set(["🐸"])}),
-  player(2, 7, {lucky: true, animals: new Set(["🐸"])}),
+  player(1, 17, {lightning: 3, animals: ["🐸"]}),
+  player(2, 7, {lucky: true, animals: ["🐸"]}),
 ];
 w.Math.random = () => 0.99;
 assert.deepEqual(rewards(candidates), [
@@ -267,12 +294,12 @@ assert.deepEqual(rewards([player(1, 6, {answered: 3, answerMs: 1900}), player(2,
 // Cover four distinct players first, then display the winner, followed by numerical order.
 assert.deepEqual(rewards([
   player(1, 4, {lucky: true}), player(2, 2, {speedySnail: true}),
-  player(3, 12, {lightning: 3}), player(4, 3, {animals: new Set(["🐸"])}),
+  player(3, 12, {lightning: 3}), player(4, 3, {animals: ["🐸"]}),
 ]), [best(3), ["🍀 Lucky Duck", 10, 1], ["🐌 Speedy Snail", 10, 2], ["🐸 Frog Friend", 5, 4]]);
 // Equal-value choices remain random when all four players can receive one award.
 const tiedAwards = [
-  player(1, 4, {lucky: true, speedySnail: true}), player(2, 2, {animals: new Set(["👻"])}),
-  player(3, 12), player(4, 3, {animals: new Set(["🐸"])}),
+  player(1, 4, {lucky: true, speedySnail: true}), player(2, 2, {animals: ["👻"]}),
+  player(3, 12), player(4, 3, {animals: ["🐸"]}),
 ];
 w.Math.random = () => 0;
 assert.equal(rewards(tiedAwards)[1][0], "🍀 Lucky Duck");
@@ -436,6 +463,7 @@ for (const count of [2, 3, 4, 2, 3, 4]) {
   click("#p1");
   answer();
   assert.equal(team.score, 5);
+  assert.deepEqual(Array.from(team.bananas), ["freeze", "double"]);
   checkDisplays(5, "1:00");
   assert.equal(team.double, 8000);
   click("#p2");

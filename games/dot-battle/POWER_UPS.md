@@ -1,6 +1,6 @@
 # Dot Battle power-ups
 
-In Solo Timed/Unlimited and Group Collaboration/Battle, the game picks a gap of **3, 4 or 5 questions** with equal odds. It rolls for one power-up on that question, then picks a fresh gap even if nothing appears. For example, gaps of 3 and 5 mean rolls on Q3 and Q8. Difficulty does not change the odds.
+In Solo Timed/Unlimited and Group Collaboration/Battle, the game picks a gap of **1–7 questions** with equal odds. It rolls for one power-up on that question, then picks a fresh gap even if nothing appears. For example, gaps of 1 and 7 mean rolls on Q1 and Q8. The average remains four questions; consecutive offers are possible. Difficulty does not change the odds.
 
 A banana on **Buzz** shows the offer. Answer correctly to collect it. The game scores that answer before activating the new power. A wrong answer loses the offer and immediately ends shared Freeze, Double Score and Frenzy after applying the applicable penalty. Battle's personal freezes are independent. Different powers can overlap, and collecting the same power again refreshes its duration.
 
@@ -49,15 +49,19 @@ Each correct Timed, Collaboration or Battle answer has an independent 10% chance
 
 Time’s Up shows the bonus awards and total bonus only. Awards start after 300 ms, animate for 380 ms and start 400 ms apart. After the last award finishes, wait 400 ms, count the total bonus from +0 over 650 ms, then reveal See Score after another 300 ms. The result card uses the same count-up for gameplay score to final score. With reduced motion or no bonus, the action and final numbers are shown immediately.
 
-In Solo, the five highest qualifying rewards across the five categories count toward the score. Each category contributes at most one candidate, using the highest applicable tier or the listed priority order.
+In Solo, the five highest qualifying rewards count toward the score. Streak, accuracy, ordinary banana tiers, animal balance, and multiples each contribute at most one candidate; other achievements qualify independently.
 
 | Category | Highest qualifying reward |
 | --- | --- |
 | Streak (longest uninterrupted run of 5× answers) | Streak God (+50) for 30+, Streak Master (+35) for 21–29, Streak Assassin (+25) for 13–20, Streak Apprentice (+15) for 6–12, Streak Rookie (+10) for 1–5 |
 | Accuracy (at least 5 correct) | Got Them All (+20) for 0 wrong, All but One (+10) for 1 wrong, All but Two (+5) for 2 wrong |
 | Powers collected | Delicious Banana (+20) for 8 or more, otherwise Banana Mix (+15) for all three types, otherwise Tasty Banana (+10) for 3 or more |
-| Frenzy animals seen | Frenzy Friends (+10) for both, otherwise Chick Finder (+5) or Frog Finder (+5). Repeats add nothing. |
-| Special achievements (priority order) | Just in Time! (+10), Slow and Steady (+10), Lucky Seven (+7) when the gameplay score contains digit 7 before end-of-round bonuses, Boom Boom! (+5) |
+| Frenzy animals correctly answered | Chick Finder (+5) for more chick than frog puzzles; Frog Finder (+5) for more frog than chick puzzles; Frenzy Friends (+15) for equal positive counts. |
+| Consecutive bananas | Triple Freeze, Triple Frenzy, Triple Double (+30 each) for collecting three of the same type consecutively. Only collected bananas count; a different collected type breaks the run. Each award can be earned once. |
+| Score multiples | Right on a Hundred (+40) for a positive multiple of 100, otherwise Multiple of Ten (+20) for a positive multiple of 10, otherwise Multiple of Five (+10) for a positive multiple of 5. |
+| Other special achievements | Triple Digits (+50) when any digit appears at least three times in the gameplay score (e.g. 1211); First & Last Number (+25) when the first and last of at least two correct answers have the same count; Just in Time! (+10) for a correct answer with 0.5 seconds or less remaining on the game clock; Slow and Steady (+10), Lucky Seven (+7) when the gameplay score contains digit 7, Boom Boom! (+5). |
+
+All score-based awards use gameplay points before end-of-round bonuses.
 
 See [battle.js](battle.js) for scheduling and odds (`bonusGap`, `questionStage`, `choosePower`), effects (`puzzle`, `resolve`, `advance`) and bonuses (`timedRewards`).
 
@@ -88,16 +92,21 @@ Group Collaboration shares every reward and penalty across the team. Battle last
 
 ### Group Collaboration bonus awards
 
-Award up to two highest-value team rewards from the Streak, Accuracy and Powers collected categories above (one tier per category). Animal and special achievements are reserved for individual recognition. Add up to four individual awards, including the guaranteed Best Teammate, to the shared score. Display the winner's player group first with a crown immediately after the name, then the other awarded players in numerical order.
+Award up to two highest-value team rewards from the Streak, Accuracy, ordinary banana tiers and consecutive banana achievements above. Triple awards use the team's shared collection order. Animal and special achievements are reserved for individual recognition. Add up to four individual awards, including the guaranteed Best Teammate, to the shared score. Display the winner's player group first with a crown immediately after the name, then the other awarded players in numerical order.
 
 | Player award | Points | Qualification |
 | --- | ---: | --- |
 | 🏆 Best Teammate | 15 | Exactly one player: highest gameplay score contribution (including Double Score and Lucky Buzz), then fewest mistakes, most answers, fastest average active puzzle-to-submit time across all answers, then random selection among remaining ties |
-| 🐸 Frog Friend | 5 | Correct frog puzzle |
-| 🐥 Chick Champion | 5 | Correct chick puzzle |
-| 🐥🐸 Frenzy Friends | 10 | Correct frog and chick puzzles |
-| 😮 Just in Time! | 10 | Correct answer with less than 1 second left on the game clock |
+| 🐸 Frog Friend | 5 | More correct frog than chick puzzles |
+| 🐥 Chick Champion | 5 | More correct chick than frog puzzles |
+| 🐥🐸 Frenzy Friends | 15 | Equal positive counts of correct frog and chick puzzles |
+| 😮 Just in Time! | 10 | Correct answer with 0.5 seconds or less left on the game clock |
 | 🦄 Lucky Seven | 7 | Personal gameplay contribution contains digit 7 before bonuses |
+| 🖐️ Multiple of Five | 10 | Positive personal gameplay contribution divisible by 5, but not 10 |
+| 🔟 Multiple of Ten | 20 | Positive personal gameplay contribution divisible by 10, but not 100 |
+| 💯 Right on a Hundred | 40 | Positive personal gameplay contribution divisible by 100 |
+| 🎰 Triple Digits | 50 | Any digit appears at least three times in personal gameplay contribution |
+| 🔁 First & Last Number | 25 | First and last of at least two personal correct answers have equal counts |
 | 🍌 Banana Super Lover | 15 | Collect at least three bananas while every other player collects zero |
 | 🍀 Lucky Duck | 10 | Trigger Lucky Buzz |
 | 🧁 Cupcake Monster | 5 | Correct cupcake puzzle |
@@ -108,4 +117,4 @@ Award up to two highest-value team rewards from the Streak, Accuracy and Powers 
 | 🥷 Buzz Ninja | 5 | Buzz within 1 second of puzzle appearance and answer correctly |
 | 🐝 Busy Bee | 5 | Answer at least five puzzles, right or wrong |
 
-Select Best Teammate first, even if nobody answered. Shuffle players uniformly once at game end. Visit the other players first in that order, assigning each their highest-value eligible unused award, randomly choosing among equal-point candidates. The winner already has an award. Then repeat passes through all players in the same shuffled order until four individual awards have been selected or a full pass awards nothing. Award names may not repeat across players. Skip players without candidates; never invent unearned awards. Only actual answers earn the other personal achievements. Players who qualify for Frenzy Friends can also qualify for the two individual animal awards.
+Select Best Teammate first, even if nobody answered. Shuffle players uniformly once at game end. Visit the other players first in that order, assigning each their highest-value eligible unused award, randomly choosing among equal-point candidates. The winner already has an award. Then repeat passes through all players in the same shuffled order until four individual awards have been selected or a full pass awards nothing. Award names may not repeat across players. Skip players without candidates; never invent unearned awards. Only actual answers earn the other personal achievements. The three frog/chick balance awards are mutually exclusive.

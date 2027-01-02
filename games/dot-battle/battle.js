@@ -181,7 +181,8 @@ function banana(power) {
     ${power === "snowball" ? "" : '<path fill="white" d="M45 2 48 10 56 13 48 16 45 24 42 16 34 13 42 10Z"/>'}
   </svg>`;
 }
-const bonusGap = () => 3 + pick(3);
+// Wider random gaps allow back-to-back offers without changing their average frequency.
+const bonusGap = () => 1 + pick(7);
 const questionStage = () => Math.floor((isBattle() ? run.round - 1 : run.right + run.wrong) / 15);
 // Timed and Collaboration keep the same early-buzz window throughout the game.
 // Only Solo Unlimited accelerates at shrinking intervals; Battle keeps its own schedule.
@@ -279,7 +280,8 @@ function start() {
     bestFiveStreak: 0,
     collected: 0,
     types: new Set(),
-    animals: new Set(),
+    animals: [],
+    bananas: [],
     slow: 0,
     lastSecond: false,
     duration: timedSeconds * 1000,
@@ -338,8 +340,7 @@ function puzzle() {
   if (n === r.n) n = (n % max) + 1;
   r.n = n;
   const emoji = r.frenzy ? ["🐥", "🐸", "👻", "🧁"][pick(4)] : null;
-  if (group && !mode) r.emoji = emoji;
-  if (!mode && (emoji === "🐥" || emoji === "🐸")) r.animals.add(emoji);
+  if (!mode) r.emoji = emoji;
   drawShapes(
     $("field"),
     createLayout(n, max, isBattle() ? r.round : r.right + r.wrong + 1),
@@ -474,10 +475,11 @@ function resolve() {
     (isBattle() ? r.active : player).score += points + (lucky ? 10 : 0);
     if (!mode) {
       if (!r.buzzed) r.slow++;
-      if (r.remaining < 1000) r.lastSecond = true;
+      recordCorrectAchievement(r, r);
       if (r.offer) {
         r.collected++;
         r.types.add(r.offer);
+        r.bananas.push(r.offer);
       }
     }
   } else {
@@ -638,6 +640,53 @@ function saveBest(score) {
     return true;
   } catch { return false; }
 }
+// Record only correctly answered puzzles; the final half-second is game-clock time.
+function recordCorrectAchievement(a, r) {
+  if (a.firstCorrect == null) a.firstCorrect = r.n;
+  else a.lastCorrect = r.n;
+  if (r.emoji) a.animals.push(r.emoji);
+  if (r.remaining > 0 && r.remaining <= 500) a.lastSecond = true;
+}
+
+// Shared personal qualifications for Solo and Collaboration; animal awards are exclusive.
+function animalReward(a, chickName, frogName) {
+  const chicks = a.animals.filter(emoji => emoji === "🐥").length;
+  const frogs = a.animals.filter(emoji => emoji === "🐸").length;
+  if (chicks > frogs) return [chickName, 5];
+  if (frogs > chicks) return [frogName, 5];
+  if (chicks) return ["🐥🐸 Frenzy Friends", 15];
+}
+
+function numberRewards(a, score) {
+  const awards = [];
+  // Multiples use only the highest tier, and zero gameplay points cannot earn them.
+  if (score > 0) {
+    if (score % 100 === 0) awards.push(["💯 Right on a Hundred", 40]);
+    else if (score % 10 === 0) awards.push(["🔟 Multiple of Ten", 20]);
+    else if (score % 5 === 0) awards.push(["🖐️ Multiple of Five", 10]);
+    const digits = String(score).split("");
+    if (digits.some(d => digits.filter(other => other === d).length >= 3)) {
+      awards.push(["🎰 Triple Digits", 50]);
+    }
+    if (digits.includes("7")) awards.push(["🦄 Lucky Seven", 7]);
+  }
+  if (a.firstCorrect != null && a.firstCorrect === a.lastCorrect) {
+    awards.push(["🔁 First & Last Number", 25]);
+  }
+  return awards;
+}
+
+function tripleBananaRewards(bananas) {
+  // Only collected bananas count: ordinary puzzles and uncollected offers do not break a run.
+  return [
+    ["freeze", "❄️ Triple Freeze"],
+    ["frenzy", "🌈 Triple Frenzy"],
+    ["double", "✨ Triple Double"],
+  ].filter(([type]) => bananas.some((power, i) =>
+    power === type && bananas[i + 1] === type && bananas[i + 2] === type
+  )).map(([, name]) => [name, 30]);
+}
+
 function timedRewards(r, teamOnly = false) {
   const awards = [];
   function tier(value, levels) {
@@ -654,20 +703,20 @@ function timedRewards(r, teamOnly = false) {
     awards.push([["🛡️ Got Them All", 20], ["🎯 All but One", 10], ["🏹 All but Two", 5]][r.wrong]);
   }
   if (!teamOnly) {
-    if (r.animals.size === 2) awards.push(["🐥🐸 Frenzy Friends", 10]);
-    else if (r.animals.has("🐥")) awards.push(["🐥 Chick Finder", 5]);
-    else if (r.animals.has("🐸")) awards.push(["🐸 Frog Finder", 5]);
+    const animal = animalReward(r, "🐥 Chick Finder", "🐸 Frog Finder");
+    if (animal) awards.push(animal);
   }
   if (r.collected >= 8) awards.push(["😋 Delicious Banana", 20]);
   else if (r.types.size === 3) awards.push(["🌈 Banana Mix", 15]);
   else if (r.collected >= 3) awards.push(["🍌 Tasty Banana", 10]);
+  awards.push(...tripleBananaRewards(r.bananas));
   // Group recognises personal achievements separately; keep only two team awards.
   if (teamOnly) return awards.sort((a, b) => b[1] - a[1]).slice(0, 2);
   if (r.lastSecond) awards.push(["😮 Just in Time!", 10]);
-  else if (r.slow >= 5) awards.push(["🐢 Slow and Steady", 10]);
-  // Lucky Seven uses the gameplay score, before end-of-round bonuses are added.
-  else if (String(r.score).includes("7")) awards.push(["🦄 Lucky Seven", 7]);
-  else if (r.wrong >= 3) awards.push(["💣 Boom Boom!", 5]);
+  if (r.slow >= 5) awards.push(["🐢 Slow and Steady", 10]);
+  // Every independent achievement competes for the same five slots.
+  awards.push(...numberRewards(r, r.score));
+  if (r.wrong >= 3) awards.push(["💣 Boom Boom!", 5]);
   return awards.sort((a, b) => b[1] - a[1]).slice(0, 5);
 }
 

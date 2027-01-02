@@ -671,17 +671,19 @@ function timedRewards(r, teamOnly = false) {
 function showBonus(awards, done) {
   const total = awards.reduce((sum, [, points]) => sum + points, 0);
   const grouped = Boolean(group && total);
+  // The bonus number is the final reveal in the same staggered award sequence.
+  const revealStep = 400;
   const rows = awards.map(([name, points, playerId], i) => {
     // The first individual group is Best Teammate; show the crown beside its name.
     const previousPlayer = awards[i - 1]?.[2];
     const heading = grouped && playerId && playerId !== previousPlayer
       ? `<h3 class="award-heading">Player ${playerId}${previousPlayer ? "" : " 👑"}</h3>` : "";
-    return `${heading}<div class="award${playerId ? " player-award" : ""}" style="animation-delay:${i * 400}ms"><span>${name}</span><b>+${points}</b></div>`;
+    return `${heading}<div class="award${playerId ? " player-award" : ""}" style="animation-delay:${i * revealStep}ms"><span>${name}</span><b>+${points}</b></div>`;
   }).join("");
   screenNode.innerHTML = `<article class="bonus${grouped ? " group-bonus" : ""}">
     ${total ? "<strong>Time’s up!</strong><h2>⭐ Bonus ⭐</h2>" : "<h2>Time’s up!</h2>"}
     ${rows}
-    ${total ? `<p>Total bonus <b>+${total}</b></p>` : ""}
+    ${total ? `<p>Total bonus <b class="bonus-total" style="animation-delay:${awards.length * revealStep}ms">+${total}</b></p>` : ""}
     <button class="primary" id="continue">See Score</button></article>`;
   $("continue").onclick = done;
 }

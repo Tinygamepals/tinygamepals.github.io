@@ -707,7 +707,7 @@ function timedRewards(r, teamOnly = false) {
     if (animal) awards.push(animal);
   }
   if (r.collected >= 8) awards.push(["😋 Delicious Banana", 20]);
-  else if (r.types.size === 3) awards.push(["🌈 Banana Mix", 15]);
+  else if (r.types.size === 3) awards.push(["🌈 All Three Bananas", 15]);
   else if (r.collected >= 3) awards.push(["🍌 Tasty Banana", 10]);
   awards.push(...tripleBananaRewards(r.bananas));
   // Group recognises personal achievements separately; keep only two team awards.
